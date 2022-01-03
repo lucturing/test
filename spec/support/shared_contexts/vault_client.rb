@@ -55,6 +55,10 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
     )
   end
 
+  let(:not_found_response) do
+    Vault::Responses::TreasuryPrime.new(OpenStruct.new(status: 404, body: '{}'))
+  end
+
   let(:pa_create_response) do
     Vault::Responses::TreasuryPrime.new(
       OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
@@ -189,7 +193,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           ach: {
             account_number: '123456789',
             routing_number: '987654321',
-            account_type: 'joint_checking'
+            account_type: 'checking'
           }
         }.to_json
       )

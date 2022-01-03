@@ -11,23 +11,19 @@ module Fraud
       end
     end
 
-    attr_reader :counterparty
+    attr_reader :counterparty, :full_sync
 
-    def initialize(counterparty:)
+    def initialize(counterparty:, full_sync: false)
       @counterparty = counterparty
+      @full_sync = full_sync
     end
 
-    def ach_data
-      return @ach_data if @ach_data
-      tp_token = counterparty.external_keys.fbo.last&.token
-      return nil unless tp_token
-      response =
-        Vault::Client
-          .new(context: Vault::Client::TP_FBO_KEY)
-          .counterparty_api
-          .get(id: tp_token)
-      @ach_data = response&.data&.ach
-    end
+    # Sardine additionally wants
+    # auth info (sending)
+    # balance data
+    # identity data
+    # transaction response.
+    # balance data should be sent async when we do a counterparty update job. auth, identity and transactions just need sent once
 
     def process
       unless counterparty.external_keys.present?
@@ -54,17 +50,20 @@ module Fraud
                 ach_data['account_type'] || 'checking'
               ),
             balanceCurrencyCode: 'USD',
-            transactions: tx_data
+            transactions: tx_data,
+            auth: auth_data,
+            balances: balance_data,
+            identity: identity_data
           }
         )
 
       if response&.data&.status == 'Success'
-        unless counterparty.sardine_synced_at
-          counterparty.update(
-            sardine_synced_at: Time.current,
-            sardine_status: 'complete'
-          )
-        end
+        counterparty.update(
+          sardine_initially_synced_at:
+            counterparty.sardine_initially_synced_at || Time.current,
+          sardine_synced_at: Time.current,
+          sardine_status: 'complete'
+        )
       else
         ErrorLog.create(
           location: "#{self.class}#process",
@@ -78,11 +77,26 @@ module Fraud
       end
     end
 
+    private
+
+    def ach_data
+      return @ach_data if @ach_data
+      tp_token = counterparty.external_keys.fbo.last&.token
+      return nil unless tp_token
+      response =
+        Vault::Client
+          .new(context: Vault::Client::TP_FBO_KEY)
+          .counterparty_api
+          .get(id: tp_token)
+      @ach_data = response&.data&.ach
+    end
+
     def client
       Vault::Client.new(context: nil).sardine_bank_api
     end
 
     def tx_data
+      return nil unless full_sync
       @tx_data ||=
         counterparty
           .external_transactions
@@ -106,6 +120,36 @@ module Fraud
               'transaction_type': tx.transaction_type
             }
           end
+    end
+
+    def auth_data
+      return nil unless full_sync
+
+      @auth_data ||=
+        PlaidApi::Auth
+          .new(keyset: counterparty.plaid_client)
+          .retrieve(access_token: counterparty.plaid_access_token)
+    end
+
+    def balance_data
+      @balance_data ||=
+        PlaidApi::Balances.new(
+          counterparty: counterparty,
+          realtime_balances: full_sync
+        ).fetch
+    end
+
+    def identity_data
+      return nil unless full_sync
+
+      @identity_data ||=
+        {
+          accounts:
+            PlaidApi::Identity.new(
+              token: counterparty.plaid_access_token,
+              keyset: counterparty.plaid_client
+            ).fetch
+        }
     end
   end
 end

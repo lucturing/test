@@ -1,5 +1,5 @@
-module Counterparties
-  class PlaidUpdater
+module PlaidApi
+  class Balances
     # https://plaid.com/docs/api/products/#accounts-balance-get-request-options-min-last-updated-datetime
     # Capital One requires a "min_last_updated_datetime" field to complete balance requests.
     SPECIAL_SNOWFLAKE_ID = 'ins_128026'

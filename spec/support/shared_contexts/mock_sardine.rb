@@ -86,18 +86,29 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
   let(:expected_sardine_risk_response) do
     Vault::Responses::Sardine.new(
       OpenStruct.new(
-        {
-          status: 200,
-          # Example taken from https://docs.sardine.ai/api/reference/operation/v1-nsfScores/
-          body: {
-            'sessionKey': '5f06c08e-0793-11eb-adc1-0242ac120002',
-            'bank': {
-              'nsfScore': 80,
-              'predictedBalance': 1000,
-              'reasonCodes': ['UPT']
-            }
+        status: 200,
+        # Example taken from https://docs.sardine.ai/api/reference/operation/v1-nsfScores/
+        body: {
+          'sessionKey': '5f06c08e-0793-11eb-adc1-0242ac120002',
+          'bank': {
+            'nsfScore': 80,
+            'predictedBalance': 1000,
+            'reasonCodes': ['UPT']
           }
-        }
+        }.to_json
+      )
+    )
+  end
+
+  let(:expected_sardine_bank_tx_response) do
+    Vault::Responses::Sardine.new(
+      OpenStruct.new(
+        status: 200,
+        # Example taken from https://docs.sardine.ai/api/reference/operation/v1-bank/
+        body: {
+          status: 'Success',
+          sessionKey: '5f06c08e-0793-11eb-adc1-0242ac120002'
+        }.to_json
       )
     )
   end
@@ -109,6 +120,12 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
         'Vault::Interfaces::Sardine::Customer',
         submit_onboarding_info: expected_sardine_customer_response,
         submit_transaction_data: expected_sardine_customer_response
+      )
+    )
+    allow(vault_client).to receive(:sardine_bank_api).and_return(
+      instance_double(
+        'Vault::Interfaces::Sardine::Bank',
+        submit_plaid_transaction_data: expected_sardine_bank_tx_response
       )
     )
   end

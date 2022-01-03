@@ -77,6 +77,17 @@ FactoryBot.define do
     mask { '1234' }
     creator { create(:user) }
 
+    trait :plaid do
+      plaid_institution_name { Faker::Company.name }
+      plaid_institution_id { "ins_#{SecureRandom.hex(3)}" }
+      plaid_verification_status { 'verified' }
+      plaid_public_token { "pub_token_#{SecureRandom.hex(3)}" }
+      plaid_access_token { "access_token_#{SecureRandom.hex(3)}" }
+      plaid_account_id { "acct_#{SecureRandom.hex(3)}" }
+      plaid_client { Counterparty::DEFAULT_PLAID_CLIENT }
+      plaid_data_first_load_at { Time.current }
+    end
+
     trait :ach do
       payment_method { 'ach' }
     end
