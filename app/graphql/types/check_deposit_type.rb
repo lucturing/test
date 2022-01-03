@@ -33,10 +33,9 @@ module Types
     field :back_image_url, String, null: true
     field :front_image_url, String, null: true
     field :tp_error, String, null: true
+    field :release_status, String, null: true
+    field :release_status_message, String, null: true
     field :status, String, null: true
-    def status
-      @object.tp_status
-    end
 
     field :completion_estimate, String, null: true
     def completion_estimate

@@ -45,6 +45,16 @@ RSpec.describe Accounts::FeatureGate::Updater do
         )
     end
 
+    it 'runs all bank features when no feature specified' do
+      expect(qualifiable_account.enabled_bank_features).to eq []
+      processor =
+        Accounts::FeatureGate::Updater.new(account: qualifiable_account)
+      processor.process
+      expect(qualifiable_account.reload.enabled_bank_features).to match_array(
+        %w[wires physical_cards virtual_cards]
+      )
+    end
+
     it 'adds the specified feature to qualifying accounts' do
       expect do
         described_class.new(account: unqualifiable_account, feature: :wires)

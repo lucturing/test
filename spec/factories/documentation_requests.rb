@@ -6,6 +6,7 @@
 #  completed_at        :datetime
 #  file_request_link   :string
 #  internal_note       :string
+#  reminder_sent_at    :datetime
 #  requested_documents :text             default([]), is an Array
 #  sent_at             :datetime
 #  source_type         :string
@@ -23,5 +24,10 @@
 FactoryBot.define do
   factory :documentation_request do
     association :user
+    source { create :person_application, user: user }
+
+    trait :with_folder_id do
+      folder_id { SecureRandom.hex }
+    end
   end
 end

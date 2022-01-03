@@ -112,10 +112,6 @@ RSpec.describe ProductTests::EventTracker do
         expect(subject.process).to be false
         expect(ProductTestEvent.count).to eq 0
       end
-
-      it 'creates an error log' do
-        expect { subject.process }.to(change { ErrorLog.count }.by(1))
-      end
     end
 
     context 'no event name' do
@@ -137,10 +133,6 @@ RSpec.describe ProductTests::EventTracker do
       it 'does not create an event' do
         expect(subject.process).to be false
         expect(ProductTestEvent.count).to eq 0
-      end
-
-      it 'creates an error log' do
-        expect { subject.process }.to(change { ErrorLog.count }.by(1))
       end
     end
   end

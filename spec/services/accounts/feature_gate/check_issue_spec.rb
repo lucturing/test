@@ -1,0 +1,34 @@
+require 'rails_helper'
+
+RSpec.describe Accounts::FeatureGate::CheckIssue do
+  let(:account) { create :account, bank: bank }
+
+  subject { described_class.new(account: account) }
+
+  describe '#qualified' do
+    context 'when bank does not support feature' do
+      let(:bank) { create :bank, check_issue: false }
+      it 'is false' do
+        expect(subject.qualified?).to be false
+      end
+    end
+
+    context 'when bank supports feature' do
+      let(:bank) { create :bank, check_issue: true }
+
+      context 'old app versions' do
+        it 'is false' do
+          expect(subject.qualified?).to be false
+        end
+      end
+
+      context 'sufficient app versions' do
+        before { account.users.first.update!(last_app_version: 302) }
+
+        it 'is true' do
+          expect(subject.qualified?).to be true
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,75 @@
+module Accounts
+  class InterestPayout
+    TYPE_CODE = 'interest_disbursement'
+
+    attr_reader :account, :amount_in_cents, :errors, :month, :year
+
+    def initialize(
+      account:,
+      amount_in_cents:,
+      month: 1.month.ago.month,
+      year: 1.month.ago.year
+    )
+      @account = account
+      @creator = Admin.system_account
+      @amount_in_cents = amount_in_cents
+      @month = month
+      @year = year
+      @errors = []
+    end
+
+    def payable_account
+      InternalAccount.fees_account
+    end
+
+    def process
+      validate
+      return nil if errors.present?
+
+      unless ia.save && ia.persisted?
+        ia
+          .errors
+          .messages
+          .map do |attr, value|
+            @errors << { field: attr.to_s, error: value.join(', ') }
+          end
+      end
+
+      ia.process
+      ia
+    end
+
+    def ia
+      @ia ||=
+        InternalAdjustment.new(
+          source: account,
+          from: payable_account,
+          to: account,
+          amount_in_cents: amount_in_cents,
+          creator: Admin.system_account,
+          code: TYPE_CODE,
+          idempotency_key:
+            "#{TYPE_CODE}-#{account.class}-#{account.id}-#{month}-#{year}"
+        )
+    end
+
+    def validate
+      unless payable_account
+        @errors << {
+          field: 'from',
+          error: 'Zeta operational account is not configured'
+        }
+      end
+      unless account.eligible_for_adjustment?
+        @errors << {
+          field: 'account',
+          error: 'Is not able to receive interest payments'
+        }
+      end
+
+      unless amount_in_cents > 0
+        @errors << { field: 'amount_in_cents', error: 'Amount is invalid' }
+      end
+    end
+  end
+end

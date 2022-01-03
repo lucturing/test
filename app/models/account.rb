@@ -29,6 +29,7 @@
 #  first_transfer_scheduled_at    :datetime
 #  funding_transfer_completed     :boolean          default(FALSE)
 #  initially_funded_at            :datetime
+#  interest_rate                  :decimal(5, 5)    default(0.001)
 #  last_available_balance         :integer          default(0), not null
 #  last_balance_updates_at        :datetime
 #  last_current_balance           :integer          default(0), not null
@@ -129,6 +130,7 @@ class Account < ApplicationRecord
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
   after_create :setup_environment, unless: :skip_environment_setup
+  after_update :track_product_test_events
 
   after_save :trigger_initially_funded,
              if: :saved_change_to_initially_funded_at?
@@ -616,5 +618,21 @@ class Account < ApplicationRecord
     end
 
     update(consecutive_overdraft_days: i)
+  end
+
+  def track_product_test_events
+    if saved_change_to_first_transfer_scheduled_at?
+      ProductTests::EventTracker.new(
+        product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
+        event: 'scheduled-transfer',
+        user: primary_user
+      ).process
+    elsif saved_change_to_initially_funded_at?
+      ProductTests::EventTracker.new(
+        product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
+        event: 'account-funded',
+        user: primary_user
+      ).process
+    end
   end
 end

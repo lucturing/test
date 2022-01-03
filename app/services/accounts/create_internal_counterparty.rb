@@ -11,7 +11,9 @@ module Accounts
 
       unless account.primary_user&.persisted?
         reschedule_creation
-        return log_blank_error(:primary_user)
+
+        # TODO: move alerting to job as this happens frequently
+        return # log_blank_error(:primary_user)
       end
 
       creator.process

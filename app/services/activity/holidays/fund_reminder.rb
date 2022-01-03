@@ -38,6 +38,7 @@ module Activity
       VALID_DATES = COPY.keys
 
       def process
+        return false if team_name.blank?
         return false unless date_slug.in?(VALID_DATES)
 
         PushNotifications::Creator.new(
@@ -62,7 +63,7 @@ module Activity
       end
 
       def team_name
-        Account.find(metadata.fetch(:account_id, nil)).team.name
+        Account.find(metadata.fetch(:account_id, nil)).team&.name
       end
 
       def date_slug

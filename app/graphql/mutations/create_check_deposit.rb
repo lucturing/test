@@ -2,14 +2,15 @@ module Mutations
   class CreateCheckDeposit < BaseMutation
     description 'Create a check deposit'
 
-    argument :front_image,
-             ApolloUploadServer::Upload,
+    argument :front_image_asset,
+             Types::Input::AssetInputType,
              required: true,
              description: 'The jpg image of the front of the check'
-    argument :back_image,
-             ApolloUploadServer::Upload,
+    argument :back_image_asset,
+             Types::Input::AssetInputType,
              required: true,
              description: 'The jpg image of the back of the check'
+
     argument :to_id,
              ID,
              required: true,

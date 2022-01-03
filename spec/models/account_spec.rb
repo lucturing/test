@@ -29,6 +29,7 @@
 #  first_transfer_scheduled_at    :datetime
 #  funding_transfer_completed     :boolean          default(FALSE)
 #  initially_funded_at            :datetime
+#  interest_rate                  :decimal(5, 5)    default(0.001)
 #  last_available_balance         :integer          default(0), not null
 #  last_balance_updates_at        :datetime
 #  last_current_balance           :integer          default(0), not null
@@ -390,6 +391,38 @@ RSpec.describe Account, type: :model do
         account,
         :consecutive_overdraft_days
       ).to(0)
+    end
+  end
+
+  describe '#track_product_test_events' do
+    it 'tracks no events by default' do
+      expect {
+        account.update!(initially_funded_at: Time.current)
+      }.to_not change { ProductTestEvent.count }
+    end
+
+    context 'enrolled in product test funding_flow_v2' do
+      let!(:product_test) do
+        create :product_test,
+               scope: :account,
+               name: ProductTests::Name::FUNDING_FLOW_V2
+      end
+      let!(:assignment) do
+        create :product_test_assignment,
+               participant: account,
+               product_test: product_test
+      end
+
+      it 'tracks an event for funded' do
+        expect { account.update!(initially_funded_at: Time.current) }.to(
+          change { ProductTestEvent.count }.by(1)
+        )
+      end
+
+      it 'tracks an event for transfer scheduled' do
+        expect { account.update!(first_transfer_scheduled_at: Time.current) }
+          .to(change { ProductTestEvent.count }.by(1))
+      end
     end
   end
 end

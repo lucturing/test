@@ -173,6 +173,24 @@ RSpec.describe Profile, type: :model do
     end
   end
 
+  describe '#run_account_feature_enabler' do
+    it 'is called when saving the attestation date' do
+      expect(profile).to receive(:run_account_feature_enabler)
+      profile.update(dec_2021_attestation_at: Time.current)
+    end
+
+    it 'runs the featuregate updater for each account' do
+      a = create(:account)
+      expect(profile.user).to receive(:accounts).and_return [a]
+      upd = Accounts::FeatureGate::Updater.new(account: a)
+      expect(upd).to receive(:process)
+      expect(Accounts::FeatureGate::Updater).to receive(:new).with(
+        account: a
+      ).and_return upd
+      profile.run_account_feature_enabler
+    end
+  end
+
   describe '#decrypted_ssn' do
     context 'no ssn is set' do
       it 'returns nil if no ssn is set' do

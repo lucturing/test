@@ -11,7 +11,7 @@ module Activity
       def process
         return unless user == deposit.creator
         deposit
-          .deposit_account
+          .account
           .users
           .where.not(id: user.id)
           .each do |partner|
@@ -29,7 +29,7 @@ module Activity
             subtitle:
               "There was an error with your $#{
                 cents_to_dollars(deposit.amount_in_cents)
-              } check image. Tap here to take another photo and resend.",
+              } check. Tap here to resend.",
             event: EVENT,
             source: deposit,
             meta: meta.merge(grouping: 'check_deposit'),
@@ -39,7 +39,10 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: title,
-          body: 'Your check image had an error',
+          body:
+            "There was an error with your $#{
+              cents_to_dollars(deposit.amount_in_cents)
+            } check. Tap here to resend.",
           event: event,
           meta:
             meta.merge(

@@ -52,6 +52,8 @@ class Profile < ApplicationRecord
 
   before_create :set_default_citizenship
   after_commit :release_last_ssn, on: [:update], if: :saved_change_to_ssn_token?
+  after_commit :run_account_feature_enabler,
+               if: :saved_change_to_dec_2021_attestation_at?
 
   validates :city,
             length: {
@@ -168,5 +170,11 @@ class Profile < ApplicationRecord
         error_message: e.message
       }
     )
+  end
+
+  def run_account_feature_enabler
+    user.accounts.map do |a|
+      Accounts::FeatureGate::Updater.new(account: a).process
+    end
   end
 end

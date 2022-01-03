@@ -41,6 +41,7 @@ module PlaidApi
       elsif params.webhook_code == 'WEBHOOK_UPDATE_ACKNOWLEDGED'
         # do nothing
       else
+        return unless params&.error
         e = params.error['error_code']
         Raven.capture_message("Unimplemented Item Webhook Handler: #{e}")
       end

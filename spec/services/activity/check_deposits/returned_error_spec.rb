@@ -41,7 +41,7 @@ RSpec.describe Activity::CheckDeposits::ReturnedError do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Check deposit issue' }
         let(:body) do
-          'The check you deposited was returned by the issuing bank.'
+          'Your $12.34 check was returned by the issuing bank. Tap for more details.'
         end
         let(:meta) { event.meta.merge(grouping: 'check_deposit') }
         let(:source) { check_deposit }

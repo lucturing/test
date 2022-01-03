@@ -126,6 +126,24 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    context 'documentation request reminder notification' do
+      ((0..24).to_a).map do |i|
+        if i == Maintenance::Tasks::DOC_REQ_REMINDER_HOUR
+          it "enqueues the reminder job on the #{i} hour" do
+            expect(Mailers::DocRequestReminderJob).to receive(:perform_later)
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        else
+          it "doesnt enqueue the notification job on the #{i} hour" do
+            expect(Mailers::DocRequestReminderJob).to_not(
+              receive(:perform_later)
+            )
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        end
+      end
+    end
+
     context 'ACH Updater Job' do
       [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map do |i|
         it "enqueues the job on the #{i} hour" do
@@ -190,7 +208,7 @@ RSpec.describe Maintenance::Tasks do
     end
 
     it 'runs the check status job every call' do
-      expect(CheckDeposits::StatusCheckerJob).to receive(:perform_later)
+      expect(CheckDeposits::UpdaterJob).to receive(:perform_later)
       subject.run_hourly
     end
 
@@ -274,6 +292,25 @@ RSpec.describe Maintenance::Tasks do
       Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
         expect(Holidays::NewYearsJob).to_not receive(:perform_later)
         subject.run_daily
+      end
+    end
+
+    context 'downtime coming soon job' do
+      it 'doesnt enqueue the downtime coming soon job on 1/1/2022' do
+        Timecop.freeze(Date.parse('2022-01-01')) do
+          expect(Maintenance::JanuaryDowntimeComingSoonJob).to_not receive(
+                                                                     :perform_later
+                                                                   )
+          subject.run_daily
+        end
+      end
+      it 'enqueues the downtime coming soon job on 12/31/2021' do
+        Timecop.freeze(Date.parse('2021-12-31')) do
+          expect(Maintenance::JanuaryDowntimeComingSoonJob).to receive(
+            :perform_later
+          )
+          subject.run_daily
+        end
       end
     end
 
