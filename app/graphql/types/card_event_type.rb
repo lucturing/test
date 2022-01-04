@@ -37,7 +37,7 @@ module Types
           String,
           null: true,
           description: 'The type of card, e.g. virtual or physical'
-    def modality
+    def card_modality
       @object.card.modality
     end
   end
