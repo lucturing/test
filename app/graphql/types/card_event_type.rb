@@ -23,5 +23,13 @@ module Types
     def user_id
       @object.user.id
     end
+
+    field :full_name,
+          String,
+          null: true,
+          description: 'the card owners first and last name'
+    def full_name
+      @object.user.name
+    end
   end
 end
