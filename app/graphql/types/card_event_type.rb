@@ -10,7 +10,7 @@ module Types
     field :merchant_id,
           ID,
           null: true,
-          description: 'the ID of the merchant where the zeta card was used'
+          description: 'The ID of the merchant where the zeta card was used'
     field :amount_in_cents,
           Integer,
           null: true,
@@ -19,6 +19,7 @@ module Types
           String,
           null: true,
           description: 'Currency type of the card event'
+
     field :user_id, ID, null: true, description: 'the card owners ID'
     def user_id
       @object.user.id
@@ -27,9 +28,17 @@ module Types
     field :full_name,
           String,
           null: true,
-          description: 'the card owners first and last name'
+          description: 'The card owners first and last name'
     def full_name
       @object.user.name
+    end
+
+    field :card_modality,
+          String,
+          null: true,
+          description: 'The type of card, e.g. virtual or physical'
+    def modality
+      @object.card.modality
     end
   end
 end
