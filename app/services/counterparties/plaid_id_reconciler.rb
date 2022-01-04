@@ -50,8 +50,7 @@ module Counterparties
     def upstream_data
       @upstream_data ||=
         PlaidApi::Balances.new(
-          token: counterparty.plaid_access_token,
-          keyset: counterparty.plaid_client,
+          counterparty: counterparty,
           realtime_balances: false
         ).fetch
     end
