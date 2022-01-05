@@ -42,6 +42,7 @@ module Fraud
       response =
         client.submit_plaid_transaction_data(
           params: {
+            user_id: counterparty.creator_id.to_s,
             session_key: counterparty.creator.universal_id,
             id: counterparty.plaid_account_id,
             balance: counterparty.last_current_balance,
@@ -100,28 +101,35 @@ module Fraud
     def tx_data
       return nil unless full_sync
       @tx_data ||=
-        counterparty
-          .external_transactions
-          .order(date: :desc)
-          .map do |tx|
-            {
-              'account_id': tx.account_id,
-              'amount': (tx.amount_in_cents.to_f / 100),
-              'iso_currency_code': tx.iso_currency_code,
-              'category': tx.categories,
-              'category_id': tx.category_id,
-              'date': tx.date,
-              'location': tx.location,
-              'name': tx.name,
-              'merchant_name': tx.merchant_name,
-              'payment_meta': tx.payment_meta,
-              'payment_channel': tx.payment_channel,
-              'pending': tx.pending,
-              'pending_transaction_id': tx.pending_transaction_id,
-              'transaction_id': tx.transaction_id,
-              'transaction_type': tx.transaction_type
-            }
-          end
+        {
+          accounts: balance_data[:accounts],
+          item: balance_data[:item],
+          request_id: balance_data[:request_id],
+          total_transactions: counterparty.external_transactions.count,
+          transactions:
+            counterparty
+              .external_transactions
+              .order(date: :desc)
+              .map do |tx|
+                {
+                  'account_id': tx.account_id,
+                  'amount': (tx.amount_in_cents.to_f / 100),
+                  'iso_currency_code': tx.iso_currency_code,
+                  'category': tx.categories,
+                  'category_id': tx.category_id,
+                  'date': tx.date,
+                  'location': tx.location,
+                  'name': tx.name,
+                  'merchant_name': tx.merchant_name,
+                  'payment_meta': tx.payment_meta,
+                  'payment_channel': tx.payment_channel,
+                  'pending': tx.pending,
+                  'pending_transaction_id': tx.pending_transaction_id,
+                  'transaction_id': tx.transaction_id,
+                  'transaction_type': tx.transaction_type
+                }
+              end
+        }
     end
 
     def auth_data
@@ -135,10 +143,11 @@ module Fraud
 
     def balance_data
       @balance_data ||=
-        PlaidApi::Balances.new(
-          counterparty: counterparty,
-          realtime_balances: full_sync
-        ).fetch
+        PlaidApi::Balances
+          .new(counterparty: counterparty, realtime_balances: full_sync)
+          .fetch
+          &.to_h
+          &.with_indifferent_access
     end
 
     def identity_data
