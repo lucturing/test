@@ -211,6 +211,10 @@ class Counterparty < ApplicationRecord
     plaid_verification_status.in?(%w[automatically_verified manually_verified])
   end
 
+  def plaid?
+    plaid_client.present? && plaid_access_token.present?
+  end
+
   def identity_passed?
     false
   end

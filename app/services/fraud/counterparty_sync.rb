@@ -26,6 +26,8 @@ module Fraud
     # balance data should be sent async when we do a counterparty update job. auth, identity and transactions just need sent once
 
     def process
+      return unless counterparty.plaid?
+
       unless counterparty.external_keys.present?
         counterparty.update(sardine_status: 'ach_data_required')
         return false
