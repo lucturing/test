@@ -15,6 +15,7 @@ module Fraud
       return false unless eligible?
 
       if response.success?
+        tran_event.update!(sardine_synced_at: Time.current)
         RiskDatum.create(source: tx, result: response.to_h, system: 'sardine')
       else
         ErrorLog.create!(
