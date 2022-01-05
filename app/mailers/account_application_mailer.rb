@@ -10,13 +10,13 @@ class AccountApplicationMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: 'AccountApplicationMailer',
-        mailer: 'approved'
+        mailer: 'approved',
       )
     end
     mail(
       to: user.delivery_email,
-      from: 'Aditi, Zeta CEO <vip@askzeta.com>',
-      subject: 'Meet your new Zeta Joint Card & Joint Account'
+      from: 'Aditi, CEO of Zeta <hello@askzeta.com>',
+      subject: 'Meet your new Zeta Joint Card & Joint Account',
     )
   end
 
@@ -28,12 +28,12 @@ class AccountApplicationMailer < ApplicationMailer
       user: user,
       email: user.email,
       mailer_class: 'AccountApplicationMailer',
-      mailer: 'reminder'
+      mailer: 'reminder',
     )
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: "You're on the verge of something great"
+      subject: "You're on the verge of something great",
     )
   end
 
@@ -45,12 +45,12 @@ class AccountApplicationMailer < ApplicationMailer
       user: user,
       email: user.email,
       mailer_class: 'AccountApplicationMailer',
-      mailer: 'first_reminder'
+      mailer: 'first_reminder',
     )
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: "Don't forget about Zeta Joint Cards"
+      subject: "Don't forget about Zeta Joint Cards",
     )
   end
 
@@ -61,12 +61,12 @@ class AccountApplicationMailer < ApplicationMailer
       user: user,
       email: user.email,
       mailer_class: 'AccountApplicationMailer',
-      mailer: 'rejected'
+      mailer: 'rejected',
     )
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Zeta Joint Card Application'
+      from: 'Team Zeta <hello@askzeta.com>',
+      subject: 'Your Zeta Joint Card Application',
     )
   end
 
@@ -77,12 +77,12 @@ class AccountApplicationMailer < ApplicationMailer
       user: user,
       email: user.email,
       mailer_class: 'AccountApplicationMailer',
-      mailer: 'equifax_rejected'
+      mailer: 'equifax_rejected',
     )
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Zeta Joint Card Application'
+      subject: 'Your Zeta Joint Card Application',
     )
   end
 
@@ -93,12 +93,12 @@ class AccountApplicationMailer < ApplicationMailer
       user: user,
       email: user.email,
       mailer_class: 'AccountApplicationMailer',
-      mailer: 'invalid_id_rejected'
+      mailer: 'invalid_id_rejected',
     )
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Zeta Joint Card Application'
+      subject: 'Your Zeta Joint Card Application',
     )
   end
 end

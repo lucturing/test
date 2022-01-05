@@ -11,13 +11,13 @@ class WireMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: self.class.name,
-        mailer: __callee__
+        mailer: __callee__,
       )
     end
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: 'Your wire is under review'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your wire is under review',
     )
   end
 
@@ -31,13 +31,13 @@ class WireMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: self.class.name,
-        mailer: __callee__
+        mailer: __callee__,
       )
     end
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: 'Your wire is on the way'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your wire is on the way',
     )
   end
 end

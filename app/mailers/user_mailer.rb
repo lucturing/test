@@ -8,14 +8,14 @@ class UserMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: 'UserMailer',
-        mailer: 'two_factor_code'
+        mailer: 'two_factor_code',
       )
     end
     headers['X-MC-Tags'] = 'user-two-factor-code'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Two-Factor Authentication Code'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Two-Factor Authentication Code',
     )
   end
 
@@ -31,14 +31,14 @@ class UserMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: 'UserMailer',
-        mailer: 'profile_changed'
+        mailer: 'profile_changed',
       )
     end
     headers['X-MC-Tags'] = 'user-profile-changed'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Zeta Joint Cards profile information was updated'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your Zeta Joint Cards profile information was updated',
     )
   end
 
@@ -48,8 +48,8 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-reset-password'
     mail(
       to: pfm_user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'You asked to reset your password.'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'You asked to reset your password.',
     )
   end
 
@@ -60,15 +60,15 @@ class UserMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: 'UserMailer',
-        mailer: 'partner_claimed'
+        mailer: 'partner_claimed',
       )
     end
     @cta_url = messages_url
     headers['X-MC-Tags'] = 'user-partner-claimed'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: "#{@user.partner&.first_name} has joined Zeta!"
+      from: 'Team Zeta <hello@askzeta.com>',
+      subject: "#{@user.partner&.first_name} has joined Zeta!",
     )
   end
 
@@ -80,14 +80,14 @@ class UserMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: 'UserMailer',
-        mailer: 'welcome_part_two'
+        mailer: 'welcome_part_two',
       )
     end
     headers['X-MC-Tags'] = 'user-welcome-2'
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
-      subject: "Hi, I'm your Zeta Concierge"
+      subject: "Hi, I'm your Zeta Concierge",
     )
   end
 
@@ -98,14 +98,14 @@ class UserMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: 'UserMailer',
-        mailer: 'birthday'
+        mailer: 'birthday',
       )
     end
     headers['X-MC-Tags'] = 'birthday'
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'We remembered!'
+      subject: 'We remembered!',
     )
   end
 
@@ -116,14 +116,14 @@ class UserMailer < ApplicationMailer
         user: user,
         email: user.email,
         mailer_class: 'UserMailer',
-        mailer: 'anniversary'
+        mailer: 'anniversary',
       )
     end
     headers['X-MC-Tags'] = 'anniversary'
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'To the best couple we know'
+      subject: 'To the best couple we know',
     )
   end
 end

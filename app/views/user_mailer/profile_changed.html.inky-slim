@@ -11,6 +11,6 @@ container{style="background-color: #F8F8F8;"}
 
       p If this was you, you can safely ignore this message. If this wasn't you, get in touch with us to get this sorted out ASAP.
       spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: "mailto:support@askzeta.com", text: "Contact Your Concierge"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: "mailto:concierge@askzeta.com", text: "Contact Your Concierge"}
 
       = render partial: "mailer_shared/footer"
