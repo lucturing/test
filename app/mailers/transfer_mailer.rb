@@ -47,7 +47,7 @@ class TransferMailer < ApplicationMailer
 
     mail(
       to: @user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your payment was canceled'
     )
   end
@@ -73,7 +73,7 @@ class TransferMailer < ApplicationMailer
 
     mail(
       to: @user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your check was cashed'
     )
   end
