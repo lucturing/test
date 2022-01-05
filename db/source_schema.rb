@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_03_200909) do
+ActiveRecord::Schema.define(version: 2022_01_05_205249) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1813,6 +1813,7 @@ ActiveRecord::Schema.define(version: 2022_01_03_200909) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "processed_at"
+    t.datetime "sardine_synced_at"
     t.index ["account_id"], name: "index_tran_events_on_account_id"
     t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
     t.index ["trace_id"], name: "index_tran_events_on_trace_id"

@@ -29,6 +29,7 @@ module TranEvents
         return unless tx&.persisted?
 
         tx.update(pending: true)
+        Fraud::AssessTransferRiskJob.perform_later(tx_id: tx.id)
         tran_event.update(processed_at: Time.current, tran: tx)
 
         tx

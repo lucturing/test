@@ -1,91 +1,59 @@
 module Fraud
   class AssessTransactionRisk
-    attr_reader :transfer
+    attr_reader :tx
 
-    delegate :creator, :account, :from, to: :transfer
-    alias_method :counterparty, :from
-
-    def initialize(transfer:)
-      @transfer = transfer
+    def initialize(tx:)
+      @tx = tx
     end
 
     def eligible?
-      transfer.direction == 'debit' && transfer.from.is_a?(Counterparty) &&
-        transfer.from.payment_method == 'ach' && transfer.status != 'canceled'
+      # TX has a hold from an attempted card purchase
+      tx.external_trace_id.present? && tran_event.present?
     end
 
     def process
-      unless eligible? && counterparty_info.present? && external_key
-        return false
-      end
+      return false unless eligible?
 
       if response.success?
-        RiskDatum.create(
-          source: transfer,
-          result: response.to_h,
-          system: 'sardine'
-        )
+        RiskDatum.create(source: tx, result: response.to_h, system: 'sardine')
       else
         ErrorLog.create!(
           location: "#{self.class}#process",
-          message: 'Unable to retrieve risk assessment from Sardine API.',
-          source: transfer,
+          message:
+            "Unable to retrieve risk assessment from Sardine API for TX ##{tx.id}.",
+          source: tx,
           data: response.to_h
         )
       end
     end
 
+    private
+
     def response
       @response ||=
-        customer_api.submit_transaction_data(
+        risk_api.submit_transaction_data(
           params: {
             session_key: SecureRandom.uuid,
-            user_id: creator.id,
-            created_at: transfer.created_at,
-            transaction_id: transfer.id,
-            amount_in_cents: transfer.amount_in_cents,
-            from_account_number: counterparty_info.account_number,
-            from_routing_number: counterparty_info.routing_number,
-            from_account_type:
-              Fraud::AccountTypes.coerce(counterparty.account_type),
-            to_account_number: account.account_number,
-            to_routing_number: account.routing_number,
-            to_account_type: Fraud::AccountTypes.coerce(account.account_type)
+            user_id: (tx.owner_id || tx.account.primary_user.id),
+            transaction_id: tx.external_trace_id,
+            amount: (tx.amount_in_cents / 100.0).to_s,
+            merchant_id: merchant&.external_id,
+            merchant_category_code: merchant&.mcc,
+            merchant_name: merchant&.name
           }
         )
     end
 
-    def customer_api
-      Vault::Client.new(context: nil).sardine_customer_api
+    def merchant
+      @merchant ||= tx.card_event&.merchant
     end
 
-    def external_key
-      @external_key ||=
-        counterparty.external_key_for(client: transfer.account.bank_client)
+    def tran_event
+      @tran_event ||= tx.tran_events.hold.fraud_sync_eligible.first
     end
 
-    def counterparty_info
-      @counterparty_info ||=
-        begin
-          tp_response =
-            transfer.vault_client.counterparty_api.get(id: external_key.token)
-
-          if tp_response.data&.ach.blank?
-            ErrorLog.create!(
-              location: "#{self.class}#counterparty_info",
-              message:
-                'Unable to retrieve counterparty information from Treasury Prime.',
-              source: counterparty,
-              data: tp_response.to_h
-            )
-            return nil
-          end
-
-          OpenStruct.new(
-            account_number: tp_response.data.ach['account_number'],
-            routing_number: tp_response.data.ach['routing_number']
-          )
-        end
+    def risk_api
+      Vault::Client.new(context: nil).sardine_risk_api
     end
   end
 end

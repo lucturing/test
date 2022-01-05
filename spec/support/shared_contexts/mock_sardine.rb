@@ -87,13 +87,23 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
     Vault::Responses::Sardine.new(
       OpenStruct.new(
         status: 200,
-        # Example taken from https://docs.sardine.ai/api/reference/operation/v1-nsfScores/
+        # Example taken from https://docs.sardine.ai/api/reference/operation/v1-cards-authorizations/
         body: {
-          'sessionKey': '5f06c08e-0793-11eb-adc1-0242ac120002',
-          'bank': {
-            'nsfScore': 80,
-            'predictedBalance': 1000,
-            'reasonCodes': ['UPT']
+          'level': 'high',
+          'amlLevel': 'high',
+          'checkpoints': {
+            'issuingRisk': {
+              'level': {
+                'ruleIds': [123],
+                'value': 'high'
+              }
+            },
+            'issuingAML': {
+              'amlLevel': {
+                'ruleIds': [124],
+                'value': 'high'
+              }
+            }
           }
         }.to_json
       )
@@ -126,6 +136,12 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
       instance_double(
         'Vault::Interfaces::Sardine::Bank',
         submit_plaid_transaction_data: expected_sardine_bank_tx_response
+      )
+    )
+    allow(vault_client).to receive(:sardine_risk_api).and_return(
+      instance_double(
+        'Vault::Interfaces::Sardine::Risk',
+        submit_transaction_data: expected_sardine_risk_response
       )
     )
   end

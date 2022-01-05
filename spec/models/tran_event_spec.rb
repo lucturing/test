@@ -13,6 +13,7 @@
 #  fingerprint              :string
 #  processed_at             :datetime
 #  related_transfer_ids     :text             default([]), not null, is an Array
+#  sardine_synced_at        :datetime
 #  summary                  :string
 #  type_source              :string
 #  created_at               :datetime         not null

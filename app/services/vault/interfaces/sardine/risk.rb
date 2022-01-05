@@ -2,27 +2,26 @@ module Vault
   module Interfaces
     module Sardine
       class Risk < Base
-        RESOURCE = '/v1/banks/nsfScores'
+        RESOURCE = '/v1/issuing/risks'
 
-        def get(params:)
+        def submit_transaction_data(params:)
           params = OpenStruct.new(params)
 
           client.post(
             resource: RESOURCE,
             data: {
               sessionKey: params.session_key,
-              userIdHash: params.user_id.to_s,
-              'bank': {
-                'accountNumber': params.account_number,
-                'routingNumber': params.routing_number,
-                'accountType': params.account_type,
-                'transferType': params.transfer_type,
-                'id': params.account_external_id,
-                'idSource': params.account_external_id_source
-              },
-              'amount': params.transfer_amount,
-              'currencyCode': 'USD',
-              'achExecutionTime': in_milliseconds(params.transfer_created_at)
+              customerId: params.user_id.to_s,
+              transaction: {
+                id: params.transaction_id,
+                amount: params.amount,
+                currencyCode: 'USD',
+                merchant: {
+                  id: params.merchant_id,
+                  mcc: params.merchant_category_code,
+                  name: params.merchant_name
+                }
+              }
             }
           )
         end
