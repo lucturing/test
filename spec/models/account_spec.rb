@@ -401,11 +401,12 @@ RSpec.describe Account, type: :model do
       }.to_not change { ProductTestEvent.count }
     end
 
-    context 'enrolled in product test funding_flow_v2' do
+    context 'enrolled in product test FUNDING_FLOW_V3' do
       let!(:product_test) do
         create :product_test,
+               :active,
                scope: :account,
-               name: ProductTests::Name::FUNDING_FLOW_V2
+               name: ProductTests::Name::FUNDING_FLOW_V3
       end
       let!(:assignment) do
         create :product_test_assignment,
