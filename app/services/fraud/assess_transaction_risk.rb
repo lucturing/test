@@ -47,7 +47,7 @@ module Fraud
     end
 
     def card_id
-      @card_id ||= tx.card_event&.card_id
+      @card_id ||= tx.card_event&.external_card_id
     end
 
     def merchant
