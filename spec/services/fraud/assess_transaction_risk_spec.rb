@@ -26,7 +26,7 @@ RSpec.describe Fraud::AssessTransactionRisk, :include_vault_client do
         )
         expect(hold_tx.risk_datum.last).to have_attributes(
           source: hold_tx,
-          result: expected_sardine_risk_response.to_h.as_json,
+          result: expected_sardine_risk_response.data.to_h.as_json,
           system: 'sardine'
         )
       end

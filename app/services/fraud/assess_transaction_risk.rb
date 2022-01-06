@@ -16,7 +16,11 @@ module Fraud
 
       if response.success?
         tran_event.update!(sardine_synced_at: Time.current)
-        RiskDatum.create(source: tx, result: response.to_h, system: 'sardine')
+        RiskDatum.create(
+          source: tx,
+          result: response.data&.to_h,
+          system: 'sardine'
+        )
       else
         ErrorLog.create!(
           location: "#{self.class}#process",
