@@ -1,5 +1,5 @@
 module Fraud
-  class AssessTransferRiskJob < ActiveJob::Base
+  class AssessTransactionRiskJob < ActiveJob::Base
     queue_as :low
 
     def perform(tx_id:)
