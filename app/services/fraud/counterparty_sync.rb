@@ -39,48 +39,85 @@ module Fraud
         return false
       end
 
-      response =
-        client.submit_plaid_transaction_data(
-          params: {
-            user_id: counterparty.creator_id.to_s,
-            session_key: counterparty.creator.universal_id,
-            id: counterparty.plaid_account_id,
-            balance: counterparty.last_current_balance,
-            account_number: ach_data['account_number'],
-            routing_number: ach_data['routing_number'],
-            account_type:
-              Fraud::AccountTypes.coerce(
-                ach_data['account_type'] || 'checking'
-              ),
-            balanceCurrencyCode: 'USD',
-            transactions: tx_data,
-            auth: auth_data,
-            balances: balance_data,
-            identity: identity_data
-          }
-        )
+      get_tx_data do |tx_data|
+        response =
+          client.submit_plaid_transaction_data(
+            params: {
+              user_id: counterparty.creator_id.to_s,
+              session_key: counterparty.creator.universal_id,
+              id: counterparty.plaid_account_id,
+              balance: counterparty.last_current_balance,
+              account_number: ach_data['account_number'],
+              routing_number: ach_data['routing_number'],
+              account_type:
+                Fraud::AccountTypes.coerce(
+                  ach_data['account_type'] || 'checking'
+                ),
+              balanceCurrencyCode: 'USD',
+              transactions: tx_data.to_h,
+              auth: auth_data,
+              balances: balance_data,
+              identity: identity_data
+            }
+          )
 
-      if response&.data&.status == 'Success'
-        counterparty.update(
-          sardine_initially_synced_at:
-            counterparty.sardine_initially_synced_at || Time.current,
-          sardine_synced_at: Time.current,
-          sardine_status: 'complete'
-        )
-      else
-        ErrorLog.create(
-          location: "#{self.class}#process",
-          source: counterparty,
-          message: 'Received error from Sardine bank/transactions API',
-          data: {
-            error: response.to_h
-          }
-        )
-        counterparty.update(sardine_status: 'failed')
+        if response&.data&.status == 'Success'
+          counterparty.update(
+            sardine_initially_synced_at:
+              counterparty.sardine_initially_synced_at || Time.current,
+            sardine_synced_at: Time.current,
+            sardine_status: 'complete'
+          )
+        else
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            source: counterparty,
+            message: 'Received error from Sardine bank/transactions API',
+            data: {
+              error: response.to_h
+            }
+          )
+          counterparty.update(sardine_status: 'failed')
+        end
       end
     end
 
     private
+
+    def get_tx_data
+      from = full_sync ? 2.years.ago : 2.days.ago
+      to = Time.current
+      params = [
+        counterparty.plaid_access_token,
+        from,
+        to,
+        { offset: 0, count: 100, account_ids: [counterparty.plaid_account_id] }
+      ]
+      data = transactions_client.fetch(params)
+      tx_total_count = data.total_transactions
+      tx_count = data.transactions.count
+      yield data
+      while tx_count < tx_total_count
+        params = [
+          counterparty.plaid_access_token,
+          from,
+          to,
+          {
+            offset: tx_count,
+            count: 100,
+            account_ids: [counterparty.plaid_account_id]
+          }
+        ]
+        data = transactions_client.fetch(params)
+        tx_count += data.transactions.count
+        yield data
+      end
+    end
+
+    def transactions_client
+      @transactions_client ||=
+        PlaidApi::Transactions.new(keyset: counterparty.plaid_client)
+    end
 
     def ach_data
       return @ach_data if @ach_data
@@ -96,40 +133,6 @@ module Fraud
 
     def client
       Vault::Client.new(context: nil).sardine_bank_api
-    end
-
-    def tx_data
-      return nil unless full_sync
-      @tx_data ||=
-        {
-          accounts: balance_data[:accounts],
-          item: balance_data[:item],
-          request_id: balance_data[:request_id],
-          total_transactions: counterparty.external_transactions.count,
-          transactions:
-            counterparty
-              .external_transactions
-              .order(date: :desc)
-              .map do |tx|
-                {
-                  'account_id': tx.account_id,
-                  'amount': (tx.amount_in_cents.to_f / 100),
-                  'iso_currency_code': tx.iso_currency_code,
-                  'category': tx.categories,
-                  'category_id': tx.category_id,
-                  'date': tx.date,
-                  'location': tx.location,
-                  'name': tx.name,
-                  'merchant_name': tx.merchant_name,
-                  'payment_meta': tx.payment_meta,
-                  'payment_channel': tx.payment_channel,
-                  'pending': tx.pending,
-                  'pending_transaction_id': tx.pending_transaction_id,
-                  'transaction_id': tx.transaction_id,
-                  'transaction_type': tx.transaction_type
-                }
-              end
-        }
     end
 
     def auth_data
