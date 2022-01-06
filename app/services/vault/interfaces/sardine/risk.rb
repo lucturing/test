@@ -12,6 +12,7 @@ module Vault
             data: {
               sessionKey: params.session_key,
               customerId: params.user_id.to_s,
+              cardId: params.card_id.to_s,
               transaction: {
                 id: params.transaction_id,
                 amount: params.amount,
