@@ -31,8 +31,8 @@ module Accounts
     def initialize_new_account
       MonthlyAccountSnapshot.create(
         account: account,
-        month: 1.month.ago.month,
-        year: 1.month.ago.year,
+        month: Time.current.month,
+        year: Time.current.year,
         starting_current_balance_in_cents: 0,
         starting_available_balance_in_cents: 0,
         starting_recorded_at: Time.current
