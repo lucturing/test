@@ -50,8 +50,8 @@ describe Resolvers::Statement do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-        query statements {
-          statements {
+        query statement($statementId: ID!) {
+          statement(statementId: $statementId) {
             id
             url
             date
@@ -61,16 +61,25 @@ describe Resolvers::Statement do
       GRAPHQL
 
     context 'statement type' do
-      let(:response) { query(query_string, variables: {}, context: context) }
+      let(:response) do
+        query(
+          query_string,
+          variables: {
+            statement_id: statement.id
+          },
+          context: context
+        )
+      end
 
       it 'should return the expected response' do
         expect_any_instance_of(Statement).to receive(
           :display_url
         ).and_return 'url'
-        s = OpenStruct.new(response.data['statements'][0])
-        expect(s.id).to eq statement.id.to_s
-        expect(s.url).to eq 'url'
-        expect(s.date).to eq statement.date.strftime('%Y-%m-%d')
+        s = OpenStruct.new(response.data)
+        expect(s.statement['id']).to eq statement.id.to_s
+        expect(s.statement['url']).to eq 'url'
+        expect(s.statement['date']).to eq statement.date.strftime('%Y-%m-%d')
+        expect(s.statement['scope']).to eq statement.scope
       end
     end
   end

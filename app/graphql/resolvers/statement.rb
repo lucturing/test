@@ -1,6 +1,6 @@
 module Resolvers
   class Statement < BaseResolver
-    argument :statement_id, ID, required: false
+    argument :statement_id, ID, required: true
 
     type Types::StatementType, null: true
 
