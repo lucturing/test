@@ -15,7 +15,7 @@ module Resolvers
         end
       return ::Statement.none unless accounts.present?
 
-      Statement.where(account: accounts).send(scope)
+      ::Statement.where(account: accounts).send(scope)
     end
   end
 end
