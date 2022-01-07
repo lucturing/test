@@ -189,6 +189,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         context 'enrolled in product test funding_flow_v2' do
           let!(:product_test) do
             create :product_test,
+                   :active,
                    scope: :account,
                    name: ProductTests::Name::FUNDING_FLOW_V2
           end

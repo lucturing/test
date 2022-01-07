@@ -236,9 +236,8 @@ module AccountApplications
           &.signup_flow
       user = account_application.users.first
       ProductTests::EventTracker.new(
-        product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
         event: 'account-approved',
-        user: user,
+        user: user.reload,
         data: {
           manual_review: manual_review,
           signup_flow: signup_flow
