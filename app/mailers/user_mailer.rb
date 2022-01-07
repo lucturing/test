@@ -86,7 +86,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-welcome-2'
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: "Hi, I'm your Zeta Concierge"
     )
   end
@@ -104,7 +104,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'birthday'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <concierge@askzeta.com>',
       subject: 'We remembered!'
     )
   end
@@ -122,7 +122,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'anniversary'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <concierge@askzeta.com>',
       subject: 'To the best couple we know'
     )
   end

@@ -61,7 +61,7 @@ class InvitationMailer < ApplicationMailer
 
     mail(
       to: invitation.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: '<hello@askzeta.com>',
       subject: "You've got an unclaimed invite from #{@sender.first_name}"
     )
   end
