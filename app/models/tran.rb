@@ -113,7 +113,9 @@ class Tran < ApplicationRecord
   has_many :notes, as: :source
   has_many :predicted_items, class_name: 'PredictionItem', as: :source
   has_many :generated_rules, class_name: 'Rule', as: :source
+  has_many :tran_events
   has_many :transaction_rules
+  has_many :risk_datum, as: :source
   has_many :rules, through: :transaction_rules
   has_many :applied_rules,
            -> { active },

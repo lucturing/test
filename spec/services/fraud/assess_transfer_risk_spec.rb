@@ -81,7 +81,7 @@ RSpec.describe Fraud::AssessTransferRisk, :include_vault_client do
 
         expect(debit_ach.risk_datum.last).to have_attributes(
           source: debit_ach,
-          result: expected_sardine_customer_response.to_h.as_json,
+          result: expected_sardine_customer_response.data.to_h.as_json,
           system: 'sardine'
         )
       end

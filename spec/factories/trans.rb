@@ -102,6 +102,45 @@ FactoryBot.define do
     original_name { name }
     description { 'money moves!' }
 
+    trait :pending do
+      pending { true }
+    end
+
+    trait :pending_card do
+      pending { true }
+      hold_released_at { nil }
+      external_trace_id { SecureRandom.hex }
+      association(:card_event)
+      tran_events do
+        create_list(
+          :tran_event,
+          1,
+          external_type: TranEvent::HOLD_KEY,
+          trace_id: external_trace_id
+        )
+      end
+    end
+
+    trait :posted_card do
+      hold_released_at { Time.current }
+      association(:card_event)
+      external_trace_id { SecureRandom.hex }
+      tran_events do
+        [
+          create(
+            :tran_event,
+            external_type: TranEvent::HOLD_KEY,
+            trace_id: external_trace_id
+          ),
+          create(
+            :tran_event,
+            external_type: TranEvent::RELEASE_KEY,
+            trace_id: external_trace_id
+          )
+        ]
+      end
+    end
+
     factory :pending_tran do
       pending { true }
     end
