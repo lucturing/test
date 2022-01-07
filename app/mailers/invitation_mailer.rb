@@ -42,7 +42,7 @@ class InvitationMailer < ApplicationMailer
 
     mail(
       to: email,
-      from: 'Team Zeta <hello@askzeta.com',
+      from: 'Team Zeta <hello@askzeta.com>',
       subject: "You've got an unclaimed invite for Zeta Joint Cards"
     )
   end
