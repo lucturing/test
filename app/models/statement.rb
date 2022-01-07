@@ -26,6 +26,17 @@ class Statement < ApplicationRecord
   scope :monthly, -> { where(scope: 'monthly') }
   before_create :set_access_token
 
+  def self.enqueue_all_account_monthly_statements(month:, year:)
+    start_of_cycle = Date.parse("#{year}-#{month}-01")
+    Account
+      .fbo
+      .where('created_at <= ?', start_of_cycle.end_of_month)
+      .where(
+        'closed_at is null OR closed_at >= ?',
+        start_of_cycle.beginning_of_month
+      )
+  end
+
   def notify_owners
     return if processed_notifications_at
     account.users.map do |user|
