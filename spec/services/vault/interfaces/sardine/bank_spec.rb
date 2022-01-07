@@ -25,15 +25,6 @@ RSpec.describe Vault::Interfaces::Sardine::Bank do
           data: {
             customerId: 1,
             sessionKey: 'sesshun kee',
-            bank: {
-              accountNumber: 'account_number',
-              routingNumber: 'routing_number',
-              accountType: 'account_type',
-              balanceCurrencyCode: 'balance_currency_code',
-              balance: 'balance',
-              id: 'id',
-              idSource: 'plaid'
-            },
             plaidData: {},
             transactionSource: 'plaid'
           }
@@ -66,15 +57,6 @@ RSpec.describe Vault::Interfaces::Sardine::Bank do
           data: {
             customerId: 1,
             sessionKey: 'sesshun kee',
-            bank: {
-              accountNumber: 'account_number',
-              routingNumber: 'routing_number',
-              accountType: 'account_type',
-              balanceCurrencyCode: 'balance_currency_code',
-              balance: 'balance',
-              id: 'id',
-              idSource: 'plaid'
-            },
             plaidData: {
               authResponse: '[{"c":"d"}]',
               balanceResponse: '[{"e":"f"}]',

@@ -18,15 +18,6 @@ module Vault
             data: {
               customerId: params.user_id,
               sessionKey: params.session_key,
-              bank: {
-                accountNumber: params.account_number,
-                routingNumber: params.routing_number,
-                accountType: params.account_type,
-                balanceCurrencyCode: params.balance_currency_code,
-                balance: params.balance,
-                id: params.id,
-                idSource: 'plaid'
-              },
               plaidData:
                 deep_compact(
                   transactionsResponse: params.transactions,
