@@ -181,7 +181,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
                }
              ]
            )
@@ -240,7 +240,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
                }
              ]
            )
@@ -285,7 +285,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
                }
              ]
            )
