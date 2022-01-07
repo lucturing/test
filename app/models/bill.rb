@@ -78,6 +78,14 @@ class Bill < ApplicationRecord
     deleted_at.nil?
   end
 
+  def unsynced_payment_fallback_amount_in_cents
+    if amount_basis.in?(%w[current other])
+      next_credit_card_payment_amount_in_cents
+    else
+      bill.source.minimum_payment_amount_in_cents
+    end
+  end
+
   def next_credit_card_payment_amount_in_cents
     return nil unless linked_liability?
 

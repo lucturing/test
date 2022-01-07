@@ -72,7 +72,7 @@ module Bills
           if payment&.user_edited_amount
             payment.amount_in_cents
           else
-            bill.source.minimum_payment_amount_in_cents
+            bill.unsynced_payment_fallback_amount_in_cents
           end
         end
     end
