@@ -42,7 +42,7 @@ describe Resolvers::Statement do
               },
               field: nil
             )
-            .resolve(statement_id: statement.id)
+            .resolve(statement_id: 1)
         ).to eq nil
       end
     end
