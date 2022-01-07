@@ -26,7 +26,11 @@ class Statement < ApplicationRecord
   scope :monthly, -> { where(scope: 'monthly') }
   before_create :set_access_token
 
-  def self.enqueue_all_account_monthly_statements(month:, year:)
+  def self.enqueue_all_account_monthly_statements(
+    month:,
+    year:,
+    skip_notifications: false
+  )
     start_of_cycle = Date.parse("#{year}-#{month}-01")
     Account
       .fbo
@@ -35,6 +39,15 @@ class Statement < ApplicationRecord
         'closed_at is null OR closed_at >= ?',
         start_of_cycle.beginning_of_month
       )
+      .pluck(:id)
+      .map do |a_id|
+        Statements::GenerateJob.perform_later(
+          account_id: a_id,
+          month: month,
+          year: year,
+          skip_notifications: skip_notifications
+        )
+      end
   end
 
   def notify_owners
