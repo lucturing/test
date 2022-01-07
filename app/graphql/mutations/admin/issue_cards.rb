@@ -2,11 +2,12 @@ module Mutations
   module Admin
     class IssueCards < BaseMutation
       argument :account_id, ID, required: true
+      argument :override_active_check, Boolean, required: false
 
       field :card_records, [Types::AdminCardIssueRecordType], null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(account_id:)
+      def resolve(account_id:, override_active_check: false)
         unless current_admin.present?
           return(
             OpenStruct.new(
@@ -37,30 +38,43 @@ module Mutations
           )
         end
 
-        records = ::CardIssueRecord.where(account_id: account_id)
+        if override_active_check
+          account.users.map do |user|
+            issuer =
+              Cards::IssuanceRecorder.new(
+                user: user,
+                account: account,
+                skip_notifications: true,
+                override_active_check: override_active_check
+              )
 
-        if records.present?
-          return(
-            OpenStruct.new(
-              card_records: nil,
-              errors: [error_response('card', 'records already exist')]
-            )
-          )
-        end
-
-        account.issue_cards
-
-        if account.cards_issued_at.present?
+            issuer.issue_new_card
+            unless issuer.errors.empty?
+              return(
+                OpenStruct.new(
+                  card_records: nil,
+                  errors: [error_response('error', issuer.errors)]
+                )
+              )
+            end
+          end
           return(
             OpenStruct.new(card_records: account.card_issue_records, errors: [])
           )
         else
-          return(
-            OpenStruct.new(
-              card_records: nil,
-              errors: [error_response('card', 'issue failed')]
+          records = ::CardIssueRecord.where(account_id: account_id)
+
+          if records.present?
+            return(
+              OpenStruct.new(
+                card_records: nil,
+                errors: [error_response('card', 'records already exist')]
+              )
             )
-          )
+          else
+            account.issue_cards
+            OpenStruct.new(card_records: account.card_issue_records, errors: [])
+          end
         end
       end
     end
