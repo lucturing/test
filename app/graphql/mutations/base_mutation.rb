@@ -51,5 +51,9 @@ module Mutations
       return false unless name.present?
       !name.match(/[^A-Za-z\s\&,'-]/).present?
     end
+
+    def convert_quotes(str)
+      str.gsub('’', "'")
+    end
   end
 end

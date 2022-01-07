@@ -110,6 +110,7 @@ FactoryBot.define do
       pending { true }
       hold_released_at { nil }
       external_trace_id { SecureRandom.hex }
+      association(:card_event)
       tran_events do
         create_list(
           :tran_event,
@@ -122,6 +123,7 @@ FactoryBot.define do
 
     trait :posted_card do
       hold_released_at { Time.current }
+      association(:card_event)
       external_trace_id { SecureRandom.hex }
       tran_events do
         [

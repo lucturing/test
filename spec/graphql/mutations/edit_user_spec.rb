@@ -166,7 +166,7 @@ describe Mutations::EditUser do
       end
 
       it 'allows an apostrophe in the first and last name' do
-        response = subject.resolve(first_name: "H'an", last_name: "S'olo")
+        response = subject.resolve(first_name: "H'an", last_name: 'S’olo')
         expect(response.errors).to eq []
         expect(response.user.first_name).to eq "H'an"
         expect(response.user.last_name).to eq "S'olo"
@@ -181,7 +181,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
                }
              ]
            )
@@ -240,7 +240,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
                }
              ]
            )
@@ -285,7 +285,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
                }
              ]
            )

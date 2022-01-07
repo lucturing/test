@@ -63,7 +63,7 @@ module Accounts
         account.team&.update(archived_at: Time.current, archiver: by)
       end
 
-      update_params = { closed_at: Time.now.utc, closer: by }
+      update_params = { closed_at: Time.current, closer: by }
       update_params[:status] = 'closed' if account.fbo?
 
       account.update(update_params)

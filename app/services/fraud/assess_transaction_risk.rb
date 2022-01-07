@@ -16,7 +16,11 @@ module Fraud
 
       if response.success?
         tran_event.update!(sardine_synced_at: Time.current)
-        RiskDatum.create(source: tx, result: response.to_h, system: 'sardine')
+        RiskDatum.create(
+          source: tx,
+          result: response.data&.to_h,
+          system: 'sardine'
+        )
       else
         ErrorLog.create!(
           location: "#{self.class}#process",
@@ -47,7 +51,7 @@ module Fraud
     end
 
     def card_id
-      @card_id ||= tx.card_event&.card_id
+      @card_id ||= tx.card_event&.external_card_id
     end
 
     def merchant

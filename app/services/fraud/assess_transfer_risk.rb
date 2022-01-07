@@ -22,7 +22,7 @@ module Fraud
       if response.success?
         RiskDatum.create(
           source: transfer,
-          result: response.to_h,
+          result: response.data&.to_h,
           system: 'sardine'
         )
       else
