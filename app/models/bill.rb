@@ -82,7 +82,7 @@ class Bill < ApplicationRecord
     if amount_basis.in?(%w[current other])
       next_credit_card_payment_amount_in_cents
     else
-      bill.source.minimum_payment_amount_in_cents
+      source.minimum_payment_amount_in_cents
     end
   end
 
