@@ -11,7 +11,7 @@ module Resolvers
         unless current_admin
           return(
             OpenStruct.new(
-              recurring_transfers: RecurringTransfer.none,
+              recurring_transfers: ::RecurringTransfer.none,
               page_count: 1
             )
           )
@@ -21,7 +21,7 @@ module Resolvers
         unless account
           return(
             OpenStruct.new(
-              recurring_transfers: RecurringTransfer.none,
+              recurring_transfers: ::RecurringTransfer.none,
               page_count: 1
             )
           )
