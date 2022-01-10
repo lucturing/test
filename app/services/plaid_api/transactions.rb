@@ -66,7 +66,7 @@ module PlaidApi
       end
     end
 
-    def get(access_token:, account_id:, from: 2.years.ago, to:, &blk)
+    def get(access_token:, account_id:, from: 2.years.ago, to:)
       params = [
         access_token,
         from,
@@ -75,13 +75,11 @@ module PlaidApi
       ]
 
       data = fetch(params)
-      blk&.call(data)
       transactions = data['transactions'] || []
 
       while transactions.length < data['total_transactions'].to_i
         params[3][:offset] = transactions.length
         data = fetch(params)
-        blk&.call(data)
         transactions += data['transactions']
       end
 
