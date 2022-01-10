@@ -6,7 +6,7 @@ RSpec.describe Counterparties::AchUpdater do
       :counterparty,
       creator: create(:user),
       plaid_access_token: '1234',
-      linked: false
+      linked: true
     )
   end
   let!(:bank) { create(:bank) }
@@ -27,6 +27,7 @@ RSpec.describe Counterparties::AchUpdater do
     end
 
     it 'requests ach data if eligible and if present calls the enroller' do
+      counterparty.external_keys.destroy_all
       ach_data = { 'account' => '1234', 'routing' => '4321' }
       auth = PlaidApi::Auth.new(keyset: 'zeta')
       expect(auth).to receive(:ach_data_for_counterparty).with(
