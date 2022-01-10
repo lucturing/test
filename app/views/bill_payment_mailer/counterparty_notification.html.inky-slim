@@ -10,7 +10,7 @@ container{style="background-color: #F8F8F8;"}
         br
         | Cheers,
         br
-        | #{user.first_name} via Zeta
+        | #{@user.first_name} via Zeta
         br
         a{href="https://www.askzeta.com"} askzeta.com
         |  offers shared banking for modern couples.
