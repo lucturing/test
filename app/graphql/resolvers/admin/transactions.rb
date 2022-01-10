@@ -62,6 +62,8 @@ module Resolvers
             search: args[:search]
           ).transactions
 
+        trans = trans.where(account: account) if account.present?
+
         filter = 'checking'
         if args[:goal_id] &&
              current_user.goals.where(id: args[:goal_id]).exists?
