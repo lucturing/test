@@ -22,7 +22,7 @@ class InvitationMailer < ApplicationMailer
       end
     mail(
       to: invitation.delivery_email,
-      from: "#{@sender.first_name} via Zeta <no-reply@askzeta.com>",
+      from: "#{@sender.first_name} via Zeta <hello@askzeta.com>",
       subject: subject
     )
   end
@@ -42,7 +42,7 @@ class InvitationMailer < ApplicationMailer
 
     mail(
       to: email,
-      from: 'no-reply@askzeta.com',
+      from: 'Team Zeta <hello@askzeta.com>',
       subject: "You've got an unclaimed invite for Zeta Joint Cards"
     )
   end
@@ -61,7 +61,7 @@ class InvitationMailer < ApplicationMailer
 
     mail(
       to: invitation.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: '<hello@askzeta.com>',
       subject: "You've got an unclaimed invite from #{@sender.first_name}"
     )
   end

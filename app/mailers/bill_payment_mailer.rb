@@ -16,7 +16,7 @@ class BillPaymentMailer < ApplicationMailer
 
     mail(
       to: @counterparty.delivery_email,
-      from: "#{@user.name} via askzeta.com <no-reply@askzeta.com>",
+      from: "#{@user.name} via Zeta <hello@askzeta.com>",
       subject: 'Your payment is on the way.'
     )
   end

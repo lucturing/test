@@ -15,7 +15,7 @@ class AccountApplicationMailer < ApplicationMailer
     end
     mail(
       to: user.delivery_email,
-      from: 'Aditi, Zeta CEO <vip@askzeta.com>',
+      from: 'Aditi, CEO of Zeta <hello@askzeta.com>',
       subject: 'Meet your new Zeta Joint Card & Joint Account'
     )
   end
@@ -65,7 +65,7 @@ class AccountApplicationMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <hello@askzeta.com>',
       subject: 'Your Zeta Joint Card Application'
     )
   end

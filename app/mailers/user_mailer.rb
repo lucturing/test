@@ -14,7 +14,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-two-factor-code'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Two-Factor Authentication Code'
     )
   end
@@ -37,7 +37,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-profile-changed'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your Zeta Joint Cards profile information was updated'
     )
   end
@@ -48,7 +48,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-reset-password'
     mail(
       to: pfm_user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'You asked to reset your password.'
     )
   end
@@ -67,7 +67,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-partner-claimed'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <hello@askzeta.com>',
       subject: "#{@user.partner&.first_name} has joined Zeta!"
     )
   end
@@ -86,7 +86,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-welcome-2'
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: "Hi, I'm your Zeta Concierge"
     )
   end
@@ -104,7 +104,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'birthday'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <concierge@askzeta.com>',
       subject: 'We remembered!'
     )
   end
@@ -122,7 +122,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'anniversary'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <concierge@askzeta.com>',
       subject: 'To the best couple we know'
     )
   end

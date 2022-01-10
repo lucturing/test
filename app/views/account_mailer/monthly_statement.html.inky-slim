@@ -23,6 +23,6 @@ container{style="background-color: #F8F8F8;"}
       p
         | Cheers,
         br
-        | Team Zeta
+        | Zeta Concierge
 
       = render partial: "mailer_shared/footer"

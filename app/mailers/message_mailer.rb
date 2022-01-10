@@ -15,7 +15,7 @@ class MessageMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'message-digest'
     mail(
       to: digest.user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: "New message from #{@user.partner&.first_name || 'your partner'}"
     )
   end

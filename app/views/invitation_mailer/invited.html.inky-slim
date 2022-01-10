@@ -33,7 +33,7 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="32"}
       button{href="#{@claim_url}"}Claim My Invite
       br
-      p The Zeta Team
+      p #{@sender.first_name} via Zeta
       br
       p P.S. - Want to learn more? Check out Zeta's Shared Account #{link_to 'here.', "https://www.askzeta.com/joint-cards"}
       = render partial: "mailer_shared/footer"

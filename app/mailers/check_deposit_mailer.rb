@@ -31,7 +31,7 @@ class CheckDepositMailer < ApplicationMailer
 
     mail(
       to: @user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
   end
@@ -66,7 +66,7 @@ class CheckDepositMailer < ApplicationMailer
 
     mail(
       to: @user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
   end

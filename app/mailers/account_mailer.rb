@@ -59,7 +59,7 @@ class AccountMailer < ApplicationMailer
 
     mail(
       to: (admin ? admin.email : user.delivery_email),
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Zeta Direct Deposit Form'
     )
   end
@@ -77,7 +77,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject:
         "#{
           statement.date.strftime('%B')
@@ -107,7 +107,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your request to close your account'
     )
   end
@@ -124,7 +124,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Are you still interested in the Zeta Joint Card?'
     )
   end
