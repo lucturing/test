@@ -45,7 +45,7 @@ module PlaidApi
       result
     end
 
-    def get(access_token:, account_id:, from: 2.years.ago, to:)
+    def get_in_batches(access_token:, account_id:, from: 2.years.ago, to:)
       params = [
         access_token,
         from,
@@ -54,11 +54,34 @@ module PlaidApi
       ]
 
       data = fetch(params)
+      yield data
+      total = data['total_transactions']&.to_i || 0
+      count = data['transactions']&.count || 0
+
+      while count < total
+        params[3][:offset] = count
+        data = fetch(params)
+        yield data
+        count += data['transactions']&.count || 0
+      end
+    end
+
+    def get(access_token:, account_id:, from: 2.years.ago, to:, &blk)
+      params = [
+        access_token,
+        from,
+        to,
+        { offset: 0, account_ids: [account_id] }
+      ]
+
+      data = fetch(params)
+      blk&.call(data)
       transactions = data['transactions'] || []
 
       while transactions.length < data['total_transactions'].to_i
         params[3][:offset] = transactions.length
         data = fetch(params)
+        blk&.call(data)
         transactions += data['transactions']
       end
 

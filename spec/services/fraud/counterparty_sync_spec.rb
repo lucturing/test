@@ -2,8 +2,9 @@ require 'rails_helper'
 
 RSpec.describe Fraud::CounterpartySync do
   include ActiveJob::TestHelper
-  let!(:cp) { create :counterparty, :plaid }
-  subject { described_class.new(counterparty: cp) }
+  let(:user) { create :user }
+  let!(:cp) { create :counterparty, :plaid, creator: user }
+  let(:subject) { described_class.new(counterparty: cp) }
 
   describe '.enqueue_pending' do
     it 'enqueues unsynced plaid counterparties' do
@@ -41,33 +42,12 @@ RSpec.describe Fraud::CounterpartySync do
     end
 
     context 'ACH data available', :mock_sardine, :mock_plaid do
-      let!(:ext_txes) do
-        create_list(:external_transaction, 2, source: cp).map do |tx|
-          {
-            'account_id': tx.account_id,
-            'amount': (tx.amount_in_cents.to_f / 100),
-            'iso_currency_code': tx.iso_currency_code,
-            'category': tx.categories,
-            'category_id': tx.category_id,
-            'date': tx.date,
-            'location': tx.location,
-            'name': tx.name,
-            'merchant_name': tx.merchant_name,
-            'payment_meta': tx.payment_meta,
-            'payment_channel': tx.payment_channel,
-            'pending': tx.pending,
-            'pending_transaction_id': tx.pending_transaction_id,
-            'transaction_id': tx.transaction_id,
-            'transaction_type': tx.transaction_type
-          }
-        end
-      end
-
       it 'syncs plaid data to Sardine' do
         expect(vault_client.sardine_bank_api).to receive(
           :submit_plaid_transaction_data
         ).with(
           params: {
+            user_id: user.id.to_s,
             session_key: cp.creator.universal_id,
             id: cp.plaid_account_id,
             balance: cp.last_current_balance,
@@ -75,7 +55,7 @@ RSpec.describe Fraud::CounterpartySync do
             routing_number: '987654321',
             account_type: 'checking',
             balanceCurrencyCode: 'USD',
-            transactions: nil,
+            transactions: mocked_plaid_transactions_response.to_h,
             auth: nil,
             identity: nil,
             balances: mocked_plaid_balance_response
@@ -99,13 +79,14 @@ RSpec.describe Fraud::CounterpartySync do
       end
 
       context 'initial sync' do
-        subject { described_class.new(counterparty: cp, full_sync: true) }
+        let(:subject) { described_class.new(counterparty: cp, full_sync: true) }
 
         it 'syncs plaid data to Sardine' do
           expect(vault_client.sardine_bank_api).to receive(
             :submit_plaid_transaction_data
           ).with(
             params: {
+              user_id: user.id.to_s,
               session_key: cp.creator.universal_id,
               id: cp.plaid_account_id,
               balance: cp.last_current_balance,
@@ -113,7 +94,7 @@ RSpec.describe Fraud::CounterpartySync do
               routing_number: '987654321',
               account_type: 'checking',
               balanceCurrencyCode: 'USD',
-              transactions: a_collection_containing_exactly(*ext_txes),
+              transactions: mocked_plaid_transactions_response,
               auth: mocked_plaid_auth_response,
               identity: {
                 accounts: mocked_plaid_identity_response

@@ -39,27 +39,13 @@ module Fraud
         return false
       end
 
-      get_tx_data do |tx_data|
-        response =
-          client.submit_plaid_transaction_data(
-            params: {
-              user_id: counterparty.creator_id.to_s,
-              session_key: counterparty.creator.universal_id,
-              id: counterparty.plaid_account_id,
-              balance: counterparty.last_current_balance,
-              account_number: ach_data['account_number'],
-              routing_number: ach_data['routing_number'],
-              account_type:
-                Fraud::AccountTypes.coerce(
-                  ach_data['account_type'] || 'checking'
-                ),
-              balanceCurrencyCode: 'USD',
-              transactions: tx_data.to_h,
-              auth: auth_data,
-              balances: balance_data,
-              identity: identity_data
-            }
-          )
+      transactions_client.get_in_batches(
+        access_token: counterparty.plaid_access_token,
+        account_id: counterparty.plaid_account_id,
+        from: full_sync ? 2.years.ago : 2.days.ago,
+        to: Time.current
+      ) do |tx_data|
+        response = submit_to_sardine(tx_data.to_h)
 
         if response&.data&.status == 'Success'
           counterparty.update(
@@ -84,39 +70,29 @@ module Fraud
 
     private
 
-    def get_tx_data
-      from = full_sync ? 2.years.ago : 2.days.ago
-      to = Time.current
-      params = [
-        counterparty.plaid_access_token,
-        from,
-        to,
-        { offset: 0, count: 100, account_ids: [counterparty.plaid_account_id] }
-      ]
-      data = transactions_client.fetch(params)
-      tx_total_count = data.total_transactions
-      tx_count = data.transactions.count
-      yield data
-      while tx_count < tx_total_count
-        params = [
-          counterparty.plaid_access_token,
-          from,
-          to,
-          {
-            offset: tx_count,
-            count: 100,
-            account_ids: [counterparty.plaid_account_id]
-          }
-        ]
-        data = transactions_client.fetch(params)
-        tx_count += data.transactions.count
-        yield data
-      end
-    end
-
     def transactions_client
       @transactions_client ||=
         PlaidApi::Transactions.new(keyset: counterparty.plaid_client)
+    end
+
+    def submit_to_sardine(tx_data)
+      client.submit_plaid_transaction_data(
+        params: {
+          user_id: counterparty.creator_id.to_s,
+          session_key: counterparty.creator.universal_id,
+          id: counterparty.plaid_account_id,
+          balance: counterparty.last_current_balance,
+          account_number: ach_data['account_number'],
+          routing_number: ach_data['routing_number'],
+          account_type:
+            Fraud::AccountTypes.coerce(ach_data['account_type'] || 'checking'),
+          balanceCurrencyCode: 'USD',
+          transactions: tx_data,
+          auth: auth_data,
+          balances: balance_data,
+          identity: identity_data
+        }
+      )
     end
 
     def ach_data

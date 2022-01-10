@@ -11,6 +11,8 @@ RSpec.shared_context 'mock plaid', shared_context: :metadata do
     instance_double('PlaidApi::Balances', fetch: mocked_plaid_balance_response)
   end
 
+  let(:mocked_plaid_transactions) { instance_double('PlaidApi::Transactions') }
+
   # https://plaid.com/docs/api/products/#identityget
   let(:mocked_plaid_identity_response) do
     [
@@ -282,10 +284,95 @@ RSpec.shared_context 'mock plaid', shared_context: :metadata do
     }
   end
 
+  let(:mocked_plaid_transactions_response) do
+    {
+      'accounts': [
+        {
+          'account_id': 'BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp',
+          'balances': {
+            'available': 110,
+            'current': 110,
+            'iso_currency_code': 'USD',
+            'limit': nil,
+            'unofficial_currency_code': nil
+          },
+          'mask': '0000',
+          'name': 'Plaid Checking',
+          'official_name': 'Plaid Gold Standard 0% Interest Checking',
+          'subtype': 'checking',
+          'type': 'depository'
+        }
+      ],
+      'transactions': [
+        {
+          'account_id': 'BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp',
+          'amount': 2307.21,
+          'iso_currency_code': 'USD',
+          'unofficial_currency_code': nil,
+          'category': ['Shops', 'Computers and Electronics'],
+          'category_id': '19013000',
+          'check_number': nil,
+          'date': '2017-01-29',
+          'datetime': nil,
+          'authorized_date': '2017-01-27',
+          'authorized_datetime': nil,
+          'location': {
+            'address': '300 Post St',
+            'city': 'San Francisco',
+            'region': 'CA',
+            'postal_code': '94108',
+            'country': 'US',
+            'lat': 40.740352,
+            'lon': -74.001761,
+            'store_number': '1235'
+          },
+          'name': 'Apple Store',
+          'merchant_name': 'Apple',
+          'payment_meta': {
+            'by_order_of': nil,
+            'payee': nil,
+            'payer': nil,
+            'payment_method': nil,
+            'payment_processor': nil,
+            'ppd_id': nil,
+            'reason': nil,
+            'reference_number': nil
+          },
+          'payment_channel': 'in store',
+          'pending': false,
+          'pending_transaction_id': nil,
+          'account_owner': nil,
+          'transaction_id': 'lPNjeW1nR6CDn5okmGQ6hEpMo4lLNoSrzqDje',
+          'transaction_code': nil,
+          'transaction_type': 'place'
+        }
+      ],
+      'item': {
+        'available_products': %w[balance identity investments],
+        'billed_products': %w[assets auth liabilities transactions],
+        'consent_expiration_time': nil,
+        'error': nil,
+        'institution_id': 'ins_3',
+        'item_id': 'eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6',
+        'update_type': 'background',
+        'webhook': 'https://www.genericwebhookurl.com/webhook'
+      },
+      'total_transactions': 2,
+      'request_id': '45QSn'
+    }
+  end
+
   before do
     allow(PlaidApi::Identity).to receive(:new).and_return(mocked_plaid_identity)
     allow(PlaidApi::Auth).to receive(:new).and_return(mocked_plaid_auth)
     allow(PlaidApi::Balances).to receive(:new).and_return(mocked_plaid_balances)
+    allow(PlaidApi::Transactions).to receive(:new).and_return(
+      mocked_plaid_transactions
+    )
+
+    allow(mocked_plaid_transactions).to receive(:get_in_batches)
+      .and_yield(mocked_plaid_transactions_response)
+      .and_yield(mocked_plaid_transactions_response)
   end
 end
 
