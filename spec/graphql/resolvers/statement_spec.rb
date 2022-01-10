@@ -18,18 +18,18 @@ describe Resolvers::Statement do
         expect(
           described_class
             .new(object: nil, context: {}, field: nil)
-            .resolve(statement_id: 1234)
+            .resolve(id: 1234)
         ).to eq nil
       end
     end
 
     context 'with an authenticated user' do
       it 'returns the corresponding statement' do
-        expect(subject.resolve(statement_id: statement.id)).to eq statement
+        expect(subject.resolve(id: statement.id)).to eq statement
       end
 
       it 'returns nil if the statement doesnt match the current users account' do
-        expect(subject.resolve(statement_id: not_my_statement.id)).to eq nil
+        expect(subject.resolve(id: not_my_statement.id)).to eq nil
       end
 
       it 'returns nil if the current users account doesnt have statements' do
@@ -42,7 +42,7 @@ describe Resolvers::Statement do
               },
               field: nil
             )
-            .resolve(statement_id: 1)
+            .resolve(id: 1)
         ).to eq nil
       end
     end
@@ -50,8 +50,8 @@ describe Resolvers::Statement do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-        query statement($statementId: ID!) {
-          statement(statementId: $statementId) {
+        query statement($id: ID!) {
+          statement(id: $id) {
             id
             url
             date
@@ -62,13 +62,7 @@ describe Resolvers::Statement do
 
     context 'statement type' do
       let(:response) do
-        query(
-          query_string,
-          variables: {
-            statement_id: statement.id
-          },
-          context: context
-        )
+        query(query_string, variables: { id: statement.id }, context: context)
       end
 
       it 'should return the expected response' do
