@@ -41,7 +41,16 @@ class TranEvent < ApplicationRecord
 
   scope :fraud_sync_eligible, -> { where(sardine_synced_at: nil) }
   scope :hold, -> { where(external_type: HOLD_KEY) }
+  scope :release, -> { where(external_type: RELEASE_KEY) }
 
   belongs_to :tran, optional: true
   belongs_to :account
+
+  def hold?
+    external_type == HOLD_KEY
+  end
+
+  def release?
+    external_type == RELEASE_KEY
+  end
 end

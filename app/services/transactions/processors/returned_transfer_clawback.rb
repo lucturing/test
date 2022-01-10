@@ -25,7 +25,7 @@ module Transactions
           .update(transfer_id: matched_transfer&.id)
           .tap do |success|
             if success
-              Fraud::SubmitTransactionJob.perform_later(
+              Fraud::SubmitTransferTransactionJob.perform_later(
                 transaction_id: tx.id,
                 chargeback: true
               )
