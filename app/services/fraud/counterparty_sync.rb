@@ -18,13 +18,6 @@ module Fraud
       @full_sync = full_sync
     end
 
-    # Sardine additionally wants
-    # auth info (sending)
-    # balance data
-    # identity data
-    # transaction response.
-    # balance data should be sent async when we do a counterparty update job. auth, identity and transactions just need sent once
-
     def process
       return unless counterparty.plaid?
 
