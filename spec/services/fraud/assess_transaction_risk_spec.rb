@@ -5,25 +5,22 @@ RSpec.describe Fraud::AssessTransactionRisk, :include_vault_client do
     let(:account) { create(:account) }
     let!(:hold_tx) { create :tran, :pending_card }
     let!(:cleared_tx) { create :tran, :posted_card }
-    let!(:dep_tx) { create :tran, :pending, amount_in_cents: 300 }
 
-    it 'does not process a non-card TX' do
-      expect { described_class.new(tx: dep_tx).process }.to_not(
-        change { RiskDatum.count }
-      )
+    subject { described_class.new(tran_event: tran_event) }
+
+    context 'with a non-hold event' do
+      let(:tran_event) { cleared_tx.tran_events.release.first }
+
+      it 'does not process a non-card TX event' do
+        expect { subject.process }.to_not(change { RiskDatum.count })
+      end
     end
 
-    it 'does not process a non-authorization TX' do
-      expect { described_class.new(tx: dep_tx).process }.to_not(
-        change { RiskDatum.count }
-      )
-    end
+    context 'with a hold TX event', :mock_sardine do
+      let(:tran_event) { hold_tx.tran_events.first }
 
-    context 'with a hold TX', :mock_sardine do
       it 'creates a risk datum' do
-        expect { described_class.new(tx: hold_tx).process }.to(
-          change { RiskDatum.count }.by(1)
-        )
+        expect { subject.process }.to(change { RiskDatum.count }.by(1))
         expect(hold_tx.risk_datum.last).to have_attributes(
           source: hold_tx,
           result: expected_sardine_risk_response.data.to_h.as_json,
@@ -39,9 +36,7 @@ RSpec.describe Fraud::AssessTransactionRisk, :include_vault_client do
         end
 
         it 'creates an error log' do
-          expect { described_class.new(tx: hold_tx).process }.to_not change {
-                          hold_tx.risk_datum.count
-                        }
+          expect { subject.process }.to_not change { hold_tx.risk_datum.count }
 
           expect(ErrorLog.last).to have_attributes(
             location: "#{described_class}#process",

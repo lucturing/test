@@ -20,7 +20,6 @@ module Fraud
     private
 
     def tran_events
-      # Sardine API handles duplicates fine so race conditions are no problem
       tx.tran_events.fraud_sync_eligible
     end
   end

@@ -8,12 +8,12 @@ module Fraud
 
     def eligible?
       # TX has a hold from an attempted card purchase
-      tx&.external_trace_id.present? && tran_event.present? && card_id.present?
+      tx&.external_trace_id.present? && tran_event.hold? &&
+        tran_event.present? && card_id.present?
     end
 
     def process
       return false unless eligible?
-
       if response.success?
         tran_event.update!(sardine_synced_at: Time.current)
         RiskDatum.create(
