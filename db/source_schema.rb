@@ -845,6 +845,7 @@ ActiveRecord::Schema.define(version: 2022_01_05_205249) do
     t.datetime "sardine_synced_at"
     t.string "sardine_status"
     t.boolean "balances_supported"
+    t.datetime "sardine_initially_synced_at"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"

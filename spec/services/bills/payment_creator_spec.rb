@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Bills::PaymentCreator do
+  let(:date) { Date.parse('01-01-2021') }
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:bcp) do
@@ -20,7 +21,7 @@ RSpec.describe Bills::PaymentCreator do
       frequency: 'monthly',
       day_one: 5,
       amount_in_cents: 12_345,
-      starts_on: Date.current,
+      starts_on: date,
       bill_counterparty: bcp
     )
   end
@@ -52,7 +53,7 @@ RSpec.describe Bills::PaymentCreator do
               frequency: 'monthly',
               day_one: 5,
               amount_in_cents: 12_345,
-              starts_on: Date.current,
+              starts_on: date,
               bill_counterparty: bcp,
               source: tx
             )
@@ -77,7 +78,7 @@ RSpec.describe Bills::PaymentCreator do
             frequency: 'monthly',
             day_one: 5,
             amount_in_cents: 12_345,
-            starts_on: Date.current,
+            starts_on: date,
             bill_counterparty: bcp,
             source: tx
           )
@@ -113,7 +114,7 @@ RSpec.describe Bills::PaymentCreator do
     context 'monthly payment' do
       it 'creates the first payment for a monthly outside the bill reserve range' do
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
-          bill.update(starts_on: Date.current)
+          bill.update(starts_on: date)
           expect { subject.process }.to change(BillPayment, :count).by(1)
           expect(subject.payments.length).to eq 1
           pmt = subject.payments.first
@@ -132,7 +133,7 @@ RSpec.describe Bills::PaymentCreator do
 
       it 'creates the first two payments for a weekly' do
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
-          bill.update(starts_on: Date.current)
+          bill.update(starts_on: date)
           expect { subject.process }.to change(BillPayment, :count).by(2)
           pmt = subject.payments.first
           expect(pmt.creator).to eq user

@@ -2,8 +2,9 @@ module PlaidApi
   class Identity < Base
     attr_reader :token, :response
 
-    def initialize(token:)
+    def initialize(token:, keyset:)
       @token = token
+      @keyset = keyset
     end
 
     def fetch

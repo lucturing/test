@@ -31,7 +31,7 @@ module Counterparties
 
     def client
       @client ||=
-        PlaidUpdater.new(
+        PlaidApi::Balances.new(
           counterparty: counterparty,
           realtime_balances: realtime_balances
         )

@@ -91,7 +91,7 @@ module Maintenance
       unless p_time.day == 3 && p_time.month == 1 && p_time.year == 2022
         return false
       end
-      p_time.hour == 6
+      p_time.hour == 18
     end
 
     # When updating, please update https://docs.google.com/document/d/19q53LHu4mtrN-kWd90zuvpozVMyV9teh3WkmQP_1FqA/edit#

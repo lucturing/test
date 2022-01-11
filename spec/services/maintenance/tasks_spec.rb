@@ -295,25 +295,6 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
-    context 'downtime coming soon job' do
-      it 'doesnt enqueue the downtime coming soon job on 1/1/2022' do
-        Timecop.freeze(Date.parse('2022-01-01')) do
-          expect(Maintenance::JanuaryDowntimeComingSoonJob).to_not receive(
-                                                                     :perform_later
-                                                                   )
-          subject.run_daily
-        end
-      end
-      it 'enqueues the downtime coming soon job on 12/31/2021' do
-        Timecop.freeze(Date.parse('2021-12-31')) do
-          expect(Maintenance::JanuaryDowntimeComingSoonJob).to receive(
-            :perform_later
-          )
-          subject.run_daily
-        end
-      end
-    end
-
     it 'enqueues the fee report job on the 1st' do
       Timecop.freeze(Time.current.beginning_of_month) do
         expect(Reports::MonthlyFeeJob).to receive(:perform_later)

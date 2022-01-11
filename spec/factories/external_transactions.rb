@@ -32,19 +32,15 @@
 #
 FactoryBot.define do
   factory :external_transaction do
-    account_id { "MyString" }
-    source_type { "MyString" }
-    source_id { 1 }
-    date { "2021-09-29" }
-    amount_in_cents { 1 }
-    iso_currency_code { "MyString" }
-    name { "MyString" }
+    source { create :counterparty }
+    date { Date.current }
+    amount_in_cents { rand(-100_000..100_000) }
+    iso_currency_code { 'USD' }
+    merchant_name { Faker::Games::DnD.monster }
+    name { Faker::Games::DnD.melee_weapon }
     pending { false }
-    transaction_type { "MyString" }
-    transaction_id { "MyString" }
-    categories { "MyText" }
-    payment_meta { "" }
-    location { "" }
-    payment_channel { "MyString" }
+    transaction_type { 'charge' }
+    transaction_id { SecureRandom.hex }
+    categories { ['Home Improvement'] }
   end
 end

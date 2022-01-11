@@ -18,6 +18,14 @@ module Vault
 
           formattable.strftime('%Q').to_i
         end
+
+        def deep_compact(obj)
+          if obj.is_a?(Hash)
+            obj.transform_values { |v| deep_compact(v).presence }.compact
+          else
+            obj
+          end
+        end
       end
     end
   end

@@ -4,7 +4,11 @@ module Counterparties
 
     def perform(id: nil)
       if id
-        Counterparty.find_by(id: id)&.update_balances(realtime_balances: true)
+        cp = Counterparty.find_by(id: id)
+        return if cp.blank?
+
+        cp.update_balances(realtime_balances: true)
+        Fraud::CounterpartySyncJob.set(wait: 5.minutes).perform_later(id: cp.id)
       else
         Counterparty
           .plaid

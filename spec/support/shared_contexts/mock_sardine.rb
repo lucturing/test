@@ -110,6 +110,19 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
     )
   end
 
+  let(:expected_sardine_bank_tx_response) do
+    Vault::Responses::Sardine.new(
+      OpenStruct.new(
+        status: 200,
+        # Example taken from https://docs.sardine.ai/api/reference/operation/v1-bank/
+        body: {
+          status: 'Success',
+          sessionKey: '5f06c08e-0793-11eb-adc1-0242ac120002'
+        }.to_json
+      )
+    )
+  end
+
   before do
     allow(Vault::Client).to receive(:new).and_return(vault_client)
     allow(vault_client).to receive(:sardine_customer_api).and_return(
@@ -117,6 +130,12 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
         'Vault::Interfaces::Sardine::Customer',
         submit_onboarding_info: expected_sardine_customer_response,
         submit_transaction_data: expected_sardine_customer_response
+      )
+    )
+    allow(vault_client).to receive(:sardine_bank_api).and_return(
+      instance_double(
+        'Vault::Interfaces::Sardine::Bank',
+        submit_plaid_transaction_data: expected_sardine_bank_tx_response
       )
     )
     allow(vault_client).to receive(:sardine_risk_api).and_return(

@@ -18,8 +18,6 @@ RSpec.describe Counterparties::ManualCreator do
   subject { described_class.new(params: params, user: user) }
 
   describe '#process' do
-    before { allow(Bank).to receive(:all).and_return ([bank]) }
-
     it 'doesnt attempt to create keys if the counterparty cant be saved' do
       expect_any_instance_of(Counterparty).to receive(
         :save
@@ -50,18 +48,17 @@ RSpec.describe Counterparties::ManualCreator do
     it 'destroys the counterparty created if it cant be registered upstream' do
       expect_any_instance_of(
         Vault::Interfaces::Treasury::Counterparty
-      ).to receive(:create).and_return Vault::Responses::TreasuryPrime.new(
-                                    OpenStruct.new(
-                                      { status: 500, body: {}.to_json }
-                                    )
-                                  )
+      ).to receive(:create).and_return(
+        Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new({ status: 500, body: {}.to_json })
+        )
+      )
       expect_any_instance_of(Counterparty).to receive(:destroy)
       subject.process
     end
 
     context 'with multiple banks' do
       let!(:bank2) { create(:bank, bank_client: 'miser') }
-      before { allow(Bank).to receive(:all).and_return ([bank, bank2]) }
 
       it 'attempts to create keys for each bank client' do
         expect(subject).to receive(:create_key_for).with(bank)

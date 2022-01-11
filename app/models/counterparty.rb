@@ -35,6 +35,7 @@
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
+#  sardine_initially_synced_at   :datetime
 #  sardine_status                :string
 #  sardine_synced_at             :datetime
 #  scope                         :string           default("personal")
@@ -209,6 +210,10 @@ class Counterparty < ApplicationRecord
 
   def auth_passed?
     plaid_verification_status.in?(%w[automatically_verified manually_verified])
+  end
+
+  def plaid?
+    plaid_client.present? && plaid_access_token.present?
   end
 
   def identity_passed?
