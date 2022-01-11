@@ -10,7 +10,7 @@ module Fraud
 
       processor = Fraud::SubmitCardTransaction.new(tx: tx)
 
-      raise SafeJobRetryError unless processor.process if processor.eligible?
+      raise SafeJobRetryError unless processor.process
     end
   end
 end
