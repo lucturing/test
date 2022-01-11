@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Fraud::SubmitCardTxFeedback,
+RSpec.describe Fraud::SubmitClearanceFeedback,
                :include_vault_client,
                :mock_sardine do
   describe '#process' do

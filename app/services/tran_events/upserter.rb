@@ -75,10 +75,11 @@ module TranEvents
       type_processor
         .new(tran_event: tran_event, data: data)
         .process
-        .tap do
-          Fraud::SubmitCardTransactionJob.perform_later(
-            tx_id: tran_event.tran_id
-          )
+        .tap do |tx|
+          # If the newly-created transaction has card trace data, submit hold/clearance data to our fraud partner
+          if tx.external_trace_id.present?
+            Fraud::SubmitCardTransactionJob.perform_later(tx_id: tx.id)
+          end
         end
     end
 

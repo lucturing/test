@@ -13,7 +13,7 @@ module Fraud
       end
 
       tran_events.release.each do |event|
-        Fraud::SubmitCardTxFeedback.new(tran_event: event).process
+        Fraud::SubmitClearanceFeedback.new(tran_event: event).process
       end
     end
 

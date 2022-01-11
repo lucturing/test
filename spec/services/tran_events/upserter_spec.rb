@@ -63,6 +63,43 @@ RSpec.describe TranEvents::Upserter do
       expect(subject.process).to eq tx
     end
 
+    it 'schedules a Fraud::SubmitCardTransactionJob' do
+      expect(Fraud::SubmitCardTransactionJob).to receive(:perform_later).with(
+        tx_id: a_kind_of(Integer)
+      )
+      subject.process
+    end
+
+    context 'no trace ID' do
+      let(:data) do
+        {
+          'check_id' => nil,
+          'type_source' => nil,
+          'amount' => '-28.21',
+          'date' => '2021-09-01',
+          'wire_id' => nil,
+          'desc' => 'SPRI NG 000445264804995 - AUTHORIZATION REQUEST',
+          'wire' => nil,
+          'book_id' => nil,
+          'type' => TranEvent::HOLD_KEY,
+          'incoming_wire' => nil,
+          'summary' => nil,
+          'balance' => '250.00',
+          'billpay_payment_id' => nil,
+          'id' => 'ttx_11gjz4x2d4gcj2',
+          'extended_timestamp' => '2021-09-01T14:52:18Z',
+          'ach_id' => nil,
+          'fingerprint' => 'ttx_11gjz4x2d4gcj2',
+          'check_number' => nil,
+          'related_transfer_ids' => []
+        }
+      end
+      it 'does not schedule a Fraud::SubmitCardTransactionJob' do
+        expect(Fraud::SubmitCardTransactionJob).to_not receive(:perform_later)
+        subject.process
+      end
+    end
+
     context 'hold' do
       it 'triggers the hold processor' do
         ph =
@@ -88,6 +125,7 @@ RSpec.describe TranEvents::Upserter do
             account: account
           ).process
       end
+
       context 'hold_release' do
         let(:updated_data) do
           {
@@ -121,6 +159,12 @@ RSpec.describe TranEvents::Upserter do
           ).to receive(:process).and_call_original
           expect(subject.process).to eq @existing_tran
           expect(@existing_tran.reload.pending).to eq false
+        end
+
+        it 'schedules a Fraud::SubmitCardTransactionJob' do
+          expect(Fraud::SubmitCardTransactionJob).to receive(:perform_later)
+            .with(tx_id: @existing_tran.id)
+          subject.process
         end
       end
 
@@ -157,6 +201,11 @@ RSpec.describe TranEvents::Upserter do
           ).and_call_original
           expect(subject.process).to eq @existing_tran
           expect(@existing_tran.reload.pending).to eq false
+        end
+        it 'schedules a Fraud::SubmitCardTransactionJob' do
+          expect(Fraud::SubmitCardTransactionJob).to receive(:perform_later)
+            .with(tx_id: @existing_tran.id)
+          subject.process
         end
       end
     end

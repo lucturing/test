@@ -1,5 +1,5 @@
 module Fraud
-  class SubmitCardTxFeedback
+  class SubmitClearanceFeedback
     attr_reader :tran_event
 
     def initialize(tran_event:)
@@ -8,7 +8,7 @@ module Fraud
 
     def eligible?
       # TX is a hold release from a prior auth
-      tran_event.release? && tx.external_trace_id.present?
+      tran_event&.release? && tx&.external_trace_id.present?
     end
 
     def process

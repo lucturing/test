@@ -8,8 +8,7 @@ module Fraud
 
     def eligible?
       # TX has a hold from an attempted card purchase
-      tx&.external_trace_id.present? && tran_event.hold? &&
-        tran_event.present? && card_id.present?
+      tran_event&.hold? && tx&.external_trace_id.present? && card_id.present?
     end
 
     def process

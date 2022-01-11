@@ -19,7 +19,7 @@ RSpec.describe Fraud::SubmitCardTransaction, :include_vault_client do
         .with(tran_event: cleared_tx.tran_events.first)
         .and_call_original
 
-      expect(Fraud::SubmitCardTxFeedback).to receive(:new)
+      expect(Fraud::SubmitClearanceFeedback).to receive(:new)
         .with(tran_event: cleared_tx.tran_events.last)
         .and_call_original
 
@@ -28,7 +28,7 @@ RSpec.describe Fraud::SubmitCardTransaction, :include_vault_client do
 
     it 'calls no service for withdrawal tran events' do
       expect(Fraud::AssessTransactionRisk).to_not receive(:new)
-      expect(Fraud::SubmitCardTxFeedback).to_not receive(:new)
+      expect(Fraud::SubmitClearanceFeedback).to_not receive(:new)
       described_class.new(tx: dep_tx).process
     end
 
@@ -41,7 +41,7 @@ RSpec.describe Fraud::SubmitCardTransaction, :include_vault_client do
 
       it 'only calls services for unsynced event' do
         expect(Fraud::AssessTransactionRisk).to_not receive(:new)
-        expect(Fraud::SubmitCardTxFeedback).to receive(:new)
+        expect(Fraud::SubmitClearanceFeedback).to receive(:new)
           .with(tran_event: cleared_tx.tran_events.last)
           .and_call_original
 
