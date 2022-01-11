@@ -39,7 +39,8 @@ class TranEvent < ApplicationRecord
   HOLD_KEY = 'hold'
   RELEASE_KEY = 'hold_release'
 
-  scope :fraud_sync_eligible, -> { where(sardine_synced_at: nil) }
+  scope :fraud_sync_eligible,
+        -> { hold.or(release).where(sardine_synced_at: nil) }
   scope :hold, -> { where(external_type: HOLD_KEY) }
   scope :release, -> { where(external_type: RELEASE_KEY) }
 

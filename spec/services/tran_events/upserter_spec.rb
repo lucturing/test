@@ -94,6 +94,7 @@ RSpec.describe TranEvents::Upserter do
           'related_transfer_ids' => []
         }
       end
+
       it 'does not schedule a Fraud::SubmitCardTransactionJob' do
         expect(Fraud::SubmitCardTransactionJob).to_not receive(:perform_later)
         subject.process

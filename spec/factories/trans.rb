@@ -112,12 +112,7 @@ FactoryBot.define do
       external_trace_id { SecureRandom.hex }
       association(:card_event)
       tran_events do
-        create_list(
-          :tran_event,
-          1,
-          external_type: TranEvent::HOLD_KEY,
-          trace_id: external_trace_id
-        )
+        create_list(:tran_event, 1, :hold, trace_id: external_trace_id)
       end
     end
 
@@ -127,16 +122,8 @@ FactoryBot.define do
       external_trace_id { SecureRandom.hex }
       tran_events do
         [
-          create(
-            :tran_event,
-            external_type: TranEvent::HOLD_KEY,
-            trace_id: external_trace_id
-          ),
-          create(
-            :tran_event,
-            external_type: TranEvent::RELEASE_KEY,
-            trace_id: external_trace_id
-          )
+          create(:tran_event, :hold, trace_id: external_trace_id),
+          create(:tran_event, :release, trace_id: external_trace_id)
         ]
       end
     end

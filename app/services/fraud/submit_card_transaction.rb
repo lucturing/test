@@ -8,13 +8,17 @@ module Fraud
     def process
       return false unless tx.present?
 
-      tran_events.hold.each do |event|
-        Fraud::AssessTransactionRisk.new(tran_event: event).process
-      end
+      hold_results =
+        tran_events.hold.map do |event|
+          Fraud::AssessTransactionRisk.new(tran_event: event).process
+        end
 
-      tran_events.release.each do |event|
-        Fraud::SubmitClearanceFeedback.new(tran_event: event).process
-      end
+      release_results =
+        tran_events.release.map do |event|
+          Fraud::SubmitClearanceFeedback.new(tran_event: event).process
+        end
+
+      tran_events.all? { |te| te.reload.sardine_synced_at.present? }
     end
 
     private
