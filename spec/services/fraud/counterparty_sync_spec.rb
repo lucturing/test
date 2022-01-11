@@ -78,6 +78,50 @@ RSpec.describe Fraud::CounterpartySync do
         )
       end
 
+      context 'api weirdness/failure' do
+        let(:expected_sardine_bank_tx_response) do
+          Vault::Responses::Sardine.new(
+            OpenStruct.new(
+              status: 200,
+              # Example taken from https://docs.sardine.ai/api/reference/operation/v1-bank/
+              body: 'null'
+            )
+          )
+        end
+
+        it 'sets sardine status & sync timestamp to expected value' do
+          expect { subject.process }.to change {
+            cp.reload.slice(
+              :sardine_status,
+              :sardine_synced_at,
+              :sardine_initially_synced_at
+            )
+          }.to(
+            'sardine_initially_synced_at' => nil,
+            'sardine_synced_at' => nil,
+            'sardine_status' => 'failed'
+          )
+        end
+
+        it 'creates an error log' do
+          expect { subject.process }.to change { ErrorLog.count }
+
+          expect(ErrorLog.last).to have_attributes(
+            location: "#{described_class}#process",
+            message: 'Received error from Sardine bank/transactions API',
+            source: cp,
+            data: {
+              'error' => {
+                'data' => {
+                  'table' => {}
+                },
+                'status' => 200
+              }
+            }
+          )
+        end
+      end
+
       context 'initial sync' do
         let(:subject) { described_class.new(counterparty: cp, full_sync: true) }
 

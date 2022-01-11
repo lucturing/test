@@ -40,7 +40,8 @@ module Fraud
       ) do |tx_data|
         response = submit_to_sardine(tx_data.to_h)
 
-        if response&.data&.status == 'Success'
+        if response&.data.respond_to?(:status) &&
+             response.data.status == 'Success'
           counterparty.update(
             sardine_initially_synced_at:
               counterparty.sardine_initially_synced_at || Time.current,
