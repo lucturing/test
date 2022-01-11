@@ -18,7 +18,7 @@ RSpec.shared_context 'mock plaid', shared_context: :metadata do
     )
   end
 
-  let(:mocked_plaid_product_status) { 'ready' }
+  let(:mocked_plaid_product_status) { { error_code: nil } }
 
   # https://plaid.com/docs/api/products/#identityget
   let(:mocked_plaid_identity_response) do
