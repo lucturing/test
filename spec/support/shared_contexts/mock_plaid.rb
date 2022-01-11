@@ -11,7 +11,14 @@ RSpec.shared_context 'mock plaid', shared_context: :metadata do
     instance_double('PlaidApi::Balances', fetch: mocked_plaid_balance_response)
   end
 
-  let(:mocked_plaid_transactions) { instance_double('PlaidApi::Transactions') }
+  let(:mocked_plaid_transactions) do
+    instance_double(
+      'PlaidApi::Transactions',
+      product_status: mocked_plaid_product_status
+    )
+  end
+
+  let(:mocked_plaid_product_status) { 'ready' }
 
   # https://plaid.com/docs/api/products/#identityget
   let(:mocked_plaid_identity_response) do
