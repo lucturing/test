@@ -60,6 +60,7 @@ class Types::QueryType < Types::BaseObject
   field :segmented_category_trackings,
         resolver: Resolvers::SegmentedCategoryTrackings
   field :spend_over_time, resolver: Resolvers::SpendOverTime
+  field :statement, resolver: Resolvers::Statement
   field :statements, resolver: Resolvers::Statements
   field :teams, resolver: Resolvers::Teams
   field :verify_address, resolver: Resolvers::VerifyAddress
