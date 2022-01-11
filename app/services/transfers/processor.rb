@@ -56,6 +56,8 @@ module Transfers
       end
     end
 
+    # only use during pre-processing cancelations. during processing in all the handlers
+    # notifications are handled by the handler objects.
     def notify_user_of_cancellation
       if transfer.creator.is_a?(User) && !transfer.skip_notifications
         ActivityEvent.create(
