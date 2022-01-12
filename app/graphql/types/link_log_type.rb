@@ -18,13 +18,10 @@ module Types
           description: 'The user ID associated with the link log'
 
     field :data,
-          String,
+          GraphQL::Types::JSON,
           null: true,
           description:
             'The data object of a link log containing expiration, link_token and request_id'
-    def data
-      @object.data&.to_json
-    end
 
     field :full_name,
           String,

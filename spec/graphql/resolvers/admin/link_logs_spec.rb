@@ -11,7 +11,7 @@ describe Resolvers::Admin::LinkLogs do
       :link_log,
       user_id: user.id,
       data: {
-        expiration: 1.days.from_now,
+        expiration: '1-15-2022',
         link_token: 'abc123',
         request_id: 1337
       }
@@ -19,7 +19,7 @@ describe Resolvers::Admin::LinkLogs do
   end
 
   let(:data) do
-    { expiration: 1.days.from_now, link_token: 'abc456', request_id: 90_210 }
+    { expiration: '1-15-2022', link_token: 'abc456', request_id: 90_210 }
   end
 
   let!(:partner_log) { create(:link_log, user_id: partner.id, data: data) }
@@ -85,12 +85,16 @@ describe Resolvers::Admin::LinkLogs do
         query(query_string, variables: { ids: [partner.id] }, context: context)
       end
 
-      it 'should return the expected response', { focus: true } do
+      it 'should return the expected response' do
         expect(response.data['adminLinkLogs']['linkLogs']).to eq(
           [
             {
-              'data' => data.to_json,
               'id' => partner_log.id.to_s,
+              'data' => {
+                'expiration' => '1-15-2022',
+                'link_token' => 'abc456',
+                'request_id' => 90_210
+              },
               'fullName' => partner.name
             }
           ]
