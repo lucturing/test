@@ -319,6 +319,10 @@ class Account < ApplicationRecord
     initially_funded_at.present?
   end
 
+  def funding_initiated?
+    funded? || first_transfer_scheduled_at.present?
+  end
+
   def beyond_account_open_notification_window?
     created_at < 5.minutes.ago
   end

@@ -2,16 +2,17 @@
 #
 # Table name: teams
 #
-#  id              :bigint           not null, primary key
-#  archived_at     :datetime
-#  archiver_type   :string
-#  feature_limited :boolean          default(FALSE)
-#  group_type      :string
-#  name            :string           not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  archiver_id     :integer
-#  creator_id      :bigint
+#  id                     :bigint           not null, primary key
+#  archived_at            :datetime
+#  archiver_type          :string
+#  feature_adoption_level :integer          default(0), not null
+#  feature_limited        :boolean          default(FALSE)
+#  group_type             :string
+#  name                   :string           not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  archiver_id            :integer
+#  creator_id             :bigint
 #
 # Indexes
 #
@@ -40,6 +41,12 @@ class Team < ApplicationRecord
 
   scope :active, -> { where(archived_at: nil) }
   scope :inactive, -> { where.not(archived_at: nil) }
+
+  validates :feature_adoption_level,
+            numericality: {
+              greater_than_or_equal_to: 0,
+              less_than_or_equal_to: 3
+            }
 
   def instrument_update
     if saved_change_to_name?
