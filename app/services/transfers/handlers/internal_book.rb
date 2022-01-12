@@ -6,7 +6,7 @@ module Transfers
 
       def validate_transfer
         unless from_has_funds
-          cancel!(msg: 'insufficient funds')
+          cancel!(msg: 'insufficient funds', nsf: true)
           raise InsufficientGoalFundsError.new(
                   "#{from.nickname} balance is #{
                     cents_to_dollars_string(from_balance_in_cents)

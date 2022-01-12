@@ -56,16 +56,13 @@ module Transfers
       end
     end
 
-    def notify_user_of_cancellation(nsf: false)
+    # only use during pre-processing cancelations. during processing in all the handlers
+    # notifications are handled by the handler objects.
+    def notify_user_of_cancellation
       if transfer.creator.is_a?(User) && !transfer.skip_notifications
         ActivityEvent.create(
           user: transfer.creator,
-          event:
-            if nsf
-              Activity::Transfers::CanceledNsf::EVENT
-            else
-              Activity::Transfers::Canceled::EVENT
-            end,
+          event: Activity::Transfers::Canceled::EVENT,
           meta: {
             id: transfer.id
           }
@@ -140,7 +137,6 @@ module Transfers
         end
         handler.new(transfer: transfer).process
       rescue FailedTransferError, ProcessingError => e
-        notify_user_of_cancellation
         ErrorLog.create(
           location: "#{handler&.name || self.class.name}#process",
           message: e.message,
@@ -149,7 +145,6 @@ module Transfers
         )
         raise e if raise_errors
       rescue InsufficientGoalFundsError => e
-        notify_user_of_cancellation(nsf: true)
         raise e if raise_errors
       rescue AlreadyProcessedError => e
         raise e if raise_errors
