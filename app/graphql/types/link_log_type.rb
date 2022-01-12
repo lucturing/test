@@ -25,5 +25,16 @@ module Types
     def data
       @object.data&.to_json
     end
+
+    field :full_name,
+          String,
+          null: true,
+          description: 'Full name of the user that sourced the plaid link'
+    def full_name
+      @object.user.name
+    end
+
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
   end
 end
