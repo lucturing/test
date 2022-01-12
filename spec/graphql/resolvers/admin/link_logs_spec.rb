@@ -73,6 +73,7 @@ describe Resolvers::Admin::LinkLogs do
             linkLogs {
               id
               data
+              fullName
             }
             pageCount
           }
@@ -86,7 +87,13 @@ describe Resolvers::Admin::LinkLogs do
 
       it 'should return the expected response', { focus: true } do
         expect(response.data['adminLinkLogs']['linkLogs']).to eq(
-          [{ 'data' => data.to_json, 'id' => partner_log.id.to_s }]
+          [
+            {
+              'data' => data.to_json,
+              'id' => partner_log.id.to_s,
+              'fullName' => partner.name
+            }
+          ]
         )
       end
     end
