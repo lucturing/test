@@ -104,6 +104,15 @@ module PlaidApi
       elsif error.item_removed?
         counterparty.flag_unlinked if counterparty.linked?
       else
+        ErrorLog.create(
+          source: counterparty,
+          message: 'Counterparty Plaid Error in updater',
+          location: "#{self.class}#response_for_plaid_exception",
+          data: {
+            counterparty_id: counterparty.id,
+            error_msg: error.message
+          }
+        )
         Raven.capture_message(
           'Counterparty Plaid Error in updater',
           extra: {
