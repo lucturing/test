@@ -1,0 +1,30 @@
+module Fraud
+  class SubmitCardTransaction
+    attr_reader :tx
+    def initialize(tx:)
+      @tx = tx
+    end
+
+    def process
+      return false unless tx.present?
+
+      hold_results =
+        tran_events.hold.map do |event|
+          Fraud::AssessTransactionRisk.new(tran_event: event).process
+        end
+
+      release_results =
+        tran_events.release.map do |event|
+          Fraud::SubmitClearanceFeedback.new(tran_event: event).process
+        end
+
+      tran_events.all? { |te| te.reload.sardine_synced_at.present? }
+    end
+
+    private
+
+    def tran_events
+      tx.tran_events.fraud_sync_eligible
+    end
+  end
+end

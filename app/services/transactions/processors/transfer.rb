@@ -19,7 +19,7 @@ module Transactions
           return false
         end
 
-        Fraud::SubmitTransactionJob.perform_later(transaction_id: tx.id)
+        Fraud::SubmitTransferTransactionJob.perform_later(transaction_id: tx.id)
 
         tx.update(
           category: usable_category,

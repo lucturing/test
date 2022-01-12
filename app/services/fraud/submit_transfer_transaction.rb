@@ -1,5 +1,5 @@
 module Fraud
-  class SubmitTransaction
+  class SubmitTransferTransaction
     attr_reader :tran, :chargeback
     def initialize(tran:, chargeback: false)
       @tran = tran

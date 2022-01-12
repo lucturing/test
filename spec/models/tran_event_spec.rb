@@ -38,5 +38,22 @@
 require 'rails_helper'
 
 RSpec.describe TranEvent, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  describe '.fraud_sync_eligible' do
+    let!(:hold_synced) do
+      create :tran_event, :hold, sardine_synced_at: Time.current
+    end
+    let!(:release_synced) do
+      create :tran_event, :release, sardine_synced_at: Time.current
+    end
+    let!(:hold) { create :tran_event, :hold }
+    let!(:withdrawal) { create :tran_event, :withdrawal }
+    let!(:release) { create :tran_event, :release }
+
+    it 'only returns hold or release events without a sardine sync timestamp' do
+      expect(described_class.fraud_sync_eligible).to contain_exactly(
+        hold,
+        release
+      )
+    end
+  end
 end

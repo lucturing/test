@@ -1,19 +1,18 @@
 module Fraud
   class AssessTransactionRisk
-    attr_reader :tx
+    attr_reader :tran_event
 
-    def initialize(tx:)
-      @tx = tx
+    def initialize(tran_event:)
+      @tran_event = tran_event
     end
 
     def eligible?
       # TX has a hold from an attempted card purchase
-      tx.external_trace_id.present? && tran_event.present? && card_id.present?
+      tran_event&.hold? && tx&.external_trace_id.present? && card_id.present?
     end
 
     def process
       return false unless eligible?
-
       if response.success?
         tran_event.update!(sardine_synced_at: Time.current)
         RiskDatum.create(
@@ -58,8 +57,8 @@ module Fraud
       @merchant ||= tx.card_event&.merchant
     end
 
-    def tran_event
-      @tran_event ||= tx.tran_events.hold.fraud_sync_eligible.first
+    def tx
+      @tx ||= tran_event.tran
     end
 
     def risk_api

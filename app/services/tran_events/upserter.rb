@@ -72,7 +72,15 @@ module TranEvents
       # trace ID indicates its card transaction related, but doesnt necessarily have a card event
 
       # the type processor should always return the transaction result
-      type_processor.new(tran_event: tran_event, data: data).process
+      type_processor
+        .new(tran_event: tran_event, data: data)
+        .process
+        .tap do |tx|
+          # If the newly-created transaction has card trace data, submit hold/clearance data to our fraud partner
+          if tx.external_trace_id.present?
+            Fraud::SubmitCardTransactionJob.perform_later(tx_id: tx.id)
+          end
+        end
     end
 
     def type_processor

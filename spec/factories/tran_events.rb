@@ -48,5 +48,15 @@ FactoryBot.define do
     external_type { 'hold' }
     external_id { SecureRandom.hex }
     date { Date.current }
+
+    trait :hold do
+      external_type { TranEvent::HOLD_KEY }
+    end
+    trait :release do
+      external_type { TranEvent::RELEASE_KEY }
+    end
+    trait :withdrawal do
+      external_type { 'withdrawal' }
+    end
   end
 end

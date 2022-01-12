@@ -4,6 +4,11 @@ module Vault
       class Feedback < Base
         RESOURCE = '/v1/feedbacks'
 
+        # Defining this method reather than aliasing to make rspec instance doubles happy
+        def card_tx_posted(params:)
+          transfer_posted(params: params)
+        end
+
         def transfer_posted(params:)
           params = OpenStruct.new(params)
 
@@ -20,7 +25,7 @@ module Vault
               },
               feedback: {
                 id: params.transaction_id.to_s,
-                status: 'approved',
+                status: 'settled',
                 timeMillis: in_milliseconds(params.tx_created_at)
               }
             }
