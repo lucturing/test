@@ -35,6 +35,7 @@ class Subaccount < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :archiver, class_name: 'User', optional: true
   belongs_to :account
+  has_one :team, through: :account
   has_many :users, through: :account
   belongs_to :auto_source, class_name: 'Account', optional: true
   has_many :ledger_items
@@ -52,7 +53,7 @@ class Subaccount < ApplicationRecord
 
   after_commit :update_funding_options
 
-  delegate :bank_client, :external_id, :team, to: :account
+  delegate :bank_client, :external_id, to: :account
 
   def primary_account
     creator.accounts.last

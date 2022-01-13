@@ -2,6 +2,11 @@ module Teams
   class FeatureAdoptionLevel
     attr_reader :team
 
+    def self.update(team:)
+      new_level = new(team: team).derive
+      team.update(feature_adoption_level: new_level)
+    end
+
     def initialize(team:)
       @team = team
     end

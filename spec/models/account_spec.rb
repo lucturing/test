@@ -426,4 +426,23 @@ RSpec.describe Account, type: :model do
       end
     end
   end
+
+  context 'when an account has funding initiated for the first time', :focus do
+    let!(:account) { create :account, :with_team, initially_funded_at: nil }
+
+    context 'first transfer scheduled' do
+      it 'sets the teams feature adoption level' do
+        expect { account.update!(first_transfer_scheduled_at: Time.current) }
+          .to(change { account.team.reload.feature_adoption_level })
+      end
+    end
+
+    context 'initially funded' do
+      it 'sets the teams feature adoption level' do
+        expect { account.update!(initially_funded_at: Time.current) }.to(
+          change { account.team.reload.feature_adoption_level }
+        )
+      end
+    end
+  end
 end

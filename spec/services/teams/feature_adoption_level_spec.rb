@@ -4,6 +4,20 @@ RSpec.describe Teams::FeatureAdoptionLevel do
   let(:team) { create :team }
   subject { described_class.new(team: team) }
 
+  describe '.update' do
+    let(:team) { create :team, accounts: [account], feature_adoption_level: 1 }
+    let(:account) { create :account, initially_funded_at: Time.current }
+    let!(:goal) { create :goal, account: account }
+
+    it 'updates the teams feature adoption level' do
+      expect { described_class.update(team: team) }.to change {
+          team.reload.feature_adoption_level
+        }
+        .from(1)
+        .to(2)
+    end
+  end
+
   describe '#derive' do
     context 'when a team has no funded accounts' do
       it 'returns 0' do

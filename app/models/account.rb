@@ -84,6 +84,7 @@ class Account < ApplicationRecord
   include Migratable
   include FraudLimitable
   include ProductTestable
+  include FeatureAdoptionLevelable
 
   ######################
   #### ASSOCIATIONS ####
@@ -582,6 +583,11 @@ class Account < ApplicationRecord
     rescue Exception
       # let this always fall through
     end
+  end
+
+  def update_feature_adoption_level?
+    saved_change_to_initially_funded_at? ||
+      saved_change_to_first_transfer_scheduled_at?
   end
 
   def trigger_initially_funded

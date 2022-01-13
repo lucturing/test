@@ -37,6 +37,7 @@
 #
 class Bill < ApplicationRecord
   include Migratable
+  include FeatureAdoptionLevelable
 
   FREQUENCY_OPTIONS = %w[
     onetime
@@ -51,6 +52,7 @@ class Bill < ApplicationRecord
   ]
 
   belongs_to :account
+  has_one :team, through: :account
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
   belongs_to :bill_counterparty, optional: true
@@ -185,5 +187,9 @@ class Bill < ApplicationRecord
       .where('due_date >= ?', Date.current)
       .order(:due_date)
       .first
+  end
+
+  def update_feature_adoption_level?
+    saved_change_to_id?
   end
 end
