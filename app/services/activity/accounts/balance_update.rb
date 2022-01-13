@@ -23,7 +23,8 @@ module Activity
         '🧃 Sup',
         '🪅 Ola',
         '🍭 Hey',
-        '⚓️ Ahoy'
+        '⚓️ Ahoy',
+        '😸 Salutations'
       ].freeze
 
       def account
