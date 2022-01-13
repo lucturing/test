@@ -3,7 +3,6 @@ require 'rails_helper'
 describe Mutations::Admin::EditUserProfile do
   let!(:admin) { create(:admin) }
   let!(:user) { create(:user) }
-  let!(:pfm_user) { user.pfm_user }
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
