@@ -5,7 +5,12 @@ RSpec.describe Teams::FeatureAdoptionLevel do
   subject { described_class.new(team: team) }
 
   describe '.update' do
-    let(:team) { create :team, accounts: [account], feature_adoption_level: 1 }
+    let(:team) do
+      create :team,
+             accounts: [account],
+             members: account.users,
+             feature_adoption_level: 1
+    end
     let(:account) { create :account, initially_funded_at: Time.current }
     let!(:goal) { create :goal, account: account }
 
@@ -15,6 +20,47 @@ RSpec.describe Teams::FeatureAdoptionLevel do
         }
         .from(1)
         .to(2)
+    end
+
+    it 'emits notification events' do
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED,
+        team_id: team.id,
+        user_id: team.members.first.id
+      )
+
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED,
+        team_id: team.id,
+        user_id: team.members.last.id
+      )
+
+      described_class.update(team: team)
+    end
+
+    context 'when level will not change' do
+      let(:team) do
+        create :team,
+               accounts: [account],
+               members: account.users,
+               feature_adoption_level: 2
+      end
+      it 'does not update the teams feature adoption level' do
+        expect { described_class.update(team: team) }.to_not(
+          change { team.reload.feature_adoption_level }
+        )
+      end
+
+      it 'does not emit notification events' do
+        expect(Notifications::Event).to_not(
+          receive(:instrument).with(
+            Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED,
+            team_id: a_kind_of(Integer),
+            user_id: a_kind_of(Integer)
+          )
+        )
+        described_class.update(team: team)
+      end
     end
   end
 
