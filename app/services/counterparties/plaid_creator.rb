@@ -110,7 +110,7 @@ module Counterparties
         PlaidApi::Auth
           .new(keyset: cp.plaid_client)
           .ach_data_for_counterparty(counterparty: cp)
-      return unless ach_data
+      return unless ach_data['account'].present? && ach_data['routing'].present?
 
       Counterparties::TpEnroller.new(counterparty: cp, ach_data: ach_data)
         .process
