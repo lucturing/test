@@ -3,6 +3,7 @@ require 'rails_helper'
 describe Mutations::Admin::EditUserProfile do
   let!(:admin) { create(:admin) }
   let!(:user) { create(:user) }
+
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -21,6 +22,20 @@ describe Mutations::Admin::EditUserProfile do
     end
 
     context 'with an authenticated admin' do
+      context 'updating the pfm_user' do
+        it 'wont update pfm_user attributes without a note' do
+          user.pfm_user.update(first_name: 'bob')
+          subject.resolve(id: user.id, first_name: 'john')
+          expect(user.pfm_user.reload.first_name).to eq 'bob'
+        end
+
+        it 'updates pfm_user attributes with a note' do
+          user.pfm_user.update(first_name: 'bob')
+          subject.resolve(id: user.id, note: 'im a note', first_name: 'john')
+          expect(user.pfm_user.reload.first_name).to eq 'john'
+        end
+      end
+
       context 'when address is changed' do
         it 'enqueues a TP address update job' do
           expect(Users::UpdateTpAddressJob).to receive(:perform_later).with(
