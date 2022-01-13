@@ -141,6 +141,10 @@ class BillPayment < ApplicationRecord
     tp_error
   end
 
+  def canceled_by_user?
+    canceler_id.present?
+  end
+
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
       saved_change_to_transaction_appeared_at? || saved_change_to_tp_status?
@@ -202,7 +206,7 @@ class BillPayment < ApplicationRecord
     )
   end
 
-  def mark_canceled(canceler:)
+  def mark_canceled(canceler: nil)
     return true if canceled?
 
     if enrolled?

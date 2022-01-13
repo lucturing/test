@@ -137,7 +137,7 @@ class Bill < ApplicationRecord
       .unpaid
   end
 
-  def cancel_upcoming_payments(user:)
+  def cancel_upcoming_payments(user: nil)
     if bill_counterparty&.payable?
       # cancel all to-be-delivered payments in the future
       upcoming_payments
@@ -159,9 +159,9 @@ class Bill < ApplicationRecord
     end
   end
 
-  def reissue_upcoming_payments(user:)
+  def reissue_upcoming_payments(user: nil)
     return false unless active?
-    cancel_upcoming_payments(user: user)
+    cancel_upcoming_payments(user: nil)
     if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else

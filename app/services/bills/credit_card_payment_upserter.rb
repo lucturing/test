@@ -88,6 +88,10 @@ module Bills
         payment.update(due_date: adjusted_date)
       end
 
+      unless payment.canceled_by_user?
+        payment.update(canceled_at: nil, tp_status: 'hold')
+      end
+
       # Dont reissue if amount isnt changing
       return true if payment_amount == payment.amount_in_cents
 
