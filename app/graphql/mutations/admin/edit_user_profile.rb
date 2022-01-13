@@ -1,7 +1,7 @@
 module Mutations
   module Admin
     class EditUserProfile < BaseMutation
-      description 'edit DOB and or address on a user profile'
+      description 'edit user profile and pfm user attributes'
 
       argument :id, ID, required: true
       argument :date_of_birth, String, required: false
@@ -11,6 +11,16 @@ module Mutations
       argument :state, String, required: false
       argument :zipcode, String, required: false
       argument :ssn, String, required: false
+
+      # Pfm User attributes
+      argument :first_name, String, required: false
+      argument :legal_first_name, String, required: false
+      argument :last_name, String, required: false
+      argument :email, String, required: false
+      argument :phone_number, String, required: false
+
+      # required on jarvis for changing user information outside of a support session
+      argument :note, String, required: false
 
       # Mailing Address
       argument :mailing_city, String, required: false
@@ -116,10 +126,115 @@ module Mutations
           to_update[:ssn_last_4] = ssn.to_s.last(4)
         end
 
+        if args[:legal_first_name]&.strip&.present?
+        end
+
         if to_update.keys.size > 0 && profile.update(to_update)
           if profile.saved_change_to_address? ||
                profile.saved_change_to_mailing_address?
             Users::UpdateTpAddressJob.perform_later(user_id: user.id)
+          end
+
+          reason_for_updating = args[:note].present? ? args[:note] : nil
+
+          if args[:note].present?
+            # pfmuser
+
+            to_update_pfm_user = {}
+
+            if args[:first_name].present?
+              to_update_pfm_user[:first_name] =
+                convert_quotes(args[:first_name].strip)
+            end
+
+            if args[:last_name].present?
+              to_update_pfm_user[:last_name] =
+                convert_quotes(args[:last_name].strip)
+            end
+
+            if args[:email].present? && user.email != args[:email]
+              if PfmUser
+                   .where(email: args[:email])
+                   .where.not(id: user.pfm_user.id)
+                   .map(&:user)
+                   .present?
+                return(
+                  OpenStruct.new(
+                    user: nil,
+                    errors: [
+                      error_response(
+                        'email',
+                        'That email address is already in-use.'
+                      )
+                    ]
+                  )
+                )
+              else
+                if Invitation.unclaimed.where(email: args[:email]).exists?
+                  return(
+                    OpenStruct.new(
+                      user: nil,
+                      errors: [
+                        error_response(
+                          'email',
+                          'An invitation for that email already exists.'
+                        )
+                      ]
+                    )
+                  )
+                else
+                  to_update_pfm_user[:email] = args[:email]
+                end
+              end
+            end
+
+            if args[:phone_number].present? &&
+                 user.phone_number != args[:phone_number]
+              if PfmUser
+                   .where(phone_number: args[:phone_number])
+                   .where.not(id: user.pfm_user.id)
+                   .map(&:user)
+                   .present?
+                return(
+                  OpenStruct.new(
+                    user: nil,
+                    errors: [
+                      error_response(
+                        'phone_number',
+                        'That phone number is already in-use.'
+                      )
+                    ]
+                  )
+                )
+              else
+                if Invitation.unclaimed.where(email: args[:email]).exists?
+                  return(
+                    OpenStruct.new(
+                      user: nil,
+                      errors: [
+                        error_response(
+                          'email',
+                          'That phone number has an unclaimed invitation.'
+                        )
+                      ]
+                    )
+                  )
+                else
+                  to_update_pfm_user[:phone_number] = args[:phone_number]
+                end
+              end
+            end
+
+            if to_update_pfm_user.keys.size > 0
+              user.pfm_user.update(to_update_pfm_user)
+              log_event(
+                name: 'pfm-user-updated',
+                source: 'Mutations::Admin::EditUserProfile',
+                data: {
+                  updates: to_update_pfm_user.keys
+                }
+              )
+            end
           end
 
           AdminLog.create(
@@ -127,7 +242,8 @@ module Mutations
             params: args,
             admin: current_admin,
             ip_address: context.dig(:log_params, :ip_address),
-            browser: context.dig(:log_params, :browser)
+            browser: context.dig(:log_params, :browser),
+            note: reason_for_updating
           )
           OpenStruct.new(user: user, errors: [])
         else
