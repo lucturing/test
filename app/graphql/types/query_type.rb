@@ -101,6 +101,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_internal_adjustments,
         resolver: Resolvers::Admin::InternalAdjustments
   field :admin_kpi_records, resolver: Resolvers::Admin::KpiRecords
+  field :admin_link_logs, resolver: Resolvers::Admin::LinkLogs
   field :admin_limit_restrictions, resolver: Resolvers::Admin::LimitRestrictions
   field :admin_notes, resolver: Resolvers::Admin::AdminNotes
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData

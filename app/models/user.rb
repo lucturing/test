@@ -124,6 +124,7 @@ class User < ApplicationRecord
   has_many :cx_complaints, through: :user_complaints
   has_many :payment_digests
   has_many :risk_datum, as: :source
+  has_many :link_logs
 
   %i[
     first_name
