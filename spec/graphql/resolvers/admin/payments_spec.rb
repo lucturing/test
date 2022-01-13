@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Resolvers::Admin::AchPayments do
+describe Resolvers::Admin::Payments do
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
   let(:user) { account.users.first }
@@ -19,7 +19,8 @@ describe Resolvers::Admin::AchPayments do
       to: cp,
       creator: user,
       amount_in_cents: 10_000,
-      context: 'paysomeone'
+      context: 'paysomeone',
+      provider: 'ach'
     )
   end
 
@@ -27,9 +28,9 @@ describe Resolvers::Admin::AchPayments do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
         r =
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            account_id: account.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(account_id: account.id, provider: 'ach')
         expect(r.transfers).to eq ::Transfer.none
         expect(r.page_count).to eq 1
       end
@@ -41,7 +42,7 @@ describe Resolvers::Admin::AchPayments do
       end
 
       it 'returns the payments for the account with valid arguments' do
-        r = subject.resolve(account_id: account.id)
+        r = subject.resolve(account_id: account.id, provider: 'ach')
         expect(r.transfers.to_a).to eq [xfer]
         expect(r.page_count).to eq 1
       end
@@ -49,10 +50,9 @@ describe Resolvers::Admin::AchPayments do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
-      query adminAchPayments($accountId: ID!) {
-        adminAchPayments(accountId: $accountId) {
+    let(:query_string) { <<-GRAPHQL }
+      query adminPayments($accountId: ID!, $provider: String!) {
+        adminPayments(accountId: $accountId, provider: $provider) {
           transfers {
             id
             amountInCents
@@ -82,23 +82,30 @@ describe Resolvers::Admin::AchPayments do
         }
       }
       GRAPHQL
-    end
 
     context 'payments' do
       let(:response) do
         query(
           query_string,
-          variables: { account_id: account.id }, context: context
+          variables: {
+            account_id: account.id,
+            provider: 'ach'
+          },
+          context: context
         )
       end
 
       it 'should return the expected response' do
-        expect(response.data['adminAchPayments']['transfers']).to eq(
+        expect(response.data['adminPayments']['transfers']).to eq(
           [
             {
               'id' => xfer.id.to_s,
-              'from' => { 'id' => xfer.from.id.to_s },
-              'to' => { 'id' => xfer.to.id.to_s },
+              'from' => {
+                'id' => xfer.from.id.to_s
+              },
+              'to' => {
+                'id' => xfer.to.id.to_s
+              },
               'amountInCents' => xfer.amount_in_cents
             }
           ]
