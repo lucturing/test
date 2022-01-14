@@ -128,6 +128,9 @@ module Mutations
 
         reason_for_updating = args[:note].present? ? args[:note] : nil
 
+        error = validation_error(args)
+        return error if error
+
         if args[:legal_first_name]&.strip&.present? && reason_for_updating
           to_update[:legal_first_name] = args[:legal_first_name].strip
         end
@@ -263,6 +266,56 @@ module Mutations
           OpenStruct.new(user: user, errors: [])
         else
           OpenStruct.new(user: user, errors: model_errors(user))
+        end
+      end
+
+      def validation_error(args)
+        if args[:first_name]
+          unless valid_name?(convert_quotes(args[:first_name]))
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    'first_name',
+                    'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                  )
+                ]
+              )
+            )
+          end
+        end
+
+        if args[:legal_first_name]&.present?
+          unless valid_name?(convert_quotes(args[:legal_first_name]))
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    'legal_first_name',
+                    'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                  )
+                ]
+              )
+            )
+          end
+        end
+
+        if args[:last_name]
+          unless valid_name?(convert_quotes(args[:last_name]))
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    'last_name',
+                    'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                  )
+                ]
+              )
+            )
+          end
         end
       end
     end
