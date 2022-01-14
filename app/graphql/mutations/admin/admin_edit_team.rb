@@ -1,13 +1,13 @@
 module Mutations
   module Admin
-    class EditTeam < BaseMutation
+    class AdminEditTeam < BaseMutation
       description 'Edit a team Admin Edition'
 
       argument :id, ID, required: true
       argument :name, String, required: false
       argument :reason_for_edit, String, required: false
 
-      field :team, Types::TeamType, null: true
+      field :team, Types::AdminTeamType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(id:, name: nil, reason_for_edit: nil)

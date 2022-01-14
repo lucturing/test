@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-describe Mutations::Admin::EditTeam do
+describe Mutations::Admin::AdminEditTeam do
   let(:admin) { create(:admin) }
   let(:user) { create(:user) }
   let(:team) { create(:team, members: [user]) }
