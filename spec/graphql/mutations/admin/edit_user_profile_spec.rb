@@ -30,9 +30,33 @@ describe Mutations::Admin::EditUserProfile do
         end
 
         it 'updates pfm_user attributes with a note' do
-          user.pfm_user.update(first_name: 'bob')
           subject.resolve(id: user.id, note: 'im a note', first_name: 'john')
           expect(user.pfm_user.reload.first_name).to eq 'john'
+        end
+
+        it 'wont update if values are empty strings' do
+          user.pfm_user.update(first_name: 'bob')
+          subject.resolve(id: user.id, note: 'im a note', first_name: '')
+          expect(user.pfm_user.reload.first_name).to eq 'bob'
+        end
+
+        it 'wont update nil values' do
+          user.pfm_user.update(first_name: 'bob')
+          subject.resolve(id: user.id, note: 'im a note', first_name: nil)
+          expect(user.pfm_user.reload.first_name).to eq 'bob'
+        end
+
+        context 'updating pfm_user and profile' do
+          it 'updates the corresponding fields' do
+            subject.resolve(
+              id: user.id,
+              note: 'im a note',
+              first_name: 'vinny',
+              legal_first_name: 'vincent'
+            )
+            expect(user.pfm_user.reload.first_name).to eq 'vinny'
+            expect(user.profile.reload.legal_first_name).to eq 'vincent'
+          end
         end
       end
 

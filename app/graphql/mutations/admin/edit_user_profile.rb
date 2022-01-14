@@ -227,6 +227,11 @@ module Mutations
                 updates: to_update_pfm_user.keys
               }
             )
+
+            if to_update.keys.size === 1 && args[:legal_first_name].present?
+              profile.update(to_update)
+            end
+
             AdminLog.create(
               action: 'Mutations::Admin::EditUserProfile',
               params: args,
