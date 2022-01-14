@@ -63,6 +63,16 @@ module Notifications
       )
     end
 
+    subscribe to:
+                Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED do |payload|
+      WasabiSchema.subscriptions.trigger(
+        'teamFeatureAdoptionLevel',
+        { id: payload.team_id },
+        nil,
+        scope: payload[:user_id]
+      )
+    end
+
     def self.trigger_accounts_update(user_id, account_id = nil)
       WasabiSchema.subscriptions.trigger('accounts', {}, nil, scope: user_id)
       if account_id.present?

@@ -31,6 +31,12 @@
 #
 
 class Goal < Subaccount
+  include FeatureAdoptionLevelable
+
   alias_attribute :goal_type, :purpose
   has_many :user_goals
+
+  def update_feature_adoption_level?
+    saved_change_to_id?
+  end
 end

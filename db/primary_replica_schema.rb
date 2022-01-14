@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_05_205249) do
+ActiveRecord::Schema.define(version: 2022_01_14_162114) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1785,6 +1785,7 @@ ActiveRecord::Schema.define(version: 2022_01_05_205249) do
     t.datetime "archived_at"
     t.integer "archiver_id"
     t.string "archiver_type"
+    t.integer "feature_adoption_level", default: 0, null: false
     t.index ["archived_at"], name: "index_teams_on_archived_at"
     t.index ["creator_id"], name: "index_teams_on_creator_id"
   end

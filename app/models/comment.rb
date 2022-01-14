@@ -50,7 +50,7 @@ class Comment < ApplicationRecord
 
   after_commit :instrument_create, on: :create
   after_commit :instrument_update, on: :update
-  after_commit :touch_conversation
+  after_save :touch_conversation
   after_create :send_notifications
   before_save :store_stripped_body
   before_validation :derive_format

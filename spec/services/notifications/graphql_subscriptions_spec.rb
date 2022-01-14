@@ -215,13 +215,31 @@ RSpec.describe Notifications::GraphqlSubscriptions do
     end
   end
 
+  describe 'subscription to Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED' do
+    let(:user_id) { 1 }
+
+    it 'triggers a subscription update for teamFeatureAdoptionLevel' do
+      expect(subscriptions).to receive(:trigger).with(
+        'teamFeatureAdoptionLevel',
+        { id: 1 },
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED,
+        user_id: user_id,
+        team_id: 1
+      )
+    end
+  end
+
   describe '.init' do
     context 'subscription' do
       it 'subscribes to the correct events' do
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::COMMENT_UPDATED
         )
-
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::COMMENT_CREATED
         )
@@ -240,9 +258,11 @@ RSpec.describe Notifications::GraphqlSubscriptions do
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::FUNDING_OPTIONS_UPDATED
         )
-
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::CARD_UPDATED
+        )
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED
         )
 
         described_class.init

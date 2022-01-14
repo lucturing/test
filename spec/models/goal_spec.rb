@@ -33,7 +33,7 @@
 require 'rails_helper'
 
 RSpec.describe Goal, type: :model do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_team) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let(:goal) { create(:goal, account: account, creator: user) }
@@ -52,6 +52,12 @@ RSpec.describe Goal, type: :model do
         OpenStruct.new(account_id: account.id)
       )
       goal.update!(nickname: 'New name')
+    end
+
+    it 'updates team feature adoption level' do
+      expect { goal.save }.to(
+        change { account.team.reload.feature_adoption_level }
+      )
     end
   end
 
