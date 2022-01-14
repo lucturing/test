@@ -5,11 +5,12 @@ module Mutations
 
       argument :id, ID, required: true
       argument :name, String, required: false
+      argument :reason_for_edit, String, required: false
 
       field :team, Types::TeamType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, name: nil, reason_for_edit:)
+      def resolve(id:, name: nil, reason_for_edit: nil)
         unless current_admin
           return(
             OpenStruct.new(
