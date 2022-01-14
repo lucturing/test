@@ -31,14 +31,14 @@ module Transfers
     end
 
     def force_standard?
-      from_counterparty.ach? &&
+      from_counterparty&.ach? &&
         from_counterparty&.plaid_institution_id == ONE_INS_ID
     end
 
     def from_counterparty
       return unless from_type == 'Counterparty'
 
-      Counterparty.find_by(id: from_id)
+      @from_counterparty ||= Counterparty.find_by(id: from_id)
     end
   end
 end
