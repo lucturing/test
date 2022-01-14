@@ -23,6 +23,14 @@ describe Mutations::Admin::EditUserProfile do
 
     context 'with an authenticated admin' do
       context 'updating the pfm_user' do
+        let!(:a_different_pfm_user) do
+          create(
+            :pfm_user,
+            phone_number: '3459876542',
+            email: 'notmyemail@aol.com'
+          )
+        end
+
         it 'wont update pfm_user attributes without a note' do
           user.pfm_user.update(first_name: 'bob')
           subject.resolve(id: user.id, first_name: 'john')
@@ -44,6 +52,40 @@ describe Mutations::Admin::EditUserProfile do
           user.pfm_user.update(first_name: 'bob')
           subject.resolve(id: user.id, note: 'im a note', first_name: nil)
           expect(user.pfm_user.reload.first_name).to eq 'bob'
+        end
+
+        it 'wont update and returns an error if a phone number is already in use' do
+          expect(
+            subject.resolve(
+              id: user.id,
+              note: 'im a note',
+              phone_number: '3459876542'
+            )
+          ).to eq OpenStruct.new(
+               user: nil,
+               errors: [
+                 path: %w[attributes phoneNumber],
+                 message: 'That phone number is already in-use.'
+               ]
+             )
+          expect(user.pfm_user.reload.phone_number).to_not eq '3459876542'
+        end
+
+        it 'wont update and returns an error if an email is already in use' do
+          expect(
+            subject.resolve(
+              id: user.id,
+              note: 'im a note',
+              email: 'notmyemail@aol.com'
+            )
+          ).to eq OpenStruct.new(
+               user: nil,
+               errors: [
+                 path: %w[attributes email],
+                 message: 'That email address is already in-use.'
+               ]
+             )
+          expect(user.pfm_user.reload.email).to_not eq 'notmyemail@aol.com'
         end
 
         context 'updating pfm_user and profile' do
