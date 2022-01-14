@@ -1,5 +1,9 @@
 account_ids =
-  Account.fbo.where('created_at <= ?', 1.month.ago.end_of_month).pluck(:id)
+  Account
+    .fbo
+    .not_closed
+    .where('created_at <= ?', 1.month.ago.end_of_month)
+    .pluck(:id)
 
 accounts_owed_in_cents = {}
 account_ids.map do |id|
@@ -7,22 +11,15 @@ account_ids.map do |id|
   e = 1.month.ago.end_of_month.to_date
   daily_amounts = []
   while d <= e
-    tx =
-      Tran
-        .where(account_id: id, occurred_at: d.beginning_of_day..d.end_of_day)
-        .where.not(account_balance_in_cents: nil)
-        .where.not(tp_id: nil)
-        .order(account_balance_in_cents: :desc)
-        .first
     amt =
-      tx&.account_balance_in_cents ||
-        BalanceSnapshot.find_by(
-          obj_id: id,
-          obj_type: 'Account',
-          recorded_at: d.beginning_of_month..d.end_of_month
-        )&.current_balance || 0
+      BalanceSnapshot.find_by(
+        obj_id: id,
+        obj_type: 'Account',
+        recorded_at: d.beginning_of_day..d.end_of_day
+      )&.eod_source_balance_in_cents || 0
+
     daily_amounts << (amt * (0.001 / 365))
-    d += 1
+    d += 1.day
   end
   accrued = (daily_amounts.sum / 100).round(2).to_f
   accounts_owed_in_cents[id] = accrued if accrued != 0.0
@@ -41,7 +38,7 @@ accounts_owed_in_cents.map do |account_id, interest_amount|
       code: 'interest_disbursement',
       amount_in_cents: interest_amount_in_cents,
       source: account,
-      idempotency_key: "interest-disbursement-#{account.id}-11-2021"
+      idempotency_key: "interest-disbursement-#{account.id}-12-2021"
     )
   ia.process
   internal_adjustments << ia
