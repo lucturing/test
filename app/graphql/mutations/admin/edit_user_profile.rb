@@ -126,12 +126,12 @@ module Mutations
           to_update[:ssn_last_4] = ssn.to_s.last(4)
         end
 
-        reason_for_updating = args[:note].present? ? args[:note] : nil
+        reason_for_edit = args[:note].present? ? args[:note] : nil
 
         error = validation_error(args)
         return error if error
 
-        if args[:legal_first_name]&.strip&.present? && reason_for_updating
+        if args[:legal_first_name]&.strip&.present? && reason_for_edit
           to_update[:legal_first_name] = args[:legal_first_name].strip
         end
 
@@ -241,7 +241,7 @@ module Mutations
               admin: current_admin,
               ip_address: context.dig(:log_params, :ip_address),
               browser: context.dig(:log_params, :browser),
-              note: reason_for_updating
+              note: reason_for_edit
             )
             return OpenStruct.new(user: user, errors: [])
           else
@@ -261,7 +261,7 @@ module Mutations
             admin: current_admin,
             ip_address: context.dig(:log_params, :ip_address),
             browser: context.dig(:log_params, :browser),
-            note: reason_for_updating
+            note: reason_for_edit
           )
           OpenStruct.new(user: user, errors: [])
         else
