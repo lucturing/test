@@ -31,7 +31,8 @@ module Transfers
     end
 
     def force_standard?
-      from_counterparty&.plaid_institution_id == ONE_INS_ID
+      from_counterparty.ach? &&
+        from_counterparty&.plaid_institution_id == ONE_INS_ID
     end
 
     def from_counterparty
