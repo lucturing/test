@@ -86,12 +86,14 @@ module Mutations
         )
       end
 
-      use_sameday =
-        from_type == 'Counterparty' &&
-          Transfer.where(
-            creator_id: [current_user.id, current_user.partner&.id].compact,
-            from_type: 'Counterparty'
-          ).empty?
+      derived_service =
+        ::Transfers::AchServiceDeriver.new(
+          from_type: from_type,
+          from_id: from_id,
+          user: current_user,
+          requested_service: service
+        ).derive
+
       data = {
         amount_in_cents: amount_in_cents,
         from_type: from_type,
@@ -100,7 +102,7 @@ module Mutations
         to_id: to_id,
         process_on: process_on.presence || process_at,
         process_now: process_now,
-        service: use_sameday ? Transfer::SAMEDAY_SERVICE : service,
+        service: derived_service,
         disbursements: disbursements,
         context: context,
         notes: notes
