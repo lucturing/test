@@ -1606,36 +1606,6 @@ ActiveRecord::Schema.define(version: 2022_01_14_214704) do
     t.index ["to_id", "to_type"], name: "index_recurring_transfers_on_to_id_and_to_type"
   end
 
-  create_table "referral_impressions", force: :cascade do |t|
-    t.string "token", null: false
-    t.string "ip_address"
-    t.string "os"
-    t.integer "referral_link_id", null: false
-    t.integer "referred_user_id"
-    t.integer "referred_account_id"
-    t.datetime "converted_at"
-    t.datetime "full_conversion_at"
-    t.datetime "invalidated_at"
-    t.string "invalidated_reason"
-    t.datetime "expired_at"
-    t.string "expired_reason"
-    t.date "process_on"
-    t.datetime "processed_at"
-    t.datetime "flagged_at"
-    t.string "flag_level"
-    t.datetime "previously_flagged_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["flagged_at"], name: "index_referral_impressions_on_flagged_at"
-    t.index ["invalidated_at"], name: "index_referral_impressions_on_invalidated_at"
-    t.index ["process_on", "processed_at"], name: "index_referral_impressions_on_process_on_and_processed_at"
-    t.index ["referral_link_id"], name: "index_referral_impressions_on_referral_link_id"
-    t.index ["referred_user_id"], name: "index_referral_impressions_on_referred_user_id"
-    t.index ["token", "expired_at"], name: "index_referral_impressions_on_token_and_expired_at"
-    t.index ["token", "ip_address", "os"], name: "index_referral_impressions_on_token_and_ip_address_and_os"
-    t.index ["token"], name: "index_referral_impressions_on_token"
-  end
-
   create_table "referral_links", force: :cascade do |t|
     t.integer "referral_offer_id", null: false
     t.integer "owner_id", null: false
@@ -1650,6 +1620,36 @@ ActiveRecord::Schema.define(version: 2022_01_14_214704) do
     t.index ["owner_id", "owner_type"], name: "index_referral_links_on_owner_id_and_owner_type"
     t.index ["referral_offer_id"], name: "index_referral_links_on_referral_offer_id"
     t.index ["slug"], name: "index_referral_links_on_slug", unique: true
+  end
+
+  create_table "referral_logs", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "ip_address"
+    t.string "os"
+    t.integer "referral_link_id", null: false
+    t.integer "referred_user_id"
+    t.integer "referred_account_id"
+    t.datetime "converted_at"
+    t.datetime "converted_full_at"
+    t.datetime "invalidated_at"
+    t.string "invalidated_reason"
+    t.datetime "expired_at"
+    t.string "expired_reason"
+    t.date "process_on"
+    t.datetime "processed_at"
+    t.datetime "flagged_at"
+    t.string "flag_level"
+    t.datetime "previously_flagged_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["flagged_at"], name: "index_referral_logs_on_flagged_at"
+    t.index ["invalidated_at"], name: "index_referral_logs_on_invalidated_at"
+    t.index ["process_on", "processed_at"], name: "index_referral_logs_on_process_on_and_processed_at"
+    t.index ["referral_link_id"], name: "index_referral_logs_on_referral_link_id"
+    t.index ["referred_user_id"], name: "index_referral_logs_on_referred_user_id"
+    t.index ["token", "expired_at"], name: "index_referral_logs_on_token_and_expired_at"
+    t.index ["token", "ip_address", "os"], name: "index_referral_logs_on_token_and_ip_address_and_os"
+    t.index ["token"], name: "index_referral_logs_on_token"
   end
 
   create_table "referral_offers", force: :cascade do |t|

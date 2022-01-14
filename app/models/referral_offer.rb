@@ -16,4 +16,5 @@
 #  updated_at                                      :datetime         not null
 #
 class ReferralOffer < ApplicationRecord
+  has_many :referral_links
 end

@@ -21,4 +21,7 @@
 #  index_referral_links_on_slug                     (slug) UNIQUE
 #
 class ReferralLink < ApplicationRecord
+  belongs_to :referral_offer
+  belongs_to :owner, polymorphic: true
+  has_many :referral_logs
 end

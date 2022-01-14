@@ -1,14 +1,14 @@
 # == Schema Information
 #
-# Table name: referral_impressions
+# Table name: referral_logs
 #
 #  id                    :bigint           not null, primary key
 #  converted_at          :datetime
+#  converted_full_at     :datetime
 #  expired_at            :datetime
 #  expired_reason        :string
 #  flag_level            :string
 #  flagged_at            :datetime
-#  full_conversion_at    :datetime
 #  invalidated_at        :datetime
 #  invalidated_reason    :string
 #  ip_address            :string
@@ -25,17 +25,17 @@
 #
 # Indexes
 #
-#  index_referral_impressions_on_flagged_at                   (flagged_at)
-#  index_referral_impressions_on_invalidated_at               (invalidated_at)
-#  index_referral_impressions_on_process_on_and_processed_at  (process_on,processed_at)
-#  index_referral_impressions_on_referral_link_id             (referral_link_id)
-#  index_referral_impressions_on_referred_user_id             (referred_user_id)
-#  index_referral_impressions_on_token                        (token)
-#  index_referral_impressions_on_token_and_expired_at         (token,expired_at)
-#  index_referral_impressions_on_token_and_ip_address_and_os  (token,ip_address,os)
+#  index_referral_logs_on_flagged_at                   (flagged_at)
+#  index_referral_logs_on_invalidated_at               (invalidated_at)
+#  index_referral_logs_on_process_on_and_processed_at  (process_on,processed_at)
+#  index_referral_logs_on_referral_link_id             (referral_link_id)
+#  index_referral_logs_on_referred_user_id             (referred_user_id)
+#  index_referral_logs_on_token                        (token)
+#  index_referral_logs_on_token_and_expired_at         (token,expired_at)
+#  index_referral_logs_on_token_and_ip_address_and_os  (token,ip_address,os)
 #
 require 'rails_helper'
 
-RSpec.describe ReferralImpression, type: :model do
+RSpec.describe ReferralLog, type: :model do
   pending "add some examples to (or delete) #{__FILE__}"
 end
