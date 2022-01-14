@@ -231,7 +231,7 @@ module Mutations
               }
             )
 
-            if to_update.keys.size === 1 && args[:legal_first_name].present?
+            if to_update.keys.size > 0 && reason_for_edit
               profile.update(to_update)
             end
 
