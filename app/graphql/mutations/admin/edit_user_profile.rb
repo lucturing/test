@@ -4,6 +4,7 @@ module Mutations
       description 'edit user profile and pfm user attributes'
 
       argument :id, ID, required: true
+      argument :anniversary, String, required: false
       argument :date_of_birth, String, required: false
       argument :street_address_1, String, required: false
       argument :street_address_2, String, required: false
@@ -62,6 +63,10 @@ module Mutations
               errors: [error_response('id', 'could not be found')]
             )
           )
+        end
+
+        if args[:anniversary].present?
+          to_update[:anniversary] = args[:anniversary]
         end
 
         if args[:street_address_1].present?
