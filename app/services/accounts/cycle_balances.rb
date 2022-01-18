@@ -9,11 +9,11 @@ module Accounts
     end
 
     def range_start
-      Date.parse("#{year}-#{month}-01").beginning_of_day
+      start_date.beginning_of_month
     end
 
     def range_end
-      range_start.end_of_day
+      range_start.end_of_month
     end
 
     def month_snapshot
