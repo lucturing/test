@@ -1,6 +1,7 @@
 module TranEvents
   module Processors
     class Hold
+      EXTERNAL_TYPE = 'hold'
       attr_reader :tran_event, :data, :tx
 
       def initialize(tran_event:, data:)
