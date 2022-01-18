@@ -17,14 +17,11 @@
 #
 FactoryBot.define do
   factory :referral_offer do
-    name { "MyString" }
-    referrer_payout_in_cents { 1 }
-    referred_payout_in_cents { 1 }
-    max_referrer_payout_in_cents { 1 }
-    conversion_trigger { "MyString" }
-    days_from_impression_to_conversion_trigger { 1 }
-    payout_trigger { "MyString" }
-    days_from_conversion_to_payout { 1 }
-    fraud_monitoring_level { "MyString" }
+    name { Faker::Company.catch_phrase }
+    referred_payout_in_cents { rand(1_00..50_00) }
+    referrer_payout_in_cents { rand(1_00..50_00) }
+    max_referrer_payout_in_cents { 1_000_00 }
+    day_limit_from_impression_to_conversion_trigger { rand(10_00..60_00) }
+    day_limit_from_conversion_to_payout { rand(10_00..60_00) }
   end
 end

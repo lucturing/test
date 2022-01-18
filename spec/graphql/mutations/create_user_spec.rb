@@ -99,6 +99,29 @@ describe Mutations::CreateUser do
           ).to eq true
         end
 
+        it 'associates user with a referral log if token is provided' do
+          referral_log = create :referral_log
+          expect {
+            subject.resolve(
+              email: email,
+              password: password,
+              referrer_token: referral_log.token
+            )
+          }.to change { referral_log.reload.referred_user }
+            .from(nil)
+            .to(a_kind_of(User))
+        end
+
+        it 'does not associate user with a referral log w/bad token' do
+          expect {
+            subject.resolve(
+              email: email,
+              password: password,
+              referrer_token: 'garbage'
+            )
+          }.to_not change { ReferralLog.all.to_a }
+        end
+
         it 'creates an analytics event for the user' do
           user = subject.resolve(email: email, password: password).user
           expect(user.analytics_events.count).to eq 1

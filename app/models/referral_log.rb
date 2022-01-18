@@ -36,10 +36,12 @@
 #
 class ReferralLog < ApplicationRecord
   belongs_to :referral_link
+  belongs_to :referred_user, class_name: 'User', optional: true
 
   scope :not_expired, -> { where(expired_at: nil) }
   scope :impressions, -> { where(referred_user_id: nil) }
   scope :converted, -> { where.not(converted_at: nil) }
+  scope :not_converted, -> { where(converted_at: nil) }
   scope :fully_converted, -> { where.not(converted_full_at: nil) }
   scope :not_processed, -> { where(processed_at: nil) }
 
