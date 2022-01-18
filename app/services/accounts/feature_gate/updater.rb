@@ -33,7 +33,7 @@ module Accounts
       end
 
       def enabled_features
-        (account.enabled_bank_features + [feature]).uniq
+        (account.enabled_bank_features + [feature]).uniq.compact
       end
 
       def qualified?
