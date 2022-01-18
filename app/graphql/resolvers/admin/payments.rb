@@ -3,7 +3,7 @@ module Resolvers
     class Payments < BaseResolver
       PER_PAGE = 30
       argument :account_id, ID, required: true
-      argument :provider, String, required: true
+      argument :provider, Types::Enum::AchProviderType, required: true
       argument :page, Integer, required: false
 
       type Types::AdminTransfersPaginationType, null: true

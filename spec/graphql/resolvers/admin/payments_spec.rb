@@ -24,6 +24,18 @@ describe Resolvers::Admin::Payments do
     )
   end
 
+  # let!(:wire) do
+  #   create(
+  #     :transfer,
+  #     from: account,
+  #     to: cp,
+  #     creator: user,
+  #     amount_in_cents: 10_000,
+  #     context: 'paysomeone',
+  #     provider: 'wire'
+  #   )
+  # end
+
   describe '#resolve' do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
@@ -96,20 +108,21 @@ describe Resolvers::Admin::Payments do
       end
 
       it 'should return the expected response' do
-        expect(response.data['adminPayments']['transfers']).to eq(
-          [
-            {
-              'id' => xfer.id.to_s,
-              'from' => {
-                'id' => xfer.from.id.to_s
-              },
-              'to' => {
-                'id' => xfer.to.id.to_s
-              },
-              'amountInCents' => xfer.amount_in_cents
-            }
-          ]
-        )
+        binding.pry
+        # expect(response.data['adminPayments']['transfers']).to eq(
+        #   [
+        #     {
+        #       'id' => xfer.id.to_s,
+        #       'from' => {
+        #         'id' => xfer.from.id.to_s
+        #       },
+        #       'to' => {
+        #         'id' => xfer.to.id.to_s
+        #       },
+        #       'amountInCents' => xfer.amount_in_cents
+        #     }
+        #   ]
+        # )
       end
     end
   end
