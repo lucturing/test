@@ -53,7 +53,8 @@ module Mutations
               limit_type: xfer.limit_type,
               date: xfer.process_on,
               process_now: xfer.process_now,
-              amount_in_cents: amount_in_cents
+              amount_in_cents: amount_in_cents,
+              obj_id_being_edited: xfer.id
             )
 
           if checker.insufficient_funds?

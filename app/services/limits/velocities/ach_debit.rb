@@ -22,6 +22,7 @@ module Limits
           )
           .not_canceled
           .not_errored
+          .where.not(id: ignored_object_ids)
       end
     end
   end
