@@ -2,13 +2,24 @@ module Limits
   module Velocities
     class Base
       NSF = { amount_in_cents: 'NSF' }
-      attr_reader :account, :errors, :velocities, :from, :process_now
+      attr_reader :account,
+                  :errors,
+                  :velocities,
+                  :from,
+                  :process_now,
+                  :ignored_object_ids
 
-      def initialize(account:, process_now: false, from: nil)
+      def initialize(
+        account:,
+        process_now: false,
+        from: nil,
+        ignored_object_ids: []
+      )
         @account = account
         @process_now = process_now
         @from = from || account
         @errors = []
+        @ignored_object_ids = ignored_object_ids
         @velocities = {}
       end
 

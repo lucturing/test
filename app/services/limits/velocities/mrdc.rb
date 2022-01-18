@@ -13,10 +13,13 @@ module Limits
       end
 
       def records(range:)
-        CheckDeposit.where(
-          account: account,
-          created_at: range.first.beginning_of_day..range.last.end_of_day
-        ).not_errored
+        CheckDeposit
+          .where(
+            account: account,
+            created_at: range.first.beginning_of_day..range.last.end_of_day
+          )
+          .not_errored
+          .where.not(id: ignored_object_ids)
       end
     end
   end
