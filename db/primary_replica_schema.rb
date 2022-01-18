@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_14_162114) do
+ActiveRecord::Schema.define(version: 2022_01_14_214704) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1606,6 +1606,66 @@ ActiveRecord::Schema.define(version: 2022_01_14_162114) do
     t.index ["to_id", "to_type"], name: "index_recurring_transfers_on_to_id_and_to_type"
   end
 
+  create_table "referral_links", force: :cascade do |t|
+    t.integer "referral_offer_id", null: false
+    t.integer "owner_id", null: false
+    t.string "owner_type", null: false
+    t.string "slug", null: false
+    t.datetime "deactivated_at"
+    t.datetime "flagged_at"
+    t.string "flag_level"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["owner_id", "owner_type", "deactivated_at"], name: "by_deactivated_for_owner_idx"
+    t.index ["owner_id", "owner_type"], name: "index_referral_links_on_owner_id_and_owner_type"
+    t.index ["referral_offer_id"], name: "index_referral_links_on_referral_offer_id"
+    t.index ["slug"], name: "index_referral_links_on_slug", unique: true
+  end
+
+  create_table "referral_logs", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "ip_address"
+    t.string "os"
+    t.integer "referral_link_id", null: false
+    t.integer "referred_user_id"
+    t.integer "referred_account_id"
+    t.datetime "converted_at"
+    t.datetime "converted_full_at"
+    t.datetime "invalidated_at"
+    t.string "invalidated_reason"
+    t.datetime "expired_at"
+    t.string "expired_reason"
+    t.date "process_on"
+    t.datetime "processed_at"
+    t.datetime "flagged_at"
+    t.string "flag_level"
+    t.datetime "previously_flagged_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["flagged_at"], name: "index_referral_logs_on_flagged_at"
+    t.index ["invalidated_at"], name: "index_referral_logs_on_invalidated_at"
+    t.index ["process_on", "processed_at"], name: "index_referral_logs_on_process_on_and_processed_at"
+    t.index ["referral_link_id"], name: "index_referral_logs_on_referral_link_id"
+    t.index ["referred_user_id"], name: "index_referral_logs_on_referred_user_id"
+    t.index ["token", "expired_at"], name: "index_referral_logs_on_token_and_expired_at"
+    t.index ["token", "ip_address", "os"], name: "index_referral_logs_on_token_and_ip_address_and_os"
+    t.index ["token"], name: "index_referral_logs_on_token"
+  end
+
+  create_table "referral_offers", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "referrer_payout_in_cents", default: 0, null: false
+    t.integer "referred_payout_in_cents", default: 0, null: false
+    t.integer "max_referrer_payout_in_cents", default: 0, null: false
+    t.string "conversion_trigger", default: "account_approved", null: false
+    t.string "payout_trigger", default: "first_direct_deposit", null: false
+    t.integer "day_limit_from_impression_to_conversion_trigger", default: 30, null: false
+    t.integer "day_limit_from_conversion_to_payout", default: 60, null: false
+    t.string "fraud_risk", default: "user", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "relationships", force: :cascade do |t|
     t.text "user_ids", default: [], array: true
     t.datetime "active_at"
@@ -2143,7 +2203,7 @@ ActiveRecord::Schema.define(version: 2022_01_14_162114) do
   add_foreign_key "teams", "users", column: "creator_id"
 
   create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
-      SELECT (timezone('EST'::text, timezone('UTC'::text, u.created_at)))::timestamp(6) without time zone AS created_at,
+      SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'EST'::text))::timestamp(6) without time zone AS created_at,
       u.id AS user_id,
       (count(app.id) > 0) AS account_app_exists,
       (count(app.id) FILTER (WHERE ((app.status)::text = 'approved'::text)) > 0) AS app_approved,
@@ -2182,7 +2242,7 @@ ActiveRecord::Schema.define(version: 2022_01_14_162114) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2244,7 +2304,7 @@ ActiveRecord::Schema.define(version: 2022_01_14_162114) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

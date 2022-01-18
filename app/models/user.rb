@@ -126,6 +126,7 @@ class User < ApplicationRecord
   has_many :payment_digests
   has_many :risk_datum, as: :source
   has_many :link_logs
+  has_many :referral_links, as: :owner
 
   %i[
     first_name
