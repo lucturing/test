@@ -25,7 +25,7 @@ RSpec.describe CheckDeposits::Updater do
       account: account
     }
   end
-  let(:deposit) { CheckDeposit.create(args) }
+  let(:deposit) { CheckDeposit.create(args.merge(created_at: 5.minutes.ago)) }
   let(:subject) { described_class.new(check_deposit: deposit) }
 
   describe '#new' do

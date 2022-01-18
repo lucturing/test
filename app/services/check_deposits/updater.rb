@@ -17,6 +17,12 @@ module CheckDeposits
       # end
     end
 
+    # if the check deposit was created in the last 5 mins, we're still waiting on initial errors from
+    # CheckAlt and TP. Using 5 mins to allow for user uploading check images time.
+    def newly_created?
+      (Time.current - 5.minutes) < obj.created_at
+    end
+
     def process
       previous_status = obj.tp_status
 
@@ -32,13 +38,15 @@ module CheckDeposits
       return true if obj.no_error_notify
 
       if previous_status != 'error' && obj.tp_status == 'error'
-        ActivityEvent.create(
-          user: obj.creator,
-          event: Activity::CheckDeposits::DepositError::EVENT,
-          meta: {
-            id: obj.id
-          }
-        )
+        unless newly_created?
+          ActivityEvent.create(
+            user: obj.creator,
+            event: Activity::CheckDeposits::DepositError::EVENT,
+            meta: {
+              id: obj.id
+            }
+          )
+        end
       elsif previous_status != 'returned' && obj.tp_status == 'returned'
         ActivityEvent.create(
           user: obj.creator,
