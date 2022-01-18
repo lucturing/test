@@ -36,16 +36,32 @@
 #
 class ReferralLog < ApplicationRecord
   belongs_to :referral_link
+  has_one :referral_offer, through: :referral_link
   belongs_to :referred_user, class_name: 'User', optional: true
+  belongs_to :referred_account, class_name: 'Account', optional: true
 
   scope :not_expired, -> { where(expired_at: nil) }
   scope :impressions, -> { where(referred_user_id: nil) }
   scope :converted, -> { where.not(converted_at: nil) }
   scope :not_converted, -> { where(converted_at: nil) }
+  scope :partially_converted, -> { converted.where(converted_full_at: nil) }
   scope :fully_converted, -> { where.not(converted_full_at: nil) }
   scope :not_processed, -> { where(processed_at: nil) }
+  scope :not_claimed, -> { where(referred_user: nil) }
 
   scope :for_processing_on, ->(date) { not_processed.where(process_on: date) }
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
+
+  def impression_expired?
+    created_at +
+      referral_offer.day_limit_from_impression_to_conversion_trigger.days <
+      Date.current
+  end
+
+  def conversion_expired?
+    return false if converted_at.blank?
+    converted_at + referral_offer.day_limit_from_conversion_to_payout.days <
+      Date.current
+  end
 end

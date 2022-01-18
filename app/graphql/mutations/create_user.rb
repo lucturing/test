@@ -100,7 +100,7 @@ module Mutations
         SlackNotifier.send(notif_msg, user_activity: true)
 
         if referrer_token.present?
-          Referrals::Conversion.new(token: referrer_token, user: user).convert
+          Referrals::Conversion.new(token: referrer_token, user: user).record
         end
 
         OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
