@@ -66,7 +66,15 @@ module Mutations
         end
 
         if args[:anniversary].present?
-          to_update[:anniversary] = args[:anniversary]
+          if (
+               begin
+                 Date.parse(args[:anniversary])
+               rescue ArgumentError
+                 false
+               end
+             )
+            to_update[:anniversary] = args[:anniversary]
+          end
         end
 
         if args[:street_address_1].present?
@@ -235,23 +243,23 @@ module Mutations
                 updates: to_update_pfm_user.keys
               }
             )
-
-            if to_update.keys.size > 0 && reason_for_edit
-              profile.update(to_update)
-            end
-
-            AdminLog.create(
-              action: 'Mutations::Admin::EditUserProfile',
-              params: args,
-              admin: current_admin,
-              ip_address: context.dig(:log_params, :ip_address),
-              browser: context.dig(:log_params, :browser),
-              note: reason_for_edit
-            )
-            return OpenStruct.new(user: user, errors: [])
-          else
-            return OpenStruct.new(user: user, errors: model_errors(user))
           end
+
+          if to_update.keys.size > 0 && reason_for_edit
+            profile.update(to_update)
+          end
+
+          AdminLog.create(
+            action: 'Mutations::Admin::EditUserProfile',
+            params: args,
+            admin: current_admin,
+            ip_address: context.dig(:log_params, :ip_address),
+            browser: context.dig(:log_params, :browser),
+            note: reason_for_edit
+          )
+          return OpenStruct.new(user: user, errors: [])
+        else
+          return OpenStruct.new(user: user, errors: model_errors(user))
         end
 
         if to_update.keys.size > 0 && profile.update(to_update)
