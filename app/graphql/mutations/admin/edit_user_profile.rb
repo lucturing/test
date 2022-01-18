@@ -78,21 +78,20 @@ module Mutations
         end
 
         if args[:street_address_1].present?
-          to_update[:street_address_1] = args[:street_address_1]
+          to_update[:street_address_1] = args[:street_address_1].strip
         end
         if args[:street_address_2] != nil
-          to_update[:street_address_2] = args[:street_address_2]
+          to_update[:street_address_2] = args[:street_address_2].strip
         end
         if args[:street_address1].present?
-          to_update[:street_address_1] = args[:street_address1]
+          to_update[:street_address_1] = args[:street_address1].strip
         end
         if args[:street_address2] != nil
-          to_update[:street_address_2] = args[:street_address2]
+          to_update[:street_address_2] = args[:street_address2].strip
         end
-        if args[:city].present? && to_update[:city] = args[:city]
-        end
-        to_update[:state] = args[:state] if args[:state].present?
-        to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
+        to_update[:city] = args[:city].strip if args[:city].present?
+        to_update[:state] = args[:state].strip if args[:state].present?
+        to_update[:zipcode] = args[:zipcode].strip if args[:zipcode].present?
 
         if args[:date_of_birth].present?
           if (
@@ -112,24 +111,18 @@ module Mutations
         if args[:mailing_street_address_2] != nil
           to_update[:mailing_street_address_2] = args[:mailing_street_address_2]
         end
-        if args[:mailing_street_address1].present?
-          to_update[:mailing_street_address_1] = args[:mailing_street_address1]
-        end
-        if args[:mailing_street_address2] != nil
-          to_update[:mailing_street_address_2] = args[:mailing_street_address2]
-        end
         if args[:mailing_city].present? &&
              args[:mailing_city].gsub(/[^0-9A-Za-z\s-]/, '') ==
-               args[:mailing_city]
-          to_update[:mailing_city] = args[:mailing_city]
+               args[:mailing_city].strip
+          to_update[:mailing_city] = args[:mailing_city].strip
         end
         if args[:mailing_state].present? &&
              args[:mailing_state].gsub(/[^0-9A-Za-z\s-]/, '') ==
-               args[:mailing_state]
-          to_update[:mailing_state] = args[:mailing_state]
+               args[:mailing_state].strip
+          to_update[:mailing_state] = args[:mailing_state].strip
         end
         if args[:mailing_zipcode].present?
-          to_update[:mailing_zipcode] = args[:mailing_zipcode]
+          to_update[:mailing_zipcode] = args[:mailing_zipcode].strip
         end
 
         if args[:ssn].present?
@@ -139,17 +132,16 @@ module Mutations
           to_update[:ssn_last_4] = ssn.to_s.last(4)
         end
 
-        reason_for_edit = args[:note].present? ? args[:note] : nil
-
         error = validation_error(args)
         return error if error
 
-        if args[:legal_first_name]&.strip&.present? && reason_for_edit
-          to_update[:legal_first_name] = args[:legal_first_name].strip
-        end
-
         if args[:note].present?
           to_update_pfm_user = {}
+
+          if args[:legal_first_name].present?
+            to_update[:legal_first_name] =
+              convert_quotes(args[:legal_first_name].strip)
+          end
 
           if args[:first_name].present?
             to_update_pfm_user[:first_name] =
@@ -161,11 +153,10 @@ module Mutations
               convert_quotes(args[:last_name].strip)
           end
 
-          if args[:email].present? && user.email != args[:email]
+          if args[:email].present? && user.email != args[:email].strip
             if PfmUser
-                 .where(email: args[:email])
+                 .where(email: args[:email].strip)
                  .where.not(id: user.pfm_user.id)
-                 .map(&:user)
                  .present?
               return(
                 OpenStruct.new(
@@ -179,7 +170,7 @@ module Mutations
                 )
               )
             else
-              if Invitation.unclaimed.where(email: args[:email]).exists?
+              if Invitation.unclaimed.where(email: args[:email].strip).exists?
                 return(
                   OpenStruct.new(
                     user: nil,
@@ -192,17 +183,16 @@ module Mutations
                   )
                 )
               else
-                to_update_pfm_user[:email] = args[:email]
+                to_update_pfm_user[:email] = args[:email].strip
               end
             end
           end
 
           if args[:phone_number].present? &&
-               user.phone_number != args[:phone_number]
+               user.phone_number != args[:phone_number].strip
             if PfmUser
-                 .where(phone_number: args[:phone_number])
-                 .where.not(id: user.pfm_user.id)
-                 .map(&:user)
+                 .where(phone_number: args[:phone_number].strip)
+                 .where.not(id: user.pfm_user_id)
                  .present?
               return(
                 OpenStruct.new(
@@ -216,37 +206,42 @@ module Mutations
                 )
               )
             else
-              if Invitation.unclaimed.where(email: args[:email]).exists?
+              if Invitation
+                   .unclaimed
+                   .where(phone_number: args[:phone_number].strip)
+                   .exists?
                 return(
                   OpenStruct.new(
                     user: nil,
                     errors: [
                       error_response(
-                        'email',
+                        'phone_number',
                         'That phone number has an unclaimed invitation.'
                       )
                     ]
                   )
                 )
               else
-                to_update_pfm_user[:phone_number] = args[:phone_number]
+                to_update_pfm_user[:phone_number] = args[:phone_number].strip
               end
             end
           end
 
-          if to_update_pfm_user.keys.size > 0 &&
-               user.pfm_user.update(to_update_pfm_user)
-            log_event(
-              name: 'pfm-user-updated',
-              source: 'Mutations::Admin::EditUserProfile',
-              data: {
-                updates: to_update_pfm_user.keys
-              }
-            )
+          if to_update_pfm_user.keys.present?
+            unless user.pfm_user.update(to_update_pfm_user)
+              return OpenStruct.new(user: user, errors: model_errors(user))
+            end
           end
 
-          if to_update.keys.size > 0 && reason_for_edit
-            profile.update(to_update)
+          if to_update.keys.present?
+            unless profile.update(to_update)
+              return OpenStruct.new(user: user, errors: model_errors(user))
+            end
+          end
+
+          if profile.saved_change_to_address? ||
+               profile.saved_change_to_mailing_address?
+            Users::UpdateTpAddressJob.perform_later(user_id: user.id)
           end
 
           AdminLog.create(
@@ -255,13 +250,14 @@ module Mutations
             admin: current_admin,
             ip_address: context.dig(:log_params, :ip_address),
             browser: context.dig(:log_params, :browser),
-            note: reason_for_edit
+            note: args[:note]
           )
+
+          # IF there is a note, we hard return here if all is successful.
           return OpenStruct.new(user: user, errors: [])
-        else
-          return OpenStruct.new(user: user, errors: model_errors(user))
         end
 
+        # IF there is no note, we continue normal updates to profile only
         if to_update.keys.size > 0 && profile.update(to_update)
           if profile.saved_change_to_address? ||
                profile.saved_change_to_mailing_address?
@@ -274,7 +270,7 @@ module Mutations
             admin: current_admin,
             ip_address: context.dig(:log_params, :ip_address),
             browser: context.dig(:log_params, :browser),
-            note: reason_for_edit
+            note: args[:note]
           )
           OpenStruct.new(user: user, errors: [])
         else
@@ -284,7 +280,7 @@ module Mutations
 
       def validation_error(args)
         if args[:first_name]
-          unless valid_name?(convert_quotes(args[:first_name]))
+          unless valid_name?(convert_quotes(args[:first_name].strip))
             return(
               OpenStruct.new(
                 user: nil,
@@ -300,7 +296,7 @@ module Mutations
         end
 
         if args[:legal_first_name]&.present?
-          unless valid_name?(convert_quotes(args[:legal_first_name]))
+          unless valid_name?(convert_quotes(args[:legal_first_name].strip))
             return(
               OpenStruct.new(
                 user: nil,
@@ -316,7 +312,7 @@ module Mutations
         end
 
         if args[:last_name]
-          unless valid_name?(convert_quotes(args[:last_name]))
+          unless valid_name?(convert_quotes(args[:last_name].strip))
             return(
               OpenStruct.new(
                 user: nil,
