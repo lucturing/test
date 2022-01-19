@@ -427,7 +427,7 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  context 'when an account has funding initiated for the first time', :focus do
+  context 'when an account has funding initiated for the first time' do
     let!(:account) { create :account, :with_team, initially_funded_at: nil }
 
     context 'first transfer scheduled' do
