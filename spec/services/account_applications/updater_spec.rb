@@ -206,6 +206,42 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         end
       end
 
+      describe 'referral conversion' do
+        it 'converts no logs if there arent any for either user' do
+          expect { subject.process }.to_not(
+            change { ReferralLog.all.map(&:attributes) }
+          )
+        end
+
+        context 'users have referral logs' do
+          let!(:referral_log) { create :referral_log, referred_user: partner }
+          let!(:referral_log_2) do
+            create :referral_log,
+                   created_at: 10.minutes.ago,
+                   referred_user: primary_user
+          end
+
+          it 'converts the most recent referral log' do
+            expect { subject.process }.to(
+              change do
+                  [referral_log.reload, referral_log_2.reload].pluck(
+                    :converted_at,
+                    :referred_account_id,
+                    :invalidated_at
+                  )
+                end
+                .from([[nil, nil, nil], [nil, nil, nil]])
+                .to(
+                  [
+                    [a_kind_of(Time), account.id, nil],
+                    [nil, nil, a_kind_of(Time)]
+                  ]
+                )
+            )
+          end
+        end
+      end
+
       describe 'notifications' do
         context 'notifications skipped' do
           let(:account_application) do
