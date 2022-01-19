@@ -8,6 +8,11 @@ module Mutations
     argument :duuid, String, required: false
     argument :platform, String, required: false
     argument :source_location, String, required: false
+    argument :referrer_token,
+             String,
+             required: false,
+             description:
+               'Unique token that can be used to associate this user to a referral link for attribution'
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -19,7 +24,8 @@ module Mutations
       global_id: nil,
       duuid: nil,
       platform: 'mobile',
-      source_location: nil
+      source_location: nil,
+      referrer_token: nil
     )
       errors = []
 
@@ -92,6 +98,11 @@ module Mutations
         notif_msg += 'Notes: none'
 
         SlackNotifier.send(notif_msg, user_activity: true)
+
+        if referrer_token.present?
+          Referrals::Conversion.new(token: referrer_token, user: user).record
+        end
+
         OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
       else
         OpenStruct.new(

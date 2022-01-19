@@ -22,12 +22,8 @@
 #
 FactoryBot.define do
   factory :referral_link do
-    referral_offer_id { 1 }
-    owner_id { 1 }
-    owner_type { "MyString" }
-    slug { "MyString" }
-    deactivated_at { "2022-01-14 15:15:35" }
-    flagged_at { "2022-01-14 15:15:35" }
-    flag_level { "MyString" }
+    association(:referral_offer)
+    owner { create :user }
+    slug { SecureRandom.hex(3) }
   end
 end

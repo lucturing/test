@@ -36,22 +36,7 @@
 #
 FactoryBot.define do
   factory :referral_log do
-    token { 'MyString' }
-    ip_address { 'MyString' }
-    os { 'MyString' }
-    referral_link_id { 1 }
-    referred_user_id { 1 }
-    referred_account_id { 1 }
-    converted_at { '2022-01-14 16:47:04' }
-    full_conversion_at { '2022-01-14 16:47:04' }
-    invalidated_at { '2022-01-14 16:47:04' }
-    invalidated_reason { 'MyString' }
-    expired_at { '2022-01-14 16:47:04' }
-    expired_reason { 'MyString' }
-    process_on { '2022-01-14' }
-    processed_at { '2022-01-14 16:47:04' }
-    flagged_at { '2022-01-14 16:47:04' }
-    flag_level { 'MyString' }
-    previously_flagged_at { '2022-01-14 16:47:04' }
+    token { SecureRandom.uuid }
+    association(:referral_link)
   end
 end

@@ -37,5 +37,53 @@
 require 'rails_helper'
 
 RSpec.describe ReferralLog, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:referral_offer) do
+    create :referral_offer,
+           day_limit_from_conversion_to_payout: 5,
+           day_limit_from_impression_to_conversion_trigger: 2
+  end
+
+  describe '#impression_expired?' do
+    let!(:log) { create :referral_log, referral_offer: referral_offer }
+
+    it 'returns false' do
+      expect(log.impression_expired?).to be false
+    end
+
+    context 'when the log was created long ago (past conversion limit)' do
+      let!(:log) do
+        create :referral_log,
+               created_at: 3.days.ago,
+               referral_offer: referral_offer
+      end
+
+      it 'returns true' do
+        expect(log.impression_expired?).to be true
+      end
+    end
+  end
+
+  describe '#conversion_expired?' do
+    let!(:log) do
+      create :referral_log,
+             converted_at: 5.days.ago,
+             referral_offer: referral_offer
+    end
+
+    it 'returns false' do
+      expect(log.conversion_expired?).to be false
+    end
+
+    context 'when the log was converted long ago (past payout limit)' do
+      let!(:log) do
+        create :referral_log,
+               converted_at: 10.days.ago,
+               referral_offer: referral_offer
+      end
+
+      it 'returns true' do
+        expect(log.conversion_expired?).to be true
+      end
+    end
+  end
 end
