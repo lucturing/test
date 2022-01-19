@@ -59,6 +59,8 @@ module Counterparties
           last_balance_updates_at: Time.now.utc
         )
       end
+    rescue ActiveModel::RangeError
+      false
     end
 
     def upstream_balance_data
