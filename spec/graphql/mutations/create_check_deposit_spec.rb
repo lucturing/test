@@ -22,6 +22,8 @@ describe Mutations::CreateCheckDeposit do
     }
   end
 
+  before { user.profile.update(rdc_jan_2022_attestation_at: Time.current) }
+
   describe '#resolve' do
     context 'user is not signed in' do
       let(:ctx) { { current_user: nil } }
