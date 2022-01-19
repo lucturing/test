@@ -67,6 +67,8 @@ module PlaidApi
         retry: false,
         success: true
       }
+    rescue Faraday::TimeoutError, Faraday::ConnectionFailed
+      { response: nil, retry: true, success: false }
     rescue *PlaidApi::Base::RESCUABLE => e
       error = PlaidApi::ApiError.new(error: e)
 

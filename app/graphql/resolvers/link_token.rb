@@ -69,7 +69,7 @@ module Resolvers
       response =
         begin
           client.link_token.create(args)
-        rescue Plaid::InvalidInputError => e
+        rescue Plaid::InvalidInputError, Plaid::ItemError => e
           { error_code: e.error_code, message: e.message, link_token: nil }
         end
       LinkLog.create(
