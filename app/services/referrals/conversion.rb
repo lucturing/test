@@ -50,12 +50,12 @@ module Referrals
 
     def unclaimed_log
       @unclaimed_log ||=
-        ReferralLog.not_expired.not_claimed.find_by(token: token)
+        ReferralLog.not_expired.not_claimed.valid.find_by(token: token)
     end
 
     def existing_referral_log
       @existing_referral_log ||=
-        ReferralLog.not_expired.find_by(referred_user: user)
+        ReferralLog.not_expired.valid.find_by(referred_user: user)
     end
 
     def log_blank_account_conversion
