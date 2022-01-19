@@ -65,6 +65,7 @@
 
 class User < ApplicationRecord
   include ProductTestable
+  include ApplicationHelper
 
   LOGIN_RETRY_LIMIT = 5
   TWO_FACTOR_EXPIRATION = 5
@@ -654,5 +655,10 @@ class User < ApplicationRecord
     else
       nil
     end
+  end
+
+  def referral_share_link
+    active_link = referral_links.active.first
+    route_to_askzeta("invite/#{active_link.slug}") if active_link&.slug.present?
   end
 end

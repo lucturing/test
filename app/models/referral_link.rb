@@ -25,6 +25,8 @@ class ReferralLink < ApplicationRecord
   belongs_to :owner, polymorphic: true
   has_many :referral_logs
 
+  scope :active, -> { where(deactivated_at: nil) }
+
   def deactivated?
     deactivated_at.present?
   end

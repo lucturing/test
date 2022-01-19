@@ -34,6 +34,7 @@ describe Resolvers::CurrentUser do
             accountApplications {
               id
             }
+            referralShareLink
             awaitingDocumentation
             completedOnboardingAt
             email
@@ -168,6 +169,7 @@ describe Resolvers::CurrentUser do
             'editable' => true,
             'dec2021AttestationAt' => nil
           },
+          'referralShareLink' => nil,
           'userType' => user.user_type,
           'seenFtes' => user.seen_ftes,
           'teamName' => nil,
