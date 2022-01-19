@@ -9,7 +9,7 @@ module Accounts
 
       # only enabled for team members
       def qualified?
-        account.bank.has_feature?(:mrdc) && account.users.first.team_member?
+        account.bank.has_feature?(:mrdc) && account.users.first&.team_member?
       end
     end
   end
