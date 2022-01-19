@@ -57,7 +57,7 @@ module Mutations
             errors: [
               error_response(
                 'user',
-                'You must agree to our updated deposit agreement before you can deposit a check. Please update your app and try again.'
+                "You'll need to update your app to get access to Mobile Check Deposit."
               )
             ]
           )
