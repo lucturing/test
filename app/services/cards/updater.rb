@@ -150,10 +150,20 @@ module Cards
             @errors = issuer.errors
             return false
           elsif !cir.persisted?
-            @errors << {
-              status:
-                "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
-            }
+            message =
+              "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
+            ErrorLog.create(
+              location: "#{self.class}#terminate",
+              source: card,
+              message: message,
+              data: {
+                card_id: card.id,
+                reason: reason,
+                issue_new_card: issue_new_card,
+                errors: issuer.errors
+              }
+            )
+            @errors << { status: message }
             return false
           end
         end
