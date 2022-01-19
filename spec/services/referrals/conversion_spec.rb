@@ -115,7 +115,7 @@ RSpec.describe Referrals::Conversion do
             referral_log.reload.process_on
           }
           .from(nil)
-          .to(Date.current + 1.day)
+          .to(Date.current + 1.week)
       end
     end
 

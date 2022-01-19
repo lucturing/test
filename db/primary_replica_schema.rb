@@ -1644,6 +1644,8 @@ ActiveRecord::Schema.define(version: 2022_01_20_180120) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "user_agent"
+    t.integer "referred_payout_transaction_id"
+    t.integer "referrer_payout_transaction_id"
     t.index ["flagged_at"], name: "index_referral_logs_on_flagged_at"
     t.index ["invalidated_at"], name: "index_referral_logs_on_invalidated_at"
     t.index ["process_on", "processed_at"], name: "index_referral_logs_on_process_on_and_processed_at"

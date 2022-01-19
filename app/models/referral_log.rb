@@ -2,27 +2,28 @@
 #
 # Table name: referral_logs
 #
-#  id                    :bigint           not null, primary key
-#  converted_at          :datetime
-#  converted_full_at     :datetime
-#  expired_at            :datetime
-#  expired_reason        :string
-#  flag_level            :string
-#  flagged_at            :datetime
-#  invalidated_at        :datetime
-#  invalidated_reason    :string
-#  ip_address            :string
-#  os                    :string
-#  previously_flagged_at :datetime
-#  process_on            :date
-#  processed_at          :datetime
-#  token                 :string           not null
-#  user_agent            :string
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  referral_link_id      :integer          not null
-#  referred_account_id   :integer
-#  referred_user_id      :integer
+#  id                             :bigint           not null, primary key
+#  converted_at                   :datetime
+#  converted_full_at              :datetime
+#  expired_at                     :datetime
+#  expired_reason                 :string
+#  flag_level                     :string
+#  flagged_at                     :datetime
+#  invalidated_at                 :datetime
+#  invalidated_reason             :string
+#  ip_address                     :string
+#  os                             :string
+#  previously_flagged_at          :datetime
+#  process_on                     :date
+#  processed_at                   :datetime
+#  token                          :string           not null
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  referral_link_id               :integer          not null
+#  referred_account_id            :integer
+#  referred_payout_transaction_id :integer
+#  referred_user_id               :integer
+#  referrer_payout_transaction_id :integer
 #
 # Indexes
 #
@@ -36,10 +37,16 @@
 #  index_referral_logs_on_token_and_ip_address_and_os  (token,ip_address,os)
 #
 class ReferralLog < ApplicationRecord
+  EARNED_STATUS = 'earned'
+  PENDING_STATUS = 'pending'
+
   belongs_to :referral_link
+  has_one :owner, through: :referral_link
   has_one :referral_offer, through: :referral_link
   belongs_to :referred_user, class_name: 'User', optional: true
   belongs_to :referred_account, class_name: 'Account', optional: true
+  belongs_to :referred_payout_transaction, class_name: 'Tran', optional: true
+  belongs_to :referrer_payout_transaction, class_name: 'Tran', optional: true
 
   scope :not_expired, -> { where(expired_at: nil) }
   scope :impressions, -> { where(referred_user_id: nil) }
@@ -48,7 +55,7 @@ class ReferralLog < ApplicationRecord
   scope :partially_converted, -> { converted.where(converted_full_at: nil) }
   scope :fully_converted, -> { where.not(converted_full_at: nil) }
   scope :not_processed, -> { where(processed_at: nil) }
-  scope :not_claimed, -> { where(referred_user: nil) }
+  scope :claimed, -> { where.not(referred_user: nil) }
   scope :valid, -> { where(invalidated_at: nil) }
 
   scope :for_processing_on, ->(date) { not_processed.where(process_on: date) }
@@ -71,6 +78,22 @@ class ReferralLog < ApplicationRecord
 
   def invalidate(reason:)
     update(invalidated_at: Time.current, invalidated_reason: reason)
+  end
+  delegate :referred_payout_in_cents,
+           :referrer_payout_in_cents,
+           to: :referral_offer
+
+  def status
+    return EARNED_STATUS if converted_full_at.present?
+    PENDING_STATUS
+  end
+
+  def referred_name
+    if referred_account.present?
+      referred_account.users.map(:first_name).join(' & ')
+    elsif referred_user.present?
+      referred_user.first_name
+    end
   end
 
   def impression_expired?
