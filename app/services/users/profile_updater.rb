@@ -39,6 +39,12 @@ module Users
           dec_2021_attestation_at: params.dec_2021_attestation_at
         )
       end
+
+      if params.rdc_jan_2022_attestation_at.present?
+        user.profile.update(
+          rdc_jan_2022_attestation_at: params.rdc_jan_2022_attestation_at
+        )
+      end
     end
 
     def update_address_fields

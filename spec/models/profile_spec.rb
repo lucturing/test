@@ -2,34 +2,35 @@
 #
 # Table name: profiles
 #
-#  id                       :bigint           not null, primary key
-#  anniversary              :date
-#  citizenship              :string
-#  city                     :string
-#  date_of_birth            :date
-#  dec_2021_attestation_at  :datetime
-#  individual_annual_income :string
-#  legal_first_name         :string
-#  mailing_city             :string
-#  mailing_state            :string
-#  mailing_street_address_1 :string
-#  mailing_street_address_2 :string
-#  mailing_zipcode          :string
-#  occupation               :string
-#  pay_frequency            :string
-#  source_of_income         :string
-#  ssn                      :binary
-#  ssn_iv                   :binary
-#  ssn_key                  :binary
-#  ssn_last_4               :string
-#  ssn_token                :string
-#  state                    :string
-#  street_address_1         :string
-#  street_address_2         :string
-#  zipcode                  :string
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  user_id                  :integer          not null
+#  id                          :bigint           not null, primary key
+#  anniversary                 :date
+#  citizenship                 :string
+#  city                        :string
+#  date_of_birth               :date
+#  dec_2021_attestation_at     :datetime
+#  individual_annual_income    :string
+#  legal_first_name            :string
+#  mailing_city                :string
+#  mailing_state               :string
+#  mailing_street_address_1    :string
+#  mailing_street_address_2    :string
+#  mailing_zipcode             :string
+#  occupation                  :string
+#  pay_frequency               :string
+#  rdc_jan_2022_attestation_at :datetime
+#  source_of_income            :string
+#  ssn                         :binary
+#  ssn_iv                      :binary
+#  ssn_key                     :binary
+#  ssn_last_4                  :string
+#  ssn_token                   :string
+#  state                       :string
+#  street_address_1            :string
+#  street_address_2            :string
+#  zipcode                     :string
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  user_id                     :integer          not null
 #
 # Indexes
 #
