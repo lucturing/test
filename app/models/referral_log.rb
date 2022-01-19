@@ -41,7 +41,11 @@ class ReferralLog < ApplicationRecord
   PENDING_STATUS = 'pending'
 
   belongs_to :referral_link
-  has_one :owner, through: :referral_link
+
+  # TODO: Once affiliates are supported
+  # has_one :affiliate, through: :referral_link, source: :owner, source_type: 'Affiliate'
+  has_one :owner, through: :referral_link, source_type: 'User'
+
   has_one :referral_offer, through: :referral_link
   belongs_to :referred_user, class_name: 'User', optional: true
   belongs_to :referred_account, class_name: 'Account', optional: true

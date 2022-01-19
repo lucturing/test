@@ -45,6 +45,15 @@ RSpec.describe ReferralLog, type: :model do
            day_limit_from_impression_to_conversion_trigger: 2
   end
 
+  describe '#referrer' do
+    let!(:log) { create :referral_log, referral_offer: referral_offer }
+    it 'returns the owner of the referral link when owner is a user' do
+      expect(log.owner).to be_kind_of(User)
+      binding.pry
+      expect(described_class.where(owner: log.owner)).to contain_exactly(log)
+    end
+  end
+
   describe '#impression_expired?' do
     let!(:log) { create :referral_log, referral_offer: referral_offer }
 
