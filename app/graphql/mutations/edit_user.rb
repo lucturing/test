@@ -299,12 +299,10 @@ module Mutations
         profile_args[:dec_2021_attestation_at] =
           Time.current unless current_user.profile.dec_2021_attestation_at
       end
-
       if args[:rdc_jan_2022_attested]
         profile_args[:rdc_jan_2022_attestation_at] =
           Time.current unless current_user.profile.rdc_jan_2022_attestation_at
       end
-
       updater =
         Users::ProfileUpdater.new(user: current_user, params: profile_args)
       updater.update
