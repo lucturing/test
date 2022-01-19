@@ -50,6 +50,20 @@ module Mutations
         )
       end
 
+      unless current_user.profile.rdc_jan_2022_attestation_at.present?
+        return(
+          OpenStruct.new(
+            check_deposit: nil,
+            errors: [
+              error_response(
+                'user',
+                'You must agree to our updated deposit agreement before you can deposit a check. Please update your app and try again.'
+              )
+            ]
+          )
+        )
+      end
+
       creator = CheckDeposits::Creator.new(**args.merge(user: current_user))
       creator.process
       if creator.errors.present?

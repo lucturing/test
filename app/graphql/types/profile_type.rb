@@ -34,5 +34,6 @@ module Types
     field :mailing_city, String, null: true
 
     field :dec_2021_attestation_at, GraphQL::Types::ISO8601Date, null: true
+    field :rdc_jan_2022_attestation_at, GraphQL::Types::ISO8601Date, null: true
   end
 end

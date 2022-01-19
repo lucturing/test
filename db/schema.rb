@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_14_214704) do
+ActiveRecord::Schema.define(version: 2022_01_19_164618) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1527,6 +1527,7 @@ ActiveRecord::Schema.define(version: 2022_01_14_214704) do
     t.string "legal_first_name"
     t.string "ssn_token"
     t.datetime "dec_2021_attestation_at"
+    t.datetime "rdc_jan_2022_attestation_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
