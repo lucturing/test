@@ -94,7 +94,7 @@ class CheckDeposit < ApplicationRecord
     else
       update(
         completion_estimate:
-          BankingDaysFrom.new(from: submitted_at, days_to_add: 1).calculate
+          BankingDaysFrom.new(from: submitted_at, days_to_add: 2).calculate
       )
     end
   end
