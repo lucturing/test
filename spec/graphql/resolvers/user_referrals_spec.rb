@@ -2,9 +2,27 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::UserReferrals do
-  let!(:user) { create(:user) }
-  let!(:referral) { create :referral_log, referrer: user }
-  let!(:referral) { create :referral_log, referrer: user }
+  let_it_be(:user) { create(:user, :with_partner) }
+  let_it_be(:partner) { user.partner }
+  let_it_be(:claimed_referral) do
+    create :referral_log, :claimed, referrer: user
+  end
+  let_it_be(:converted_referral) do
+    create :referral_log, :converted, referrer: user
+  end
+  let_it_be(:partner_fully_converted_referral) do
+    create :referral_log,
+           :converted_full,
+           referrer: partner,
+           referrer_payout_transaction: (create :tran, amount_in_cents: 25_00)
+  end
+  let_it_be(:partner_expired_referral) do
+    create :referral_log, :converted, :expired, referrer: partner
+  end
+  let_it_be(:invalid_referral) do
+    create :referral_log, :invalid, referrer: user
+  end
+
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -23,35 +41,78 @@ describe Resolvers::UserReferrals do
     end
 
     context 'with an authenticated user' do
-      it 'returns active referrals a user has' do
-        expect(subject.resolve.to_a).to eq [referral]
+      it 'returns active referrals a user or their partner has' do
+        expect(subject.resolve.to_a).to contain_exactly(
+          claimed_referral,
+          converted_referral,
+          partner_fully_converted_referral
+        )
       end
     end
   end
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-        query quotes {
-          quotes {
+        query userReferrals {
+          userReferrals {
             id
-            title
-            author
-          } 
+            status
+            referredName
+            referredPayoutInCents
+            referrerPayoutInCents
+            createdAt
+            transaction {
+              id
+            }
+          }
         }
       GRAPHQL
 
-    context 'quote type' do
-      let(:response) { query(query_string, variables: {}, context: context) }
-
-      it 'should return the expected response' do
-        expect(response.data['quotes'][0]).to eq(
-          {
-            id: quote.id.to_s,
-            title: quote.title,
-            author: quote.author
-          }.stringify_keys
-        )
-      end
+    let(:response) { query(query_string, variables: {}, context: context) }
+    it 'should return the expected response' do
+      expect(response.data['userReferrals']).to contain_exactly(
+        {
+          id: claimed_referral.id.to_s,
+          status: ReferralLog::PENDING_STATUS,
+          referredName: claimed_referral.referred_user.first_name,
+          referredPayoutInCents:
+            claimed_referral.referral_offer.referred_payout_in_cents,
+          referrerPayoutInCents:
+            claimed_referral.referral_offer.referrer_payout_in_cents,
+          createdAt: claimed_referral.created_at.to_date.iso8601,
+          transaction: nil
+        }.stringify_keys,
+        {
+          id: converted_referral.id.to_s,
+          status: ReferralLog::PENDING_STATUS,
+          referredName: converted_referral.referred_user.first_name,
+          referredPayoutInCents:
+            converted_referral.referral_offer.referred_payout_in_cents,
+          referrerPayoutInCents:
+            converted_referral.referral_offer.referrer_payout_in_cents,
+          createdAt: converted_referral.created_at.to_date.iso8601,
+          transaction: nil
+        }.stringify_keys,
+        {
+          id: partner_fully_converted_referral.id.to_s,
+          status: ReferralLog::EARNED_STATUS,
+          referredName:
+            partner_fully_converted_referral.referred_user.first_name,
+          referredPayoutInCents:
+            partner_fully_converted_referral.referral_offer
+              .referred_payout_in_cents,
+          referrerPayoutInCents:
+            partner_fully_converted_referral.referral_offer
+              .referrer_payout_in_cents,
+          createdAt:
+            partner_fully_converted_referral.created_at.to_date.iso8601,
+          transaction: {
+            'id' =>
+              partner_fully_converted_referral.referrer_payout_transaction.id
+                .to_s
+          }
+        }.stringify_keys
+      )
     end
   end
 end

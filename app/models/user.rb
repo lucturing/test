@@ -128,6 +128,7 @@ class User < ApplicationRecord
   has_many :risk_datum, as: :source
   has_many :link_logs
   has_many :referral_links, as: :owner
+  has_many :referral_logs, through: :referral_links
 
   %i[
     first_name

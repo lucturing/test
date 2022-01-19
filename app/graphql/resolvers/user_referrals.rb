@@ -4,8 +4,12 @@ module Resolvers
 
     def resolve
       return ReferralLog.none unless current_user
+      links =
+        ReferralLink
+          .joins(:referral_logs)
+          .where(owner_id: current_user.all_relationship_user_ids)
 
-      ReferralLog.where(referrer: current_user).valid.claimed.not_expired
+      ReferralLog.where(referral_link: links).valid.claimed.not_expired
     end
   end
 end
