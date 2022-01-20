@@ -59,7 +59,7 @@ module Mutations
             referrer_name: nil,
             referral_token: nil,
             referred_amount_in_cents: nil,
-            errors: [error_response(:referral_link, 'Could not be found')]
+            errors: [error_response(:referral_link, 'Something went wrong']
           )
         end
       end
