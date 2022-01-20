@@ -13,6 +13,8 @@
 #  invalidated_reason             :string
 #  ip_address                     :string
 #  os                             :string
+#  payout_canceled_at             :datetime
+#  payout_cancellation_reason     :string
 #  previously_flagged_at          :datetime
 #  process_on                     :date
 #  processed_at                   :datetime
@@ -38,6 +40,9 @@
 #
 class ReferralLog < ApplicationRecord
   EARNED_STATUS = 'earned'
+  EXPIRED_STATUS = 'expired'
+  INVALIDATED_STATUS = 'invalid'
+  PAYOUT_CANCELED = 'payout_canceled'
   PENDING_STATUS = 'pending'
 
   belongs_to :referral_link, inverse_of: :referral_logs
@@ -78,11 +83,18 @@ class ReferralLog < ApplicationRecord
   def invalidate(reason:)
     update(invalidated_at: Time.current, invalidated_reason: reason)
   end
+
+  # TODO: snapshot these values at the point of user conversion on this model b/c ReferralOffer is mutable.
   delegate :referred_payout_in_cents,
            :referrer_payout_in_cents,
            to: :referral_offer
 
   def status
+    return INVALIDATED_STATUS if invalidated_at.present?
+    return EXPIRED_STATUS if expired_at.present?
+
+    # TODO: add payout_canceled_at and payout_cancellation_reason
+    # return PAYOUT_CANCELED if payout_canceled_at.present?
     return EARNED_STATUS if converted_full_at.present?
     PENDING_STATUS
   end

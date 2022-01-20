@@ -15,7 +15,6 @@ module Resolvers
         )
         .valid
         .claimed
-        .not_expired
     end
   end
 end
