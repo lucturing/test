@@ -106,6 +106,14 @@ class ReferralLog < ApplicationRecord
     end
   end
 
+  def cancel_payout(reason:)
+    update(payout_canceled_at: Time.current, payout_cancellation_reason: reason)
+  end
+
+  def invalid?
+    invalidated_at.present?
+  end
+
   def impression_expired?
     created_at +
       referral_offer.day_limit_from_impression_to_conversion_trigger.days <

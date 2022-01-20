@@ -44,6 +44,7 @@ class InternalAdjustment < ApplicationRecord
       other
       account_close_charge_off
       interest_disbursement
+      referral_conversion
     ].map(&:freeze)
 
   belongs_to :creator, polymorphic: true
@@ -94,6 +95,9 @@ class InternalAdjustment < ApplicationRecord
   def derived_transaction_name
     if code == 'interest_disbursement'
       INTEREST_TX_NAME
+    elsif code == 'referral_conversion'
+      # TODO: derive names from source referral log
+      'Referral bonus'
     elsif code == 'wire_fee'
       'Zeta Wire Fee'
     elsif code == 'wire_return'

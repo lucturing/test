@@ -1,0 +1,156 @@
+require 'rails_helper'
+
+RSpec.describe Referrals::Payout do
+  let(:referrer) { create :user, :with_account }
+  let(:referrer_account) { referrer.accounts.last }
+  let(:referred) { create :user, :with_account }
+  let(:referred_account) { referred.accounts.last }
+  let(:offer) do
+    create :referral_offer,
+           max_referrer_payout_in_cents: 100_00,
+           referrer_payout_in_cents: 25_00,
+           referred_payout_in_cents: 10_00
+  end
+  let(:link) { create :referral_link, referral_offer: offer, owner: referrer }
+  let(:log) do
+    create :referral_log, referral_link: link, referred_user: referred
+  end
+
+  let!(:fees_account) { create :internal_account, key: 'funding-book-mirror' }
+
+  subject { described_class.new(referral_log: log) }
+  describe '#process', :include_vault_client do
+    context 'valid, unprocessed log with a process_on date set' do
+      it 'creates an internal adjustment for the referrer' do
+        expect { subject.process }.to (
+          change { InternalAdjustment.where(to: referrer.accounts).count }.by(1)
+        )
+
+        expect(
+          InternalAdjustment.find_by(to: referrer.accounts)
+        ).to have_attributes(
+          creator: Admin.system_account,
+          code: 'referral_conversion',
+          to: referrer_account,
+          from: fees_account,
+          amount_in_cents: 25_00,
+          source: log,
+          idempotency_key: "referral_conversion_referrer_#{log.id}"
+        )
+      end
+
+      it 'creates an internal adjustment for the referred user' do
+        expect { subject.process }.to (
+          change { InternalAdjustment.where(to: referred.accounts).count }.by(1)
+        )
+
+        expect(
+          InternalAdjustment.find_by(to: referred.accounts)
+        ).to have_attributes(
+          creator: Admin.system_account,
+          code: 'referral_conversion',
+          to: referred_account,
+          from: fees_account,
+          amount_in_cents: 10_00,
+          source: log,
+          idempotency_key: "referral_conversion_referred_#{log.id}"
+        )
+      end
+
+      it 'marks the referral log as processed' do
+        expect { subject.process }.to(
+          change { log.processed_at }.from(nil).to(a_kind_of(Time))
+        )
+      end
+    end
+
+    context 'already processed' do
+      before { log.update!(processed_at: Time.current) }
+      it 'does not attempt to make a payout or update processed_at timestamp' do
+        expect { subject.process }.to_not(
+          change { [InternalAdjustment.count, log.reload.processed_at] }
+        )
+      end
+    end
+
+    context 'log is for a deactivated link' do
+      before { link.deactivate }
+
+      it 'does not create any internal adjustments' do
+        expect { subject.process }.to_not(change { InternalAdjustment.count })
+      end
+
+      it 'marks the referral log as processed' do
+        expect { subject.process }.to(
+          change { log.processed_at }.from(nil).to(a_kind_of(Time))
+        )
+      end
+    end
+
+    context 'log is not valid' do
+      before { log.invalidate(reason: 'Anna said so') }
+
+      it 'does not create any internal adjustments' do
+        expect { subject.process }.to_not(change { InternalAdjustment.count })
+      end
+
+      it 'marks the referral log as processed' do
+        expect { subject.process }.to(
+          change { log.processed_at }.from(nil).to(a_kind_of(Time))
+        )
+      end
+    end
+
+    context 'referrer has maxed out their payout this month' do
+      let!(:referral_payouts) do
+        create_list(
+          :internal_adjustment,
+          4,
+          amount_in_cents: 25_00,
+          to: referrer_account,
+          code: 'referral_conversion',
+          processing_completed_at: 29.days.ago
+        )
+      end
+
+      it 'does not create an internal adjustment for the referrer' do
+        expect { subject.process }.to_not(
+          change { InternalAdjustment.where(to: referrer.accounts).count }
+        )
+      end
+
+      it 'records that the payout was canceled and why' do
+        subject.process
+
+        expect(log.reload).to have_attributes(
+          payout_canceled_at: a_kind_of(Time),
+          payout_cancellation_reason: 'You’ve maxed out on your referrals.'
+        )
+      end
+
+      it 'creates an internal adjustment for the referred user' do
+        expect { subject.process }.to (
+          change { InternalAdjustment.where(to: referred.accounts).count }.by(1)
+        )
+
+        expect(
+          InternalAdjustment.find_by(to: referred.accounts)
+        ).to have_attributes(
+          creator: Admin.system_account,
+          code: 'referral_conversion',
+          to: referred_account,
+          from: fees_account,
+          amount_in_cents: 10_00,
+          source: log,
+          idempotency_key: "referral_conversion_referred_#{log.id}"
+        )
+      end
+
+      it 'marks the referral log as processed' do
+        expect { subject.process }.to(
+          change { log.processed_at }.from(nil).to(a_kind_of(Time))
+        )
+      end
+    end
+  end
+end

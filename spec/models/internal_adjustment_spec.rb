@@ -55,6 +55,7 @@ RSpec.describe InternalAdjustment, type: :model do
            other
            account_close_charge_off
            interest_disbursement
+           referral_conversion
          ]
     end
   end

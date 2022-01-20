@@ -34,6 +34,10 @@ class ReferralLink < ApplicationRecord
 
   scope :active, -> { where(deactivated_at: nil) }
 
+  def deactivate
+    update(deactivated_at: Time.current)
+  end
+
   def deactivated?
     deactivated_at.present?
   end
