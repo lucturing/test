@@ -9,11 +9,35 @@ describe Mutations::Referrals::TrackReferral do
 
   describe '#resolve' do
     context 'with a valid slug' do
-      it 'creates a new ReferralLog'
-      it 'returns the expected information'
+      it 'creates a new ReferralLog' do
+        expect { subject.resolve(slug: link.slug) }.to change {
+          ReferralLog.count
+        }
+      end
+
+      it 'returns the expected information' do
+        expect(subject.resolve(slug: link.slug)).to have_attributes(
+          referrer_name: user.first_name,
+          referral_token: a_kind_of(String),
+          referred_amount_in_cents: 30_000
+        )
+      end
     end
 
-    context 'with a slug for a deactivated link'
+    context 'with a slug for a deactivated link' do
+      let!(:link) do
+        create :referral_link,
+               owner: user,
+               referral_offer: offer,
+               deactivated_at: Time.current
+      end
+
+      it 'returns errors' do
+        expect(subject.resolve(slug: link.slug)).to have_attributes(
+          errors: [{ message: 'Is invalid', path: %w[attributes referralLink] }]
+        )
+      end
+    end
 
     context 'with a nonexistent slug' do
       it 'returns errors' do

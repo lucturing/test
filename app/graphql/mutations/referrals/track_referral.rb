@@ -24,8 +24,16 @@ module Mutations
           )
         end
 
+        if link.deactivated?
+          return(
+            OpenStruct.new(
+              errors: [error_response(:referral_link, 'Is invalid')]
+            )
+          )
+        end
+
         creator =
-          Referrals::CreateReferralLog.new(
+          ::Referrals::CreateReferralLog.new(
             link: link,
             ip_address: request_ip,
             user_agent: request_user_agent
@@ -34,9 +42,10 @@ module Mutations
 
         if log.persisted?
           OpenStruct.new(
-            referrer_name: log.owner.name,
+            referrer_name: link.owner.first_name,
             referral_token: log.token,
-            referred_amount_in_cents: link.offer.referred_payout_in_cents
+            referred_amount_in_cents:
+              link.referral_offer.referred_payout_in_cents
           )
         else
           OpenStruct.new(
