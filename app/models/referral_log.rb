@@ -92,9 +92,7 @@ class ReferralLog < ApplicationRecord
   def status
     return INVALIDATED_STATUS if invalidated_at.present?
     return EXPIRED_STATUS if expired_at.present?
-
-    # TODO: add payout_canceled_at and payout_cancellation_reason
-    # return PAYOUT_CANCELED if payout_canceled_at.present?
+    return PAYOUT_CANCELED if payout_canceled_at.present?
     return EARNED_STATUS if converted_full_at.present?
     PENDING_STATUS
   end
