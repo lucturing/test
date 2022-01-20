@@ -1643,10 +1643,6 @@ ActiveRecord::Schema.define(version: 2022_01_20_180120) do
     t.datetime "previously_flagged_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.integer "referred_payout_transaction_id"
-    t.integer "referrer_payout_transaction_id"
-    t.datetime "payout_canceled_at"
-    t.string "payout_cancellation_reason"
     t.string "user_agent"
     t.index ["flagged_at"], name: "index_referral_logs_on_flagged_at"
     t.index ["invalidated_at"], name: "index_referral_logs_on_invalidated_at"
