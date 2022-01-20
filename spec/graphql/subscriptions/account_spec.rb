@@ -57,8 +57,7 @@ describe Subscriptions::Account do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
       subscription account($accountId: ID!) {
         account(accountId: $accountId) {
           id
@@ -79,7 +78,6 @@ describe Subscriptions::Account do
         }
       }
       GRAPHQL
-    end
 
     let(:ctx) do
       { current_user: user, channel: MockActionCable::MockChannel.new }

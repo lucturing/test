@@ -40,6 +40,8 @@ module PlaidApi
         handle_error_code
       elsif params.webhook_code == 'WEBHOOK_UPDATE_ACKNOWLEDGED'
         # do nothing
+      elsif params.webhook_code == 'USER_PERMISSION_REVOKED'
+        counterparty.update(linked: false)
       else
         return unless params&.error
         e = params.error['error_code']

@@ -89,7 +89,7 @@ module Bills
       end
 
       unless payment.canceled_by_user?
-        payment.update(canceled_at: nil, tp_status: 'hold')
+        payment.update(canceled_at: nil, tp_status: 'pending')
       end
 
       # Dont reissue if amount isnt changing

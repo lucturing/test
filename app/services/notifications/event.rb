@@ -11,6 +11,7 @@ module Notifications
     FIRST_DEPOSIT_PROCESSED = 'account.first_ach_deposit_processed'
     FUNDING_OPTIONS_UPDATED = 'funding_options.updated'
     CARD_UPDATED = 'card.updated'
+    FEATURE_ADOPTION_LEVEL_UPDATED = 'team.feature_adoption_level.updated'
 
     class << self
       def instrument(event_name, **payload)

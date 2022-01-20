@@ -1,12 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe AccountApplications::Updater, :include_vault_client do
-  let!(:card_product) { create(:card_product, modality: 'physical') }
-  let!(:admin) { create :system_account_admin }
-  let(:primary_user) do
+  let_it_be(:card_product) { create(:card_product, modality: 'physical') }
+  let_it_be(:admin) { create :system_account_admin }
+  let_it_be(:primary_user) do
     create :user, :with_partner, team_name: 'Amazing Apples'
   end
-  let(:partner) { primary_user.partner }
+  let_it_be(:partner) { primary_user.partner }
   let(:subject) do
     described_class.new(account_application: account_application)
   end
@@ -17,10 +17,13 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
   end
 
   describe '#process' do
-    pending
-
     describe 'success', :mock_sardine do
-      let(:account) { create :account, :without_features }
+      let(:account) do
+        create :account,
+               :without_features,
+               owners: [primary_user, partner],
+               account_application: account_application
+      end
       let(:tp_apply_status) { 'approved' }
 
       before do
@@ -201,6 +204,42 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           it 'tracks an event for account approval' do
             expect { subject.process }.to(
               change { ProductTestEvent.count }.by(1)
+            )
+          end
+        end
+      end
+
+      describe 'referral conversion' do
+        it 'converts no logs if there arent any for either user' do
+          expect { subject.process }.to_not(
+            change { ReferralLog.all.map(&:attributes) }
+          )
+        end
+
+        context 'users have referral logs' do
+          let!(:referral_log) { create :referral_log, referred_user: partner }
+          let!(:referral_log_2) do
+            create :referral_log,
+                   created_at: 10.minutes.ago,
+                   referred_user: primary_user
+          end
+
+          it 'converts the most recent referral log for the primary user' do
+            expect { subject.process }.to(
+              change do
+                  [referral_log.reload, referral_log_2.reload].pluck(
+                    :converted_at,
+                    :referred_account_id,
+                    :invalidated_at
+                  )
+                end
+                .from([[nil, nil, nil], [nil, nil, nil]])
+                .to(
+                  [
+                    [nil, nil, a_kind_of(Time)],
+                    [a_kind_of(Time), account.id, nil]
+                  ]
+                )
             )
           end
         end

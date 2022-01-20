@@ -1,0 +1,89 @@
+# == Schema Information
+#
+# Table name: referral_logs
+#
+#  id                    :bigint           not null, primary key
+#  converted_at          :datetime
+#  converted_full_at     :datetime
+#  expired_at            :datetime
+#  expired_reason        :string
+#  flag_level            :string
+#  flagged_at            :datetime
+#  invalidated_at        :datetime
+#  invalidated_reason    :string
+#  ip_address            :string
+#  os                    :string
+#  previously_flagged_at :datetime
+#  process_on            :date
+#  processed_at          :datetime
+#  token                 :string           not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  referral_link_id      :integer          not null
+#  referred_account_id   :integer
+#  referred_user_id      :integer
+#
+# Indexes
+#
+#  index_referral_logs_on_flagged_at                   (flagged_at)
+#  index_referral_logs_on_invalidated_at               (invalidated_at)
+#  index_referral_logs_on_process_on_and_processed_at  (process_on,processed_at)
+#  index_referral_logs_on_referral_link_id             (referral_link_id)
+#  index_referral_logs_on_referred_user_id             (referred_user_id)
+#  index_referral_logs_on_token                        (token)
+#  index_referral_logs_on_token_and_expired_at         (token,expired_at)
+#  index_referral_logs_on_token_and_ip_address_and_os  (token,ip_address,os)
+#
+require 'rails_helper'
+
+RSpec.describe ReferralLog, type: :model do
+  let(:referral_offer) do
+    create :referral_offer,
+           day_limit_from_conversion_to_payout: 5,
+           day_limit_from_impression_to_conversion_trigger: 2
+  end
+
+  describe '#impression_expired?' do
+    let!(:log) { create :referral_log, referral_offer: referral_offer }
+
+    it 'returns false' do
+      expect(log.impression_expired?).to be false
+    end
+
+    context 'when the log was created long ago (past conversion limit)' do
+      let!(:log) do
+        create :referral_log,
+               created_at: 3.days.ago,
+               referral_offer: referral_offer
+      end
+
+      it 'returns true' do
+        expect(log.impression_expired?).to be true
+      end
+    end
+  end
+
+  describe '#conversion_expired?' do
+    let!(:log) do
+      create :referral_log,
+             converted_at: 5.days.ago,
+             referral_offer: referral_offer
+    end
+
+    it 'returns false' do
+      expect(log.conversion_expired?).to be false
+    end
+
+    context 'when the log was converted long ago (past payout limit)' do
+      let!(:log) do
+        create :referral_log,
+               converted_at: 10.days.ago,
+               referral_offer: referral_offer
+      end
+
+      it 'returns true' do
+        expect(log.conversion_expired?).to be true
+      end
+    end
+  end
+end

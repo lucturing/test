@@ -1,0 +1,86 @@
+# == Schema Information
+#
+# Table name: referral_logs
+#
+#  id                    :bigint           not null, primary key
+#  converted_at          :datetime
+#  converted_full_at     :datetime
+#  expired_at            :datetime
+#  expired_reason        :string
+#  flag_level            :string
+#  flagged_at            :datetime
+#  invalidated_at        :datetime
+#  invalidated_reason    :string
+#  ip_address            :string
+#  os                    :string
+#  previously_flagged_at :datetime
+#  process_on            :date
+#  processed_at          :datetime
+#  token                 :string           not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  referral_link_id      :integer          not null
+#  referred_account_id   :integer
+#  referred_user_id      :integer
+#
+# Indexes
+#
+#  index_referral_logs_on_flagged_at                   (flagged_at)
+#  index_referral_logs_on_invalidated_at               (invalidated_at)
+#  index_referral_logs_on_process_on_and_processed_at  (process_on,processed_at)
+#  index_referral_logs_on_referral_link_id             (referral_link_id)
+#  index_referral_logs_on_referred_user_id             (referred_user_id)
+#  index_referral_logs_on_token                        (token)
+#  index_referral_logs_on_token_and_expired_at         (token,expired_at)
+#  index_referral_logs_on_token_and_ip_address_and_os  (token,ip_address,os)
+#
+class ReferralLog < ApplicationRecord
+  belongs_to :referral_link
+  has_one :referral_offer, through: :referral_link
+  belongs_to :referred_user, class_name: 'User', optional: true
+  belongs_to :referred_account, class_name: 'Account', optional: true
+
+  scope :not_expired, -> { where(expired_at: nil) }
+  scope :impressions, -> { where(referred_user_id: nil) }
+  scope :converted, -> { where.not(converted_at: nil) }
+  scope :not_converted, -> { where(converted_at: nil) }
+  scope :partially_converted, -> { converted.where(converted_full_at: nil) }
+  scope :fully_converted, -> { where.not(converted_full_at: nil) }
+  scope :not_processed, -> { where(processed_at: nil) }
+  scope :not_claimed, -> { where(referred_user: nil) }
+  scope :valid, -> { where(invalidated_at: nil) }
+
+  scope :for_processing_on, ->(date) { not_processed.where(process_on: date) }
+  scope :processed_on,
+        ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
+
+  def self.owned_by(user_ids:)
+    return none if user_ids.blank?
+
+    joins(:referral_link)
+      .where(referral_links: { owner_id: user_ids, owner_type: 'User' })
+      .order(created_at: :desc)
+  end
+
+  def self.for_referred(user_ids:)
+    return none if user_ids.blank?
+
+    where(referred_user_id: user_ids).order(created_at: :desc)
+  end
+
+  def invalidate(reason:)
+    update(invalidated_at: Time.current, invalidated_reason: reason)
+  end
+
+  def impression_expired?
+    created_at +
+      referral_offer.day_limit_from_impression_to_conversion_trigger.days <
+      Date.current
+  end
+
+  def conversion_expired?
+    return false if converted_at.blank?
+    converted_at + referral_offer.day_limit_from_conversion_to_payout.days <
+      Date.current
+  end
+end

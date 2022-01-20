@@ -74,11 +74,28 @@ module TranEvents
 
         tx.update(update_args)
 
-        update_tx_amount if tran_event.amount_in_cents != tx.amount_in_cents
+        update_tx_amount if clearance_amount != tx.amount_in_cents
 
         tran_event.update(processed_at: Time.current, tran: tx)
 
         tx
+      end
+
+      # sometimes something messed up happens where we have _multiple_ clearance events for
+      # a single trace id. e.g. I go to an atm, i pull 400.00 + a 3.00 service fee. The ATM
+      # approves the transaction, but only has 260.00 in it. it creates a tran event for -403.00
+      # but then only disburses 260.00 to me, and then it deposits back 143.00 in the same trace id
+      # the 143.00 is the 140.00 remainder + a service fee refund. Our transaction rollup SHOULD
+      # reflect the sum of the clearance events, -403.00 + 143.00 yielding -260.00. This happens in _rare_
+      # circumstances, but it does occur.
+      def clearance_amount
+        @clearance_amount ||=
+          TranEvent
+            .where(trace_id: tran_event.trace_id)
+            .where.not(
+              external_type: [HoldRelease::EXTERNAL_TYPE, Hold::EXTERNAL_TYPE]
+            )
+            .sum(:amount_in_cents)
       end
 
       def update_tx_amount
@@ -88,7 +105,7 @@ module TranEvents
           adjuster = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
           adjuster.revert(allow_credit: true)
 
-          tx.update(amount_in_cents: tran_event.amount_in_cents)
+          tx.update(amount_in_cents: clearance_amount)
 
           adjuster.apply(allow_credit: true)
         elsif tx.bill_payment
@@ -97,7 +114,7 @@ module TranEvents
           # states where reserve is a subaccount, this will need to
           # do a subaccount adjustment like we do for goals
         else
-          tx.update(amount_in_cents: tran_event.amount_in_cents)
+          tx.update(amount_in_cents: clearance_amount)
         end
       end
     end

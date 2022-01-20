@@ -19,6 +19,7 @@ module Activity
         '🌈 Holler',
         '☕ Hola',
         '🎈 G’day',
+        '😸 Salutations',
         '🐨 Ahoy mate',
         '🧃 Sup',
         '🪅 Ola',

@@ -8,7 +8,8 @@ module Limits
                 :date,
                 :amount_in_cents,
                 :errors,
-                :process_now
+                :process_now,
+                :obj_id_being_edited
 
     def initialize(
       from:,
@@ -16,7 +17,8 @@ module Limits
       limit_type:,
       date: Date.current,
       amount_in_cents:,
-      process_now:
+      process_now:,
+      obj_id_being_edited: nil
     )
       @from = from
       @to = to
@@ -24,6 +26,7 @@ module Limits
       @amount_in_cents = amount_in_cents
       @date = date
       @process_now = process_now
+      @obj_id_being_edited = obj_id_being_edited
       @errors = []
       validate
     end
@@ -52,7 +55,12 @@ module Limits
         Velocities::AchDebit
       when 'check_issue'
         Velocities::CheckIssue
-      end.new(account: fake.account, from: from, process_now: process_now)
+      end.new(
+        account: fake.account,
+        from: from,
+        process_now: process_now,
+        ignored_object_ids: [obj_id_being_edited]
+      )
     end
 
     def validate_check_issue

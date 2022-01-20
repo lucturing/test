@@ -19,5 +19,9 @@ module Types
     field :funding_options,
           subscription: Subscriptions::FundingOptions,
           subscription_scope: :current_user_id
+
+    field :team_feature_adoption_level,
+          subscription: Subscriptions::TeamFeatureAdoptionLevel,
+          subscription_scope: :current_user_id
   end
 end

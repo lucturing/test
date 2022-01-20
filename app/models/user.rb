@@ -77,6 +77,7 @@ class User < ApplicationRecord
     error: 'error'
   }
   DEFAULT_ANALYTICS_TARGET = 'mixpanel'
+  TEAM_COHORT_ID = 1
   attr_accessor :do_not_email_create
 
   belongs_to :pfm_user
@@ -125,6 +126,7 @@ class User < ApplicationRecord
   has_many :payment_digests
   has_many :risk_datum, as: :source
   has_many :link_logs
+  has_many :referral_links, as: :owner
 
   %i[
     first_name
@@ -147,7 +149,6 @@ class User < ApplicationRecord
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
-    onex: 'oag101@gmail.com',
     aditi: 'aditi@askzeta.com',
     aditi2: 'aditishekar@gmail.com',
     jess: 'jessica@askzeta.com',
@@ -461,7 +462,7 @@ class User < ApplicationRecord
   end
 
   def team_member?
-    email.in?(ADMINS.values) || email.to_s.include?('@askzeta.com')
+    cohort_id == TEAM_COHORT_ID
   end
 
   def push_tokens

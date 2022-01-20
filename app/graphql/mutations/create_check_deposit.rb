@@ -50,6 +50,20 @@ module Mutations
         )
       end
 
+      unless current_user.profile.rdc_jan_2022_attestation_at.present?
+        return(
+          OpenStruct.new(
+            check_deposit: nil,
+            errors: [
+              error_response(
+                'user',
+                "You'll need to update your app to get access to Mobile Check Deposit."
+              )
+            ]
+          )
+        )
+      end
+
       creator = CheckDeposits::Creator.new(**args.merge(user: current_user))
       creator.process
       if creator.errors.present?

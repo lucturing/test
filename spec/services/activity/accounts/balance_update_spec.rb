@@ -48,7 +48,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
       after { Timecop.return }
 
       it_behaves_like 'an activity that creates a push notification' do
-        let(:notification_date) { Date.parse('2021-01-19').beginning_of_day }
+        let(:notification_date) { Date.parse('2021-01-20').beginning_of_day }
         let(:title) { '👯 Cheers Dave' }
         let(:body) { 'Your available to spend balance is $1.20.' }
         let(:meta) do
