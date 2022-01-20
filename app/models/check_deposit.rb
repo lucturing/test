@@ -166,7 +166,7 @@ class CheckDeposit < ApplicationRecord
       return
     end
 
-    release_status =
+    st =
       if amount_in_cents <= LOWER_AMOUNT_BOUNDARY_IN_CENTS
         # 1 tx expected for <= 200
         'completed'
@@ -185,7 +185,7 @@ class CheckDeposit < ApplicationRecord
         end
       end
 
-    update(status: release_status)
+    update(release_status: st)
   end
 
   def release_status_message
