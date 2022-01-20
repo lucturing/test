@@ -66,6 +66,11 @@ class ReferralLog < ApplicationRecord
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
 
+  # TODO: snapshot these values at the point of user conversion on this model b/c ReferralOffer is mutable.
+  delegate :referred_payout_in_cents,
+           :referrer_payout_in_cents,
+           to: :referral_offer
+
   def self.owned_by(user_ids:)
     return none if user_ids.blank?
 
@@ -83,11 +88,6 @@ class ReferralLog < ApplicationRecord
   def invalidate(reason:)
     update(invalidated_at: Time.current, invalidated_reason: reason)
   end
-
-  # TODO: snapshot these values at the point of user conversion on this model b/c ReferralOffer is mutable.
-  delegate :referred_payout_in_cents,
-           :referrer_payout_in_cents,
-           to: :referral_offer
 
   def status
     return INVALIDATED_STATUS if invalidated_at.present?
