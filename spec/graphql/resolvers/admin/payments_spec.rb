@@ -12,7 +12,7 @@ describe Resolvers::Admin::Payments do
     described_class.new(object: nil, context: context, field: nil)
   end
 
-  let!(:xfer) do
+  let!(:ach) do
     create(
       :transfer,
       from: account,
@@ -24,17 +24,29 @@ describe Resolvers::Admin::Payments do
     )
   end
 
-  # let!(:wire) do
-  #   create(
-  #     :transfer,
-  #     from: account,
-  #     to: cp,
-  #     creator: user,
-  #     amount_in_cents: 10_000,
-  #     context: 'paysomeone',
-  #     provider: 'wire'
-  #   )
-  # end
+  let!(:wire) do
+    create(
+      :transfer,
+      from: account,
+      to: cp,
+      creator: user,
+      amount_in_cents: 15_000,
+      context: 'paysomeone',
+      provider: 'wire'
+    )
+  end
+
+  let!(:check) do
+    create(
+      :transfer,
+      from: account,
+      to: cp,
+      creator: user,
+      amount_in_cents: 20_000,
+      context: 'paysomeone',
+      provider: 'check_issue'
+    )
+  end
 
   describe '#resolve' do
     context 'without an authenticated admin' do
@@ -53,9 +65,21 @@ describe Resolvers::Admin::Payments do
         expect { subject.resolve }.to raise_error ArgumentError
       end
 
-      it 'returns the payments for the account with valid arguments' do
+      it 'returns the payments for the account with a provider of ach' do
         r = subject.resolve(account_id: account.id, provider: 'ach')
-        expect(r.transfers.to_a).to eq [xfer]
+        expect(r.transfers.to_a).to eq [ach]
+        expect(r.page_count).to eq 1
+      end
+
+      it 'returns the payments for the account with a provider of wire' do
+        r = subject.resolve(account_id: account.id, provider: 'wire')
+        expect(r.transfers.to_a).to eq [wire]
+        expect(r.page_count).to eq 1
+      end
+
+      it 'returns the payments for the account with a provider of check' do
+        r = subject.resolve(account_id: account.id, provider: 'wire')
+        expect(r.transfers.to_a).to eq [wire]
         expect(r.page_count).to eq 1
       end
     end
@@ -63,7 +87,7 @@ describe Resolvers::Admin::Payments do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-      query adminPayments($accountId: ID!, $provider: String!) {
+      query adminPayments($accountId: ID!, $provider: PaymentProviderType!) {
         adminPayments(accountId: $accountId, provider: $provider) {
           transfers {
             id
@@ -108,21 +132,20 @@ describe Resolvers::Admin::Payments do
       end
 
       it 'should return the expected response' do
-        binding.pry
-        # expect(response.data['adminPayments']['transfers']).to eq(
-        #   [
-        #     {
-        #       'id' => xfer.id.to_s,
-        #       'from' => {
-        #         'id' => xfer.from.id.to_s
-        #       },
-        #       'to' => {
-        #         'id' => xfer.to.id.to_s
-        #       },
-        #       'amountInCents' => xfer.amount_in_cents
-        #     }
-        #   ]
-        # )
+        expect(response.data['adminPayments']['transfers']).to eq(
+          [
+            {
+              'id' => ach.id.to_s,
+              'from' => {
+                'id' => ach.from.id.to_s
+              },
+              'to' => {
+                'id' => ach.to.id.to_s
+              },
+              'amountInCents' => ach.amount_in_cents
+            }
+          ]
+        )
       end
     end
   end

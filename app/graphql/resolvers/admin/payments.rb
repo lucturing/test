@@ -3,12 +3,12 @@ module Resolvers
     class Payments < BaseResolver
       PER_PAGE = 30
       argument :account_id, ID, required: true
-      argument :provider, Types::Enum::AchProviderType, required: true
+      argument :provider, Types::Enum::PaymentProviderType, required: true
       argument :page, Integer, required: false
 
       type Types::AdminTransfersPaginationType, null: true
 
-      def resolve(account_id:, page: 1, provider:)
+      def resolve(account_id:, provider:, page: 1)
         unless current_admin
           return OpenStruct.new(transfers: ::Transfer.none, page_count: 1)
         end
