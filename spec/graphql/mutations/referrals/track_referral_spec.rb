@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Mutations::Referrals::TrackReferral do
   let(:offer) { create :referral_offer, referred_payout_in_cents: 300_00 }
@@ -47,6 +48,49 @@ describe Mutations::Referrals::TrackReferral do
           ]
         )
       end
+    end
+  end
+
+  describe 'integration' do
+    let(:mutation_string) { <<~GRAPHQL }
+      mutation trackReferral($input: TrackReferralInput!) {
+        trackReferral(input: $input) {
+          referrerName
+          referralToken
+          referredAmountInCents
+          errors {
+            path
+            message
+          }
+        }
+      }
+      GRAPHQL
+
+    let(:response) do
+      mutation(
+        mutation_string,
+        variables: {
+          input: {
+            slug: link.slug
+          }
+        },
+        context: {}
+      )
+    end
+
+    before { allow(SecureRandom).to receive(:uuid).and_return('a-valid-uuid') }
+
+    it 'should return the expected response' do
+      expect(response.data).to eq(
+        {
+          trackReferral: {
+            referrerName: user.first_name,
+            referralToken: 'a-valid-uuid',
+            referredAmountInCents: 30_000,
+            errors: []
+          }
+        }.as_json
+      )
     end
   end
 end

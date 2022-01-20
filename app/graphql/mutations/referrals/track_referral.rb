@@ -19,6 +19,9 @@ module Mutations
         if link.blank?
           return(
             OpenStruct.new(
+              referrer_name: nil,
+              referral_token: nil,
+              referred_amount_in_cents: nil,
               errors: [error_response(:referral_link, 'Could not be found')]
             )
           )
@@ -27,6 +30,9 @@ module Mutations
         if link.deactivated?
           return(
             OpenStruct.new(
+              referrer_name: nil,
+              referral_token: nil,
+              referred_amount_in_cents: nil,
               errors: [error_response(:referral_link, 'Is invalid')]
             )
           )
@@ -45,10 +51,14 @@ module Mutations
             referrer_name: link.owner.first_name,
             referral_token: log.token,
             referred_amount_in_cents:
-              link.referral_offer.referred_payout_in_cents
+              link.referral_offer.referred_payout_in_cents,
+            errors: []
           )
         else
           OpenStruct.new(
+            referrer_name: nil,
+            referral_token: nil,
+            referred_amount_in_cents: nil,
             errors: [error_response(:referral_link, 'Could not be found')]
           )
         end
