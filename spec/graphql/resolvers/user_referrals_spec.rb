@@ -22,6 +22,12 @@ describe Resolvers::UserReferrals do
   let_it_be(:invalid_referral) do
     create :referral_log, :invalid, referrer: user
   end
+  let_it_be(:deactivated_link) do
+    create :referral_link, :deactivated, owner: user
+  end
+  let_it_be(:deactivated_log) do
+    create :referral_log, :converted_full, referral_link: deactivated_link
+  end
 
   let(:context) { { current_user: user } }
   let(:subject) do
@@ -45,7 +51,8 @@ describe Resolvers::UserReferrals do
         expect(subject.resolve.to_a).to contain_exactly(
           claimed_referral,
           converted_referral,
-          partner_fully_converted_referral
+          partner_fully_converted_referral,
+          partner_expired_referral
         )
       end
     end
@@ -111,6 +118,17 @@ describe Resolvers::UserReferrals do
               partner_fully_converted_referral.referrer_payout_transaction.id
                 .to_s
           }
+        }.stringify_keys,
+        {
+          id: partner_expired_referral.id.to_s,
+          status: ReferralLog::EXPIRED_STATUS,
+          referredName: partner_expired_referral.referred_user.first_name,
+          referredPayoutInCents:
+            partner_expired_referral.referral_offer.referred_payout_in_cents,
+          referrerPayoutInCents:
+            partner_expired_referral.referral_offer.referrer_payout_in_cents,
+          createdAt: partner_expired_referral.created_at.to_date.iso8601,
+          transaction: nil
         }.stringify_keys
       )
     end

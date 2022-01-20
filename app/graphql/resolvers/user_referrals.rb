@@ -10,7 +10,8 @@ module Resolvers
         .where(
           referral_links: {
             owner_id: current_user.all_relationship_user_ids,
-            owner_type: 'User'
+            owner_type: 'User',
+            deactivated_at: nil
           }
         )
         .valid
