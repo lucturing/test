@@ -58,7 +58,7 @@ module Referrals
 
     def existing_referral_log
       @existing_referral_log ||=
-        ReferralLog.for_referred(user_ids: [user.id]).first
+        ReferralLog.for_referred(user_ids: [user.id]).valid.not_expired.first
     end
 
     def log_blank_account_conversion

@@ -59,15 +59,13 @@ class ReferralLog < ApplicationRecord
 
     joins(:referral_link)
       .where(referral_links: { owner_id: user_ids, owner_type: 'User' })
-      .valid
-      .not_expired
       .order(created_at: :desc)
   end
 
   def self.for_referred(user_ids:)
     return none if user_ids.blank?
 
-    where(referred_user_id: user_ids).valid.not_expired.order(created_at: :desc)
+    where(referred_user_id: user_ids).order(created_at: :desc)
   end
 
   def invalidate(reason:)
