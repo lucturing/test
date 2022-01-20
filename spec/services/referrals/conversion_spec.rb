@@ -1,14 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe Referrals::Conversion do
-  let(:user) { create :user }
+  let(:user) { create :user, :with_partner }
+  let(:partner) { user.partner }
   let(:token) { 'ABC123tokens-are-for-you-and-me' }
   let(:account) { nil }
-
   subject { described_class.new(user: user, token: token, account: account) }
 
   describe '#record' do
-    let(:referral_log) { create :referral_log, token: token }
+    let(:referral_log) do
+      create :referral_log, created_at: 1.minute.ago, token: token
+    end
 
     context 'when given a valid user and referral token' do
       it 'associates the user with the referral log' do
@@ -21,13 +23,20 @@ RSpec.describe Referrals::Conversion do
     end
   end
 
-  describe '#convert' do
-    let(:account) { create :account, owners: [user] }
-    let(:referral_log) do
-      create :referral_log, token: token, referred_user: user
+  describe '#convert', :focus do
+    let(:account) { create :account, owners: [user, partner] }
+    let!(:referral_log) do
+      create :referral_log,
+             token: token,
+             created_at: 5.minutes.ago,
+             referred_user: user
     end
 
     context 'when given a valid user, account and referral token' do
+      let!(:newer_partner_referral_log) do
+        create :referral_log, token: token, referred_user: partner
+      end
+
       it 'marks the referral log as converted' do
         expect { subject.convert }.to change {
             referral_log.reload.converted_at
@@ -43,10 +52,47 @@ RSpec.describe Referrals::Conversion do
           .from(nil)
           .to(account)
       end
+
+      it 'invalidates other logs for this user or their partners' do
+        expect { subject.convert }.to change {
+            newer_partner_referral_log
+              .reload
+              .slice(:invalidated_at, :invalidated_reason)
+              .values
+          }
+          .from([nil, nil])
+          .to(
+            [
+              a_kind_of(Time),
+              "Invalidated on conversion of Account ##{account.id}"
+            ]
+          )
+      end
     end
 
     context 'when the log was created too long ago' do
-      it 'does not mark the log as converted or associate an account'
+      let(:referral_offer) do
+        create :referral_offer,
+               day_limit_from_impression_to_conversion_trigger: 10
+      end
+      let!(:referral_log) do
+        create :referral_log,
+               referral_offer: referral_offer,
+               created_at: 11.days.ago,
+               token: token
+      end
+
+      it 'does not mark the log as converted or associate an account' do
+        expect { subject.convert }.to_not(
+          change do
+            ReferralLog.pluck(
+              :converted_at,
+              :referred_account_id,
+              :invalidated_at
+            )
+          end
+        )
+      end
     end
   end
 
@@ -73,8 +119,23 @@ RSpec.describe Referrals::Conversion do
       end
     end
 
-    context 'when the log was converted too long ago' do
-      it 'does not mark the log as fully converted'
+    context 'when the log was created too long ago' do
+      let(:referral_offer) do
+        create :referral_offer,
+               day_limit_from_impression_to_conversion_trigger: 20
+      end
+      let!(:referral_log) do
+        create :referral_log,
+               referral_offer: referral_offer,
+               converted_at: 21.days.ago,
+               token: token
+      end
+
+      it 'does not mark the log as converted or associate an account' do
+        expect { subject.convert }.to_not(
+          change { ReferralLog.pluck(:converted_full_at, :invalidated_at) }
+        )
+      end
     end
   end
 end

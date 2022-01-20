@@ -23,12 +23,15 @@ module Referrals
       return if existing_referral_log.impression_expired?
 
       log_blank_account_conversion if account.blank?
-
-      if existing_referral_log.converted_at.blank?
-        existing_referral_log.update(
-          referred_account: account,
-          converted_at: Time.current
-        )
+      RedisMutex.with_lock("#{self.class.name}.convert.#{account.id}") do
+        if existing_referral_log.converted_at.blank?
+          existing_referral_log.update(
+            referred_account: account,
+            converted_at: Time.current
+          )
+        end
+      ensure
+        invalidate_other_logs(except: existing_referral_log) if user.present?
       end
     end
 
@@ -55,7 +58,7 @@ module Referrals
 
     def existing_referral_log
       @existing_referral_log ||=
-        ReferralLog.not_expired.valid.find_by(referred_user: user)
+        ReferralLog.for_referred(user_ids: [user.id]).valid.not_expired.first
     end
 
     def log_blank_account_conversion
@@ -69,6 +72,17 @@ module Referrals
         },
         source: existing_referral_log
       )
+    end
+
+    def invalidate_other_logs(except:)
+      ReferralLog
+        .for_referred(user_ids: account&.user_ids)
+        .where.not(id: except&.id)
+        .map do |log|
+          log.invalidate(
+            reason: "Invalidated on conversion of Account ##{account.id}"
+          )
+        end
     end
   end
 end

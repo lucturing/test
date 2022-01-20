@@ -122,23 +122,25 @@ FactoryBot.define do
     enabled_bank_features { bank.active_features }
 
     after(:build) do |a, e|
-      owners =
-        if e.owners.present?
-          e.owners
-        else
-          u = create(:user, pfm_user: create(:pfm_user))
-          p = create(:user, pfm_user: create(:pfm_user))
-          [u, p]
-        end
-      a.account_application =
-        create(
-          :account_application,
-          bank_client: a.bank_client,
-          user_ids: owners.map(&:id)
-        )
+      unless a.account_application.present?
+        owners =
+          if e.owners.present?
+            e.owners
+          else
+            u = create(:user, pfm_user: create(:pfm_user))
+            p = create(:user, pfm_user: create(:pfm_user))
+            [u, p]
+          end
+        a.account_application =
+          create(
+            :account_application,
+            bank_client: a.bank_client,
+            user_ids: owners.map(&:id)
+          )
+      end
     end
 
-    after(:create) do |a|
+    after(:create) do |a, e|
       a
         .account_application
         .users
