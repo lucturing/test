@@ -2,12 +2,15 @@ require 'rails_helper'
 
 RSpec.describe Referrals::Conversion do
   let(:user) { create :user, :with_partner }
+  let(:partner) { user.partner }
   let(:token) { 'ABC123tokens-are-for-you-and-me' }
   let(:account) { nil }
   subject { described_class.new(user: user, token: token, account: account) }
 
   describe '#record' do
-    let(:referral_log) { create :referral_log, token: token }
+    let(:referral_log) do
+      create :referral_log, created_at: 1.minute.ago, token: token
+    end
 
     context 'when given a valid user and referral token' do
       it 'associates the user with the referral log' do
@@ -20,25 +23,18 @@ RSpec.describe Referrals::Conversion do
     end
   end
 
-  describe '#convert' do
-    let(:account) { create :account, owners: [user] }
+  describe '#convert', :focus do
+    let(:account) { create :account, owners: [user, partner] }
     let!(:referral_log) do
-      create :referral_log, token: token, referred_user: user
+      create :referral_log,
+             token: token,
+             created_at: 5.minutes.ago,
+             referred_user: user
     end
 
     context 'when given a valid user, account and referral token' do
-      let!(:older_referral_log) do
-        create :referral_log,
-               created_at: 5.minutes.ago,
-               token: token,
-               referred_user: user
-      end
-
-      let!(:older_partner_referral_log) do
-        create :referral_log,
-               created_at: 2.minutes.ago,
-               token: token,
-               referred_user: user
+      let!(:newer_partner_referral_log) do
+        create :referral_log, token: token, referred_user: partner
       end
 
       it 'marks the referral log as converted' do
@@ -59,22 +55,16 @@ RSpec.describe Referrals::Conversion do
 
       it 'invalidates other logs for this user or their partners' do
         expect { subject.convert }.to change {
-            [
-              older_referral_log.reload,
-              older_partner_referral_log.reload
-            ].pluck(:invalidated_at, :invalidated_reason)
+            newer_partner_referral_log
+              .reload
+              .slice(:invalidated_at, :invalidated_reason)
+              .values
           }
-          .from([[nil, nil], [nil, nil]])
+          .from([nil, nil])
           .to(
             [
-              [
-                a_kind_of(Time),
-                "Invalidated in favor of ReferralLog ##{referral_log.id}"
-              ],
-              [
-                a_kind_of(Time),
-                "Invalidated in favor of ReferralLog ##{referral_log.id}"
-              ]
+              a_kind_of(Time),
+              "Invalidated on conversion of Account ##{account.id}"
             ]
           )
       end

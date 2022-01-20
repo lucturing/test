@@ -234,7 +234,7 @@ module AccountApplications
 
     def convert_referrals
       most_recent_log =
-        ReferralLog.for_referred(user_ids: account&.user_ids).first
+        ReferralLog.for_referred(user_ids: [account.primary_user.id]).first
       return unless most_recent_log.present?
       Referrals::Conversion.new(
         user: most_recent_log.referred_user,
