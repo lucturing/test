@@ -139,6 +139,8 @@ class Account < ApplicationRecord
   after_save :notify_branch_of_dir_dep,
              if: :saved_change_to_first_direct_deposit_at?
 
+  after_save :convert_referrals, if: :saved_change_to_first_direct_deposit_at?
+
   ################
   #### SCOPES ####
   ################
@@ -588,6 +590,13 @@ class Account < ApplicationRecord
   def update_feature_adoption_level?
     saved_change_to_initially_funded_at? ||
       saved_change_to_first_transfer_scheduled_at?
+  end
+
+  def convert_referrals
+    # TODO: Once we support multiple conversion/full conversion triggers, scope to
+    # only ReferralLogs w/"first_direct_deposit" as payout or conversion trigger, and
+    # use correct method (convert vs convert_full)
+    Referrals::Conversion.new(user: primary_user).convert_full
   end
 
   def trigger_initially_funded

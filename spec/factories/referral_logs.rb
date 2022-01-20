@@ -38,5 +38,14 @@ FactoryBot.define do
   factory :referral_log do
     token { SecureRandom.uuid }
     association(:referral_link)
+
+    trait :claimed do
+      association(:referred_user, factory: :user)
+    end
+
+    trait :converted do
+      claimed
+      converted_at { Time.current }
+    end
   end
 end
