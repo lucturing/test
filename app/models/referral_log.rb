@@ -19,6 +19,7 @@
 #  process_on                     :date
 #  processed_at                   :datetime
 #  token                          :string           not null
+#  user_agent                     :string
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
 #  referral_link_id               :integer          not null
