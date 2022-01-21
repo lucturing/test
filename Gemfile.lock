@@ -95,6 +95,7 @@ GEM
     bootsnap (1.4.6)
       msgpack (~> 1.0)
     brakeman (4.9.1)
+    browser (5.3.1)
     builder (3.2.4)
     bundle-audit (0.1.0)
       bundler-audit
@@ -485,6 +486,7 @@ DEPENDENCIES
   binding_of_caller
   bootsnap (>= 1.4.2)
   brakeman
+  browser
   bundle-audit
   byebug
   city-state

@@ -16,6 +16,10 @@ module Mutations
       context ? context[:request_ip] : nil
     end
 
+    def request_user_agent
+      context ? context[:user_agent] : nil
+    end
+
     def model_errors(instance)
       instance.errors.map { |err| error_response(err.attribute, err.message) }
     end

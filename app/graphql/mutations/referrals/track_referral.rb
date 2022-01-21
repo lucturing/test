@@ -1,0 +1,68 @@
+module Mutations
+  module Referrals
+    class TrackReferral < BaseMutation
+      description 'Creates a new impression for a visit to a referrals landing page'
+
+      argument :slug,
+               String,
+               required: false,
+               description:
+                 'Slug that identifies the owner of this referral link'
+
+      field :referrer_name, String, null: true
+      field :referral_token, String, null: true
+      field :referred_amount_in_cents, Integer, null: true
+      field :errors, [Types::ErrorType], null: true
+
+      def resolve(slug: nil)
+        link = ReferralLink.find_by(slug: slug)
+        if link.blank?
+          return(
+            OpenStruct.new(
+              referrer_name: nil,
+              referral_token: nil,
+              referred_amount_in_cents: nil,
+              errors: [error_response(:referral_link, 'Could not be found')]
+            )
+          )
+        end
+
+        if link.deactivated?
+          return(
+            OpenStruct.new(
+              referrer_name: nil,
+              referral_token: nil,
+              referred_amount_in_cents: nil,
+              errors: [error_response(:referral_link, 'Is invalid')]
+            )
+          )
+        end
+
+        creator =
+          ::Referrals::CreateReferralLog.new(
+            link: link,
+            ip_address: request_ip,
+            user_agent: request_user_agent
+          )
+        log = creator.process
+
+        if log.persisted?
+          OpenStruct.new(
+            referrer_name: link.owner.first_name,
+            referral_token: log.token,
+            referred_amount_in_cents:
+              link.referral_offer.referred_payout_in_cents,
+            errors: []
+          )
+        else
+          OpenStruct.new(
+            referrer_name: nil,
+            referral_token: nil,
+            referred_amount_in_cents: nil,
+            errors: [error_response(:referral_link, 'Something went wrong')]
+          )
+        end
+      end
+    end
+  end
+end

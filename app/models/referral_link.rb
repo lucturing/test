@@ -24,4 +24,8 @@ class ReferralLink < ApplicationRecord
   belongs_to :referral_offer
   belongs_to :owner, polymorphic: true
   has_many :referral_logs
+
+  def deactivated?
+    deactivated_at.present?
+  end
 end
