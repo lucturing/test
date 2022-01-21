@@ -21,13 +21,24 @@
 #  index_referral_links_on_slug                     (slug) UNIQUE
 #
 class ReferralLink < ApplicationRecord
+  include ApplicationHelper
+
   belongs_to :referral_offer
   belongs_to :owner, polymorphic: true
   has_many :referral_logs
+
+  delegate :referrer_payout_in_cents,
+           :referred_payout_in_cents,
+           :max_referrer_payout_in_cents,
+           to: :referral_offer
 
   scope :active, -> { where(deactivated_at: nil) }
 
   def deactivated?
     deactivated_at.present?
+  end
+
+  def share_url
+    slug.present? ? route_to_askzeta("invite/#{slug}") : nil
   end
 end

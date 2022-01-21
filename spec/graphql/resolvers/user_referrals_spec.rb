@@ -68,6 +68,7 @@ describe Resolvers::UserReferrals do
             referredPayoutInCents
             referrerPayoutInCents
             createdAt
+            payoutCancellationReason
             transaction {
               id
             }
@@ -86,6 +87,7 @@ describe Resolvers::UserReferrals do
             claimed_referral.referral_offer.referred_payout_in_cents,
           referrerPayoutInCents:
             claimed_referral.referral_offer.referrer_payout_in_cents,
+          payoutCancellationReason: claimed_referral.payout_cancellation_reason,
           createdAt: claimed_referral.created_at.to_date.iso8601,
           transaction: nil
         }.stringify_keys,
@@ -97,6 +99,8 @@ describe Resolvers::UserReferrals do
             converted_referral.referral_offer.referred_payout_in_cents,
           referrerPayoutInCents:
             converted_referral.referral_offer.referrer_payout_in_cents,
+          payoutCancellationReason:
+            converted_referral.payout_cancellation_reason,
           createdAt: converted_referral.created_at.to_date.iso8601,
           transaction: nil
         }.stringify_keys,
@@ -111,6 +115,8 @@ describe Resolvers::UserReferrals do
           referrerPayoutInCents:
             partner_fully_converted_referral.referral_offer
               .referrer_payout_in_cents,
+          payoutCancellationReason:
+            partner_fully_converted_referral.payout_cancellation_reason,
           createdAt:
             partner_fully_converted_referral.created_at.to_date.iso8601,
           transaction: {
@@ -127,6 +133,8 @@ describe Resolvers::UserReferrals do
             partner_expired_referral.referral_offer.referred_payout_in_cents,
           referrerPayoutInCents:
             partner_expired_referral.referral_offer.referrer_payout_in_cents,
+          payoutCancellationReason:
+            partner_expired_referral.payout_cancellation_reason,
           createdAt: partner_expired_referral.created_at.to_date.iso8601,
           transaction: nil
         }.stringify_keys
