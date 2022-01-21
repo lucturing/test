@@ -100,7 +100,7 @@ class ReferralLog < ApplicationRecord
 
   def referred_name
     if referred_account.present?
-      referred_account.users.map(:first_name).join(' & ')
+      referred_account.users.map(&:first_name).join(' & ')
     elsif referred_user.present?
       referred_user.first_name
     end
