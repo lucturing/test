@@ -154,6 +154,59 @@ RSpec.describe Transactions::Processors::Transfer do
         )
       end
     end
+
+    context 'for referral-related internal adjustments' do
+      let(:internal_account) { create(:internal_account) }
+      let(:account) { create(:account) }
+      let(:ia) do
+        create(
+          :internal_adjustment,
+          from: internal_account,
+          to: account,
+          amount_in_cents: 25_00,
+          code: 'referral_conversion'
+        )
+      end
+
+      let(:xfer) do
+        create(
+          :transfer,
+          from: internal_account,
+          to: account,
+          creator: create(:user),
+          amount_in_cents: 25_00,
+          root_adjustment: ia
+        )
+      end
+
+      context 'referral (referred account)' do
+        let!(:log) { create :referral_log, referred_account: account }
+
+        before { ia.update(source: log) }
+
+        it 'associates the referral log to the transaction correctly' do
+          expect { subject.process }.to(
+            change { log.reload.referred_payout_transaction }.from(nil).to(tx)
+          )
+        end
+      end
+
+      context 'referral (referrer account)' do
+        let!(:log) do
+          create :referral_log,
+                 referral_link:
+                   create(:referral_link, owner: account.users.last)
+        end
+
+        before { ia.update(source: log) }
+
+        it 'associates the referral log to the transaction correctly' do
+          expect { subject.process }.to(
+            change { log.reload.referrer_payout_transaction }.from(nil).to(tx)
+          )
+        end
+      end
+    end
   end
 
   describe '#name' do

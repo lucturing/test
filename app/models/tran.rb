@@ -107,6 +107,12 @@ class Tran < ApplicationRecord
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
   has_one :conversation, as: :source
+  has_one :referred_referral_log,
+          foreign_key: :referred_payout_transaction_id,
+          class_name: '::ReferralLog'
+  has_one :referrer_referral_log,
+          foreign_key: :referrer_payout_transaction_id,
+          class_name: '::ReferralLog'
   has_many :originated_bills, as: :source, class_name: 'Bill'
   has_many :comments, through: :conversation
   belongs_to :category, optional: true

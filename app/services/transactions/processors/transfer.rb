@@ -29,7 +29,9 @@ module Transactions
           description: description,
           original_description: tx.description,
           recurring_transfer_frequency: recurring_transfer_frequency,
-          interest: is_interest?
+          interest: is_interest?,
+          referred_referral_log: matched_referred_log,
+          referrer_referral_log: matched_referrer_log
         )
       end
 
@@ -114,6 +116,23 @@ module Transactions
         if transfer.recurring_transfer.present?
           transfer.frequency.humanize.downcase
         end
+      end
+
+      def matched_referred_log
+        return nil unless referral_related?
+        log = transfer.root_adjustment.source
+        return log if transfer.account_id == log&.referred_account_id
+      end
+
+      def matched_referrer_log
+        return nil unless referral_related?
+        log = transfer.root_adjustment.source
+        referral_owner_id = log&.referral_link.owner_id
+        log if transfer.account.user_ids.include?(referral_owner_id)
+      end
+      def referral_related?
+        @referral_related ||=
+          transfer.root_adjustment&.code == 'referral_conversion'
       end
     end
   end
