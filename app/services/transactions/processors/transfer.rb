@@ -55,8 +55,9 @@ module Transactions
       end
 
       def name
-        if transfer.root_adjustment
-          transfer.root_adjustment.derived_transaction_name
+        adjustment = transfer.root_adjustment
+        if adjustment.present?
+          adjustment.derived_transaction_name(for_account: transfer.account)
         else
           transfer.derived_transaction_name(credit: tx.credit?)
         end

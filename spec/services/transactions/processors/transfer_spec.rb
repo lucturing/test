@@ -157,6 +157,116 @@ RSpec.describe Transactions::Processors::Transfer do
   end
 
   describe '#name' do
+    context 'internal adjustment' do
+      let(:internal_account) { create(:internal_account) }
+      let(:account) { create(:account) }
+      let(:ia) do
+        create(
+          :internal_adjustment,
+          from: internal_account,
+          to: account,
+          amount_in_cents: 25_00,
+          code: code
+        )
+      end
+
+      let(:xfer) do
+        create(
+          :transfer,
+          from: internal_account,
+          to: account,
+          creator: create(:user),
+          amount_in_cents: 25_00,
+          root_adjustment: ia
+        )
+      end
+
+      context 'interest' do
+        let(:code) { 'interest_disbursement' }
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq InternalAdjustment::INTEREST_TX_NAME
+        end
+      end
+
+      context 'wire fee return' do
+        let(:code) { 'wire_return' }
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Zeta Wire Fee Return'
+        end
+      end
+
+      context 'other deposit' do
+        let(:code) { 'other' }
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Zeta Deposit'
+        end
+      end
+
+      context 'other fee' do
+        let(:code) { 'other' }
+        let(:ia) do
+          create(
+            :internal_adjustment,
+            to: internal_account,
+            from: account,
+            amount_in_cents: 25_00,
+            code: code
+          )
+        end
+        let(:xfer) do
+          create(
+            :transfer,
+            to: internal_account,
+            from: account,
+            creator: create(:user),
+            amount_in_cents: 25_00,
+            root_adjustment: ia
+          )
+        end
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Zeta Fee'
+        end
+      end
+
+      context 'wire fee' do
+        let(:code) { 'wire_fee' }
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Zeta Wire Fee'
+        end
+      end
+
+      context 'referral (referred account)' do
+        let(:code) { 'referral_conversion' }
+        let!(:log) { create :referral_log, referred_account: account }
+
+        before { ia.update(source: log) }
+
+        it 'returns the correct name' do
+          expect(
+            subject.name
+          ).to eq "Referral bonus from #{log.referral_link.owner.first_name}"
+        end
+      end
+
+      context 'referral (referrer account)' do
+        let(:code) { 'referral_conversion' }
+        let!(:log) { create :referral_log, referred_account: create(:account) }
+
+        before { ia.update(source: log) }
+
+        it 'returns the correct name' do
+          expect(
+            subject.name
+          ).to eq "Referral bonus: #{log.referred_account.users.map(&:first_name).join(' & ')}"
+        end
+      end
+    end
+
     context 'paysomeone' do
       it 'returns the correct name' do
         counterparty.update(
