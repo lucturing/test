@@ -233,6 +233,9 @@ module AccountApplications
     end
 
     def convert_referrals
+      # TODO: Once we support multiple conversion/full conversion triggers, scope to
+      # only ReferralLogs w/"account_approved" as payout or conversion trigger, and
+      # use correct method (convert vs convert_full)
       most_recent_log =
         ReferralLog.for_referred(user_ids: [account.primary_user.id]).first
       return unless most_recent_log.present?
