@@ -34,7 +34,7 @@ module Accounts
       else
         statement =
           account.statements.create(date: date, url: d.url, scope: d.type)
-        statement.notify_owners if statement.persisted?
+        # statement.notify_owners if statement.persisted? # turn off for now
       end
     end
 
