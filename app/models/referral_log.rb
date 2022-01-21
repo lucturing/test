@@ -17,6 +17,7 @@
 #  process_on            :date
 #  processed_at          :datetime
 #  token                 :string           not null
+#  user_agent            :string
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  referral_link_id      :integer          not null
@@ -53,6 +54,24 @@ class ReferralLog < ApplicationRecord
   scope :for_processing_on, ->(date) { not_processed.where(process_on: date) }
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
+
+  def self.owned_by(user_ids:)
+    return none if user_ids.blank?
+
+    joins(:referral_link)
+      .where(referral_links: { owner_id: user_ids, owner_type: 'User' })
+      .order(created_at: :desc)
+  end
+
+  def self.for_referred(user_ids:)
+    return none if user_ids.blank?
+
+    where(referred_user_id: user_ids).order(created_at: :desc)
+  end
+
+  def invalidate(reason:)
+    update(invalidated_at: Time.current, invalidated_reason: reason)
+  end
 
   def impression_expired?
     created_at +

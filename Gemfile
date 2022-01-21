@@ -53,6 +53,8 @@ gem 'redis-mutex'
 gem 'store_base_sti_class'
 gem 'mock_redis'
 gem 'scenic'
+# User agent string parsing
+gem 'browser'
 
 group :development, :test do
   gem 'annotate'

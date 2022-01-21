@@ -129,7 +129,7 @@ module AccountApplications
 
     def handle_approved
       return if Account.not_demo.where(tp_id: response.data.account_id).exists?
-      account = create_account_from_approval
+      @account = create_account_from_approval
 
       unless account&.persisted?
         unless Account.not_demo.where(tp_id: response.data.account_id).exists?
@@ -183,7 +183,7 @@ module AccountApplications
 
       # This must be done last to not prematurely advance approval signals
       account_application.update(params)
-      track_product_test_events
+      perform_post_approval_tasks
       account
     end
 
@@ -224,6 +224,22 @@ module AccountApplications
       account.update_bill_reserve_window(
         days: old_account.bill_reserve_window_days
       )
+    end
+
+    # TODO: Move this to an async job. These aren't time-sensitive
+    def perform_post_approval_tasks
+      track_product_test_events
+      convert_referrals
+    end
+
+    def convert_referrals
+      most_recent_log =
+        ReferralLog.for_referred(user_ids: [account.primary_user.id]).first
+      return unless most_recent_log.present?
+      Referrals::Conversion.new(
+        user: most_recent_log.referred_user,
+        account: account
+      ).convert
     end
 
     def track_product_test_events

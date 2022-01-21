@@ -13,7 +13,9 @@ class GraphqlController < ApplicationController
     result =
       WasabiSchema.execute(
         query,
-        variables: variables, context: context, operation_name: operation_name
+        variables: variables,
+        context: context,
+        operation_name: operation_name
       )
     render json: result
   end
@@ -42,6 +44,7 @@ class GraphqlController < ApplicationController
         app_version: request.headers['HTTP_APPVERSION'],
         cookies: cookies,
         request_ip: request&.ip,
+        user_agent: request&.user_agent,
         log_params: {
           ip_address: request&.ip,
           browser: request&.user_agent,
