@@ -11,7 +11,7 @@ module PersonApplications
       citizenship
     ]
 
-    attr_reader :pa, :submission_params, :errors
+    attr_reader :pa, :submission_params, :errors, :response
 
     delegate :user, to: :pa
 
@@ -34,7 +34,7 @@ module PersonApplications
       return false if pa.external_id
       return false unless valid_for_submission?
       store_legal_first_name
-      response =
+      @response =
         client.person_application_api.create(
           params: submission_params,
           proxy: needs_proxy?
@@ -84,8 +84,10 @@ module PersonApplications
         },
         tin: tin,
         userdata: {
-          user_id: user.id,
-          ip_address: user.last_ip
+          user_id: user.id
+        },
+        bankdata: {
+          ip_address: user.last_ip || user.partner.last_ip
         }
       }
 
