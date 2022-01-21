@@ -270,6 +270,7 @@ RSpec.describe Maintenance::Tasks do
       # expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
       # expect(Fraud::CounterpartySyncJob).to receive(:perform_later)
       expect(Fraud::ScreeningSyncJob).to receive(:perform_later)
+      expect(Referrals::PayoutJob).to receive(:perform_later)
       %w[
         check_deposits.stalled_checker
         check_deposits.failed_submit_checker
