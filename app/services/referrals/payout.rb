@@ -22,27 +22,29 @@ module Referrals
 
     def pay_referred
       if referred_account.blank?
-        # shouldn't get here; might need intervention
-        return ErrorLog.new
+        return(
+          create_error_log(
+            :pay_referred,
+            'Cannot pay out referral: No eligible referred account found'
+          )
+        )
       end
 
-      ia =
-        InternalAdjustment.create(
-          creator: Admin.system_account,
-          from: InternalAccount.fees_account,
-          to: referred_account,
-          code: INTERNAL_ADJUSTMENT_CODE,
-          amount_in_cents: referral_offer.referred_payout_in_cents,
-          source: log,
-          idempotency_key: "referral_conversion_referred_#{log.id}"
-        )
-      ia.process
+      create_internal_adjustment(
+        to: referred_account,
+        amount_in_cents: referral_offer.referred_payout_in_cents,
+        idempotency_key: "referral_conversion_referred_#{log.id}"
+      )
     end
 
     def pay_referrer
       if referrer_account.blank?
-        # shouldn't get here; might need intervention
-        return ErrorLog.new
+        return(
+          create_error_log(
+            :pay_referrer,
+            'Cannot pay out referral: No eligible referrer account found'
+          )
+        )
       end
 
       if referrer_maxed_out?
@@ -50,17 +52,11 @@ module Referrals
         return
       end
 
-      ia =
-        InternalAdjustment.create(
-          creator: Admin.system_account,
-          from: InternalAccount.fees_account,
-          to: referrer_account,
-          code: INTERNAL_ADJUSTMENT_CODE,
-          amount_in_cents: referral_offer.referrer_payout_in_cents,
-          source: log,
-          idempotency_key: "referral_conversion_referrer_#{log.id}"
-        )
-      ia.process
+      create_internal_adjustment(
+        to: referrer_account,
+        amount_in_cents: referral_offer.referrer_payout_in_cents,
+        idempotency_key: "referral_conversion_referrer_#{log.id}"
+      )
     end
 
     def referrer_maxed_out?
@@ -72,8 +68,38 @@ module Referrals
             processing_completed_at: 30.days.ago..Time.current
           )
           .sum(:amount_in_cents)
-      total_payout + referral_offer.referrer_payout_in_cents >=
+      total_payout + referral_offer.referrer_payout_in_cents >
         referral_offer.max_referrer_payout_in_cents
+    end
+
+    def create_internal_adjustment(to:, amount_in_cents:, idempotency_key:)
+      begin
+        ia =
+          InternalAdjustment.create(
+            creator: Admin.system_account,
+            from: InternalAccount.fees_account,
+            to: to,
+            code: INTERNAL_ADJUSTMENT_CODE,
+            amount_in_cents: amount_in_cents,
+            source: log,
+            idempotency_key: idempotency_key
+          )
+      rescue ActiveRecord::RecordNotUnique => e
+        # payment has already been created; nothing to do here
+        return
+      end
+
+      processor = InternalAdjustments::Processor.new(ia: ia)
+
+      unless processor.process
+        return(
+          create_error_log(
+            :pay_referred,
+            'Could not process InternalAdjustment for referral conversion payout',
+            { processor_errors: processor.errors }
+          )
+        )
+      end
     end
 
     def record_processing
@@ -81,8 +107,10 @@ module Referrals
     end
 
     def referred_account
-      # TODO: Update this logic once we allow users to choose their disbursement account
-      @referred_account ||= referred.accounts.open.not_pending_closure.fbo.first
+      @referred_account ||=
+        referred.accounts.open.not_pending_closure.fbo.find_by(
+          id: log.referred_account_id
+        )
     end
 
     def referred
@@ -96,6 +124,25 @@ module Referrals
 
     def referrer
       @referrer ||= referral_link.owner
+    end
+
+    def create_error_log(method, message, data = {})
+      (
+        ErrorLog.create(
+          location: "#{self.class}##{method}",
+          message: message,
+          data:
+            data.merge(
+              referrer_user_id: referrer&.id,
+              referred_user_id: referred&.id,
+              referred_account_id: log&.referred_account_id,
+              referral_offer_id: referral_offer&.id,
+              referral_link_id: referral_link&.id,
+              referral_log_id: log&.id
+            ),
+          source: log
+        )
+      )
     end
   end
 end

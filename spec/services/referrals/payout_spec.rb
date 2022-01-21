@@ -13,12 +13,16 @@ RSpec.describe Referrals::Payout do
   end
   let(:link) { create :referral_link, referral_offer: offer, owner: referrer }
   let(:log) do
-    create :referral_log, referral_link: link, referred_user: referred
+    create :referral_log,
+           referral_link: link,
+           referred_user: referred,
+           referred_account: referred_account
   end
 
   let!(:fees_account) { create :internal_account, key: 'funding-book-mirror' }
 
   subject { described_class.new(referral_log: log) }
+
   describe '#process', :include_vault_client do
     context 'valid, unprocessed log with a process_on date set' do
       it 'creates an internal adjustment for the referrer' do
@@ -69,6 +73,72 @@ RSpec.describe Referrals::Payout do
       it 'does not attempt to make a payout or update processed_at timestamp' do
         expect { subject.process }.to_not(
           change { [InternalAdjustment.count, log.reload.processed_at] }
+        )
+      end
+    end
+
+    context 'referrer account ineligible' do
+      before { referrer_account.update!(close_requested_at: Time.current) }
+
+      it 'does not create an internal adjustment for referrer' do
+        expect { subject.process }.to_not(
+          change { InternalAdjustment.where(to: referrer.accounts).count }
+        )
+      end
+
+      it 'pays out the referred user' do
+        expect { subject.process }.to (
+          change { InternalAdjustment.where(to: referred.accounts).count }.by(1)
+        )
+      end
+
+      it 'creates an error log' do
+        expect { subject.process }.to change { ErrorLog.count }.by(1)
+        expect(ErrorLog.where(source: log).last).to have_attributes(
+          location: "#{described_class.name}#pay_referrer",
+          message:
+            'Cannot pay out referral: No eligible referrer account found',
+          data: {
+            referrer_user_id: referrer.id,
+            referred_user_id: referred.id,
+            referred_account_id: log.referred_account_id,
+            referral_offer_id: offer.id,
+            referral_link_id: link.id,
+            referral_log_id: log.id
+          }.as_json
+        )
+      end
+    end
+
+    context 'referred account ineligible' do
+      before { referred_account.update!(close_requested_at: Time.current) }
+
+      it 'does not create an internal adjustment for referred' do
+        expect { subject.process }.to_not(
+          change { InternalAdjustment.where(to: referred.accounts).count }
+        )
+      end
+
+      it 'pays out the referrer user' do
+        expect { subject.process }.to (
+          change { InternalAdjustment.where(to: referrer.accounts).count }.by(1)
+        )
+      end
+
+      it 'creates an error log' do
+        expect { subject.process }.to change { ErrorLog.count }.by(1)
+        expect(ErrorLog.where(source: log).last).to have_attributes(
+          location: "#{described_class.name}#pay_referred",
+          message:
+            'Cannot pay out referral: No eligible referred account found',
+          data: {
+            referrer_user_id: referrer.id,
+            referred_user_id: referred.id,
+            referred_account_id: log.referred_account_id,
+            referral_offer_id: offer.id,
+            referral_link_id: link.id,
+            referral_log_id: log.id
+          }.as_json
         )
       end
     end
