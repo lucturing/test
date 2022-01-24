@@ -164,7 +164,7 @@ RSpec.describe Transactions::Processors::Transfer do
           from: internal_account,
           to: account,
           amount_in_cents: 25_00,
-          code: 'referral_conversion'
+          code: code
         )
       end
 
@@ -181,7 +181,7 @@ RSpec.describe Transactions::Processors::Transfer do
 
       context 'referral (referred account)' do
         let!(:log) { create :referral_log, referred_account: account }
-
+        let(:code) { Referrals::Payout::REFERRED_CODE }
         before { ia.update(source: log) }
 
         it 'associates the referral log to the transaction correctly' do
@@ -197,6 +197,7 @@ RSpec.describe Transactions::Processors::Transfer do
                  referral_link:
                    create(:referral_link, owner: account.users.last)
         end
+        let(:code) { Referrals::Payout::REFERRER_CODE }
 
         before { ia.update(source: log) }
 
@@ -294,7 +295,7 @@ RSpec.describe Transactions::Processors::Transfer do
       end
 
       context 'referral (referred account)' do
-        let(:code) { 'referral_conversion' }
+        let(:code) { Referrals::Payout::REFERRER_CODE }
         let!(:log) { create :referral_log, referred_account: account }
 
         before { ia.update(source: log) }
@@ -307,7 +308,7 @@ RSpec.describe Transactions::Processors::Transfer do
       end
 
       context 'referral (referrer account)' do
-        let(:code) { 'referral_conversion' }
+        let(:code) { Referrals::Payout::REFERRER_CODE }
         let!(:log) { create :referral_log, referred_account: create(:account) }
 
         before { ia.update(source: log) }

@@ -57,16 +57,15 @@ module Transactions
       end
 
       def name
-        adjustment = transfer.root_adjustment
-        if adjustment.present?
-          adjustment.derived_transaction_name(for_account: transfer.account)
+        if root_adjustment.present?
+          root_adjustment.derived_transaction_name
         else
           transfer.derived_transaction_name(credit: tx.credit?)
         end
       end
 
       def description
-        return '' if transfer.root_adjustment
+        return '' if root_adjustment
 
         str =
           if transfer.creator.first_name.last == 's'
@@ -119,20 +118,26 @@ module Transactions
       end
 
       def matched_referred_log
-        return nil unless referral_related?
+        unless root_adjustment&.code == Referrals::Payout::REFERRED_CODE
+          return nil
+        end
+
         log = transfer.root_adjustment.source
         return log if transfer.account_id == log&.referred_account_id
       end
 
       def matched_referrer_log
-        return nil unless referral_related?
+        unless root_adjustment&.code == Referrals::Payout::REFERRER_CODE
+          return nil
+        end
+
         log = transfer.root_adjustment.source
-        referral_owner_id = log&.referral_link.owner_id
+        referral_owner_id = log&.referral_link&.owner_id
         log if transfer.account.user_ids.include?(referral_owner_id)
       end
-      def referral_related?
-        @referral_related ||=
-          transfer.root_adjustment&.code == 'referral_conversion'
+
+      def root_adjustment
+        @root_adjustment ||= transfer.root_adjustment
       end
     end
   end

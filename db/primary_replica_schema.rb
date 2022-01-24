@@ -1660,8 +1660,6 @@ ActiveRecord::Schema.define(version: 2022_01_26_191420) do
     t.string "referrer_payout_code"
     t.datetime "payout_canceled_at"
     t.string "payout_cancellation_reason"
-    t.integer "referred_payout_transaction_id"
-    t.integer "referrer_payout_transaction_id"
     t.index ["flagged_at"], name: "index_referral_logs_on_flagged_at"
     t.index ["invalidated_at"], name: "index_referral_logs_on_invalidated_at"
     t.index ["process_on", "processed_at"], name: "index_referral_logs_on_process_on_and_processed_at"

@@ -93,11 +93,15 @@ class InternalAdjustment < ApplicationRecord
     processing_completed_at.present?
   end
 
-  def derived_transaction_name(for_account: nil)
+  def derived_transaction_name
     if code == 'interest_disbursement'
       INTEREST_TX_NAME
-    elsif code.in? %w[referral_conversion_referrer referral_conversion_referred]
-      referral_name(account: for_account)
+    elsif code == Referrals::Payout::REFERRED_CODE
+      referrer_name = source&.referral_link&.owner&.first_name
+      referrer_name ? "Referral bonus from #{referrer_name}" : 'Referral bonus'
+    elsif code == Referrals::Payout::REFERRER_CODE
+      referred_name = source&.referred_name
+      referred_name ? "Referral bonus from #{referred_name}" : 'Referral bonus'
     elsif code == 'wire_fee'
       'Zeta Wire Fee'
     elsif code == 'wire_return'
@@ -106,21 +110,6 @@ class InternalAdjustment < ApplicationRecord
       'Zeta Deposit'
     else
       'Zeta Fee'
-    end
-  end
-
-  private
-
-  def referral_name(account:)
-    log = source
-    return 'Referral bonus' if log.blank?
-
-    if log.referred_account == account
-      referrer_name = log.referral_link.owner.first_name
-      referrer_name ? "Referral bonus from #{referrer_name}" : 'Referral bonus'
-    else
-      referred_name = log.referred_name
-      referred_name ? "Referral bonus: #{referred_name}" : 'Referral bonus'
     end
   end
 end
