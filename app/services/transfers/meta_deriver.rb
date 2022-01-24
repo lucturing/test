@@ -21,7 +21,15 @@ module Transfers
     end
 
     def require_balance_check
-      first_incoming_ach_for_service?
+      from_type == 'Counterparty' &&
+        Transfer
+          .where(
+            creator_id: [user.id, user.partner&.id].compact,
+            from_type: 'Counterparty',
+            service: derived_service
+          )
+          .not_canceled
+          .empty?
     end
 
     private
@@ -31,15 +39,6 @@ module Transfers
         Transfer.where(
           creator_id: [user.id, user.partner&.id].compact,
           from_type: 'Counterparty'
-        ).empty?
-    end
-
-    def first_incoming_ach_for_service?
-      from_type == 'Counterparty' &&
-        Transfer.where(
-          creator_id: [user.id, user.partner&.id].compact,
-          from_type: 'Counterparty',
-          service: derived_service
         ).empty?
     end
 
