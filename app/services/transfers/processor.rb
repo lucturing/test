@@ -3,12 +3,7 @@ module Transfers
     attr_reader :transfer, :will_retry
     HOURS_BEFORE_TP_BATCH = 2
 
-    delegate :from,
-             :to,
-             :amount_in_cents,
-             :service,
-             :require_balance_check,
-             to: :transfer
+    delegate :from, :to, :amount_in_cents, :service, to: :transfer
 
     def initialize(transfer:)
       @transfer = transfer
