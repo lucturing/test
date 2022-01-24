@@ -96,7 +96,7 @@ class InternalAdjustment < ApplicationRecord
   def derived_transaction_name
     if code == 'interest_disbursement'
       INTEREST_TX_NAME
-    elsif code == 'referral_conversion'
+    elsif code.in? %w[referral_conversion_referrer referral_conversion_referred]
       # TODO: derive names from source referral log
       'Referral bonus'
     elsif code == 'wire_fee'
