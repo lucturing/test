@@ -70,7 +70,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_accounts, resolver: Resolvers::Admin::Accounts
   field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
-  field :admin_ach_payments, resolver: Resolvers::Admin::AchPayments
+  field :admin_payments, resolver: Resolvers::Admin::Payments
   field :admin_analytics_events, resolver: Resolvers::Admin::AnalyticsEvents
   field :admin_beta_emails, resolver: Resolvers::Admin::BetaEmails
   field :admin_bills, resolver: Resolvers::Admin::Bills
