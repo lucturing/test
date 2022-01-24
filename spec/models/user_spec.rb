@@ -570,7 +570,7 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe '#referral_share_link', :focus do
+  describe '#referral_share_link' do
     let(:user) { create :user }
     let(:host_url) do
       ENV.fetch('ASKZETA_URL', 'https://askzeta.com').gsub(%r{\/+$}, '')
