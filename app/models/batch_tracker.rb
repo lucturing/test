@@ -35,8 +35,12 @@ class BatchTracker < ApplicationRecord
       end
     end
 
-    def processed?(batch_type:, date: Date.current, scope: GLOBAL_BATCH_KEY)
-      exists?(schedule_date: date, batch_type: batch_type, scope: scope)
+    def processed?(batch_type:, date: Date.current)
+      exists?(
+        schedule_date: date,
+        batch_type: batch_type,
+        scope: GLOBAL_BATCH_KEY
+      )
     end
   end
 end
