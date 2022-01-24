@@ -57,6 +57,10 @@ module Types
     end
 
     field :profile, Types::ProfileType, null: true
+    field :referral,
+          Types::ReferralLinkType,
+          null: true,
+          method: :active_referral_link
     field :relationships, [Types::RelationshipType], null: true
     field :seen_ftes, [String], null: true
     field :sent_love_note_at, GraphQL::Types::ISO8601DateTime, null: true

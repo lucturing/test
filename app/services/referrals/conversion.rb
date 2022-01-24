@@ -44,7 +44,7 @@ module Referrals
       if existing_referral_log.converted_full_at.blank?
         existing_referral_log.update(
           converted_full_at: Time.current,
-          process_on: Date.current + 1.day
+          process_on: Date.current + 1.week
         )
       end
     end
@@ -53,7 +53,7 @@ module Referrals
 
     def unclaimed_log
       @unclaimed_log ||=
-        ReferralLog.not_expired.not_claimed.valid.find_by(token: token)
+        ReferralLog.not_expired.impressions.valid.find_by(token: token)
     end
 
     def existing_referral_log
