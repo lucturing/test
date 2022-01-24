@@ -55,24 +55,25 @@ RSpec.describe Accounts::StatementSync do
       end
     end
 
-    it 'has the statement notify_owners when created' do
-      statement =
-        Statement.create(
-          date: Date.current,
-          url: 'https://www.askzeta.com',
-          scope: 'monthly',
-          account: account
-        )
-      expect(statement).to receive(:notify_owners)
-      expect(account).to receive_message_chain(
-        :statements,
-        :create
-      ).and_return statement
-      expect(subject).to receive(:get_statements).with(
-        from: 1.month.ago.beginning_of_month,
-        to: 1.month.ago.beginning_of_month
-      ).and_return [mock_a]
-      subject.process
-    end
+    # no longer does this
+    # it 'has the statement notify_owners when created' do
+    #   statement =
+    #     Statement.create(
+    #       date: Date.current,
+    #       url: 'https://www.askzeta.com',
+    #       scope: 'monthly',
+    #       account: account
+    #     )
+    #   expect(statement).to receive(:notify_owners)
+    #   expect(account).to receive_message_chain(
+    #     :statements,
+    #     :create
+    #   ).and_return statement
+    #   expect(subject).to receive(:get_statements).with(
+    #     from: 1.month.ago.beginning_of_month,
+    #     to: 1.month.ago.beginning_of_month
+    #   ).and_return [mock_a]
+    #   subject.process
+    # end
   end
 end

@@ -23,7 +23,11 @@ RSpec.describe Transfers::MetaDeriver do
       end
 
       it 'returns false if there has been an existing ach debit transfer' do
-        create :transfer, creator: user, from: cp, to: user.accounts.last
+        create :transfer,
+               creator: user,
+               from: cp,
+               to: user.accounts.last,
+               service: Transfer::DEFAULT_SERVICE
         expect(subject.require_balance_check).to eq false
       end
     end
