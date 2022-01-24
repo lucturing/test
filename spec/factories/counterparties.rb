@@ -30,6 +30,7 @@
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_link_offline            :boolean          default(FALSE), not null
+#  plaid_provided_balance        :boolean          default(FALSE), not null
 #  plaid_public_token            :string
 #  plaid_status                  :string
 #  plaid_verification_expired_at :datetime

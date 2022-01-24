@@ -23,7 +23,7 @@ RSpec.describe Referrals::Conversion do
     end
   end
 
-  describe '#convert', :focus do
+  describe '#convert' do
     let(:account) { create :account, owners: [user, partner] }
     let!(:referral_log) do
       create :referral_log,

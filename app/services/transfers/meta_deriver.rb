@@ -1,5 +1,5 @@
 module Transfers
-  class AchServiceDeriver
+  class MetaDeriver
     ONE_INS_ID = 'ins_129417'
     attr_reader :from_type, :from_id, :user, :requested_service
 
@@ -15,9 +15,21 @@ module Transfers
       @requested_service = requested_service
     end
 
-    def derive
+    def derived_service
       return Transfer::DEFAULT_SERVICE if force_standard?
       first_incoming_ach? ? Transfer::SAMEDAY_SERVICE : requested_service
+    end
+
+    def require_balance_check
+      from_type == 'Counterparty' &&
+        Transfer
+          .where(
+            creator_id: [user.id, user.partner&.id].compact,
+            from_type: 'Counterparty',
+            service: derived_service
+          )
+          .not_canceled
+          .empty?
     end
 
     private

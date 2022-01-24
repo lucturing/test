@@ -56,7 +56,8 @@ module Counterparties
         counterparty.update(
           last_available_balance: data.available_balance,
           last_current_balance: data.current_balance,
-          last_balance_updates_at: Time.now.utc
+          last_balance_updates_at: Time.current,
+          plaid_provided_balance: true
         )
       end
     rescue ActiveModel::RangeError
