@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_20_180120) do
+ActiveRecord::Schema.define(version: 2022_01_24_164157) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -414,7 +414,9 @@ ActiveRecord::Schema.define(version: 2022_01_20_180120) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id"
     t.string "notes"
+    t.string "scope"
     t.index ["account_id"], name: "index_batch_trackers_on_account_id"
+    t.index ["schedule_date", "scope", "batch_type"], name: "index_batch_trackers_on_schedule_date_and_scope_and_batch_type"
     t.index ["schedule_date"], name: "index_batch_trackers_on_schedule_date"
   end
 

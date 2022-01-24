@@ -69,7 +69,7 @@
 
 FactoryBot.define do
   factory :transfer do
-    service { Transfer::DEFAULT_SEC_CODE }
+    service { Transfer::DEFAULT_SERVICE }
     status { 'hold' }
     process_on { 1.day.from_now }
     association(:creator, factory: :user)
