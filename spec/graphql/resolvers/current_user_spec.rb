@@ -34,6 +34,11 @@ describe Resolvers::CurrentUser do
             accountApplications {
               id
             }
+            referral {
+              shareUrl
+              referrerPayoutInCents
+              maxPayoutInCents
+            }
             awaitingDocumentation
             completedOnboardingAt
             email
@@ -107,6 +112,22 @@ describe Resolvers::CurrentUser do
       end
     end
 
+    context 'with an active referral link' do
+      let!(:link) { create :referral_link, owner: user }
+
+      it 'returns the correct information' do
+        expect(response.data['currentUser']['referral']).to eq(
+          {
+            'maxPayoutInCents' =>
+              link.referral_offer.max_referrer_payout_in_cents,
+            'referrerPayoutInCents' =>
+              link.referral_offer.referrer_payout_in_cents,
+            'shareUrl' => link.share_url
+          }
+        )
+      end
+    end
+
     context 'with a complete FBO migration' do
       let(:old_account) { create :account, :miser, owners: [user] }
       let(:new_account) { create :account, owners: [user] }
@@ -168,6 +189,7 @@ describe Resolvers::CurrentUser do
             'editable' => true,
             'dec2021AttestationAt' => nil
           },
+          'referral' => nil,
           'userType' => user.user_type,
           'seenFtes' => user.seen_ftes,
           'teamName' => nil,

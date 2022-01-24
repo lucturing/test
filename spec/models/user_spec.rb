@@ -569,4 +569,40 @@ RSpec.describe User, type: :model do
       end
     end
   end
+
+  describe '#referral_share_link', :focus do
+    let(:user) { create :user }
+    let(:host_url) do
+      ENV.fetch('ASKZETA_URL', 'https://askzeta.com').gsub(%r{\/+$}, '')
+    end
+
+    context 'user has an active referral link' do
+      let!(:referral_link) do
+        create :referral_link, slug: 'wow-a-banana', owner: user
+      end
+
+      it 'returns the correct link URL' do
+        expect(user.referral_share_link).to eq "#{host_url}/invite/wow-a-banana"
+      end
+    end
+
+    context 'user has an inactive referral link' do
+      let!(:referral_link) do
+        create :referral_link,
+               slug: 'wow-a-banana',
+               owner: user,
+               deactivated_at: Time.current
+      end
+
+      it 'returns nil' do
+        expect(user.referral_share_link).to eq nil
+      end
+    end
+
+    context 'user has no referral link' do
+      it 'returns nil' do
+        expect(user.referral_share_link).to eq nil
+      end
+    end
+  end
 end

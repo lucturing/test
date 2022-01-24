@@ -63,6 +63,7 @@ class Types::QueryType < Types::BaseObject
   field :statement, resolver: Resolvers::Statement
   field :statements, resolver: Resolvers::Statements
   field :teams, resolver: Resolvers::Teams
+  field :user_referrals, resolver: Resolvers::UserReferrals
   field :verify_address, resolver: Resolvers::VerifyAddress
   field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
 

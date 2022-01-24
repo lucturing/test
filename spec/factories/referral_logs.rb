@@ -2,27 +2,31 @@
 #
 # Table name: referral_logs
 #
-#  id                    :bigint           not null, primary key
-#  converted_at          :datetime
-#  converted_full_at     :datetime
-#  expired_at            :datetime
-#  expired_reason        :string
-#  flag_level            :string
-#  flagged_at            :datetime
-#  invalidated_at        :datetime
-#  invalidated_reason    :string
-#  ip_address            :string
-#  os                    :string
-#  previously_flagged_at :datetime
-#  process_on            :date
-#  processed_at          :datetime
-#  token                 :string           not null
-#  user_agent            :string
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  referral_link_id      :integer          not null
-#  referred_account_id   :integer
-#  referred_user_id      :integer
+#  id                             :bigint           not null, primary key
+#  converted_at                   :datetime
+#  converted_full_at              :datetime
+#  expired_at                     :datetime
+#  expired_reason                 :string
+#  flag_level                     :string
+#  flagged_at                     :datetime
+#  invalidated_at                 :datetime
+#  invalidated_reason             :string
+#  ip_address                     :string
+#  os                             :string
+#  payout_canceled_at             :datetime
+#  payout_cancellation_reason     :string
+#  previously_flagged_at          :datetime
+#  process_on                     :date
+#  processed_at                   :datetime
+#  token                          :string           not null
+#  user_agent                     :string
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  referral_link_id               :integer          not null
+#  referred_account_id            :integer
+#  referred_payout_transaction_id :integer
+#  referred_user_id               :integer
+#  referrer_payout_transaction_id :integer
 #
 # Indexes
 #
@@ -37,6 +41,8 @@
 #
 FactoryBot.define do
   factory :referral_log do
+    transient { referrer { nil } }
+
     token { SecureRandom.uuid }
     association(:referral_link)
 
@@ -47,6 +53,23 @@ FactoryBot.define do
     trait :converted do
       claimed
       converted_at { Time.current }
+    end
+
+    trait :converted_full do
+      converted
+      converted_full_at { Time.current }
+    end
+
+    trait :expired do
+      expired_at { Time.current }
+    end
+
+    trait :invalid do
+      invalidated_at { Time.current }
+    end
+
+    after(:build) do |log, eval|
+      log.referral_link.update(owner: eval.referrer) if eval.referrer.present?
     end
   end
 end
