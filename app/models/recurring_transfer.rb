@@ -141,8 +141,13 @@ class RecurringTransfer < ApplicationRecord
         return false
       end
     end
-
-    use_sameday =
+    meta_deriver =
+      Transfers::MetaDeriver.new(
+        from_type: from_type,
+        from_id: from_id,
+        user: creator
+      )
+    first_ach_debit =
       from_type == 'Counterparty' &&
         Transfer.where(
           creator_id: involved_account.user_ids,
@@ -156,8 +161,8 @@ class RecurringTransfer < ApplicationRecord
         to: to,
         process_on: date,
         creator: creator,
-        service:
-          use_sameday ? Transfer::SAMEDAY_SERVICE : Transfer::DEFAULT_SERVICE
+        service: meta_deriver.derived_service,
+        require_balance_check: meta_deriver.require_balance_check
       )
   end
 end

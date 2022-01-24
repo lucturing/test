@@ -23,6 +23,7 @@
 #  process_on                      :date
 #  processed_at                    :datetime
 #  provider                        :string           not null
+#  require_balance_check           :boolean          default(FALSE), not null
 #  service                         :string           not null
 #  source_ownership_overrider_type :string
 #  source_type                     :string
