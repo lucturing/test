@@ -101,7 +101,7 @@ class InternalAdjustment < ApplicationRecord
       referrer_name ? "Referral bonus from #{referrer_name}" : 'Referral bonus'
     elsif code == Referrals::Payout::REFERRER_CODE
       referred_name = source&.referred_name
-      referred_name ? "Referral bonus from #{referred_name}" : 'Referral bonus'
+      referred_name ? "Referral bonus: #{referred_name}" : 'Referral bonus'
     elsif code == 'wire_fee'
       'Zeta Wire Fee'
     elsif code == 'wire_return'

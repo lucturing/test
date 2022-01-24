@@ -295,7 +295,7 @@ RSpec.describe Transactions::Processors::Transfer do
       end
 
       context 'referral (referred account)' do
-        let(:code) { Referrals::Payout::REFERRER_CODE }
+        let(:code) { Referrals::Payout::REFERRED_CODE }
         let!(:log) { create :referral_log, referred_account: account }
 
         before { ia.update(source: log) }
