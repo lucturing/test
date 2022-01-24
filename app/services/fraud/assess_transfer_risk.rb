@@ -34,8 +34,8 @@ module Fraud
         )
       end
     end
-
-    def response
+response
+    def 
       @response ||=
         customer_api.submit_transaction_data(
           params: {

@@ -60,28 +60,11 @@ module Transfers
               )
       end
 
-      if from.is_a?(Counterparty) && require_balance_check
-        from.update_balances(realtime_balances: true) if from.linked?
+      if Transfers::BalanceChecker.new(transfer: transfer).should_cancel?
+        msg = "#{from.nickname} has insufficient funds to transfer into Zeta"
 
-        if from.plaid_provided_balance
-          unless from.last_available_balance >= amount_in_cents
-            msg =
-              "#{from.nickname} has insufficient funds to transfer in to Zeta"
-
-            transfer.cancel!(error_message: msg, by_user: false)
-            raise Transfers::ProcessingError.new(msg)
-          end
-        else
-          ErrorLog.create(
-            location: "#{self.class}#validate_transfer",
-            message:
-              'Transfer requires balance check but counterparty balance is not available',
-            data: {
-              transfer_id: transfer.id
-            },
-            source: transfer
-          )
-        end
+        transfer.cancel!(error_message: msg, by_user: false)
+        raise Transfers::ProcessingError.new(msg)
       end
     end
 

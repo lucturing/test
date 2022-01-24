@@ -7,7 +7,7 @@ RSpec.describe Transfers::Processor do
   let(:partner) { account.users.last }
   let(:goal) { create(:goal, creator: user, account: account) }
   let(:goal_2) { create(:goal, creator: user, account: account) }
-  let(:cp) { create(:counterparty, creator: user) }
+  let(:cp) { create(:counterparty, creator: user, name: 'My Counterparty') }
   let(:wire_cp) { create(:counterparty, :wire, creator: user) }
   let(:xfer) do
     create(
@@ -59,6 +59,25 @@ RSpec.describe Transfers::Processor do
         "'to' must be an Subaccount, Goal, Counterparty, Account, InternalAccount"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
+    end
+
+    it 'raises if a balance check is needed and the check fails' do
+      xfer.from = cp
+      xfer.require_balance_check = true
+      checker =
+        Transfers::BalanceChecker.new(transfer: xfer, use_cached_balance: true)
+      expect(checker).to receive(:should_cancel?).and_return true
+      expect(Transfers::BalanceChecker).to receive(:new).with(
+        transfer: xfer
+      ).and_return checker
+      msg = 'My Counterparty has insufficient funds to transfer into Zeta'
+      expect { subject.validate_transfer }.to raise_error(
+        Transfers::ProcessingError,
+        msg
+      )
+      expect(xfer.reload.error_message).to eq msg
       expect(xfer.canceled_at).to_not eq nil
       expect(xfer.canceled_by_user).to eq false
     end
