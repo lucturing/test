@@ -32,6 +32,9 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
           .with(
             params: {
               citizenship: user.profile.citizenship,
+              bankdata: {
+                ip_address: nil
+              },
               date_of_birth: user.profile.date_of_birth,
               email_address: user.email,
               first_name: user.first_name,
@@ -47,8 +50,7 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
               },
               tin: user.profile.ssn_token,
               userdata: {
-                user_id: user.id,
-                ip_address: nil
+                user_id: user.id
               }
             },
             proxy: true
@@ -78,6 +80,9 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
             .with(
               params: {
                 citizenship: user.profile.citizenship,
+                bankdata: {
+                  ip_address: nil
+                },
                 date_of_birth: user.profile.date_of_birth,
                 email_address: user.email,
                 first_name: user.first_name,
@@ -93,8 +98,7 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
                 },
                 tin: '123456789',
                 userdata: {
-                  user_id: user.id,
-                  ip_address: nil
+                  user_id: user.id
                 }
               },
               proxy: false

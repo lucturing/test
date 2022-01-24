@@ -62,6 +62,9 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
           .with(
             params: {
               citizenship: user.profile.citizenship,
+              bankdata: {
+                ip_address: nil
+              },
               date_of_birth: user.profile.date_of_birth,
               email_address: user.email,
               first_name: user.first_name,
@@ -77,8 +80,7 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
               },
               tin: user.profile.ssn_token,
               userdata: {
-                user_id: user.id,
-                ip_address: nil
+                user_id: user.id
               }
             },
             proxy: true
@@ -89,6 +91,9 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
           .with(
             params: {
               citizenship: partner.profile.citizenship,
+              bankdata: {
+                ip_address: nil
+              },
               date_of_birth: partner.profile.date_of_birth,
               email_address: partner.email,
               first_name: partner.first_name,
@@ -104,8 +109,7 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
               },
               tin: partner.profile.ssn_token,
               userdata: {
-                user_id: partner.id,
-                ip_address: nil
+                user_id: partner.id
               }
             },
             proxy: true
