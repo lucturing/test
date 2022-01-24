@@ -44,7 +44,8 @@ class InternalAdjustment < ApplicationRecord
       other
       account_close_charge_off
       interest_disbursement
-      referral_conversion
+      referral_conversion_referrer
+      referral_conversion_referred
     ].map(&:freeze)
 
   belongs_to :creator, polymorphic: true

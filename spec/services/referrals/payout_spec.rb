@@ -34,7 +34,7 @@ RSpec.describe Referrals::Payout do
           InternalAdjustment.find_by(to: referrer.accounts)
         ).to have_attributes(
           creator: Admin.system_account,
-          code: 'referral_conversion',
+          code: described_class::REFERRER_CODE,
           to: referrer_account,
           from: fees_account,
           amount_in_cents: 25_00,
@@ -52,7 +52,7 @@ RSpec.describe Referrals::Payout do
           InternalAdjustment.find_by(to: referred.accounts)
         ).to have_attributes(
           creator: Admin.system_account,
-          code: 'referral_conversion',
+          code: described_class::REFERRED_CODE,
           to: referred_account,
           from: fees_account,
           amount_in_cents: 10_00,
@@ -178,7 +178,7 @@ RSpec.describe Referrals::Payout do
           4,
           amount_in_cents: 25_00,
           to: referrer_account,
-          code: 'referral_conversion',
+          code: described_class::REFERRER_CODE,
           processing_completed_at: 29.days.ago
         )
       end
@@ -207,7 +207,7 @@ RSpec.describe Referrals::Payout do
           InternalAdjustment.find_by(to: referred.accounts)
         ).to have_attributes(
           creator: Admin.system_account,
-          code: 'referral_conversion',
+          code: described_class::REFERRED_CODE,
           to: referred_account,
           from: fees_account,
           amount_in_cents: 10_00,

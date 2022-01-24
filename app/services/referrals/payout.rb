@@ -1,6 +1,7 @@
 module Referrals
   class Payout
-    INTERNAL_ADJUSTMENT_CODE = 'referral_conversion'
+    REFERRER_CODE = 'referral_conversion_referrer'
+    REFERRED_CODE = 'referral_conversion_referred'
 
     attr_reader :log
     delegate :referral_offer, :referral_link, to: :log
@@ -32,6 +33,7 @@ module Referrals
 
       create_internal_adjustment(
         to: referred_account,
+        code: REFERRED_CODE,
         amount_in_cents: referral_offer.referred_payout_in_cents,
         idempotency_key: "referral_conversion_referred_#{log.id}"
       )
@@ -54,6 +56,7 @@ module Referrals
 
       create_internal_adjustment(
         to: referrer_account,
+        code: REFERRER_CODE,
         amount_in_cents: referral_offer.referrer_payout_in_cents,
         idempotency_key: "referral_conversion_referrer_#{log.id}"
       )
@@ -64,7 +67,7 @@ module Referrals
         InternalAdjustment
           .where(
             to: referrer.accounts,
-            code: INTERNAL_ADJUSTMENT_CODE,
+            code: REFERRER_CODE,
             processing_completed_at: 30.days.ago..Time.current
           )
           .sum(:amount_in_cents)
@@ -72,14 +75,19 @@ module Referrals
         referral_offer.max_referrer_payout_in_cents
     end
 
-    def create_internal_adjustment(to:, amount_in_cents:, idempotency_key:)
+    def create_internal_adjustment(
+      to:,
+      amount_in_cents:,
+      idempotency_key:,
+      code:
+    )
       begin
         ia =
           InternalAdjustment.create(
             creator: Admin.system_account,
             from: InternalAccount.fees_account,
             to: to,
-            code: INTERNAL_ADJUSTMENT_CODE,
+            code: code,
             amount_in_cents: amount_in_cents,
             source: log,
             idempotency_key: idempotency_key
