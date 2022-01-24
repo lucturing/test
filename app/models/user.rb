@@ -517,7 +517,7 @@ class User < ApplicationRecord
           street_address_2: profile.mailing_street_address_2,
           city: profile.mailing_city,
           state: profile.mailing_state,
-          zipcode: profile.zipcode
+          zipcode: profile.mailing_zipcode
         )
       elsif partner && partner.profile.mailing_street_address_1.present?
         OpenStruct.new(
@@ -525,7 +525,7 @@ class User < ApplicationRecord
           street_address_2: partner.profile.mailing_street_address_2,
           city: partner.profile.mailing_city,
           state: partner.profile.mailing_state,
-          zipcode: partner.profile.zipcode
+          zipcode: partner.profile.mailing_zipcode
         )
       else
         OpenStruct.new(
