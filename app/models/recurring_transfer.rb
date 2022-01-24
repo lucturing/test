@@ -147,12 +147,6 @@ class RecurringTransfer < ApplicationRecord
         from_id: from_id,
         user: creator
       )
-    first_ach_debit =
-      from_type == 'Counterparty' &&
-        Transfer.where(
-          creator_id: involved_account.user_ids,
-          from_type: 'Counterparty'
-        ).empty?
 
     xfer =
       transfers.create(
