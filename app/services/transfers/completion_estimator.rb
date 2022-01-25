@@ -58,12 +58,7 @@ module Transfers
 
     def daily_batch_processed?
       BatchTracker.processed?(
-        batch_type:
-          if transfer.service == 'sameday'
-            BatchTracker::SAMEDAY_TRANSFER_KEY
-          else
-            BatchTracker::STANDARD_TRANSFER_KEY
-          end
+        batch_type: BatchTracker.xfer_batch_type_for(transfer.service)
       )
     end
   end
