@@ -47,8 +47,17 @@ class ReferralLog < ApplicationRecord
   EARNED_STATUS = 'earned'
   EXPIRED_STATUS = 'expired'
   INVALIDATED_STATUS = 'invalid'
-  PAYOUT_CANCELED = 'payout_canceled'
+  PARTIAL_STATUS = 'partial_payout'
+  MAXED_OUT_STATUS = 'maxed_out'
   PENDING_STATUS = 'pending'
+
+  PAYOUT_CODES = [
+    EARNED_STATUS,
+    EXPIRED_STATUS,
+    INVALIDATED_STATUS,
+    PARTIAL_STATUS,
+    MAXED_OUT_STATUS
+  ].freeze
 
   belongs_to :referral_link, inverse_of: :referral_logs
   has_one :referral_offer, through: :referral_link
@@ -56,6 +65,9 @@ class ReferralLog < ApplicationRecord
   belongs_to :referred_account, class_name: 'Account', optional: true
   belongs_to :referred_payout_transaction, class_name: 'Tran', optional: true
   belongs_to :referrer_payout_transaction, class_name: 'Tran', optional: true
+
+  validates :referrer_payout_code, inclusion: PAYOUT_CODES, allow_nil: true
+  validates :referred_payout_code, inclusion: PAYOUT_CODES, allow_nil: true
 
   scope :not_expired, -> { where(expired_at: nil) }
   scope :impressions, -> { where(referred_user_id: nil) }
@@ -78,11 +90,6 @@ class ReferralLog < ApplicationRecord
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
 
-  # TODO: snapshot these values at the point of user conversion on this model b/c ReferralOffer is mutable.
-  delegate :referred_payout_in_cents,
-           :referrer_payout_in_cents,
-           to: :referral_offer
-
   def self.owned_by(user_ids:)
     return none if user_ids.blank?
 
@@ -101,12 +108,8 @@ class ReferralLog < ApplicationRecord
     update(invalidated_at: Time.current, invalidated_reason: reason)
   end
 
-  def status
-    return INVALIDATED_STATUS if invalidated_at.present?
-    return EXPIRED_STATUS if expired_at.present?
-    return PAYOUT_CANCELED if payout_canceled_at.present?
-    return EARNED_STATUS if converted_full_at.present?
-    PENDING_STATUS
+  def referrer_status
+    referrer_payout_code || PENDING_STATUS
   end
 
   def referred_name
@@ -117,8 +120,17 @@ class ReferralLog < ApplicationRecord
     end
   end
 
-  def cancel_payout(reason:)
-    update(payout_canceled_at: Time.current, payout_cancellation_reason: reason)
+  def payout_cancellation_reason
+    case referrer_payout_code
+    when MAXED_OUT_STATUS
+      "You've maxed out on your referrals."
+    else
+      nil
+    end
+  end
+
+  def cancel_payout(code: MAXED_OUT_STATUS)
+    update(referrer_payout_code: code)
   end
 
   def invalid?

@@ -4,7 +4,9 @@ module Referrals
     REFERRED_CODE = 'referral_conversion_referred'
 
     attr_reader :log
-    delegate :referral_offer, :referral_link, to: :log
+    delegate :referral_link, to: :log
+    delegate :owner, to: :referral_link
+    delegate :active_referral_offer, to: :owner
 
     def initialize(referral_log:)
       @log = referral_log
@@ -34,9 +36,14 @@ module Referrals
       create_internal_adjustment(
         to: referred_account,
         code: REFERRED_CODE,
-        amount_in_cents: referral_offer.referred_payout_in_cents,
+        amount_in_cents: referred_payout_in_cents,
         idempotency_key: "referral_conversion_referred_#{log.id}"
       )
+    end
+
+    def can_pay_referred?
+      return false if log.invalid? || referral_link.deactivated?
+      referred_account.present?
     end
 
     def pay_referrer
@@ -50,29 +57,24 @@ module Referrals
       end
 
       if referrer_maxed_out?
-        log.cancel_payout(reason: 'You’ve maxed out on your referrals.')
+        log.cancel_payout(code: ReferralLog::MAXED_OUT_STATUS)
         return
       end
 
       create_internal_adjustment(
         to: referrer_account,
         code: REFERRER_CODE,
-        amount_in_cents: referral_offer.referrer_payout_in_cents,
+        amount_in_cents: referrer_calc.payout_in_cents,
         idempotency_key: "referral_conversion_referrer_#{log.id}"
       )
     end
 
+    def referrer_gets_partial_payout?
+      referrer_calc.payout_code == ReferralLog::PARTIAL_STATUS
+    end
+
     def referrer_maxed_out?
-      total_payout =
-        InternalAdjustment
-          .where(
-            to: referrer.accounts,
-            code: REFERRER_CODE,
-            processing_completed_at: 30.days.ago..Time.current
-          )
-          .sum(:amount_in_cents)
-      total_payout + referral_offer.referrer_payout_in_cents >
-        referral_offer.max_referrer_payout_in_cents
+      referrer_calc.payout_code == ReferralLog::MAXED_OUT_STATUS
     end
 
     def create_internal_adjustment(
@@ -99,7 +101,9 @@ module Referrals
 
       processor = InternalAdjustments::Processor.new(ia: ia)
 
-      unless processor.process
+      if processor.process
+        ia
+      else
         return(
           create_error_log(
             :pay_referred,
@@ -111,7 +115,14 @@ module Referrals
     end
 
     def record_processing
-      log.update!(processed_at: Time.current)
+      log.update(
+        actual_referrer_payout_in_cents: referrer_calc.payout_in_cents,
+        referrer_payout_cap_utilization: referrer_calc.get_utilization,
+        referrer_payout_code: referrer_calc.payout_code,
+        referred_payout_in_cents: referred_payout_in_cents,
+        referred_payout_code: referred_payout_code,
+        processed_at: Time.current
+      )
     end
 
     def referred_account
@@ -134,6 +145,23 @@ module Referrals
       @referrer ||= referral_link.owner
     end
 
+    def referred_payout_code
+      return ReferralLog::EARNED_STATUS if referred_payout_in_cents > 0
+      if log.invalid? || referral_link.deactivated?
+        return ReferralLog::INVALIDATED_STATUS
+      end
+    end
+
+    def referred_payout_in_cents
+      @referred_payout_in_cents ||=
+        can_pay_referred? ? log.referred_payout_in_cents : 0
+    end
+
+    def referrer_calc
+      @referrer_calc ||=
+        Referrals::ReferrerPayoutCalculator.new(referral_log: log)
+    end
+
     def create_error_log(method, message, data = {})
       (
         ErrorLog.create(
@@ -144,7 +172,7 @@ module Referrals
               referrer_user_id: referrer&.id,
               referred_user_id: referred&.id,
               referred_account_id: log&.referred_account_id,
-              referral_offer_id: referral_offer&.id,
+              referral_offer_id: active_referral_offer&.id,
               referral_link_id: referral_link&.id,
               referral_log_id: log&.id
             ),
