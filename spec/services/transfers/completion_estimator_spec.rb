@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Transfers::CompletionEstimator do
   let(:goal) { build(:goal) }
   let(:counterparty) { build(:counterparty) }
-  let(:account) { create(:account, :miser) }
+  let(:account) { create(:account) }
 
   let(:xfer) do
     build(
@@ -41,65 +41,71 @@ RSpec.describe Transfers::CompletionEstimator do
     end
 
     context 'when the transfer has an effective_date' do
+      let(:a_monday) { Date.parse('2020-12-07') }
       let(:xfer) do
         build(
           :transfer,
           process_on: process_on,
           to: account,
           from: counterparty,
-          effective_date: '2020-12-07'
+          effective_date: a_monday
         )
       end
 
-      context 'and the account has a long hold' do
-        it 'returns the expected date from the transfer effective date' do
-          expect(subject.estimate.to_date).to eq Date.parse('2020-12-14')
-        end
-      end
-
-      context 'and the account has a short hold' do
-        before { account.update(created_at: 45.days.ago) }
-
-        it 'returns the expected date from the transfer effective date' do
-          expect(subject.estimate.to_date).to eq Date.parse('2020-12-09')
-        end
+      it 'returns the expected date from the transfer effective date' do
+        expect(subject.estimate.to_date).to eq a_monday + 3.days
       end
     end
 
-    context 'for an account under the age threshold' do
-      it 'returns the expected date for a `realtime` external transfer before cutoff' do
-        Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
-          expected = DateTime.parse('2020-11-23 00:00:00')
+    context 'when the transfer has a transaction_appeared_at' do
+      let(:a_tuesday) { Date.parse('2020-12-08') }
+      let(:xfer) do
+        build(
+          :transfer,
+          process_on: process_on,
+          to: account,
+          from: counterparty,
+          transaction_appeared_at: a_tuesday
+        )
+      end
 
-          expect(subject.estimate.to_date).to eq expected.to_date
+      it 'returns the transaction appeared at timestamp' do
+        expect(subject.estimate.to_date).to eq a_tuesday
+      end
+    end
+
+    context 'when the transfer is not processed but is due to process today' do
+      let(:a_friday) { Date.parse('2020-12-11') }
+      let(:weekend) { 2.days }
+      let(:xfer) do
+        build(
+          :transfer,
+          service: Transfer::DEFAULT_SERVICE,
+          process_on: a_friday,
+          to: account,
+          from: counterparty
+        )
+      end
+
+      before { Timecop.freeze(a_friday) }
+      after { Timecop.return }
+
+      context 'todays batch has run' do
+        let!(:batch) do
+          create :batch_tracker,
+                 scope: BatchTracker::GLOBAL_BATCH_KEY,
+                 batch_type: BatchTracker::STANDARD_TRANSFER_KEY,
+                 schedule_date: a_friday
+        end
+
+        it 'calculates from tomorrow' do
+          expect(subject.estimate.to_date).to eq a_friday + weekend + 4.days
         end
       end
 
-      it 'returns the expected date for a `realtime` external transfer after cutoff' do
-        Timecop.freeze(DateTime.parse('2020-11-12 21:00:00 UTC')) do
-          expected = DateTime.parse('2020-11-24 21:00:00') # ends on a weekend
-
-          expect(subject.estimate.to_date).to eq expected.to_date
-        end
-      end
-
-      it 'returns the expected date for a scheduled transfer' do
-        Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
-          new_date = DateTime.parse('2020-11-16 00:00:00 UTC')
-          xfer.process_on = new_date
-
-          expected = Date.parse('2020-11-25')
-          expect(subject.estimate.to_date).to eq expected
-        end
-      end
-
-      it 'returns the expected date for a transfer scheduled for tomorrow' do
-        Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
-          new_date = DateTime.parse('2020-11-13 00:00:00 UTC')
-          xfer.process_on = new_date
-
-          expected = DateTime.parse('2020-11-24 00:00:00')
-          expect(subject.estimate.to_date).to eq expected.to_date
+      context 'todays batch has not run' do
+        it 'calculates from today' do
+          expect(subject.estimate.to_date).to eq a_friday + weekend + 3.days
         end
       end
     end

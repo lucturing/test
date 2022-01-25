@@ -48,6 +48,7 @@ module Transfers
     def record_batch_running(batch_type)
       BatchTracker.create(
         batch_type: batch_type,
+        scope: BatchTracker::GLOBAL_BATCH_KEY,
         schedule_date: Date.current,
         started_at: Time.current,
         notes: 'Process has run today'
@@ -82,6 +83,7 @@ module Transfers
           batch =
             BatchTracker.create(
               batch_type: batch_type,
+              scope: Account.name,
               schedule_date: Date.current,
               started_at: Time.current,
               account_id: account_id
