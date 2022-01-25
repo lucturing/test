@@ -414,7 +414,9 @@ ActiveRecord::Schema.define(version: 2022_01_24_181329) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id"
     t.string "notes"
+    t.string "scope"
     t.index ["account_id"], name: "index_batch_trackers_on_account_id"
+    t.index ["schedule_date", "scope", "batch_type"], name: "index_batch_trackers_on_schedule_date_and_scope_and_batch_type"
     t.index ["schedule_date"], name: "index_batch_trackers_on_schedule_date"
   end
 

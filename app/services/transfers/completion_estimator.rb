@@ -1,10 +1,7 @@
 module Transfers
   class CompletionEstimator
-    NEW_HOLD_DAYS = 5 # actually five but it shares the first day with the Processing last day
-    NORMAL_HOLD_DAYS = 2
-    AGE_THRESHOLD = 30
-    PROCESSING_DAYS = 2 # three days but the third is quick into the hold time
-    SAMEDAY_PROCESSING_DAYS = 1
+    PROCESSING_DAYS = 3 # 3.2 business days; rounding down
+    SAMEDAY_PROCESSING_DAYS = 3 # 2.2 business days; rounding up
 
     attr_accessor :transfer
 
@@ -20,20 +17,12 @@ module Transfers
 
       if account.fbo? && transfer.transaction_appeared_at
         # on fbo, when the transaction is present, the hold has already completed
-        transfer.transaction_appeared_at
+        return transfer.transaction_appeared_at
       end
 
-      days_to_add =
-        if account.miser?
-          # On Miser, the transaction appears first, then the hold applies
-          processing_days + hold_days
-        else
-          # TP/Piermont transfers hold the transaction from appearing until the hold is released
-          processing_days + NORMAL_HOLD_DAYS
-        end
       BankingDaysFrom.new(
-        from: processed? ? transfer.effective_date : transfer.process_on,
-        days_to_add: days_to_add,
+        from: expected_process_date,
+        days_to_add: processing_days,
         historical: processed?
       ).calculate
     end
@@ -45,32 +34,32 @@ module Transfers
         transfer.to_type == 'Counterparty'
     end
 
-    def processing_days
-      return 0 if processed?
-
-      transfer.service == 'sameday' ? SAMEDAY_PROCESSING_DAYS : PROCESSING_DAYS
-    end
-
-    def hold_days
-      credit? ? account.transfer_hold_days : 0
-    end
-
-    def credit?
-      # check crossbank first, its always a push so no holds
-      if from.is_a?(Account) && to.is_a?(Account) &&
-           from.bank_client != to.bank_client
-        return false
-      else
-        transfer.from_type == 'Counterparty'
-      end
-    end
-
     def processed?
       transfer.effective_date.present?
     end
 
     def account
       @account ||= transfer.account || transfer.involved_account
+    end
+
+    def expected_process_date
+      return transfer.effective_date if processed?
+
+      if transfer.process_on == Date.current && daily_batch_processed?
+        return transfer.process_on + 1.day
+      end
+
+      transfer.process_on
+    end
+
+    def processing_days
+      transfer.service == 'sameday' ? SAMEDAY_PROCESSING_DAYS : PROCESSING_DAYS
+    end
+
+    def daily_batch_processed?
+      BatchTracker.processed?(
+        batch_type: BatchTracker.xfer_batch_type_for(transfer.service)
+      )
     end
   end
 end

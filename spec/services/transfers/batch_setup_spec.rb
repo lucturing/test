@@ -95,9 +95,13 @@ RSpec.describe Transfers::BatchSetup do
       batch = BatchTracker.last
       expect(batch).to have_attributes(
         batch_type: 'sameday_transfers',
+        scope: 'Account',
         schedule_date: Date.current,
         account_id: account.id
       )
+      expect(
+        BatchTracker.processed?(batch_type: 'sameday_transfers')
+      ).to be true
       [unprocessed_ach, unprocessed_wire].map do |xfer|
         expect(xfer.reload.batch_tracker_id).to_not eq nil
       end
