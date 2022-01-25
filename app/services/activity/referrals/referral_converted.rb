@@ -20,7 +20,7 @@ module Activity
             subtitle: body,
             event: EVENT,
             meta: meta,
-            team: user.accounts.not_closed.last.team
+            team: user.accounts.not_closed.last&.team
           )
 
         PushNotifications::Creator.new(
@@ -32,7 +32,7 @@ module Activity
           meta:
             meta.merge(
               alert_id: alert.id,
-              team_id: user.accounts.not_closed.last.team.id
+              team_id: user.accounts.not_closed.last&.team&.id
             )
         ).create
       end
