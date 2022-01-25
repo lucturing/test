@@ -12,7 +12,9 @@ describe Mutations::Referrals::TrackReferral do
 
   describe '#resolve' do
     context 'with an existing token' do
-      let!(:existing) { create :referral_log, token: 'sluggeroni' }
+      let!(:existing) do
+        create :referral_log, referral_link: link, token: 'tokeneroni'
+      end
 
       it 'returns the log associated with the recent impression' do
         result =
@@ -21,19 +23,31 @@ describe Mutations::Referrals::TrackReferral do
               object: nil,
               context: {
                 cookies: {
-                  'ZJCReferrerToken' => 'sluggeroni'
+                  'ZJCReferrerToken' => 'tokeneroni'
                 }
               },
               field: nil
             )
-            .resolve(slug: 'whatever-this-will-be-ignored')
+            .resolve(slug: link.slug)
 
         expect(result).to have_attributes(
           referrer_name: existing.referral_link.owner.first_name,
-          referral_token: 'sluggeroni',
+          referral_token: 'tokeneroni',
           referred_amount_in_cents:
             existing.referral_offer.referred_payout_in_cents
         )
+      end
+
+      context 'cookie token is for a different referral link' do
+        it 'returns a new log' do
+          result = subject.resolve(slug: link.slug)
+          expect(result).to have_attributes(
+            referrer_name: user.first_name,
+            referral_token: a_kind_of(String),
+            referred_amount_in_cents: 30_000
+          )
+          expect(result.referral_token).to_not eq(existing.token)
+        end
       end
     end
 

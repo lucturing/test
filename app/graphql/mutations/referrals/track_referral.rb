@@ -26,19 +26,8 @@ module Mutations
             nil
           end
 
-        if existing_log.present?
-          return(
-            OpenStruct.new(
-              referrer_name: existing_log.referral_link.owner.first_name,
-              referral_token: existing_log.token,
-              referred_amount_in_cents:
-                existing_log.referral_offer.referred_payout_in_cents,
-              errors: []
-            )
-          )
-        end
-
         link = ReferralLink.find_by(slug: slug)
+
         if link.blank?
           return(
             OpenStruct.new(
@@ -57,6 +46,18 @@ module Mutations
               referral_token: nil,
               referred_amount_in_cents: nil,
               errors: [error_response(:referral_link, 'Is invalid')]
+            )
+          )
+        end
+
+        if existing_log.present? && link.id == existing_log.referral_link_id
+          return(
+            OpenStruct.new(
+              referrer_name: existing_log.referral_link.owner.first_name,
+              referral_token: existing_log.token,
+              referred_amount_in_cents:
+                existing_log.referral_offer.referred_payout_in_cents,
+              errors: []
             )
           )
         end
