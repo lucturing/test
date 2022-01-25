@@ -17,10 +17,6 @@ RSpec.describe Transfers::CompletionEstimator do
   let(:process_on) { Date.current }
   let(:subject) { described_class.new(transfer: xfer) }
 
-  let(:new_hold) { Transfers::CompletionEstimator::NEW_HOLD_DAYS }
-  let(:normal_hold) { Transfers::CompletionEstimator::NORMAL_HOLD_DAYS }
-  let(:processing_hold) { Transfers::CompletionEstimator::PROCESSING_DAYS }
-
   describe '#estimate' do
     it 'returns nil if process at isnt set' do
       xfer.process_on = nil
