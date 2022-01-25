@@ -57,25 +57,34 @@ module Counterparties
           last_available_balance: data.available_balance,
           last_current_balance: data.current_balance,
           last_balance_updates_at: Time.current,
-          plaid_provided_balance: true
+          plaid_provided_balance: data.plaid_provided_balance
         )
       end
     rescue ActiveModel::RangeError
       false
     end
 
-    def upstream_balance_data
-      upstream_data = client.fetch
-      account_data =
-        (upstream_data.accounts || []).select do |a|
+    def account_data
+      @account_data ||=
+        (raw_data.accounts || []).select do |a|
           a['account_id'] == plaid_account_id
         end.first
+    end
+
+    def raw_data
+      @raw_data ||= client.fetch
+    end
+
+    def upstream_balance_data
       if account_data
         balances = account_data['balances']
+
         @data =
           OpenStruct.new(
             available_balance: (balances['available'] || 0) * 100,
-            current_balance: (balances['current'] || 0) * 100
+            current_balance: (balances['current'] || 0) * 100,
+            plaid_provided_balance:
+              balances['available'] != nil || balances['current'] != nil
           )
       else
         if counterparty.reload.linked
