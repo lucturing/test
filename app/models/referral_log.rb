@@ -69,6 +69,8 @@ class ReferralLog < ApplicationRecord
   validates :referrer_payout_code, inclusion: PAYOUT_CODES, allow_nil: true
   validates :referred_payout_code, inclusion: PAYOUT_CODES, allow_nil: true
 
+  after_save :snapshot_offer_terms, if: :should_snapshot?
+
   scope :not_expired, -> { where(expired_at: nil) }
   scope :impressions, -> { where(referred_user_id: nil) }
   scope :converted, -> { where.not(converted_at: nil) }
@@ -104,12 +106,39 @@ class ReferralLog < ApplicationRecord
     where(referred_user_id: user_ids).order(created_at: :desc)
   end
 
+  # Useful for CX; not user-facing.
+  def self.payout_code_explanation(code)
+    case code
+    when INVALIDATED_STATUS
+      'This referral has been marked invalid or deactivated.'
+    when EARNED_STATUS
+      'This referral was paid out in full.'
+    when PARTIAL_STATUS
+      "This referral was partially paid out due to the active offer's payout maximum."
+    when MAXED_OUT_STATUS
+      "This referral was not paid out due to the active offer's payout maximum."
+    when EXPIRED_STATUS
+      'This referral has expired.'
+    else
+      'No payout code is present.'
+    end
+  end
+
   def invalidate(reason:)
-    update(invalidated_at: Time.current, invalidated_reason: reason)
+    update(
+      invalidated_at: Time.current,
+      invalidated_reason: reason,
+      referred_payout_code: INVALIDATED_STATUS,
+      referrer_payout_code: INVALIDATED_STATUS
+    )
   end
 
   def referrer_status
-    referrer_payout_code || PENDING_STATUS
+    return INVALIDATED_STATUS if invalid?
+    return EXPIRED_STATUS if expired_at?
+    return PENDING_STATUS unless processed_at?
+
+    referrer_payout_code
   end
 
   def referred_name
@@ -147,5 +176,17 @@ class ReferralLog < ApplicationRecord
     return false if converted_at.blank?
     converted_at + referral_offer.day_limit_from_conversion_to_payout.days <
       Date.current
+  end
+
+  def should_snapshot?
+    (referrer_payout_in_cents.blank? || referred_payout_in_cents.blank?) &&
+      referred_user_id.present? && saved_change_to_referred_user_id?
+  end
+
+  def snapshot_offer_terms
+    update(
+      referrer_payout_in_cents: referral_offer.referrer_payout_in_cents,
+      referred_payout_in_cents: referral_offer.referred_payout_in_cents
+    )
   end
 end

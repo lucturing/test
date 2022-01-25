@@ -72,38 +72,22 @@ FactoryBot.define do
       invalidated_at { Time.current }
     end
 
+    trait :deactivated_link do
+      association(:referral_link, deactivated_at: Time.current)
+    end
+
+    trait :processed do
+      processed_at { Time.current }
+    end
+
+    trait :earned do
+      converted_full
+      processed
+      referrer_payout_code { ReferralLog::EARNED_STATUS }
+    end
+
     after(:build) do |log, eval|
       log.referral_link.update(owner: eval.referrer) if eval.referrer.present?
     end
-  end
-
-  trait :claimed do
-    association(:referred_user, factory: :user)
-  end
-
-  trait :converted do
-    claimed
-    converted_at { Time.current }
-  end
-
-  trait :converted_full do
-    converted
-    converted_full_at { Time.current }
-  end
-
-  trait :expired do
-    expired_at { Time.current }
-  end
-
-  trait :invalid do
-    invalidated_at { Time.current }
-  end
-
-  trait :deactivated_link do
-    association(:referral_link, deactivated_at: Time.current)
-  end
-
-  trait :processed do
-    processed_at { Time.current }
   end
 end

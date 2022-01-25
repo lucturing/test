@@ -12,7 +12,7 @@ describe Resolvers::UserReferrals do
   end
   let_it_be(:partner_fully_converted_referral) do
     create :referral_log,
-           :converted_full,
+           :earned,
            referrer: partner,
            referrer_payout_transaction: (create :tran, amount_in_cents: 25_00)
   end
