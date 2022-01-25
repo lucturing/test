@@ -64,12 +64,18 @@ module Counterparties
       false
     end
 
-    def upstream_balance_data
-      upstream_data = client.fetch
-      account_data =
-        (upstream_data.accounts || []).select do |a|
+    def account_data
+      @account_data ||=
+        (raw_data.accounts || []).select do |a|
           a['account_id'] == plaid_account_id
         end.first
+    end
+
+    def raw_data
+      @raw_data ||= client.fetch
+    end
+
+    def upstream_balance_data
       if account_data
         balances = account_data['balances']
 
