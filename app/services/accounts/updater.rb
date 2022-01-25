@@ -29,27 +29,32 @@ module Accounts
 
     def process(force_refresh:, balance_only: false)
       return if account.pause_source_updates
-      update_balances(force_refresh: force_refresh)
-      account.update(last_updated_at: Time.now.utc)
+      RedisMutex.with_lock("Accounts::Updater.process.#{account.id}") do
+        update_balances(force_refresh: force_refresh)
+        account.update(last_updated_at: Time.now.utc)
 
-      unless balance_only
-        update_miser_holds if account.miser?
-        update_card_events if account.fbo?
-        update_trans_data
-      end
-
-      tp_data = account.tp_data
-      if tp_data&.status && tp_data.account_number.present?
-        account.mask = tp_data.account_number.last(4) if tp_data.account_number
-        if tp_data.status != account.status && account.status != 'closed'
-          account.status = tp_data.status
+        unless balance_only
+          update_miser_holds if account.miser?
+          update_card_events if account.fbo?
+          update_trans_data
         end
-        account.tp_funded = tp_data.funded if tp_data.funded != nil
-        account.tp_locked = tp_data.locked if tp_data.locked != nil
-        account.save
-      end
 
-      check_close_status
+        tp_data = account.tp_data
+        if tp_data&.status && tp_data.account_number.present?
+          account.mask = tp_data.account_number.last(4) if tp_data
+            .account_number
+          if tp_data.status != account.status && account.status != 'closed'
+            account.status = tp_data.status
+          end
+          account.tp_funded = tp_data.funded if tp_data.funded != nil
+          account.tp_locked = tp_data.locked if tp_data.locked != nil
+          account.save
+        end
+
+        check_close_status
+      end
+    rescue RedisMutex::LockError
+      nil
     end
 
     def update_balances(force_refresh:)
