@@ -15,69 +15,85 @@ module Transactions
     end
 
     def apply(allow_credit: false)
-      unless valid?
-        @errors << { goal: 'Does not have access to that account' }
-        return false
-      end
+      RedisMutex.with_lock("GoalAdjuster.apply.#{goal.id}") do
+        unless valid?
+          @errors << { goal: 'Does not have access to that account' }
+          return false
+        end
 
-      if tx.goal_id
-        @errors << { tx: 'already belongs to a goal' }
-        return false
-      end
+        if tx.goal_id
+          @errors << { tx: 'already belongs to a goal' }
+          return false
+        end
 
-      if !allow_credit && tx.credit?
-        @errors << {
-          tx:
-            "Credit transactions can't be applied to goals. Please transfer funds instead"
-        }
-        return false
-      end
-
-      if tx.debit? && tx.amount_in_cents.abs > goal.balance_in_cents
-        @errors << {
-          tx: 'Cannot be associated - transaction amount exceeds goal balance'
-        }
-        return false
-      end
-
-      # reload the goal just to make super sure about the balance
-      ending_amount = goal.reload.balance_in_cents - amount_in_cents.abs
-
-      if ending_amount < 0
-        @errors << {
-          tx:
-            'Cannot be associated - goal balance would be in the negative after applying'
-        }
-        return false
-      end
-
-      tx.debit? ? apply_debit : apply_credit
-
-      tx.update(goal_id: goal.id)
-    end
-
-    def revert(allow_credit: false)
-      unless tx.goal_id
-        @errors << { tx: 'doesnt have a goal to unassociate' }
-        return false
-      end
-
-      if tx.credit?
-        if allow_credit
-          remainder = goal.balance_in_cents - amount_in_cents.abs
-          apply_debit
-        else
+        if !allow_credit && tx.credit?
           @errors << {
             tx:
               "Credit transactions can't be applied to goals. Please transfer funds instead"
           }
           return false
         end
-      else
-        apply_credit
-      end
 
-      tx.update(goal_id: nil)
+        if tx.debit? && tx.amount_in_cents.abs > goal.balance_in_cents
+          @errors << {
+            tx: 'Cannot be associated - transaction amount exceeds goal balance'
+          }
+          return false
+        end
+
+        # reload the goal just to make super sure about the balance
+        ending_amount = goal.reload.balance_in_cents - amount_in_cents.abs
+
+        if ending_amount < 0
+          @errors << {
+            tx:
+              'Cannot be associated - goal balance would be in the negative after applying'
+          }
+          return false
+        end
+
+        tx.debit? ? apply_debit : apply_credit
+
+        tx.update(goal_id: goal.id)
+      end
+    rescue RedisMutex::LockError
+      @errors << {
+        goal:
+          'Unable to process at this time. Please try again in a few minutes'
+      }
+      return false
+    end
+
+    def revert(allow_credit: false)
+      RedisMutex.with_lock("GoalAdjuster.revert.#{goal.id}") do
+        unless tx.goal_id
+          @errors << { tx: 'doesnt have a goal to unassociate' }
+          return false
+        end
+
+        if tx.credit?
+          if allow_credit
+            remainder = goal.balance_in_cents - amount_in_cents.abs
+            apply_debit
+          else
+            @errors << {
+              tx:
+                "Credit transactions can't be applied to goals. Please transfer funds instead"
+            }
+            return false
+          end
+        else
+          apply_credit
+        end
+
+        tx.update(goal_id: nil)
+      end
+    rescue RedisMutex::LockError
+      @errors << {
+        goal:
+          'Unable to process at this time. Please try again in a few minutes'
+      }
+      return false
     end
 
     def apply_credit
