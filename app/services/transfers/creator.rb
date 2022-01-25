@@ -38,7 +38,8 @@ module Transfers
             .merge(
               process_on: format_date(data[:process_on]),
               creator: user,
-              source_ownership_overrider: source_ownership_overrider
+              source_ownership_overrider: source_ownership_overrider,
+              from_balance_in_cents_at_create: from_balance_in_cents
             )
         )
 
@@ -139,6 +140,12 @@ module Transfers
       @errors << { field: 'from', error: e.message }
     rescue InsufficientGoalFundsError => e
       @errors << { field: 'amountInCents', error: e.message }
+    end
+
+    def from_balance_in_cents
+      return nil unless from_type == 'Counterparty'
+      @from_balance_in_cents_at_create ||=
+        Counterparty.find_by(id: from_id)&.last_current_balance
     end
   end
 end
