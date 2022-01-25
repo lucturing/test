@@ -46,6 +46,7 @@ describe Resolvers::Accounts do
           accounts {
             id
             mask
+            overAgeThreshold
             balances {
               totalBalance
               savingsBalance
@@ -82,6 +83,7 @@ describe Resolvers::Accounts do
             {
               'id' => account.id.to_s,
               'mask' => account.mask,
+              'overAgeThreshold' => false,
               'balances' => {
                 'totalBalance' => 0,
                 'savingsBalance' => 0,

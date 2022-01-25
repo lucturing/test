@@ -359,19 +359,11 @@ class Account < ApplicationRecord
   end
 
   def transfer_hold_days
-    if miser?
-      if over_age_threshold?
-        Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
-      else
-        Transfers::CompletionEstimator::NEW_HOLD_DAYS
-      end
-    else
-      Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
-    end
+    Transfers::CompletionEstimator::PROCESSING_DAYS
   end
 
   def over_age_threshold?
-    created_at < Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
+    created_at < 30.days.ago
   end
 
   def can_transfer_to?(obj)
