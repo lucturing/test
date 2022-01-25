@@ -15,6 +15,29 @@ module Mutations
       field :errors, [Types::ErrorType], null: true
 
       def resolve(slug: nil)
+        cookie_token = cookies['ZJCReferrerToken']
+        existing_log =
+          if cookie_token.present?
+            ReferralLog.valid.impressions.find_by(
+              token: cookie_token,
+              created_at: 1.week.ago..Time.current
+            )
+          else
+            nil
+          end
+
+        if existing_log.present?
+          return(
+            OpenStruct.new(
+              referrer_name: existing_log.referral_link.owner.first_name,
+              referral_token: existing_log.token,
+              referred_amount_in_cents:
+                existing_log.referral_offer.referred_payout_in_cents,
+              errors: []
+            )
+          )
+        end
+
         link = ReferralLink.find_by(slug: slug)
         if link.blank?
           return(
