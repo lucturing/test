@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_24_164157) do
+ActiveRecord::Schema.define(version: 2022_01_24_181329) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -848,6 +848,7 @@ ActiveRecord::Schema.define(version: 2022_01_24_164157) do
     t.string "sardine_status"
     t.boolean "balances_supported"
     t.datetime "sardine_initially_synced_at"
+    t.boolean "plaid_provided_balance", default: false, null: false
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -1646,6 +1647,10 @@ ActiveRecord::Schema.define(version: 2022_01_24_164157) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "user_agent"
+    t.integer "referred_payout_transaction_id"
+    t.integer "referrer_payout_transaction_id"
+    t.datetime "payout_canceled_at"
+    t.string "payout_cancellation_reason"
     t.index ["flagged_at"], name: "index_referral_logs_on_flagged_at"
     t.index ["invalidated_at"], name: "index_referral_logs_on_invalidated_at"
     t.index ["process_on", "processed_at"], name: "index_referral_logs_on_process_on_and_processed_at"
@@ -2032,6 +2037,7 @@ ActiveRecord::Schema.define(version: 2022_01_24_164157) do
     t.integer "root_adjustment_id"
     t.string "check_number"
     t.datetime "cleared_at"
+    t.boolean "require_balance_check", default: false, null: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

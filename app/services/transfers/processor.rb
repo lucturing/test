@@ -54,6 +54,13 @@ module Transfers
                 "'to' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
               )
       end
+
+      if Transfers::BalanceChecker.new(transfer: transfer).should_cancel?
+        msg = "#{from.nickname} has insufficient funds to transfer into Zeta"
+
+        transfer.cancel!(error_message: msg, by_user: false)
+        raise Transfers::ProcessingError.new(msg)
+      end
     end
 
     # only use during pre-processing cancelations. during processing in all the handlers

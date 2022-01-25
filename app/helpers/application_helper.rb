@@ -24,6 +24,11 @@ module ApplicationHelper
     end
   end
 
+  def route_to_askzeta(path)
+    host_url = ENV.fetch('ASKZETA_URL', 'https://askzeta.com')
+    "#{host_url}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
+  end
+
   def cents_to_dollars(amt = 0)
     ('%.2f' % (amt.to_i.to_f / 100))
       .reverse

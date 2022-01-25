@@ -23,7 +23,11 @@
 FactoryBot.define do
   factory :referral_link do
     association(:referral_offer)
-    owner { create :user }
+    association(:owner, factory: :user)
     slug { SecureRandom.hex(3) }
+
+    trait :deactivated do
+      deactivated_at { Time.current }
+    end
   end
 end
