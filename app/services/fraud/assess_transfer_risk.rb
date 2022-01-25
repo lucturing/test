@@ -25,6 +25,7 @@ module Fraud
           result: response.data&.to_h,
           system: 'sardine'
         )
+        transfer.update(fraud_risk_status: response.data.level)
       else
         ErrorLog.create!(
           location: "#{self.class}#process",
