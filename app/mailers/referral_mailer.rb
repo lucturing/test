@@ -1,8 +1,8 @@
 class ReferralMailer < ApplicationMailer
   def converted(recipient:, log:)
     @recipient = recipient
-    @log = log
     @referred_users = log.referred_account.users.map(&:first_name).to_sentence
+    @cta_url = deeplink_to_app('/overview')
 
     headers['X-MC-Tags'] = 'referral-converted'
     if recipient.is_a?(User) && recipient.persisted?
@@ -14,7 +14,7 @@ class ReferralMailer < ApplicationMailer
       )
     end
 
-    subject = 'Zeta Joint Cards Application Review - Documentation Needed'
+    subject = 'Someone took your advice 👀'
 
     mail(
       to: recipient.delivery_email,

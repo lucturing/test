@@ -9,17 +9,19 @@ container{style="background-color: #F8F8F8;"}
       p Nice job sharing the love for Zeta💚.
       p
         | #{@referred_users} just 
-        | signed up using your link. You’ll get paid your referral bonus once they finish 
+        | signed up using your link. You'll get paid your referral bonus once they finish 
         | setting up their account. 
       p
         | (Not to worry - your cash bonus will appear in your Zeta account within 7 days of 
-        | your referral’s qualifying direct deposit).
-      br
+        | your referral's qualifying direct deposit).
       br
       p Cheers,
-      br
       p Your Zeta Concierge
-      p Invite More Friends BUTTON
-      p Referral Agreement (link)
+      br
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Invite More Friends"}
+      br
+
+      p 
+        a[href="https://www.askzeta.com/referral-terms-and-conditions"] Referral Agreement
       
   = render partial: "mailer_shared/footer"

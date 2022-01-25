@@ -14,32 +14,38 @@ RSpec.describe ReferralMailer, type: :mailer do
              referral_link: link
     end
     let(:mail) { described_class.converted(recipient: referrer, log: log) }
+    let(:body) { Nokogiri.HTML(mail.body.encoded) }
 
     it 'renders the headers' do
-      expect(mail.subject).to eq(
-        'Zeta Joint Cards Application Review - Documentation Needed'
-      )
+      expect(mail.subject).to eq('Someone took your advice 👀')
       expect(mail.to).to eq([referrer.delivery_email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 
     it 'renders the copy' do
-      body = Nokogiri.HTML(mail.body.encoded)
       paragraphs = body.search('p').to_a.join("\n")
       expected = <<~BODY.chomp
         Hey #{referrer.first_name},
         Nice job sharing the love for Zeta💚.
-        #{referred.first_name} and #{partner.first_name} just 
-        signed up using your link. You’ll get paid your referral bonus once they finish 
-        setting up their account. 
-        (Not to worry - your cash bonus will appear in your Zeta account within 7 days of 
-        your referral’s qualifying direct deposit).
+        #{referred.first_name} and #{partner.first_name} just signed up using your link. You'll get paid your referral bonus once they finish setting up their account. 
+        (Not to worry - your cash bonus will appear in your Zeta account within 7 days of your referral's qualifying direct deposit).
         Cheers,
         Your Zeta Concierge
-        Invite More Friends BUTTON
-        Referral Agreement (link)
+        Referral Agreement
+        The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted. 
       BODY
+
       expect(paragraphs).to eq expected
+    end
+
+    it 'renders the right links' do
+      links = body.search('a').to_a
+      expect(links.first.attr(:href)).to eq 'https://card.askzeta.com/overview'
+      expect(links.first.text).to eq 'Invite More Friends'
+      expect(
+        links.second.attr(:href)
+      ).to eq 'https://www.askzeta.com/referral-terms-and-conditions'
+      expect(links.second.text).to eq 'Referral Agreement'
     end
   end
 end
