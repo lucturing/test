@@ -59,6 +59,8 @@ FactoryBot.define do
     trait :converted do
       claimed
       converted_at { Time.current }
+      referred_account { create(:account) }
+      referred_user { referred_account.primary_user }
     end
 
     trait :converted_full do
