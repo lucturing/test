@@ -14,6 +14,8 @@
 #  invalidated_reason              :string
 #  ip_address                      :string
 #  os                              :string
+#  payout_canceled_at              :datetime
+#  payout_cancellation_reason      :string
 #  previously_flagged_at           :datetime
 #  process_on                      :date
 #  processed_at                    :datetime
