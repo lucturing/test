@@ -35,8 +35,10 @@ module Wasabi
         end
         resource '*',
                  headers: :any,
-                 methods: %i[get patch put delete post options head]
-                 credentials: ENV['SERVER_ENV'] == 'production' || ENV['SERVER_ENV'] == 'preprod'
+                 methods: %i[get patch put delete post options head],
+                 credentials:
+                   ENV['SERVER_ENV'] == 'production' ||
+                     ENV['SERVER_ENV'] == 'preprod'
       end
     end
   end
