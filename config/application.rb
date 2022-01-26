@@ -18,7 +18,8 @@ module Wasabi
     config.filter_parameters << :card_number
 
     config.action_mailer.default_url_options = {
-      host: ENV.fetch('WEB_HOST', 'card.askzeta.com'), protocol: 'https://'
+      host: ENV.fetch('WEB_HOST', 'card.askzeta.com'),
+      protocol: 'https://'
     }
 
     config.autoload_paths += %W[#{config.root}/config/routes]
@@ -27,6 +28,8 @@ module Wasabi
       allow do
         if ENV['SERVER_ENV'] == 'production'
           origins /.askzeta.com/
+        elsif ENV['SERVER_ENV'] == 'preprod'
+          origins /.askzeta.com/, /localhost:\d/
         else
           origins '*'
         end
