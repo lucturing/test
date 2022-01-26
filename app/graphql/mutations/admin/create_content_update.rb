@@ -5,11 +5,20 @@ module Mutations
       argument :title, String, required: true
       argument :body, String, required: true
       argument :image_url, String, required: true
+      argument :cta_text, String, required: false
+      argument :cta_location, String, required: false
 
       field :content_update, Types::AdminContentUpdateType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(app_version:, title:, body:, image_url:)
+      def resolve(
+        app_version:,
+        title:,
+        body:,
+        image_url:,
+        cta_text: nil,
+        cta_location: nil
+      )
         unless current_admin
           return(
             OpenStruct.new(
@@ -25,7 +34,9 @@ module Mutations
             title: title,
             body: body,
             creator: current_admin,
-            image_url: image_url
+            image_url: image_url,
+            cta_text: cta_text,
+            cta_location: cta_location
           )
 
         if update.persisted?

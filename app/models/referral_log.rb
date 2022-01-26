@@ -2,31 +2,35 @@
 #
 # Table name: referral_logs
 #
-#  id                             :bigint           not null, primary key
-#  converted_at                   :datetime
-#  converted_full_at              :datetime
-#  expired_at                     :datetime
-#  expired_reason                 :string
-#  flag_level                     :string
-#  flagged_at                     :datetime
-#  invalidated_at                 :datetime
-#  invalidated_reason             :string
-#  ip_address                     :string
-#  os                             :string
-#  payout_canceled_at             :datetime
-#  payout_cancellation_reason     :string
-#  previously_flagged_at          :datetime
-#  process_on                     :date
-#  processed_at                   :datetime
-#  token                          :string           not null
-#  user_agent                     :string
-#  created_at                     :datetime         not null
-#  updated_at                     :datetime         not null
-#  referral_link_id               :integer          not null
-#  referred_account_id            :integer
-#  referred_payout_transaction_id :integer
-#  referred_user_id               :integer
-#  referrer_payout_transaction_id :integer
+#  id                              :bigint           not null, primary key
+#  actual_referrer_payout_in_cents :integer
+#  converted_at                    :datetime
+#  converted_full_at               :datetime
+#  expired_at                      :datetime
+#  expired_reason                  :string
+#  flag_level                      :string
+#  flagged_at                      :datetime
+#  invalidated_at                  :datetime
+#  invalidated_reason              :string
+#  ip_address                      :string
+#  os                              :string
+#  previously_flagged_at           :datetime
+#  process_on                      :date
+#  processed_at                    :datetime
+#  referred_payout_code            :string
+#  referred_payout_in_cents        :integer
+#  referrer_payout_cap_utilization :integer
+#  referrer_payout_code            :string
+#  referrer_payout_in_cents        :integer
+#  token                           :string           not null
+#  user_agent                      :string
+#  created_at                      :datetime         not null
+#  updated_at                      :datetime         not null
+#  referral_link_id                :integer          not null
+#  referred_account_id             :integer
+#  referred_payout_transaction_id  :integer
+#  referred_user_id                :integer
+#  referrer_payout_transaction_id  :integer
 #
 # Indexes
 #

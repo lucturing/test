@@ -2,14 +2,16 @@
 #
 # Table name: content_updates
 #
-#  id          :bigint           not null, primary key
-#  app_version :integer
-#  body        :string           not null
-#  image_url   :string
-#  title       :string           not null
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  creator_id  :integer          not null
+#  id           :bigint           not null, primary key
+#  app_version  :integer
+#  body         :string           not null
+#  cta_location :string
+#  cta_text     :string
+#  image_url    :string
+#  title        :string           not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  creator_id   :integer          not null
 #
 # Indexes
 #
