@@ -65,9 +65,16 @@ class ReferralLog < ApplicationRecord
   scope :fully_converted, -> { where.not(converted_full_at: nil) }
   scope :not_processed, -> { where(processed_at: nil) }
   scope :claimed, -> { where.not(referred_user: nil) }
-  scope :valid, -> { where(invalidated_at: nil) }
+  scope :valid,
+        -> {
+          joins(:referral_link)
+            .where(invalidated_at: nil)
+            .where(referral_links: { deactivated_at: nil })
+        }
 
-  scope :for_processing_on, ->(date) { not_processed.where(process_on: date) }
+  scope :eligible_for_processing, -> { valid.fully_converted.not_processed }
+  scope :for_processing_on,
+        ->(date) { eligible_for_processing.where(process_on: date) }
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
 
@@ -108,6 +115,14 @@ class ReferralLog < ApplicationRecord
     elsif referred_user.present?
       referred_user.first_name
     end
+  end
+
+  def cancel_payout(reason:)
+    update(payout_canceled_at: Time.current, payout_cancellation_reason: reason)
+  end
+
+  def invalid?
+    invalidated_at.present?
   end
 
   def impression_expired?

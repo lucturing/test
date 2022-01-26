@@ -157,6 +157,7 @@ module Maintenance
         Fraud::SubmitOnboardingDataJob.perform_later
       end
       Fraud::ScreeningSyncJob.perform_later
+      Referrals::PayoutJob.perform_later
 
       canary_daily
       true
