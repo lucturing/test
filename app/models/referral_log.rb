@@ -195,7 +195,7 @@ class ReferralLog < ApplicationRecord
   end
 
   def notify_on_conversion
-    if converted_at?
+    if converted_at? && referred_account_id.present?
       ActivityEvent.create(
         user: referral_link.owner,
         event: Activity::Referrals::ReferralConverted::EVENT,
