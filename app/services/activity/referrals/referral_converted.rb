@@ -47,7 +47,7 @@ module Activity
         ActivityEvent
           .where("meta->>'id' = ?", meta['id'].to_s)
           .where.not(processed_at: nil)
-          .exists?(user: user, event: event, event: EVENT)
+          .exists?(user: user, event: EVENT)
       end
 
       def log
