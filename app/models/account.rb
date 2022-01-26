@@ -2,64 +2,65 @@
 #
 # Table name: accounts
 #
-#  id                             :bigint           not null, primary key
-#  account_number_archive         :string
-#  bank_client                    :string           default("miser"), not null
-#  bill_reserve_target_in_cents   :integer          default(0), not null
-#  bill_reserve_window_days       :integer          default(14), not null
-#  cards_issued_at                :datetime
-#  category                       :string           default("checking"), not null
-#  close_requested_at             :datetime
-#  close_requester_type           :string
-#  closed_at                      :datetime
-#  closed_for_fraud               :boolean          default(FALSE), not null
-#  closer_type                    :string
-#  closure_initiated_by           :string
-#  closure_reason                 :string
-#  consecutive_overdraft_days     :integer          default(0), not null
-#  demo                           :boolean          default(FALSE), not null
-#  enabled_bank_features          :text             default([]), not null, is an Array
-#  environment_setup_at           :datetime
-#  first_ach_deposit_available_at :datetime
-#  first_ach_deposit_posted_at    :datetime
-#  first_ach_deposit_processed_at :datetime
-#  first_debited_at               :datetime
-#  first_direct_deposit_at        :datetime
-#  first_transaction_at           :datetime
-#  first_transfer_scheduled_at    :datetime
-#  funding_transfer_completed     :boolean          default(FALSE)
-#  initially_funded_at            :datetime
-#  interest_rate                  :decimal(5, 5)    default(0.001)
-#  last_available_balance         :integer          default(0), not null
-#  last_balance_updates_at        :datetime
-#  last_current_balance           :integer          default(0), not null
-#  last_transaction_posted_at     :datetime
-#  last_updated_at                :datetime
-#  lock_reason                    :text
-#  lock_type                      :string
-#  mask                           :integer
-#  name                           :string
-#  nickname                       :string           default("Available to Spend"), not null
-#  pause_source_updates           :boolean          default(FALSE)
-#  possible_close_date            :date
-#  product_code                   :string           default("personal_checking"), not null
-#  risk_score                     :string           default("standard"), not null
-#  risk_score_admin_override      :boolean          default(FALSE), not null
-#  routing_number_archive         :string
-#  status                         :string           not null
-#  tp_funded                      :boolean
-#  tp_locked                      :boolean
-#  tp_type                        :string
-#  virtual_cards_issued_at        :datetime
-#  zeta_locked_at                 :datetime
-#  created_at                     :datetime
-#  updated_at                     :datetime
-#  account_application_id         :integer          not null
-#  bank_id                        :integer
-#  close_requester_id             :integer
-#  closer_id                      :integer
-#  funding_transfer_id            :integer
-#  tp_id                          :string           not null
+#  id                                        :bigint           not null, primary key
+#  account_number_archive                    :string
+#  bank_client                               :string           default("miser"), not null
+#  bill_reserve_target_in_cents              :integer          default(0), not null
+#  bill_reserve_window_days                  :integer          default(14), not null
+#  cards_issued_at                           :datetime
+#  category                                  :string           default("checking"), not null
+#  close_requested_at                        :datetime
+#  close_requester_type                      :string
+#  closed_at                                 :datetime
+#  closed_for_fraud                          :boolean          default(FALSE), not null
+#  closer_type                               :string
+#  closure_initiated_by                      :string
+#  closure_reason                            :string
+#  consecutive_overdraft_days                :integer          default(0), not null
+#  demo                                      :boolean          default(FALSE), not null
+#  enabled_bank_features                     :text             default([]), not null, is an Array
+#  environment_setup_at                      :datetime
+#  first_ach_deposit_available_at            :datetime
+#  first_ach_deposit_posted_at               :datetime
+#  first_ach_deposit_processed_at            :datetime
+#  first_debited_at                          :datetime
+#  first_direct_deposit_at                   :datetime
+#  first_transaction_at                      :datetime
+#  first_transfer_scheduled_at               :datetime
+#  funding_transfer_completed                :boolean          default(FALSE)
+#  initially_funded_at                       :datetime
+#  interest_rate                             :decimal(5, 5)    default(0.001)
+#  last_available_balance                    :integer          default(0), not null
+#  last_balance_updates_at                   :datetime
+#  last_current_balance                      :integer          default(0), not null
+#  last_transaction_posted_at                :datetime
+#  last_updated_at                           :datetime
+#  lock_reason                               :text
+#  lock_type                                 :string
+#  mask                                      :integer
+#  name                                      :string
+#  nickname                                  :string           default("Available to Spend"), not null
+#  pause_source_updates                      :boolean          default(FALSE)
+#  possible_close_date                       :date
+#  product_code                              :string           default("personal_checking"), not null
+#  qualified_for_referral_full_conversion_at :datetime
+#  risk_score                                :string           default("standard"), not null
+#  risk_score_admin_override                 :boolean          default(FALSE), not null
+#  routing_number_archive                    :string
+#  status                                    :string           not null
+#  tp_funded                                 :boolean
+#  tp_locked                                 :boolean
+#  tp_type                                   :string
+#  virtual_cards_issued_at                   :datetime
+#  zeta_locked_at                            :datetime
+#  created_at                                :datetime
+#  updated_at                                :datetime
+#  account_application_id                    :integer          not null
+#  bank_id                                   :integer
+#  close_requester_id                        :integer
+#  closer_id                                 :integer
+#  funding_transfer_id                       :integer
+#  tp_id                                     :string           not null
 #
 # Indexes
 #
