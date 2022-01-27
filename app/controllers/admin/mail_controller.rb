@@ -97,6 +97,24 @@ class Admin::MailController < AdminController
               ]
             )
         )
+      elsif params[:t] = 'converted'
+        ReferralMailer.converted(
+          recipient:
+            OpenStruct.new(
+              delivery_email: 'test@askzeta.com',
+              first_name: 'Ciri'
+            ),
+          log:
+            OpenStruct.new(
+              referred_account:
+                OpenStruct.new(
+                  users: [
+                    OpenStruct.new(first_name: 'Yennefer'),
+                    OpenStruct.new(first_name: 'Geralt')
+                  ]
+                )
+            )
+        )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: user)
       elsif params[:t] == 'card_sent'

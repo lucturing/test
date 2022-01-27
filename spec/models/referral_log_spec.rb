@@ -14,6 +14,8 @@
 #  invalidated_reason              :string
 #  ip_address                      :string
 #  os                              :string
+#  payout_canceled_at              :datetime
+#  payout_cancellation_reason      :string
 #  previously_flagged_at           :datetime
 #  process_on                      :date
 #  processed_at                    :datetime
@@ -93,6 +95,35 @@ RSpec.describe ReferralLog, type: :model do
       it 'returns true' do
         expect(log.conversion_expired?).to be true
       end
+    end
+  end
+
+  describe '#eligible_for_processing' do
+    let!(:processable) do
+      create :referral_log, :converted_full, process_on: Date.current
+    end
+    let!(:processable_yesterday) do
+      create :referral_log, :converted_full, process_on: 1.day.ago
+    end
+    let!(:processed) do
+      create :referral_log,
+             :converted_full,
+             :processed,
+             process_on: Date.current
+    end
+    let!(:invalid) { create :referral_log, :invalid, process_on: Date.current }
+    let!(:deactivated_link) do
+      create :referral_log, :deactivated_link, process_on: Date.current
+    end
+    let!(:unconverted) do
+      create :referral_log, :claimed, process_on: Date.current
+    end
+
+    it 'returns only valid, active, unprocessed referral logs' do
+      expect(described_class.eligible_for_processing).to contain_exactly(
+        processable,
+        processable_yesterday
+      )
     end
   end
 end

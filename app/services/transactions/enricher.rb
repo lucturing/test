@@ -6,6 +6,7 @@ module Transactions
     TRANSFER_NAME_2 = 'extxfer'
     MOBILE_DEPOSIT = 'mobile deposit'
     RETURNED_TRANSFER_MATCHER = 'ach return r'
+    DIR_DEP_REFERRAL_THRESHOLD = 200_00
 
     attr_reader :transactions, :account
 
@@ -51,10 +52,20 @@ module Transactions
       if matchers.present? && !account.first_direct_deposit_at
         account.update(first_direct_deposit_at: Time.current)
       end
+
       matchers.map do |dirdep|
         transactions
           .select { |tx| tx.id == dirdep.id }
-          .map { |matcher| matcher.update(direct_deposit: true) }
+          .map do |matcher|
+            unless account.qualified_for_referral_full_conversion_at?
+              if matcher.amount_in_cents >= DIR_DEP_REFERRAL_THRESHOLD
+                account.update(
+                  qualified_for_referral_full_conversion_at: Time.current
+                )
+              end
+            end
+            matcher.update(direct_deposit: true)
+          end
       end
     end
 

@@ -2,6 +2,7 @@ module Transactions
   module Processors
     class Transfer
       attr_reader :tx, :category, :transfer
+      delegate :root_adjustment, to: :transfer
 
       def initialize(tx:, category: nil)
         @tx = tx
@@ -29,7 +30,9 @@ module Transactions
           description: description,
           original_description: tx.description,
           recurring_transfer_frequency: recurring_transfer_frequency,
-          interest: is_interest?
+          interest: is_interest?,
+          referred_referral_log: matched_referred_log,
+          referrer_referral_log: matched_referrer_log
         )
       end
 
@@ -55,15 +58,15 @@ module Transactions
       end
 
       def name
-        if transfer.root_adjustment
-          transfer.root_adjustment.derived_transaction_name
+        if root_adjustment.present?
+          root_adjustment.derived_transaction_name
         else
           transfer.derived_transaction_name(credit: tx.credit?)
         end
       end
 
       def description
-        return '' if transfer.root_adjustment
+        return '' if root_adjustment
 
         str =
           if transfer.creator.first_name.last == 's'
@@ -113,6 +116,25 @@ module Transactions
         if transfer.recurring_transfer.present?
           transfer.frequency.humanize.downcase
         end
+      end
+
+      def matched_referred_log
+        unless root_adjustment&.code == Referrals::Payout::REFERRED_CODE
+          return nil
+        end
+
+        log = root_adjustment.source
+        return log if transfer.account_id == log&.referred_account_id
+      end
+
+      def matched_referrer_log
+        unless root_adjustment&.code == Referrals::Payout::REFERRER_CODE
+          return nil
+        end
+
+        log = root_adjustment.source
+        referral_owner_id = log&.referral_link&.owner_id
+        log if transfer.account.user_ids.include?(referral_owner_id)
       end
     end
   end

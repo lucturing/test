@@ -657,8 +657,12 @@ class User < ApplicationRecord
     end
   end
 
+  def active_referral_offer
+    @active_referral_offer ||= active_referral_link&.referral_offer
+  end
+
   def active_referral_link
-    referral_links.active.first
+    @active_referral_link ||= referral_links.active.first
   end
 
   def referral_share_link

@@ -1,7 +1,7 @@
 module Types
   class ReferralType < BaseObject
     field :id, ID, null: true
-    field :status, String, null: true
+    field :status, String, null: true, method: :referrer_status
     field :referred_name, String, null: true
     field :referred_payout_in_cents, Integer, null: true
     field :referrer_payout_in_cents, Integer, null: true

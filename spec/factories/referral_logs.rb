@@ -14,6 +14,8 @@
 #  invalidated_reason              :string
 #  ip_address                      :string
 #  os                              :string
+#  payout_canceled_at              :datetime
+#  payout_cancellation_reason      :string
 #  previously_flagged_at           :datetime
 #  process_on                      :date
 #  processed_at                    :datetime
@@ -57,6 +59,8 @@ FactoryBot.define do
     trait :converted do
       claimed
       converted_at { Time.current }
+      referred_account { create(:account) }
+      referred_user { referred_account.primary_user }
     end
 
     trait :converted_full do
@@ -70,6 +74,20 @@ FactoryBot.define do
 
     trait :invalid do
       invalidated_at { Time.current }
+    end
+
+    trait :deactivated_link do
+      association(:referral_link, deactivated_at: Time.current)
+    end
+
+    trait :processed do
+      processed_at { Time.current }
+    end
+
+    trait :earned do
+      converted_full
+      processed
+      referrer_payout_code { ReferralLog::EARNED_STATUS }
     end
 
     after(:build) do |log, eval|

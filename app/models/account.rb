@@ -140,7 +140,8 @@ class Account < ApplicationRecord
   after_save :notify_branch_of_dir_dep,
              if: :saved_change_to_first_direct_deposit_at?
 
-  after_save :convert_referrals, if: :saved_change_to_first_direct_deposit_at?
+  after_save :convert_referrals,
+             if: :saved_change_to_qualified_for_referral_full_conversion_at?
 
   ################
   #### SCOPES ####

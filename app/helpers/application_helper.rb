@@ -29,6 +29,11 @@ module ApplicationHelper
     "#{host_url}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
   end
 
+  def deeplink_to_app(path)
+    host = ENV.fetch('WEB_HOST', 'card.askzeta.com')
+    "https://#{host}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
+  end
+
   def cents_to_dollars(amt = 0)
     ('%.2f' % (amt.to_i.to_f / 100))
       .reverse
