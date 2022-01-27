@@ -33,12 +33,12 @@ RSpec.describe ReferralMailer, type: :mailer do
       expected = <<~BODY.chomp
         Hey #{referrer.first_name},
         Nice job sharing the love for Zeta 💚
-        #{referred.first_name} and #{partner.first_name} just signed up using your link. You'll get paid your referral bonus once they finish setting up their account. 
+        #{referred.first_name} and #{partner.first_name} just signed up using your link. You'll get paid your referral bonus once they finish setting up their account.
         (Not to worry - your cash bonus will appear in your Zeta account within 7 days of your referral's qualifying direct deposit).
         Cheers,
         Your Zeta Concierge
         Referral Agreement
-        The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted. 
+        The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted.
       BODY
 
       expect(paragraphs).to eq expected
@@ -71,12 +71,12 @@ RSpec.describe ReferralMailer, type: :mailer do
       expected = <<~BODY.chomp
         Hey #{referrer.first_name},
         Woohoo 🙌 #{referred.first_name} and #{partner.first_name} are now set up on Zeta. Nice job.
-        Not only have you hooked up your friends with a better way to manage their money, but you also earned some extra cash. That's a win-win!
-        Look for $99 to be deposited into your account within the next week 💵 
+        Not only have you hooked other folks up with a better way to manage their money, but you also earned some extra cash. That's a win-win!
+        Look for $99 to be deposited into your account within the next week 💵
         Cheers,
         Your Zeta Concierge
         Referral Agreement
-        The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted. 
+        The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted.
       BODY
 
       expect(paragraphs).to eq expected
@@ -113,7 +113,7 @@ RSpec.describe ReferralMailer, type: :mailer do
         Cheers,
         Your Zeta Concierge
         Referral Agreement
-        The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted. 
+        The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted.
       BODY
 
       expect(paragraphs).to eq expected
