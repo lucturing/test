@@ -28,8 +28,8 @@ module Transfers
             name: counterparty.name_on_account,
             address: counterparty.address.to_hash
           },
-          memo: transfer.memo.first(Transfer::MEMO_LIMIT),
-          message: transfer.notes.first(Transfer::NOTES_LIMIT)
+          memo: transfer.memo&.first(Transfer::MEMO_LIMIT),
+          message: transfer.notes&.first(Transfer::NOTES_LIMIT)
         }
       end
 
