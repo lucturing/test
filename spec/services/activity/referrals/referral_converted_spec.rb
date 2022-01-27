@@ -73,10 +73,6 @@ RSpec.describe Activity::Referrals::ReferralConverted do
         change { [Alert.count, PushEvent.count] }
       )
     end
-
-    # it_behaves_like 'it creates a todo alert' do
-    #   let(:cta) { 'Refer more friends' }
-    # end
   end
 
   describe '#process_async' do
