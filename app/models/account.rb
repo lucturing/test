@@ -124,6 +124,10 @@ class Account < ApplicationRecord
   has_many :fbo_pending_migrations
   has_many :monthly_account_snapshots
 
+  has_one :referral_log,
+          foreign_key: :referred_account_id,
+          inverse_of: :referred_account
+
   ###################
   #### CALLBACKS ####
   ###################
