@@ -97,7 +97,7 @@ class Admin::MailController < AdminController
               ]
             )
         )
-      elsif params[:t] = 'converted'
+      elsif params[:t] == 'converted'
         ReferralMailer.converted(
           recipient:
             OpenStruct.new(
@@ -303,6 +303,21 @@ class Admin::MailController < AdminController
                 creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
                 amount_in_cents: 12_345
               ),
+          admin_preview: true
+        )
+      elsif params[:t] == 'check_issue_recipient'
+        TransferMailer.counterparty_notification(
+          transfer:
+            OpenStruct.new(
+              to: Counterparty.new(name: 'Bob the Builder'),
+              creator:
+                OpenStruct.new(
+                  name: 'Alice Jennings',
+                  pfm_user: OpenStruct.new(email: ''),
+                  partner: OpenStruct.new(name: 'Daniel Wyatt')
+                ),
+              amount_in_cents: 12_345
+            ),
           admin_preview: true
         )
       elsif params[:t] == 'fbo_whats_next'

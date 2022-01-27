@@ -5,14 +5,26 @@ container{style="background-color: #F8F8F8;"}
       p
         | Hi #{@counterparty.name},
       p
-        | We wanted to let you know that #{@user.name} sent you a #{@transfer.check? ? 'check' : 'transfer'} for #{cents_to_dollars_string @transfer.amount_in_cents}.
+        | We will be sending you a #{@transfer.check? ? 'check' : 'transfer'} on behalf of a Zeta user.
+        br
+        br
+        | From: #{[@user.name, @user.partner.name].compact.join(" & ")}
+        br
+        | Amount: #{cents_to_dollars_string @transfer.amount_in_cents}
+        - if @transfer.notes
+          br
+          | Regarding: #{@transfer.notes}
+        br
+        br
+        | If you have any questions about this check, please reply to this email or contact #{@user.first_name} directly.
         br
         br
         | Cheers,
         br
-        | #{@user.name} via Zeta
+        | #{@user.name} via Zeta 
         br
-        a{href="https://www.askzeta.com"} askzeta.com
-        |  offers shared banking for modern couples.
+        br
+        | Zeta is a financial institution focused on helping families thrive. You can learn more about us at 
+        a{href="https://www.askzeta.com"} www.askzeta.com
         br
       = render partial: "mailer_shared/footer"
