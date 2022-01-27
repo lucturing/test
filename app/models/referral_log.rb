@@ -94,6 +94,8 @@ class ReferralLog < ApplicationRecord
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
 
+  after_save :notify_on_conversion, if: :saved_change_to_converted_at?
+
   def self.owned_by(user_ids:)
     return none if user_ids.blank?
 
@@ -190,5 +192,17 @@ class ReferralLog < ApplicationRecord
       referrer_payout_in_cents: referral_offer.referrer_payout_in_cents,
       referred_payout_in_cents: referral_offer.referred_payout_in_cents
     )
+  end
+
+  def notify_on_conversion
+    if converted_at? && referred_account_id.present?
+      ActivityEvent.create(
+        user: referral_link.owner,
+        event: Activity::Referrals::ReferralConverted::EVENT,
+        meta: {
+          id: id
+        }
+      )
+    end
   end
 end

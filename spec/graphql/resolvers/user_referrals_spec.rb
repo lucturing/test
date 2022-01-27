@@ -82,7 +82,7 @@ describe Resolvers::UserReferrals do
         {
           id: claimed_referral.id.to_s,
           status: ReferralLog::PENDING_STATUS,
-          referredName: claimed_referral.referred_user.first_name,
+          referredName: claimed_referral.referred_name,
           referredPayoutInCents:
             claimed_referral.referral_offer.referred_payout_in_cents,
           referrerPayoutInCents:
@@ -94,7 +94,7 @@ describe Resolvers::UserReferrals do
         {
           id: converted_referral.id.to_s,
           status: ReferralLog::PENDING_STATUS,
-          referredName: converted_referral.referred_user.first_name,
+          referredName: converted_referral.referred_name,
           referredPayoutInCents:
             converted_referral.referral_offer.referred_payout_in_cents,
           referrerPayoutInCents:
@@ -107,8 +107,7 @@ describe Resolvers::UserReferrals do
         {
           id: partner_fully_converted_referral.id.to_s,
           status: ReferralLog::EARNED_STATUS,
-          referredName:
-            partner_fully_converted_referral.referred_user.first_name,
+          referredName: partner_fully_converted_referral.referred_name,
           referredPayoutInCents:
             partner_fully_converted_referral.referral_offer
               .referred_payout_in_cents,
@@ -128,7 +127,7 @@ describe Resolvers::UserReferrals do
         {
           id: partner_expired_referral.id.to_s,
           status: ReferralLog::EXPIRED_STATUS,
-          referredName: partner_expired_referral.referred_user.first_name,
+          referredName: partner_expired_referral.referred_name,
           referredPayoutInCents:
             partner_expired_referral.referral_offer.referred_payout_in_cents,
           referrerPayoutInCents:
