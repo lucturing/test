@@ -18,6 +18,9 @@ class Types::AdminCommentType < Types::BaseObject
 
   field :asset, Types::AdminAssetType, null: true
   def asset
-    OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)
+    OpenStruct.new(
+      url: @object&.asset_url(width: 2000, height: 2000),
+      type: @object&.asset_type
+    )
   end
 end

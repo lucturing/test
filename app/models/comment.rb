@@ -56,9 +56,13 @@ class Comment < ApplicationRecord
   before_validation :derive_format
   after_find :derive_format
 
-  def asset_url
+  def asset_url(width: nil, height: nil)
     return if asset_key.blank?
-    SecureFiles::UserUpload.proxy_download_url(file_key: asset_key)
+    SecureFiles::UserUpload.proxy_download_url(
+      file_key: asset_key,
+      width: width,
+      height: height
+    )
   end
 
   def store_stripped_body
