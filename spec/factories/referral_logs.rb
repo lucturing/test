@@ -82,6 +82,12 @@ FactoryBot.define do
       processed_at { Time.current }
     end
 
+    trait :earned do
+      converted_full
+      processed
+      referrer_payout_code { ReferralLog::EARNED_STATUS }
+    end
+
     after(:build) do |log, eval|
       log.referral_link.update(owner: eval.referrer) if eval.referrer.present?
     end

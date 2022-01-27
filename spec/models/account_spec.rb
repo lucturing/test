@@ -447,14 +447,16 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  context 'when direct deposit is recorded for the first time' do
+  context 'when qualifying direct deposit is recorded for the first time' do
     let!(:account) { create :account }
     let!(:some_other_log) { create :referral_log, :converted }
 
     context 'no referrals recorded for primary user' do
       it 'does not affect any existing referral logs' do
         expect {
-          account.update!(first_direct_deposit_at: Time.current)
+          account.update!(
+            qualified_for_referral_full_conversion_at: Time.current
+          )
         }.to_not change { ReferralLog.all.map(&:attributes) }
       end
     end
@@ -465,7 +467,11 @@ RSpec.describe Account, type: :model do
       end
 
       it 'updates the referral log to a full conversion' do
-        expect { account.update!(first_direct_deposit_at: Time.current) }.to(
+        expect do
+          account.update!(
+            qualified_for_referral_full_conversion_at: Time.current
+          )
+        end.to(
           change { referral_log.reload.converted_full_at }
             .from(nil)
             .to(a_kind_of(Time))

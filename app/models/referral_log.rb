@@ -49,8 +49,17 @@ class ReferralLog < ApplicationRecord
   EARNED_STATUS = 'earned'
   EXPIRED_STATUS = 'expired'
   INVALIDATED_STATUS = 'invalid'
-  PAYOUT_CANCELED = 'payout_canceled'
+  PARTIAL_STATUS = 'partial_payout'
+  MAXED_OUT_STATUS = 'maxed_out'
   PENDING_STATUS = 'pending'
+
+  PAYOUT_CODES = [
+    EARNED_STATUS,
+    EXPIRED_STATUS,
+    INVALIDATED_STATUS,
+    PARTIAL_STATUS,
+    MAXED_OUT_STATUS
+  ].freeze
 
   belongs_to :referral_link, inverse_of: :referral_logs
   has_one :referral_offer, through: :referral_link
@@ -58,6 +67,11 @@ class ReferralLog < ApplicationRecord
   belongs_to :referred_account, class_name: 'Account', optional: true
   belongs_to :referred_payout_transaction, class_name: 'Tran', optional: true
   belongs_to :referrer_payout_transaction, class_name: 'Tran', optional: true
+
+  validates :referrer_payout_code, inclusion: PAYOUT_CODES, allow_nil: true
+  validates :referred_payout_code, inclusion: PAYOUT_CODES, allow_nil: true
+
+  after_save :snapshot_offer_terms, if: :should_snapshot?
 
   scope :not_expired, -> { where(expired_at: nil) }
   scope :impressions, -> { where(referred_user_id: nil) }
@@ -80,11 +94,6 @@ class ReferralLog < ApplicationRecord
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
 
-  # TODO: snapshot these values at the point of user conversion on this model b/c ReferralOffer is mutable.
-  delegate :referred_payout_in_cents,
-           :referrer_payout_in_cents,
-           to: :referral_offer
-
   def self.owned_by(user_ids:)
     return none if user_ids.blank?
 
@@ -99,16 +108,39 @@ class ReferralLog < ApplicationRecord
     where(referred_user_id: user_ids).order(created_at: :desc)
   end
 
-  def invalidate(reason:)
-    update(invalidated_at: Time.current, invalidated_reason: reason)
+  # Useful for CX; not user-facing.
+  def self.payout_code_explanation(code)
+    case code
+    when INVALIDATED_STATUS
+      'This referral has been marked invalid or deactivated.'
+    when EARNED_STATUS
+      'This referral was paid out in full.'
+    when PARTIAL_STATUS
+      "This referral was partially paid out due to the active offer's payout maximum."
+    when MAXED_OUT_STATUS
+      "This referral was not paid out due to the active offer's payout maximum."
+    when EXPIRED_STATUS
+      'This referral has expired.'
+    else
+      'No payout code is present.'
+    end
   end
 
-  def status
-    return INVALIDATED_STATUS if invalidated_at.present?
-    return EXPIRED_STATUS if expired_at.present?
-    return PAYOUT_CANCELED if payout_canceled_at.present?
-    return EARNED_STATUS if converted_full_at.present?
-    PENDING_STATUS
+  def invalidate(reason:)
+    update(
+      invalidated_at: Time.current,
+      invalidated_reason: reason,
+      referred_payout_code: INVALIDATED_STATUS,
+      referrer_payout_code: INVALIDATED_STATUS
+    )
+  end
+
+  def referrer_status
+    return INVALIDATED_STATUS if invalid?
+    return EXPIRED_STATUS if expired_at?
+    return PENDING_STATUS unless processed_at?
+
+    referrer_payout_code
   end
 
   def referred_name
@@ -119,8 +151,17 @@ class ReferralLog < ApplicationRecord
     end
   end
 
-  def cancel_payout(reason:)
-    update(payout_canceled_at: Time.current, payout_cancellation_reason: reason)
+  def payout_cancellation_reason
+    case referrer_payout_code
+    when MAXED_OUT_STATUS
+      "You've maxed out on your referrals."
+    else
+      nil
+    end
+  end
+
+  def cancel_payout(code: MAXED_OUT_STATUS)
+    update(referrer_payout_code: code)
   end
 
   def invalid?
@@ -137,5 +178,17 @@ class ReferralLog < ApplicationRecord
     return false if converted_at.blank?
     converted_at + referral_offer.day_limit_from_conversion_to_payout.days <
       Date.current
+  end
+
+  def should_snapshot?
+    (referrer_payout_in_cents.blank? || referred_payout_in_cents.blank?) &&
+      referred_user_id.present? && saved_change_to_referred_user_id?
+  end
+
+  def snapshot_offer_terms
+    update(
+      referrer_payout_in_cents: referral_offer.referrer_payout_in_cents,
+      referred_payout_in_cents: referral_offer.referred_payout_in_cents
+    )
   end
 end

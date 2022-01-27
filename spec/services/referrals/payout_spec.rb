@@ -16,7 +16,10 @@ RSpec.describe Referrals::Payout do
     create :referral_log,
            referral_link: link,
            referred_user: referred,
-           referred_account: referred_account
+           referred_account: referred_account,
+           referrer_payout_in_cents: offer.referrer_payout_in_cents,
+           referred_payout_in_cents: offer.referred_payout_in_cents,
+           converted_full_at: Time.current
   end
 
   let!(:fees_account) { create :internal_account, key: 'funding-book-mirror' }
@@ -62,8 +65,16 @@ RSpec.describe Referrals::Payout do
       end
 
       it 'marks the referral log as processed' do
-        expect { subject.process }.to(
-          change { log.processed_at }.from(nil).to(a_kind_of(Time))
+        subject.process
+
+        expect(log.reload).to have_attributes(
+          processed_at: a_kind_of(Time),
+          actual_referrer_payout_in_cents: 25_00,
+          referrer_payout_cap_utilization: 25_00,
+          referrer_payout_code: ReferralLog::EARNED_STATUS,
+          referred_payout_in_cents: 10_00,
+          referred_payout_code: ReferralLog::EARNED_STATUS,
+          payout_cancellation_reason: nil
         )
       end
     end
@@ -193,8 +204,81 @@ RSpec.describe Referrals::Payout do
         subject.process
 
         expect(log.reload).to have_attributes(
-          payout_canceled_at: a_kind_of(Time),
-          payout_cancellation_reason: 'You’ve maxed out on your referrals.'
+          processed_at: a_kind_of(Time),
+          actual_referrer_payout_in_cents: 0,
+          referrer_payout_cap_utilization: 100_00,
+          referrer_payout_code: ReferralLog::MAXED_OUT_STATUS,
+          referred_payout_in_cents: 10_00,
+          referred_payout_code: ReferralLog::EARNED_STATUS,
+          payout_cancellation_reason: "You've maxed out on your referrals."
+        )
+      end
+
+      it 'creates an internal adjustment for the referred user' do
+        expect { subject.process }.to (
+          change { InternalAdjustment.where(to: referred.accounts).count }.by(1)
+        )
+
+        expect(
+          InternalAdjustment.find_by(to: referred.accounts)
+        ).to have_attributes(
+          creator: Admin.system_account,
+          code: described_class::REFERRED_CODE,
+          to: referred_account,
+          from: fees_account,
+          amount_in_cents: 10_00,
+          source: log,
+          idempotency_key: "referral_conversion_referred_#{log.id}"
+        )
+      end
+
+      it 'marks the referral log as processed' do
+        expect { subject.process }.to(
+          change { log.processed_at }.from(nil).to(a_kind_of(Time))
+        )
+      end
+    end
+
+    context 'referrer has qualifies for a partial payout' do
+      let!(:referral_payouts) do
+        create_list(
+          :internal_adjustment,
+          1,
+          amount_in_cents: 95_00,
+          to: referrer_account,
+          code: described_class::REFERRER_CODE,
+          processing_completed_at: 29.days.ago
+        )
+      end
+
+      it 'creates an internal adjustment for the referrer' do
+        expect { subject.process }.to (
+          change { InternalAdjustment.where(to: referrer.accounts).count }.by(1)
+        )
+
+        expect(
+          InternalAdjustment.where(to: referrer.accounts).last
+        ).to have_attributes(
+          creator: Admin.system_account,
+          code: described_class::REFERRER_CODE,
+          to: referrer_account,
+          from: fees_account,
+          amount_in_cents: 5_00,
+          source: log,
+          idempotency_key: "referral_conversion_referrer_#{log.id}"
+        )
+      end
+
+      it 'records that the payout was partial and what it was' do
+        subject.process
+
+        expect(log.reload).to have_attributes(
+          processed_at: a_kind_of(Time),
+          actual_referrer_payout_in_cents: 5_00,
+          referrer_payout_cap_utilization: 100_00,
+          referrer_payout_code: ReferralLog::PARTIAL_STATUS,
+          referred_payout_in_cents: 10_00,
+          referred_payout_code: ReferralLog::EARNED_STATUS
         )
       end
 

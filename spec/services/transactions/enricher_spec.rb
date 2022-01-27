@@ -10,7 +10,9 @@ RSpec.describe Transactions::Enricher do
   let(:category) do
     create(
       :category,
-      name: 'test', grouping: 'spend', relationship: relationship
+      name: 'test',
+      grouping: 'spend',
+      relationship: relationship
     )
   end
   let!(:card) { create(:card, account: account, status: 'active') }
@@ -52,6 +54,47 @@ RSpec.describe Transactions::Enricher do
     end
   end
 
+  describe '#flag_direct_deposits' do
+    context 'with direct deposits' do
+      let(:t1) do
+        create :tran, amount_in_cents: 25_00, original_category: 'paycheck'
+      end
+
+      it 'flags txes' do
+        subject.process
+        expect(t1.reload.direct_deposit).to be true
+        expect(t2.reload.direct_deposit).to be false
+      end
+
+      it 'updates account #first_direct_deposit_at' do
+        expect { subject.process }.to change {
+            account.reload.first_direct_deposit_at
+          }
+          .from(nil)
+          .to(a_kind_of(Time))
+      end
+
+      it 'doesnt update account #qualified_for_referral_full_conversion_at for a small tx' do
+        expect { subject.process }.to_not(
+          change { account.reload.qualified_for_referral_full_conversion_at }
+        )
+      end
+    end
+
+    context 'with a large enough direct deposit' do
+      let(:t1) do
+        create :tran, amount_in_cents: 200_00, original_category: 'paycheck'
+      end
+      it 'updates account #qualified_for_referral_full_conversion_at' do
+        expect { subject.process }.to change {
+            account.reload.qualified_for_referral_full_conversion_at
+          }
+          .from(nil)
+          .to(a_kind_of(Time))
+      end
+    end
+  end
+
   describe '#apply_rules' do
     context 'for an account with no rules' do
       it 'does nothing if the account has no rules' do
@@ -70,7 +113,9 @@ RSpec.describe Transactions::Enricher do
           account_ids: [account.id],
           creator: user,
           source: t1,
-          effect: { 'category_id' => category.id },
+          effect: {
+            'category_id' => category.id
+          },
           rule_type: 'category',
           name_criteria: t1.name.downcase,
           created_at: 5.minutes.ago
@@ -81,12 +126,14 @@ RSpec.describe Transactions::Enricher do
         matcher = Rules::Matcher.new(tx: t1, rule: rule)
         expect(matcher).to receive(:matches?).and_call_original
         expect(Rules::Matcher).to receive(:new).with(
-          tx: t1, rule: rule
+          tx: t1,
+          rule: rule
         ).and_return matcher
         applier = Rules::Applier.new(tx: t1, rule: rule)
         expect(applier).to receive(:process).and_call_original
         expect(Rules::Applier).to receive(:new).with(
-          tx: t1, rule: rule
+          tx: t1,
+          rule: rule
         ).and_return applier
         subject.process
         expect(t1.reload.applied_rule_ids).to eq [rule.id]
@@ -96,7 +143,8 @@ RSpec.describe Transactions::Enricher do
         matcher = Rules::Matcher.new(tx: t1, rule: rule)
         expect(matcher).to receive(:matches?).and_return false
         expect(Rules::Matcher).to receive(:new).with(
-          tx: t1, rule: rule
+          tx: t1,
+          rule: rule
         ).and_return matcher
         expect(Rules::Applier).to_not receive(:new)
         subject.process
