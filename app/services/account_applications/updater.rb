@@ -165,7 +165,7 @@ module AccountApplications
       Teams::AccountApplicationHandler.new(account_application, account).assign!
       carry_over_bill_reserve(account) if account.migrated_from.present?
       HiddenTemple::Account.new(account: @account).upsert
-
+      perform_post_approval_tasks
       unless account_application.skip_notifications?
         account_application.users.map do |user|
           Notifications::Event.instrument(
@@ -183,7 +183,6 @@ module AccountApplications
 
       # This must be done last to not prematurely advance approval signals
       account_application.update(params)
-      perform_post_approval_tasks
       account
     end
 
