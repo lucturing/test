@@ -17,7 +17,9 @@ RSpec.describe Transfers::Handlers::Check do
            from: account,
            creator: account.users.first,
            account: account,
-           amount_in_cents: 9999_00
+           amount_in_cents: 9999_00,
+           memo: 'KevAnnSiMo',
+           notes: 'This is what happens if you mash up our names'
   end
   let(:subject) { described_class.new(transfer: xfer) }
 
@@ -52,7 +54,9 @@ RSpec.describe Transfers::Handlers::Check do
               recipient: {
                 name: counterparty.name_on_account,
                 address: counterparty.address.to_hash
-              }
+              },
+              memo: xfer.memo,
+              message: xfer.notes
             },
             idempotency_key: xfer.idempotency_key
           )
@@ -70,7 +74,9 @@ RSpec.describe Transfers::Handlers::Check do
               recipient: {
                 name: counterparty.name_on_account,
                 address: counterparty.address.to_hash
-              }
+              },
+              memo: xfer.memo,
+              message: xfer.notes
             },
             idempotency_key: xfer.idempotency_key
           )

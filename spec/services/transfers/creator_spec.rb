@@ -51,6 +51,35 @@ RSpec.describe Transfers::Creator do
       expect(t.creator).to eq user
       expect(t.status).to eq 'hold'
       expect(t.notes).to eq 'This is for my conscience'
+      expect(t.memo).to eq nil
+    end
+
+    context 'with a check counterparty' do
+      let(:counterparty) { create(:counterparty, :check, creator: user) }
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: counterparty.id,
+          to_type: counterparty.class.to_s,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_on: Date.today.iso8601,
+          notes: 'This is for my conscience'
+        }
+      end
+
+      it 'defaults the memo field on a transfer for a check' do
+        t = subject.transfer
+        expect(
+          subject.transfer.memo
+        ).to eq "#{user.first_name} #{user.last_name}"
+      end
+
+      it 'uses the memo if one is passed' do
+        data[:memo] = 'my memo'
+        expect(subject.transfer.memo).to eq 'my memo'
+      end
     end
 
     it 'records an error if the process_on datetime isnt valid' do

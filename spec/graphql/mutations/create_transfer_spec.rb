@@ -20,7 +20,8 @@ describe Mutations::CreateTransfer do
       process_now: false,
       disbursements: [],
       context: 'transfer',
-      notes: 'Hello darkness my old friend'
+      notes: 'Hello darkness my old friend',
+      memo: 'imagine that'
     }
   end
 

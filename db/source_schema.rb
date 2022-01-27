@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_26_191420) do
+ActiveRecord::Schema.define(version: 2022_01_27_151753) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2049,6 +2049,7 @@ ActiveRecord::Schema.define(version: 2022_01_26_191420) do
     t.boolean "require_balance_check", default: false, null: false
     t.string "fraud_risk_status"
     t.integer "from_balance_in_cents_at_create"
+    t.string "memo"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

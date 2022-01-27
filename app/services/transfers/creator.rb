@@ -44,6 +44,7 @@ module Transfers
         )
 
       @obj.ensure_provider_and_limit
+
       if @obj.zeta_ach?
         @obj.bypass_ach_limit = true
         @obj.service = Transfer::SAMEDAY_SERVICE
@@ -51,6 +52,8 @@ module Transfers
         @obj.service = Transfer::ON_DEMAND_SERVICE
       elsif @obj.check?
         @obj.service = Transfer::SAMEDAY_SERVICE
+        @obj.memo = user.name.first(Transfer::MEMO_LIMIT) unless @obj.memo
+        @obj.notes = @obj.notes&.first(Transfer::NOTES_LIMIT)
       end
 
       adjust_process_on

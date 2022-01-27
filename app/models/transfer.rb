@@ -20,6 +20,7 @@
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
 #  limit_type                      :string
+#  memo                            :string
 #  notes                           :text
 #  process_now                     :boolean          default(FALSE), not null
 #  process_on                      :date
@@ -83,6 +84,8 @@ class Transfer < ApplicationRecord
   SAMEDAY_SERVICE = 'sameday'
   ON_DEMAND_SERVICE = 'on-demand'
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
+  MEMO_LIMIT = 40
+  NOTES_LIMIT = 400
 
   DEFAULT_SEC_CODE = 'web'
   ACH_AND_WIRE_COMPLETED_STATUS = %w[canceled sent returned error]
