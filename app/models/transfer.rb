@@ -20,6 +20,7 @@
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
 #  limit_type                      :string
+#  memo                            :string
 #  notes                           :text
 #  process_now                     :boolean          default(FALSE), not null
 #  process_on                      :date

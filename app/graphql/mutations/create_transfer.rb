@@ -59,6 +59,10 @@ module Mutations
              String,
              required: false,
              description: 'A note that a user may associate with a transfer'
+    argument :memo,
+             String,
+             required: false,
+             description: 'A memo for the transfer, e.g. for check issuing'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -75,7 +79,8 @@ module Mutations
       service: Transfer::DEFAULT_SERVICE,
       disbursements: [],
       context: 'transfer',
-      notes: nil
+      notes: nil,
+      memo: nil
     )
       unless current_user
         return(
@@ -106,6 +111,7 @@ module Mutations
         disbursements: disbursements,
         context: context,
         notes: notes,
+        memo: memo,
         require_balance_check: meta_deriver.require_balance_check
       }
       creator = Transfers::Creator.new(data: data, user: current_user)
