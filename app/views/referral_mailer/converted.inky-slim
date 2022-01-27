@@ -6,11 +6,11 @@ container{style="background-color: #F8F8F8;"}
         | Hey #{@recipient.first_name},
       br
       br
-      p Nice job sharing the love for Zeta💚.
+      p Nice job sharing the love for Zeta 💚
       p
-        | #{@referred_users} just 
-        | signed up using your link. You'll get paid your referral bonus once they finish 
-        | setting up their account. 
+        | #{@referred_users} just signed up using your link.
+        |  You'll get paid your referral bonus once they finish
+        |  setting up their account.
       p
         | (Not to worry - your cash bonus will appear in your Zeta account within 7 days of 
         | your referral's qualifying direct deposit).

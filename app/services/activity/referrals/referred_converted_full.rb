@@ -12,8 +12,8 @@ module Activity
           .deliver
 
         title =
-          "Woohoo! Your #{cents_to_rounded_dollar_string(log.referred_payout_in_cents)} bonus is on the way 💵"
-        body = "We're glad #{log.referrer_name} referred you to Zeta!"
+          "Congrats! You earned a #{cents_to_rounded_dollar_string(log.referred_payout_in_cents)} bonus—landing in your account within a week 💸"
+        body = "We're so glad #{log.referrer_name} referred you to Zeta."
         alert =
           Alert.create(
             user: user,

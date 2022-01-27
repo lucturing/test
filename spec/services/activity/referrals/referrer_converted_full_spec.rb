@@ -47,7 +47,9 @@ RSpec.describe Activity::Referrals::ReferrerConvertedFull do
       let(:title) do
         "Woohoo! #{referred.first_name} & #{referred.partner.first_name} are set up on Zeta."
       end
-      let(:body) { 'Your referral bonus is on the way 💵' }
+      let(:body) do
+        'Look out for a $99 referral bonus - landing in your account within a week 💸'
+      end
       let(:meta) { event.meta }
       let(:team) { account_team }
     end
@@ -56,7 +58,9 @@ RSpec.describe Activity::Referrals::ReferrerConvertedFull do
       let(:title) do
         "Woohoo! #{referred.first_name} & #{referred.partner.first_name} are set up on Zeta."
       end
-      let(:body) { 'Your referral bonus is on the way 💵' }
+      let(:body) do
+        'Look out for a $99 referral bonus - landing in your account within a week 💸'
+      end
       let(:meta) do
         event.meta.merge(alert_id: alert.id, team_id: account_team.id)
       end

@@ -47,7 +47,7 @@ container{style="background-color: #F8F8F8;"}
       p
         | Ready to take the plunge together? Start by funding your Zeta Joint Card.
       - if @referrer_name.present? 
-        p PS. Don’t forget to set up your direct deposit to claim your #{@referred_payout} bonus from #{@referrer_name}!
+        p PS. Don't forget to set up your direct deposit to claim your #{@referred_payout} bonus from #{@referrer_name}!
       spacer{size="32"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}
       br

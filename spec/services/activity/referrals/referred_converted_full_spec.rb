@@ -44,15 +44,23 @@ RSpec.describe Activity::Referrals::ReferredConvertedFull do
     end
 
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { 'Woohoo! Your $20 bonus has been paid 💵' }
-      let(:body) { "We're glad #{referrer.first_name} referred you to Zeta!" }
+      let(:title) do
+        'Congrats! You earned a $20 bonus—landing in your account within a week 💸'
+      end
+      let(:body) do
+        "We're so glad #{referrer.first_name} referred you to Zeta."
+      end
       let(:meta) { event.meta }
       let(:team) { account_team }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { 'Woohoo! Your $20 bonus has been paid 💵' }
-      let(:body) { "We're glad #{referrer.first_name} referred you to Zeta!" }
+      let(:title) do
+        'Congrats! You earned a $20 bonus—landing in your account within a week 💸'
+      end
+      let(:body) do
+        "We're so glad #{referrer.first_name} referred you to Zeta."
+      end
       let(:meta) do
         event.meta.merge(alert_id: alert.id, team_id: account_team.id)
       end

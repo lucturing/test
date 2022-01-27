@@ -7,8 +7,8 @@ container{style="background-color: #F8F8F8;"}
       br
       p Woohoo 🙌 #{@referred_users} are now set up on Zeta. Nice job.
       p
-        | Not only have you hooked up your friends with a better way 
-        | to manage their money, but you also earned some extra cash. 
+        | Not only have you hooked other folks up with a better way to 
+        | manage their money, but you also earned some extra cash. 
         | That's a win-win!
       p Look for #{@payout} to be deposited into your account within the next week 💵 
       br

@@ -17,6 +17,8 @@ RSpec.describe ReferralMailer, type: :mailer do
            referred_account: account,
            referral_link: link
   end
+  let(:paragraphs) { body.search('p').to_a.map(&:text).map(&:strip).join("\n") }
+
   describe '#converted' do
     let(:mail) { described_class.converted(recipient: referrer, log: log) }
     let(:body) { Nokogiri.HTML(mail.body.encoded) }
@@ -28,10 +30,9 @@ RSpec.describe ReferralMailer, type: :mailer do
     end
 
     it 'renders the copy' do
-      paragraphs = body.search('p').to_a.join("\n")
       expected = <<~BODY.chomp
         Hey #{referrer.first_name},
-        Nice job sharing the love for Zeta💚.
+        Nice job sharing the love for Zeta 💚
         #{referred.first_name} and #{partner.first_name} just signed up using your link. You'll get paid your referral bonus once they finish setting up their account. 
         (Not to worry - your cash bonus will appear in your Zeta account within 7 days of your referral's qualifying direct deposit).
         Cheers,
@@ -67,7 +68,6 @@ RSpec.describe ReferralMailer, type: :mailer do
     end
 
     it 'renders the copy' do
-      paragraphs = body.search('p').to_a.join("\n")
       expected = <<~BODY.chomp
         Hey #{referrer.first_name},
         Woohoo 🙌 #{referred.first_name} and #{partner.first_name} are now set up on Zeta. Nice job.
@@ -106,7 +106,6 @@ RSpec.describe ReferralMailer, type: :mailer do
     end
 
     it 'renders the copy' do
-      paragraphs = body.search('p').to_a.join("\n")
       expected = <<~BODY.chomp
         Hey #{referred.first_name},
         Congratulations. We just deposited a $20 bonus into your Zeta account. Woohoo 🙌

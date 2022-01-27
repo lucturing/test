@@ -12,7 +12,7 @@ module Activity
 
         title = "🙌 #{log.referred_name} just signed up using your link."
         body =
-          'You’ll get your referral bonus once they finish setting up their account and direct deposit.'
+          "Stay tuned! You'll get your referral bonus once they finish setting up their account and direct deposit."
         alert =
           Alert.create(
             user: user,
