@@ -36,6 +36,7 @@ module Types
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true
     field :limit_type, String, null: true
+    field :memo, String, null: true
     field :notes, String, null: true
     field :object_type, String, null: true
     def object_type
