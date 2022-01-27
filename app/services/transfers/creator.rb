@@ -52,7 +52,8 @@ module Transfers
         @obj.service = Transfer::ON_DEMAND_SERVICE
       elsif @obj.check?
         @obj.service = Transfer::SAMEDAY_SERVICE
-        @obj.memo = user.name unless @obj.memo
+        @obj.memo = user.name.first(Transfer::MEMO_LIMIT) unless @obj.memo
+        @obj.notes = @obj.notes&.first(Transfer::NOTES_LIMIT)
       end
 
       adjust_process_on
