@@ -1,5 +1,7 @@
 class ReferralMailer < ApplicationMailer
   def converted(recipient:, log:)
+    return false unless log.referral_link.owner_id == recipient.id
+
     @recipient = recipient
     @referred_users = log.referred_account.users.map(&:first_name).to_sentence
     @cta_url = deeplink_to_app('/overview')
@@ -15,6 +17,71 @@ class ReferralMailer < ApplicationMailer
     end
 
     subject = 'Someone took your advice 👀'
+
+    mail(
+      to: recipient.delivery_email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: subject
+    )
+  end
+
+  def referrer_converted_full(recipient:, log:)
+    return false unless log.referral_link.owner_id == recipient.id
+
+    @recipient = recipient
+    @referred_users = log.referred_account.users.map(&:first_name).to_sentence
+    @cta_url = deeplink_to_app('/overview')
+    @payout =
+      cents_to_rounded_dollar_string(log.referrer_payout_in_cents) ||
+        'your bonus'
+
+    headers['X-MC-Tags'] = 'referral-payout'
+    if recipient.is_a?(User) && recipient.persisted?
+      EmailLog.create(
+        user: recipient,
+        email: recipient.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    subject = 'Cha-Ching: Referral Bonus Time'
+
+    mail(
+      to: recipient.delivery_email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: subject
+    )
+  end
+
+  def referred_converted_full(recipient:, log:)
+    return false unless log.referred_user_id == recipient.id
+
+    @recipient = recipient
+    @referrer = log.referrer_name
+    @partner =
+      if recipient.partners.count > 1
+        'your partners'
+      elsif recipient.partner&.first_name.blank?
+        'your partner'
+      else
+        recipient.partner.first_name
+      end
+
+    @cta_url = deeplink_to_app('/overview')
+    @payout = cents_to_rounded_dollar_string(log.referred_payout_in_cents)
+
+    headers['X-MC-Tags'] = 'referral-referred-payout'
+    if recipient.is_a?(User) && recipient.persisted?
+      EmailLog.create(
+        user: recipient,
+        email: recipient.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    subject = "Cha-Ching: #{@payout} Bonus Earned"
 
     mail(
       to: recipient.delivery_email,
