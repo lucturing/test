@@ -27,7 +27,9 @@ module Transfers
           recipient: {
             name: counterparty.name_on_account,
             address: counterparty.address.to_hash
-          }
+          },
+          memo: transfer.memo,
+          message: transfer.notes
         }
       end
 
