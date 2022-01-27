@@ -2,6 +2,7 @@ module Transactions
   module Processors
     class Transfer
       attr_reader :tx, :category, :transfer
+      delegate :root_adjustment, to: :transfer
 
       def initialize(tx:, category: nil)
         @tx = tx
@@ -122,7 +123,7 @@ module Transactions
           return nil
         end
 
-        log = transfer.root_adjustment.source
+        log = root_adjustment.source
         return log if transfer.account_id == log&.referred_account_id
       end
 
@@ -131,13 +132,9 @@ module Transactions
           return nil
         end
 
-        log = transfer.root_adjustment.source
+        log = root_adjustment.source
         referral_owner_id = log&.referral_link&.owner_id
         log if transfer.account.user_ids.include?(referral_owner_id)
-      end
-
-      def root_adjustment
-        @root_adjustment ||= transfer.root_adjustment
       end
     end
   end
