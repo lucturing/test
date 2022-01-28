@@ -19,6 +19,8 @@ module Types
     field :referal_offer,
           Types::AdminReferralOfferType,
           null: true,
-          method: :referral_offer
+    def referal_offer
+      @object.referral_offer
+    end
   end
 end
