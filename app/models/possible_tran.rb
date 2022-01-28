@@ -89,6 +89,10 @@ class PossibleTran < ApplicationRecord
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
 
+  def user_accessible_transfer
+    transfer&.source_type == InternalAdjustment.name ? nil : transfer
+  end
+
   def interest
     false
   end
