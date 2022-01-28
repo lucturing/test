@@ -47,6 +47,21 @@ module Referrals
           process_on: Date.current + 1.week
         )
       end
+      ActivityEvent.create(
+        event: Activity::Referrals::ReferrerConvertedFull::EVENT,
+        user: existing_referral_log.referral_link.owner,
+        meta: {
+          id: existing_referral_log.id
+        }
+      )
+
+      ActivityEvent.create(
+        event: Activity::Referrals::ReferredConvertedFull::EVENT,
+        user: existing_referral_log.referred_user,
+        meta: {
+          id: existing_referral_log.id
+        }
+      )
     end
 
     private

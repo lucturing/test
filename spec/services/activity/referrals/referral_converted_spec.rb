@@ -41,7 +41,7 @@ RSpec.describe Activity::Referrals::ReferralConverted do
         "🙌 #{account.users.first.first_name} & #{account.users.last.first_name} just signed up using your link."
       end
       let(:body) do
-        'You’ll get your referral bonus once they finish setting up their account and direct deposit.'
+        "Stay tuned! You'll get your referral bonus once they finish setting up their account and direct deposit."
       end
       let(:meta) { event.meta }
       let(:team) { account_team }
@@ -50,7 +50,7 @@ RSpec.describe Activity::Referrals::ReferralConverted do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { "🙌 #{log.referred_name} just signed up using your link." }
       let(:body) do
-        'You’ll get your referral bonus once they finish setting up their account and direct deposit.'
+        "Stay tuned! You'll get your referral bonus once they finish setting up their account and direct deposit."
       end
       let(:meta) do
         event.meta.merge(alert_id: alert.id, team_id: account_team.id)
@@ -73,10 +73,6 @@ RSpec.describe Activity::Referrals::ReferralConverted do
         change { [Alert.count, PushEvent.count] }
       )
     end
-
-    # it_behaves_like 'it creates a todo alert' do
-    #   let(:cta) { 'Refer more friends' }
-    # end
   end
 
   describe '#process_async' do

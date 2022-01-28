@@ -30,7 +30,8 @@ RSpec.describe Activity::Accounts::Approved do
       mailer = AccountApplicationMailer.approved(user)
       expect(mailer).to receive(:deliver)
       expect(AccountApplicationMailer).to receive(:approved).with(
-        user
+        user,
+        account: account
       ).and_return mailer
       subject.process
     end

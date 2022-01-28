@@ -14,9 +14,9 @@ container{style="background-color: #F8F8F8;"}
         br
         br
         - if @user.user_type == 'primary'
-          ' #{@user.partner&.first_name || 'Your partner'} just joined Team #{@user.team_name} which means you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
+          ' #{@user.partner&.first_name || 'Your partner'} just joined Team #{@team_name} which means you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
         - else
-          ' By joining Team #{@user.team_name} you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
+          ' By joining Team #{@team_name} you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
         br
         br
         | We're thrilled to come aboard as your team's new joint card and bank account! Our goal is to streamline and simplify your financial lives. 
@@ -46,6 +46,8 @@ container{style="background-color: #F8F8F8;"}
         br
       p
         | Ready to take the plunge together? Start by funding your Zeta Joint Card.
+      - if @referrer_name.present? 
+        p PS. Don't forget to set up your direct deposit to claim your #{@referred_payout} bonus from #{@referrer_name}!
       spacer{size="32"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}
       br

@@ -35,7 +35,7 @@ module Activity
           source: 'ruby',
           target: 'mixpanel'
         )
-        AccountApplicationMailer.approved(user).deliver
+        AccountApplicationMailer.approved(user, account: account).deliver
         convo =
           Conversation.create(
             subject: 'Welcome to Zeta! 👯‍♂️',

@@ -41,6 +41,13 @@ module ApplicationHelper
       .reverse
   end
 
+  def cents_to_rounded_dollar_string(amt = nil)
+    return if amt.blank?
+
+    amount = (amt.to_i.to_f / 100).round
+    amount.positive? ? "$#{amount}" : "-$#{amount}"
+  end
+
   def cents_to_dollars_string(amt, include_plus: false)
     amount = cents_to_dollars(amt)
     if amt.to_i < 0

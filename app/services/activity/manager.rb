@@ -75,6 +75,10 @@ module Activity
       payment_returned: Activity::PaySomeone::Returned,
       pmf_survey_triggered: Activity::Users::PmfSurveyTriggered,
       referral_converted: Activity::Referrals::ReferralConverted,
+      referral_referred_converted_full:
+        Activity::Referrals::ReferredConvertedFull,
+      referral_referrer_converted_full:
+        Activity::Referrals::ReferrerConvertedFull,
       second_opt_in_reminder: Activity::FboMigration::SecondOptInReminder,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
       third_opt_in_reminder: Activity::FboMigration::ThirdOptInReminder,
