@@ -50,7 +50,7 @@ module Transactions
             original_name: t.original_name,
             parent: t.parent,
             pending: t.pending,
-            transfer: t.transfer,
+            transfer: t.user_accessible_transfer,
             transfer_completion_estimate: t.transfer_completion_estimate,
             tp_id: t.tp_id,
             tp_ach_id: t.tp_ach_id,
