@@ -39,13 +39,13 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
 
     it 'does nothing if there is no tp error present' do
       account.update(lock_type: nil)
-      expect(subject).to_not receive(:first_xfer_failed?)
+      expect(subject).to_not receive(:is_first_incoming_xfer_and_failed?)
       subject.process
     end
 
     it 'does nothing if the account is already hard locked' do
       transfer.update(tp_error: 'R01', status: 'returned')
-      expect(subject).to_not receive(:first_xfer_failed?)
+      expect(subject).to_not receive(:is_first_incoming_xfer_and_failed?)
       subject.process
     end
 

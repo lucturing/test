@@ -35,7 +35,7 @@ module Transfers
         return unless xfer.limit_type.in?(ELIGIBLE_TYPES)
         reason = nil
         should_lock = false
-        if first_xfer_failed?
+        if is_first_incoming_xfer_and_failed?
           should_lock = true
           reason = 'First transfer for account returned with code'
         elsif negative_balance_failed?
@@ -75,9 +75,16 @@ module Transfers
         )
       end
 
-      def first_xfer_failed?
-        first_xfer = Transfer.where(account: account).order(:processed_at).first
-        tp_error.in?(FIRST_LOCK_CODES) && first_xfer.id == xfer.id
+      def is_first_incoming_xfer_and_failed?
+        return false unless tp_error.in?(FIRST_LOCK_CODES)
+
+        first_xfer =
+          Transfer
+            .where(from_type: 'Counterparty', account: account)
+            .not_canceled
+            .order(:processed_at)
+            .first
+        first_xfer.id == xfer.id
       end
 
       def negative_balance_failed?
