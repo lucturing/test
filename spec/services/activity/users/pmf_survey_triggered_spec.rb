@@ -1,8 +1,8 @@
 require 'rails_helper'
 require 'support/shared_examples/an_activity'
-include ActiveJob::TestHelper
 
 RSpec.describe Activity::Users::PmfSurveyTriggered do
+  include ActiveJob::TestHelper
   let!(:user) { create(:user) }
   let(:event) { ActivityEvent.new(user: user, event: 'pmf_survey_triggered') }
   let(:subject) { described_class.new(activity_event: event) }
@@ -27,7 +27,8 @@ RSpec.describe Activity::Users::PmfSurveyTriggered do
     let!(:prior_alert) do
       create(
         :alert,
-        user: user, event: Activity::Users::PmfSurveyTriggered::EVENT
+        user: user,
+        event: Activity::Users::PmfSurveyTriggered::EVENT
       )
     end
 
