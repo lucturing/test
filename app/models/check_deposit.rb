@@ -154,38 +154,39 @@ class CheckDeposit < ApplicationRecord
     Transactions::Namer.name_from_check_deposit(to: to, status: status)
   end
 
-  def update_release_status
+  def tran_events
+    @tran_events ||= TranEvent.where(check_id: tp_check_id)
+  end
+
+  def released_amount_in_cents
+    @released_amount_in_cents ||= tran_events.sum(:amount_in_cents)
+  end
+
+  def derived_release_status
     if status == 'error' || status == 'returned'
-      update(release_status: 'completed')
-      return
+      return 'completed'
+    elsif tran_events.empty?
+      return 'processing'
+    elsif released_amount_in_cents == amount_in_cents
+      return 'completed'
     end
 
-    # if no transactions, its still processing
-    if trans.empty?
-      update(release_status: 'processing')
-      return
+    # now we're in cases where the full amount hasnt been released
+    # but the release amounts dont line up with the 'stages' b/c its per
+    # day across the account, not on a per check basis.
+    # there wont be any more than 3 tran events b/c of the way the release staging
+    # works, so we're going to use quantity to dictate what stage
+    if tran_events.one?
+      'first_release'
+    elsif tran_events.two?
+      'second_release'
+    else
+      'completed'
     end
+  end
 
-    st =
-      if amount_in_cents <= LOWER_AMOUNT_BOUNDARY_IN_CENTS
-        # 1 tx expected for <= 200
-        'completed'
-      elsif amount_in_cents > LOWER_AMOUNT_BOUNDARY_IN_CENTS &&
-            amount_in_cents <= UPPER_AMOUNT_BOUNDARY_IN_CENTS
-        # 2 tx expected - 1 for 200 and 1 for remainder
-        trans.one? ? 'first_release' : 'completed'
-      elsif amount_in_cents > UPPER_AMOUNT_BOUNDARY_IN_CENTS
-        # 3 tx expected - 1 for 200, 1 for 532500, and 1 for remainder
-        if trans.one?
-          'first_release'
-        elsif trans.two?
-          'second_release'
-        else
-          'completed'
-        end
-      end
-
-    update(release_status: st)
+  def update_release_status
+    update(release_status: derived_release_status)
   end
 
   def release_status_message
