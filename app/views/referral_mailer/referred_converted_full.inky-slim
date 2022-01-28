@@ -5,7 +5,7 @@ container{style="background-color: #F8F8F8;"}
       p Hey #{@recipient.first_name},
       br
       br
-      p Congratulations. We just deposited a #{@payout} bonus into your Zeta account. Woohoo 🙌
+      p Congratulations. We'll be depositing a #{@payout} bonus into your Zeta account. Woohoo 🙌
       p We're so glad #{@referrer} referred you and hope you and #{@partner} continue to enjoy Zeta.
       br
       p Cheers,

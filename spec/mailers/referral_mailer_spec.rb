@@ -108,7 +108,7 @@ RSpec.describe ReferralMailer, type: :mailer do
     it 'renders the copy' do
       expected = <<~BODY.chomp
         Hey #{referred.first_name},
-        Congratulations. We just deposited a $20 bonus into your Zeta account. Woohoo 🙌
+        Congratulations. We'll be depositing a $20 bonus into your Zeta account. Woohoo 🙌
         We're so glad #{referrer.first_name} referred you and hope you and #{referred.partner.first_name} continue to enjoy Zeta.
         Cheers,
         Your Zeta Concierge
