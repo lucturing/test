@@ -10,7 +10,7 @@ module Types
     field :payout_trigger, String, null: true
     field :referred_payout_in_cents, Integer, null: true
     field :referrer_payout_in_cents, Integer, null: true
-    field :created_at, Types::GraphQL::ISO8601DateTime, null: true
-    field :updated_at, Types::GraphQL::ISO8601DateTime, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
   end
 end
