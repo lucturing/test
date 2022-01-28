@@ -10,7 +10,10 @@ module Types
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :referrer_payout_in_cents, Integer, null: true
-    field :max_payout_in_cents, Integer, null: true
+    field :max_payout_in_cents,
+          Integer,
+          null: true,
+          method: :max_referrer_payout_in_cents
     field :referral_logs, [Types::AdminReferralLogType], null: true
     field :owner_id, ID, null: true
     field :referral_offer_id, ID, null: true
