@@ -13,7 +13,6 @@ module Types
     field :ip_address, String, null: true
 
     field :os, String, null: true
-    field :payout_canceled_at, GraphQL::Types::ISO8601DateTime, null: true
     field :payout_cancellation_reason, String, null: true
     field :previously_flagged_at, GraphQL::Types::ISO8601DateTime, null: true
     field :process_on, GraphQL::Types::ISO8601Date, null: true

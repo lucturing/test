@@ -41,4 +41,8 @@ class ReferralLink < ApplicationRecord
   def share_url
     slug.present? ? route_to_askzeta("invite/#{slug}") : nil
   end
+
+  def referral_offer
+    ::ReferralOffer.where(id: referral_offer_id)
+  end
 end
