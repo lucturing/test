@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_27_151753) do
+ActiveRecord::Schema.define(version: 2022_01_28_174201) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1953,6 +1953,7 @@ ActiveRecord::Schema.define(version: 2022_01_27_151753) do
     t.datetime "bank_timestamp"
     t.boolean "interest", default: false, null: false
     t.string "tp_issued_check_id"
+    t.boolean "internal_adjustment", default: false, null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
