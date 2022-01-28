@@ -40,7 +40,7 @@ RSpec.describe AccountApplicationMailer, type: :mailer do
 
       it 'adds an additional line' do
         expect(paragraph_copy).to include(
-          "PS. Don’t forget to set up your direct deposit to claim your $17 bonus from #{referrer.first_name}!"
+          "PS. Don't forget to set up your direct deposit to claim your $17 bonus from #{referrer.first_name}!"
         )
       end
     end
