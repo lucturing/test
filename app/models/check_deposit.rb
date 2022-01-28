@@ -155,7 +155,7 @@ class CheckDeposit < ApplicationRecord
   end
 
   def tran_events
-    @tran_events ||= TranEvent.where(check_id: tp_check_id)
+    @tran_events ||= TranEvent.where(check_id: tp_id)
   end
 
   def released_amount_in_cents
