@@ -170,7 +170,8 @@ module Types
     field :transfer,
           Types::TransferType,
           null: true,
-          description: 'An associated transfer that originated this object'
+          description: 'An associated transfer that originated this object',
+          method: :user_accessible_transfer
 
     field :transfer_completion_estimate,
           String,
