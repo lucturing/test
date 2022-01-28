@@ -18,6 +18,7 @@
 #  fingerprint                  :string
 #  hold_released_at             :datetime
 #  interest                     :boolean          default(FALSE), not null
+#  internal_adjustment          :boolean          default(FALSE), not null
 #  merchant_hold_expires_at     :datetime
 #  name                         :string           not null
 #  occurred_at                  :datetime
@@ -175,6 +176,7 @@ class Tran < ApplicationRecord
   before_create :set_display_date
   before_create :ensure_category
   before_save :ensure_category
+  before_save :set_internal_transfer, if: :saved_change_to_transfer_id?
 
   has_paper_trail only: %i[
                     amount_in_cents
@@ -266,6 +268,18 @@ class Tran < ApplicationRecord
       'Goal'
     else
       nil
+    end
+  end
+
+  def user_accessible_transfer
+    return nil if internal_adjustment?
+
+    transfer
+  end
+
+  def set_internal_transfer
+    if transfer&.source_type == InternalAdjustment.name
+      internal_adjustment = true
     end
   end
 
