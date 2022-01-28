@@ -15,6 +15,7 @@ module Accounts
       setup_bill_info
       setup_internal_counterparty
       setup_product_test_assignment
+      setup_referral_links
 
       Limits::Upserter.new(limited_object: account).process
       unless account.environment_setup_at
@@ -38,6 +39,10 @@ module Accounts
 
     def setup_product_test_assignment
       ProductTests::Assigner.new(scope: 'account', participant: account).process
+    end
+
+    def setup_referral_links
+      Referrals::CreateLinks.new(account: account).process
     end
   end
 end
