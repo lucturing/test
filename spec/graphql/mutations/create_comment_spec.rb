@@ -577,7 +577,7 @@ describe Mutations::CreateComment do
       before do
         allow(SecureFiles::UserUpload).to receive(
           :proxy_download_url
-        ) { |file_key:| "proxy/#{file_key}" }
+        ) { |file_key:, width: nil, height: nil| "proxy/#{file_key}" }
       end
 
       it 'should return the expected response', :aggregate_failures do
