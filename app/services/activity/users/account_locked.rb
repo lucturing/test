@@ -7,6 +7,27 @@ module Activity
         @account ||= user.accounts.find_by(id: meta['id'])
       end
 
+      def lock_causing_object
+        return nil unless meta['lock_causing_object_type']
+        @lock_causing_object ||=
+          meta['lock_causing_object_type'].constantize.find_by(
+            id: meta['lock_causing_object_id']
+          )
+      end
+
+      def message
+        if lock_causing_object&.is_a?(Transfer) &&
+             lock_causing_object.from.is_a?(Counterparty)
+          "Hi! Due to some recent account activity involving a failed transfer, we need to do a quick review of this account. To perform the review, we ask for both of the below documents to be shared to this chat, and we can perform the review and work to unlock the account.\n
+          - Govt-issued ID
+          - Most recent bank statement for your linked account at #{lock_causing_object.from&.nickname || 'your linked institution'}"
+        else
+          "Hi #{user.first_name} and #{
+            user.partner.first_name
+          }, your Zeta Joint Card account has been locked and you will no longer be able to use your account and any debit cards for that account."
+        end
+      end
+
       def process
         notify_team
         notify_user
@@ -20,13 +41,9 @@ module Activity
             .where.not(status: :locked)
             .find_by(code: Conversation::LOCKED_CODE)
 
-        msg =
-          "Hi #{user.first_name} and #{
-            user.partner.first_name
-          }, your Zeta Joint Card account has been locked and you will no longer be able to use your account and any debit cards for that account."
         if existing_locked_convo
           Comment.create(
-            body: msg,
+            body: message,
             creator: Admin.system_account,
             conversation: existing_locked_convo
           )
@@ -44,7 +61,7 @@ module Activity
           end
 
           Comment.create(
-            body: msg,
+            body: message,
             creator: Admin.system_account,
             conversation: convo
           )

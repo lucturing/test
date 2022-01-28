@@ -96,11 +96,9 @@ module Transfers
       end
 
       def lock_account(reason: nil)
-        Accounts::Locker.new(
-          account: account,
-          lock_type: 'hard',
-          reason: reason
-        ).lock
+        Accounts::Locker
+          .new(account: account, lock_type: 'hard', reason: reason)
+          .lock(lock_causing_object: xfer)
       end
     end
   end
