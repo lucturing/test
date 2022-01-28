@@ -8,7 +8,7 @@ module Accounts
       @reason = reason
     end
 
-    def lock
+    def lock(lock_causing_object: nil)
       return false if lock_type == account.lock_type || account.closed?
 
       account.update(
@@ -23,7 +23,9 @@ module Accounts
         object: account,
         data: {
           lock_type: lock_type,
-          lock_reason: reason
+          lock_reason: reason,
+          lock_causing_object_id: lock_causing_object&.id,
+          lock_causing_object_type: lock_causing_object&.class&.to_s
         }
       )
       account.users.map do |user|
@@ -37,7 +39,9 @@ module Accounts
         event: Activity::Users::AccountLocked::EVENT,
         user: account.users.first,
         meta: {
-          id: account.id
+          id: account.id,
+          lock_causing_object_id: lock_causing_object&.id,
+          lock_causing_object_type: lock_causing_object&.class&.to_s
         }
       )
     end
