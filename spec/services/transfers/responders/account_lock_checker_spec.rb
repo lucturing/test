@@ -39,13 +39,13 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
 
     it 'does nothing if there is no tp error present' do
       account.update(lock_type: nil)
-      expect(subject).to_not receive(:first_xfer_failed?)
+      expect(subject).to_not receive(:is_first_incoming_xfer_and_failed?)
       subject.process
     end
 
     it 'does nothing if the account is already hard locked' do
       transfer.update(tp_error: 'R01', status: 'returned')
-      expect(subject).to_not receive(:first_xfer_failed?)
+      expect(subject).to_not receive(:is_first_incoming_xfer_and_failed?)
       subject.process
     end
 
@@ -57,7 +57,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
     end
 
     context 'it calls the accounts locker service' do
-      let(:account) { create(:account, lock_type: 'soft') }
+      let(:account) { create(:account) }
 
       before do
         allow_any_instance_of(CxEmail).to receive(:deliver).and_return true
@@ -65,6 +65,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
       end
 
       it 'continues if the account is already soft locked' do
+        account.update(lock_type: 'soft')
         transfer.update(tp_error: 'R01')
         r = subject.process
         expect(r.event).to eq 'account_auto_locked'
@@ -72,7 +73,22 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
       end
 
       it 'when the first transfer is returned with a corresponding r-code' do
-        account.update(lock_type: nil)
+        transfer.update(tp_error: 'R01', status: 'returned')
+        r = subject.process
+        expect(r.event).to eq 'account_auto_locked'
+        expect(r.context).to eq 'warn'
+      end
+
+      it 'still locks if the actual first is not a ach_debit, but this first one is' do
+        goal = create(:goal, account: account, creator: user)
+        create(
+          :transfer,
+          creator: user,
+          from: account,
+          to: goal,
+          created_at: 1.week.ago,
+          amount_in_cents: 50_000
+        )
         transfer.update(tp_error: 'R01', status: 'returned')
         r = subject.process
         expect(r.event).to eq 'account_auto_locked'
