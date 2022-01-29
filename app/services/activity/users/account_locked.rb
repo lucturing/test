@@ -20,7 +20,7 @@ module Activity
              lock_causing_object.from.is_a?(Counterparty)
           "Hi #{user.first_name} and #{user.partner.first_name}, for security purposes your Zeta account has been locked due to a failed transfer from #{lock_causing_object.from&.nickname || 'a linked institution'}. You will no longer be able to use your account or debit cards until we've had a chance to review this account.  To perform the review, we'll need both of the following documents from you.\n
              • Govt-issued ID
-             • Most recent bank statement for your #{lock_causing_object.from&.nickname || 'linked institution'}” account
+             • Most recent bank statement for your #{lock_causing_object.from&.nickname || 'linked institution'} account
              \n
              We appreciate your help in keeping your account safe!"
         else
