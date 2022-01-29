@@ -50,7 +50,6 @@ describe Resolvers::Admin::ReferralLinks do
             id
             slug
             ownerId
-            referralOfferId
           }
         }
       GRAPHQL
@@ -66,8 +65,7 @@ describe Resolvers::Admin::ReferralLinks do
                {
                  'id' => referral.id.to_s,
                  'slug' => referral.slug.to_s,
-                 'ownerId' => user.id.to_s,
-                 'referralOfferId' => referral.referral_offer_id.to_s
+                 'ownerId' => user.id.to_s
                }
              ]
            )

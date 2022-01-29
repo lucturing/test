@@ -16,8 +16,8 @@ module Types
           method: :max_referrer_payout_in_cents
     field :referral_logs, [Types::AdminReferralLogType], null: true
     field :owner_id, ID, null: true
-    field :referal_offer, Types::AdminReferralOfferType, null: true
-    def referal_offer
+    field :referral_offer, Types::AdminReferralOfferType, null: true
+    def referral_offer
       @object.referral_offer
     end
   end
