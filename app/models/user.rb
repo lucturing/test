@@ -343,7 +343,7 @@ class User < ApplicationRecord
   end
 
   def main_account
-    accounts.first
+    accounts.not_closed.first
   end
 
   def full_name
