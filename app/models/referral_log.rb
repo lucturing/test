@@ -98,6 +98,8 @@ class ReferralLog < ApplicationRecord
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
 
+  scope :unflagged, -> { where(flagged_at: nil) }
+
   after_save :notify_on_conversion, if: :saved_change_to_converted_at?
 
   def self.owned_by(user_ids:)
