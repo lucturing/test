@@ -5,7 +5,8 @@ module Transfers
       'dave' => 'ins_117179',
       'found' => 'ins_129418',
       'one' => 'ins_129417',
-      'varo' => 'ins_129229'
+      'varo' => 'ins_129229',
+      'jelli' => 'ins_130259'
     }
 
     attr_reader :transfer, :use_cached_balance, :logging_enabled
