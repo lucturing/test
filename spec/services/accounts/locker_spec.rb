@@ -32,7 +32,9 @@ RSpec.describe Accounts::Locker do
         event: Activity::Users::AccountLocked::EVENT,
         user: account.users.first,
         meta: {
-          id: account.id
+          id: account.id,
+          lock_causing_object_id: nil,
+          lock_causing_object_type: nil
         }
       )
       subject.lock
