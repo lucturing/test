@@ -59,6 +59,12 @@ class ReferralLog < ApplicationRecord
     MAXED_OUT_STATUS
   ].freeze
 
+  enum flag_level: {
+         low_risk: 'low_risk',
+         medium_risk: 'medium_risk',
+         high_risk: 'high_risk'
+       }
+
   belongs_to :referral_link, inverse_of: :referral_logs
   has_one :referral_offer, through: :referral_link
   belongs_to :referred_user, class_name: 'User', optional: true
@@ -133,6 +139,10 @@ class ReferralLog < ApplicationRecord
       referred_payout_code: INVALIDATED_STATUS,
       referrer_payout_code: INVALIDATED_STATUS
     )
+  end
+
+  def flag(level:)
+    update(flagged_at: Time.current, flag_level: level)
   end
 
   def referrer_status

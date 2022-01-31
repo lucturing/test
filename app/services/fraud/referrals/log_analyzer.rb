@@ -6,6 +6,16 @@ module Fraud
         detect_fraud
       end
 
+      def process
+        if hard_flag?
+          log.flag(level: :high_risk)
+        elsif soft_flag?
+          log.flag(level: :medium_risk)
+        else
+          log.flag(level: :low_risk)
+        end
+      end
+
       def hard_flag?
         false
       end
@@ -15,6 +25,8 @@ module Fraud
       end
 
       private
+
+      attr_reader :log
 
       def detect_fraud
         # detect hard lock conditions
