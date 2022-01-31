@@ -1,9 +1,10 @@
 module Transfers
   class BalanceChecker
     DENYLIST = {
-      'one' => 'ins_129417',
       'chime' => 'ins_35',
       'dave' => 'ins_117179',
+      'found' => 'ins_129418',
+      'one' => 'ins_129417',
       'varo' => 'ins_129229'
     }
 
