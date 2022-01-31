@@ -54,22 +54,20 @@ describe Resolvers::Admin::ReferralLinks do
         }
       GRAPHQL
 
-    context 'link log type' do
-      let(:response) do
-        query(query_string, variables: { id: user.id }, context: context)
-      end
+    let(:response) do
+      query(query_string, variables: { id: user.id }, context: context)
+    end
 
-      it 'should return the expected response' do
-        expect(response.data['adminReferralLinks']).to eq (
-             [
-               {
-                 'id' => referral.id.to_s,
-                 'slug' => referral.slug.to_s,
-                 'ownerId' => user.id.to_s
-               }
-             ]
-           )
-      end
+    it 'should return the expected response' do
+      expect(response.data['adminReferralLinks']).to eq (
+           [
+             {
+               'id' => referral.id.to_s,
+               'slug' => referral.slug.to_s,
+               'ownerId' => user.id.to_s
+             }
+           ]
+         )
     end
   end
 end
