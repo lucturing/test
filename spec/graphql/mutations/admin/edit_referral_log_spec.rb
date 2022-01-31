@@ -39,11 +39,13 @@ describe Mutations::Admin::EditReferralLog do
 
       it 'sets flag level to nil and removes the flag reason if its already been set' do
         referral_log.update(flagged_at: 1.hours.ago, flag_level: 'xtreme')
+        previously_flagged_at = referral_log.flagged_at
         r = subject.resolve(id: referral_log.id)
         rl = referral_log.reload
         expect(r.errors).to eq []
         expect(rl.flagged_at).to eq nil
         expect(rl.flag_level).to eq nil
+        expect(rl.previously_flagged_at).to eq previously_flagged_at
       end
 
       it 'invalidates the refferal log' do

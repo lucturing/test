@@ -34,7 +34,12 @@ module Mutations
         if flag_level.present? && !rl.flagged_at.present?
           rl.update(flag_level: flag_level, flagged_at: Time.current)
         elsif rl.flag_level.present? && rl.flagged_at.present?
-          rl.update(flag_level: nil, flagged_at: nil)
+          previously_flagged_at = rl.flagged_at
+          rl.update(
+            previously_flagged_at: previously_flagged_at,
+            flag_level: nil,
+            flagged_at: nil
+          )
         end
 
         if invalidated_reason.present? && !rl.invalidated_at.present?
