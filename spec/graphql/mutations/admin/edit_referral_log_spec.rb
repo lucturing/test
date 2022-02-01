@@ -29,31 +29,28 @@ describe Mutations::Admin::EditReferralLog do
     context 'with an authenticated admin' do
       it 'with flag level args and a flagged at of nil it updates the flag level status' do
         Timecop.freeze do
-          r = subject.resolve(id: referral_log.id, flag_level: 'xtreme')
+          r = subject.resolve(id: referral_log.id, flag: 'flag')
           r.reload
           expect(r.errors).to eq []
-          expect(r.referral_log.flag_level).to eq 'xtreme'
           expect(r.referral_log.flagged_at).to eq Time.current
         end
       end
 
-      it 'sets flag level to nil and removes the flag reason if its already been set' do
-        referral_log.update(flagged_at: 1.hours.ago, flag_level: 'xtreme')
+      it 'removes the flag' do
+        referral_log.update(flagged_at: 1.hours.ago)
         previously_flagged_at = referral_log.flagged_at
-        r = subject.resolve(id: referral_log.id)
+        r = subject.resolve(id: referral_log.id, flag: 'unflag')
         rl = referral_log.reload
         expect(r.errors).to eq []
         expect(rl.flagged_at).to eq nil
-        expect(rl.flag_level).to eq nil
         expect(rl.previously_flagged_at).to eq previously_flagged_at
       end
 
       it 'invalidates the refferal log' do
         Timecop.freeze do
-          r = subject.resolve(id: referral_log.id, invalidated_reason: 'fraud')
+          r = subject.resolve(id: referral_log.id, invalidate: 'invalidate')
           rl = referral_log.reload
           expect(r.errors).to eq []
-          expect(rl.invalidated_reason).to eq 'fraud'
           expect(rl.invalidated_at).to eq Time.current
         end
       end
@@ -75,7 +72,6 @@ describe Mutations::Admin::EditReferralLog do
           adminEditReferralLog(input: $input) {
             referralLog {
               id
-              flagLevel
             }
             errors {
               path
@@ -91,7 +87,7 @@ describe Mutations::Admin::EditReferralLog do
         variables: {
           input: {
             id: referral_log.id,
-            flagLevel: 'xtreme'
+            flag: 'flag'
           }
         },
         context: {
@@ -101,11 +97,9 @@ describe Mutations::Admin::EditReferralLog do
     end
 
     it 'should return the expected response' do
-      Timecop.freeze do
-        expect(response.data['adminEditReferralLog']['errors']).to eq []
-        rl = response.data['adminEditReferralLog']['referralLog']
-        expect(rl).to eq('id' => referral_log.id.to_s, 'flagLevel' => 'xtreme')
-      end
+      expect(response.data['adminEditReferralLog']['errors']).to eq []
+      rl = response.data['adminEditReferralLog']['referralLog']
+      expect(rl).to eq('id' => referral_log.id.to_s)
     end
   end
 end
