@@ -7,6 +7,7 @@ module Types
     def date
       @object.date.strftime('%Y-%m-%d')
     end
+    field :name, String, null: true
     field :scope, String, null: true
     field :url, String, null: true
     def url
