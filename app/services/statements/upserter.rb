@@ -30,7 +30,7 @@ module Statements
             date: statement_date,
             scope: 'monthly_statement',
             url: file_name,
-            name: statement_date.stftime('%b - %Y')
+            name: statement_date.strftime('%b - %Y')
           )
         unless skip_notifications
           statement.notify_owners if statement.persisted?
