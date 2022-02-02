@@ -503,8 +503,10 @@ class User < ApplicationRecord
       return 'closed' if main_account.closed?
       return 'locked' if main_account.tp_locked
       'active'
+    elsif accounts.present? && accounts.not_closed.empty?
+      return 'closed'
     elsif account_applications.present?
-      account_applications.first.status
+      account_applications.last.status
     else
       'incomplete'
     end

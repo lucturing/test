@@ -391,7 +391,7 @@ RSpec.describe User, type: :model do
       expect(user.internal_status).to eq 'manual_review'
     end
 
-    it 'returns closed if the user has an account that is closed' do
+    it 'returns closed if the user has an account that is closed', :focus do
       a = create(:account, closed_at: Time.now.utc)
       expect(a.users.first.internal_status).to eq 'closed'
     end
