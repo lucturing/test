@@ -13,7 +13,7 @@ module Resolvers
           ::SystemLog.where(object_id: id, event: event)
         else
           ::SystemLog.where(object_id: id)
-        end
+        end.order(created_at: :desc)
       end
     end
   end
