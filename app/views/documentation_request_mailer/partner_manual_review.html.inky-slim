@@ -22,7 +22,7 @@ container{style="background-color: #F8F8F8;"}
        ' Thank you,
        br
        ' Zeta Concierge
-      br
-      | PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION
-      br
+       br
+       br
+       ' PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION
       = render partial: "mailer_shared/footer"
