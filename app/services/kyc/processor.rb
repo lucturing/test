@@ -45,6 +45,18 @@ module Kyc
             user: user,
             doc_req: request
           ).deliver
+
+          partner =
+            person_application
+              .account_application
+              .person_applications
+              .where(awaiting_documentation: false)
+              .first
+              .user
+
+          DocumentationRequestMailer.partner_manual_review(user: partner)
+            .deliver
+
           request.update(sent_at: Time.current)
         else
           SystemLog.create(
