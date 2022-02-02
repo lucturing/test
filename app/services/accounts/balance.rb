@@ -86,7 +86,7 @@ module Accounts
               "This account balance moved from #{account.last_available_balance} to #{new_available}.",
             data:
               data.to_h.except(
-                :account_nmber,
+                :account_number,
                 :routing_number,
                 :address,
                 :name
