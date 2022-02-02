@@ -24,9 +24,8 @@ module Activity
       category_tracking_warning: Activity::CategoryTrackings::ThresholdWarning,
       check_deposit_error: Activity::CheckDeposits::DepositError,
       check_deposit_returned: Activity::CheckDeposits::ReturnedError,
-      check_deposit_partner_submitted:
-        Activity::CheckDeposits::PartnerSubmitted,
       check_deposit_returned_error: Activity::CheckDeposits::ReturnedError,
+      check_deposit_submitted: Activity::CheckDeposits::Submitted,
       check_payment_cashed: Activity::PaySomeone::CheckIssue::Cleared,
       check_payment_dishonored: Activity::PaySomeone::CheckIssue::Dishonored,
       check_payment_expired: Activity::PaySomeone::CheckIssue::Expired,

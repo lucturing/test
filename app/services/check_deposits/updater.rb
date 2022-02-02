@@ -55,6 +55,16 @@ module CheckDeposits
             id: obj.id
           }
         )
+      elsif previous_status != 'submitted' && obj.tp_status == 'submitted' &&
+            !obj.notifications_sent_at
+        ActivityEvent.create(
+          user: obj.creator,
+          event: Activity::CheckDeposits::Submitted::EVENT,
+          meta: {
+            id: obj.id
+          }
+        )
+        obj.update(notifications_sent_at: Time.current)
       end
     end
   end

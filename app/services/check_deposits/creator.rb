@@ -127,7 +127,6 @@ module CheckDeposits
       )
       obj.update_completion_estimate
       enroll_in_ht
-      notify_partner
       retries = 0
       while !obj.reload.tp_status.in?(CheckDeposit::SUBMITTED_STATUSES) &&
               retries < 5
@@ -151,18 +150,6 @@ module CheckDeposits
 
     def deposit_response
       @deposit_response ||= depositor.process
-    end
-
-    def notify_partner
-      if user.partner
-        ActivityEvent.create(
-          user: user.partner,
-          event: Activity::CheckDeposits::PartnerSubmitted::EVENT,
-          meta: {
-            id: obj.id
-          }
-        )
-      end
     end
 
     def enroll_in_ht
