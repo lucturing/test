@@ -101,6 +101,13 @@ module CheckDeposits
     end
 
     def process
+      if depository_account.locked?
+        @errors << {
+          amount_in_cents:
+            'Your account has been locked. Please contact your concierge.'
+        }
+      end
+
       return if errors.present?
 
       handle_front_image

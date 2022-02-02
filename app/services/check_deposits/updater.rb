@@ -47,6 +47,8 @@ module CheckDeposits
             }
           )
         end
+        CheckDeposits::Responders::AccountLockChecker.new(check_deposit: obj)
+          .process
       elsif previous_status != 'returned' && obj.tp_status == 'returned'
         ActivityEvent.create(
           user: obj.creator,

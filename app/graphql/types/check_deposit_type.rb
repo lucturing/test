@@ -17,15 +17,9 @@ module Types
       end
     end
 
-    field :submitted_at, String, null: true
-    def submitted_at
-      @object.submitted_at&.iso8601
-    end
+    field :submitted_at, GraphQL::Types::ISO8601DateTime, null: true
 
-    field :created_at, String, null: true
-    def created_at
-      @object.created_at&.iso8601
-    end
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
 
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
@@ -37,9 +31,7 @@ module Types
     field :release_status_message, String, null: true
     field :status, String, null: true
 
-    field :completion_estimate, String, null: true
-    def completion_estimate
-      @object.completion_estimate&.iso8601
-    end
+    field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
+    field :account, Types::AccountType, null: true
   end
 end

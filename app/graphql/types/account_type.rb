@@ -49,15 +49,9 @@ module Types
         .order(created_at: :desc)
     end
 
-    field :created_at, String, null: true
-    def created_at
-      @object.created_at&.iso8601
-    end
+    field :created_at, GraphQL::Types::ISO8601Date, null: true
 
-    field :initially_funded_at, String, null: true
-    def initially_funded_at
-      @object.initially_funded_at&.iso8601
-    end
+    field :initially_funded_at, GraphQL::Types::ISO8601Date, null: true
 
     field :funding_transfer_completed, Boolean, null: true
     field :has_funding_transfer, Boolean, null: true
@@ -100,30 +94,18 @@ module Types
       'Account'
     end
 
-    field :over_age_threshold, Boolean, null: true
-    def over_age_threshold
-      @object.over_age_threshold?
-    end
-
+    field :over_age_threshold, Boolean, null: true, method: :over_age_threshold?
     field :transfer_hold_days, Int, null: true
-    field :closed_at, String, null: true
-    def closed_at
-      @object.closed_at&.iso8601
-    end
-
-    field :possible_close_date, String, null: true
-    def possible_close_date
-      @object.possible_close_date&.iso8601
-    end
-
-    field :close_requested_at, String, null: true
-    def close_requested_at
-      @object.close_requested_at&.iso8601
-    end
-
+    field :closed_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :possible_close_date, GraphQL::Types::ISO8601Date, null: true
+    field :close_requested_at, GraphQL::Types::ISO8601DateTime, null: true
     field :abilities,
           [String],
           null: true,
           description: 'Abilities on the account - different by bank client'
+    field :locked_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          method: :zeta_locked_at
   end
 end

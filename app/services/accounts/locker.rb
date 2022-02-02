@@ -1,5 +1,7 @@
 module Accounts
   class Locker
+    HARD_KEY = 'hard'
+
     attr_accessor :account, :lock_type, :reason
 
     def initialize(account:, lock_type: nil, reason: nil)
@@ -31,7 +33,7 @@ module Accounts
       account.users.map do |user|
         next if user.locked?
         user.update(locked_at: Time.current, locked_by: Admin.system_account)
-        suspend_cards if lock_type == 'hard'
+        suspend_cards if lock_type == HARD_KEY
         AccountMailer.locked(user: user).deliver
       end
 
