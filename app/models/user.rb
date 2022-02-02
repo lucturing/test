@@ -670,4 +670,12 @@ class User < ApplicationRecord
   def referral_share_link
     active_referral_link&.share_url
   end
+
+  def lock_title
+    'This account is locked.'
+  end
+
+  def lock_message
+    "For your security we've locked your account. Please contact us for more information."
+  end
 end

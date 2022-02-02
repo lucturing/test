@@ -25,6 +25,9 @@ module Types
     field :global_id, String, null: true
 
     field :locked_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :lock_title, String, null: true
+    field :lock_message, String, null: true
+
     field :fraud_locked, Boolean, null: true, method: :locked?
     field :fully_closed,
           Boolean,
