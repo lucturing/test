@@ -9,6 +9,7 @@
 #  front_image_file_name   :string
 #  memo                    :string
 #  no_error_notify         :boolean          default(FALSE), not null
+#  notifications_sent_at   :datetime
 #  os_name                 :string
 #  os_version              :string
 #  release_status          :string

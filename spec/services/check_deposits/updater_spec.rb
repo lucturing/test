@@ -163,6 +163,29 @@ RSpec.describe CheckDeposits::Updater do
       ).to contain_exactly(user.partner.id)
     end
 
+    it 'creates an activity event if the status moves to submitted' do
+      deposit.update(tp_status: 'pending')
+      expect(deposit.vault_client).to receive_message_chain(
+        :check_deposit_api,
+        :get
+      ).and_return OpenStruct.new(
+                                                                  data: {
+                                                                    'status' =>
+                                                                      'submitted',
+                                                                    'amount' =>
+                                                                      '100.10',
+                                                                    'error' =>
+                                                                      ''
+                                                                  }
+                                                                )
+      expect { subject.process }.to change(ActivityEvent, :count).by(1)
+      expect(
+        ActivityEvent
+          .where(event: Activity::CheckDeposits::Submitted::EVENT)
+          .pluck(:user_id)
+      ).to match_array [user.id]
+    end
+
     it 'doesnt create an activity event if the status already was returned' do
       deposit.update(tp_status: 'returned')
       expect(deposit.vault_client).to receive_message_chain(
