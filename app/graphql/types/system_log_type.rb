@@ -3,7 +3,7 @@ module Types
     description 'A record for a system log'
 
     field :id, ID, null: true
-    field :context, String, null: true
+    field :zeta_context, String, null: true, method: :context
     field :data, String, null: true
     def data
       @object.data&.to_json
