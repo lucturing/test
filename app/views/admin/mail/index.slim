@@ -108,3 +108,9 @@
     = link_to "Payment Digest", '/admin/mail-preview?t=payment_digest', class: 'btn btn-primary mb-2', target: '_blank'
     br
     br
+    h3 RDC
+    = link_to "RDC Submitted", '/admin/mail-preview?t=check_deposit_submitted', class: 'btn btn-primary mb-2', target: '_blank'
+    br
+    = link_to "RDC Error", '/admin/mail-preview?t=check_deposit_returned', class: 'btn btn-primary mb-2', target: '_blank'
+    br
+    = link_to "RDC Returned", '/admin/mail-preview?t=check_deposit_error', class: 'btn btn-primary mb-2', target: '_blank'

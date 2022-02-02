@@ -185,6 +185,20 @@ class Admin::MailController < AdminController
                 PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
             )
         )
+      elsif params[:t] == 'check_deposit_submitted'
+        CheckDepositMailer.submitted(
+          check_deposit:
+            CheckDeposit.new(
+              creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
+              submitted_at: 1.day.ago,
+              amount_in_cents: 12_345
+            ),
+          user:
+            User.new(
+              pfm_user:
+                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
+            )
+        )
       elsif params[:t] == 'check_deposit_error'
         CheckDepositMailer.error(
           check_deposit:
