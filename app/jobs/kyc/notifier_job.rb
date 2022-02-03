@@ -2,8 +2,13 @@ module Kyc
   class NotifierJob < ActiveJob::Base
     queue_as :low
 
-    def perform(kyc_datum:)
-      Kyc::ManualReview::Notifier.new(kyc_datum).process if kyc_datum
+    def perform(id:)
+      datum = KycDatum.find_by(id: id)
+      if datum.blank?
+        raise SafeJobRetryError, "KycDatum with id ##{id} not yet found"
+      end
+
+      Kyc::ManualReview::Notifier.new(datum).process if datum
     end
   end
 end
