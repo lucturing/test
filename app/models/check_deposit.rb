@@ -40,7 +40,7 @@
 class CheckDeposit < ApplicationRecord
   include ApplicationHelper
 
-  LOWER_AMOUNT_BOUNDARY_IN_CENTS = 20_000
+  LOWER_AMOUNT_BOUNDARY_IN_CENTS = 22_500
   UPPER_AMOUNT_BOUNDARY_IN_CENTS = 552_500
   ERRORED_STATUS = 'error'
   SUBMITTED_STATUSES = ['sent', 'returned', 'submitted', ERRORED_STATUS]
