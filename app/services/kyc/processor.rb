@@ -17,65 +17,7 @@ module Kyc
     private
 
     def handle_manual_review
-      RedisMutex.with_lock(
-        "#{self.class.name}.handle_manual_review.#{kyc_datum.id}"
-      ) do
-        return true if request.sent_at.present?
-
-        unless request.save
-          SystemLog.create(
-            object: kyc_datum,
-            context: 'error',
-            event: 'kyc_data_processor_failed',
-            message: 'Failed to process KycData',
-            data: {
-              kyc_datum_id: kyc_datum.id,
-              person_application_id: person_application.id,
-              object_id: kyc_datum.object_id,
-              outcome: kyc_datum.outcome
-            }
-          )
-          return false
-        end
-
-        Kyc::ManualReview::FileRequestGenerator.new(request).process
-
-        if request.reload.file_request_link.present?
-          DocumentationRequestMailer.application_manual_review(
-            user: user,
-            doc_req: request
-          ).deliver
-
-          partner =
-            person_application
-              .account_application
-              .person_applications
-              .where(awaiting_documentation: false)
-              .first
-              .user
-
-          DocumentationRequestMailer.partner_manual_review(user: partner)
-            .deliver
-
-          request.update(sent_at: Time.current)
-        else
-          SystemLog.create(
-            object: kyc_datum,
-            context: 'error',
-            event: 'kyc_data_request_send',
-            message:
-              'Failed to process obtain file request link from Box.com integration',
-            data: {
-              kyc_datum_id: kyc_datum.id,
-              person_application_id: person_application.id,
-              object_id: kyc_datum.object_id,
-              outcome: kyc_datum.outcome
-            }
-          )
-          return false
-        end
-        person_application.update(awaiting_documentation: true)
-      end
+      # spawn notifier jorb
 
       SystemLog.create(
         object: kyc_datum,
