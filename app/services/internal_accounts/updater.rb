@@ -24,7 +24,7 @@ module InternalAccounts
             account:
               OpenStruct.new(
                 tp_id: account.external_id,
-                vault_client: internal_account.vault_client
+                vault_client: account.vault_client
               )
           )
           .fetch(from: from, to: to)
@@ -57,7 +57,7 @@ module InternalAccounts
 
         begin
           InternalAccountTran.create(
-            internal_account: internal_account,
+            internal_account: account,
             trace_id: data.trace_id,
             account_balance_in_cents: (igDecimal(data.balance) * 100).to_i,
             amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
