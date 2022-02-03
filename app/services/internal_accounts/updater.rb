@@ -57,6 +57,7 @@ module InternalAccounts
 
         begin
           InternalAccountTran.create(
+            external_id: d.external_id,
             internal_account: account,
             trace_id: d.trace_id,
             account_balance_in_cents: (BigDecimal(d.balance) * 100).to_i,
