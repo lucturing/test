@@ -17,7 +17,7 @@ module Kyc
     private
 
     def handle_manual_review
-      # spawn notifier jorb
+      Kyc::NotifierJob.perform_later(kyc_datum)
 
       SystemLog.create(
         object: kyc_datum,
@@ -33,19 +33,6 @@ module Kyc
       )
     rescue RedisMutex::LockError
       nil
-    end
-
-    def request
-      @request ||=
-        DocumentationRequest.find_or_initialize_by(
-          user: person_application.user,
-          source: person_application,
-          requested_documents:
-            Kyc::ManualReview::OutcomeMapper.new(kyc_datum.outcome_reasons)
-              .human_readable,
-          internal_note:
-            "Automatically triggered by manual review for PersonApplication #{person_application.id}"
-        )
     end
   end
 end

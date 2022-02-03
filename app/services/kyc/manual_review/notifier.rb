@@ -1,12 +1,12 @@
 module Kyc
   module ManualReview
     class Notifier
-      attr_reader :kyc_datum, :request
+      attr_reader :kyc_datum
 
       delegate :person_application, to: :kyc_datum
       delegate :user, to: :person_application
 
-      def initialize(kyc_datum, request)
+      def initialize(kyc_datum)
         @kyc_datum = kyc_datum
       end
 
@@ -16,9 +16,16 @@ module Kyc
         ) do
           account_application = person_application.account_application
 
-          return true if request.sent_at.present?
+          if account_application.last_manual_review_mailers_sent_at.present?
+            return true
+          end
 
-          Kyc::ManualReview::FileRequestGenerator.new(request).process
+          if request.sent_at.present? ||
+               account_application.Kyc::ManualReview::FileRequestGenerator.new(
+                 request
+               ).process
+            return true
+          end
 
           if request.reload.file_request_link.present?
             DocumentationRequestMailer.application_manual_review(
@@ -44,6 +51,21 @@ module Kyc
           end
           person_application.update(awaiting_documentation: true)
         end
+      end
+
+      private
+
+      def request
+        @request ||=
+          DocumentationRequest.find_or_initialize_by(
+            user: person_application.user,
+            source: person_application,
+            requested_documents:
+              Kyc::ManualReview::OutcomeMapper.new(kyc_datum.outcome_reasons)
+                .human_readable,
+            internal_note:
+              "Automatically triggered by manual review for PersonApplication #{person_application.id}"
+          )
       end
     end
   end
