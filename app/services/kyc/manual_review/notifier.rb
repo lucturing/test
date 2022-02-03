@@ -16,11 +16,8 @@ module Kyc
         ) do
           account_application = person_application.account_application
 
-          if account_application.last_manual_review_mailers_sent_at.present?
-            return true
-          end
-
           if request.sent_at.present? ||
+               account_application.manual_review_mailers_sent_at.present? ||
                account_application.Kyc::ManualReview::FileRequestGenerator.new(
                  request
                ).process
@@ -32,6 +29,17 @@ module Kyc
               user: user,
               doc_req: request
             ).deliver
+
+            partner =
+              account_application
+                .person_applications
+                .where(awaiting_documentation: false)
+                .first
+                .user
+
+            DocumentationRequestMailer.partner_manual_review(user: partner)
+              .deliver
+
             request.update(sent_at: Time.current)
           else
             SystemLog.create(
