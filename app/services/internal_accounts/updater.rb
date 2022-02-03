@@ -17,7 +17,7 @@ module InternalAccounts
         end
     end
 
-    def trans_data(from: 48.hours.ago, to: nil)
+    def trans_data(from:, to: nil)
       @trans_data ||=
         Accounts::TransactionsFetcher
           .new(
@@ -30,9 +30,9 @@ module InternalAccounts
           .fetch(from: from, to: to)
     end
 
-    def process
+    def process(from: 48.hours.ago, to: nil)
       update_balances
-      sync_trans
+      sync_trans(from: from, to: to)
     end
 
     def update_balances
@@ -49,8 +49,8 @@ module InternalAccounts
       end
     end
 
-    def sync_trans
-      trans_data.map do |data|
+    def sync_trans(from:, to: nil)
+      trans_data(from: from, to: to).map do |data|
         d = OpenStruct.new(data)
         iat = InternalAccountTran.find_by(external_id: d.id)
         next if iat
