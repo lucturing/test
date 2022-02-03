@@ -59,7 +59,7 @@ module InternalAccounts
           InternalAccountTran.create(
             internal_account: account,
             trace_id: d.trace_id,
-            account_balance_in_cents: (igDecimal(d.balance) * 100).to_i,
+            account_balance_in_cents: (BigDecimal(d.balance) * 100).to_i,
             amount_in_cents: (BigDecimal(d.amount) * 100).to_i,
             check_number: d.check_number,
             date: d.date,
