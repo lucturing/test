@@ -1,79 +1,83 @@
 module Kyc
   module ManualReview
     class Notifier
-      attr_reader :kyc_datum
+      attr_reader :account_application
 
-      delegate :person_application, to: :kyc_datum
-      delegate :user, to: :person_application
-
-      def initialize(kyc_datum)
-        @kyc_datum = kyc_datum
+      def initialize(account_application:)
+        @account_application = account_application
       end
 
       def process
-        account_application = person_application.account_application
-
         RedisMutex.with_lock(
           "#{self.class.name}.handle_manual_review.#{account_application.id}"
         ) do
-          if request.sent_at.present? ||
-               Kyc::ManualReview::FileRequestGenerator.new(request).process
-            return true
-          end
-
           if account_application.manual_review_mailers_sent_at.present?
             return true
           end
 
-          if request.reload.file_request_link.present?
-            DocumentationRequestMailer.application_manual_review(
-              user: user,
-              doc_req: request
-            ).deliver
-
-            partner =
-              account_application
-                .person_applications
-                .where(awaiting_documentation: false)
-                .first
-                .user
-
-            DocumentationRequestMailer.partner_manual_review(user: partner)
-              .deliver
-
-            request.update(sent_at: Time.current)
-          else
-            SystemLog.create(
-              object: kyc_datum,
-              context: 'error',
-              event: 'kyc_data_request_send',
-              message:
-                'Failed to process obtain file request link from Box.com integration',
-              data: {
-                kyc_datum_id: kyc_datum.id,
-                person_application_id: person_application.id,
-                object_id: kyc_datum.object_id,
-                outcome: kyc_datum.outcome
-              }
+          pas =
+            account_application.person_applications.where(
+              awaiting_documentation: true
             )
-            return false
+
+          partner_pas =
+            account_application.person_applications.where.not(
+              id: pas.pluck(:id)
+            )
+
+          pas.map do |pa|
+            doc_req = request(pa)
+            next if doc_req.sent_at.present?
+
+            Kyc::ManualReview::FileRequestGenerator.new(doc_req).process
+
+            doc_req.reload
+
+            if doc_req.file_request_link.present?
+              DocumentationRequestMailer.application_manual_review(
+                user: pa.user,
+                doc_req: doc_req
+              )
+
+              doc_req.update(sent_at: Time.current)
+            else
+              SystemLog.create(
+                object: doc_req,
+                context: 'error',
+                event: 'kyc_data_request_send',
+                message:
+                  'Failed to process obtain file request link from Box.com integration',
+                data: {
+                  person_application_id: person_application.id
+                }
+              )
+              next
+            end
           end
+
+          partner_pas.map do |pa|
+            DocumentationRequestMailer.partner_manual_review(user: pa.user)
+              .deliver
+          end
+
+          account_application.update(
+            manual_review_mailers_sent_at: Time.current
+          )
         end
       end
 
       private
 
-      def request
-        @request ||=
-          DocumentationRequest.find_or_initialize_by(
-            user: person_application.user,
-            source: person_application,
-            requested_documents:
-              Kyc::ManualReview::OutcomeMapper.new(kyc_datum.outcome_reasons)
-                .human_readable,
-            internal_note:
-              "Automatically triggered by manual review for PersonApplication #{person_application.id}"
-          )
+      def request(person_application)
+        DocumentationRequest.find_or_initialize_by(
+          user: person_application.user,
+          source: person_application,
+          requested_documents:
+            Kyc::ManualReview::OutcomeMapper.new(kyc_datum.outcome_reasons)
+              .human_readable,
+          internal_note:
+            "Automatically triggered by manual review for PersonApplication #{person_application.id}"
+        )
       end
     end
   end
