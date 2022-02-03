@@ -17,6 +17,8 @@ module Kyc
     private
 
     def handle_manual_review
+      person_application.update(awaiting_documentation: true)
+
       Kyc::NotifierJob
         .set(wait_until: 2.minutes.from_now)
         .perform_later(kyc_datum)
