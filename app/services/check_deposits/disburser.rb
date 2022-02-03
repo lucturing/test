@@ -25,17 +25,21 @@ module CheckDeposits
 
       check_deposit.update_completion_estimate
       if PendingDisbursement.where(
-           target: goal, tran: tx, source: check_deposit
+           target: goal,
+           tran: tx,
+           source: check_deposit
          ).exists?
         return
       end
-      PendingDisbursement.create!(
-        amount_in_cents: check_deposit.amount_in_cents.abs,
-        target: goal,
-        tran: tx,
-        source: check_deposit,
-        process_on: check_deposit.completion_estimate
-      )
+      pd =
+        PendingDisbursement.create!(
+          amount_in_cents: check_deposit.amount_in_cents.abs,
+          target: goal,
+          tran: tx,
+          source: check_deposit,
+          process_on: check_deposit.completion_estimate
+        )
+      pd.process if pd.process_on <= Date.today
     end
   end
 end
