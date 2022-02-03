@@ -32,4 +32,5 @@
 #  index_internal_account_trans_on_trace_id     (trace_id)
 #
 class InternalAccountTran < ApplicationRecord
+  belongs_to :internal_account
 end
