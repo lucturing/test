@@ -58,7 +58,6 @@ module Kyc
             )
             return false
           end
-          person_application.update(awaiting_documentation: true)
         end
       end
 
