@@ -19,7 +19,7 @@ module Kyc
     def handle_manual_review
       Kyc::NotifierJob
         .set(wait_until: 2.minutes.from_now)
-        .perform_later(kyc_datum)
+        .perform_later(id: kyc_datum.id)
 
       SystemLog.create(
         object: kyc_datum,
