@@ -20,7 +20,13 @@ module InternalAccounts
     def trans_data(from: 48.hours.ago, to: nil)
       @trans_data ||=
         Accounts::TransactionsFetcher
-          .new(account: OpenStruct.new(tp_id: account.external_id))
+          .new(
+            account:
+              OpenStruct.new(
+                tp_id: account.external_id,
+                vault_client: internal_account.vault_client
+              )
+          )
           .fetch(from: from, to: to)
     end
 
