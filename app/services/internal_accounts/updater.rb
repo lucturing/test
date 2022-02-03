@@ -52,12 +52,12 @@ module InternalAccounts
     def sync_trans
       trans_data.map do |data|
         d = OpenStruct.new(data)
-        iat = InternalAccountTran.find_by(external_id: d.external_id)
+        iat = InternalAccountTran.find_by(external_id: d.id)
         next if iat
 
         begin
           InternalAccountTran.create(
-            external_id: d.external_id,
+            external_id: d.id,
             internal_account: account,
             trace_id: d.trace_id,
             account_balance_in_cents: (BigDecimal(d.balance) * 100).to_i,
