@@ -14,7 +14,7 @@ module Kyc
         account_application = person_application.account_application
 
         RedisMutex.with_lock(
-          "#{self.class.name}.handle_manual_review.#{accunt_application.id}"
+          "#{self.class.name}.handle_manual_review.#{account_application.id}"
         ) do
           if request.sent_at.present? ||
                Kyc::ManualReview::FileRequestGenerator.new(request).process
