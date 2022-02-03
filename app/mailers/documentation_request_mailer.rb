@@ -28,9 +28,8 @@ class DocumentationRequestMailer < ApplicationMailer
 
   def partner_manual_review(user:)
     @user = user
-    bcc = ENV['SERVER_ENV'] == 'production' ? 'vip@askzeta.com' : nil
-
     headers['X-MC-Tags'] = 'partner-manual-review'
+
     if user.is_a?(User) && user.persisted?
       EmailLog.create(
         user: user,
@@ -45,7 +44,6 @@ class DocumentationRequestMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <vip@askzeta.com>',
-      bcc: bcc,
       subject: subject
     )
   end
