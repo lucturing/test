@@ -2,16 +2,20 @@
 #
 # Table name: referral_links
 #
-#  id                :bigint           not null, primary key
-#  deactivated_at    :datetime
-#  flag_level        :string
-#  flagged_at        :datetime
-#  owner_type        :string           not null
-#  slug              :string           not null
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  owner_id          :integer          not null
-#  referral_offer_id :integer          not null
+#  id                    :bigint           not null, primary key
+#  admin_note            :datetime
+#  deactivated_at        :datetime
+#  flag_level            :string
+#  flagged_at            :datetime
+#  last_snoozed_at       :datetime
+#  owner_type            :string           not null
+#  previously_flagged_at :datetime
+#  slug                  :string           not null
+#  snooze_until          :datetime
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  owner_id              :integer          not null
+#  referral_offer_id     :integer          not null
 #
 # Indexes
 #
