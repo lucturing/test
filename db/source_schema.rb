@@ -703,7 +703,6 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
     t.integer "account_id", null: false
     t.datetime "sent_at"
     t.string "release_status"
-    t.datetime "notifications_sent_at"
     t.index ["account_id"], name: "index_check_deposits_on_account_id"
     t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
     t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
@@ -1147,33 +1146,6 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["key"], name: "index_idempotency_keys_on_key", unique: true
     t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
-  end
-
-  create_table "internal_account_trans", force: :cascade do |t|
-    t.integer "account_balance_in_cents"
-    t.integer "amount_in_cents", null: false
-    t.string "check_number"
-    t.date "date", null: false
-    t.string "desc"
-    t.datetime "extended_timestamp"
-    t.string "external_type", null: false
-    t.string "fingerprint"
-    t.text "related_transfer_ids", default: [], null: false, array: true
-    t.string "summary"
-    t.string "type_source"
-    t.integer "internal_account_id", null: false
-    t.string "ach_id"
-    t.string "billpay_payment_id"
-    t.string "book_id"
-    t.string "check_id"
-    t.string "external_id", null: false
-    t.string "trace_id"
-    t.string "wire_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["external_id"], name: "index_internal_account_trans_on_external_id"
-    t.index ["internal_account_id", "external_id"], name: "iat_account_and_external_lookup"
-    t.index ["trace_id"], name: "index_internal_account_trans_on_trace_id"
   end
 
   create_table "internal_accounts", force: :cascade do |t|
