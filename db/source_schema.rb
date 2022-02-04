@@ -1654,7 +1654,7 @@ ActiveRecord::Schema.define(version: 2022_02_04_144545) do
     t.datetime "snooze_until"
     t.datetime "last_snoozed_at"
     t.datetime "previously_flagged_at"
-    t.datetime "admin_note"
+    t.string "admin_note"
     t.index ["owner_id", "owner_type", "deactivated_at"], name: "by_deactivated_for_owner_idx"
     t.index ["owner_id", "owner_type"], name: "index_referral_links_on_owner_id_and_owner_type"
     t.index ["referral_offer_id"], name: "index_referral_links_on_referral_offer_id"

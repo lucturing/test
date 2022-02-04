@@ -3,7 +3,7 @@
 # Table name: referral_links
 #
 #  id                    :bigint           not null, primary key
-#  admin_note            :datetime
+#  admin_note            :string
 #  deactivated_at        :datetime
 #  flag_level            :string
 #  flagged_at            :datetime
