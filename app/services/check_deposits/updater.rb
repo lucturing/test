@@ -39,34 +39,67 @@ module CheckDeposits
 
       if previous_status != 'error' && obj.tp_status == 'error'
         unless newly_created?
+          ikey =
+            begin
+              IdempotencyKey.create(
+                key: "check-deposit-submitted-#{obj.id}",
+                location: self.class.name
+              )
+            rescue ActiveRecord::RecordNotUnique
+              nil
+            end
+          if ikey&.persisted?
+            ActivityEvent.create(
+              user: obj.creator,
+              event: Activity::CheckDeposits::DepositError::EVENT,
+              meta: {
+                id: obj.id
+              }
+            )
+          end
+        end
+        CheckDeposits::Responders::AccountLockChecker.new(check_deposit: obj)
+          .process
+      elsif previous_status != 'returned' && obj.tp_status == 'returned'
+        ikey =
+          begin
+            IdempotencyKey.create(
+              key: "check-deposit-returned-#{obj.id}",
+              location: self.class.name
+            )
+          rescue ActiveRecord::RecordNotUnique
+            nil
+          end
+        if ikey&.persisted?
           ActivityEvent.create(
             user: obj.creator,
-            event: Activity::CheckDeposits::DepositError::EVENT,
+            event: Activity::CheckDeposits::ReturnedError::EVENT,
             meta: {
               id: obj.id
             }
           )
         end
-        CheckDeposits::Responders::AccountLockChecker.new(check_deposit: obj)
-          .process
-      elsif previous_status != 'returned' && obj.tp_status == 'returned'
-        ActivityEvent.create(
-          user: obj.creator,
-          event: Activity::CheckDeposits::ReturnedError::EVENT,
-          meta: {
-            id: obj.id
-          }
-        )
       elsif previous_status != 'submitted' && obj.tp_status == 'submitted' &&
             !obj.notifications_sent_at
-        ActivityEvent.create(
-          user: obj.creator,
-          event: Activity::CheckDeposits::Submitted::EVENT,
-          meta: {
-            id: obj.id
-          }
-        )
-        obj.update(notifications_sent_at: Time.current)
+        ikey =
+          begin
+            IdempotencyKey.create(
+              key: "check-deposit-submitted-#{obj.id}",
+              location: self.class.name
+            )
+          rescue ActiveRecord::RecordNotUnique
+            nil
+          end
+        if ikey&.persisted?
+          ActivityEvent.create(
+            user: obj.creator,
+            event: Activity::CheckDeposits::Submitted::EVENT,
+            meta: {
+              id: obj.id
+            }
+          )
+          obj.update(notifications_sent_at: Time.current)
+        end
       end
     end
   end
