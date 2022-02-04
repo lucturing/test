@@ -10,8 +10,9 @@ results =
         'sardine_initially_synced_at <= ?',
         Date.parse('Jan 12, 2022').end_of_day
       )
+      .plaid
       .where.not(plaid_client: nil)
-      .where.not(plaid_access_token: nil)
+      .where(linked: true)
       .order(created_at: :desc)
       .all
       .each do |cp|
