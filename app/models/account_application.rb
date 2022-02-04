@@ -95,4 +95,11 @@ class AccountApplication < ApplicationRecord
         Base64.encode64("#{user_ids.join(',')}-#{product}-#{bank_client}-1")
     end
   end
+
+  def all_kyc_data_present?
+    ready_person_apps =
+      person_applications.select { pa.kyc_datum.present? }.count
+
+    ready_person_apps == person_application.count
+  end
 end

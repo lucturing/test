@@ -13,11 +13,14 @@
 #
 # Indexes
 #
-#  index_person_applications_on_external_id  (external_id)
-#  index_person_applications_on_user_id      (user_id)
+#  index_person_applications_on_awaiting_documentation  (awaiting_documentation)
+#  index_person_applications_on_external_id             (external_id)
+#  index_person_applications_on_user_id                 (user_id)
 #
 class PersonApplication < ApplicationRecord
   belongs_to :user
+  has_one :kyc_datum
+  has_one :documentation_request, as: :source
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }

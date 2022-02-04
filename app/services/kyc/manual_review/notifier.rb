@@ -1,36 +1,35 @@
 module Kyc
   module ManualReview
     class Notifier
-      attr_reader :account_application, :kyc_datum_id
+      attr_reader :account_application
+      delegate :person_applications, :id, to: :account_application
 
-      def initialize(account_application:, kyc_datum_id:)
+      def initialize(account_application:)
         @account_application = account_application
-        @kyc_datum_id = kyc_datum_id
-      end
-
-      def kyc_datum
-        @kyc_datum ||= ::KycDatum.find_by(id: kyc_datum_id)
       end
 
       def process
-        RedisMutex.with_lock(
-          "#{self.class.name}.handle_manual_review.#{account_application.id}"
-        ) do
-          if account_application.manual_review_mailers_sent_at.present?
+        # add an attribute onto account applications for send_reminders_on date
+        # this process method should use Date.today + 3.days.from_now and set that after figuring out
+        # the documentation requests. the doc request reminder job should do
+        # account application.where(send_reminders_on: Date.current)
+        # should also then go from account application -> person application and send the
+        # appropreate email reminders based on the person applications document request status
+
+        # if all_doc_req_for_account_application.completed? send NOTHING.
+        # if not_all are completed send mailerzs
+
+        RedisMutex.with_lock("#{self.class.name}.handle_manual_review.#{id}") do
+          if account_application.reload.manual_review_mailers_sent_at.present?
             return true
           end
 
-          pas =
-            account_application.person_applications.where(
-              awaiting_documentation: true
-            )
+          needs_docs = person_applications.where(awaiting_documentation: true)
 
-          partner_pas =
-            account_application.person_applications.where.not(
-              id: pas.pluck(:id)
-            )
+          doesnt_need_docs =
+            person_applications.where(awaiting_documentation: false)
 
-          pas.map do |pa|
+          needs_docs.map do |pa|
             doc_req = request(pa)
             next if doc_req.sent_at.present?
 
@@ -60,7 +59,7 @@ module Kyc
             end
           end
 
-          partner_pas.map do |pa|
+          doesnt_need_docs.map do |pa|
             DocumentationRequestMailer.partner_manual_review(user: pa.user)
               .deliver
           end
@@ -78,8 +77,9 @@ module Kyc
           user: person_application.user,
           source: person_application,
           requested_documents:
-            Kyc::ManualReview::OutcomeMapper.new(kyc_datum.outcome_reasons)
-              .human_readable,
+            Kyc::ManualReview::OutcomeMapper.new(
+              person_application.kyc_datum.outcome_reasons
+            ).human_readable,
           internal_note:
             "Automatically triggered by manual review for PersonApplication #{person_application.id}"
         )
