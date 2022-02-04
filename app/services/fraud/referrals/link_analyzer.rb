@@ -16,17 +16,23 @@ module Fraud
         detect_fraud
 
         if high_risk?
-          link.flag(level: :high_risk)
+          link.flag(
+            level: :high_risk,
+            reason: "Automatically flagged (#{risk_factors.to_sentence})"
+          )
         elsif med_risk?
-          link.flag(level: :medium_risk)
+          link.flag(
+            level: :medium_risk,
+            reason: "Automatically flagged (#{risk_factors.to_sentence})"
+          )
         else
-          link.flag(level: :low_risk)
+          link.flag(level: :low_risk, reason: 'No risk factors detected')
         end
       end
 
       def high_risk?
-        false
         # TODO: Update once we know enough about fraud/abuse patterns to detect high risk
+        false
       end
 
       def med_risk?
