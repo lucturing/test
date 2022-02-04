@@ -5,8 +5,15 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
   let!(:account_app) do
     create :account_application,
            status: Treasury::Utils::MANUAL_REVIEW,
-           person_application_ids: [doc_req.source.id]
+           person_application_ids: [doc_req.source.id, partner_app.id]
   end
+
+  let!(:partner_app) do
+    create :person_application,
+           awaiting_documentation: false,
+           user: create(:user)
+  end
+
   let!(:doc_req) do
     create(
       :documentation_request,
@@ -48,6 +55,16 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
           .with(user: user, doc_req: doc_req, reminder: true)
           .and_return(doc_mailer_double)
         expect(doc_mailer_double).to receive(:deliver)
+        process
+      end
+
+      it 'resends the partner mailer' do
+        partner_mailer_double =
+          double('hi im mail for the partner', deliver: :true)
+        expect(DocumentationRequestMailer).to receive(:partner_manual_review)
+          .with(user: user)
+          .and_return(partner_mailer_double)
+        expect(partner_mailer_double).to receive(:deliver)
         process
       end
 

@@ -26,6 +26,19 @@ module Kyc
           reminder: true
         ).deliver
 
+        partner =
+          doc_req
+            .user
+            .person_applications
+            .first
+            .account_application
+            .person_applications
+            .where(awaiting_documentation: false)
+            .first
+            .user
+
+        DocumentationRequestMailer.partner_manual_review(user: partner).deliver
+
         doc_req.update(reminder_sent_at: Time.current)
       end
 
