@@ -25,15 +25,6 @@ RSpec.describe Referrals::CreateReferralLog do
       )
     end
 
-    it 'processes the parent links fraud analysis' do
-      analyzer_double = instance_double('::Fraud::Referrals::LinkAnalyzer')
-      expect(::Fraud::Referrals::LinkAnalyzer).to receive(:new)
-        .with(link) { analyzer_double }
-      expect(analyzer_double).to receive(:process)
-
-      subject.process
-    end
-
     context 'with IP address and user agent' do
       let(:user_agent) do
         'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36'

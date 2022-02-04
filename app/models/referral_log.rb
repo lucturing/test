@@ -59,12 +59,6 @@ class ReferralLog < ApplicationRecord
     MAXED_OUT_STATUS
   ].freeze
 
-  enum flag_level: {
-         low_risk: 'low_risk',
-         medium_risk: 'medium_risk',
-         high_risk: 'high_risk'
-       }
-
   belongs_to :referral_link, inverse_of: :referral_logs
   has_one :referral_offer, through: :referral_link
   belongs_to :referred_user, class_name: 'User', optional: true
@@ -97,8 +91,6 @@ class ReferralLog < ApplicationRecord
         ->(date) { eligible_for_processing.where(process_on: date) }
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
-
-  scope :unflagged, -> { where(flagged_at: nil) }
 
   after_save :notify_on_conversion, if: :saved_change_to_converted_at?
 
@@ -141,10 +133,6 @@ class ReferralLog < ApplicationRecord
       referred_payout_code: INVALIDATED_STATUS,
       referrer_payout_code: INVALIDATED_STATUS
     )
-  end
-
-  def flag(level:)
-    update(flagged_at: Time.current, flag_level: level)
   end
 
   def referrer_status
