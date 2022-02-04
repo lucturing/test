@@ -42,7 +42,7 @@ module CheckDeposits
           ikey =
             begin
               IdempotencyKey.create(
-                key: "check-deposit-submitted-#{obj.id}",
+                key: "check-deposit-error-#{obj.id}",
                 location: self.class.name
               )
             rescue ActiveRecord::RecordNotUnique
