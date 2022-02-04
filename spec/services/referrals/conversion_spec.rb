@@ -68,6 +68,15 @@ RSpec.describe Referrals::Conversion do
             ]
           )
       end
+
+      it 'processes the parent links fraud analysis' do
+        analyzer_double = instance_double('::Fraud::Referrals::LinkAnalyzer')
+        expect(::Fraud::Referrals::LinkAnalyzer).to receive(:new)
+          .with(referral_log.referral_link) { analyzer_double }
+        expect(analyzer_double).to receive(:process)
+
+        subject.convert
+      end
     end
 
     context 'when the log was created too long ago' do
@@ -116,6 +125,15 @@ RSpec.describe Referrals::Conversion do
           }
           .from(nil)
           .to(Date.current + 1.week)
+      end
+
+      it 'processes the parent links fraud analysis' do
+        analyzer_double = instance_double('::Fraud::Referrals::LinkAnalyzer')
+        expect(::Fraud::Referrals::LinkAnalyzer).to receive(:new)
+          .with(referral_log.referral_link) { analyzer_double }
+        expect(analyzer_double).to receive(:process)
+
+        subject.convert_full
       end
     end
 

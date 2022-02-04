@@ -27,6 +27,12 @@
 class ReferralLink < ApplicationRecord
   include ApplicationHelper
 
+  enum flag_level: {
+         low_risk: 'low_risk',
+         medium_risk: 'medium_risk',
+         high_risk: 'high_risk'
+       }
+
   belongs_to :referral_offer
   belongs_to :owner, polymorphic: true
   has_many :referral_logs
@@ -44,6 +50,24 @@ class ReferralLink < ApplicationRecord
 
   def deactivated?
     deactivated_at.present?
+  end
+
+  def flag(level:)
+    update(
+      flagged_at: Time.current,
+      flag_level: level,
+      previously_flagged_at: flagged_at
+    )
+  end
+
+  def snooze(until_time:)
+    update(snooze_until: until_time, last_snoozed_at: Time.current)
+  end
+
+  def snoozed?
+    return false if snooze_until.blank?
+
+    Time.current < snooze_until
   end
 
   def share_url

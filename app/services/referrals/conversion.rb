@@ -25,10 +25,14 @@ module Referrals
       log_blank_account_conversion if account.blank?
       RedisMutex.with_lock("#{self.class.name}.convert.#{account.id}") do
         if existing_referral_log.converted_at.blank?
-          existing_referral_log.update(
-            referred_account: account,
-            converted_at: Time.current
-          )
+          if existing_referral_log.update(
+               referred_account: account,
+               converted_at: Time.current
+             )
+            ::Fraud::Referrals::LinkAnalyzer.new(
+              existing_referral_log.referral_link
+            ).process
+          end
         end
       ensure
         invalidate_other_logs(except: existing_referral_log) if user.present?
@@ -46,22 +50,27 @@ module Referrals
           converted_full_at: Time.current,
           process_on: Date.current + 1.week
         )
-      end
-      ActivityEvent.create(
-        event: Activity::Referrals::ReferrerConvertedFull::EVENT,
-        user: existing_referral_log.referral_link.owner,
-        meta: {
-          id: existing_referral_log.id
-        }
-      )
 
-      ActivityEvent.create(
-        event: Activity::Referrals::ReferredConvertedFull::EVENT,
-        user: existing_referral_log.referred_user,
-        meta: {
-          id: existing_referral_log.id
-        }
-      )
+        ::Fraud::Referrals::LinkAnalyzer.new(
+          existing_referral_log.referral_link
+        ).process
+
+        ActivityEvent.create(
+          event: Activity::Referrals::ReferrerConvertedFull::EVENT,
+          user: existing_referral_log.referral_link.owner,
+          meta: {
+            id: existing_referral_log.id
+          }
+        )
+
+        ActivityEvent.create(
+          event: Activity::Referrals::ReferredConvertedFull::EVENT,
+          user: existing_referral_log.referred_user,
+          meta: {
+            id: existing_referral_log.id
+          }
+        )
+      end
     end
 
     private

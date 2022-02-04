@@ -29,9 +29,9 @@ module Fraud
       attr_reader :log
 
       def detect_fraud
-        # detect hard lock conditions
-        # if no hard fraud, look for soft lock conditions
-        # detect soft lock conditions
+        # Currently a no-op; in the future can be updated to check if
+        # the referred user or account appear to be a result of
+        # fraud or abuse
       end
     end
   end
