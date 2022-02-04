@@ -1,10 +1,15 @@
 module Kyc
   module ManualReview
     class Notifier
-      attr_reader :account_application
+      attr_reader :account_application, :kyc_datum_id
 
-      def initialize(account_application:)
+      def initialize(account_application:, kyc_datum_id:)
         @account_application = account_application
+        @kyc_datum_id = kyc_datum_id
+      end
+
+      def kyc_datum
+        @kyc_datum ||= ::KycDatum.find_by(id: kyc_datum_id)
       end
 
       def process
@@ -37,7 +42,7 @@ module Kyc
               DocumentationRequestMailer.application_manual_review(
                 user: pa.user,
                 doc_req: doc_req
-              )
+              ).deliver
 
               doc_req.update(sent_at: Time.current)
             else

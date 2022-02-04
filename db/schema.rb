@@ -50,6 +50,7 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
     t.datetime "cx_notified_at"
     t.string "original_status"
     t.datetime "final_decisioned_at"
+    t.datetime "manual_review_mailers_sent_at"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -138,7 +139,6 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
     t.string "account_number_archive"
     t.string "routing_number_archive"
     t.integer "consecutive_overdraft_days", default: 0, null: false
-    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
     t.datetime "qualified_for_referral_full_conversion_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
@@ -1684,9 +1684,9 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
     t.datetime "previously_flagged_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.string "user_agent"
     t.integer "referred_payout_transaction_id"
     t.integer "referrer_payout_transaction_id"
+    t.string "user_agent"
     t.integer "referrer_payout_in_cents"
     t.integer "referred_payout_in_cents"
     t.integer "actual_referrer_payout_in_cents"
@@ -2264,7 +2264,7 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
   add_foreign_key "teams", "users", column: "creator_id"
 
   create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
-      SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'EST'::text))::timestamp(6) without time zone AS created_at,
+      SELECT (timezone('EST'::text, timezone('UTC'::text, u.created_at)))::timestamp(6) without time zone AS created_at,
       u.id AS user_id,
       (count(app.id) > 0) AS account_app_exists,
       (count(app.id) FILTER (WHERE ((app.status)::text = 'approved'::text)) > 0) AS app_approved,
