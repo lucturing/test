@@ -2,20 +2,16 @@
 #
 # Table name: referral_links
 #
-#  id                    :bigint           not null, primary key
-#  admin_note            :string
-#  deactivated_at        :datetime
-#  flag_level            :string
-#  flagged_at            :datetime
-#  last_snoozed_at       :datetime
-#  owner_type            :string           not null
-#  previously_flagged_at :datetime
-#  slug                  :string           not null
-#  snooze_until          :datetime
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  owner_id              :integer          not null
-#  referral_offer_id     :integer          not null
+#  id                :bigint           not null, primary key
+#  deactivated_at    :datetime
+#  flag_level        :string
+#  flagged_at        :datetime
+#  owner_type        :string           not null
+#  slug              :string           not null
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  owner_id          :integer          not null
+#  referral_offer_id :integer          not null
 #
 # Indexes
 #
@@ -26,12 +22,6 @@
 #
 class ReferralLink < ApplicationRecord
   include ApplicationHelper
-
-  enum flag_level: {
-         low_risk: 'low_risk',
-         medium_risk: 'medium_risk',
-         high_risk: 'high_risk'
-       }
 
   belongs_to :referral_offer
   belongs_to :owner, polymorphic: true
@@ -44,103 +34,15 @@ class ReferralLink < ApplicationRecord
 
   scope :active, -> { where(deactivated_at: nil) }
 
-  def deactivate(reason: 'No reason given')
-    update(deactivated_at: Time.current, admin_note: "Deactivated: #{reason}")
-      .tap do |success|
-      if success
-        record_system_log(
-          event: :referral_link_deactivated,
-          message: 'Deactivated referral link',
-          data: {
-            reason: reason
-          }
-        )
-      end
-    end
-  end
-
-  def reactivate(reason: 'No reason given')
-    return true unless deactivated?
-
-    update(
-      deactivated_at: nil,
-      admin_note:
-        "Reactivated on #{Time.current.strftime('%m/%d/%Y')}: #{reason}"
-    ).tap do |success|
-      if success
-        record_system_log(
-          event: :referral_link_reactivated,
-          message:
-            "Reactivated on #{Time.current.strftime('%m/%d/%Y')}: #{reason}",
-          data: {
-            reason: reason
-          }
-        )
-      end
-    end
+  def deactivate
+    update(deactivated_at: Time.current)
   end
 
   def deactivated?
     deactivated_at.present?
   end
 
-  def flag(level:, reason: 'No reason given')
-    update(
-      flagged_at: Time.current,
-      flag_level: level,
-      previously_flagged_at: flagged_at,
-      admin_note: "ReferralLink flag level set to #{level}: #{reason}"
-    ).tap do |success|
-      if success && saved_change_to_flag_level
-        record_system_log(
-          event: :referral_link_flag_changed,
-          message: "ReferralLink flag level set to #{level}: #{reason}",
-          data: {
-            flag_level: level,
-            previous_flag_level: flag_level_previously_was,
-            reason: reason
-          }
-        )
-      end
-    end
-  end
-
-  def snooze(until_time:, reason: 'No reason given')
-    update(
-      snooze_until: until_time,
-      last_snoozed_at: Time.current,
-      admin_note: "ReferralLink snoozed: #{reason}"
-    ).tap do |success|
-      if success
-        record_system_log(
-          event: :referral_link_flagging_snoozed,
-          message: "ReferralLink snoozed: #{reason}",
-          data: {
-            flag_level: flag_level,
-            reason: reason
-          }
-        )
-      end
-    end
-  end
-
-  def snoozed?
-    return false if snooze_until.blank?
-
-    Time.current < snooze_until
-  end
-
   def share_url
     slug.present? ? route_to_askzeta("invite/#{slug}") : nil
-  end
-
-  def record_system_log(event:, message:, data: {})
-    SystemLog.create(
-      object: self,
-      context: 'info',
-      event: event,
-      message: message,
-      data: data
-    )
   end
 end
