@@ -70,8 +70,16 @@ RSpec.describe Activity::Accounts::Approved do
 
     it 'creates a conversation with the user' do
       subject.process
+      convo = user.conversations.last
+      expect(convo).to have_attributes(
+        subject: 'Welcome to Zeta! 👯‍♂️',
+        helpdesk: true,
+        chat_enabled: true,
+        is_welcome: true,
+        code: Conversation::PRODUCT_CODE
+      )
       expect(
-        user.conversations.last.comments.first.body
+        convo.comments.first.body
       ).to eq "Hi Brian, so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have.\n\nYou can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and Dave get acquainted with Zeta.\n\nFeel free to say hi back. 👋🏾"
     end
   end

@@ -6,6 +6,7 @@ class Types::ConversationType < Types::BaseObject
   field :subject, String, null: true
   field :users, [Types::UserType], null: true
   field :helpdesk, Boolean, null: true
+  field :is_welcome, Boolean, null: true
   field :user_ids, [ID], null: true
   field :comments, [Types::CommentType], null: true
   field :created_at, String, null: true
@@ -19,7 +20,10 @@ class Types::ConversationType < Types::BaseObject
   end
   field :deleted_at, String, null: true
   def deleted_at
-    @object.user_conversations.find_by(user_id: @context[:current_user].id)
-      &.deleted_at&.iso8601
+    @object
+      .user_conversations
+      .find_by(user_id: @context[:current_user].id)
+      &.deleted_at
+      &.iso8601
   end
 end
