@@ -5,7 +5,7 @@ describe Resolvers::Conversations do
   let!(:user) { create(:user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let!(:convo) { create(:conversation) }
+  let!(:convo) { create(:conversation, is_welcome: true) }
   let!(:user_convo) { convo.user_conversations.create(user: user) }
   let!(:deleted_convo) { create(:conversation) }
   let!(:deleted_user_convo) do
@@ -48,6 +48,7 @@ describe Resolvers::Conversations do
             chatEnabled
             sourceType
             sourceId
+            isWelcome
             comments {
               id
               format
@@ -87,6 +88,7 @@ describe Resolvers::Conversations do
                'chatEnabled' => convo.chat_enabled,
                'sourceType' => convo.source_type,
                'sourceId' => convo.source_id,
+               'isWelcome' => true,
                'comments' => [
                  {
                    'asset' => {
