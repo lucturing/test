@@ -78,9 +78,15 @@ RSpec.describe Activity::Accounts::Approved do
         is_welcome: true,
         code: Conversation::PRODUCT_CODE
       )
-      expect(
-        convo.comments.first.body
-      ).to eq "Hi Brian, so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have.\n\nYou can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and Dave get acquainted with Zeta.\n\nFeel free to say hi back. 👋🏾"
+
+      expected_body = <<~BODY
+        **MEET YOUR ZETA CONCIERGE**
+        Hi #{user.first_name}, so excited to be a part of your financial journey! It's my goal to answer any questions you may have and help you get the most out of Zeta.
+        
+        You can message me if you get stuck or are curious about how something works. Feel free to say hi back. 👋🏽
+      BODY
+
+      expect(convo.comments.first.body).to eq expected_body
     end
   end
 

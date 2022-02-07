@@ -46,33 +46,24 @@ module Activity
           )
         convo.user_conversations.create(user_id: user.id)
 
-        msg_one = <<~MSG_ONE
-          ### MEET YOUR ZETA CONCIERGE
-
-          Hi #{
-          user.first_name
-        }, so excited to be a part of your financial journey! It's my goal to answer any questions you may have and help you get the most out of Zeta.
+        welcome_message = <<~MSG_ONE
+          **MEET YOUR ZETA CONCIERGE**
+          Hi #{user.first_name}, so excited to be a part of your financial journey! It's my goal to answer any questions you may have and help you get the most out of Zeta.
           
-          You can message me if you get stuck or are curious about how something works. I'll check in with you from time to time to see how things are going and can even do an onboarding session to help you and #{
-          user.partner&.first_name || 'your partner'
-        } get acquainted with Zeta. Feel free to say hi back. 👋🏾
+          You can message me if you get stuck or are curious about how something works. Feel free to say hi back. 👋🏽
         MSG_ONE
-
-        msg_two = <<~MSG_TWO
-          ### Take the tour
-          Get started with an overview of how the app works
-        MSG_TWO
 
         Comment.create!(
           [
             {
-              body: msg_one,
+              body: welcome_message,
               creator: Admin.system_account,
               conversation: convo,
+              created_at: 1.second.ago, # ensure ordering
               skip_notifications: true
             },
             {
-              body: msg_two,
+              body: 'Take the tour',
               creator: Admin.system_account,
               conversation: convo,
               skip_notifications: true,
