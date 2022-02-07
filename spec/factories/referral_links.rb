@@ -20,6 +20,8 @@
 # Indexes
 #
 #  by_deactivated_for_owner_idx                     (owner_id,owner_type,deactivated_at)
+#  index_referral_links_on_deactivated_at           (deactivated_at)
+#  index_referral_links_on_flagged_at               (flagged_at)
 #  index_referral_links_on_owner_id_and_owner_type  (owner_id,owner_type)
 #  index_referral_links_on_referral_offer_id        (referral_offer_id)
 #  index_referral_links_on_slug                     (slug) UNIQUE
