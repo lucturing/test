@@ -1,7 +1,8 @@
 module Referrals
   class ExpirationJob < ActiveJob::Base
     queue_as :low
-    DEFAULT_REASON = 'impression older than offer limit'
+    IMPRESSION_EXPIRATION_DEFAULT = 'impression older than offer limit'
+    CONVERSION_EXPIRATION_DEFAULT = 'conversion older than offer limit'
 
     def perform
       ReferralLog
@@ -9,7 +10,24 @@ module Referrals
         .not_expired
         .map do |rl|
           if rl.impression_expired?
-            rl.update(expired_at: Time.now, expired_reason: DEFAULT_REASON)
+            rl.update(
+              expired_at: Time.now,
+              expired_reason: IMPRESSION_EXPIRATION_DEFAULT
+            )
+          else
+            next
+          end
+        end
+
+      ReferralLog
+        .partially_converted
+        .not_expired
+        .map do |rl|
+          if rl.conversion_expired?
+            rl.update(
+              expirated_at: Time.now,
+              expired_reason: CONVERSION_EXPIRATION_DEFAULT
+            )
           else
             next
           end

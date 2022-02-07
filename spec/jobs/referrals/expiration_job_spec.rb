@@ -11,7 +11,16 @@ RSpec.describe Referrals::ExpirationJob, type: :job do
 
   let!(:another_expired_referral_log) do
     create :referral_log,
+           converted_at: 5.days.ago,
            created_at: 31.days.ago,
+           referral_offer: referral_offer
+  end
+
+  let!(:a_completed_impression) do
+    create :referral_log,
+           converted_at: 5.days.ago,
+           converted_full_at: 2.days.ago,
+           created_at: 32.days.ago,
            referral_offer: referral_offer
   end
 
@@ -50,7 +59,9 @@ RSpec.describe Referrals::ExpirationJob, type: :job do
     logs.map do |l|
       l.reload
       expect(l.expired_at).to_not eq nil
-      expect(l.expired_reason).to eq Referrals::ExpirationJob::DEFAULT_REASON
+      expect(
+        l.expired_reason
+      ).to eq Referrals::ExpirationJob::IMPRESSION_EXPIRATION_DEFAULT
     end
   end
 
