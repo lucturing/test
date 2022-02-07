@@ -11,14 +11,13 @@ RSpec.describe Referrals::ExpirationJob, type: :job do
 
   let!(:another_expired_referral_log) do
     create :referral_log,
-           converted_at: 5.days.ago,
            created_at: 31.days.ago,
            referral_offer: referral_offer
   end
 
   let!(:half_converted_log) do
     create :referral_log,
-           converted_at: 45.days.ago,
+           converted_at: 25.days.ago,
            created_at: 29.days.ago,
            referral_offer: referral_offer
   end
