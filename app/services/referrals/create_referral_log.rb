@@ -7,13 +7,17 @@ module Referrals
     end
 
     def process
-      ReferralLog.create(
-        referral_link: link,
-        ip_address: ip_address,
-        user_agent: user_agent,
-        os: os,
-        token: generate_token
-      )
+      ReferralLog
+        .create(
+          referral_link: link,
+          ip_address: ip_address,
+          user_agent: user_agent,
+          os: os,
+          token: generate_token
+        )
+        .tap do |log|
+          ::Fraud::Referrals::LinkAnalyzer.new(link).process if log.persisted?
+        end
     end
 
     private
