@@ -7,11 +7,18 @@ module Mutations
       argument :status, String, required: false
       argument :flag_level, String, required: false
       argument :snooze_until, GraphQL::Types::ISO8601Date, required: false
+      argument :reason, String, required: false
 
       field :referral_link, Types::AdminReferralLinkType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, status: nil, flag_level: nil, snooze_until: nil)
+      def resolve(
+        id:,
+        status: nil,
+        flag_level: nil,
+        snooze_until: nil,
+        reason: nil
+      )
         unless current_admin
           return(
             OpenStruct.new(
@@ -34,13 +41,13 @@ module Mutations
 
         if status.present?
           if status == 'deactivate' && !rl.deactivated_at.present?
-            rl.deactivate
+            rl.deactivate(reason: reason)
           elsif status == 'activate' && rl.deactivated_at.present?
-            rl.reactivate
+            rl.reactivate(reason: reason)
           end
         end
 
-        rl.flag(level: flag_level) if flag_level.present?
+        rl.flag(level: flag_level, reason: reason) if flag_level.present?
 
         if snooze_until.present?
           if rl.snoozed?
@@ -51,7 +58,7 @@ module Mutations
               )
             )
           else
-            rl.snooze(until_time: snooze_until)
+            rl.snooze(until_time: snooze_until, reason: reason)
           end
         end
 
