@@ -57,6 +57,48 @@ describe Mutations::Admin::EditReferralLink do
         end
       end
     end
+
+    context 'snoooooze' do
+      it 'snoozes the referral links auto flagging' do
+        Timecop.freeze do
+          r =
+            subject.resolve(id: referral_link.id, snooze_until: 1.days.from_now)
+          expect(r).to eq OpenStruct.new(
+               referral_link: referral_link,
+               errors: []
+             )
+          reloaded_link = r.referral_link.reload
+          expect(reloaded_link.snoozed?).to eq true
+          expect(reloaded_link.snooze_until).to eq 1.days.from_now
+        end
+      end
+
+      it 'returns an error if the link is already snoozed' do
+        referral_link.update(snooze_until: 1.days.from_now)
+        expect(
+          subject.resolve(id: referral_link.id, snooze_until: 1.days.from_now)
+        ).to eq OpenStruct.new(
+             referral_link: ::ReferralLink.none,
+             errors: [
+               path: %w[attributes referralLink],
+               message: 'is already snoozed'
+             ]
+           )
+      end
+    end
+
+    context 'changing flag level' do
+      it 'updates the flag level and sets the timestamp' do
+        Timecop.freeze do
+          expect(referral_link.flagged_at).to eq nil
+          expect(referral_link.flag_level).to eq nil
+          subject.resolve(id: referral_link.id, flag_level: 'high_risk')
+          reloaded_referral_link = referral_link.reload
+          expect(reloaded_referral_link.flagged_at).to eq Time.current
+          expect(reloaded_referral_link.flag_level).to eq 'high_risk'
+        end
+      end
+    end
   end
 
   describe 'integration' do
