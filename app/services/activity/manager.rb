@@ -40,6 +40,7 @@ module Activity
         Activity::Transfers::FirstDepositFundsAvailable,
       first_ach_deposit_posted: Activity::Transfers::FirstDepositPosted,
       first_ach_deposit_processed: Activity::Transfers::FirstDepositProcessed,
+      funding_transfer_canceled: Activity::Accounts::FundingTransferCanceled,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
       goal_replenishment_failed:

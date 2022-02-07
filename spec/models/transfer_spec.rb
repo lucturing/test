@@ -112,6 +112,107 @@ RSpec.describe Transfer, type: :model do
     paysomeone_context: PaySomeone::Query::CONTEXT
   )
 
+  describe '#cancel!' do
+    let(:subject) do
+      create(
+        :transfer,
+        from: from,
+        to: to,
+        creator: user,
+        amount_in_cents: 100_00,
+        process_on: Date.current,
+        service: Transfer::DEFAULT_SERVICE,
+        account: account
+      )
+    end
+    let(:from) { create :counterparty, :ach, creator: user }
+    let(:to) { account }
+
+    it 'cancels the transfer' do
+      expect { subject.cancel! }.to(
+        change { subject.reload.canceled_at? }.from(false).to(true)
+      )
+    end
+
+    context 'first funding transfer by user' do
+      it 'cancels the transfer' do
+        expect { subject.cancel!(by_user: true) }.to(
+          change { subject.reload.canceled_at? }.from(false).to(true)
+        )
+      end
+
+      it 'creates an activity event' do
+        expect { subject.cancel!(by_user: true) }.to(
+          change do
+            user
+              .activity_events
+              .where(event: Activity::Accounts::FundingTransferCanceled::EVENT)
+              .count
+          end.by(1)
+        )
+      end
+
+      context 'account already funded' do
+        before { account.update(initially_funded_at: Time.current) }
+        it 'does not create an activity event' do
+          expect { subject.cancel!(by_user: true) }.to_not(
+            change do
+              user
+                .activity_events
+                .where(
+                  event: Activity::Accounts::FundingTransferCanceled::EVENT
+                )
+                .count
+            end
+          )
+        end
+      end
+
+      context 'not canceled by user' do
+        it 'does not create an activity event' do
+          expect { subject.cancel!(by_user: false) }.to_not(
+            change do
+              user
+                .activity_events
+                .where(
+                  event: Activity::Accounts::FundingTransferCanceled::EVENT
+                )
+                .count
+            end
+          )
+        end
+      end
+
+      context 'not the only funding transfer' do
+        let!(:other_xfer) do
+          create(
+            :transfer,
+            from: from,
+            to: to,
+            creator: user,
+            amount_in_cents: 50_00,
+            process_on: Date.current,
+            service: Transfer::DEFAULT_SERVICE,
+            account: account
+          )
+        end
+
+        it 'does not create an activity event' do
+          expect { subject.cancel!(by_user: true) }.to_not(
+            change do
+              user
+                .activity_events
+                .where(
+                  event: Activity::Accounts::FundingTransferCanceled::EVENT
+                )
+                .count
+            end
+          )
+        end
+      end
+    end
+  end
+
   describe '#set_wire_service' do
     it 'is called on create' do
       xfer =
