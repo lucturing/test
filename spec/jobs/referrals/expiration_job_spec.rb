@@ -35,12 +35,6 @@ RSpec.describe Referrals::ExpirationJob, type: :job do
     create :referral_offer, day_limit_from_impression_to_conversion_trigger: 30
   end
 
-  let!(:log) do
-    create :referral_log,
-           referral_link: create(:referral_link),
-           referral_offer: referral_offer
-  end
-
   let(:perform) { described_class.new.perform }
 
   before { clear_enqueued_jobs }
