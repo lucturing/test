@@ -5,7 +5,8 @@ module Referrals
 
     def perform
       ReferralLog
-        .where(converted_at: nil)
+        .impressions
+        .not_expired
         .map do |rl|
           if rl.impression_expired?
             rl.update(expired_at: Time.now, expired_reason: DEFAULT_REASON)
