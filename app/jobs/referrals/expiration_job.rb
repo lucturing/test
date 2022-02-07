@@ -8,28 +8,18 @@ module Referrals
       ReferralLog
         .impressions
         .not_expired
+        .or(ReferralLog.partially_converted.not_expired)
         .map do |rl|
           if rl.impression_expired?
             rl.update(
               expired_at: Time.now,
               expired_reason: IMPRESSION_EXPIRATION_DEFAULT
             )
-          else
-            next
-          end
-        end
-
-      ReferralLog
-        .partially_converted
-        .not_expired
-        .map do |rl|
-          if rl.conversion_expired?
+          elsif rl.conversion_expired?
             rl.update(
-              expirated_at: Time.now,
+              expired_at: Time.now,
               expired_reason: CONVERSION_EXPIRATION_DEFAULT
             )
-          else
-            next
           end
         end
     end
