@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_02_04_144545) do
+ActiveRecord::Schema.define(version: 2022_02_07_211954) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1655,6 +1655,8 @@ ActiveRecord::Schema.define(version: 2022_02_04_144545) do
     t.datetime "last_snoozed_at"
     t.datetime "previously_flagged_at"
     t.string "admin_note"
+    t.index ["deactivated_at"], name: "index_referral_links_on_deactivated_at"
+    t.index ["flagged_at"], name: "index_referral_links_on_flagged_at"
     t.index ["owner_id", "owner_type", "deactivated_at"], name: "by_deactivated_for_owner_idx"
     t.index ["owner_id", "owner_type"], name: "index_referral_links_on_owner_id_and_owner_type"
     t.index ["referral_offer_id"], name: "index_referral_links_on_referral_offer_id"
@@ -1690,7 +1692,10 @@ ActiveRecord::Schema.define(version: 2022_02_04_144545) do
     t.integer "referrer_payout_cap_utilization"
     t.string "referred_payout_code"
     t.string "referrer_payout_code"
+    t.index ["expired_at", "converted_at", "converted_full_at"], name: "partially_converted_index"
+    t.index ["expired_at", "referred_user_id"], name: "index_referral_logs_on_expired_at_and_referred_user_id"
     t.index ["flagged_at"], name: "index_referral_logs_on_flagged_at"
+    t.index ["invalidated_at", "expired_at", "converted_full_at", "processed_at", "process_on"], name: "for_processing_on_index"
     t.index ["invalidated_at"], name: "index_referral_logs_on_invalidated_at"
     t.index ["process_on", "processed_at"], name: "index_referral_logs_on_process_on_and_processed_at"
     t.index ["referral_link_id"], name: "index_referral_logs_on_referral_link_id"
