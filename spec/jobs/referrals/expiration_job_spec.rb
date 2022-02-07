@@ -17,7 +17,7 @@ RSpec.describe Referrals::ExpirationJob, type: :job do
 
   let!(:another_valid_log) do
     create :referral_log,
-           created_at: 31.days.ago,
+           created_at: 25.days.ago,
            referral_offer: referral_offer
   end
 
