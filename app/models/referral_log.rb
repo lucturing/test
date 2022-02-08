@@ -190,6 +190,7 @@ class ReferralLog < ApplicationRecord
   end
 
   def impression_expired?
+    return false if converted_at?
     created_at +
       referral_offer.day_limit_from_impression_to_conversion_trigger.days <
       Date.current
