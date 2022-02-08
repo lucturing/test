@@ -5,7 +5,7 @@ module Referrals
     FIRST_REMINDER = 20
     SECOND_REMINDER = 40
 
-    def perform(referral_log_id: nil)
+    def perform
       ReferralLog
         .valid
         .not_expired
@@ -20,7 +20,15 @@ module Referrals
             log
               .referred_account
               .users
-              .map { |u| { user: u, meta: { id: log.id } } }
+              .map do |u|
+                {
+                  event: Activity::Referrals::ReferredReminder::EVENT,
+                  user: u,
+                  meta: {
+                    id: log.id
+                  }
+                }
+              end
           )
         end
     end
