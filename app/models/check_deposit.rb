@@ -179,7 +179,7 @@ class CheckDeposit < ApplicationRecord
     # works, so we're going to use quantity to dictate what stage
     if tran_events.one?
       'first_release'
-    elsif tran_events.two?
+    elsif tran_events.count == 2
       'second_release'
     else
       'completed'
