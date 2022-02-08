@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_02_03_185732) do
+ActiveRecord::Schema.define(version: 2022_02_07_211954) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1651,6 +1651,12 @@ ActiveRecord::Schema.define(version: 2022_02_03_185732) do
     t.string "flag_level"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "snooze_until"
+    t.datetime "last_snoozed_at"
+    t.datetime "previously_flagged_at"
+    t.string "admin_note"
+    t.index ["deactivated_at"], name: "index_referral_links_on_deactivated_at"
+    t.index ["flagged_at"], name: "index_referral_links_on_flagged_at"
     t.index ["owner_id", "owner_type", "deactivated_at"], name: "by_deactivated_for_owner_idx"
     t.index ["owner_id", "owner_type"], name: "index_referral_links_on_owner_id_and_owner_type"
     t.index ["referral_offer_id"], name: "index_referral_links_on_referral_offer_id"
@@ -1686,7 +1692,10 @@ ActiveRecord::Schema.define(version: 2022_02_03_185732) do
     t.integer "referrer_payout_cap_utilization"
     t.string "referred_payout_code"
     t.string "referrer_payout_code"
+    t.index ["expired_at", "converted_at", "converted_full_at"], name: "partially_converted_index"
+    t.index ["expired_at", "referred_user_id"], name: "index_referral_logs_on_expired_at_and_referred_user_id"
     t.index ["flagged_at"], name: "index_referral_logs_on_flagged_at"
+    t.index ["invalidated_at", "expired_at", "converted_full_at", "processed_at", "process_on"], name: "for_processing_on_index"
     t.index ["invalidated_at"], name: "index_referral_logs_on_invalidated_at"
     t.index ["process_on", "processed_at"], name: "index_referral_logs_on_process_on_and_processed_at"
     t.index ["referral_link_id"], name: "index_referral_logs_on_referral_link_id"
@@ -2293,7 +2302,7 @@ ActiveRecord::Schema.define(version: 2022_02_03_185732) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2355,7 +2364,7 @@ ActiveRecord::Schema.define(version: 2022_02_03_185732) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

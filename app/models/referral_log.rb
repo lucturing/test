@@ -34,14 +34,17 @@
 #
 # Indexes
 #
-#  index_referral_logs_on_flagged_at                   (flagged_at)
-#  index_referral_logs_on_invalidated_at               (invalidated_at)
-#  index_referral_logs_on_process_on_and_processed_at  (process_on,processed_at)
-#  index_referral_logs_on_referral_link_id             (referral_link_id)
-#  index_referral_logs_on_referred_user_id             (referred_user_id)
-#  index_referral_logs_on_token                        (token)
-#  index_referral_logs_on_token_and_expired_at         (token,expired_at)
-#  index_referral_logs_on_token_and_ip_address_and_os  (token,ip_address,os)
+#  for_processing_on_index                                 (invalidated_at,expired_at,converted_full_at,processed_at,process_on)
+#  index_referral_logs_on_expired_at_and_referred_user_id  (expired_at,referred_user_id)
+#  index_referral_logs_on_flagged_at                       (flagged_at)
+#  index_referral_logs_on_invalidated_at                   (invalidated_at)
+#  index_referral_logs_on_process_on_and_processed_at      (process_on,processed_at)
+#  index_referral_logs_on_referral_link_id                 (referral_link_id)
+#  index_referral_logs_on_referred_user_id                 (referred_user_id)
+#  index_referral_logs_on_token                            (token)
+#  index_referral_logs_on_token_and_expired_at             (token,expired_at)
+#  index_referral_logs_on_token_and_ip_address_and_os      (token,ip_address,os)
+#  partially_converted_index                               (expired_at,converted_at,converted_full_at)
 #
 class ReferralLog < ApplicationRecord
   EARNED_STATUS = 'earned'
@@ -58,6 +61,12 @@ class ReferralLog < ApplicationRecord
     PARTIAL_STATUS,
     MAXED_OUT_STATUS
   ].freeze
+
+  enum flag_level: {
+         low_risk: 'low_risk',
+         medium_risk: 'medium_risk',
+         high_risk: 'high_risk'
+       }
 
   belongs_to :referral_link, inverse_of: :referral_logs
   has_one :referral_offer, through: :referral_link
@@ -91,6 +100,8 @@ class ReferralLog < ApplicationRecord
         ->(date) { eligible_for_processing.where(process_on: date) }
   scope :processed_on,
         ->(date) { where(processed_at: date.beginning_of_day..date.end_of_day) }
+
+  scope :unflagged, -> { where(flagged_at: nil) }
 
   after_save :notify_on_conversion, if: :saved_change_to_converted_at?
 
@@ -133,6 +144,10 @@ class ReferralLog < ApplicationRecord
       referred_payout_code: INVALIDATED_STATUS,
       referrer_payout_code: INVALIDATED_STATUS
     )
+  end
+
+  def flag(level:)
+    update(flagged_at: Time.current, flag_level: level)
   end
 
   def referrer_status

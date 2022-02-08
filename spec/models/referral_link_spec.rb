@@ -2,20 +2,26 @@
 #
 # Table name: referral_links
 #
-#  id                :bigint           not null, primary key
-#  deactivated_at    :datetime
-#  flag_level        :string
-#  flagged_at        :datetime
-#  owner_type        :string           not null
-#  slug              :string           not null
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  owner_id          :integer          not null
-#  referral_offer_id :integer          not null
+#  id                    :bigint           not null, primary key
+#  admin_note            :string
+#  deactivated_at        :datetime
+#  flag_level            :string
+#  flagged_at            :datetime
+#  last_snoozed_at       :datetime
+#  owner_type            :string           not null
+#  previously_flagged_at :datetime
+#  slug                  :string           not null
+#  snooze_until          :datetime
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  owner_id              :integer          not null
+#  referral_offer_id     :integer          not null
 #
 # Indexes
 #
 #  by_deactivated_for_owner_idx                     (owner_id,owner_type,deactivated_at)
+#  index_referral_links_on_deactivated_at           (deactivated_at)
+#  index_referral_links_on_flagged_at               (flagged_at)
 #  index_referral_links_on_owner_id_and_owner_type  (owner_id,owner_type)
 #  index_referral_links_on_referral_offer_id        (referral_offer_id)
 #  index_referral_links_on_slug                     (slug) UNIQUE
@@ -23,5 +29,168 @@
 require 'rails_helper'
 
 RSpec.describe ReferralLink, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  subject { create :referral_link }
+
+  describe '#deactivate' do
+    it 'records timestamp & deactivation reason' do
+      expect { subject.deactivate(reason: 'Fraud detected 🚨') }.to(
+        change { subject.attributes.values_at('deactivated_at', 'admin_note') }
+          .from([nil, nil])
+          .to([a_kind_of(Time), 'Deactivated: Fraud detected 🚨'])
+      )
+    end
+
+    it 'records system log' do
+      expect { subject.deactivate(reason: 'Pure spite') }.to(
+        change { SystemLog.count }.by(1)
+      )
+      expect(SystemLog.last).to have_attributes(
+        object: subject,
+        context: 'info',
+        event: 'referral_link_deactivated',
+        data: {
+          'reason' => 'Pure spite'
+        }
+      )
+    end
+  end
+
+  describe '#reactivate' do
+    let(:deactivated_at) { 1.day.ago }
+    let(:today) { Time.current.strftime('%m/%d/%Y') }
+
+    it 'does nothing with an already active link' do
+      expect { subject.reactivate(reason: 'iono') }.to_not(
+        change { subject.attributes }
+      )
+    end
+
+    context 'with a deactivated link' do
+      before do
+        subject.update!(
+          deactivated_at: deactivated_at,
+          admin_note: 'Auto-flagged for fraud'
+        )
+      end
+
+      it 'clears timestamp & sets reactivation reason' do
+        expect do
+          subject.reactivate(reason: 'Not actual fraud, just an influencer')
+        end.to(
+          change do
+            subject.attributes.values_at('deactivated_at', 'admin_note')
+          end.to(
+            [
+              nil,
+              "Reactivated on #{today}: Not actual fraud, just an influencer"
+            ]
+          )
+        )
+      end
+
+      it 'records system log' do
+        expect { subject.reactivate(reason: 'Nepotism') }.to(
+          change { SystemLog.count }.by(1)
+        )
+        expect(SystemLog.last).to have_attributes(
+          object: subject,
+          context: 'info',
+          event: 'referral_link_reactivated',
+          data: {
+            'reason' => 'Nepotism'
+          }
+        )
+      end
+    end
+  end
+
+  describe '#flag' do
+    it 'records timestamp, flag level, previously flagged at & note' do
+      expect do
+        subject.flag(
+          level: :medium_risk,
+          reason: 'Impressions exceeded 24hr limit'
+        )
+      end.to(
+        change do
+          subject.attributes.values_at(
+            'flagged_at',
+            'flag_level',
+            'previously_flagged_at',
+            'admin_note'
+          )
+        end.to(
+          [
+            a_kind_of(Time),
+            'medium_risk',
+            nil,
+            'ReferralLink flag level set to medium_risk: Impressions exceeded 24hr limit'
+          ]
+        )
+      )
+    end
+
+    it 'records system log' do
+      subject.update!(
+        flagged_at: 3.days.ago,
+        flag_level: :low_risk,
+        admin_note: 'nothing to see here'
+      )
+      expect { subject.flag(level: :high_risk, reason: 'hella sus') }.to(
+        change { SystemLog.count }.by(1)
+      )
+      expect(SystemLog.last).to have_attributes(
+        object: subject,
+        context: 'info',
+        event: 'referral_link_flag_changed',
+        data: {
+          'flag_level' => 'high_risk',
+          'previous_flag_level' => 'low_risk',
+          'reason' => 'hella sus'
+        }
+      )
+    end
+  end
+
+  describe '#snooze' do
+    let(:until_time) { 1.week.from_now.beginning_of_minute }
+    it 'records timestamps' do
+      expect do
+        subject.snooze(
+          until_time: until_time,
+          reason: "They're having a moment"
+        )
+      end.to(
+        change do
+          subject.attributes.values_at(
+            'snooze_until',
+            'last_snoozed_at',
+            'admin_note'
+          )
+        end.to(
+          [
+            until_time,
+            a_kind_of(Time),
+            "ReferralLink snoozed: They're having a moment"
+          ]
+        )
+      )
+    end
+
+    it 'records system log' do
+      expect { subject.snooze(until_time: until_time, reason: 'im tired') }.to(
+        change { SystemLog.count }.by(1)
+      )
+
+      expect(SystemLog.last).to have_attributes(
+        object: subject,
+        context: 'info',
+        event: 'referral_link_flagging_snoozed',
+        data: {
+          'flag_level' => subject.flag_level,
+          'reason' => 'im tired'
+        }
+      )
+    end
+  end
 end

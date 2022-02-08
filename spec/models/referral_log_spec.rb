@@ -34,14 +34,17 @@
 #
 # Indexes
 #
-#  index_referral_logs_on_flagged_at                   (flagged_at)
-#  index_referral_logs_on_invalidated_at               (invalidated_at)
-#  index_referral_logs_on_process_on_and_processed_at  (process_on,processed_at)
-#  index_referral_logs_on_referral_link_id             (referral_link_id)
-#  index_referral_logs_on_referred_user_id             (referred_user_id)
-#  index_referral_logs_on_token                        (token)
-#  index_referral_logs_on_token_and_expired_at         (token,expired_at)
-#  index_referral_logs_on_token_and_ip_address_and_os  (token,ip_address,os)
+#  for_processing_on_index                                 (invalidated_at,expired_at,converted_full_at,processed_at,process_on)
+#  index_referral_logs_on_expired_at_and_referred_user_id  (expired_at,referred_user_id)
+#  index_referral_logs_on_flagged_at                       (flagged_at)
+#  index_referral_logs_on_invalidated_at                   (invalidated_at)
+#  index_referral_logs_on_process_on_and_processed_at      (process_on,processed_at)
+#  index_referral_logs_on_referral_link_id                 (referral_link_id)
+#  index_referral_logs_on_referred_user_id                 (referred_user_id)
+#  index_referral_logs_on_token                            (token)
+#  index_referral_logs_on_token_and_expired_at             (token,expired_at)
+#  index_referral_logs_on_token_and_ip_address_and_os      (token,ip_address,os)
+#  partially_converted_index                               (expired_at,converted_at,converted_full_at)
 #
 require 'rails_helper'
 
