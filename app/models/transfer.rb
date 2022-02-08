@@ -294,12 +294,15 @@ class Transfer < ApplicationRecord
   end
 
   def cancel!(by_user: true, error_message: nil)
-    return false if status == 'canceled'
+    return false if status == CANCELED_STATUS
+
     Transfers::Canceler.new(
       transfer: self,
       by_user: by_user,
       reason: error_message
     ).process
+
+    handle_funding_cancellation if for_account_fund?
   end
 
   def ensure_disbursements
@@ -400,5 +403,43 @@ class Transfer < ApplicationRecord
 
   def disallow_bypass_ach_limit
     assign_attributes(bypass_ach_limit: false)
+  end
+
+  def for_account_fund?
+    return false unless ach_pull?
+    return false if account.initially_funded_at?
+
+    other_funding_xfer_exists =
+      Transfer
+        .where(
+          account: account,
+          from_type: 'Counterparty',
+          provider: Transfer::ACH_KEY
+        )
+        .not_completed
+        .not_canceled
+        .not_errored
+        .where.not(id: id)
+        .exists?
+
+    return false if other_funding_xfer_exists
+
+    amount_in_cents > Tran::MICRODEPOSIT_THRESHOLD
+  end
+
+  private
+
+  def handle_funding_cancellation
+    return if skip_notifications
+    reload
+    return false unless canceled_by_user? && status == CANCELED_STATUS
+
+    ActivityEvent.create(
+      event: Activity::Accounts::FundingTransferCanceled::EVENT,
+      user: creator,
+      meta: {
+        id: account_id
+      }
+    )
   end
 end

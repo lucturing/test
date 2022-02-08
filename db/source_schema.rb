@@ -789,6 +789,7 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
     t.string "code", default: "general", null: false
     t.boolean "product_raised", default: false, null: false
     t.string "status", default: "unread", null: false
+    t.boolean "is_welcome"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"

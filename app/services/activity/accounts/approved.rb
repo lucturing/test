@@ -41,36 +41,33 @@ module Activity
             subject: 'Welcome to Zeta! 👯‍♂️',
             helpdesk: true,
             chat_enabled: true,
+            is_welcome: true,
             code: Conversation::PRODUCT_CODE
           )
         convo.user_conversations.create(user_id: user.id)
 
-        msg_one =
-          "Hi #{
-            user.first_name
-          }, so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have."
-        msg_one +=
-          "\n\nYou can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and #{
-            user.partner&.first_name || 'your partner'
-          } get acquainted with Zeta."
-        msg_one += "\n\nFeel free to say hi back. 👋🏾"
-
-        msg_two =
-          'If you have any questions about Zeta Joint Cards or need help setting up your account, please book your onboarding session [here](https://calendly.com/d/mztv-mgrx/zeta-joint-cards-onboarding).'
+        welcome_message = <<~MSG_ONE
+          **MEET YOUR ZETA CONCIERGE**
+          Hi #{user.first_name}, so excited to be a part of your financial journey! It's my goal to answer any questions you may have and help you get the most out of Zeta.
+          
+          You can message me if you get stuck or are curious about how something works. Feel free to say hi back. 👋🏽
+        MSG_ONE
 
         Comment.create!(
           [
             {
-              body: msg_one,
+              body: welcome_message,
               creator: Admin.system_account,
               conversation: convo,
+              created_at: 1.second.ago, # ensure ordering
               skip_notifications: true
             },
             {
-              body: msg_two,
+              body: 'Take the tour',
               creator: Admin.system_account,
               conversation: convo,
-              skip_notifications: true
+              skip_notifications: true,
+              link_target: onboarding_link
             }
           ]
         )
@@ -90,6 +87,13 @@ module Activity
 
       def push_body
         'We can’t wait to make your life a whole lot easier.'
+      end
+
+      def onboarding_link
+        ENV.fetch(
+          'ONBOARDING_LINK',
+          'https://www.youtube.com/watch?v=yxcf3QBvde8&list=PL-cJUdB-RrxuiRIFe9YENkoGscVmM5JJ9'
+        )
       end
     end
   end

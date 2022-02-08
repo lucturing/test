@@ -28,7 +28,7 @@ describe Mutations::Admin::EditReferralLog do
 
     context 'with an authenticated admin' do
       it 'with flag level args and a flagged at of nil it updates the flag level status' do
-        Timecop.freeze do
+        Timecop.freeze(Time.current.beginning_of_minute) do
           r = subject.resolve(id: referral_log.id, flag: 'flag')
           r.reload
           expect(r.errors).to eq []
@@ -37,17 +37,19 @@ describe Mutations::Admin::EditReferralLog do
       end
 
       it 'removes the flag' do
-        referral_log.update(flagged_at: 1.hours.ago)
-        previously_flagged_at = referral_log.flagged_at
-        r = subject.resolve(id: referral_log.id, flag: 'unflag')
-        rl = referral_log.reload
-        expect(r.errors).to eq []
-        expect(rl.flagged_at).to eq nil
-        expect(rl.previously_flagged_at).to eq previously_flagged_at
+        Timecop.freeze(Time.current.beginning_of_minute) do
+          referral_log.update(flagged_at: 1.hours.ago)
+          previously_flagged_at = referral_log.flagged_at
+          r = subject.resolve(id: referral_log.id, flag: 'unflag')
+          rl = referral_log.reload
+          expect(r.errors).to eq []
+          expect(rl.flagged_at).to eq nil
+          expect(rl.previously_flagged_at).to eq previously_flagged_at
+        end
       end
 
       it 'invalidates the refferal log' do
-        Timecop.freeze do
+        Timecop.freeze(Time.current.beginning_of_minute) do
           r = subject.resolve(id: referral_log.id, invalidate: 'invalidate')
           rl = referral_log.reload
           expect(r.errors).to eq []
