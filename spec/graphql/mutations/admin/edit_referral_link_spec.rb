@@ -89,7 +89,7 @@ describe Mutations::Admin::EditReferralLink do
 
     context 'changing flag level' do
       it 'updates the flag level and sets the timestamp' do
-        Timecop.freeze do
+        Timecop.freeze(Time.current.beginning_of_minute) do
           expect(referral_link.flagged_at).to eq nil
           expect(referral_link.flag_level).to eq nil
           subject.resolve(id: referral_link.id, flag_level: 'high_risk')
