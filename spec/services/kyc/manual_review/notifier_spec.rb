@@ -4,7 +4,8 @@ RSpec.describe Kyc::ManualReview::Notifier do
   let(:person_app) do
     create :person_application,
            awaiting_documentation: true,
-           user: create(:user)
+           user: create(:user),
+           kyc_datum: datum
   end
 
   let!(:partner_app) do
@@ -22,16 +23,10 @@ RSpec.describe Kyc::ManualReview::Notifier do
   let(:datum) do
     create :kyc_datum,
            :manual_review,
-           person_application: person_app,
            outcome_reasons: ['Denied KYC', 'DOB Not Verified']
   end
 
-  subject do
-    described_class.new(
-      account_application: account_app,
-      kyc_datum_id: datum.id
-    )
-  end
+  subject { described_class.new(account_application: account_app) }
 
   describe '#process' do
     before do

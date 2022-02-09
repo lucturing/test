@@ -22,7 +22,7 @@ module Kyc
             account_application: account_application
           ).process
         rescue RedisMutex::LockError
-          raise SafeJobRetryError, 'Could not optain lock, will retry'
+          raise SafeJobRetryError, 'Could not obtain lock, will retry'
         end
       end
     end

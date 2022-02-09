@@ -104,9 +104,6 @@ class AccountApplication < ApplicationRecord
   end
 
   def all_kyc_data_present?
-    ready_person_apps =
-      person_applications.select { pa.kyc_datum.present? }.count
-
-    ready_person_apps == person_application.count
+    person_applications.all? { |pa| pa.kyc_datum.present? }
   end
 end
