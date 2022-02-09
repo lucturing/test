@@ -66,7 +66,7 @@ RSpec.describe Referrals::ExpirationJob, type: :job do
   end
 
   it 'updates the timestamp on expired conversions' do
-    Timecop.freeze do
+    Timecop.freeze(Time.current.beginning_of_minute) do
       perform
       reloaded_conversion = half_converted_log.reload
       expect(
