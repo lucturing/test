@@ -13,12 +13,8 @@ class AccountApplicationMailer < ApplicationMailer
     @referred_payout =
       cents_to_rounded_dollar_string(log&.referred_payout_in_cents) ||
         'referral'
-    @from_affiliate =
-      begin
-        log&.referral_link&.owner&.is_a?(Affiliate)
-      rescue StandardError
-        false
-      end
+    @from_affiliate = log&.referral_link&.owner&.is_a?(Affiliate)
+
     headers['X-MC-Tags'] = 'account-approved'
     if user.is_a?(User) && user.persisted?
       EmailLog.create(
