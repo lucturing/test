@@ -12,7 +12,6 @@
 #  funded_quarter_at         :datetime
 #  funded_three_quarters_at  :datetime
 #  nickname                  :string           not null
-#  positions                 :jsonb            not null
 #  purpose                   :string           not null
 #  target_amount_in_cents    :integer
 #  target_date               :date

@@ -57,6 +57,8 @@ class ReferralLink < ApplicationRecord
             reason: reason
           }
         )
+        user = User.find_by(id: owner_id)
+        ReferralMailer.deactivated_referral_link(recipient: user).deliver
       end
     end
   end

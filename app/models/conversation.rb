@@ -8,7 +8,7 @@
 #  deleted_at                     :datetime
 #  helpdesk                       :boolean          default(FALSE)
 #  helpdesk_status                :string           default("pending"), not null
-#  is_welcome                     :boolean
+#  is_welcome                     :boolean          default(FALSE)
 #  label                          :string
 #  product_raised                 :boolean          default(FALSE), not null
 #  received_helpdesk_autoresponse :datetime
