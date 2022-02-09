@@ -19,8 +19,12 @@ container{style="background-color: #F8F8F8;"}
           ' By joining Team #{@team_name} you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
         br
         br
-        | We're thrilled to come aboard as your team's new joint card and bank account! Our goal is to streamline and simplify your financial lives. 
-        | Now that we're getting seriously acquainted, here's what you can expect from Zeta Joint Card and Joint Account:
+        | We're thrilled to come aboard as your team's new joint card and bank account! 
+        - if @from_affiliate
+          | As a reminder, we want to give a $25 bonus because you're a friend of our friends at Girls Just Wanna Have Funds! Just make sure you make a #{link_to 'qualifying deposit', 'https://www.askzeta.com/gjwhf-terms-and-conditions'} by March 1, 2022 and we'll automatically deposit the money into your account.
+        br
+        br
+        | Zeta's goal is to streamline and simplify your financial lives. Now that we're getting seriously acquainted, here's what you can expect from Zeta Joint Card and Joint Account:
         br
         br
       p{style="padding-left:2.5rem;"}
@@ -46,7 +50,7 @@ container{style="background-color: #F8F8F8;"}
         br
       p
         | Ready to take the plunge together? Start by funding your Zeta Joint Card.
-      - if @referrer_name.present? 
+      - if @referrer_name.present? && !@from_affiliate
         p PS. Don't forget to set up your direct deposit to claim your #{@referred_payout} bonus from #{@referrer_name}!
       spacer{size="32"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}

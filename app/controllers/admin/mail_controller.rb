@@ -44,7 +44,8 @@ class Admin::MailController < AdminController
               last_name: 'User',
               team_name: 'Bojangles',
               user_type: 'partner',
-              partner: OpenStruct.new(first_name: 'Primary')
+              partner: OpenStruct.new(first_name: 'Primary'),
+              accounts: [OpenStruct.new]
             )
           )
         else
@@ -54,7 +55,8 @@ class Admin::MailController < AdminController
               last_name: 'User',
               team_name: 'Bojangles',
               user_type: 'primary',
-              partner: OpenStruct.new(first_name: 'Partner')
+              partner: OpenStruct.new(first_name: 'Partner'),
+              accounts: Account.where(id: Account.last.id)
             )
           )
         end
