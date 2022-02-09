@@ -13,9 +13,8 @@
 #
 # Indexes
 #
-#  index_person_applications_on_awaiting_documentation  (awaiting_documentation)
-#  index_person_applications_on_external_id             (external_id)
-#  index_person_applications_on_user_id                 (user_id)
+#  index_person_applications_on_external_id  (external_id)
+#  index_person_applications_on_user_id      (user_id)
 #
 class PersonApplication < ApplicationRecord
   belongs_to :user

@@ -29,6 +29,7 @@
 #  first_transfer_scheduled_at               :datetime
 #  funding_transfer_completed                :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
+#  interest_rate                             :decimal(5, 5)    default(0.001)
 #  last_available_balance                    :integer          default(0), not null
 #  last_balance_updates_at                   :datetime
 #  last_current_balance                      :integer          default(0), not null

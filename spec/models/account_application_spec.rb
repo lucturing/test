@@ -2,31 +2,30 @@
 #
 # Table name: account_applications
 #
-#  id                            :bigint           not null, primary key
-#  archived_at                   :datetime
-#  automatically_issue_cards     :boolean          default(FALSE), not null
-#  bank_client                   :string           default("miser"), not null
-#  cx_notified_at                :datetime
-#  demo                          :boolean          default(FALSE), not null
-#  final_decisioned_at           :datetime
-#  idempotency_key               :string           not null
-#  kyc_status                    :jsonb            not null
-#  manual_review_mailers_sent_at :datetime
-#  original_status               :string
-#  person_application_ids        :text             default([]), not null, is an Array
-#  product                       :string           not null
-#  response                      :string
-#  response_status_code          :string
-#  response_timestamp            :datetime
-#  skip_notifications            :boolean          default(FALSE)
-#  status                        :string           default("pending"), not null
-#  user_ids                      :text             is an Array
-#  created_at                    :datetime         not null
-#  updated_at                    :datetime         not null
-#  account_id                    :integer
-#  archiver_id                   :integer
-#  team_id                       :integer
-#  tp_id                         :string
+#  id                        :bigint           not null, primary key
+#  archived_at               :datetime
+#  automatically_issue_cards :boolean          default(FALSE), not null
+#  bank_client               :string           default("miser"), not null
+#  cx_notified_at            :datetime
+#  demo                      :boolean          default(FALSE), not null
+#  final_decisioned_at       :datetime
+#  idempotency_key           :string           not null
+#  kyc_status                :jsonb            not null
+#  original_status           :string
+#  person_application_ids    :text             default([]), not null, is an Array
+#  product                   :string           not null
+#  response                  :string
+#  response_status_code      :string
+#  response_timestamp        :datetime
+#  skip_notifications        :boolean          default(FALSE)
+#  status                    :string           default("pending"), not null
+#  user_ids                  :text             is an Array
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  account_id                :integer
+#  archiver_id               :integer
+#  team_id                   :integer
+#  tp_id                     :string
 #
 # Indexes
 #
