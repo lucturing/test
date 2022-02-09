@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_02_07_211954) do
+ActiveRecord::Schema.define(version: 2022_02_09_152002) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -51,6 +51,7 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
     t.string "original_status"
     t.datetime "final_decisioned_at"
     t.datetime "manual_review_mailers_sent_at"
+    t.date "send_manual_review_reminders_on"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -58,6 +59,7 @@ ActiveRecord::Schema.define(version: 2022_02_07_211954) do
     t.index ["original_status"], name: "index_account_applications_on_original_status"
     t.index ["person_application_ids"], name: "index_account_applications_on_person_application_ids", using: :gin
     t.index ["product"], name: "index_account_applications_on_product"
+    t.index ["send_manual_review_reminders_on"], name: "index_account_applications_on_send_manual_review_reminders_on"
     t.index ["status"], name: "index_account_applications_on_status"
     t.index ["user_ids"], name: "index_account_applications_on_user_ids", using: :gin
   end

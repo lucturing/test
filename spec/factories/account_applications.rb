@@ -2,42 +2,45 @@
 #
 # Table name: account_applications
 #
-#  id                        :bigint           not null, primary key
-#  archived_at               :datetime
-#  automatically_issue_cards :boolean          default(FALSE), not null
-#  bank_client               :string           default("miser"), not null
-#  cx_notified_at            :datetime
-#  demo                      :boolean          default(FALSE), not null
-#  final_decisioned_at       :datetime
-#  idempotency_key           :string           not null
-#  kyc_status                :jsonb            not null
-#  original_status           :string
-#  person_application_ids    :text             default([]), not null, is an Array
-#  product                   :string           not null
-#  response                  :string
-#  response_status_code      :string
-#  response_timestamp        :datetime
-#  skip_notifications        :boolean          default(FALSE)
-#  status                    :string           default("pending"), not null
-#  user_ids                  :text             is an Array
-#  created_at                :datetime         not null
-#  updated_at                :datetime         not null
-#  account_id                :integer
-#  archiver_id               :integer
-#  team_id                   :integer
-#  tp_id                     :string
+#  id                              :bigint           not null, primary key
+#  archived_at                     :datetime
+#  automatically_issue_cards       :boolean          default(FALSE), not null
+#  bank_client                     :string           default("miser"), not null
+#  cx_notified_at                  :datetime
+#  demo                            :boolean          default(FALSE), not null
+#  final_decisioned_at             :datetime
+#  idempotency_key                 :string           not null
+#  kyc_status                      :jsonb            not null
+#  manual_review_mailers_sent_at   :datetime
+#  original_status                 :string
+#  person_application_ids          :text             default([]), not null, is an Array
+#  product                         :string           not null
+#  response                        :string
+#  response_status_code            :string
+#  response_timestamp              :datetime
+#  send_manual_review_reminders_on :date
+#  skip_notifications              :boolean          default(FALSE)
+#  status                          :string           default("pending"), not null
+#  user_ids                        :text             is an Array
+#  created_at                      :datetime         not null
+#  updated_at                      :datetime         not null
+#  account_id                      :integer
+#  archiver_id                     :integer
+#  team_id                         :integer
+#  tp_id                           :string
 #
 # Indexes
 #
-#  index_account_applications_on_account_id              (account_id)
-#  index_account_applications_on_archived_at             (archived_at)
-#  index_account_applications_on_demo                    (demo)
-#  index_account_applications_on_idempotency_key         (idempotency_key) UNIQUE
-#  index_account_applications_on_original_status         (original_status)
-#  index_account_applications_on_person_application_ids  (person_application_ids) USING gin
-#  index_account_applications_on_product                 (product)
-#  index_account_applications_on_status                  (status)
-#  index_account_applications_on_user_ids                (user_ids) USING gin
+#  index_account_applications_on_account_id                       (account_id)
+#  index_account_applications_on_archived_at                      (archived_at)
+#  index_account_applications_on_demo                             (demo)
+#  index_account_applications_on_idempotency_key                  (idempotency_key) UNIQUE
+#  index_account_applications_on_original_status                  (original_status)
+#  index_account_applications_on_person_application_ids           (person_application_ids) USING gin
+#  index_account_applications_on_product                          (product)
+#  index_account_applications_on_send_manual_review_reminders_on  (send_manual_review_reminders_on)
+#  index_account_applications_on_status                           (status)
+#  index_account_applications_on_user_ids                         (user_ids) USING gin
 #
 
 FactoryBot.define do
