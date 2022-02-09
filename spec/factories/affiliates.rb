@@ -10,6 +10,6 @@
 #
 FactoryBot.define do
   factory :affiliate do
-    name { "MyString" }
+    name { Faker::Company.name }
   end
 end

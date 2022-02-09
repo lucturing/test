@@ -23,6 +23,7 @@ module Referrals
       return if existing_referral_log.impression_expired?
 
       log_blank_account_conversion if account.blank?
+
       RedisMutex.with_lock("#{self.class.name}.convert.#{account.id}") do
         if existing_referral_log.converted_at.blank?
           if existing_referral_log.update(
@@ -54,22 +55,23 @@ module Referrals
         ::Fraud::Referrals::LinkAnalyzer.new(
           existing_referral_log.referral_link
         ).process
+        if existing_referral_log.referral_link.owner.is_a?(User)
+          ActivityEvent.create(
+            event: Activity::Referrals::ReferrerConvertedFull::EVENT,
+            user: existing_referral_log.referral_link.owner,
+            meta: {
+              id: existing_referral_log.id
+            }
+          )
 
-        ActivityEvent.create(
-          event: Activity::Referrals::ReferrerConvertedFull::EVENT,
-          user: existing_referral_log.referral_link.owner,
-          meta: {
-            id: existing_referral_log.id
-          }
-        )
-
-        ActivityEvent.create(
-          event: Activity::Referrals::ReferredConvertedFull::EVENT,
-          user: existing_referral_log.referred_user,
-          meta: {
-            id: existing_referral_log.id
-          }
-        )
+          ActivityEvent.create(
+            event: Activity::Referrals::ReferredConvertedFull::EVENT,
+            user: existing_referral_log.referred_user,
+            meta: {
+              id: existing_referral_log.id
+            }
+          )
+        end
       end
     end
 

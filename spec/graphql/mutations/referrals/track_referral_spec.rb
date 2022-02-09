@@ -51,7 +51,7 @@ describe Mutations::Referrals::TrackReferral do
       end
     end
 
-    context 'with a valid slug' do
+    context 'with a valid slug for a users link' do
       it 'creates a new ReferralLog' do
         expect { subject.resolve(slug: link.slug) }.to change {
           ReferralLog.count
@@ -61,6 +61,26 @@ describe Mutations::Referrals::TrackReferral do
       it 'returns the expected information' do
         expect(subject.resolve(slug: link.slug)).to have_attributes(
           referrer_name: user.first_name,
+          referral_token: a_kind_of(String),
+          referred_amount_in_cents: 30_000
+        )
+      end
+    end
+
+    context 'with a valid slug for an affiliate link' do
+      let(:affiliate) { create :affiliate }
+      let!(:link) do
+        create :referral_link, owner: affiliate, referral_offer: offer
+      end
+      it 'creates a new ReferralLog' do
+        expect { subject.resolve(slug: link.slug) }.to change {
+          ReferralLog.count
+        }
+      end
+
+      it 'returns the expected information' do
+        expect(subject.resolve(slug: link.slug)).to have_attributes(
+          referrer_name: affiliate.name,
           referral_token: a_kind_of(String),
           referred_amount_in_cents: 30_000
         )

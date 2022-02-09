@@ -159,7 +159,12 @@ class ReferralLog < ApplicationRecord
   end
 
   def referrer_name
-    referral_link&.owner&.first_name
+    case referral_link.owner
+    when User
+      referral_link.owner.first_name
+    when Affiliate
+      referral_link.owner.name
+    end
   end
 
   def referred_name
@@ -215,6 +220,8 @@ class ReferralLog < ApplicationRecord
   end
 
   def notify_on_conversion
+    return unless referral_link.owner.is_a?(User)
+
     if converted_at? && referred_account_id.present?
       ActivityEvent.create(
         user: referral_link.owner,
