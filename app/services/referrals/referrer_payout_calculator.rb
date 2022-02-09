@@ -23,6 +23,8 @@ module Referrals
     end
 
     def get_utilization
+      return nil unless owner.is_a?(User)
+
       InternalAdjustment
         .where(
           to: owner.accounts,

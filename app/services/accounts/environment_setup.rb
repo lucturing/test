@@ -42,7 +42,7 @@ module Accounts
     end
 
     def setup_referral_links
-      Referrals::CreateLinks.new(account: account).process
+      Referrals::CreateAccountLinks.new(account: account).process
     end
   end
 end

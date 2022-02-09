@@ -41,6 +41,7 @@ module Referrals
     end
 
     def convert_full
+      return unless existing_referral_log.referral_link.owner.is_a?(User)
       return if user.blank? || existing_referral_log.blank?
 
       # These records should get expired daily, but just in case:
@@ -55,23 +56,22 @@ module Referrals
         ::Fraud::Referrals::LinkAnalyzer.new(
           existing_referral_log.referral_link
         ).process
-        if existing_referral_log.referral_link.owner.is_a?(User)
-          ActivityEvent.create(
-            event: Activity::Referrals::ReferrerConvertedFull::EVENT,
-            user: existing_referral_log.referral_link.owner,
-            meta: {
-              id: existing_referral_log.id
-            }
-          )
 
-          ActivityEvent.create(
-            event: Activity::Referrals::ReferredConvertedFull::EVENT,
-            user: existing_referral_log.referred_user,
-            meta: {
-              id: existing_referral_log.id
-            }
-          )
-        end
+        ActivityEvent.create(
+          event: Activity::Referrals::ReferrerConvertedFull::EVENT,
+          user: existing_referral_log.referral_link.owner,
+          meta: {
+            id: existing_referral_log.id
+          }
+        )
+
+        ActivityEvent.create(
+          event: Activity::Referrals::ReferredConvertedFull::EVENT,
+          user: existing_referral_log.referred_user,
+          meta: {
+            id: existing_referral_log.id
+          }
+        )
       end
     end
 
