@@ -106,53 +106,91 @@ RSpec.describe Referrals::Conversion do
   end
 
   describe '#convert_full' do
-    let(:referral_log) do
-      create :referral_log, token: token, referred_user: user
-    end
-
-    context 'when given a valid user and referral token' do
-      it 'marks the referral log as converted fully' do
-        expect { subject.convert_full }.to change {
-            referral_log.reload.converted_full_at
-          }
-          .from(nil)
-          .to(a_kind_of(Time))
-      end
-
-      it 'sets a process_on date' do
-        expect { subject.convert_full }.to change {
-            referral_log.reload.process_on
-          }
-          .from(nil)
-          .to(Date.current + 1.week)
-      end
-
-      it 'processes the parent links fraud analysis' do
-        analyzer_double = instance_double('::Fraud::Referrals::LinkAnalyzer')
-        expect(::Fraud::Referrals::LinkAnalyzer).to receive(:new)
-          .with(referral_log.referral_link) { analyzer_double }
-        expect(analyzer_double).to receive(:process)
-
-        subject.convert_full
-      end
-    end
-
-    context 'when the log was created too long ago' do
-      let(:referral_offer) do
-        create :referral_offer,
-               day_limit_from_impression_to_conversion_trigger: 20
-      end
+    context 'for an affiliate referral link' do
+      let(:link) { create(:referral_link, owner: create(:affiliate)) }
       let!(:referral_log) do
         create :referral_log,
-               referral_offer: referral_offer,
-               converted_at: 21.days.ago,
+               referred_user: user,
+               referral_link: link,
                token: token
       end
 
-      it 'does not mark the log as converted or associate an account' do
-        expect { subject.convert }.to_not(
-          change { ReferralLog.pluck(:converted_full_at, :invalidated_at) }
+      it 'does not send activity events' do
+        expect { subject.convert_full }.to_not(
+          change do
+            ActivityEvent.where(
+              event: [
+                Activity::Referrals::ReferrerConvertedFull::EVENT,
+                Activity::Referrals::ReferredConvertedFull::EVENT
+              ]
+            ).count
+          end
         )
+      end
+    end
+
+    context 'for a users referral link' do
+      let!(:referral_log) do
+        create :referral_log, token: token, referred_user: user
+      end
+
+      context 'when given a valid user and referral token' do
+        it 'sends activity events' do
+          expect { subject.convert_full }.to(
+            change do
+              ActivityEvent.where(
+                event: [
+                  Activity::Referrals::ReferrerConvertedFull::EVENT,
+                  Activity::Referrals::ReferredConvertedFull::EVENT
+                ]
+              ).count
+            end.by(2)
+          )
+        end
+
+        it 'marks the referral log as converted fully' do
+          expect { subject.convert_full }.to change {
+              referral_log.reload.converted_full_at
+            }
+            .from(nil)
+            .to(a_kind_of(Time))
+        end
+
+        it 'sets a process_on date' do
+          expect { subject.convert_full }.to change {
+              referral_log.reload.process_on
+            }
+            .from(nil)
+            .to(Date.current + 1.week)
+        end
+
+        it 'processes the parent links fraud analysis' do
+          analyzer_double = instance_double('::Fraud::Referrals::LinkAnalyzer')
+          expect(::Fraud::Referrals::LinkAnalyzer).to receive(:new)
+            .with(referral_log.referral_link) { analyzer_double }
+          expect(analyzer_double).to receive(:process)
+
+          subject.convert_full
+        end
+      end
+
+      context 'when the log was created too long ago' do
+        let(:referral_offer) do
+          create :referral_offer,
+                 day_limit_from_impression_to_conversion_trigger: 20
+        end
+        let!(:referral_log) do
+          create :referral_log,
+                 referral_offer: referral_offer,
+                 converted_at: 21.days.ago,
+                 token: token
+        end
+
+        it 'does not mark the log as converted or associate an account' do
+          expect { subject.convert }.to_not(
+            change { ReferralLog.pluck(:converted_full_at, :invalidated_at) }
+          )
+        end
       end
     end
   end

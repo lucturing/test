@@ -88,6 +88,24 @@ RSpec.describe Referrals::Payout do
       end
     end
 
+    context 'affiliate' do
+      let(:link) do
+        create :referral_link, referral_offer: offer, owner: create(:affiliate)
+      end
+
+      it 'does not attempt to make a payout to referrer' do
+        expect { subject.process }.to_not(
+          change { [InternalAdjustment.where.not(to: referred.accounts).count] }
+        )
+      end
+
+      it 'pays out the referred user' do
+        expect { subject.process }.to (
+          change { InternalAdjustment.where(to: referred.accounts).count }.by(1)
+        )
+      end
+    end
+
     context 'referrer account ineligible' do
       before { referrer_account.update!(close_requested_at: Time.current) }
 

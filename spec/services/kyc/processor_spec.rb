@@ -1,11 +1,19 @@
 require 'rails_helper'
 
 RSpec.describe Kyc::Processor do
+  include ActiveJob::TestHelper
+
   let(:person_app) { create :person_application, user: create(:user) }
+  let(:partner_app) do
+    create :person_application,
+           awaiting_documentation: false,
+           user: create(:user)
+  end
+
   let!(:account_app) do
     create :account_application,
            status: 'manual_review',
-           person_application_ids: [person_app.id]
+           person_application_ids: [person_app.id, partner_app.id]
   end
   let(:datum) do
     create :kyc_datum,
@@ -30,32 +38,12 @@ RSpec.describe Kyc::Processor do
           .to(true)
       end
 
-      it 'creates a documentation request' do
-        expect { subject.process }.to(
-          change { DocumentationRequest.count }.by(1)
-        )
-
-        expect(
-          DocumentationRequest.find_by(source: person_app)
-        ).to have_attributes(
-          user: person_app.user,
-          file_request_link: 'https://app.box.com/a link!',
-          requested_documents: [Kyc::ManualReview::OutcomeMapper::GOVT_ID_COPY],
-          internal_note:
-            "Automatically triggered by manual review for PersonApplication #{person_app.id}"
-        )
-      end
-
-      it 'sends an email for documentation request' do
-        mail_double = double('its a mail', deliver: :true)
-        expect(DocumentationRequestMailer).to receive(
-            :application_manual_review
-          )
-          .with(user: person_app.user, doc_req: a_kind_of(DocumentationRequest))
-          .and_return(mail_double)
-        expect(mail_double).to receive(:deliver)
-
-        subject.process
+      it 'enqueues the notifier job' do
+        Timecop.freeze do
+          expect { subject.process }.to have_enqueued_job(Kyc::NotifierJob)
+            .at(2.minutes.from_now)
+            .with(account_application_id: account_app.id)
+        end
       end
 
       context 'datum has already been processed' do
@@ -81,13 +69,9 @@ RSpec.describe Kyc::Processor do
                    "Automatically triggered by manual review for PersonApplication #{person_app.id}"
         end
 
-        it 'does not create a documentation request' do
-          expect(DocumentationRequestMailer).to_not(
-            receive(:application_manual_review)
-          )
-          expect { subject.process }.to_not(
-            change { DocumentationRequest.count }
-          )
+        it 'does not enqueue the notifier job' do
+          expect(Kyc::NotifierJob).to_not receive(:perform_later)
+          subject.process
         end
       end
     end

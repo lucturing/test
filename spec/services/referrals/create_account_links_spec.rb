@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Referrals::CreateLinks do
+RSpec.describe Referrals::CreateAccountLinks do
   let!(:account) { create :account }
 
   subject { described_class.new(account: account) }

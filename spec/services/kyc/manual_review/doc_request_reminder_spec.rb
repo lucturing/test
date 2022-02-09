@@ -2,22 +2,34 @@ require 'rails_helper'
 
 RSpec.describe Kyc::ManualReview::DocRequestReminder do
   let!(:user) { create(:user) }
+  let!(:partner) { create(:user) }
   let!(:account_app) do
     create :account_application,
            status: Treasury::Utils::MANUAL_REVIEW,
-           person_application_ids: [doc_req.source.id]
+           person_application_ids: [doc_req.source.id, partner_app.id]
   end
+
+  let!(:user_app) do
+    create :person_application, awaiting_documentation: true, user: user
+  end
+
+  let!(:partner_app) do
+    create :person_application, awaiting_documentation: false, user: partner
+  end
+
   let!(:doc_req) do
     create(
       :documentation_request,
       user: user,
       folder_id: 'folder_ID',
-      sent_at: sent_at
+      sent_at: sent_at,
+      source: user_app
     )
   end
+
   let(:sent_at) { 3.days.ago }
   let(:content_modified_at) { '2012-12-12T10:53:43-08:00' }
-  subject { described_class.new(doc_req) }
+  subject { described_class.new(account_application: account_app) }
 
   let(:process) { subject.process }
 
@@ -40,14 +52,26 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
                 }
               }
       end
+
       it 'resends the documentation request mailer' do
         doc_mailer_double = double('hi im mail', deliver: :true)
+
         expect(DocumentationRequestMailer).to receive(
             :application_manual_review
           )
           .with(user: user, doc_req: doc_req, reminder: true)
           .and_return(doc_mailer_double)
         expect(doc_mailer_double).to receive(:deliver)
+        process
+      end
+
+      it 'resends the partner mailer' do
+        partner_mailer_double =
+          double('hi im mail for the partner', deliver: :true)
+        expect(DocumentationRequestMailer).to receive(:partner_manual_review)
+          .with(user: partner_app.user)
+          .and_return(partner_mailer_double)
+        expect(partner_mailer_double).to receive(:deliver)
         process
       end
 
@@ -79,7 +103,7 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
         end
 
         it 'marks the doc_req as completed' do
-          expect { process }.to change { doc_req.completed_at }
+          expect { process }.to change { doc_req.reload.completed_at }
             .from(nil)
             .to(account_app.updated_at)
         end
@@ -97,7 +121,7 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
         end
 
         it 'marks the doc_req as completed' do
-          expect { process }.to change { doc_req.completed_at }
+          expect { process }.to change { doc_req.reload.completed_at }
             .from(nil)
             .to(account_app.updated_at)
         end
@@ -115,7 +139,7 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
         end
 
         it 'marks the doc_req as completed' do
-          expect { process }.to change { doc_req.completed_at }
+          expect { process }.to change { doc_req.reload.completed_at }
             .from(nil)
             .to(account_app.updated_at)
         end
@@ -144,7 +168,7 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
       end
 
       it 'marks the doc_req as completed' do
-        expect { process }.to change { doc_req.completed_at }
+        expect { process }.to change { doc_req.reload.completed_at }
           .from(nil)
           .to(Time.parse(content_modified_at))
       end
@@ -157,14 +181,15 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
           :documentation_request,
           user_id: user.id,
           folder_id: nil,
-          sent_at: sent_at
+          sent_at: sent_at,
+          source: user_app
         )
       end
 
       it 'raises an error' do
         expect { process }.to raise_error(
           described_class::FatalError,
-          "Folder ID is missing from DocumentationRequest #{doc_req.id}"
+          'Folder ID is missing'
         )
       end
     end

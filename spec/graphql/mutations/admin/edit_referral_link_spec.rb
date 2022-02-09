@@ -34,7 +34,7 @@ describe Mutations::Admin::EditReferralLink do
         end
 
         it 'wont update the timestamp if its already deactivated' do
-          Timecop.freeze do
+          Timecop.freeze(Time.current.beginning_of_minute) do
             referral_link.update(deactivated_at: 1.hours.ago)
             r = subject.resolve(id: referral_link.id, status: 'deactivate')
             expect(r.referral_link.deactivated_at).to eq 1.hours.ago
@@ -60,7 +60,7 @@ describe Mutations::Admin::EditReferralLink do
 
     context 'snoooooze' do
       it 'snoozes the referral links auto flagging' do
-        Timecop.freeze do
+        Timecop.freeze(Time.current.beginning_of_minute) do
           r =
             subject.resolve(id: referral_link.id, snooze_until: 1.days.from_now)
           expect(r).to eq OpenStruct.new(
