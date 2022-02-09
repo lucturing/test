@@ -8,7 +8,9 @@ module Mailers
       if id.present?
         send_reminder
       else
-        remindable_requests.each { |req| self.class.perform_later(id: req.id) }
+        remindable_apps.each do |account_app|
+          self.class.perform_later(id: account_app.id)
+        end
       end
     end
 
@@ -17,9 +19,10 @@ module Mailers
     attr_reader :retry_count, :id
 
     def send_reminder
-      doc_req = DocumentationRequest.find_by(id: id)
+      app = AccountApplication.find_by(id: id)
       begin
-        Kyc::ManualReview::DocRequestReminder.new(doc_req).process
+        Kyc::ManualReview::DocRequestReminder.new(account_application: app)
+          .process
       rescue Kyc::ManualReview::DocRequestReminder::RetriableError => e
         if retry_count > MANUAL_RETRY_LIMIT
           ErrorLog.create(
@@ -28,29 +31,27 @@ module Mailers
             data: {
               retry_count: retry_count
             },
-            source: doc_req
+            source: app
           )
         else
           self
             .class
             .set(wait: 5.minutes)
-            .perform_later(id: doc_req.id, retry_count: retry_count + 1)
+            .perform_later(id: app.id, retry_count: retry_count + 1)
         end
       rescue Kyc::ManualReview::DocRequestReminder::FatalError => e
         ErrorLog.create(
           location: "#{self.class}#process",
           message: e.message,
-          source: doc_req
+          source: app
         )
         return false
       end
     end
 
-    def remindable_requests
-      @remindable_requests ||=
-        DocumentationRequest
-          .where('sent_at <= ?', Date.current - 3.days)
-          .where(reminder_sent_at: nil, completed_at: nil)
+    def remindable_apps
+      @remindable_apps ||=
+        AccountApplication.where(send_manual_review_reminders_on: Date.current)
     end
   end
 end

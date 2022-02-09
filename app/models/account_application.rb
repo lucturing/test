@@ -79,6 +79,11 @@ class AccountApplication < ApplicationRecord
     @person_applications ||= PersonApplication.where(id: person_application_ids)
   end
 
+  def documentation_requests
+    @documentation_requests ||=
+      DocumentationRequest.where(source: person_applications)
+  end
+
   def vault_client
     @vault_client ||= Vault::Client.new(context: bank_client)
   end

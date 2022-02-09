@@ -9,16 +9,6 @@ module Kyc
       end
 
       def process
-        # add an attribute onto account applications for send_reminders_on date
-        # this process method should use Date.today + 3.days.from_now and set that after figuring out
-        # the documentation requests. the doc request reminder job should do
-        # account application.where(send_reminders_on: Date.current)
-        # should also then go from account application -> person application and send the
-        # appropreate email reminders based on the person applications document request status
-
-        # if all_doc_req_for_account_application.completed? send NOTHING.
-        # if not_all are completed send mailerzs
-
         RedisMutex.with_lock("#{self.class.name}.handle_manual_review.#{id}") do
           if account_application.reload.manual_review_mailers_sent_at.present?
             return true
@@ -65,7 +55,8 @@ module Kyc
           end
 
           account_application.update(
-            manual_review_mailers_sent_at: Time.current
+            manual_review_mailers_sent_at: Time.current,
+            send_manual_review_reminders_on: 3.days.from_now
           )
         end
       end

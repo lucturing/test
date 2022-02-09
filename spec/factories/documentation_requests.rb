@@ -4,6 +4,7 @@
 #
 #  id                  :bigint           not null, primary key
 #  completed_at        :datetime
+#  docs_uploaded_at    :datetime
 #  file_request_link   :string
 #  internal_note       :string
 #  reminder_sent_at    :datetime
