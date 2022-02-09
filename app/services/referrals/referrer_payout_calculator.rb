@@ -23,7 +23,7 @@ module Referrals
     end
 
     def get_utilization
-      return nil unless owner.is_a?(User)
+      return 0 unless owner.is_a?(User)
 
       InternalAdjustment
         .where(

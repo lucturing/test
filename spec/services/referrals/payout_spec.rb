@@ -95,13 +95,7 @@ RSpec.describe Referrals::Payout do
 
       it 'does not attempt to make a payout to referrer' do
         expect { subject.process }.to_not(
-          change { [InternalAdjustment.count, log.reload.processed_at] }
-        )
-      end
-
-      it 'does not create an internal adjustment for referrer' do
-        expect { subject.process }.to_not(
-          change { InternalAdjustment.where(to: referrer.accounts).count }
+          change { [InternalAdjustment.where.not(to: referred.accounts).count] }
         )
       end
 

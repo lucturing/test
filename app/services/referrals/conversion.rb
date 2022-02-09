@@ -41,8 +41,8 @@ module Referrals
     end
 
     def convert_full
-      return unless existing_referral_log.referral_link.owner.is_a?(User)
       return if user.blank? || existing_referral_log.blank?
+      return unless existing_referral_log.referral_link&.owner&.is_a?(User)
 
       # These records should get expired daily, but just in case:
       return if existing_referral_log.conversion_expired?
