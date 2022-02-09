@@ -1,6 +1,7 @@
 module Types
   class AdminReferralLinkType < BaseObject
     field :id, ID, null: true
+    field :admin_note, String, null: true
     field :deactivated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :flag_level, String, null: true
     field :flagged_at, GraphQL::Types::ISO8601DateTime, null: true
