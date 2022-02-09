@@ -14,9 +14,7 @@ RSpec.describe AccountApplicationMailer, type: :mailer do
     end
 
     it 'renders the headers' do
-      expect(mail.subject).to eq(
-        'Meet your new Zeta Joint Card & Joint Account'
-      )
+      expect(mail.subject).to eq("You're Approved - Welcome to Zeta")
       expect(mail.to).to eq([user.delivery_email])
       expect(mail.from).to eq(['hello@askzeta.com'])
     end

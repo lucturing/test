@@ -27,7 +27,7 @@ class AccountApplicationMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: '"Aditi, CEO of Zeta" <hello@askzeta.com>',
-      subject: 'Meet your new Zeta Joint Card & Joint Account'
+      subject: "You're Approved - Welcome to Zeta"
     )
   end
 
