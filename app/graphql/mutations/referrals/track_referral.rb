@@ -72,7 +72,7 @@ module Mutations
 
         if log.persisted?
           OpenStruct.new(
-            referrer_name: link.owner.first_name,
+            referrer_name: log.referrer_name,
             referral_token: log.token,
             referred_amount_in_cents:
               link.referral_offer.referred_payout_in_cents,

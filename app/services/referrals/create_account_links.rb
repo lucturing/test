@@ -1,5 +1,5 @@
 module Referrals
-  class CreateLinks
+  class CreateAccountLinks
     def initialize(account:)
       @account = account
     end

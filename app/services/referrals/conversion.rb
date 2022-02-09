@@ -23,6 +23,7 @@ module Referrals
       return if existing_referral_log.impression_expired?
 
       log_blank_account_conversion if account.blank?
+
       RedisMutex.with_lock("#{self.class.name}.convert.#{account.id}") do
         if existing_referral_log.converted_at.blank?
           if existing_referral_log.update(
@@ -41,6 +42,7 @@ module Referrals
 
     def convert_full
       return if user.blank? || existing_referral_log.blank?
+      return unless existing_referral_log.referral_link&.owner&.is_a?(User)
 
       # These records should get expired daily, but just in case:
       return if existing_referral_log.conversion_expired?
