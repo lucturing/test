@@ -97,6 +97,8 @@ class Admin::MailController < AdminController
               ]
             )
         )
+      elsif params[:t] == 'partner_manual_review'
+        DocumentationRequestMailer.partner_manual_review(user: User.first)
       elsif params[:t] == 'converted'
         ReferralMailer.converted(
           recipient:

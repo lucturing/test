@@ -18,6 +18,8 @@
 #
 class PersonApplication < ApplicationRecord
   belongs_to :user
+  has_one :kyc_datum
+  has_one :documentation_request, as: :source
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
