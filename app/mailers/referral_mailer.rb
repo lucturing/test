@@ -90,4 +90,26 @@ class ReferralMailer < ApplicationMailer
       subject: subject
     )
   end
+
+  def deactivated_referral_link(recipient:)
+    @recipient = recipient
+
+    headers['X-MC-Tags'] = 'deactivated-referral-link'
+    if recipient.is_a?(User) && recipient.persisted?
+      EmailLog.create(
+        user: recipient,
+        email: recipient.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    subject = 'Referral Review'
+
+    mail(
+      to: recipient.delivery_email,
+      from: 'Team Zeta <concierge@askzeta.com>',
+      subject: subject
+    )
+  end
 end

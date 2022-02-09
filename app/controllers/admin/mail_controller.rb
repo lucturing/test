@@ -115,6 +115,14 @@ class Admin::MailController < AdminController
                 )
             )
         )
+      elsif params[:t] == 'deactivated_referral_link'
+        ReferralMailer.deactivated_referral_link(
+          recipient:
+            OpenStruct.new(
+              delivery_email: 'test@askzeta.com',
+              first_name: 'Todd'
+            )
+        )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: user)
       elsif params[:t] == 'card_sent'
