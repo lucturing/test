@@ -65,6 +65,7 @@
 
 class User < ApplicationRecord
   include ProductTestable
+  include ReferralOwnerable
 
   LOGIN_RETRY_LIMIT = 5
   TWO_FACTOR_EXPIRATION = 5
@@ -126,8 +127,6 @@ class User < ApplicationRecord
   has_many :payment_digests
   has_many :risk_datum, as: :source
   has_many :link_logs
-  has_many :referral_links, as: :owner
-  has_many :referral_logs, through: :referral_links
 
   %i[
     first_name
@@ -657,18 +656,6 @@ class User < ApplicationRecord
     else
       nil
     end
-  end
-
-  def active_referral_offer
-    @active_referral_offer ||= active_referral_link&.referral_offer
-  end
-
-  def active_referral_link
-    @active_referral_link ||= referral_links.active.first
-  end
-
-  def referral_share_link
-    active_referral_link&.share_url
   end
 
   def lock_title

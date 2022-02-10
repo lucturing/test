@@ -47,6 +47,8 @@ module Referrals
     end
 
     def pay_referrer
+      return unless referrer.is_a?(User)
+
       if referrer_account.blank?
         return(
           create_error_log(
@@ -138,7 +140,13 @@ module Referrals
 
     def referrer_account
       # TODO: Update this logic once we allow users to choose their disbursement account
-      @referrer_account ||= referrer.accounts.open.not_pending_closure.fbo.first
+      @referrer_account ||=
+        case referrer
+        when User
+          referrer.accounts.open.not_pending_closure.fbo.first
+        else
+          nil
+        end
     end
 
     def referrer

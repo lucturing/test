@@ -57,6 +57,9 @@ class ReferralLink < ApplicationRecord
             reason: reason
           }
         )
+        if owner.is_a?(User)
+          ReferralMailer.deactivated_referral_link(recipient: owner).deliver
+        end
       end
     end
   end

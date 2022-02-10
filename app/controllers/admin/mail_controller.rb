@@ -97,6 +97,8 @@ class Admin::MailController < AdminController
               ]
             )
         )
+      elsif params[:t] == 'partner_manual_review'
+        DocumentationRequestMailer.partner_manual_review(user: User.first)
       elsif params[:t] == 'converted'
         ReferralMailer.converted(
           recipient:
@@ -113,6 +115,14 @@ class Admin::MailController < AdminController
                     OpenStruct.new(first_name: 'Geralt')
                   ]
                 )
+            )
+        )
+      elsif params[:t] == 'deactivated_referral_link'
+        ReferralMailer.deactivated_referral_link(
+          recipient:
+            OpenStruct.new(
+              delivery_email: 'test@askzeta.com',
+              first_name: 'Todd'
             )
         )
       elsif params[:t] == 'use_card_reminder'

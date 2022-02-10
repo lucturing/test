@@ -18,36 +18,51 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
     ].map do |dr|
       create :account_application,
              status: Treasury::Utils::MANUAL_REVIEW,
-             person_application_ids: [dr.source.id]
+             person_application_ids: [dr.source.id],
+             send_manual_review_reminders_on: Date.current
     end
   end
-  let!(:unsent) { create :documentation_request, :with_folder_id }
+  let!(:unsent) do
+    create :documentation_request,
+           :with_folder_id,
+           source: create(:person_application, awaiting_documentation: true)
+  end
   let!(:sent) do
-    create :documentation_request, :with_folder_id, sent_at: three_days_ago
+    create :documentation_request,
+           :with_folder_id,
+           sent_at: three_days_ago,
+           source: create(:person_application, awaiting_documentation: true)
   end
   let!(:completed) do
     create :documentation_request,
            :with_folder_id,
            sent_at: three_days_ago,
-           completed_at: 1.day.ago
+           completed_at: 1.day.ago,
+           source: create(:person_application, awaiting_documentation: true)
   end
   let!(:sent_yesterday) do
-    create :documentation_request, :with_folder_id, sent_at: 1.day.ago
+    create :documentation_request,
+           :with_folder_id,
+           sent_at: 1.day.ago,
+           source: create(:person_application, awaiting_documentation: true)
   end
   let!(:sent_last_week) do
     create :documentation_request,
            :with_folder_id,
-           sent_at: three_days_ago - 1.week
+           sent_at: three_days_ago - 1.week,
+           source: create(:person_application, awaiting_documentation: true)
   end
   let!(:reminder_sent) do
     create :documentation_request,
            :with_folder_id,
            sent_at: three_days_ago,
-           reminder_sent_at: Date.current
+           reminder_sent_at: Date.current,
+           source: create(:person_application, awaiting_documentation: true)
   end
 
   context 'with a documentation request ID' do
     let(:api_response) { build :box_api_response }
+    let(:app) { sent.source.account_application }
 
     before do
       allow_any_instance_of(Vault::Adapters::Box).to receive(:get).and_return(
@@ -57,9 +72,9 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
 
     it 'resends the request email' do
       expect(Kyc::ManualReview::DocRequestReminder).to receive(:new)
-        .with(sent)
+        .with(account_application: app)
         .and_call_original
-      expect { perform[sent.id] }.to(
+      expect { perform[app.id] }.to(
         change { sent.reload.reminder_sent_at }.from(nil)
       )
     end
@@ -69,9 +84,9 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
 
       it 'reenqueues the job' do
         Timecop.freeze do
-          expect { perform[sent.id] }.to enqueue_job(described_class)
+          expect { perform[app.id] }.to enqueue_job(described_class)
             .at(5.minutes.from_now)
-            .with(id: sent.id, retry_count: 1)
+            .with(id: app.id, retry_count: 1)
             .on_queue(:low)
         end
       end
@@ -80,10 +95,10 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
         let(:retry_count) { 6 }
 
         it 'creates an error log' do
-          expect { perform[sent.id] }.to_not enqueue_job(described_class)
+          expect { perform[app.id] }.to_not enqueue_job(described_class)
           expect(ErrorLog.last).to have_attributes(
             location: "#{described_class}#process",
-            source: sent,
+            source: app,
             message: 'Box API could not be reached successfully (status 401).',
             data: {
               'retry_count' => 6
@@ -94,21 +109,24 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
     end
 
     context 'with a missing folder ID' do
-      let!(:bad_req) { create :documentation_request, sent_at: three_days_ago }
-      let!(:account_app) do
+      let!(:bad_req) do
+        create :documentation_request,
+               sent_at: three_days_ago,
+               source: create(:person_application, awaiting_documentation: true)
+      end
+      let!(:app) do
         create :account_application,
                status: Treasury::Utils::MANUAL_REVIEW,
                person_application_ids: [bad_req.source.id]
       end
       it 'creates an error log' do
-        expect { perform[bad_req.id] }.to_not(
+        expect { perform[app.id] }.to_not(
           change { bad_req.reload.reminder_sent_at }.from(nil)
         )
         expect(ErrorLog.last).to have_attributes(
           location: "#{described_class}#process",
-          source: bad_req,
-          message:
-            "Folder ID is missing from DocumentationRequest #{bad_req.id}",
+          source: app,
+          message: 'Folder ID is missing',
           data: {}
         )
       end
@@ -116,12 +134,37 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
   end
 
   context 'without a documentation request ID' do
-    it 'enqueues jobs to resend doc requests' do
+    let!(:send_reminder_tomorrow) do
+      create :documentation_request,
+             :with_folder_id,
+             sent_at: three_days_ago,
+             source: create(:person_application, awaiting_documentation: true)
+    end
+    let!(:app) do
+      create :account_application,
+             status: Treasury::Utils::MANUAL_REVIEW,
+             person_application_ids: [send_reminder_tomorrow.source.id],
+             send_manual_review_reminders_on: 1.day.from_now
+    end
+
+    it 'enqueues jobs to resend doc requests w/a reminder date of today' do
       expect { perform[nil] }.to enqueue_job(described_class)
-        .with(id: sent.id)
-        .with(id: sent_last_week.id)
+        .with(id: unsent.source.account_application.id)
+        .with(id: sent.source.account_application.id)
+        .with(id: completed.source.account_application.id)
+        .with(id: sent_yesterday.source.account_application.id)
+        .with(id: sent_last_week.source.account_application.id)
+        .with(id: reminder_sent.source.account_application.id)
         .exactly(:once)
         .on_queue(:low)
+    end
+
+    it 'does not send reminders for account applications with a reminder date that is not today' do
+      expect { perform[nil] }.to_not(
+        enqueue_job(described_class).with(
+          id: send_reminder_tomorrow.source.account_application.id
+        )
+      )
     end
   end
 

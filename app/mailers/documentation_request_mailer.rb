@@ -25,4 +25,26 @@ class DocumentationRequestMailer < ApplicationMailer
       subject: subject
     )
   end
+
+  def partner_manual_review(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'partner-manual-review'
+
+    if user.is_a?(User) && user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    subject = 'Zeta Joint Cards Application Review - Documentation Needed'
+
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: subject
+    )
+  end
 end
