@@ -3,7 +3,7 @@ module Activity
     class ReferredReminder < Activity::Base
       include ApplicationHelper
 
-      EVENT = 'referrer_reminder'
+      EVENT = 'referred_reminder'
 
       def process
         title =
