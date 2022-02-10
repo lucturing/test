@@ -36,7 +36,8 @@ module CheckDeposits
       end
 
       def is_lockable_situation?
-        check_deposit.tp_error&.downcase&.include?(THE_FED)
+        check_deposit.tp_status == 'error' &&
+          check_deposit.tp_error&.downcase&.include?(THE_FED)
       end
 
       def reason
