@@ -114,4 +114,8 @@ class Conversation < ApplicationRecord
         cx_emails.order(:created_at).first
       end
   end
+
+  def user_names
+    users.map { |u| "#{u.full_name}" }.join(' & ')
+  end
 end

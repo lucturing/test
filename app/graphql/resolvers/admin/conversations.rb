@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Conversations < BaseResolver
-      PER_PAGE = 15
+      PER_PAGE = 30
 
       argument :filter, String, required: false
       argument :sub_filter, String, required: false
@@ -10,9 +10,17 @@ module Resolvers
                ID,
                required: false,
                description: 'If you want conversations for a specific user'
+      argument :search, String, required: false
+
       type Types::AdminConversationsPaginationType, null: true
 
-      def resolve(filter: 'open', sub_filter: nil, page: 1, user_id: nil)
+      def resolve(
+        filter: 'open',
+        sub_filter: nil,
+        page: 1,
+        user_id: nil,
+        search: nil
+      )
         unless current_admin
           return(
             OpenStruct.new(
@@ -60,6 +68,46 @@ module Resolvers
           )
         end
 
+        # if search.present?
+        #   search_param = "%#{search}%"
+
+        #   pfm_user_ids =
+        #     PfmUser
+        #       .where(
+        #         'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ?',
+        #         search_param,
+        #         search_param,
+        #         search_param
+        #       )
+        #       .pluck(:id)
+
+        #   return empty_response unless pfm_user_ids.count > 0
+
+        #   user_ids =
+        #     Profile
+        #       .where('legal_first_name ILIKE ?', search_param)
+        #       .pluck(:user_id)
+
+        #   users =
+        #     ::User
+        #       .where(pfm_user_id: pfm_user_ids)
+        #       .or(::User.where(id: user_ids))
+
+        #   return empty_response unless users.present?
+
+        #   convos = users.map { |u| u.conversations }
+
+        #   return(
+        #     OpenStruct.new(
+        #       conversations: convos,
+        #       page_count: 1,
+        #       unread_conversations: convos.unread.count,
+        #       in_progress_conversations: convos.in_progress_unread.count,
+        #       waiting_on_cx: convos.waiting_on_cx.count
+        #     )
+        #   )
+        # end
+
         convos = ::Conversation.where(helpdesk: true)
 
         support_convos =
@@ -92,7 +140,9 @@ module Resolvers
         end
 
         convos_to_render =
-          ::Conversation.where(id: convos.pluck(:id)).order(updated_at: :desc)
+          ::Conversation
+            .where(id: convos.pluck(:id))
+            .order(updated_at: :desc)
             .paginate(page: page, per_page: PER_PAGE)
 
         return(
@@ -103,6 +153,16 @@ module Resolvers
             in_progress_conversations: in_progress_convo_count,
             waiting_on_cx: waiting_on_cx_count
           )
+        )
+      end
+
+      def empty_response
+        OpenStruct.new(
+          ::Conversation.none,
+          page_count: 1,
+          unread_conversations: 0,
+          in_progress_conversations: 0,
+          waiting_on_cx: 0
         )
       end
     end
