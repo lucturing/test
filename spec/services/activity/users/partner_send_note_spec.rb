@@ -40,6 +40,10 @@ RSpec.describe Activity::Users::PartnerSendNote do
       let(:team) { account.team }
     end
 
+    it_behaves_like 'it creates a todo alert' do
+      let(:cta) { 'Say 👋.' }
+    end
+
     it 'does not send the mailer for the primary user' do
       expect(UserMailer).to_not receive(:partner_claimed)
       subject.process
