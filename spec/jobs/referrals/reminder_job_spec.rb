@@ -10,6 +10,13 @@ RSpec.describe Referrals::ReminderJob, type: :job do
     create :referral_log, :converted, converted_at: 20.days.ago
   end
 
+  let!(:affiliate_conversion) do
+    create :referral_log,
+           :converted,
+           converted_at: 20.days.ago,
+           referral_link: create(:referral_link, owner: create(:affiliate))
+  end
+
   let!(:other_conversion) do
     create :referral_log, :converted, converted_at: 40.days.ago
   end

@@ -16,6 +16,8 @@ module Referrals
           SECOND_REMINDER.days.ago.to_date
         )
         .each do |log|
+          next unless log.referral_link&.owner&.is_a?(User)
+
           ActivityEvent.create(
             log
               .referred_account
