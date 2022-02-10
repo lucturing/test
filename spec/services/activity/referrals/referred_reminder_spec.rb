@@ -26,7 +26,7 @@ RSpec.describe Activity::Referrals::ReferredReminder do
 
   describe 'constants' do
     it 'has the correct value for EVENT' do
-      expect(described_class::EVENT).to eq 'referrer_reminder'
+      expect(described_class::EVENT).to eq 'referred_reminder'
     end
   end
 

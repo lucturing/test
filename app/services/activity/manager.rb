@@ -79,7 +79,7 @@ module Activity
         Activity::Referrals::ReferredConvertedFull,
       referral_referrer_converted_full:
         Activity::Referrals::ReferrerConvertedFull,
-      referrer_reminder: Activity::Referrals::ReferredReminder,
+      referred_reminder: Activity::Referrals::ReferredReminder,
       second_opt_in_reminder: Activity::FboMigration::SecondOptInReminder,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
       third_opt_in_reminder: Activity::FboMigration::ThirdOptInReminder,
