@@ -298,7 +298,10 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           let!(:partner_sendnote) do
             create :activity_event,
                    user: primary_user,
-                   event: Activity::Users::PartnerSendNote::EVENT
+                   event: Activity::Users::PartnerSendNote::EVENT,
+                   meta: {
+                     id: account.id
+                   }
           end
 
           it 'creates only a Activity::Accounts::Approved event' do
@@ -319,7 +322,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
                       .count
                   ]
                 end
-                .from([0, 0, 0])
+                .from([1, 0, 0])
                 .to([1, 1, 1])
             )
           end
