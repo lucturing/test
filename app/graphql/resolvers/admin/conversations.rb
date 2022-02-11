@@ -21,32 +21,12 @@ module Resolvers
         user_id: nil,
         search: nil
       )
-        unless current_admin
-          return(
-            OpenStruct.new(
-              conversations: [],
-              page_count: 1,
-              unread_conversations: 0,
-              in_progress_conversations: 0,
-              waiting_on_cx: 0
-            )
-          )
-        end
+        return empty_response unless current_admin
 
         if user_id.present?
           user = ::User.find_by(id: user_id)
 
-          unless user.present?
-            return(
-              OpenStruct.new(
-                conversations: [],
-                page_count: 1,
-                unread_conversations: 0,
-                in_progress_conversations: 0,
-                waiting_on_cx: 0
-              )
-            )
-          end
+          return empty_response unless user.present?
 
           convos =
             user.conversations.where(
@@ -67,46 +47,6 @@ module Resolvers
             )
           )
         end
-
-        # if search.present?
-        #   search_param = "%#{search}%"
-
-        #   pfm_user_ids =
-        #     PfmUser
-        #       .where(
-        #         'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ?',
-        #         search_param,
-        #         search_param,
-        #         search_param
-        #       )
-        #       .pluck(:id)
-
-        #   return empty_response unless pfm_user_ids.count > 0
-
-        #   user_ids =
-        #     Profile
-        #       .where('legal_first_name ILIKE ?', search_param)
-        #       .pluck(:user_id)
-
-        #   users =
-        #     ::User
-        #       .where(pfm_user_id: pfm_user_ids)
-        #       .or(::User.where(id: user_ids))
-
-        #   return empty_response unless users.present?
-
-        #   convos = users.map { |u| u.conversations }
-
-        #   return(
-        #     OpenStruct.new(
-        #       conversations: convos,
-        #       page_count: 1,
-        #       unread_conversations: convos.unread.count,
-        #       in_progress_conversations: convos.in_progress_unread.count,
-        #       waiting_on_cx: convos.waiting_on_cx.count
-        #     )
-        #   )
-        # end
 
         convos = ::Conversation.where(helpdesk: true)
 
@@ -140,10 +80,44 @@ module Resolvers
         end
 
         convos_to_render =
-          ::Conversation
-            .where(id: convos.pluck(:id))
-            .order(updated_at: :desc)
-            .paginate(page: page, per_page: PER_PAGE)
+          ::Conversation.where(id: convos.pluck(:id)).order(updated_at: :desc)
+
+        if search.present?
+          if search.include?('user:')
+            criteria = search.gsub('user: ', '').gsub('user:', '')
+
+            return empty_response unless criteria.present?
+
+            user_ids =
+              PfmUser
+                .where(
+                  'first_name ilike ? OR last_name ilike ? OR email ilike ?',
+                  "%#{criteria}%",
+                  "%#{criteria}%",
+                  "%#{criteria}%"
+                )
+                .map(&:user)
+                .map(&:id)
+
+            convos_to_render =
+              convos_to_render
+                .joins(:user_conversations)
+                .where(user_conversations: { user_id: user_ids })
+          elsif search.include?('conversation:')
+            criteria =
+              search.gsub('conversation: ', '').gsub('conversation:', '')
+            convos_to_render =
+              convos_to_render.where(
+                'subject ilike ? OR label ilike ? OR sublabel ilike ?',
+                "%#{criteria}%",
+                "%#{criteria}%",
+                "%#{criteria}%"
+              )
+          end
+        end
+
+        convos_to_render =
+          convos_to_render.paginate(page: page, per_page: PER_PAGE)
 
         return(
           OpenStruct.new(
@@ -158,7 +132,7 @@ module Resolvers
 
       def empty_response
         OpenStruct.new(
-          ::Conversation.none,
+          conversations: ::Conversation.none,
           page_count: 1,
           unread_conversations: 0,
           in_progress_conversations: 0,
