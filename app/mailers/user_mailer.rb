@@ -53,25 +53,6 @@ class UserMailer < ApplicationMailer
     )
   end
 
-  def partner_claimed(user:)
-    @user = user
-    if user.persisted?
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: 'UserMailer',
-        mailer: 'partner_claimed'
-      )
-    end
-    @cta_url = messages_url
-    headers['X-MC-Tags'] = 'user-partner-claimed'
-    mail(
-      to: user.delivery_email,
-      from: 'Team Zeta <hello@askzeta.com>',
-      subject: "#{@user.partner&.first_name} has joined Zeta!"
-    )
-  end
-
   def welcome_part_two(user:)
     @user = user
     @cta_url = move_money_url

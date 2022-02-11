@@ -51,25 +51,6 @@ RSpec.describe Activity::Users::PartnerSendNote do
     it_behaves_like 'it creates a todo alert' do
       let(:cta) { 'Say 👋.' }
     end
-
-    it 'does not send the mailer for the primary user' do
-      expect(UserMailer).to_not receive(:partner_claimed)
-      subject.process
-    end
-
-    context 'user is not primary' do
-      let!(:user) { create(:user, :with_partner, user_type: 'partner') }
-      before { user.partner.update(user_type: 'primary') }
-
-      it 'sends the partner claimed mailer' do
-        mailer_obj = UserMailer.partner_claimed(user: user.partner)
-        expect(mailer_obj).to receive(:deliver)
-        expect(UserMailer).to receive(:partner_claimed).with(
-          user: user.partner
-        ).and_return mailer_obj
-        subject.process
-      end
-    end
   end
 
   describe '#process_async' do
