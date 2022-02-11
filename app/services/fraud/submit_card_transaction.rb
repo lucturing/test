@@ -6,6 +6,8 @@ module Fraud
     end
 
     def process
+      # @anna this fails constantly on preprod and is choking things up
+      return true if ENV['SERVER_ENV'] == 'preprod'
       return false unless tx.present?
 
       hold_results =
