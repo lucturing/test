@@ -36,12 +36,6 @@ module Activity
               team_id: account&.team&.id
             )
         ).create
-
-        if user.user_type != 'primary'
-          UserMailer.partner_claimed(
-            user: account&.primary_user || user.partner
-          ).deliver
-        end
       end
 
       def process_async
