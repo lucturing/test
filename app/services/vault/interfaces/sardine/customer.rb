@@ -13,7 +13,19 @@ module Vault
               checkpoints: %w[aml customer],
               flow: 'onboarding',
               sessionKey: params.session_key,
-              created_at: in_milliseconds(params.created_at),
+              created_at: in_milliseconds(params.created_at)
+            }
+          )
+        end
+
+        def submit_transaction_data(params:)
+          params = OpenStruct.new(params)
+
+          client.post_via_proxy(
+            resource: RESOURCE,
+            data: {
+              flow: 'new-transaction',
+              sessionKey: params.session_key,
               customer: {
                 id: params.user_id.to_s,
                 taxId: params.tin, # we need to proxy this
@@ -31,21 +43,6 @@ module Vault
                 emailAddress: params.email,
                 phone: params.phone_number,
                 isPhoneVerified: params.phone_verified?
-              }
-            }
-          )
-        end
-
-        def submit_transaction_data(params:)
-          params = OpenStruct.new(params)
-
-          client.post(
-            resource: RESOURCE,
-            data: {
-              flow: 'new-transaction',
-              sessionKey: params.session_key,
-              customer: {
-                id: params.user_id.to_s
               },
               transaction: {
                 createdAtMillis: in_milliseconds(params.created_at),
