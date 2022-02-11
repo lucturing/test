@@ -15,8 +15,8 @@ module Vault
       OPEN_TIMEOUT = 4
       GET_READ_TIMEOUT = 12
       GET_TOTAL_TIMEOUT = 12
-      POST_READ_TIMEOUT = 15
-      POST_TOTAL_TIMEOUT = 25
+      POST_READ_TIMEOUT = 20
+      POST_TOTAL_TIMEOUT = 30
 
       # Sometimes it takes the proxy up to 10 seconds to warm up;
       # adding this buffer to help prevent timeouts posting to TP
@@ -119,6 +119,10 @@ module Vault
             connection.options[:open_timeout] = OPEN_TIMEOUT
             connection.options[:read_timeout] = POST_READ_TIMEOUT
             connection.options[:timeout] = POST_TOTAL_TIMEOUT
+            connection.request(
+              :retry,
+              { methods: %i[post], exceptions: [Faraday::TimeoutError] }
+            )
           end
       end
 
@@ -143,6 +147,10 @@ module Vault
             connection.options[:open_timeout] = PROXY_OPEN_TIMEOUT
             connection.options[:read_timeout] = PROXY_POST_READ_TIMEOUT
             connection.options[:timeout] = PROXY_POST_TOTAL_TIMEOUT
+            connection.request(
+              :retry,
+              { methods: %i[post], exceptions: [Faraday::TimeoutError] }
+            )
           end
       end
     end
