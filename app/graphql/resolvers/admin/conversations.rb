@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Conversations < BaseResolver
-      PER_PAGE = 30
+      PER_PAGE = 20
 
       argument :filter, String, required: false
       argument :sub_filter, String, required: false
@@ -97,7 +97,10 @@ module Resolvers
                   "%#{criteria}%"
                 )
                 .map(&:user)
+                .compact
                 .map(&:id)
+
+            return empty_response if user_ids.empty?
 
             convos_to_render =
               convos_to_render
@@ -122,7 +125,7 @@ module Resolvers
         return(
           OpenStruct.new(
             conversations: convos_to_render,
-            page_count: (convos.count.to_f / PER_PAGE).ceil,
+            page_count: (convos_to_render.count.to_f / PER_PAGE).ceil,
             unread_conversations: unread_convo_count,
             in_progress_conversations: in_progress_convo_count,
             waiting_on_cx: waiting_on_cx_count
