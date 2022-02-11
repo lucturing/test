@@ -119,6 +119,8 @@ module Vault
             connection.options[:open_timeout] = OPEN_TIMEOUT
             connection.options[:read_timeout] = POST_READ_TIMEOUT
             connection.options[:timeout] = POST_TOTAL_TIMEOUT
+
+            # Sardine's APIs de-dupe incoming data
             connection.request(
               :retry,
               { methods: %i[post], exceptions: [Faraday::TimeoutError] }
@@ -147,6 +149,8 @@ module Vault
             connection.options[:open_timeout] = PROXY_OPEN_TIMEOUT
             connection.options[:read_timeout] = PROXY_POST_READ_TIMEOUT
             connection.options[:timeout] = PROXY_POST_TOTAL_TIMEOUT
+
+            # Sardine's APIs de-dupe incoming data
             connection.request(
               :retry,
               { methods: %i[post], exceptions: [Faraday::TimeoutError] }
