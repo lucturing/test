@@ -40,10 +40,12 @@ module Counterparties
             source: counterparty
           )
         else
-          Raven.capture_message(
-            "Counterparty ##{counterparty.id} could not be TP Enrolled",
-            extra: response.to_h
-          )
+          unless ENV['SERVER_ENV'] == 'preprod'
+            Raven.capture_message(
+              "Counterparty ##{counterparty.id} could not be TP Enrolled",
+              extra: response.to_h
+            )
+          end
           next
         end
       end
