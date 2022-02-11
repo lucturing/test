@@ -1,4 +1,5 @@
-pfmers = PfmUser.where('email NOT LIKE ?', 'invited-by-%')
+pfmers =
+  PfmUser.where('email NOT LIKE ?', 'invited-by-%').where.not(claimed_on: nil)
 total_pfm_user_count = pfmers.count
 
 qualifiers =
@@ -15,5 +16,6 @@ qualifiers =
 
 account_openers = qualifiers.select { |u| u.accounts.length > 0 }
 
+puts "Total claimed MM users: #{total_pfm_user_count} | Conversions: #{qualifiers.count} | Conversions w/Account: #{account_openers.count}"
 puts "MM users converted to JC users: #{((qualifiers.count / total_pfm_user_count.to_f) * 100).round(2)}%"
 puts "MM users converted to JC users w/an account at some point: #{((account_openers.count / total_pfm_user_count.to_f) * 100).round(2)}%"
