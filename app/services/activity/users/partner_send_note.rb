@@ -4,6 +4,8 @@ module Activity
       EVENT = 'partner_sendnote'
 
       def process
+        return unless account.present?
+
         partner_name = user.partners.map(&:first_name).to_sentence
 
         title = "Tell #{partner_name} you're here"
@@ -49,8 +51,7 @@ module Activity
       private
 
       def account
-        @account ||=
-          user.accounts.open.not_pending_closure.order(created_at: :desc).first
+        @account ||= Account.find_by(id: meta['id'])
       end
     end
   end

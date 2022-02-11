@@ -6,7 +6,15 @@ RSpec.describe Activity::Users::PartnerSendNote do
   let!(:account) do
     create(:account, owners: [user, user.partner], team: create(:team))
   end
-  let(:event) { ActivityEvent.new(user: user, event: 'partner_sendnote') }
+  let(:event) do
+    ActivityEvent.new(
+      user: user,
+      event: 'partner_sendnote',
+      meta: {
+        id: account.id
+      }
+    )
+  end
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'constants' do
