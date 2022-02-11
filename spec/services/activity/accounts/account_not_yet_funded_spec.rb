@@ -149,6 +149,172 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         subject.process
       end
     end
+
+    context '"days_since_open" == 15 in metadata' do
+      let(:meta) { { days_since_open: 15, id: account.id } }
+
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: 'Setting up goals is easy',
+          subtitle:
+            'Fund your Zeta Joint Account and start making progress towards your goals',
+          event: 'account_not_yet_funded',
+          team: account.team
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: 'Setting up goals is easy',
+            body:
+              'Fund your Zeta Joint Account and start making progress towards your goals',
+            event: 'account_not_yet_funded',
+            meta: {
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
+            }
+          )
+          .and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 22 in metadata' do
+      let(:meta) { { days_since_open: 22, id: account.id } }
+
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: '🚨 Action Required: Debit Cards Pending',
+          subtitle: 'Tap for more info',
+          event: 'account_not_yet_funded',
+          team: account.team
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: '🚨 Action Required: Debit Cards Pending',
+            body: 'Tap for more info',
+            event: 'account_not_yet_funded',
+            meta: {
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
+            }
+          )
+          .and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 30 in metadata' do
+      let(:meta) { { days_since_open: 30, id: account.id } }
+
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: 'Your virtual card is waiting  💳',
+          subtitle:
+            'Fund your Zeta Joint Account and start using your virtual card!',
+          event: 'account_not_yet_funded',
+          team: account.team
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: 'Your virtual card is waiting  💳',
+            body:
+              'Fund your Zeta Joint Account and start using your virtual card!',
+            event: 'account_not_yet_funded',
+            meta: {
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
+            }
+          )
+          .and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 45 in metadata' do
+      let(:meta) { { days_since_open: 45, id: account.id } }
+
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: '⚠️ Zeta Low Balance Alert',
+          subtitle: 'Tap to fund your Zeta Joint Account',
+          event: 'account_not_yet_funded',
+          team: account.team
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: '⚠️ Zeta Low Balance Alert',
+            body: 'Tap to fund your Zeta Joint Account',
+            event: 'account_not_yet_funded',
+            meta: {
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
+            }
+          )
+          .and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 60 in metadata' do
+      let(:meta) { { days_since_open: 60, id: account.id } }
+
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: 'It’s not you, it’s us 🤷',
+          subtitle:
+            'Wondering where your Zeta Joint Cards are? Tap for next steps',
+          event: 'account_not_yet_funded',
+          team: account.team
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: 'It’s not you, it’s us 🤷',
+            body:
+              'Wondering where your Zeta Joint Cards are? Tap for next steps',
+            event: 'account_not_yet_funded',
+            meta: {
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
+            }
+          )
+          .and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
   end
 
   describe '#process_async' do

@@ -22,21 +22,24 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
   let!(:funded_two_day) do
     create(
       :account,
-      created_at: two_days_ago, initially_funded_at: Time.current
+      created_at: two_days_ago,
+      initially_funded_at: Time.current
     )
   end
 
   let!(:funded_five_day) do
     create(
       :account,
-      created_at: five_days_ago, initially_funded_at: Time.current
+      created_at: five_days_ago,
+      initially_funded_at: Time.current
     )
   end
 
   let!(:funded_twelve_day) do
     create(
       :account,
-      created_at: twelve_days_ago, initially_funded_at: Time.current
+      created_at: twelve_days_ago,
+      initially_funded_at: Time.current
     )
   end
 
@@ -102,11 +105,16 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
   end
 
   describe '#perform' do
-    it 'calls to deliver the mailers' do
+    it 'calls to deliver the reminders' do
       obj = described_class.new
       expect(obj).to receive(:send_alerts).with(days_since_open: 2)
       expect(obj).to receive(:send_alerts).with(days_since_open: 5)
       expect(obj).to receive(:send_alerts).with(days_since_open: 12)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 15)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 22)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 30)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 45)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 60)
       obj.perform
     end
   end
