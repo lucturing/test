@@ -9,8 +9,15 @@ module Counterparties
 
     def process
       unless counterparty.name_on_account.present?
-        counterparty.update(name_on_account: counterparty.creator.full_name)
+        usable_name = counterparty.creator.full_name
+
+        if !usable_name.present? && ENV['SERVER_ENV'] != 'production'
+          usable_name = counterparty.creator.email
+        end
+
+        counterparty.update(name_on_account: usable_name)
       end
+
       Bank.active.map do |bank|
         if counterparty.external_key_for(
              scope: ExternalKey::DEFAULT_SCOPE,
