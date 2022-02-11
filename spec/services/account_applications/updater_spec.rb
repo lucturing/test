@@ -319,7 +319,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
                       .count
                   ]
                 end
-                .from([1, 0, 0])
+                .from([0, 0, 0])
                 .to([1, 1, 1])
             )
           end
