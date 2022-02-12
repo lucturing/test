@@ -18,7 +18,9 @@ module Vault
               recipient: {
                 name: params.recipient[:name],
                 address: params.recipient[:address]
-              }
+              },
+              memo: params.memo,
+              message: params.message
             },
             idempotency_key: idempotency_key
           )
