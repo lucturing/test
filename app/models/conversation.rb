@@ -61,7 +61,9 @@ class Conversation < ApplicationRecord
          'waiting on treasury prime' => 'waiting on treasury prime',
          'waiting on piermont' => 'waiting on piermont',
          'waiting on plaid' => 'waiting on plaid',
-         :closed => 'closed'
+         :closed => 'closed',
+         :pending_closure => 'pending close',
+         :tp_responded => 'tp responded'
        }
 
   belongs_to :source, polymorphic: true, optional: true
