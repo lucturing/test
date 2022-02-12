@@ -233,10 +233,10 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Accounts::OverdrawnReminder
     end
 
-    it 'has the correct processor for partner_claimed' do
+    it 'has the correct processor for partner_sendnote' do
       expect(
-        Activity::Manager::PROCESSORS[:partner_claimed]
-      ).to eq Activity::Users::PartnerClaimed
+        Activity::Manager::PROCESSORS[:partner_sendnote]
+      ).to eq Activity::Users::PartnerSendNote
     end
 
     it 'has the correct processor for transfer_errored' do

@@ -66,7 +66,7 @@ module Activity
       overdrawn_reminder: Activity::Accounts::OverdrawnReminder,
       partner_deposit_error: Activity::CheckDeposits::PartnerDepositError,
       partner_deposit_returned: Activity::CheckDeposits::PartnerDepositReturned,
-      partner_claimed: Activity::Users::PartnerClaimed,
+      partner_sendnote: Activity::Users::PartnerSendNote,
       partner_payment_sent: Activity::PaySomeone::PartnerSent,
       partner_transfer_errored: Activity::Transfers::PartnerErrored,
       partner_transfer_returned: Activity::Transfers::PartnerReturned,

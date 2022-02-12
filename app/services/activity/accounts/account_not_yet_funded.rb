@@ -52,13 +52,23 @@ module Activity
 
       def title
         days_since_open = meta['days_since_open']
-
-        if days_since_open == 2
+        case days_since_open
+        when 2
           'Ready To Take the Plunge Together? 💚'
-        elsif days_since_open == 5
+        when 5
           'You’re almost there...'
-        elsif days_since_open == 12
+        when 12
           'Don’t miss out on the full experience:'
+        when 15
+          'Setting up goals is easy'
+        when 22
+          '🚨 Action Required: Debit Cards Pending'
+        when 30
+          'Your virtual card is waiting  💳'
+        when 45
+          '⚠️ Zeta Low Balance Alert'
+        when 60
+          'It’s not you, it’s us 🤷'
         else
           'Fund your account'
         end
@@ -67,12 +77,23 @@ module Activity
       def body
         days_since_open = meta['days_since_open']
 
-        if days_since_open == 2
+        case days_since_open
+        when 2
           'Fund your Zeta account to get your Joint Cards.'
-        elsif days_since_open == 5
+        when 5
           'Tap to fund your Zeta Joint account'
-        elsif days_since_open == 12
+        when 12
           'Fund your account and get your Zeta Joint Cards'
+        when 15
+          'Fund your Zeta Joint Account and start making progress towards your goals'
+        when 22
+          'Tap for more info'
+        when 30
+          'Fund your Zeta Joint Account and start using your virtual card!'
+        when 45
+          'Tap to fund your Zeta Joint Account'
+        when 60
+          'Wondering where your Zeta Joint Cards are? Tap for next steps'
         else
           'Tap here to get started funding your Zeta account'
         end

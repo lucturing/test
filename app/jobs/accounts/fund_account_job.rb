@@ -6,6 +6,11 @@ module Accounts
       send_alerts(days_since_open: 2)
       send_alerts(days_since_open: 5)
       send_alerts(days_since_open: 12)
+      send_alerts(days_since_open: 15)
+      send_alerts(days_since_open: 22)
+      send_alerts(days_since_open: 30)
+      send_alerts(days_since_open: 45)
+      send_alerts(days_since_open: 60)
     end
 
     def send_alerts(days_since_open:)
