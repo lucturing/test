@@ -62,8 +62,10 @@ class Conversation < ApplicationRecord
          'waiting on piermont' => 'waiting on piermont',
          'waiting on plaid' => 'waiting on plaid',
          :closed => 'closed',
-         :pending_closure => 'pending close',
-         :tp_responded => 'tp responded'
+         'pending closure' => 'pending closure',
+         'tp responded' => 'tp responded',
+         'escalated triage' => 'escalated triage',
+         'escalated fraud' => 'escalated fraud'
        }
 
   belongs_to :source, polymorphic: true, optional: true

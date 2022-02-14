@@ -1,24 +1,55 @@
 module Resolvers
   module Admin
     class ConversationFilterCounts < BaseResolver
-      type Types::ConversationFilterCountType, null: true
+      type [Types::ConversationFilterType], null: true
 
       def resolve
         return nil unless current_admin
 
         convos = ::Conversation.where(helpdesk: true)
 
-        OpenStruct.new(
-          unread_conversations: convos.unread.count,
-          in_progress_conversations: convos.in_progress_unread.count,
-          waiting_on_cx: convos.waiting_on_cx.count,
-          waiting_on_user: convos.waiting_on_user.count,
-          waiting_on_product: convos.waiting_on_prod.count,
-          waiting_on_tp: convos.waiting_on_treasury_prime.count,
-          waiting_on_plaid: convos.waiting_on_plaid.count,
-          waiting_on_pm: convos.waiting_on_piermont.count,
-          escalated: convos.where(product_raised: true).count
-        )
+        [
+          {
+            title: 'Unread',
+            count: convos.unread.count,
+            filterable_value: 'unread'
+          },
+          {
+            title: 'Waiting on User',
+            count: convos.waiting_on_user.count,
+            filterable_value: 'waiting on user'
+          },
+          {
+            title: 'Waiting on CX',
+            count: convos.waiting_on_cx.count,
+            filterable_value: 'waiting on cx'
+          },
+          {
+            title: 'Escalated',
+            count: convos.escalated_triage.count + convos.escalated_fraud.count,
+            filterable_value: 'escalated'
+          },
+          {
+            title: 'Waiting on Product',
+            count: convos.waiting_on_prod.count,
+            filterable_value: 'waiting on product'
+          },
+          {
+            title: 'Waiting on Plaid',
+            count: convos.waiting_on_plaid.count,
+            filterable_value: 'waiting on plaid'
+          },
+          {
+            title: 'Waiting on TP',
+            count: convos.waiting_on_treasury_prime.count,
+            filterable_value: 'waiting on tp'
+          },
+          {
+            title: 'Waiting on PM',
+            count: convos.waiting_on_piermont.count,
+            filterable_value: 'waiting on piermont'
+          }
+        ]
       end
     end
   end

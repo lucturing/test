@@ -76,11 +76,20 @@ module Resolvers
           end
 
         if sub_filter.present? && sub_filter != 'all'
-          convos = convos.where(status: sub_filter)
+          if sub_filter.include?('escalated')
+            convos = convos.escalated_fraud + convos.escalated_triage
+          else
+            convos = convos.where(status: sub_filter)
+          end
         end
 
         convos_to_render =
-          ::Conversation.where(id: convos.pluck(:id)).order(updated_at: :desc)
+          if sub_filter == 'unread' || sub_filter == 'waiting on cx' ||
+               sub_filter.include?('escalated')
+            ::Conversation.where(id: convos.pluck(:id)).order(created_at: :asc)
+          else
+            ::Conversation.where(id: convos.pluck(:id)).order(updated_at: :desc)
+          end
 
         if search.present?
           if search.include?('user:')
