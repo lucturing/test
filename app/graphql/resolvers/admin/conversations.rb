@@ -83,14 +83,6 @@ module Resolvers
           end
         end
 
-        convos_to_render =
-          if sub_filter == 'unread' || sub_filter == 'waiting on cx' ||
-               sub_filter.include?('escalated')
-            ::Conversation.where(id: convos.pluck(:id)).order(created_at: :asc)
-          else
-            ::Conversation.where(id: convos.pluck(:id)).order(updated_at: :desc)
-          end
-
         if search.present?
           if search.include?('user:')
             criteria = search.gsub('user: ', '').gsub('user:', '')
@@ -111,15 +103,15 @@ module Resolvers
 
             return empty_response if user_ids.empty?
 
-            convos_to_render =
-              convos_to_render
+            convos =
+              convos
                 .joins(:user_conversations)
                 .where(user_conversations: { user_id: user_ids })
           elsif search.include?('conversation:')
             criteria =
               search.gsub('conversation: ', '').gsub('conversation:', '')
-            convos_to_render =
-              convos_to_render.where(
+            convos =
+              convos.where(
                 'subject ilike ? OR label ilike ? OR sublabel ilike ?',
                 "%#{criteria}%",
                 "%#{criteria}%",
@@ -129,7 +121,12 @@ module Resolvers
         end
 
         convos_to_render =
-          convos_to_render.paginate(page: page, per_page: PER_PAGE)
+          if sub_filter.present? && sub_filter == 'unread' ||
+               sub_filter == 'waiting on cx' || sub_filter.include?('escalated')
+            ::Conversation.where(id: convos.pluck(:id)).order(created_at: :asc)
+          else
+            convos_to_render = convos.paginate(page: page, per_page: PER_PAGE)
+          end
 
         return(
           OpenStruct.new(
