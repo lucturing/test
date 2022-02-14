@@ -121,8 +121,11 @@ module Resolvers
         end
 
         convos_to_render =
-          if sub_filter.present? && sub_filter == 'unread' ||
-               sub_filter == 'waiting on cx' || sub_filter.include?('escalated')
+          if sub_filter.present? &&
+               (
+                 sub_filter == 'unread' || sub_filter == 'waiting on cx' ||
+                   sub_filter.include?('escalated')
+               )
             ::Conversation.where(id: convos.pluck(:id)).order(created_at: :asc)
           else
             convos_to_render = convos.paginate(page: page, per_page: PER_PAGE)
