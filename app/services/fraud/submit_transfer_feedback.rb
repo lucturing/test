@@ -1,13 +1,14 @@
 module Fraud
-  class SubmitTransferTransaction
-    attr_reader :tran, :chargeback
-    def initialize(tran:, chargeback: false)
-      @tran = tran
+  class SubmitTransferFeedback
+    attr_reader :transfer, :chargeback
+    def initialize(transfer:, chargeback: false)
+      @transfer = transfer
       @chargeback = chargeback
     end
 
     def process
       return false unless transfer.present?
+
       response =
         if chargeback
           feedback_api.transfer_chargeback(params: params)
@@ -40,17 +41,14 @@ module Fraud
         user_id: user.id,
         transaction_id: transfer.id,
         created_at: transfer.created_at,
-        tx_created_at: tran.created_at,
+        tx_created_at:
+          transfer.trans.maximum(:created_at) || transfer.updated_at,
         r_code: transfer.tp_error
       }
     end
 
     def user
       @user ||= transfer.creator
-    end
-
-    def transfer
-      @transfer ||= tran.transfer
     end
   end
 end

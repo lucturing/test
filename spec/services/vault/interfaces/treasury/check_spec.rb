@@ -20,6 +20,8 @@ RSpec.describe Vault::Interfaces::Treasury::Check do
         data: {
           account_id: 'account_tp_id',
           amount: '10.00',
+          memo: 'July rent',
+          message: 'This is for rent for the house we live in',
           recipient: {
             name: 'Bob the Builder',
             address: {
@@ -36,6 +38,8 @@ RSpec.describe Vault::Interfaces::Treasury::Check do
         params: {
           account_id: 'account_tp_id',
           amount: '10.00',
+          memo: 'July rent',
+          message: 'This is for rent for the house we live in',
           recipient: {
             name: 'Bob the Builder',
             address:
