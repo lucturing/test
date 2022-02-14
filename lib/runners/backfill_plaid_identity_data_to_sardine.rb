@@ -13,7 +13,6 @@ results =
       .where.not(plaid_client: nil)
       .where(linked: true)
       .order(created_at: :desc)
-      .limit(2)
       .all
       .each do |cp|
         begin
