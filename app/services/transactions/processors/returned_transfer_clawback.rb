@@ -22,15 +22,6 @@ module Transactions
         return false unless matched_transfer
 
         tx
-          .update(transfer_id: matched_transfer&.id)
-          .tap do |success|
-            if success
-              Fraud::SubmitTransferTransactionJob.perform_later(
-                transaction_id: tx.id,
-                chargeback: true
-              )
-            end
-          end
       end
 
       def matched_transfer

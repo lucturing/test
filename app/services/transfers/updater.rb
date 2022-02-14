@@ -93,6 +93,7 @@ module Transfers
       if transfer.status == 'sent'
         handle_sent
       elsif transfer.status.in?(%w[error returned])
+        # alert fraud integration
         respond_to_bad_statuses
       elsif transfer.status.in?(%w[cleared])
         handle_check_clearance
@@ -105,6 +106,13 @@ module Transfers
       if processable_fee_adjustments.present?
         processable_fee_adjustments.map(&:process)
       end
+    end
+
+    def alert_fraud_integration
+      Fraud::SubmitTransferJob.perform_later(
+        transaction_id: transfer.id,
+        chargeback: true
+      )
     end
 
     def respond_to_bad_statuses
