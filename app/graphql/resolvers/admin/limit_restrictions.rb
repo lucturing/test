@@ -14,10 +14,11 @@ module Resolvers
           ::LimitRestriction.where(
             {
               limited_object_id: limited_object_id,
-              limited_object_type: limited_object_type,
-              limit_type: limit_type
-            }.compact
+              limited_object_type: limited_object_type
+            }
           )
+        limits = limits.where(limit_type: limit_type) if limit_type
+        limits
       end
     end
   end
