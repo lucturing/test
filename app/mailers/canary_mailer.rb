@@ -32,7 +32,7 @@ class CanaryMailer < ApplicationMailer
     @message = message
     mail(
       to: deliver_to,
-      from: 'JC Canary <canary@askzeta.com',
+      from: 'JC Canary <canary@askzeta.com>',
       subject: subject
     ).deliver
   end
