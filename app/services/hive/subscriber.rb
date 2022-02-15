@@ -107,7 +107,14 @@ module Hive
         end
 
       {
-        jc_account_status: user.accounts.open.present? ? 'open' : 'closed',
+        jc_account_status:
+          if user.accounts.open.present?
+            'open'
+          elsif user.accounts.empty?
+            'none'
+          else
+            'closed'
+          end,
         jc_account_opened:
           user.accounts.order(:created_at).first&.created_at&.to_date&.iso8601,
         jc_app_started:
