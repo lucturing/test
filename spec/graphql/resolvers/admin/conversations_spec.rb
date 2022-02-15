@@ -2,7 +2,8 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Admin::Conversations do
-  let!(:user) { create(:user) }
+  let!(:pfm_user) { create(:pfm_user, first_name: 'bob') }
+  let!(:user) { create(:user, pfm_user: pfm_user) }
   let!(:user2) { create(:user) }
   let!(:admin) { create(:admin) }
   let(:ctx) { { current_admin: admin } }
@@ -30,6 +31,14 @@ describe Resolvers::Admin::Conversations do
 
   context 'with an authenticated admin' do
     context 'with search params present' do
+      it 'returns the conversations associated with this user' do
+        r = subject.resolve(search: 'user: bob')
+        expect(r).to eq OpenStruct.new(
+             conversations: convo,
+             page_count: 1,
+             total_conversations: 1
+           )
+      end
     end
 
     context 'with valid user id' do
