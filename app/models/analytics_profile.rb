@@ -38,4 +38,8 @@ class AnalyticsProfile < ApplicationRecord
   def update_if_nil(params)
     update(params.delete_if { |k, _v| !send(k).nil? })
   end
+
+  def sync_marketing_data
+    Users::HiveSubscribeJob.perform_later(id: user_id)
+  end
 end

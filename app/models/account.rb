@@ -260,7 +260,7 @@ class Account < ApplicationRecord
   end
 
   def balances
-    Accounts::BalancePresenter.new(account: self).present
+    @balances ||= Accounts::BalancePresenter.new(account: self).present
   end
 
   def raw_balance_data(force_refresh: false)
