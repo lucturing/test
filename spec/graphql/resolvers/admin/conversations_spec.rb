@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Admin::Conversations do
-  let!(:pfm_user) { create(:pfm_user, first_name: 'bob') }
+  let!(:pfm_user) { create(:pfm_user, email: 'bob@bob.bob') }
   let!(:user) { create(:user, pfm_user: pfm_user) }
   let!(:user2) { create(:user) }
   let!(:admin) { create(:admin) }
@@ -16,6 +16,24 @@ describe Resolvers::Admin::Conversations do
     create(:conversation, helpdesk: true, code: ::Conversation::SUPPORT_CODE)
   end
   let!(:user_convo2) { convo2.user_conversations.create(user: user2) }
+
+  let!(:wheee_convo) do
+    create(
+      :conversation,
+      helpdesk: true,
+      code: ::Conversation::SUPPORT_CODE,
+      subject: 'wheee'
+    )
+  end
+
+  let!(:a_closed_convo) do
+    create(
+      :conversation,
+      helpdesk: true,
+      code: ::Conversation::SUPPORT_CODE,
+      status: 'closed'
+    )
+  end
 
   context 'admin is not signed in' do
     let(:ctx) { { current_admin: nil } }
@@ -31,13 +49,14 @@ describe Resolvers::Admin::Conversations do
 
   context 'with an authenticated admin' do
     context 'with search params present' do
-      it 'returns the conversations associated with this user' do
+      it 'returns the conversations associated with the user query bob' do
         r = subject.resolve(search: 'user: bob')
-        expect(r).to eq OpenStruct.new(
-             conversations: convo,
-             page_count: 1,
-             total_conversations: 1
-           )
+        expect(r.conversations.first).to eq convo
+      end
+
+      it 'returns the conversations associate with the conversation query wheee' do
+        r = subject.resolve(search: 'conversation: wheee')
+        expect(r.conversations.first).to eq wheee_convo
       end
     end
 
@@ -69,7 +88,9 @@ describe Resolvers::Admin::Conversations do
     it 'returns conversations with no filtering' do
       r = subject.resolve
       expect(r.conversations.first).to eq convo
-      expect(r.conversations.last).to eq convo2
+      expect(r.conversations[1]).to eq convo2
+      expect(r.conversations[2]).to eq wheee_convo
+      expect(r.conversations.last).to eq a_closed_convo
     end
 
     it 'returns conversations with a filter of mine' do
@@ -84,8 +105,8 @@ describe Resolvers::Admin::Conversations do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-        query adminConversations($filter: String, $subFilter: String, $page: Int, $userId: ID) {
-          adminConversations(filter: $filter, subFilter: $subFilter, page: $page, userId: $userId) {
+        query adminConversations($filter: String, $subFilter: String, $page: Int, $userId: ID, $search: String) {
+          adminConversations(filter: $filter, subFilter: $subFilter, page: $page, userId: $userId, search: $search) {
             conversations {
               id
               users {
@@ -115,6 +136,16 @@ describe Resolvers::Admin::Conversations do
                       {
                         'id' => convo2.id.to_s,
                         'users' => [{ 'id' => user2.id.to_s }],
+                        'comments' => []
+                      },
+                      {
+                        'id' => wheee_convo.id.to_s,
+                        'users' => [],
+                        'comments' => []
+                      },
+                      {
+                        'id' => a_closed_convo.id.to_s,
+                        'users' => [],
                         'comments' => []
                       }
                     ]
