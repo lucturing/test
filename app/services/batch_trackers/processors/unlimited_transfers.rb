@@ -22,11 +22,19 @@ module BatchTrackers
       end
 
       def process
-        to_process
-          .pluck(:id)
-          .map do |xfer_id|
-            Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
-          end
+        if limit_type == LimitRestriction::ZETA_BOOK_KEY
+          to_process
+            .order(amount_in_cents: :desc)
+            .map do |xfer|
+              Transfers::SubmittalJob.new.perform(transfer_id: xfer.id)
+            end
+        else
+          to_process
+            .pluck(:id)
+            .map do |xfer_id|
+              Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
+            end
+        end
 
         SystemLog.create(
           context: 'info',
