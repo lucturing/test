@@ -51,13 +51,32 @@ module Hive
     end
 
     def balance_segment
-      return {} unless account
+      account_status =
+        if user.accounts.open.present?
+          'open'
+        elsif user.accounts.empty?
+          'none'
+        else
+          'closed'
+        end
+
+      unless account
+        return(
+          {
+            jc_account_status: account_status,
+            jc_funded_last_month: false,
+            jc_current_balance_in_cents: nil,
+            jc_available_to_spend_in_cents: nil
+          }
+        )
+      end
       if account.closed?
         return(
           {
             jc_funded_last_month: false,
             jc_current_balance_in_cents: 0,
-            jc_available_to_spend_in_cents: 0
+            jc_available_to_spend_in_cents: 0,
+            jc_account_status: 'closed'
           }
         )
       end
@@ -71,7 +90,8 @@ module Hive
             .exists?,
         jc_current_balance_in_cents: account.balances.total_current_balance,
         jc_available_to_spend_in_cents:
-          account.balances.available_checking_balance
+          account.balances.available_checking_balance,
+        jc_account_status: account_status
       }
     end
 
@@ -107,14 +127,6 @@ module Hive
         end
 
       {
-        jc_account_status:
-          if user.accounts.open.present?
-            'open'
-          elsif user.accounts.empty?
-            'none'
-          else
-            'closed'
-          end,
         jc_account_opened:
           user.accounts.order(:created_at).first&.created_at&.to_date&.iso8601,
         jc_app_started:

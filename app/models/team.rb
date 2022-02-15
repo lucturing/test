@@ -38,6 +38,7 @@ class Team < ApplicationRecord
   has_many :members, through: :team_memberships, source: :user
 
   after_commit :instrument_update
+  after_commit :update_user_trackers
 
   scope :active, -> { where(archived_at: nil) }
   scope :inactive, -> { where.not(archived_at: nil) }
@@ -58,6 +59,14 @@ class Team < ApplicationRecord
             user_id: user.id
           )
         end
+      end
+    end
+  end
+
+  def update_user_trackers
+    if saved_change_to_name?
+      members.map do |u|
+        Users::HiveSubscribeJob.perform_later(id: u.id, segments: ['user'])
       end
     end
   end
