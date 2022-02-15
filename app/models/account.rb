@@ -146,6 +146,7 @@ class Account < ApplicationRecord
 
   after_save :convert_referrals,
              if: :saved_change_to_qualified_for_referral_full_conversion_at?
+  after_commit :update_user_trackers
 
   ################
   #### SCOPES ####
@@ -648,6 +649,24 @@ class Account < ApplicationRecord
         event: 'account-funded',
         user: primary_user
       ).process
+    end
+  end
+
+  def update_user_trackers
+    segments = []
+    segments << 'balance' if saved_change_to_last_current_balance?
+    if saved_change_to_initially_funded_at? ||
+         saved_change_to_first_transfer_scheduled_at?
+      segments << 'funding'
+    end
+    segments << 'all' if saved_change_to_closed_at?
+
+    if segments.present?
+      users.map do |u|
+        Users::HiveSubscribeJob
+          .set(wait_until: 1.minute.from_now)
+          .perform_later(id: u.id, segments: segments)
+      end
     end
   end
 end

@@ -104,7 +104,8 @@ class PfmUser < PfmBase
           lambda { |object|
             unscope(where: :source_type).where(source_type: 'User')
           },
-          class_name: 'PfmIdentity', as: :source
+          class_name: 'PfmIdentity',
+          as: :source
   has_many :events, through: :reportable_identity
   has_one :user
   has_many :device_pins
@@ -146,7 +147,8 @@ class PfmUser < PfmBase
   def self.find_by_phone_number(phone_number)
     User.where(
       'profile @> hstore(:key, :value)',
-      key: 'phone_number', value: phone_number
+      key: 'phone_number',
+      value: phone_number
     ).first
   end
 
@@ -169,7 +171,13 @@ class PfmUser < PfmBase
 
   def hive_subscribe
     return false unless user
-    Users::HiveSubscribeJob.perform_later(id: user.id)
-    Users::HiveSubscribeJob.perform_later(id: user.partner.id) if user.partner
+    Users::HiveSubscribeJob
+      .set(wait_until: 1.minute.from_now)
+      .perform_later(id: user.id, segments: ['all'])
+    user.partners.map do |p|
+      Users::HiveSubscribeJob
+        .set(wait_until: 1.minute.from_now)
+        .perform_later(id: p.id, segments: ['all'])
+    end
   end
 end

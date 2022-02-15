@@ -64,6 +64,18 @@ class AccountApplication < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   before_create :set_idempotency_key
+  after_commit :update_user_trackers
+
+  def update_user_trackers
+    segments = []
+    if saved_change_to_account_id? || saved_change_to_status?
+      users.map do |u|
+        Users::HiveSubscribeJob
+          .set(wait_until: 1.minute.from_now)
+          .perform_later(id: u.id, segments: ['all'])
+      end
+    end
+  end
 
   def archive(by:)
     return false if archived_at
