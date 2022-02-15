@@ -32,7 +32,7 @@ module Resolvers
           {
             title: 'Waiting on Product',
             count: convos.waiting_on_prod.count,
-            filterable_value: 'waiting on product'
+            filterable_value: 'waiting on prod'
           },
           {
             title: 'Waiting on Plaid',
@@ -42,7 +42,7 @@ module Resolvers
           {
             title: 'Waiting on TP',
             count: convos.waiting_on_treasury_prime.count,
-            filterable_value: 'waiting on tp'
+            filterable_value: 'waiting on treasury prime'
           },
           {
             title: 'Waiting on PM',

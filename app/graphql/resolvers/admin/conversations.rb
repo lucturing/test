@@ -37,15 +37,7 @@ module Resolvers
               ]
             )
 
-          return(
-            OpenStruct.new(
-              conversations: convos,
-              page_count: 1,
-              unread_conversations: convos.unread.count,
-              in_progress_conversations: convos.in_progress_unread.count,
-              waiting_on_cx: convos.waiting_on_cx.count
-            )
-          )
+          return OpenStruct.new(conversations: convos, page_count: 1)
         end
 
         convos = ::Conversation.where(helpdesk: true)
@@ -54,10 +46,6 @@ module Resolvers
           convos.where(
             code: [::Conversation::SUPPORT_CODE, ::Conversation::LOCKED_CODE]
           )
-
-        unread_convo_count = support_convos.unread.count
-        in_progress_convo_count = support_convos.in_progress_unread.count
-        waiting_on_cx_count = convos.waiting_on_cx.count
 
         convos =
           if filter == 'non support'
@@ -134,24 +122,13 @@ module Resolvers
         return(
           OpenStruct.new(
             conversations: convos_to_render,
-            page_count: (convos_to_render.count.to_f / PER_PAGE).ceil,
-            total_conversations: convos_to_render.count,
-            unread_conversations: unread_convo_count,
-            in_progress_conversations: in_progress_convo_count,
-            waiting_on_cx: waiting_on_cx_count
+            page_count: (convos_to_render.count.to_f / PER_PAGE).ceil
           )
         )
       end
 
       def empty_response
-        OpenStruct.new(
-          conversations: ::Conversation.none,
-          total_conversations: 0,
-          page_count: 1,
-          unread_conversations: 0,
-          in_progress_conversations: 0,
-          waiting_on_cx: 0
-        )
+        OpenStruct.new(conversations: ::Conversation.none, page_count: 1)
       end
     end
   end
