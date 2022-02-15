@@ -156,7 +156,7 @@ class Counterparty < ApplicationRecord
 
   def tp_data
     return @tp_data if @tp_data
-    key = external_keys.last
+    key = external_keys.active.last
     return OpenStruct.new unless key&.token
     @tp_data =
       Vault::Client
