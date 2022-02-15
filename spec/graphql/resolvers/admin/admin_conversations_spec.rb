@@ -22,7 +22,8 @@ describe Resolvers::Admin::Conversations do
     it 'returns an error response' do
       expect(subject.resolve).to eq OpenStruct.new(
            conversations: ::Conversation.none,
-           page_count: 1
+           page_count: 1,
+           total_conversations: 0
          )
     end
   end
@@ -42,14 +43,16 @@ describe Resolvers::Admin::Conversations do
                    ::Conversation::PRODUCT_CODE
                  ]
                ),
-             page_count: 1
+             page_count: 1,
+             total_conversations: 1
            )
       end
 
       it 'returns the expected response if no user is found' do
         expect(subject.resolve(user_id: '1111')).to eq OpenStruct.new(
              conversations: [],
-             page_count: 1
+             page_count: 1,
+             total_conversations: 0
            )
       end
     end
@@ -64,7 +67,8 @@ describe Resolvers::Admin::Conversations do
       convo.update(assigned_admin_id: admin.id)
       expect(subject.resolve(filter: 'mine')).to eq OpenStruct.new(
            conversations: [convo],
-           page_count: 1
+           page_count: 1,
+           total_conversations: 1
          )
     end
   end

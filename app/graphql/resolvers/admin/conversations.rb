@@ -37,7 +37,13 @@ module Resolvers
               ]
             )
 
-          return OpenStruct.new(conversations: convos, page_count: 1)
+          return(
+            OpenStruct.new(
+              conversations: convos,
+              page_count: 1,
+              total_conversations: convos.count
+            )
+          )
         end
 
         convos = ::Conversation.where(helpdesk: true)
@@ -122,13 +128,18 @@ module Resolvers
         return(
           OpenStruct.new(
             conversations: convos_to_render,
-            page_count: (convos_to_render.count.to_f / PER_PAGE).ceil
+            page_count: (convos_to_render.count.to_f / PER_PAGE).ceil,
+            total_conversations: convos_to_render.count
           )
         )
       end
 
       def empty_response
-        OpenStruct.new(conversations: ::Conversation.none, page_count: 1)
+        OpenStruct.new(
+          conversations: ::Conversation.none,
+          page_count: 1,
+          total_conversations: 0
+        )
       end
     end
   end
