@@ -128,7 +128,7 @@ module Resolvers
                )
             ::Conversation.where(id: convos.pluck(:id)).order(created_at: :asc)
           else
-            convos_to_render = convos.paginate(page: page, per_page: PER_PAGE)
+            convos.paginate(page: page, per_page: PER_PAGE)
           end
 
         return(
