@@ -79,12 +79,20 @@ module Hive
       {
         jc_transfer_initiated:
           Transfer
-            .where(account: account, from_type: 'Counterparty')
+            .where(account: user.accounts, limit_type: 'ach_debit')
             .first
             &.created_at
             &.to_date
             &.iso8601,
-        jc_first_credited: account.initially_funded_at&.to_date&.iso8601
+        jc_first_credited:
+          user
+            .accounts
+            .map(&:initially_funded_at)
+            .compact
+            .sort
+            .first
+            &.to_date
+            &.iso8601
       }
     end
 
