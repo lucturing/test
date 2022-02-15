@@ -172,6 +172,7 @@ module Maintenance
         counterparties.auto_verification_checker
         transfers.upstream_parity_checker
         bills.find_out_of_plaid_sync
+        fraud_sync.counterparty_checker
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 
