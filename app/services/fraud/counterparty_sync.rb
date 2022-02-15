@@ -127,13 +127,10 @@ module Fraud
       return nil unless full_sync
 
       @identity_data ||=
-        {
-          accounts:
-            PlaidApi::Identity.new(
-              token: counterparty.plaid_access_token,
-              keyset: counterparty.plaid_client
-            ).fetch
-        }
+        PlaidApi::Base
+          .new(keyset: counterparty.plaid_client)
+          .identity_api
+          .get(counterparty.plaid_access_token)
     end
   end
 end
