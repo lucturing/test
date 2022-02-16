@@ -38,6 +38,8 @@
 class TranEvent < ApplicationRecord
   HOLD_KEY = 'hold'
   RELEASE_KEY = 'hold_release'
+  WITHDRAWAL_KEY = 'withdrawal'
+  DEPOSIT_KEY = 'deposit'
 
   scope :fraud_sync_eligible,
         -> { hold.or(release).where(sardine_synced_at: nil) }

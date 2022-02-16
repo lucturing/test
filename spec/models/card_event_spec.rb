@@ -22,13 +22,17 @@
 #  external_org_id          :string
 #  merchant_id              :integer
 #  trace_id                 :string
+#  tran_event_id            :bigint
+#  tran_id                  :bigint
 #
 # Indexes
 #
-#  index_card_events_on_card_id      (card_id)
-#  index_card_events_on_external_id  (external_id) UNIQUE
-#  index_card_events_on_merchant_id  (merchant_id)
-#  index_card_events_on_trace_id     (trace_id)
+#  index_card_events_on_card_id        (card_id)
+#  index_card_events_on_external_id    (external_id) UNIQUE
+#  index_card_events_on_merchant_id    (merchant_id)
+#  index_card_events_on_trace_id       (trace_id)
+#  index_card_events_on_tran_event_id  (tran_event_id)
+#  index_card_events_on_tran_id        (tran_id)
 #
 require 'rails_helper'
 
