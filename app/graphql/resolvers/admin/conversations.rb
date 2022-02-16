@@ -65,6 +65,9 @@ module Resolvers
             convos.where(assigned_admin_id: current_admin.id)
           elsif filter == 'product raised'
             convos.where(product_raised: true)
+          elsif filter == 'brett' || filter == 'alex' || filter == 'aditi'
+            admin = ::Admin.find_by(first_name: filter)
+            convos.where(assigned_admin: admin)
           else
             convos
           end
