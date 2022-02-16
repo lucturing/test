@@ -58,6 +58,22 @@ RSpec.describe Fraud::AssessTransferRisk, :include_vault_client do
           params: {
             session_key: a_valid_uuid,
             user_id: debit_ach.creator.id,
+            tin: debit_ach.creator.profile.ssn_token,
+            first_name:
+              debit_ach.creator.profile.legal_first_name ||
+                debit_ach.creator.first_name,
+            last_name: debit_ach.creator.last_name,
+            date_of_birth: debit_ach.creator.profile.date_of_birth,
+            street1: debit_ach.creator.profile.street_address_1,
+            street2: debit_ach.creator.profile.street_address_2,
+            city: debit_ach.creator.profile.city,
+            state_abbrev: debit_ach.creator.profile.state,
+            zipcode: debit_ach.creator.profile.zipcode,
+            email_verified?: false,
+            email: debit_ach.creator.email,
+            phone_number:
+              "+1#{debit_ach.creator.phone_number.gsub(/\D+/i, '')}",
+            phone_verified?: false,
             created_at: debit_ach.created_at,
             transaction_id: debit_ach.id,
             amount_in_cents: debit_ach.amount_in_cents,

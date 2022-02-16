@@ -102,9 +102,17 @@ class ExpoAdapter
             end
           end
         else
+          body = handler.response.body || { error: 'no_response' }
+          body_json =
+            begin
+              JSON.parse(body).dig('data')
+            rescue TypeError, JSON::ParserError
+              body
+            end
+
           PushNotificationLog.create(
             payload: args,
-            response: handler.response.body || { error: 'no_response' },
+            response: body_json,
             token: args[:to],
             push_rollup_id: rollup&.id
           )

@@ -140,9 +140,7 @@ RSpec.describe Fraud::CounterpartySync do
               balanceCurrencyCode: 'USD',
               transactions: mocked_plaid_transactions_response,
               auth: mocked_plaid_auth_response,
-              identity: {
-                accounts: mocked_plaid_identity_response
-              },
+              identity: mocked_plaid_identity_response,
               balances: mocked_plaid_balance_response
             }
           )

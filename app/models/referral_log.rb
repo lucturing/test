@@ -79,6 +79,7 @@ class ReferralLog < ApplicationRecord
   validates :referred_payout_code, inclusion: PAYOUT_CODES, allow_nil: true
 
   after_save :snapshot_offer_terms, if: :should_snapshot?
+  after_commit :update_user_trackers
 
   scope :not_expired, -> { where(expired_at: nil) }
   scope :impressions, -> { where(referred_user_id: nil) }
@@ -134,6 +135,14 @@ class ReferralLog < ApplicationRecord
       'This referral has expired.'
     else
       'No payout code is present.'
+    end
+  end
+
+  def update_user_trackers
+    if referral_link.owner.is_a?(User)
+      Users::HiveSubscribeJob
+        .set(wait_until: 1.minute.from_now)
+        .perform_later(id: referral_link.owner.id, segments: ['referral'])
     end
   end
 

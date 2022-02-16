@@ -294,11 +294,14 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           end
         end
 
-        context 'user has received a Activity::Users::PartnerClaimed event' do
-          let!(:partner_claimed) do
+        context 'user has received a Activity::Users::PartnerSendNote event' do
+          let!(:partner_sendnote) do
             create :activity_event,
                    user: primary_user,
-                   event: Activity::Users::PartnerClaimed::EVENT
+                   event: Activity::Users::PartnerSendNote::EVENT,
+                   meta: {
+                     id: account.id
+                   }
           end
 
           it 'creates only a Activity::Accounts::Approved event' do
@@ -307,7 +310,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
                   [
                     primary_user
                       .alerts
-                      .where(event: Activity::Users::PartnerClaimed::EVENT)
+                      .where(event: Activity::Users::PartnerSendNote::EVENT)
                       .count,
                     primary_user
                       .alerts
@@ -326,10 +329,16 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         end
 
         context 'user already has onboarding events' do
-          let!(:partner_claimed) do
+          let!(:partner_sendnote) do
             create :activity_event,
                    user: primary_user,
-                   event: Activity::Users::PartnerClaimed::EVENT
+                   event: Activity::Users::PartnerSendNote::EVENT
+          end
+
+          let!(:partner_sendnote_2) do
+            create :activity_event,
+                   user: partner,
+                   event: Activity::Users::PartnerSendNote::EVENT
           end
 
           let!(:primary_approved) do
