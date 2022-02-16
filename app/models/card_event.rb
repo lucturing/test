@@ -48,7 +48,8 @@ class CardEvent < ApplicationRecord
   REFUND_AUTH_REVERSAL = 'refund-auth-reversal'
   FORCE_CAPTURE = 'force-capture' # undocumented; refers to a withdrawal
 
-  has_many :trans
+  belongs_to :tran, optional: true
+  belongs_to :tran_event, optional: true
   belongs_to :merchant, optional: true
   belongs_to :card, optional: true
   has_one :user, through: :card
