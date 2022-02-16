@@ -124,6 +124,10 @@ module Resolvers
           end
         end
 
+        if sub_filter.present? && sub_filter == 'unread'
+          convos = convos.order(created_at: :asc)
+        end
+
         convos_to_render = convos.paginate(page: page, per_page: PER_PAGE)
 
         return(
