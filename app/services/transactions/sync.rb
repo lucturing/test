@@ -49,12 +49,7 @@ module Transactions
     end
 
     def upsert(td)
-      processor =
-        if account.miser?
-          Transactions::Upserter
-        else
-          td['trace_id'] ? TranEvents::Upserter : Transactions::Upserter
-        end
+      processor = td['trace_id'] ? TranEvents::Upserter : Transactions::Upserter
 
       tx = processor.new(account: account, data: td).process
 

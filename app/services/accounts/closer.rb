@@ -24,25 +24,13 @@ module Accounts
         account_number_archive: account.account_number,
         routing_number_archive: account.routing_number
       )
-      if account.miser?
-        request_closure_from_lcb
-        account.users.map do |user|
-          Alert.create(
-            user: user,
-            event: 'fbo_closure',
-            title: 'Your upgrade is complete ✅',
-            subtitle:
-              "Your old account is now closed. We're excited to share new features with you as we continue to support Team #{user.teams.order(:created_at).last&.name}"
-          )
-        end
-      else
-        archive_transfers_and_bills
-        request_closure_from_tp
 
-        if by.is_a?(User)
-          account.users.map do |user|
-            AccountMailer.close_account(user: user, account: account).deliver
-          end
+      archive_transfers_and_bills
+      request_closure_from_tp
+
+      if by.is_a?(User)
+        account.users.map do |user|
+          AccountMailer.close_account(user: user, account: account).deliver
         end
       end
 
@@ -69,22 +57,6 @@ module Accounts
       account.update(update_params)
 
       Accounts::MonthRollover.new(account: account).record_account_closure
-
-      # At this point, all miser accounts would have needed to go through opt-in.
-      # If they havent and theyre being closed, that means theyre one of two migration paths -
-      # either completed or not.
-      if account.miser?
-        account.users.map do |user|
-          close_type =
-            account.migrated_to.present? ? 'migrated' : 'not-migrated'
-          FboOptInMailer.account_closed(
-            close_type: close_type,
-            user: user,
-            closed_account: account,
-            fbo_account: account.migrated_to
-          ).deliver
-        end
-      end
 
       initial_user = account.users.order(:created_at).first
       if initial_user
