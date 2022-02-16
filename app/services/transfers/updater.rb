@@ -110,7 +110,7 @@ module Transfers
 
     def alert_fraud_integration
       Fraud::SubmitTransferJob.perform_later(
-        transaction_id: transfer.id,
+        transfer_id: transfer.id,
         chargeback: true
       )
     end
