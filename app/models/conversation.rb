@@ -120,6 +120,6 @@ class Conversation < ApplicationRecord
   end
 
   def user_names
-    users.map { |u| "#{u.full_name}" }.join(' & ')
+    users.map(&:full_name).join(' & ')
   end
 end

@@ -86,7 +86,7 @@ module Resolvers
 
         if search.present?
           if search.include?('user:')
-            criteria = search.gsub('user: ', '').gsub('user:', '')
+            criteria = search.gsub(/user: ?/, '')
 
             return empty_response unless criteria.present?
 

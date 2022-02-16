@@ -86,11 +86,12 @@ describe Resolvers::Admin::Conversations do
     end
 
     it 'returns conversations with no filtering' do
-      r = subject.resolve
-      expect(r.conversations.first).to eq convo
-      expect(r.conversations[1]).to eq convo2
-      expect(r.conversations[2]).to eq wheee_convo
-      expect(r.conversations.last).to eq a_closed_convo
+      expect(subject.resolve.conversations).to contain_exactly(
+        convo,
+        convo2,
+        wheee_convo,
+        a_closed_convo
+      )
     end
 
     it 'returns conversations with a filter of mine' do
