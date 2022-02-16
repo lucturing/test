@@ -69,13 +69,20 @@ module Resolvers
             convos
           end
 
-        if sub_filter.present? && sub_filter != 'all'
-          if sub_filter.include?('escalated')
-            convos = convos.escalated_fraud + convos.escalated_triage
+        convos =
+          if sub_filter.present? && sub_filter != 'all'
+            if sub_filter.include?('escalated')
+              convos
+                .where(status: ['escalated fraud', 'escalated triage'])
+                .order(created_at: :asc)
+            elsif sub_filter == 'waiting on cx'
+              convos.where(status: sub_filter).order(created_at: :asc)
+            else
+              convos.where(status: sub_filter)
+            end
           else
-            convos = convos.where(status: sub_filter)
+            convos
           end
-        end
 
         if search.present?
           if search.include?('user:')
@@ -114,16 +121,7 @@ module Resolvers
           end
         end
 
-        convos_to_render =
-          if sub_filter.present? &&
-               (
-                 sub_filter == 'unread' || sub_filter == 'waiting on cx' ||
-                   sub_filter.include?('escalated')
-               )
-            ::Conversation.where(id: convos.pluck(:id)).order(created_at: :asc)
-          else
-            convos.paginate(page: page, per_page: PER_PAGE)
-          end
+        convos_to_render = convos.paginate(page: page, per_page: PER_PAGE)
 
         return(
           OpenStruct.new(
