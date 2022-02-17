@@ -30,7 +30,10 @@ class Admin::PdfController < AdminController
               street_address_2: 'Apt 2',
               city: 'Banana Hut',
               state: 'Wisconsin',
-              zipcode: '12543'
+              zipcode: '12543',
+              bank: {
+                Bank.first
+              }
             )
         )
       end
