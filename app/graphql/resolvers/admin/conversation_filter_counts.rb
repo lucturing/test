@@ -11,7 +11,15 @@ module Resolvers
         [
           {
             title: 'Unread',
-            count: convos.unread.count,
+            count:
+              ::Conversation.where(
+                helpdesk: true,
+                status: 'unread',
+                code: [
+                  ::Conversation::SUPPORT_CODE,
+                  ::Conversation::LOCKED_CODE
+                ]
+              ).count,
             filterable_value: 'unread'
           },
           {
@@ -48,6 +56,11 @@ module Resolvers
             title: 'Waiting on PM',
             count: convos.waiting_on_piermont.count,
             filterable_value: 'waiting on piermont'
+          },
+          {
+            title: 'TP Responded',
+            count: convos.tp_responded.count,
+            filterable_value: 'tp responded'
           }
         ]
       end
