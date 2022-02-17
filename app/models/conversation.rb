@@ -61,7 +61,11 @@ class Conversation < ApplicationRecord
          'waiting on treasury prime' => 'waiting on treasury prime',
          'waiting on piermont' => 'waiting on piermont',
          'waiting on plaid' => 'waiting on plaid',
-         :closed => 'closed'
+         :closed => 'closed',
+         'pending closure' => 'pending closure',
+         'tp responded' => 'tp responded',
+         'escalated triage' => 'escalated triage',
+         'escalated fraud' => 'escalated fraud'
        }
 
   belongs_to :source, polymorphic: true, optional: true
@@ -113,5 +117,9 @@ class Conversation < ApplicationRecord
       else
         cx_emails.order(:created_at).first
       end
+  end
+
+  def user_names
+    users.map(&:full_name).join(' & ')
   end
 end
