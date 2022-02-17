@@ -19,7 +19,8 @@ describe Resolvers::Admin::ConversationFilterCounts do
     'waiting on prod',
     'waiting on plaid',
     'waiting on treasury prime',
-    'waiting on piermont'
+    'waiting on piermont',
+    'tp responded'
   ]
 
   let!(:convo) do
@@ -66,7 +67,7 @@ describe Resolvers::Admin::ConversationFilterCounts do
       expect(resolve).to eq [
            {
              title: 'Unread',
-             count: convos.unread.count,
+             count: convos.unread.where(code: ::Conversation::SUPPORT_CODE),
              filterable_value: 'unread'
            },
            {
@@ -88,7 +89,7 @@ describe Resolvers::Admin::ConversationFilterCounts do
            {
              title: 'Waiting on Product',
              count: convos.waiting_on_prod.count,
-             filterable_value: 'waiting on product'
+             filterable_value: 'waiting on prod'
            },
            {
              title: 'Waiting on Plaid',
@@ -98,12 +99,17 @@ describe Resolvers::Admin::ConversationFilterCounts do
            {
              title: 'Waiting on TP',
              count: convos.waiting_on_treasury_prime.count,
-             filterable_value: 'waiting on tp'
+             filterable_value: 'waiting on treasury prime'
            },
            {
              title: 'Waiting on PM',
              count: convos.waiting_on_piermont.count,
              filterable_value: 'waiting on piermont'
+           },
+           {
+             title: 'TP Responded',
+             count: convos.tp_responded.count,
+             filterable_value: 'tp responded'
            }
          ]
     end

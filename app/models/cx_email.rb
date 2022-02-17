@@ -119,6 +119,6 @@ class CxEmail < ApplicationRecord
   end
 
   def update_status_with_response_from_tp
-    status.update('tp responded')
+    conversation.status.update('tp responded')
   end
 end
