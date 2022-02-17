@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Conversations < BaseResolver
-      PER_PAGE = 15
+      PER_PAGE = 20
 
       argument :filter, String, required: false
       argument :sub_filter, String, required: false
@@ -10,35 +10,23 @@ module Resolvers
                ID,
                required: false,
                description: 'If you want conversations for a specific user'
+      argument :search, String, required: false
+
       type Types::AdminConversationsPaginationType, null: true
 
-      def resolve(filter: 'open', sub_filter: nil, page: 1, user_id: nil)
-        unless current_admin
-          return(
-            OpenStruct.new(
-              conversations: [],
-              page_count: 1,
-              unread_conversations: 0,
-              in_progress_conversations: 0,
-              waiting_on_cx: 0
-            )
-          )
-        end
+      def resolve(
+        filter: 'open',
+        sub_filter: nil,
+        page: 1,
+        user_id: nil,
+        search: nil
+      )
+        return empty_response unless current_admin
 
         if user_id.present?
           user = ::User.find_by(id: user_id)
 
-          unless user.present?
-            return(
-              OpenStruct.new(
-                conversations: [],
-                page_count: 1,
-                unread_conversations: 0,
-                in_progress_conversations: 0,
-                waiting_on_cx: 0
-              )
-            )
-          end
+          return empty_response unless user.present?
 
           convos =
             user.conversations.where(
@@ -53,9 +41,7 @@ module Resolvers
             OpenStruct.new(
               conversations: convos,
               page_count: 1,
-              unread_conversations: convos.unread.count,
-              in_progress_conversations: convos.in_progress_unread.count,
-              waiting_on_cx: convos.waiting_on_cx.count
+              total_conversations: convos.count
             )
           )
         end
@@ -66,10 +52,6 @@ module Resolvers
           convos.where(
             code: [::Conversation::SUPPORT_CODE, ::Conversation::LOCKED_CODE]
           )
-
-        unread_convo_count = support_convos.unread.count
-        in_progress_convo_count = support_convos.in_progress_unread.count
-        waiting_on_cx_count = convos.waiting_on_cx.count
 
         convos =
           if filter == 'non support'
@@ -83,26 +65,85 @@ module Resolvers
             convos.where(assigned_admin_id: current_admin.id)
           elsif filter == 'product raised'
             convos.where(product_raised: true)
+          elsif filter == 'brett' || filter == 'aditi' || filter == 'alex'
+            admin_id = ::Admin.find_by(first_name: filter.capitalize).id
+            convos = ::Conversation.where(assigned_admin_id: admin_id)
           else
             convos
           end
 
-        if sub_filter.present? && sub_filter != 'all'
-          convos = convos.where(status: sub_filter)
+        convos =
+          if sub_filter.present? && sub_filter != 'all'
+            if sub_filter.include?('escalated')
+              convos
+                .where(status: ['escalated fraud', 'escalated triage'])
+                .order(created_at: :asc)
+            elsif sub_filter == 'waiting on cx'
+              convos.where(status: sub_filter).order(created_at: :asc)
+            else
+              convos.where(status: sub_filter)
+            end
+          else
+            convos
+          end
+
+        if search.present?
+          if search.include?('user:')
+            criteria = search.gsub(/user: ?/, '')
+
+            return empty_response unless criteria.present?
+
+            user_ids =
+              PfmUser
+                .where(
+                  'first_name ilike ? OR last_name ilike ? OR email ilike ?',
+                  "%#{criteria}%",
+                  "%#{criteria}%",
+                  "%#{criteria}%"
+                )
+                .map(&:user)
+                .compact
+                .map(&:id)
+
+            return empty_response if user_ids.empty?
+
+            convos =
+              convos
+                .joins(:user_conversations)
+                .where(user_conversations: { user_id: user_ids })
+          elsif search.include?('conversation:')
+            criteria =
+              search.gsub('conversation: ', '').gsub('conversation:', '')
+            convos =
+              convos.where(
+                'subject ilike ? OR label ilike ? OR sublabel ilike ?',
+                "%#{criteria}%",
+                "%#{criteria}%",
+                "%#{criteria}%"
+              )
+          end
         end
 
-        convos_to_render =
-          ::Conversation.where(id: convos.pluck(:id)).order(updated_at: :desc)
-            .paginate(page: page, per_page: PER_PAGE)
+        if sub_filter.present? && sub_filter == 'unread'
+          convos = convos.order(created_at: :asc)
+        end
+
+        convos_to_render = convos.paginate(page: page, per_page: PER_PAGE)
 
         return(
           OpenStruct.new(
             conversations: convos_to_render,
-            page_count: (convos.count.to_f / PER_PAGE).ceil,
-            unread_conversations: unread_convo_count,
-            in_progress_conversations: in_progress_convo_count,
-            waiting_on_cx: waiting_on_cx_count
+            page_count: (convos_to_render.count.to_f / PER_PAGE).ceil,
+            total_conversations: convos_to_render.count
           )
+        )
+      end
+
+      def empty_response
+        OpenStruct.new(
+          conversations: ::Conversation.none,
+          page_count: 1,
+          total_conversations: 0
         )
       end
     end

@@ -107,11 +107,18 @@ class CxEmail < ApplicationRecord
     else
       SlackNotifier.send("Email (orphaned)\nSubject: #{subject}\n#{inbox_url}")
     end
+
+    update_status_with_response_from_tp
   end
 
   def notify_zeta_of_orphan
     SlackNotifier.send(
       "Email (orphaned)\nSubject: #{subject}\nSender: #{from}\n#{inbox_url}"
     )
+    update_status_with_response_from_tp
+  end
+
+  def update_status_with_response_from_tp
+    status.update('tp responded')
   end
 end

@@ -29,6 +29,7 @@ class Types::AdminConversationType < Types::BaseObject
   field :sublabel, String, null: true
   field :users, [Types::AdminUserType], null: true
   field :user_ids, [ID], null: true
+  field :user_names, String, null: true, method: :user_names
   field :admin_notes, [Types::AdminNoteType], null: true
   field :product_raised, Boolean, null: true
 
