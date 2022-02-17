@@ -55,11 +55,11 @@ module Fraud
     end
 
     def card_id
-      @card_id ||= tx.card_event&.external_card_id
+      @card_id ||= tx.card_events.pluck(:external_card_id).compact.first
     end
 
     def merchant
-      @merchant ||= tx.card_event&.merchant
+      @merchant ||= tx.card_events.pluck(:merchant).compact.first
     end
 
     def tx

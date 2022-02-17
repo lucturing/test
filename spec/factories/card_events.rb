@@ -41,6 +41,8 @@ FactoryBot.define do
     message_type { 'auth-request' }
     status { 'approved' }
     association(:card)
+    association(:tran)
+    association(:tran_event)
     external_card_id { "card_#{SecureRandom.hex}" }
     external_id { "cnm_#{SecureRandom.hex}" }
     merchant_id { 1 }

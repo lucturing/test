@@ -163,7 +163,7 @@ module Reports
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
         card_trans =
           transactions_in_range.from_card.not_hold.or(
-            transactions_in_range.not_hold.where.not(card_event_id: nil)
+            transactions_in_range.not_hold.joins(:card_events)
           )
         card_tx_sum = card_trans.sum(:amount_in_cents).abs
         first_card_tx =
