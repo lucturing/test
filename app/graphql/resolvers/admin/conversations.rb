@@ -128,6 +128,10 @@ module Resolvers
           convos = convos.order(created_at: :asc)
         end
 
+        if (filter == 'open' || filter == 'all') && sub_filter == nil
+          convos = convos.order(created_at: :desc)
+        end
+
         convos_to_render = convos.paginate(page: page, per_page: PER_PAGE)
 
         return(
