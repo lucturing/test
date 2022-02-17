@@ -2,7 +2,6 @@ require 'MailchimpMarketing'
 
 module Mailchimp
   class Journeys
-    attr_reader :user, :journey_name
     JOURNEY_MAP = {
       'welcome_pt_2_unfunded' => {
         id: 111,
@@ -75,6 +74,8 @@ module Mailchimp
         server: 'us15'
       }
     }
+
+    attr_reader :user, :journey_name
 
     def initialize(user:, journey_name:)
       @user = user

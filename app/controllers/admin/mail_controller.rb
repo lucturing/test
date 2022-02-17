@@ -16,20 +16,6 @@ class Admin::MailController < AdminController
           Invitation.new(sender: user),
           email: 'test@test.com'
         )
-      elsif params[:t] == 'birthday'
-        UserMailer.birthday(user: user)
-      elsif params[:t] == 'anniversary'
-        user =
-          OpenStruct.new(
-            first_name: 'Test',
-            email: 'test@askzeta.com',
-            partner: OpenStruct.new(first_name: 'Bob')
-          )
-        UserMailer.anniversary(user: user)
-      elsif params[:t] == 'submit_reminder'
-        AccountApplicationMailer.reminder(user)
-      elsif params[:t] == 'first_reminder'
-        AccountApplicationMailer.first_reminder(user)
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(user)
       elsif params[:t] == 'approved'
@@ -54,12 +40,6 @@ class Admin::MailController < AdminController
             )
           )
         end
-      elsif params[:t] == 'welcome_part_two'
-        UserMailer.welcome_part_two(user: user)
-      elsif params[:t] == 'fund_account'
-        AccountMailer.fund_account(user: user)
-      elsif params[:t] == 'fund_account_reminder'
-        AccountMailer.fund_account_reminder(user: user)
       elsif params[:t] == 'monthly_statement'
         AccountMailer.monthly_statement(
           user: user,
@@ -121,12 +101,8 @@ class Admin::MailController < AdminController
               first_name: 'Todd'
             )
         )
-      elsif params[:t] == 'use_card_reminder'
-        CardMailer.use_card_reminder(user: user)
       elsif params[:t] == 'card_sent'
         CardMailer.sent(user: user)
-      elsif params[:t] == 'sent_reminder'
-        CardMailer.sent_reminder(user: user)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           pfm_user:
@@ -390,16 +366,10 @@ class Admin::MailController < AdminController
               processed_at: Date.current
             )
         )
-      elsif params[:t] == 'january_downtime'
-        AccountMailer.january_downtime(user: user)
       else
         OpenStruct.new(body: '')
       end
-    if params[:t].in?(%w[remind_to_activate use_card_reminder])
-      render html:
-               "<body>#{obj.body.to_s.gsub("\n", '<br />')}</body>".html_safe
-    else
-      render html: obj.body.to_s.html_safe
-    end
+
+    render html: obj.body.to_s.html_safe
   end
 end
