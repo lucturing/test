@@ -18,7 +18,7 @@ class Admin::PdfController < AdminController
 
     @user =
       if params[:account_id] && params[:user_id]
-        @account.users.select { |id| params[:user_id].to_i }.first
+        account.users.select { |id| params[:user_id].to_i }.first
       else
         OpenStruct.new(
           first_name: 'Test',
@@ -31,9 +31,7 @@ class Admin::PdfController < AdminController
               city: 'Banana Hut',
               state: 'Wisconsin',
               zipcode: '12543',
-              bank: {
-                Bank.first
-              }
+              bank: Bank.first
             )
         )
       end
