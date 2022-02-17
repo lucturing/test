@@ -75,7 +75,15 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'close_account'
         AccountMailer.close_account(user: user, account: Account.first)
       elsif params[:t] == 'direct-deposit-form'
-        AccountMailer.direct_deposit(user: user, account: Account.first)
+        AccountMailer.direct_deposit(
+          user: user,
+          account:
+            if params[:account_id]
+              Account.find_by(id: params[:account_id])
+            else
+              Account.first
+            end
+        )
       elsif params[:t] == 'account_locked'
         AccountMailer.locked(user: user)
       elsif params[:t] == 'account_unlocked'
