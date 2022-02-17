@@ -24,7 +24,7 @@ module Activity
           no_rollup: true,
           meta: meta.merge(grouping: 'overview', alert_id: alert.id)
         ).create
-        UserMailer.birthday(user: user).deliver
+        Mailchimp::Journeys.new(user: user, journey_name: 'birthday').process
       end
 
       def process_async

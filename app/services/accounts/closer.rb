@@ -70,22 +70,6 @@ module Accounts
 
       Accounts::MonthRollover.new(account: account).record_account_closure
 
-      # At this point, all miser accounts would have needed to go through opt-in.
-      # If they havent and theyre being closed, that means theyre one of two migration paths -
-      # either completed or not.
-      if account.miser?
-        account.users.map do |user|
-          close_type =
-            account.migrated_to.present? ? 'migrated' : 'not-migrated'
-          FboOptInMailer.account_closed(
-            close_type: close_type,
-            user: user,
-            closed_account: account,
-            fbo_account: account.migrated_to
-          ).deliver
-        end
-      end
-
       initial_user = account.users.order(:created_at).first
       if initial_user
         Analytics::Branch.track_custom(

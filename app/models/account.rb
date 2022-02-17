@@ -313,6 +313,14 @@ class Account < ApplicationRecord
 
   ## Status ##
 
+  def attempted_funding?
+    account.initially_funded_at.present? ||
+      Transfer
+        .where(from_type: 'Counterparty', account: self)
+        .not_canceled
+        .exists?
+  end
+
   def pending_close?
     close_requested_at.present? && closed_at.nil?
   end

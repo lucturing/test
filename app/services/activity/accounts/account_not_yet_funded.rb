@@ -10,6 +10,50 @@ module Activity
       end
 
       def process
+        if days_since_open == 1
+          journey =
+            if account.attempted_funding?
+              'welcome_pt_2_funded'
+            else
+              'welcome_pt_2_unfunded'
+            end
+
+          Mailchimp::Journeys.new(user: user, journey_name: journey).process
+          return # dont send pushes
+        elsif days_since_open == 2
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_3_unfunded'
+          ).process
+        elsif days_since_open == 7
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_4_unfunded'
+          ).process
+          return # dont send pushes
+        elsif days_since_open == 10
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_5_unfunded'
+          ).process
+          return # dont send pushes
+        elsif days_since_open == 15
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_6_unfunded'
+          ).process
+        elsif days_since_open == 22
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_7_unfunded'
+          ).process
+        elsif days_since_open == 30
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_8_unfunded'
+          ).process
+        end
+
         alert =
           Alert.create(
             user: user,
@@ -19,29 +63,21 @@ module Activity
             team: account&.team
           )
 
-        if user.push_tokens.present?
-          PushNotifications::Creator.new(
-            user: user,
-            title: title,
-            body: body,
-            event: EVENT,
-            meta:
-              meta
-                .except('days_since_open')
-                .merge(
-                  grouping: 'overview',
-                  alert_id: alert.id,
-                  team_id: account&.team&.id
-                )
-          ).create
-        else
-          already_received =
-            user
-              .email_logs
-              .where(mailer_class: 'AccountMailer', mailer: 'fund_account')
-              .exists?
-          AccountMailer.fund_account(user: user).deliver unless already_received
-        end
+        return unless user.push_tokens.present?
+        PushNotifications::Creator.new(
+          user: user,
+          title: title,
+          body: body,
+          event: EVENT,
+          meta:
+            meta
+              .except('days_since_open')
+              .merge(
+                grouping: 'overview',
+                alert_id: alert.id,
+                team_id: account&.team&.id
+              )
+        ).create
       end
 
       def process_async

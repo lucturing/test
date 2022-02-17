@@ -124,8 +124,6 @@ module Maintenance
       Conversations::StatusUpdaterJob.perform_later
 
       Users::BirthdayJob.perform_later
-      Users::DirectDepositReminderJob.perform_later
-      Users::FboDirectDepositReminderJob.perform_later
 
       Categories::FrequentlyUsedUpdaterJob.perform_later
       System::MetricsNotifierJob.perform_later

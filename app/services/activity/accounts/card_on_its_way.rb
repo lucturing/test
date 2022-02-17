@@ -8,10 +8,6 @@ module Activity
       end
 
       def process
-        !account || account&.miser? ? handle_miser : handle_other
-      end
-
-      def handle_miser
         alert =
           Alert.create(
             user: user,
@@ -41,10 +37,6 @@ module Activity
         CardMailer.sent(user: user).deliver
       end
 
-      def handle_other
-        FboOptInMailer.account_open(user: user).deliver
-      end
-
       def process_async
         process
       end
@@ -58,7 +50,7 @@ module Activity
       def body
         msg = <<~MSG
         Get excited! We’re preparing your Zeta cards now.
-        Look out for a green envelope over the next 7 days.
+        Look out for an envelope over the next 7 days.
         MSG
         msg.chomp
       end

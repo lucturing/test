@@ -99,16 +99,6 @@ module FboMigration
 
     def send_checklist_emails
       return if new_team.blank?
-
-      new_team.members.map do |user|
-        return unless should_send_checklist_email?(user: user, team: new_team)
-
-        FboOptInMailer.upgrade_checklist(
-          user: user,
-          account: miser_account,
-          team_name: new_team.name
-        ).deliver
-      end
     end
 
     def should_send_checklist_email?(user:, team:)

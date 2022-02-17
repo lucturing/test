@@ -31,10 +31,8 @@ module Activity
       check_payment_expired: Activity::PaySomeone::CheckIssue::Expired,
       counterparty_unlinked: Activity::Counterparties::Unlinked,
       create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
-      direct_deposit_reminder: Activity::Accounts::DirectDepositReminder,
       deposit_posted: Activity::Transfers::DepositPosted,
       external_account_unlinked: Activity::ExternalAccounts::Unlinked,
-      fbo_reminder: Activity::Accounts::FboReminder,
       first_opt_in_reminder: Activity::FboMigration::FirstOptInReminder,
       first_ach_deposit_funds_available:
         Activity::Transfers::FirstDepositFundsAvailable,

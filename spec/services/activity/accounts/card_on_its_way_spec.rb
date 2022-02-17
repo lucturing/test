@@ -86,29 +86,6 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
     end
   end
 
-  context 'fbo account' do
-    let!(:account) { create(:account) }
-    let(:user) { account.users.first }
-    let(:event) do
-      ActivityEvent.new(
-        user: user,
-        event: Activity::Accounts::CardOnItsWay::EVENT,
-        meta: {
-          id: account.id
-        }
-      )
-    end
-
-    it 'sends the fbo specific mailer' do
-      mailer = FboOptInMailer.account_open(user: user)
-      expect(mailer).to receive(:deliver)
-      expect(FboOptInMailer).to receive(:account_open).with(
-        user: user
-      ).and_return mailer
-      subject.process
-    end
-  end
-
   describe '#process_async' do
     it 'calls process' do
       expect(subject).to receive(:process)

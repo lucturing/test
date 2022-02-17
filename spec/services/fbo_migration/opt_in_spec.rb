@@ -60,26 +60,6 @@ RSpec.describe FboMigration::OptIn do
           before do
             partner.create_fbo_pending_migration!(args.merge(account: account))
           end
-
-          it 'sends an email to everyone on the account' do
-            expect(FboOptInMailer).to receive(:whats_next)
-              .with(user: user)
-              .and_return(mailer)
-            expect(FboOptInMailer).to receive(:whats_next)
-              .with(user: partner)
-              .and_return(mailer)
-
-            subject.process
-
-            expect(mailer).to have_received(:deliver).twice
-          end
-        end
-
-        context 'all account owners have not yet opted in' do
-          it 'does not send the confirmation email' do
-            expect(FboOptInMailer).to_not receive(:whats_next)
-            subject.process
-          end
         end
       end
 

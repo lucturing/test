@@ -8,10 +8,6 @@ module Activity
       end
 
       def process
-        !card || card&.account&.miser? ? handle_miser : handle_other
-      end
-
-      def handle_miser
         title = 'Give your Zeta card some love 💚'
         body =
           'Using your Zeta 💳 is an easy way to simplify your joint expenses'
@@ -39,14 +35,10 @@ module Activity
           event: EVENT
         ).create
 
-        # add the email to use their card
-        CardMailer.use_card_reminder(user: user).deliver
-      end
-
-      def handle_other
-        unless card.activated?
-          FboOptInMailer.card_activation_reminder(user: user).deliver
-        end
+        Mailchimp::Journeys.new(
+          user: cir.user,
+          journey_name: 'card_usage_reminder'
+        ).process
       end
 
       def process_async

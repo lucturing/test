@@ -12,11 +12,7 @@ module FboMigration
       migration.save.tap do |success|
         if success
           carry_over_ssn_token_to_profile
-          if account.users.any?(&:requires_fbo_opt_in)
-            remind_partners_to_opt_in
-          else
-            send_confirmation_email
-          end
+          remind_partners_to_opt_in if account.users.any?(&:requires_fbo_opt_in)
         else
           errors << migration.errors.messages
         end
@@ -81,13 +77,6 @@ module FboMigration
               )
           end
         end
-    end
-
-    def send_confirmation_email
-      return unless migration.saved_change_to_completed_at?
-      account.users.each do |user|
-        FboOptInMailer.whats_next(user: user).deliver
-      end
     end
   end
 end

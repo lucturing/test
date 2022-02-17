@@ -8,27 +8,24 @@ module Activity
       end
 
       def process
-        if account_app
-          AnalyticsEvent.create(
-            pfm_identity: user.reportable_identity,
-            name: 'application-submitted',
-            data: { response: 'fail' },
-            source: 'ruby',
-            target: 'mixpanel'
-          )
-          tp_id = user.person_applications.last.external_id
-          reason = account_app.kyc_status.dig("#{tp_id}", 'reason')
-
-          if reason == Treasury::Utils::EQUIFAX_DECLINE
-            AccountApplicationMailer.equifax_rejected(user).deliver
-          elsif reason == Treasury::Utils::ID_DECLINE
-            AccountApplicationMailer.invalid_id_rejected(user).deliver
-          else
-            AccountApplicationMailer.rejected(user).deliver
-          end
-        else
+        unless account_app
           AccountApplicationMailer.rejected(user).deliver
+          return
         end
+
+        AnalyticsEvent.create(
+          pfm_identity: user.reportable_identity,
+          name: 'application-submitted',
+          data: {
+            response: 'fail'
+          },
+          source: 'ruby',
+          target: 'mixpanel'
+        )
+        tp_id = user.person_applications.last.external_id
+        reason = account_app.kyc_status.dig("#{tp_id}", 'reason')
+
+        AccountApplicationMailer.rejected(user).deliver
       end
 
       def process_async

@@ -25,7 +25,7 @@ module Activity
           priority: 'high',
           meta: meta.merge(grouping: 'overview', alert_id: alert.id)
         ).create
-        UserMailer.anniversary(user: user).deliver
+        Mailchimp::Journeys.new(user: user, journey_name: 'anniversary').process
       end
 
       def process_async
