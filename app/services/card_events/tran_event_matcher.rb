@@ -1,7 +1,11 @@
 module CardEvents
   class TranEventMatcher
     attr_reader :card_event
-    delegate :trace_id, :message_type, :amount_in_cents, to: :card_event
+    delegate :trace_id,
+             :message_type,
+             :amount_in_cents,
+             to: :card_event,
+             allow_nil: true
 
     MAPPING = {
       CardEvent::AUTH_REQUEST => TranEvent::HOLD_KEY,
