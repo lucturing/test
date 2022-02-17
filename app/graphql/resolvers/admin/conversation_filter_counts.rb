@@ -11,7 +11,15 @@ module Resolvers
         [
           {
             title: 'Unread',
-            count: convos.unread.where(code: ::Conversation::SUPPORT_CODE),
+            count:
+              ::Conversation.where(
+                helpdesk: true,
+                status: 'unread',
+                code: [
+                  ::Conversation::SUPPORT_CODE,
+                  ::Conversation::LOCKED_CODE
+                ]
+              ).count,
             filterable_value: 'unread'
           },
           {
