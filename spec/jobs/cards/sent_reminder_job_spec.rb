@@ -35,11 +35,10 @@ RSpec.describe Cards::SentReminderJob, type: :job do
   it 'sends a reminder to each user who has a card issue record from 5 days ago' do
     cir.update(processed_at: 5.days.ago)
     cir2.update(processed_at: 6.days.ago)
-    mail_obj =
-      Mailchimp::Journeys.new(user: user, journey_name: 'card_sent_reminder')
-    expect(mail_obj).to receive(:process).exactly(1).times
-    expect(Mailchimp::Journeys).to receive(:new)
-      .with(user: user, journey_name: 'card_sent_reminder')
+    mail_obj = CardMailer.sent_reminder(user: user)
+    expect(mail_obj).to receive(:deliver).exactly(1).times
+    expect(CardMailer).to receive(:sent_reminder)
+      .with(user: user)
       .exactly(1)
       .times.and_return mail_obj
     perform

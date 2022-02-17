@@ -7,10 +7,7 @@ module Cards
         .where(processed_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day)
         .map do |cir|
           next if cir.card_product&.virtual?
-          Mailchimp::Journeys.new(
-            user: cir.user,
-            journey_name: 'card_sent_reminder'
-          ).process
+          CardMailer.sent_reminder(user: cir.user).deliver
         end
 
       CardIssueRecord
