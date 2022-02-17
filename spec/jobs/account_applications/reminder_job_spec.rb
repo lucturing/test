@@ -49,11 +49,16 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
     end
 
     it 'sends a reminder to each user who has not completed from 5 days ago' do
-      mailer = AccountApplicationMailer.reminder(incomplete_user)
-      expect(mailer).to receive(:deliver).and_call_original
-      expect(AccountApplicationMailer).to receive(:reminder).with(
-        incomplete_user
-      ).and_return mailer
+      mail_obj =
+        Mailchimp::Journeys.new(
+          user: incomplete_user,
+          journey_name: 'finish_application_reminder_pt_2'
+        )
+      expect(mail_obj).to receive(:process)
+      expect(Mailchimp::Journeys).to receive(:new).with(
+        user: incomplete_user,
+        journey_name: 'finish_application_reminder_pt_2'
+      ).and_return mail_obj
       described_class.new.send_five_day
     end
   end
@@ -82,11 +87,16 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
       )
     end
     it 'sends a reminder to each user who has not completed from 2 days ago' do
-      mailer = AccountApplicationMailer.first_reminder(incomplete_user)
-      expect(mailer).to receive(:deliver).and_call_original
-      expect(AccountApplicationMailer).to receive(:first_reminder).with(
-        incomplete_user
-      ).and_return mailer
+      mail_obj =
+        Mailchimp::Journeys.new(
+          user: incomplete_user,
+          journey_name: 'finish_application_reminder_pt_1'
+        )
+      expect(mail_obj).to receive(:process)
+      expect(Mailchimp::Journeys).to receive(:new).with(
+        user: incomplete_user,
+        journey_name: 'finish_application_reminder_pt_1'
+      ).and_return mail_obj
       described_class.new.send_two_day
     end
   end

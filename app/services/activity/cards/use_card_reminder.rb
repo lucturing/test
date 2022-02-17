@@ -35,10 +35,8 @@ module Activity
           event: EVENT
         ).create
 
-        Mailchimp::Journeys.new(
-          user: cir.user,
-          journey_name: 'card_usage_reminder'
-        ).process
+        Mailchimp::Journeys.new(user: user, journey_name: 'card_usage_reminder')
+          .process
       end
 
       def process_async

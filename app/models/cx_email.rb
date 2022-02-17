@@ -122,3 +122,21 @@ class CxEmail < ApplicationRecord
     conversation.update(status: 'tp responded')
   end
 end
+
+def notify_zeta_of_convo_update
+  unless conversation
+    SlackNotifier.send("Email (orphaned)\nSubject: #{subject}\n#{inbox_url}")
+    return
+  end
+
+  msg =
+    if conversation.assigned_admin
+      "Email - #{subject} for #{conversation.assigned_admin.first_name} at #{
+        convo_url
+      }"
+    else
+      "Email\nSubject: #{subject}\n#{convo_url}"
+    end
+  update_status_with_response_from_tp
+  SlackNotifier.send(msg)
+end

@@ -11,6 +11,13 @@ RSpec.describe Cards::SentReminderJob, type: :job do
       idempotency_key: '1234'
     )
   end
+  let(:cir2) do
+    CardIssueRecord.create(
+      user: user,
+      account: account,
+      idempotency_key: '12345'
+    )
+  end
 
   let(:perform) { described_class.new.perform }
 
@@ -25,19 +32,16 @@ RSpec.describe Cards::SentReminderJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'sends a reminder to each user who has a card issue record from 12 days ago' do
-    cir.update(processed_at: 12.days.ago)
-    mail_obj = CardMailer.sent_reminder(user: user)
-    expect(mail_obj).to receive(:deliver).exactly(1).times
-    expect(CardMailer).to receive(:sent_reminder)
-      .with(user: user)
+  it 'sends a reminder to each user who has a card issue record from 5 days ago' do
+    cir.update(processed_at: 5.days.ago)
+    cir2.update(processed_at: 6.days.ago)
+    mail_obj =
+      Mailchimp::Journeys.new(user: user, journey_name: 'card_sent_reminder')
+    expect(mail_obj).to receive(:process).exactly(1).times
+    expect(Mailchimp::Journeys).to receive(:new)
+      .with(user: user, journey_name: 'card_sent_reminder')
       .exactly(1)
       .times.and_return mail_obj
-    perform
-  end
-
-  it 'wont send a reminder if there are no 12 day old card issue record' do
-    expect(CardMailer).to_not receive(:sent_reminder)
     perform
   end
 

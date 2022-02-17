@@ -54,6 +54,27 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       end
     end
 
+    context '"days_since_open" == 1 in metadata' do
+      let(:meta) { { days_since_open: 1, id: account.id } }
+
+      it 'only sends a journey' do
+        expect(Alert).to_not receive(:create)
+        expect(PushNotifications::Creator).to_not receive(:new)
+        mail_obj =
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_2_unfunded'
+          )
+        expect(mail_obj).to receive(:process).and_call_original
+        expect(Mailchimp::Journeys).to receive(:new).with(
+          user: user,
+          journey_name: 'welcome_pt_2_unfunded'
+        ).and_return mail_obj
+
+        subject.process
+      end
+    end
+
     context '"days_since_open" == 2 in metadata' do
       let(:meta) { { days_since_open: 2, id: account.id } }
 
@@ -82,6 +103,17 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
+
+        mail_obj =
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_3_unfunded'
+          )
+        expect(mail_obj).to receive(:process).and_call_original
+        expect(Mailchimp::Journeys).to receive(:new).with(
+          user: user,
+          journey_name: 'welcome_pt_3_unfunded'
+        ).and_return mail_obj
         subject.process
       end
     end
@@ -114,6 +146,48 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 7 in metadata' do
+      let(:meta) { { days_since_open: 7, id: account.id } }
+
+      it 'only sends a journey' do
+        expect(Alert).to_not receive(:create)
+        expect(PushNotifications::Creator).to_not receive(:new)
+        mail_obj =
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_4_unfunded'
+          )
+        expect(mail_obj).to receive(:process).and_call_original
+        expect(Mailchimp::Journeys).to receive(:new).with(
+          user: user,
+          journey_name: 'welcome_pt_4_unfunded'
+        ).and_return mail_obj
+
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 10 in metadata' do
+      let(:meta) { { days_since_open: 10, id: account.id } }
+
+      it 'only sends a journey' do
+        expect(Alert).to_not receive(:create)
+        expect(PushNotifications::Creator).to_not receive(:new)
+        mail_obj =
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_5_unfunded'
+          )
+        expect(mail_obj).to receive(:process).and_call_original
+        expect(Mailchimp::Journeys).to receive(:new).with(
+          user: user,
+          journey_name: 'welcome_pt_5_unfunded'
+        ).and_return mail_obj
+
         subject.process
       end
     end
@@ -180,6 +254,18 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
+
+        mail_obj =
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_6_unfunded'
+          )
+        expect(mail_obj).to receive(:process).and_call_original
+        expect(Mailchimp::Journeys).to receive(:new).with(
+          user: user,
+          journey_name: 'welcome_pt_6_unfunded'
+        ).and_return mail_obj
+
         subject.process
       end
     end
@@ -212,6 +298,18 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
+
+        mail_obj =
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_7_unfunded'
+          )
+        expect(mail_obj).to receive(:process).and_call_original
+        expect(Mailchimp::Journeys).to receive(:new).with(
+          user: user,
+          journey_name: 'welcome_pt_7_unfunded'
+        ).and_return mail_obj
+
         subject.process
       end
     end
@@ -246,6 +344,18 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
+
+        mail_obj =
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_8_unfunded'
+          )
+        expect(mail_obj).to receive(:process).and_call_original
+        expect(Mailchimp::Journeys).to receive(:new).with(
+          user: user,
+          journey_name: 'welcome_pt_8_unfunded'
+        ).and_return mail_obj
+
         subject.process
       end
     end

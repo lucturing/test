@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe BatchTrackers::Processors::UnlimitedTransfers do
   let!(:account) { create(:account) }
   let(:goal) { create(:goal, account: account, creator: account.users.first) }
+  let(:cp) { create(:counterparty, :ach, creator: account.users.first) }
   let(:batch) do
     create(
       :batch_tracker,
@@ -14,17 +15,17 @@ RSpec.describe BatchTrackers::Processors::UnlimitedTransfers do
   let!(:xfer) do
     create(
       :transfer,
-      from: account,
+      from: cp,
       to: goal,
       creator: goal.creator,
       amount_in_cents: 10,
       process_on: Date.current,
       batch_tracker: batch,
-      limit_type: 'zeta_book'
+      limit_type: 'ach_debit'
     )
   end
 
-  let(:subject) { described_class.new(batch: batch, limit_type: 'zeta_book') }
+  let(:subject) { described_class.new(batch: batch, limit_type: 'ach_debit') }
 
   describe '#new' do
     it 'requires a batch and a limit type' do
@@ -41,7 +42,7 @@ RSpec.describe BatchTrackers::Processors::UnlimitedTransfers do
     it 'doesnt return transfers for a wrong limit type' do
       expect(
         described_class
-          .new(batch: batch, limit_type: 'ach_debit')
+          .new(batch: batch, limit_type: 'zeta_book')
           .to_process
           .to_a
       ).to eq []
@@ -61,7 +62,7 @@ RSpec.describe BatchTrackers::Processors::UnlimitedTransfers do
       log = SystemLog.last
       expect(log).to have_attributes(
         context: 'info',
-        event: 'standard_transfers_zeta_book_processed',
+        event: 'standard_transfers_ach_debit_processed',
         message: 'Batch successfully processed',
         data: {
           'date' => Date.current.to_s,

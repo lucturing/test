@@ -15,8 +15,8 @@ module AccountApplications
           next if user.account_applications.present? # just in case
 
           Mailchimp::Journeys.new(
-            user: cir.user,
-            journey_name: 'finish_application_reminder_pt_1'
+            user: user,
+            journey_name: 'finish_application_reminder_pt_2'
           ).process
         end
     end
@@ -29,8 +29,8 @@ module AccountApplications
           next if user.account_applications.present? # just in case
 
           Mailchimp::Journeys.new(
-            user: cir.user,
-            journey_name: 'finish_application_reminder_pt_2'
+            user: user,
+            journey_name: 'finish_application_reminder_pt_1'
           ).process
         end
     end

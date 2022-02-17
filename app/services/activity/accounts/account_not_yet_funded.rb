@@ -11,14 +11,10 @@ module Activity
 
       def process
         if days_since_open == 1
-          journey =
-            if account.attempted_funding?
-              'welcome_pt_2_funded'
-            else
-              'welcome_pt_2_unfunded'
-            end
-
-          Mailchimp::Journeys.new(user: user, journey_name: journey).process
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_2_unfunded'
+          ).process
           return # dont send pushes
         elsif days_since_open == 2
           Mailchimp::Journeys.new(
@@ -84,10 +80,13 @@ module Activity
         process
       end
 
+      def days_since_open
+        @days_since_open ||= meta['days_since_open']
+      end
+
       private
 
       def title
-        days_since_open = meta['days_since_open']
         case days_since_open
         when 2
           'Ready To Take the Plunge Together? 💚'
@@ -111,8 +110,6 @@ module Activity
       end
 
       def body
-        days_since_open = meta['days_since_open']
-
         case days_since_open
         when 2
           'Fund your Zeta account to get your Joint Cards.'

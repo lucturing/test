@@ -27,16 +27,25 @@ module Accounts
               .end_of_day
         )
         .map do |account|
-          next if account.attempted_funding?
-          account.users.map do |user|
-            ActivityEvent.create(
-              event: Activity::Accounts::AccountNotYetFunded::EVENT,
-              user: user,
-              meta: {
-                id: account.id,
-                days_since_open: days_since_open
-              }
-            )
+          if account.attempted_funding? && days_since_open == 1
+            account.users.map do |user|
+              Mailchimp::Journeys.new(
+                user: user,
+                journey_name: welcome_pt_2_funded
+              ).process
+            end
+          else
+            next if account.attempted_funding?
+            account.users.map do |user|
+              ActivityEvent.create(
+                event: Activity::Accounts::AccountNotYetFunded::EVENT,
+                user: user,
+                meta: {
+                  id: account.id,
+                  days_since_open: days_since_open
+                }
+              )
+            end
           end
         end
     end

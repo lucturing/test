@@ -9,7 +9,7 @@ module Cards
           next if cir.card_product&.virtual?
           Mailchimp::Journeys.new(
             user: cir.user,
-            journey_name: 'card_send_reminder'
+            journey_name: 'card_sent_reminder'
           ).process
         end
 

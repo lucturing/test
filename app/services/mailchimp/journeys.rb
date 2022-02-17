@@ -20,59 +20,59 @@ module Mailchimp
         server: 'us15'
       },
       'welcome_pt_4_unfunded' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 123,
+        step: 1155,
+        server: 'us15'
       },
       'welcome_pt_5_unfunded' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 127,
+        step: 1159,
+        server: 'us15'
       },
       'welcome_pt_6_unfunded' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 131,
+        step: 1163,
+        server: 'us15'
       },
       'welcome_pt_7_unfunded' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 135,
+        step: 1167,
+        server: 'us15'
       },
       'welcome_pt_8_unfunded' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 139,
+        step: 1171,
+        server: 'us15'
       },
       'anniversary' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 159,
+        step: 1207,
+        server: 'us15'
       },
       'birthday' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 163,
+        step: 1215,
+        server: 'us15'
       },
       'card_sent_reminder' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 143,
+        step: 1175,
+        server: 'us15'
       },
       'card_usage_reminder' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 147,
+        step: 1183,
+        server: 'us15'
       },
       'finish_application_reminder_pt_1' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 151,
+        step: 1191,
+        server: 'us15'
       },
       'finish_application_reminder_pt_2' => {
-        id: nil,
-        step: nil,
-        server: nil
+        id: 155,
+        step: 1199,
+        server: 'us15'
       }
     }
 
@@ -99,11 +99,15 @@ module Mailchimp
         return
       end
 
-      client.customerJourneys.trigger(
-        journey_id,
-        step_id,
-        { email_address: user.email }
-      )
+      if ENV['MAILCHIMP_API_KEY'].present?
+        client.customerJourneys.trigger(
+          journey_id,
+          step_id,
+          { email_address: user.email }
+        )
+      else
+        return true
+      end
     end
 
     def client

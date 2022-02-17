@@ -32,7 +32,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:body) do
-        "Get excited! We’re preparing your Zeta cards now.\nLook out for a green envelope over the next 7 days."
+        "Get excited! We’re preparing your Zeta cards now.\nLook out for an envelope over the next 7 days."
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
@@ -65,7 +65,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:body) do
-        "Get excited! We’re preparing your Zeta cards now.\nLook out for a green envelope over the next 7 days."
+        "Get excited! We’re preparing your Zeta cards now.\nLook out for an envelope over the next 7 days."
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }

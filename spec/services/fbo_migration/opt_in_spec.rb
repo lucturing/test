@@ -63,54 +63,6 @@ RSpec.describe FboMigration::OptIn do
         end
       end
 
-      context 'partner reminders' do
-        let(:nowish) { Time.current.beginning_of_minute }
-
-        it 'enqueues a job to remind the other account users to opt-in' do
-          Timecop.freeze(nowish) do
-            expect { subject.process }.to have_enqueued_job(
-                Activity::ScheduleJob
-              )
-              .with(
-                event_name: Activity::Accounts::FboReminder::EVENT,
-                user_id: partner.id,
-                meta: {
-                  id: account.id
-                }
-              )
-              .at(1.week.from_now)
-          end
-        end
-
-        context 'partner does not require FBO opt-in' do
-          let!(:parter_migration_data) do
-            partner.create_fbo_pending_migration!(
-              account: account,
-              ssn_token: 'tkn_b3vr1y_hi11s_ch1hu4hu4',
-              ssn_last_4: '6666',
-              date_of_birth: '1999-12-31',
-              city: 'Beverly Hills',
-              state: 'California',
-              street_address_1: 'W00F Bork St',
-              street_address_2: 'Apt Chihuahua',
-              zipcode: '90210'
-            )
-          end
-
-          it 'does not enqueue a job to remind user' do
-            expect { subject.process }.to_not(
-              have_enqueued_job(Activity::ScheduleJob).with(
-                event_name: Activity::Accounts::FboReminder::EVENT,
-                user_id: partner.id,
-                meta: {
-                  id: account.id
-                }
-              )
-            )
-          end
-        end
-      end
-
       context 'only partial info provided' do
         let(:args) { { ssn_token: 'mxyzptlk' } }
 

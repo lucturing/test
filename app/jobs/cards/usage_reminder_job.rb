@@ -1,0 +1,26 @@
+module Cards
+  class UsageReminderJob < ActiveJob::Base
+    DAYS_AGO = 20
+    queue_as :low
+
+    # modification only cards activated 10 days ago with no transaction
+    def perform
+      Card
+        .where(
+          created_at:
+            DAYS_AGO.days.ago.beginning_of_day..DAYS_AGO.days.ago.end_of_day,
+          last_transaction_at: nil
+        )
+        .map do |card|
+          next if card.card_events.present?
+          ActivityEvent.create(
+            user: card.user,
+            event: 'use_card_reminder',
+            meta: {
+              id: card.id
+            }
+          )
+        end
+    end
+  end
+end

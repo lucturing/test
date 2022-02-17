@@ -51,10 +51,12 @@ RSpec.describe Activity::Cards::UseCardReminder do
     end
 
     it 'sends them the reminder to use card email' do
-      mail_obj = CardMailer.use_card_reminder(user: user)
-      expect(mail_obj).to receive(:deliver)
-      expect(CardMailer).to receive(:use_card_reminder).with(
-        user: user
+      mail_obj =
+        Mailchimp::Journeys.new(user: user, journey_name: 'card_usage_reminder')
+      expect(mail_obj).to receive(:process)
+      expect(Mailchimp::Journeys).to receive(:new).with(
+        user: user,
+        journey_name: 'card_usage_reminder'
       ).and_return mail_obj
       subject.process
     end

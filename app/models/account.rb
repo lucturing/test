@@ -314,7 +314,7 @@ class Account < ApplicationRecord
   ## Status ##
 
   def attempted_funding?
-    account.initially_funded_at.present? ||
+    initially_funded_at.present? || first_transfer_scheduled_at.present? ||
       Transfer
         .where(from_type: 'Counterparty', account: self)
         .not_canceled

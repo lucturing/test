@@ -107,8 +107,11 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
   describe '#perform' do
     it 'calls to deliver the reminders' do
       obj = described_class.new
+      expect(obj).to receive(:send_alerts).with(days_since_open: 1)
       expect(obj).to receive(:send_alerts).with(days_since_open: 2)
       expect(obj).to receive(:send_alerts).with(days_since_open: 5)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 7)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 10)
       expect(obj).to receive(:send_alerts).with(days_since_open: 12)
       expect(obj).to receive(:send_alerts).with(days_since_open: 15)
       expect(obj).to receive(:send_alerts).with(days_since_open: 22)
