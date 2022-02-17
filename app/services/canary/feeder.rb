@@ -20,6 +20,8 @@ module Canary
             Domains::FboMigrations
           when 'bills'
             Domains::Bills
+          when 'fraud_sync'
+            Domains::FraudSync
           end
 
         if servicer
