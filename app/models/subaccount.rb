@@ -4,6 +4,7 @@
 #
 #  id                        :bigint           not null, primary key
 #  archived_at               :datetime
+#  balance_in_cents          :integer
 #  balance_in_cents_at_close :integer
 #  completed_at              :datetime
 #  emoji                     :string
