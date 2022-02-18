@@ -4,7 +4,7 @@
 #
 #  id                        :bigint           not null, primary key
 #  archived_at               :datetime
-#  balance_in_cents          :integer
+#  balance_in_cents          :integer          default(0)
 #  balance_in_cents_at_close :integer
 #  completed_at              :datetime
 #  emoji                     :string
@@ -70,10 +70,6 @@ class Subaccount < ApplicationRecord
 
   def archived?
     !active?
-  end
-
-  def balance_in_cents
-    ledger_items.order(created_at: :desc).first&.ending_balance_in_cents || 0
   end
 
   def can_transfer_to?(obj)
@@ -145,5 +141,13 @@ class Subaccount < ApplicationRecord
         account_id: account_id
       )
     end
+  end
+
+  def update_balance
+    update(
+      balance_in_cents:
+        ledger_items.order(created_at: :desc).first&.ending_balance_in_cents ||
+          0
+    )
   end
 end

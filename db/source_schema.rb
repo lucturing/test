@@ -1861,7 +1861,7 @@ ActiveRecord::Schema.define(version: 2022_02_21_170531) do
     t.string "type"
     t.integer "balance_in_cents_at_close"
     t.jsonb "positions", default: {}, null: false
-    t.integer "balance_in_cents"
+    t.integer "balance_in_cents", default: 0
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
