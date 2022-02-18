@@ -42,7 +42,9 @@ module Activity
       end
 
       def handle_other
-        FboOptInMailer.account_open(user: user).deliver
+        CardMailer.sent(user: user).deliver
+        # this is going away in Kev's next PR
+        # FboOptInMailer.account_open(user: user).deliver
       end
 
       def process_async
