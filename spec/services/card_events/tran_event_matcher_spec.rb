@@ -20,7 +20,12 @@ RSpec.describe CardEvents::TranEventMatcher do
     )
   end
   let!(:dep_te) do
-    create(:tran_event, :deposit, amount_in_cents: 30_50, trace_id: trace_id)
+    create(
+      :tran_event,
+      :deposit,
+      amount_in_cents: 30_50,
+      trace_id: 'a-different-trace'
+    )
   end
 
   describe '#matched_tran_event' do
@@ -57,7 +62,7 @@ RSpec.describe CardEvents::TranEventMatcher do
         create :card_event,
                :auth_capture,
                amount_in_cents: 30_50,
-               trace_id: trace_id
+               trace_id: 'a-different-trace'
       end
 
       it 'returns the correct tran event' do
