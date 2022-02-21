@@ -59,7 +59,7 @@ module Fraud
     end
 
     def merchant
-      @merchant ||= tx.card_events.pluck(:merchant).compact.first
+      @merchant ||= tx.card_events.map(&:merchant).compact.first
     end
 
     def tx

@@ -115,7 +115,7 @@ RSpec.describe BatchTrackers::Processor do
       subject.run_transfer_batch
     end
 
-    it 'udpates the batch to mark completed' do
+    it 'udpates the batch to mark completed', :include_vault_client do
       expect(batch.completed_at).to eq nil
       expect { subject.process }.to change(batch, :completed_at).from(nil)
       expect(batch.reload.completed_at).to_not eq nil
