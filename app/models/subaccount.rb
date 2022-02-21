@@ -144,10 +144,19 @@ class Subaccount < ApplicationRecord
   end
 
   def update_balance
-    update(
-      balance_in_cents:
-        ledger_items.order(created_at: :desc).first&.ending_balance_in_cents ||
-          0
-    )
+    RedisMutex.with_lock("Subaccount.update_balance.#{id}") do
+      update(balance_in_cents: last_ledger_item_balance)
+    end
+  rescue RedisMutex::LockError
+    # try again if need be. Timeout is a second
+    update_balance if balance_in_cents != last_ledger_item_balance
+  end
+
+  def last_ledger_item_balance
+    LedgerItem
+      .where(subaccount: self)
+      .order(created_at: :desc)
+      .first
+      &.ending_balance_in_cents || 0
   end
 end
