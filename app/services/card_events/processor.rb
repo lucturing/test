@@ -7,8 +7,32 @@ module CardEvents
       @card_events = card_events
     end
 
-    def process
-      true
+    def process(retry_async: true)
+      card_events.each do |card_event|
+        tx = matched_tx(card_event.trace_id)
+        if tx.blank? && !card_event.denied? && retry_async
+          process_async(card_event.id)
+          next
+        end
+
+        card_event.update!(
+          tran: tx,
+          tran_event:
+            CardEvents::TranEventMatcher.new(card_event).matched_tran_event
+        )
+      end
+    end
+
+    private
+
+    def matched_tx(trace_id)
+      account.trans.find_by(external_trace_id: trace_id)
+    end
+
+    def process_async(id)
+      CardEvents::ProcessorJob
+        .set(wait: 5.minutes)
+        .perform_later(account_id: account.id, card_event_id: id)
     end
   end
 end

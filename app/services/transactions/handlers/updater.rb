@@ -112,11 +112,6 @@ module Transactions
           update_params = update_params.except(:name)
         end
 
-        # dont need to do the lookup every time
-        if !tx.card_event_id
-          update_params[:card_event_id] = matched_card_event&.id
-        end
-
         update_params[:owner_id] = owner_id if tx.owner_id.blank?
 
         tx.update(update_params)
