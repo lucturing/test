@@ -13,7 +13,25 @@ module Vault
               checkpoints: %w[aml customer],
               flow: 'onboarding',
               sessionKey: params.session_key,
-              created_at: in_milliseconds(params.created_at)
+              created_at: in_milliseconds(params.created_at),
+              customer: {
+                id: params.user_id.to_s,
+                taxId: params.tin, # we need to proxy this
+                firstName: params.first_name,
+                lastName: params.last_name,
+                dateOfBirth: params.date_of_birth,
+                address: {
+                  street1: params.street1,
+                  street2: params.street2,
+                  city: params.city,
+                  regionCode: params.state_abbrev,
+                  postalCode: params.zipcode
+                },
+                isEmailVerified: params.email_verified?,
+                emailAddress: params.email,
+                phone: params.phone_number,
+                isPhoneVerified: params.phone_verified?
+              }
             }
           )
         end

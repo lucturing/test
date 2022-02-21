@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_02_09_174652) do
+ActiveRecord::Schema.define(version: 2022_02_21_170531) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -799,7 +799,7 @@ ActiveRecord::Schema.define(version: 2022_02_09_174652) do
     t.string "code", default: "general", null: false
     t.boolean "product_raised", default: false, null: false
     t.string "status", default: "unread", null: false
-    t.boolean "is_welcome"
+    t.boolean "is_welcome", default: false
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
@@ -1450,6 +1450,7 @@ ActiveRecord::Schema.define(version: 2022_02_09_174652) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "awaiting_documentation", default: false
+    t.index ["awaiting_documentation"], name: "index_person_applications_on_awaiting_documentation"
     t.index ["external_id"], name: "index_person_applications_on_external_id"
     t.index ["user_id"], name: "index_person_applications_on_user_id"
   end
@@ -2357,7 +2358,14 @@ ActiveRecord::Schema.define(version: 2022_02_09_174652) do
           END AS "24 Hours Initiated Fund %",
       ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
       ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
-      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Claimed Invite %"
+          CASE
+              WHEN (raw_numbers."Sent Invite" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision)
+          END AS "Claimed Invite (from sent) %",
+          CASE
+              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision)
+          END AS "Claimed Invite (from app submit) %"
      FROM raw_numbers
     ORDER BY raw_numbers."Application Started" DESC;
   SQL
@@ -2419,7 +2427,14 @@ ActiveRecord::Schema.define(version: 2022_02_09_174652) do
           END AS "24 Hours Initiated Fund %",
       ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
       ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
-      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Claimed Invite %"
+          CASE
+              WHEN (raw_numbers."Sent Invite" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision)
+          END AS "Claimed Invite (from sent) %",
+          CASE
+              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision)
+          END AS "Claimed Invite (from app submit) %"
      FROM raw_numbers
     ORDER BY raw_numbers."Application Started" DESC;
   SQL

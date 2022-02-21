@@ -26,7 +26,8 @@ class Admin::MailController < AdminController
               last_name: 'User',
               team_name: 'Bojangles',
               user_type: 'partner',
-              partner: OpenStruct.new(first_name: 'Primary')
+              partner: OpenStruct.new(first_name: 'Primary'),
+              accounts: [OpenStruct.new]
             )
           )
         else
@@ -36,7 +37,8 @@ class Admin::MailController < AdminController
               last_name: 'User',
               team_name: 'Bojangles',
               user_type: 'primary',
-              partner: OpenStruct.new(first_name: 'Partner')
+              partner: OpenStruct.new(first_name: 'Partner'),
+              accounts: Account.where(id: Account.last.id)
             )
           )
         end
@@ -51,7 +53,15 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'close_account'
         AccountMailer.close_account(user: user, account: Account.first)
       elsif params[:t] == 'direct-deposit-form'
-        AccountMailer.direct_deposit(user: user, account: Account.first)
+        AccountMailer.direct_deposit(
+          user: user,
+          account:
+            if params[:account_id]
+              Account.find_by(id: params[:account_id])
+            else
+              Account.first
+            end
+        )
       elsif params[:t] == 'account_locked'
         AccountMailer.locked(user: user)
       elsif params[:t] == 'account_unlocked'
