@@ -4,7 +4,7 @@ module Monitors
       THRESHOLD = 5
       attr_reader :from
       def process(from: nil)
-        @from = (from || 2.days.ago).to_date
+        @from = from || 2.days.ago
         return if missing_tran_ids.blank?
 
         ErrorLog.create(
