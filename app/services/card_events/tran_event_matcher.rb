@@ -39,14 +39,8 @@ module CardEvents
     end
 
     def auth_capture_type
-      unless message_type.in? [CardEvent::AUTH_CAPTURE, CardEvent::AUTH_CLEAR]
-        return
-      end
-
-      if amount_in_cents.positive?
-        TranEvent::DEPOSIT_KEY
-      else
-        TranEvent::WITHDRAWAL_KEY
+      if message_type.in? [CardEvent::AUTH_CAPTURE, CardEvent::AUTH_CLEAR]
+        [TranEvent::DEPOSIT_KEY, TranEvent::WITHDRAWAL_KEY]
       end
     end
   end
