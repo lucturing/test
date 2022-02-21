@@ -2357,7 +2357,8 @@ ActiveRecord::Schema.define(version: 2022_02_21_150549) do
           END AS "24 Hours Initiated Fund %",
       ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
       ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
-      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision) AS "Claimed Invite %"
+      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision) AS "Claimed Invite (from sent) %",
+      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision) AS "Claimed Invite (from app submit) %"
      FROM raw_numbers
     ORDER BY raw_numbers."Application Started" DESC;
   SQL
@@ -2419,7 +2420,8 @@ ActiveRecord::Schema.define(version: 2022_02_21_150549) do
           END AS "24 Hours Initiated Fund %",
       ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
       ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
-      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision) AS "Claimed Invite %"
+      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision) AS "Claimed Invite (from sent) %",
+      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision) AS "Claimed Invite (from app submit) %"
      FROM raw_numbers
     ORDER BY raw_numbers."Application Started" DESC;
   SQL

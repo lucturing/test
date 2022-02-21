@@ -41,6 +41,7 @@ SELECT
     END AS "24 Hours Initiated Fund %",
     "Account opens"::FLOAT / "App Starts" AS "Start to approved conversion %",
     "Sent Invite"::FLOAT / "App Starts" AS "Sent Invite %",
-    "Claimed Invite"::FLOAT / "Sent Invite" AS "Claimed Invite %"
+    "Claimed Invite"::FLOAT / "Sent Invite" AS "Claimed Invite (from sent) %",
+    "Claimed Invite"::FLOAT / "App Submits" AS "Claimed Invite (from app submit) %"
 FROM raw_numbers
 ORDER BY "Application Started" DESC;
