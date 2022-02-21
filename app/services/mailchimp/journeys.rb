@@ -53,11 +53,6 @@ module Mailchimp
         step: 1215,
         server: 'us15'
       },
-      'card_sent_reminder' => {
-        id: 143,
-        step: 1175,
-        server: 'us15'
-      },
       'card_usage_reminder' => {
         id: 147,
         step: 1183,
