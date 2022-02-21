@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_02_21_150549) do
+ActiveRecord::Schema.define(version: 2022_02_21_170531) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2299,69 +2299,6 @@ ActiveRecord::Schema.define(version: 2022_02_21_150549) do
     WHERE (((u.user_type)::text = 'primary'::text) AND (app.archived_at IS NULL))
     GROUP BY u.id, user_ap.id;
   SQL
-  create_view "hourly_application_metrics", sql_definition: <<-SQL
-      WITH raw_numbers AS (
-           SELECT date_trunc('hour'::text, u_data.created_at) AS "Application Started",
-              count(u_data.user_id) AS "App Starts",
-              count(u_data.user_id) FILTER (WHERE (u_data.account_app_exists IS TRUE)) AS "App Submits",
-              count(u_data.user_id) FILTER (WHERE (u_data.app_approved IS TRUE)) AS "Account opens",
-              sum(u_data.account_closed_count) AS "Accounts closed",
-              count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at IS NOT NULL) OR u_data.account_funded)) AS "Initiated Funding",
-              count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)) AS "24 hour Initiated Funding",
-              count(u_data.user_id) FILTER (WHERE (u_data.account_funded IS TRUE)) AS "Funded",
-              count(u_data.user_id) FILTER (WHERE (u_data.invite_sent IS TRUE)) AS "Sent Invite",
-              count(u_data.user_id) FILTER (WHERE (u_data.invite_claimed IS TRUE)) AS "Claimed Invite",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
-              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
-              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
-              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
-             FROM onboarding_to_funding_reports u_data
-            GROUP BY (date_trunc('hour'::text, u_data.created_at))
-          )
-   SELECT raw_numbers."Application Started",
-      raw_numbers."App Starts",
-      raw_numbers."App Submits",
-      raw_numbers."Account opens",
-      raw_numbers."Accounts closed",
-      raw_numbers."Initiated Funding",
-      raw_numbers."24 hour Initiated Funding",
-      raw_numbers."Funded",
-      raw_numbers."Sent Invite",
-      raw_numbers."Claimed Invite",
-      raw_numbers."Web Signups",
-      raw_numbers."Android Signups",
-      raw_numbers."iOS Signups",
-      raw_numbers."Other Signups",
-      raw_numbers."Pass the Phone Flow",
-      raw_numbers."Invite Flow",
-      raw_numbers."Other Flow",
-      ((raw_numbers."App Submits")::double precision / (raw_numbers."App Starts")::double precision) AS "Registration %",
-          CASE
-              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
-              ELSE ((raw_numbers."Account opens")::double precision / (raw_numbers."App Submits")::double precision)
-          END AS "Approval %",
-          CASE
-              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
-              ELSE ((raw_numbers."Funded")::double precision / (raw_numbers."Account opens")::double precision)
-          END AS "Funded %",
-          CASE
-              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
-              ELSE ((raw_numbers."Initiated Funding")::double precision / (raw_numbers."Account opens")::double precision)
-          END AS "Initiated Fund %",
-          CASE
-              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
-              ELSE ((raw_numbers."24 hour Initiated Funding")::double precision / (raw_numbers."Account opens")::double precision)
-          END AS "24 Hours Initiated Fund %",
-      ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
-      ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
-      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision) AS "Claimed Invite (from sent) %",
-      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision) AS "Claimed Invite (from app submit) %"
-     FROM raw_numbers
-    ORDER BY raw_numbers."Application Started" DESC;
-  SQL
   create_view "daily_application_metrics", sql_definition: <<-SQL
       WITH raw_numbers AS (
            SELECT (u_data.created_at)::date AS "Application Started",
@@ -2420,8 +2357,83 @@ ActiveRecord::Schema.define(version: 2022_02_21_150549) do
           END AS "24 Hours Initiated Fund %",
       ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
       ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
-      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision) AS "Claimed Invite (from sent) %",
-      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision) AS "Claimed Invite (from app submit) %"
+          CASE
+              WHEN (raw_numbers."Sent Invite" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision)
+          END AS "Claimed Invite (from sent) %",
+          CASE
+              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision)
+          END AS "Claimed Invite (from app submit) %"
+     FROM raw_numbers
+    ORDER BY raw_numbers."Application Started" DESC;
+  SQL
+  create_view "hourly_application_metrics", sql_definition: <<-SQL
+      WITH raw_numbers AS (
+           SELECT date_trunc('hour'::text, u_data.created_at) AS "Application Started",
+              count(u_data.user_id) AS "App Starts",
+              count(u_data.user_id) FILTER (WHERE (u_data.account_app_exists IS TRUE)) AS "App Submits",
+              count(u_data.user_id) FILTER (WHERE (u_data.app_approved IS TRUE)) AS "Account opens",
+              sum(u_data.account_closed_count) AS "Accounts closed",
+              count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at IS NOT NULL) OR u_data.account_funded)) AS "Initiated Funding",
+              count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)) AS "24 hour Initiated Funding",
+              count(u_data.user_id) FILTER (WHERE (u_data.account_funded IS TRUE)) AS "Funded",
+              count(u_data.user_id) FILTER (WHERE (u_data.invite_sent IS TRUE)) AS "Sent Invite",
+              count(u_data.user_id) FILTER (WHERE (u_data.invite_claimed IS TRUE)) AS "Claimed Invite",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
+             FROM onboarding_to_funding_reports u_data
+            GROUP BY (date_trunc('hour'::text, u_data.created_at))
+          )
+   SELECT raw_numbers."Application Started",
+      raw_numbers."App Starts",
+      raw_numbers."App Submits",
+      raw_numbers."Account opens",
+      raw_numbers."Accounts closed",
+      raw_numbers."Initiated Funding",
+      raw_numbers."24 hour Initiated Funding",
+      raw_numbers."Funded",
+      raw_numbers."Sent Invite",
+      raw_numbers."Claimed Invite",
+      raw_numbers."Web Signups",
+      raw_numbers."Android Signups",
+      raw_numbers."iOS Signups",
+      raw_numbers."Other Signups",
+      raw_numbers."Pass the Phone Flow",
+      raw_numbers."Invite Flow",
+      raw_numbers."Other Flow",
+      ((raw_numbers."App Submits")::double precision / (raw_numbers."App Starts")::double precision) AS "Registration %",
+          CASE
+              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Account opens")::double precision / (raw_numbers."App Submits")::double precision)
+          END AS "Approval %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Funded")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "Funded %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Initiated Funding")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "Initiated Fund %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."24 hour Initiated Funding")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "24 Hours Initiated Fund %",
+      ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
+      ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
+          CASE
+              WHEN (raw_numbers."Sent Invite" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision)
+          END AS "Claimed Invite (from sent) %",
+          CASE
+              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision)
+          END AS "Claimed Invite (from app submit) %"
      FROM raw_numbers
     ORDER BY raw_numbers."Application Started" DESC;
   SQL
