@@ -76,7 +76,6 @@ module TranEvents
         .new(tran_event: tran_event, data: data)
         .process
         .tap do |tx|
-          # TODO: Move to after card event synced w/TX
           # If the newly-created transaction has card trace data, submit hold/clearance data to our fraud partner
           if tx&.external_trace_id.present?
             Fraud::SubmitCardTransactionJob.perform_later(tx_id: tx.id)
