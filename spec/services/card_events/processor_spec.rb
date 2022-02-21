@@ -83,5 +83,21 @@ RSpec.describe CardEvents::Processor do
         .from([nil, nil, nil, nil])
         .to([nil, tran_event_1, tran_event_3, nil])
     end
+
+    context 'when a tx cannot be found for a card event' do
+      include ActiveJob::TestHelper
+      let!(:tx_2) { nil }
+
+      it 'enqueues an async processing job' do
+        expect { subject.process }.to have_enqueued_job(
+          CardEvents::ProcessorJob
+        ).with(account_id: account.id, card_event_id: card_events.last.id)
+      end
+
+      after do
+        clear_enqueued_jobs
+        clear_performed_jobs
+      end
+    end
   end
 end
