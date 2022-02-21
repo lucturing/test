@@ -587,10 +587,14 @@ ActiveRecord::Schema.define(version: 2022_02_21_170531) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "atm_network"
     t.integer "atm_network_fee_in_cents"
+    t.bigint "tran_event_id"
+    t.bigint "tran_id"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
     t.index ["trace_id"], name: "index_card_events_on_trace_id"
+    t.index ["tran_event_id"], name: "index_card_events_on_tran_event_id"
+    t.index ["tran_id"], name: "index_card_events_on_tran_id"
   end
 
   create_table "card_issue_records", force: :cascade do |t|

@@ -22,16 +22,34 @@
 #  external_org_id          :string
 #  merchant_id              :integer
 #  trace_id                 :string
+#  tran_event_id            :bigint
+#  tran_id                  :bigint
 #
 # Indexes
 #
-#  index_card_events_on_card_id      (card_id)
-#  index_card_events_on_external_id  (external_id) UNIQUE
-#  index_card_events_on_merchant_id  (merchant_id)
-#  index_card_events_on_trace_id     (trace_id)
+#  index_card_events_on_card_id        (card_id)
+#  index_card_events_on_external_id    (external_id) UNIQUE
+#  index_card_events_on_merchant_id    (merchant_id)
+#  index_card_events_on_trace_id       (trace_id)
+#  index_card_events_on_tran_event_id  (tran_event_id)
+#  index_card_events_on_tran_id        (tran_id)
 #
 class CardEvent < ApplicationRecord
-  has_many :trans
+  # Message types: https://developers.treasuryprime.com/docs/card-event#message-types
+  AUTH_REQUEST = 'auth-request'
+  INCREMENTAL_AUTH = 'incremental-auth-request'
+  AUTH_CAPTURE = 'auth-capture'
+  AUTH_REVERSAL = 'auth-reversal'
+  ACCOUNT_VERIFICATION = 'account-verification-request'
+  AUTH_CLEAR = 'auth-clear-request'
+  AUTH_CLEAR_REVERSAL = 'auth-clear-reversal'
+  BALANCE_INQUIRY = 'balance-inquiry-request'
+  REFUND_AUTH = 'refund-auth-request'
+  REFUND_AUTH_REVERSAL = 'refund-auth-reversal'
+  FORCE_CAPTURE = 'force-capture' # undocumented; refers to a withdrawal
+
+  belongs_to :tran, optional: true
+  belongs_to :tran_event, optional: true
   belongs_to :merchant, optional: true
   belongs_to :card, optional: true
   has_one :user, through: :card

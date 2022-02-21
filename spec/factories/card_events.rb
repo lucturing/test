@@ -22,13 +22,17 @@
 #  external_org_id          :string
 #  merchant_id              :integer
 #  trace_id                 :string
+#  tran_event_id            :bigint
+#  tran_id                  :bigint
 #
 # Indexes
 #
-#  index_card_events_on_card_id      (card_id)
-#  index_card_events_on_external_id  (external_id) UNIQUE
-#  index_card_events_on_merchant_id  (merchant_id)
-#  index_card_events_on_trace_id     (trace_id)
+#  index_card_events_on_card_id        (card_id)
+#  index_card_events_on_external_id    (external_id) UNIQUE
+#  index_card_events_on_merchant_id    (merchant_id)
+#  index_card_events_on_trace_id       (trace_id)
+#  index_card_events_on_tran_event_id  (tran_event_id)
+#  index_card_events_on_tran_id        (tran_id)
 #
 FactoryBot.define do
   factory :card_event do
@@ -40,5 +44,36 @@ FactoryBot.define do
     external_card_id { "card_#{SecureRandom.hex}" }
     external_id { "cnm_#{SecureRandom.hex}" }
     merchant_id { 1 }
+
+    trait :auth_request do
+      message_type { CardEvent::AUTH_REQUEST }
+    end
+    trait :incremental_auth do
+      message_type { CardEvent::INCREMENTAL_AUTH }
+    end
+    trait :auth_capture do
+      message_type { CardEvent::AUTH_CAPTURE }
+    end
+    trait :auth_reversal do
+      message_type { CardEvent::AUTH_REVERSAL }
+    end
+    trait :account_verification do
+      message_type { CardEvent::ACCOUNT_VERIFICATION }
+    end
+    trait :auth_clear do
+      message_type { CardEvent::AUTH_CLEAR }
+    end
+    trait :auth_clear_reversal do
+      message_type { CardEvent::AUTH_CLEAR_REVERSAL }
+    end
+    trait :balance_inquiry do
+      message_type { CardEvent::BALANCE_INQUIRY }
+    end
+    trait :refund_auth do
+      message_type { CardEvent::REFUND_AUTH }
+    end
+    trait :refund_auth_reversal do
+      message_type { CardEvent::REFUND_AUTH_REVERSAL }
+    end
   end
 end

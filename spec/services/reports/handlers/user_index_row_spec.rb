@@ -121,9 +121,10 @@ RSpec.describe Reports::Handlers::UserIndexRow do
         it 'includes the correct info' do
           expect(subject.to_h).to include(
             {
-              'Activated Physical Cards' => 0
-              # 'User Card Tx Sum (30 days)' => 0,
-              # 'Partner Card Tx Sum (30 days)' => 0
+              'Activated Physical Cards' => 0,
+              'Card Tx Count (30 days)' => 0,
+              'Card Tx Interchange (1.0%, 30 days)' => '$0.00',
+              'Card Tx Sum (30 days)' => '$0.00'
             }
           )
         end
@@ -131,12 +132,20 @@ RSpec.describe Reports::Handlers::UserIndexRow do
 
       context 'one user w/spend & card' do
         let!(:card) { create :card, user: user, status: 'active' }
+        let!(:card_tx) do
+          create :tran,
+                 :posted_card,
+                 account: user.accounts.last,
+                 card: card,
+                 amount_in_cents: -25_00
+        end
         it 'includes the correct info' do
           expect(subject.to_h).to include(
             {
-              'Activated Physical Cards' => 1
-              # 'User Card Tx Sum (30 days)' => 0,
-              # 'Partner Card Tx Sum (30 days)' => 0
+              'Activated Physical Cards' => 1,
+              'Card Tx Count (30 days)' => 1,
+              'Card Tx Interchange (1.0%, 30 days)' => '$0.25',
+              'Card Tx Sum (30 days)' => '$25.00'
             }
           )
         end
@@ -145,12 +154,27 @@ RSpec.describe Reports::Handlers::UserIndexRow do
       context 'both users w/spend & card' do
         let!(:card) { create :card, user: user, status: 'active' }
         let!(:card2) { create :card, user: user.partner, status: 'active' }
+        let!(:card_tx) do
+          create :tran,
+                 :posted_card,
+                 account: user.accounts.last,
+                 card: card,
+                 amount_in_cents: -30_00
+        end
+        let!(:card_tx_2) do
+          create :tran,
+                 :posted_card,
+                 account: user.accounts.last,
+                 card: card2,
+                 amount_in_cents: -10_00
+        end
         it 'includes the correct info' do
           expect(subject.to_h).to include(
             {
-              'Activated Physical Cards' => 2
-              # 'User Card Tx Sum (30 days)' => 0,
-              # 'Partner Card Tx Sum (30 days)' => 0
+              'Activated Physical Cards' => 2,
+              'Card Tx Count (30 days)' => 2,
+              'Card Tx Interchange (1.0%, 30 days)' => '$0.40',
+              'Card Tx Sum (30 days)' => '$40.00'
             }
           )
         end
