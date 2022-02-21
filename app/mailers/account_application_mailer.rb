@@ -13,6 +13,7 @@ class AccountApplicationMailer < ApplicationMailer
     @referred_payout =
       cents_to_rounded_dollar_string(log&.referred_payout_in_cents) ||
         'referral'
+    @from_affiliate = log&.referral_link&.owner&.is_a?(Affiliate)
 
     headers['X-MC-Tags'] = 'account-approved'
     if user.is_a?(User) && user.persisted?
@@ -26,7 +27,7 @@ class AccountApplicationMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: '"Aditi, CEO of Zeta" <hello@askzeta.com>',
-      subject: 'Meet your new Zeta Joint Card & Joint Account'
+      subject: "You're Approved - Welcome to Zeta"
     )
   end
 
