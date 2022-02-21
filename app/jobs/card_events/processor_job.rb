@@ -6,7 +6,7 @@ module CardEvents
       card_event = CardEvent.find_by(id: card_event_id)
       account = Account.find_by(id: account_id)
 
-      if account.present? && card_event.present?
+      if account.present? && card_event.present? && !card_event.denied?
         processor =
           CardEvents::Processor.new(account: account, card_events: [card_event])
         processor.process(retry_async: false)

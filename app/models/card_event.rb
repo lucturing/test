@@ -53,4 +53,8 @@ class CardEvent < ApplicationRecord
   belongs_to :merchant, optional: true
   belongs_to :card, optional: true
   has_one :user, through: :card
+
+  def denied?
+    status == 'denied'
+  end
 end
