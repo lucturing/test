@@ -10,7 +10,7 @@ module CardEvents
     def process(retry_async: true)
       card_events.each do |card_event|
         tx = matched_tx(card_event.trace_id)
-        if tx.blank? && retry_async
+        if tx.blank? && !card_event.denied? && retry_async
           process_async(card_event.id)
           next
         end
