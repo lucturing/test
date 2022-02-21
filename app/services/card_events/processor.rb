@@ -33,7 +33,7 @@ module CardEvents
 
     def process_async(id)
       CardEvents::ProcessorJob
-        .set(wait: 5.minutes)
+        .set(wait: 10.minutes)
         .perform_later(account_id: account.id, card_event_id: id)
     end
   end
