@@ -102,7 +102,10 @@ class Tran < ApplicationRecord
   belongs_to :bill_payment, optional: true
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
+
+  # TODO: DELETE this assoc & drop ID column after backfill
   belongs_to :card_event, optional: true
+  has_many :card_events
   belongs_to :owner, optional: true, class_name: 'User', foreign_key: :owner_id
 
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
@@ -199,7 +202,9 @@ class Tran < ApplicationRecord
   end
 
   def hold_type
-    'bank_hold' if release_hold_on || transfer_completion_estimate
+    return nil
+    # bank hold is no longer a thing b/c of how TP ledger works.
+    # 'bank_hold' if release_hold_on || transfer_completion_estimate
   end
 
   def hold_release_date

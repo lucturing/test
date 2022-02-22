@@ -10,6 +10,9 @@ class Types::AdminCounterpartyType < Types::BaseObject
     @object.name || 'My Account'
   end
 
+  field :bank_address, Types::AddressType, null: true
+  field :address, Types::AddressType, null: true
+
   field :name_on_account, String, null: true
   field :plaid_verification_status, String, null: true
   field :usable, Boolean, null: true, method: :usable?

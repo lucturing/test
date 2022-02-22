@@ -56,7 +56,10 @@ FactoryBot.define do
       external_type { TranEvent::RELEASE_KEY }
     end
     trait :withdrawal do
-      external_type { 'withdrawal' }
+      external_type { TranEvent::WITHDRAWAL_KEY }
+    end
+    trait :deposit do
+      external_type { TranEvent::DEPOSIT_KEY }
     end
   end
 end

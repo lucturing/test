@@ -34,8 +34,8 @@ module Cards
         .where.not(external_trace_id: nil)
         .not_archived
         .where(bank_timestamp: velocity_range)
-        .joins(:card_event)
-        .where(card_event: { card: card })
+        .joins(:card_events)
+        .where(card_events: { card: card })
         .sum(:amount_in_cents)
     end
 

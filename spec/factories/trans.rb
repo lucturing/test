@@ -94,6 +94,8 @@ FactoryBot.define do
   end
 
   factory :tran do
+    transient { card { nil } }
+
     account { create(:account) }
     tp_id
     occurred_at { Time.now.utc.beginning_of_day }
@@ -111,7 +113,13 @@ FactoryBot.define do
       pending { true }
       hold_released_at { nil }
       external_trace_id { SecureRandom.hex }
-      association(:card_event)
+      card_events do
+        create_list(
+          :card_event,
+          1,
+          card: card || create(:card, account: account)
+        )
+      end
       tran_events do
         create_list(:tran_event, 1, :hold, trace_id: external_trace_id)
       end
@@ -119,12 +127,29 @@ FactoryBot.define do
 
     trait :posted_card do
       hold_released_at { Time.current }
-      association(:card_event)
+      card_events do
+        create_list(
+          :card_event,
+          1,
+          card: card || create(:card, account: account),
+          tran: instance
+        )
+      end
       external_trace_id { SecureRandom.hex }
       tran_events do
         [
-          create(:tran_event, :hold, trace_id: external_trace_id),
-          create(:tran_event, :release, trace_id: external_trace_id)
+          create(
+            :tran_event,
+            :hold,
+            trace_id: external_trace_id,
+            tran: instance
+          ),
+          create(
+            :tran_event,
+            :release,
+            trace_id: external_trace_id,
+            tran: instance
+          )
         ]
       end
     end

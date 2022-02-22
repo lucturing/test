@@ -51,9 +51,10 @@ module Mutations
         end
 
         if existing_log.present? && link.id == existing_log.referral_link_id
+          owner = existing_log.referral_link.owner
           return(
             OpenStruct.new(
-              referrer_name: existing_log.referral_link.owner.first_name,
+              referrer_name: owner.is_a?(User) ? owner.first_name : owner.name,
               referral_token: existing_log.token,
               referred_amount_in_cents:
                 existing_log.referral_offer.referred_payout_in_cents,
