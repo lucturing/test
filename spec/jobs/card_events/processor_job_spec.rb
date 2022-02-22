@@ -30,8 +30,12 @@ RSpec.describe CardEvents::ProcessorJob, type: :job do
     end
 
     context 'with no matching tx' do
-      it 'creates an error log' do
-        expect { subject.perform_now }.to(change { ErrorLog.count }.by(1))
+      it 'tries again in 10 minutes' do
+        Timecop.freeze(Time.current.beginning_of_minute) do
+          expect { subject.perform_now }.to have_enqueued_job(described_class)
+            .at(10.minutes.from_now)
+            .with(account_id: account.id, card_event_id: card_event.id)
+        end
       end
     end
   end
