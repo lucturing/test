@@ -9,8 +9,7 @@ module Fake
       user_first_name: nil,
       user_last_name: nil,
       partner_first_name: nil,
-      partner_last_name: nil,
-      fbo_opt_in: false
+      partner_last_name: nil
     )
       cohort =
         Cohort.first || Cohort.create!(name: 'Cohort McCohort', active: true)
@@ -154,19 +153,6 @@ module Fake
       end
 
       Transactions::Processor.new(transactions: trans, account: account).process
-
-      if fbo_opt_in
-        user.create_fbo_pending_migration!(
-          account: user.main_account,
-          ssn_last_4: '1111',
-          ssn_token: TokenId::Ssn.tokenize('123451111').id
-        )
-        partner.create_fbo_pending_migration!(
-          account: user.main_account,
-          ssn_last_4: '1112',
-          ssn_token: TokenId::Ssn.tokenize('123451112').id
-        )
-      end
 
       OpenStruct.new(user: user, partner: partner, account: account)
     end

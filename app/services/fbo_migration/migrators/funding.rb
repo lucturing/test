@@ -1,9 +1,12 @@
 module FboMigration
   module Migrators
     class Funding < Base
-      BEGINNING_STATUS = FboPendingMigration.statuses[:funding_started]
-      SUCCESS_STATUS = FboPendingMigration.statuses[:funding_completed]
-      ERROR_STATUS = FboPendingMigration.statuses[:funding_error]
+      # BEGINNING_STATUS = FboPendingMigration.statuses[:funding_started]
+      # SUCCESS_STATUS = FboPendingMigration.statuses[:funding_completed]
+      # ERROR_STATUS = FboPendingMigration.statuses[:funding_error]
+      BEGINNING_STATUS = nil
+      SUCCESS_STATUS = nil
+      ERROR_STATUS = nil
 
       def process
         update_fbo_migration do

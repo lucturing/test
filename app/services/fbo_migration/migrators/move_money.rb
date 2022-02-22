@@ -2,9 +2,13 @@ module FboMigration
   module Migrators
     class MoveMoney < Base
       include ApplicationHelper
-      BEGINNING_STATUS = FboPendingMigration.statuses[:move_money_started]
-      SUCCESS_STATUS = FboPendingMigration.statuses[:move_money_completed]
-      ERROR_STATUS = FboPendingMigration.statuses[:move_money_error]
+
+      # BEGINNING_STATUS = FboPendingMigration.statuses[:move_money_started]
+      # SUCCESS_STATUS = FboPendingMigration.statuses[:move_money_completed]
+      # ERROR_STATUS = FboPendingMigration.statuses[:move_money_error]
+      BEGINNING_STATUS = nil
+      SUCCESS_STATUS = nil
+      ERROR_STATUS = nil
 
       def process
         RedisMutex.with_lock(key) do

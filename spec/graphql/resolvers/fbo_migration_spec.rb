@@ -11,7 +11,7 @@ describe Resolvers::FboMigration do
   end
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:valid_status) { FboPendingMigration.statuses[:started] }
+  let(:valid_status) { 'started' }
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
@@ -28,13 +28,7 @@ describe Resolvers::FboMigration do
 
   describe 'integration' do
     let(:account) { user.accounts.first }
-    let!(:fbo_migration) do
-      user.create_fbo_pending_migration(
-        account: account,
-        ssn_last_4: '4321',
-        ssn_token: 'tkn_it5am3mar10'
-      )
-    end
+    let!(:fbo_migration) { nil }
     let!(:fbo_account) do
       create :account, bank_client: :fbo, owners: account.users
     end
@@ -64,8 +58,7 @@ describe Resolvers::FboMigration do
 
     it 'should return the expected response' do
       fbo_migration = response.data['fboMigration']
-      expect(fbo_migration).to be_present
-      expect(fbo_migration['fundsTransfer']['transferTotal']).to eq 0
+      expect(fbo_migration).to be_nil
     end
   end
 end
