@@ -5,12 +5,12 @@ module Canary
         THRESHOLD = 5
         attr_reader :from
         def process(from: nil)
-          @from = from || 2.days.ago
+          @from = from || 7.days.ago
           return if missing_tran_ids.blank?
 
           ErrorLog.create(
             message:
-              "Detected #{missing_tran_ids.count} eligible CardEvents missing a transaction ID",
+              "Detected #{missing_tran_ids.count} eligible CardEvent(s) missing a transaction ID",
             data: {
               ids: missing_tran_ids.pluck(:id)
             },
