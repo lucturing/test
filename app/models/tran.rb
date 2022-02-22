@@ -202,7 +202,9 @@ class Tran < ApplicationRecord
   end
 
   def hold_type
-    'bank_hold' if release_hold_on || transfer_completion_estimate
+    return nil
+    # bank hold is no longer a thing b/c of how TP ledger works.
+    # 'bank_hold' if release_hold_on || transfer_completion_estimate
   end
 
   def hold_release_date
