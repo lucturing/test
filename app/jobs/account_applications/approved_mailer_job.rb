@@ -3,7 +3,7 @@ module AccountApplications
     queue_as :low
 
     def perform(id:)
-      account = Account.find(id: id)
+      account = Account.find(id)
 
       if account.funding_initiated?
         AccountApplicationMailer.approved(
