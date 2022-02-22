@@ -17,9 +17,13 @@
     br
     br
     h3 Welcome Series
-    = link_to "Welcome pt. 1 (Account Approved - Primary User)", "/admin/mail-preview?t=approved", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 UNFUNDED (Primary)", "/admin/mail-preview?t=approved&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "Welcome pt. 1 (Account Approved - Partner User)", "/admin/mail-preview?t=approved&userType=partner", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 FUNDED (Primary)", "/admin/mail-preview?t=approved&funded=true", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Welcome pt. 1 UNFUNDED (Partner)", "/admin/mail-preview?t=approved&userType=partner&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Welcome pt. 1 FUNDED (Partner)", "/admin/mail-preview?t=approved&userType=partner&funded=true", class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 Accounts & Approvals
     = link_to "Account Denied", "/admin/mail-preview?t=rejected", class: 'btn btn-primary mb-2', target: "_blank"

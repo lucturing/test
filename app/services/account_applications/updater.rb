@@ -174,6 +174,9 @@ module AccountApplications
             user_id: user.id
           )
         end
+        AccountApplications::ApprovedMailerJob
+          .set(wait_until: 30.minutes.from_now)
+          .perform_later(id: account.id)
       end
 
       params = { status: Treasury::Utils::APPROVED_STATUS }

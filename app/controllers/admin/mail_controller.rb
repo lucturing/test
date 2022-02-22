@@ -19,27 +19,18 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(user)
       elsif params[:t] == 'approved'
+        account = Account.all.sample(1).first
         if params[:userType] == 'partner'
           AccountApplicationMailer.approved(
-            OpenStruct.new(
-              first_name: 'Test',
-              last_name: 'User',
-              team_name: 'Bojangles',
-              user_type: 'partner',
-              partner: OpenStruct.new(first_name: 'Primary'),
-              accounts: [OpenStruct.new]
-            )
+            account.users.find_by(user_type: 'partner'),
+            account: account,
+            needs_funding: params[:funded] == 'false'
           )
         else
           AccountApplicationMailer.approved(
-            OpenStruct.new(
-              first_name: 'Test',
-              last_name: 'User',
-              team_name: 'Bojangles',
-              user_type: 'primary',
-              partner: OpenStruct.new(first_name: 'Partner'),
-              accounts: Account.where(id: Account.last.id)
-            )
+            account.users.find_by(user_type: 'primary'),
+            account: account,
+            needs_funding: params[:funded] == 'false'
           )
         end
       elsif params[:t] == 'monthly_statement'
