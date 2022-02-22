@@ -30,12 +30,10 @@ RSpec.describe CardEvents::ProcessorJob, type: :job do
     end
 
     context 'with no matching tx' do
-      it 'tries again in 10 minutes' do
-        Timecop.freeze(Time.current.beginning_of_minute) do
-          expect { subject.perform_now }.to have_enqueued_job(described_class)
-            .at(10.minutes.from_now)
-            .with(account_id: account.id, card_event_id: card_event.id)
-        end
+      it 'does not update the card event' do
+        expect { subject.perform_now }.to_not(
+          change { card_event.reload.tran }.from(nil)
+        )
       end
     end
   end
