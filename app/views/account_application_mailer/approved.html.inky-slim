@@ -24,9 +24,9 @@ container{style="background-color: #F8F8F8;"}
         br
         br
         - if @needs_funding
-          ' Ready to take the plunge together? Start by #{link_to 'funding', 'https://card.askzeta.com/movemoney'} your Zeta Joint Account. Once you do, both you and #{@user.partner&.first_name || 'Your partner'} will get your own physical and virtual debit cards. You'll be able to start spending, tracking, savings and way more... The possibilities are endless!
+          ' Ready to take the plunge together? Start by #{link_to 'funding', 'https://card.askzeta.com/movemoney'} your Zeta Joint Account. Once you do, both you and #{@user.partner&.first_name || 'Your partner'} will get your own physical and virtual debit cards. You'll be able to start spending, tracking, saving and way more... The possibilities are endless!
         - else
-          ' Ready to take the plunge together? #{link_to 'Head to your account', 'https://card.askzeta.com/overview' } and take a look around! Once your funds hit your account, you'll be able to start spending, tracking, savings and way more... The possibilities are endless!
+          ' Ready to take the plunge together? #{link_to 'Head to your account', 'https://card.askzeta.com/overview' } and take a look around! Once your funds hit your account, you'll be able to start spending, tracking, saving and way more... The possibilities are endless!
 
         - if @from_affiliate
           br
