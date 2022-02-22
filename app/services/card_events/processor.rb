@@ -9,6 +9,8 @@ module CardEvents
 
     def process(retry_async: true)
       card_events.each do |card_event|
+        next if card_event.message_type.in? CardEvent::STANDALONE_EVENTS
+
         tx = matched_tx(card_event.trace_id)
         if tx.blank? && !card_event.denied? && retry_async
           process_async(card_event.id)
@@ -31,7 +33,7 @@ module CardEvents
 
     def process_async(id)
       CardEvents::ProcessorJob
-        .set(wait: 5.minutes)
+        .set(wait: 10.minutes)
         .perform_later(account_id: account.id, card_event_id: id)
     end
   end

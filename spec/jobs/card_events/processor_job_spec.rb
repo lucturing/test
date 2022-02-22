@@ -30,8 +30,10 @@ RSpec.describe CardEvents::ProcessorJob, type: :job do
     end
 
     context 'with no matching tx' do
-      it 'creates an error log' do
-        expect { subject.perform_now }.to(change { ErrorLog.count }.by(1))
+      it 'does not update the card event' do
+        expect { subject.perform_now }.to_not(
+          change { card_event.reload.tran }.from(nil)
+        )
       end
     end
   end

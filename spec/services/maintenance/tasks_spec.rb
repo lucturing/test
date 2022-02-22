@@ -281,6 +281,7 @@ RSpec.describe Maintenance::Tasks do
         transfers.upstream_parity_checker
         bills.find_out_of_plaid_sync
         fraud_sync.counterparty_checker
+        card_events.tran_matchup_checker
       ].map do |task|
         expect(Canary::Feeder).to receive(:trigger).with(task, { async: true })
       end
