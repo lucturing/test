@@ -32,7 +32,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:body) do
-        "Get excited! We’re preparing your Zeta cards now.\nLook out for a green envelope over the next 7 days."
+        "Get excited! We’re preparing your Zeta cards now.\nLook out for an envelope over the next 7 days."
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
@@ -65,7 +65,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:body) do
-        "Get excited! We’re preparing your Zeta cards now.\nLook out for a green envelope over the next 7 days."
+        "Get excited! We’re preparing your Zeta cards now.\nLook out for an envelope over the next 7 days."
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
@@ -83,29 +83,6 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
       end
       let(:no_rollup) { true }
       let(:priority) { nil }
-    end
-  end
-
-  context 'fbo account' do
-    let!(:account) { create(:account) }
-    let(:user) { account.users.first }
-    let(:event) do
-      ActivityEvent.new(
-        user: user,
-        event: Activity::Accounts::CardOnItsWay::EVENT,
-        meta: {
-          id: account.id
-        }
-      )
-    end
-
-    it 'sends the fbo specific mailer' do
-      mailer = FboOptInMailer.account_open(user: user)
-      expect(mailer).to receive(:deliver)
-      expect(FboOptInMailer).to receive(:account_open).with(
-        user: user
-      ).and_return mailer
-      subject.process
     end
   end
 

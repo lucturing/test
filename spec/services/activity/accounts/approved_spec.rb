@@ -26,16 +26,6 @@ RSpec.describe Activity::Accounts::Approved do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
-    it 'sends the approved mailer' do
-      mailer = AccountApplicationMailer.approved(user)
-      expect(mailer).to receive(:deliver)
-      expect(AccountApplicationMailer).to receive(:approved).with(
-        user,
-        account: account
-      ).and_return mailer
-      subject.process
-    end
-
     it 'creates an analytics event for the user' do
       subject.process
       expect(user.analytics_events.count).to eq 1

@@ -3,8 +3,11 @@ module Accounts
     queue_as :low
 
     def perform
+      send_alerts(days_since_open: 1)
       send_alerts(days_since_open: 2)
       send_alerts(days_since_open: 5)
+      send_alerts(days_since_open: 7)
+      send_alerts(days_since_open: 10)
       send_alerts(days_since_open: 12)
       send_alerts(days_since_open: 15)
       send_alerts(days_since_open: 22)
@@ -16,23 +19,33 @@ module Accounts
     def send_alerts(days_since_open:)
       Account
         .not_demo
+        .not_closed
+        .not_pending_closure
         .where(
           created_at:
             days_since_open.days.ago.beginning_of_day..days_since_open.days.ago
-              .end_of_day,
-          initially_funded_at: nil
+              .end_of_day
         )
         .map do |account|
-          next if Transfer.where(creator_id: account.user_ids).exists?
-          account.users.map do |user|
-            ActivityEvent.create(
-              event: Activity::Accounts::AccountNotYetFunded::EVENT,
-              user: user,
-              meta: {
-                id: account.id,
-                days_since_open: days_since_open
-              }
-            )
+          if account.attempted_funding? && days_since_open == 1
+            account.users.map do |user|
+              Mailchimp::Journeys.new(
+                user: user,
+                journey_name: welcome_pt_2_funded
+              ).process
+            end
+          else
+            next if account.attempted_funding?
+            account.users.map do |user|
+              ActivityEvent.create(
+                event: Activity::Accounts::AccountNotYetFunded::EVENT,
+                user: user,
+                meta: {
+                  id: account.id,
+                  days_since_open: days_since_open
+                }
+              )
+            end
           end
         end
     end

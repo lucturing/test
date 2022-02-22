@@ -259,9 +259,28 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
               change { [primary_user.alerts.count, partner.alerts.count] }
             )
           end
+
+          it 'does not send welcome part 1' do
+            expect(AccountApplications::ApprovedMailerJob).to_not receive(:set)
+            subject.process
+          end
         end
 
         context 'users have not received onboarding alerts/notifications' do
+          it 'sends the welcome mailer in 30 mins' do
+            t = Time.current
+            Timecop.freeze(t) do
+              ins =
+                AccountApplications::ApprovedMailerJob.set(
+                  wait_until: 30.minutes.from_now
+                )
+              expect(ins).to receive(:perform_later)
+              expect(AccountApplications::ApprovedMailerJob).to receive(:set)
+                .with(wait_until: t + 30.minutes).and_return ins
+              subject.process
+            end
+          end
+
           it 'creates onboarding events' do
             expect { subject.process }.to(
               change do

@@ -14,10 +14,13 @@ RSpec.describe Activity::Users::Anniversary do
   end
 
   describe '#process' do
-    it 'generates a push notification' do
+    it 'generates a push notification and an email' do
       creator =
         PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
+          user: user,
+          title: '',
+          body: '',
+          event: ''
         )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
@@ -25,10 +28,20 @@ RSpec.describe Activity::Users::Anniversary do
         title: 'Happy Anniversary',
         body: "We're all celebrating you and #{partner.first_name} today! 🍾",
         event: Activity::Users::Anniversary::EVENT,
-        meta: { alert_id: a_kind_of(Integer), grouping: 'overview' },
+        meta: {
+          alert_id: a_kind_of(Integer),
+          grouping: 'overview'
+        },
         no_rollup: true,
         priority: 'high'
       ).and_return creator
+      mail_obj =
+        Mailchimp::Journeys.new(user: user, journey_name: 'anniversary')
+      expect(mail_obj).to receive(:process)
+      expect(Mailchimp::Journeys).to receive(:new).with(
+        user: user,
+        journey_name: 'anniversary'
+      ).and_return mail_obj
       subject.process
     end
 

@@ -1,6 +1,9 @@
 GEM
   remote: https://rubygems.org/
   specs:
+    MailchimpMarketing (3.0.74)
+      excon (>= 0.76.0, < 1)
+      json (~> 2.1, >= 2.1.0)
     actioncable (6.1.3.1)
       actionpack (= 6.1.3.1)
       activesupport (= 6.1.3.1)
@@ -143,6 +146,7 @@ GEM
     erubi (1.10.0)
     ethon (0.12.0)
       ffi (>= 1.3.0)
+    excon (0.91.0)
     exponent-server-sdk (0.1.0)
       typhoeus
     facebookbusiness (0.12.0.1)
@@ -479,6 +483,7 @@ PLATFORMS
   ruby
 
 DEPENDENCIES
+  MailchimpMarketing
   annotate
   apollo_upload_server
   aws-sdk-s3

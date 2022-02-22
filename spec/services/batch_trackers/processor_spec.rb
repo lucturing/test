@@ -28,7 +28,7 @@ RSpec.describe BatchTrackers::Processor do
     create(
       :transfer,
       from: account,
-      to: goal,
+      to: cp,
       creator: account.users.first,
       amount_in_cents: 5000,
       process_on: Date.current,
@@ -41,7 +41,7 @@ RSpec.describe BatchTrackers::Processor do
 
   describe '#batch_limit_types' do
     it 'returns all the limit types in the batch' do
-      expect(subject.batch_limit_types).to match_array %w[zeta_book ach_debit]
+      expect(subject.batch_limit_types).to match_array %w[ach_credit ach_debit]
     end
   end
 

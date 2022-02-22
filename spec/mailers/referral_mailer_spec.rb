@@ -38,7 +38,6 @@ RSpec.describe ReferralMailer, type: :mailer do
         Cheers,
         Your Zeta Concierge
         Referral Agreement
-        The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted.
       BODY
 
       expect(paragraphs).to eq expected

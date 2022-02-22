@@ -1,5 +1,6 @@
 container{style="background-color: #F8F8F8;"}
-  = render partial: 'mailer_shared/logo_header'
+  
+
   row
     columns
       img{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/welcome1.png"}
@@ -19,40 +20,34 @@ container{style="background-color: #F8F8F8;"}
           ' By joining Team #{@team_name} you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
         br
         br
-        | We're thrilled to come aboard as your team's new joint card and bank account! 
+        ' We're thrilled to come aboard as your team's new joint bank account! Our goal is to streamline and simplify your financial lives.
+        br
+        br
+        - if @needs_funding
+          ' Ready to take the plunge together? Start by #{link_to 'funding', 'https://card.askzeta.com/movemoney'} your Zeta Joint Account. Once you do, both you and #{@user.partner&.first_name || 'Your partner'} will get your own physical and virtual debit cards. You'll be able to start spending, tracking, saving and way more... The possibilities are endless!
+        - else
+          ' Ready to take the plunge together? #{link_to 'Head to your account', 'https://card.askzeta.com/overview' } and take a look around! Once your funds hit your account, you'll be able to start spending, tracking, saving and way more... The possibilities are endless!
+
         - if @from_affiliate
-          | As a reminder, we want to give a $25 bonus because you're a friend of our friends at Girls Just Wanna Have Funds! Just make sure you make a #{link_to 'qualifying deposit', 'https://www.askzeta.com/gjwhf-terms-and-conditions'} by March 1, 2022 and we'll automatically deposit the money into your account.
+          br
+          br
+          ' As a reminder, we want to give a $25 bonus because you're a friend of our friends at Girls Just Wanna Have Funds! Just make sure you make a #{link_to 'qualifying deposit', 'https://www.askzeta.com/gjwhf-terms-and-conditions'} by March 1, 2022 and we'll automatically deposit the money into your account.
+        - elsif @referrer_name.present? && !@from_affiliate
+          br
+          br
+          ' Don't forget to set up your direct deposit to claim your #{@referred_payout} bonus from #{@referrer_name}!
+
         br
         br
-        | Zeta's goal is to streamline and simplify your financial lives. Now that we're getting seriously acquainted, here's what you can expect from Zeta Joint Card and Joint Account:
+        ' Congratulations!
+        br
+        ' Aditi, CEO of Zeta
         br
         br
-      p{style="padding-left:2.5rem;"}
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> ZETA JOINT MASTERCARD DEBIT CARD X 2
-        br
-        | Your Zeta Joint Card offers you both full access to your money both online or in person. Both you and #{@user.partner&.first_name || 'your partner'} get your own cards, with notifications about all your transactions.
-        br
-        br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A NO-FEE JOINT ACCOUNT
-        br
-        | Your joint account helps you and #{@user.partner&.first_name || 'your partner'} stay in sync about your money. Automatically fund your account, reserve money for your bills or access cash for free via your local AllPoint ATM.
-        br
-        br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR ZETA JOINT CARD APP
-        br
-        | The Zeta Card App helps you manage your money anywhere, anytime. Whether you need to freeze your card, find an ATM, or message your partner about a transaction, our app takes care of that.
-        br
-        br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR VERY OWN CONCIERGE
-        br
-        | We obsess over our members (ie. you!). If you need help, have a question or just want to talk about the weather, you have a dedicated Zeta Concierge who’s got your back.
-        br
-        br
-      p
-        | Ready to take the plunge together? Start by funding your Zeta Joint Card.
-      - if @referrer_name.present? && !@from_affiliate
-        p PS. Don't forget to set up your direct deposit to claim your #{@referred_payout} bonus from #{@referrer_name}!
+        ' PS. Stay on the lookout for a message from your very own Zeta Concierge! They will be here for anything you need - whether it's help with your account, an answer to a question or just a random chat about the weather - and will always have your back.
+        
       spacer{size="32"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: @needs_funding ? "Fund Our Account" : "Head to Your Account"}
       br
-      = render partial: "mailer_shared/footer"
+      
+

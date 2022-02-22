@@ -12,6 +12,7 @@ module Cards
           last_transaction_at: nil
         )
         .map do |card|
+          next if card.card_events.present?
           ActivityEvent.create(
             user: card.user,
             event: 'use_card_reminder',

@@ -1,40 +1,6 @@
 class AccountMailer < ApplicationMailer
   include RouteHelper
 
-  def fund_account(user:)
-    @user = user
-    @cta_url = move_money_url
-    headers['X-MC-Tags'] = 'account-fund'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'fund_account'
-    )
-    mail(
-      to: user.delivery_email,
-      from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: 'A better financial life is waiting for you'
-    )
-  end
-
-  def fund_account_reminder(user:)
-    @user = user
-    @cta_url = move_money_url
-    headers['X-MC-Tags'] = 'account-fund-reminder'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'fund_account_reminder'
-    )
-    mail(
-      to: user.delivery_email,
-      from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: "Don't forget about Zeta Joint Cards"
-    )
-  end
-
   def direct_deposit(user:, account:, no_attachment: false, admin: nil)
     @user = user
     @account = account
@@ -172,22 +138,6 @@ class AccountMailer < ApplicationMailer
       to: user.delivery_email,
       from: 'Zeta Concierge  <vip@askzeta.com>',
       subject: 'Your account balance is below $0'
-    )
-  end
-
-  def january_downtime(user:)
-    @user = user
-    headers['X-MC-Tags'] = 'downtime-january-2022'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'january_downtime'
-    )
-    mail(
-      to: user.delivery_email,
-      from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Scheduled Maintenance on January 3rd, 2022'
     )
   end
 end

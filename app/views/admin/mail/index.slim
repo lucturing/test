@@ -9,38 +9,24 @@
     br
     = link_to "Invite Reminder", "/admin/mail-preview?t=invite_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "First Reminder", "/admin/mail-preview?t=first_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br
     = link_to "Reset Password", "/admin/mail-preview?t=reset_password", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Profile Changed", "/admin/mail-preview?t=profile_changed", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Two Factor Code", "/admin/mail-preview?t=two_factor_code", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "Birthday", "/admin/mail-preview?t=birthday", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Anniversary", "/admin/mail-preview?t=anniversary", class: 'btn btn-primary mb-2', target: "_blank"
-    br
     br
     h3 Welcome Series
-    = link_to "Welcome pt. 1 (Account Approved - Primary User)", "/admin/mail-preview?t=approved", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 UNFUNDED (Primary)", "/admin/mail-preview?t=approved&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "Welcome pt. 1 (Account Approved - Partner User)", "/admin/mail-preview?t=approved&userType=partner", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 FUNDED (Primary)", "/admin/mail-preview?t=approved&funded=true", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "Welcome pt. 2", "/admin/mail-preview?t=welcome_part_two", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 UNFUNDED (Partner)", "/admin/mail-preview?t=approved&userType=partner&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "Welcome pt. 3 (Fund Account)", "/admin/mail-preview?t=fund_account", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Fund Account Reminder", "/admin/mail-preview?t=fund_account_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 FUNDED (Partner)", "/admin/mail-preview?t=approved&userType=partner&funded=true", class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 Accounts & Approvals
-    = link_to "Submit Reminder", "/admin/mail-preview?t=submit_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br
     = link_to "Account Denied", "/admin/mail-preview?t=rejected", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Equifax Denied", "/admin/mail-preview?t=equifax_rejected", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Invalid ID Denied", "/admin/mail-preview?t=invalid_id_rejected", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Monthly Statement", "/admin/mail-preview?t=monthly_statement", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -58,14 +44,8 @@
     br   
     = link_to "Overdrawn Reminder", "/admin/mail-preview?t=overdrawn_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br    
-    = link_to "January 2022 Downtime", "/admin/mail-preview?t=january_downtime", class: 'btn btn-primary mb-2', target: '_blank'
-    br
     h3 Cards
-    = link_to "Unused Card Reminder", "/admin/mail-preview?t=use_card_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br
     = link_to "Card Sent", "/admin/mail-preview?t=card_sent", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card Sent Reminder", "/admin/mail-preview?t=sent_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 Referrals 
     br

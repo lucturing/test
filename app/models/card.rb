@@ -58,6 +58,7 @@ class Card < ApplicationRecord
   belongs_to :account
   belongs_to :user
   belongs_to :card_product, optional: true
+  has_many :card_events
 
   delegate :vault_client, to: :account
 

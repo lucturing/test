@@ -83,15 +83,7 @@ module Maintenance
       AccountApplications::UpdaterJob.perform_later
       InternalAccounts::UpdaterJob.perform_later
 
-      Maintenance::JanuaryDowntimeStartedJob.perform_later if is_downtime?
       true
-    end
-
-    def is_downtime?
-      unless p_time.day == 3 && p_time.month == 1 && p_time.year == 2022
-        return false
-      end
-      p_time.hour == 18
     end
 
     # When updating, please update https://docs.google.com/document/d/19q53LHu4mtrN-kWd90zuvpozVMyV9teh3WkmQP_1FqA/edit#
@@ -124,8 +116,6 @@ module Maintenance
       Conversations::StatusUpdaterJob.perform_later
 
       Users::BirthdayJob.perform_later
-      Users::DirectDepositReminderJob.perform_later
-      Users::FboDirectDepositReminderJob.perform_later
 
       Categories::FrequentlyUsedUpdaterJob.perform_later
       System::MetricsNotifierJob.perform_later

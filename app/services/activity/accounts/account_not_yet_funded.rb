@@ -10,6 +10,46 @@ module Activity
       end
 
       def process
+        if days_since_open == 1
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_2_unfunded'
+          ).process
+          return # dont send pushes
+        elsif days_since_open == 2
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_3_unfunded'
+          ).process
+        elsif days_since_open == 7
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_4_unfunded'
+          ).process
+          return # dont send pushes
+        elsif days_since_open == 10
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_5_unfunded'
+          ).process
+          return # dont send pushes
+        elsif days_since_open == 15
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_6_unfunded'
+          ).process
+        elsif days_since_open == 22
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_7_unfunded'
+          ).process
+        elsif days_since_open == 30
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'welcome_pt_8_unfunded'
+          ).process
+        end
+
         alert =
           Alert.create(
             user: user,
@@ -19,39 +59,34 @@ module Activity
             team: account&.team
           )
 
-        if user.push_tokens.present?
-          PushNotifications::Creator.new(
-            user: user,
-            title: title,
-            body: body,
-            event: EVENT,
-            meta:
-              meta
-                .except('days_since_open')
-                .merge(
-                  grouping: 'overview',
-                  alert_id: alert.id,
-                  team_id: account&.team&.id
-                )
-          ).create
-        else
-          already_received =
-            user
-              .email_logs
-              .where(mailer_class: 'AccountMailer', mailer: 'fund_account')
-              .exists?
-          AccountMailer.fund_account(user: user).deliver unless already_received
-        end
+        return unless user.push_tokens.present?
+        PushNotifications::Creator.new(
+          user: user,
+          title: title,
+          body: body,
+          event: EVENT,
+          meta:
+            meta
+              .except('days_since_open')
+              .merge(
+                grouping: 'overview',
+                alert_id: alert.id,
+                team_id: account&.team&.id
+              )
+        ).create
       end
 
       def process_async
         process
       end
 
+      def days_since_open
+        @days_since_open ||= meta['days_since_open']
+      end
+
       private
 
       def title
-        days_since_open = meta['days_since_open']
         case days_since_open
         when 2
           'Ready To Take the Plunge Together? 💚'
@@ -75,8 +110,6 @@ module Activity
       end
 
       def body
-        days_since_open = meta['days_since_open']
-
         case days_since_open
         when 2
           'Fund your Zeta account to get your Joint Cards.'
