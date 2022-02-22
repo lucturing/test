@@ -34,8 +34,7 @@ module Accounts
         account.update(last_updated_at: Time.now.utc)
 
         unless balance_only
-          update_miser_holds if account.miser?
-          update_card_events if account.fbo?
+          update_card_events
           update_trans_data
         end
 
@@ -61,11 +60,6 @@ module Accounts
       Accounts::Balance
         .new(account: account)
         .fetch(force_refresh: force_refresh)
-    end
-
-    def update_miser_holds
-      return unless account.miser?
-      ::Accounts::Holds.new(account: account).refresh
     end
 
     def trans_sync_range_start
