@@ -1,5 +1,6 @@
 container{style="background-color: #F8F8F8;"}
-  = render partial: 'mailer_shared/logo_header'
+  
+
   row
     columns
       p Hey #{@recipient.first_name},
@@ -17,4 +18,5 @@ container{style="background-color: #F8F8F8;"}
       p 
         a[href="https://www.askzeta.com/referral-terms-and-conditions"] Referral Agreement
       
-  = render partial: "mailer_shared/footer"
+  
+

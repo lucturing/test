@@ -1,5 +1,6 @@
 container{style="background-color: #F8F8F8;"}
-  = render partial: 'mailer_shared/logo_header'
+  
+
   row
     columns
       spacer{size="16"}
@@ -27,4 +28,4 @@ container{style="background-color: #F8F8F8;"}
       p
         | Zeta Concierge
 
-      = render partial: "mailer_shared/footer"
+      

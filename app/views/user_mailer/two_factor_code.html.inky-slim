@@ -1,5 +1,6 @@
 container{style="background-color: #F8F8F8;"}
-  = render partial: 'mailer_shared/logo_header'
+  
+
   row
     columns
       h1.bold Your secret code.
@@ -14,5 +15,6 @@ container{style="background-color: #F8F8F8;"}
         br
         br
         | If you didn't make this request, get in touch with us to get this sorted out ASAP.
-        button{href="mailto:concierge@askzeta.com"}Contact Zeta
-      = render partial: "mailer_shared/footer"
+        = render partial: 'mailer_shared/no_track_button', locals: { cta_url: "mailto:support@askzeta.com", text: 'Contact Zeta'}
+      
+

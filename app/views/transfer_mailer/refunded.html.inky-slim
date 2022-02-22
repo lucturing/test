@@ -1,5 +1,6 @@
 container{style="background-color: #F8F8F8;"}
-  = render partial: 'mailer_shared/logo_header'
+  
+
   row
     columns
       p
@@ -18,4 +19,4 @@ container{style="background-color: #F8F8F8;"}
        ' Cheers,
        br
        ' Zeta Concierge
-      = render partial: "mailer_shared/footer"
+      

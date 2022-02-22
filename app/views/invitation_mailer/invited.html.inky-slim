@@ -1,5 +1,6 @@
 container{style="background-color: #F8F8F8;"}
-  = render partial: 'mailer_shared/logo_header'
+  
+
   row
     columns
       img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_invited.png"}
@@ -31,9 +32,10 @@ container{style="background-color: #F8F8F8;"}
         br
         | #{@sender.first_name} is waiting! You have 14 days to claim this invite.
       spacer{size="32"}
-      button{href="#{@claim_url}"}Claim My Invite
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @claim_url, text: 'Claim My Invite'}
       br
       p #{@sender.first_name} via Zeta
       br
       p P.S. - Want to learn more? Check out Zeta's Shared Account #{link_to 'here.', "https://www.askzeta.com/joint-cards"}
-      = render partial: "mailer_shared/footer"
+      
+
