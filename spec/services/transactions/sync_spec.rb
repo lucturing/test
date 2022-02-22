@@ -156,38 +156,6 @@ RSpec.describe Transactions::Sync do
         expect(subject).to receive(:tx_data).at_least(1).times.and_return data
         subject.process
       end
-
-      context 'miser specifically' do
-        before { account.update(bank_client: 'miser') }
-
-        it 'calls the upserter with the provided data' do
-          hold_data['trace_id'] = nil
-          expect(subject).to receive(:tx_data).at_least(1).times.and_return [
-                        hold_data
-                      ]
-          up = Transactions::Upserter.new(account: account, data: hold_data)
-          expect(up).to receive(:process).and_call_original
-          expect(Transactions::Upserter).to receive(:new).with(
-            account: account,
-            data: hold_data
-          ).and_return up
-          subject.process
-        end
-
-        it 'calls the upserter with the provided data even when a trace_id is present' do
-          expect(hold_data['trace_id']).to_not eq nil
-          expect(subject).to receive(:tx_data).at_least(1).times.and_return [
-                        hold_data
-                      ]
-          up = Transactions::Upserter.new(account: account, data: hold_data)
-          expect(up).to receive(:process).and_call_original
-          expect(Transactions::Upserter).to receive(:new).with(
-            account: account,
-            data: hold_data
-          ).and_return up
-          subject.process
-        end
-      end
     end
   end
 

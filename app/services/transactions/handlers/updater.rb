@@ -14,11 +14,7 @@ module Transactions
         run_transfer_disbursements = false
         run_bill_payment_adjustments = false
         run_check_deposit_disbursements = false
-        update_params =
-          Presenters::BaseParamsFromTp.new.format(
-            data: data,
-            bank_client: tx.account.bank_client
-          )
+        update_params = Presenters::BaseParamsFromTp.new.format(data: data)
 
         return false if update_params[:amount_in_cents] == 0
 
