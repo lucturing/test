@@ -37,12 +37,19 @@ class LedgerItem < ApplicationRecord
             }
 
   after_create :trigger_funding_level_check
+  after_save :trigger_parent_balance_update,
+             if: :saved_change_to_ending_balance_in_cents?
+  after_destroy :trigger_parent_balance_update
   after_commit :instrument_save
 
   def trigger_funding_level_check
     return if skip_funding_trigger
 
     subaccount.trigger_funding_level_check
+  end
+
+  def trigger_parent_balance_update
+    subaccount.update_balance
   end
 
   def instrument_save
