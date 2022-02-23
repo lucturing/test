@@ -4,6 +4,7 @@
 #
 #  id                        :bigint           not null, primary key
 #  archived_at               :datetime
+#  balance_in_cents          :integer          default(0)
 #  balance_in_cents_at_close :integer
 #  completed_at              :datetime
 #  emoji                     :string
@@ -69,10 +70,6 @@ class Subaccount < ApplicationRecord
 
   def archived?
     !active?
-  end
-
-  def balance_in_cents
-    ledger_items.order(created_at: :desc).first&.ending_balance_in_cents || 0
   end
 
   def can_transfer_to?(obj)
@@ -144,5 +141,22 @@ class Subaccount < ApplicationRecord
         account_id: account_id
       )
     end
+  end
+
+  def update_balance
+    RedisMutex.with_lock("Subaccount.update_balance.#{id}") do
+      update(balance_in_cents: last_ledger_item_balance)
+    end
+  rescue RedisMutex::LockError
+    # try again if need be. Timeout is a second
+    update_balance if balance_in_cents != last_ledger_item_balance
+  end
+
+  def last_ledger_item_balance
+    LedgerItem
+      .where(subaccount: self)
+      .order(created_at: :desc)
+      .first
+      &.ending_balance_in_cents || 0
   end
 end
