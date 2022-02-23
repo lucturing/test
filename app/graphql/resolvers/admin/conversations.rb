@@ -88,40 +88,10 @@ module Resolvers
           end
 
         if search.present?
-          if search.include?('user:')
-            criteria = search.gsub(/user: ?/, '')
-
-            return empty_response unless criteria.present?
-
-            user_ids =
-              PfmUser
-                .where(
-                  'first_name ilike ? OR last_name ilike ? OR email ilike ?',
-                  "%#{criteria}%",
-                  "%#{criteria}%",
-                  "%#{criteria}%"
-                )
-                .map(&:user)
-                .compact
-                .map(&:id)
-
-            return empty_response if user_ids.empty?
-
-            convos =
-              convos
-                .joins(:user_conversations)
-                .where(user_conversations: { user_id: user_ids })
-          elsif search.include?('conversation:')
-            criteria =
-              search.gsub('conversation: ', '').gsub('conversation:', '')
-            convos =
-              convos.where(
-                'subject ilike ? OR label ilike ? OR sublabel ilike ?',
-                "%#{criteria}%",
-                "%#{criteria}%",
-                "%#{criteria}%"
-              )
-          end
+          # here
+          convos =
+            Conversations::Finder.new(search_criteria: search, convos: convos)
+              .search
         end
 
         if sub_filter.present? && sub_filter == 'unread'
