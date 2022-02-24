@@ -52,7 +52,7 @@ class Subaccount < ApplicationRecord
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
 
-  after_commit :update_funding_options
+  after_save :update_funding_options
 
   delegate :bank_client, :external_id, to: :account
 
@@ -135,10 +135,6 @@ class Subaccount < ApplicationRecord
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
         account_id: account_id,
         user_id: user.id
-      )
-      Notifications::Event.instrument(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account_id
       )
     end
   end
