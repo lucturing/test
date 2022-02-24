@@ -88,9 +88,8 @@ module Resolvers
           end
 
         if search.present?
-          # here
           convos =
-            Conversations::Finder.new(search_criteria: search, convos: convos)
+            ::Conversations::Finder.new(search_criteria: search, convos: convos)
               .search
         end
 
