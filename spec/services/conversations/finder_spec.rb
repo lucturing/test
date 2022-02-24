@@ -67,6 +67,13 @@ RSpec.describe Conversations::Finder do
 
   let(:finder) { described_class.new(**finder_args) }
 
+  describe '#strip_criteria' do
+    it 'removes the search prefix and returns the string to plain string' do
+      criteria = finder.strip_criteria('conversation')
+      expect(criteria).to eq 'wheee'
+    end
+  end
+
   describe '#search' do
     context 'conversation search' do
       it 'returns conversations with a subject, label or sublabel of wheee' do
