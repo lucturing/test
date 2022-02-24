@@ -100,16 +100,7 @@ module Bills
           return nil
         end
 
-      return nil unless bp.persisted?
-
-      begin
-        bp.enroll_in_tp
-      rescue BillPaymentRegistrationError => e
-        Raven.capture_message(e.message, extra: { bill_id: bill.id, date: d })
-        bp.destroy
-      end
-
-      bp
+      bp.persisted? ? bp : nil
     end
 
     def base_bill_params

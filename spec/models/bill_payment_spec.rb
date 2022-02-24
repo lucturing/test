@@ -51,21 +51,11 @@
 #  index_bill_payments_on_will_deliver                (will_deliver)
 #
 require 'rails_helper'
-require 'support/shared_examples/a_payment_digestable_model'
 
 RSpec.describe BillPayment, type: :model do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:bcp) do
-    create(
-      :bill_counterparty,
-      account: account,
-      creator: user,
-      payment_method: 'check',
-      street_address_1: '10 Something St',
-      tp_id: 'bcp_123'
-    )
-  end
+  let(:bcp) { create(:bill_counterparty, account: account, creator: user) }
   let(:bill) do
     create(
       :bill,
@@ -78,11 +68,6 @@ RSpec.describe BillPayment, type: :model do
     )
   end
   let!(:bp) { bill.bill_payments.first }
-
-  it_behaves_like(
-    'a payment_digestable model',
-    paysomeone_context: PaySomeone::Query::BILL_CONTEXT
-  )
 
   describe '.enqueue_eligible_for_processing' do
     let!(:bp2) do
@@ -102,93 +87,6 @@ RSpec.describe BillPayment, type: :model do
         id: bp.id
       )
       described_class.enqueue_eligible_for_processing
-    end
-  end
-
-  describe '.enqueue_pay_someone_notifications' do
-    let!(:sendable) do
-      create(
-        :bill_payment,
-        send_date: Date.current,
-        account: account,
-        from: account,
-        creator: user,
-        due_date: 10.days.from_now,
-        bill_counterparty: bcp,
-        context: PaySomeone::Query::CONTEXT,
-        tp_status: 'sent',
-        tp_id: 'bp_123'
-      )
-    end
-    let!(:bp2) do
-      create(
-        :bill_payment,
-        send_date: 2.days.from_now,
-        account: account,
-        from: account,
-        creator: user,
-        due_date: 10.days.from_now,
-        bill_counterparty: bcp,
-        tp_id: 'bp_1234'
-      )
-    end
-
-    it 'enqueues a job for an eligible payment' do
-      expect(PaySomeone::NotifyRecipientsJob).to receive(:perform_later).with(
-        obj_id: sendable.id,
-        obj_type: 'BillPayment'
-      )
-      described_class.enqueue_pay_someone_notifications
-    end
-  end
-
-  describe '#enroll_in_tp' do
-    let(:reg) { BillPayments::Registerer.new(payment: bp) }
-
-    before { bp.update(tp_status: nil) }
-
-    it 'does nothing if the payment is already enrolled' do
-      bp.update(tp_id: 'bp_123')
-      expect(BillPayments::Registerer).to_not receive(:new)
-      expect(bp.enroll_in_tp).to eq false
-    end
-
-    context 'for a payment with no bill' do
-      before { bp.update(bill_id: nil) }
-
-      it 'registers the payment if valid' do
-        expect(reg).to receive(:process).with(
-          retry_date_errors: true
-        ).and_return true
-        expect(BillPayments::Registerer).to receive(:new).with(
-          payment: bp
-        ).and_return reg
-        bp.enroll_in_tp
-      end
-    end
-
-    context 'for a payment with a bill' do
-      it 'does nothing if the bill is deleted' do
-        bill.update(deleted_at: Time.now.utc)
-        expect(BillPayments::Registerer).to_not receive(:new)
-        expect(bp.enroll_in_tp).to eq false
-      end
-
-      it 'does nothing if the counterparty is tracked only' do
-        bcp.update(payment_method: 'tracked', street_address_1: nil)
-        expect(BillPayments::Registerer).to_not receive(:new)
-        expect(bp.enroll_in_tp).to eq false
-      end
-
-      it 'calls the registerer if everything is valid' do
-        expect(reg).to receive(:process).with(
-          retry_date_errors: true
-        ).and_return true
-        expect(BillPayments::Registerer).to receive(:new).with(
-          payment: bp
-        ).and_return reg
-        bp.enroll_in_tp
-      end
     end
   end
 
@@ -290,27 +188,6 @@ RSpec.describe BillPayment, type: :model do
       expect(bp2).to receive(:update_prediction_data).and_call_original
       bp2.update(amount_in_cents: 10_001)
       expect(pt.reload.amount_in_cents).to eq -10_001
-    end
-
-    it 'expires the possible trans if the status becomes error' do
-      expect(pt.expired_at).to eq nil
-      expect(bp2).to receive(:update_prediction_data).and_call_original
-      bp2.update(tp_status: 'error')
-      expect(pt.reload.expired_at).to_not eq nil
-    end
-
-    it 'expires the possible trans if the status becomes returned' do
-      expect(pt.expired_at).to eq nil
-      expect(bp2).to receive(:update_prediction_data).and_call_original
-      bp2.update(tp_status: 'returned')
-      expect(pt.reload.expired_at).to_not eq nil
-    end
-
-    it 'expires the possible trans if the status becomes canceled' do
-      expect(pt.expired_at).to eq nil
-      expect(bp2).to receive(:update_prediction_data).and_call_original
-      bp2.update(tp_status: 'canceled')
-      expect(pt.reload.expired_at).to_not eq nil
     end
 
     it 'expires the possible trans if the transaction appeared at timestamp is set' do
