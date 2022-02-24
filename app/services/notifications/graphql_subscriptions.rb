@@ -55,12 +55,22 @@ module Notifications
     end
 
     subscribe to: Notifications::Event::FUNDING_OPTIONS_UPDATED do |payload|
-      WasabiSchema.subscriptions.trigger(
-        'fundingOptions',
-        { account_id: payload.account_id },
-        nil,
-        scope: payload[:user_id]
-      )
+      if payload.async?
+        ::Graphql::SubscriptionUpdaterJob.perform_later(
+          subscription_name: 'fundingOptions',
+          args: {
+            account_id: payload.account_id
+          },
+          scope: payload.user_id
+        )
+      else
+        WasabiSchema.subscriptions.trigger(
+          'fundingOptions',
+          { account_id: payload.account_id },
+          nil,
+          scope: payload[:user_id]
+        )
+      end
     end
 
     subscribe to:

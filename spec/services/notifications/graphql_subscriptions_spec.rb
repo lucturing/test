@@ -213,6 +213,40 @@ RSpec.describe Notifications::GraphqlSubscriptions do
         account_id: 1
       )
     end
+
+    context 'async is true' do
+      include ActiveJob::TestHelper
+
+      it 'schedules a subscription update job when amount has changed' do
+        expect(subscriptions).to receive(:trigger).with(
+          'fundingOptions',
+          { account_id: 1 },
+          nil,
+          scope: user_id
+        )
+
+        expect do
+          Notifications::Event.instrument(
+            Notifications::Event::FUNDING_OPTIONS_UPDATED,
+            user_id: user_id,
+            account_id: 1,
+            async?: true
+          )
+        end.to have_enqueued_job(Graphql::SubscriptionUpdaterJob).with(
+          subscription_name: 'fundingOptions',
+          args: {
+            account_id: 1
+          },
+          scope: user_id
+        )
+        perform_enqueued_jobs(only: Graphql::SubscriptionUpdaterJob)
+      end
+
+      after do
+        clear_enqueued_jobs
+        clear_performed_jobs
+      end
+    end
   end
 
   describe 'subscription to Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED' do

@@ -274,7 +274,8 @@ class Counterparty < ApplicationRecord
       Notifications::Event.instrument(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
         account_id: a.id,
-        user_id: creator.id
+        user_id: creator.id,
+        async?: true
       )
     end
   end
