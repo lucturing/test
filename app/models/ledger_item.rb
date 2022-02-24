@@ -53,7 +53,6 @@ class LedgerItem < ApplicationRecord
   end
 
   def instrument_save
-    subaccount.update_funding_options
     subaccount.user_ids.each do |user_id|
       Notifications::Event.instrument(
         Notifications::Event::GOAL_LEDGER_ITEM_SAVED,

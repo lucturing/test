@@ -13,6 +13,7 @@
 #  funded_quarter_at         :datetime
 #  funded_three_quarters_at  :datetime
 #  nickname                  :string           not null
+
 #  positions                 :jsonb            not null
 #  purpose                   :string           not null
 #  target_amount_in_cents    :integer
@@ -130,12 +131,15 @@ class Subaccount < ApplicationRecord
   end
 
   def update_funding_options
-    account.users.map do |user|
-      Notifications::Event.instrument(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account_id,
-        user_id: user.id
-      )
+    attr_names = %i[purpose emoji nickname balance_in_cents archived_at]
+    if attr_names.any?(:saved_change_to_attribute?)
+      account.users.map do |user|
+        Notifications::Event.instrument(
+          Notifications::Event::FUNDING_OPTIONS_UPDATED,
+          account_id: account_id,
+          user_id: user.id
+        )
+      end
     end
   end
 
