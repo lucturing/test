@@ -50,8 +50,12 @@ RSpec.describe Goal, type: :model do
 
     it 'instruments a FUNDING_OPTIONS_UPDATED event' do
       expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: account.id)
+        OpenStruct.new(account_id: account.id, user_id: user.id)
       )
+      expect(message_handler).to receive(:handle).with(
+        OpenStruct.new(account_id: account.id, user_id: partner.id)
+      )
+
       goal.update!(nickname: 'New name')
     end
 

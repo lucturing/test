@@ -132,7 +132,7 @@ class Subaccount < ApplicationRecord
 
   def update_funding_options
     attr_names = %i[purpose emoji nickname balance_in_cents archived_at]
-    if attr_names.any?(:saved_change_to_attribute?)
+    if attr_names.any? { |attr| saved_change_to_attribute?(attr) }
       account.users.map do |user|
         Notifications::Event.instrument(
           Notifications::Event::FUNDING_OPTIONS_UPDATED,
