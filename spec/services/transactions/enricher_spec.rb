@@ -95,6 +95,39 @@ RSpec.describe Transactions::Enricher do
     end
   end
 
+  describe '#assign_card_events' do
+    let(:trace_id) { SecureRandom.uuid }
+    context 'no external trace ID' do
+      it 'assigns no card events' do
+        expect { subject.process }.to_not(
+          change { [t1, t2].map { |t| t.reload.card_events.to_a } }
+        )
+      end
+    end
+
+    context 'w/external trace ID & no card events' do
+      before { t1.update!(external_trace_id: trace_id) }
+      it 'assigns no card events' do
+        expect { subject.process }.to_not(
+          change { [t1, t2].map { |t| t.reload.card_events.to_a } }
+        )
+      end
+    end
+
+    context 'w/external trace ID & matching card events' do
+      let!(:card_event) { create :card_event, :auth_clear, trace_id: trace_id }
+      before { t1.update!(external_trace_id: trace_id) }
+
+      it 'assigns no card events' do
+        expect { subject.process }.to(
+          change { [t1, t2].map { |t| t.reload.card_events.to_a } }
+            .from([[], []])
+            .to([[card_event], []])
+        )
+      end
+    end
+  end
+
   describe '#apply_rules' do
     context 'for an account with no rules' do
       it 'does nothing if the account has no rules' do
