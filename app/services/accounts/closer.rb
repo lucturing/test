@@ -12,6 +12,7 @@ module Accounts
     def mark_pending_closure(
       possible_close_date: nil,
       closure_reason:,
+      closure_notes: nil,
       initiated_by: nil
     )
       return true if account.close_requested_at?
@@ -41,6 +42,7 @@ module Accounts
 
         if by.is_a?(User)
           account.users.map do |user|
+            next unless closure_reason == 'user requested'
             AccountMailer.close_account(user: user, account: account).deliver
           end
         end

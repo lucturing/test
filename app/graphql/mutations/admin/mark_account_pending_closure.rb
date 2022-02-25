@@ -23,6 +23,10 @@ module Mutations
                String,
                required: false,
                description: 'The party that requested the closure'
+      argument :closure_notes,
+               String,
+               required: false,
+               description: 'Additional notes regarding the closure'
 
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -32,7 +36,8 @@ module Mutations
         possible_close_date: nil,
         closure_reason:,
         conversation_id: nil,
-        initiated_by: nil
+        initiated_by: nil,
+        closure_notes: nil
       )
         unless current_admin
           return(
@@ -49,6 +54,7 @@ module Mutations
             id: id,
             possible_close_date: possible_close_date,
             closure_reason: closure_reason,
+            closure_notes: closure_notes,
             initiated_by: initiated_by
           },
           admin: current_admin,
@@ -118,6 +124,7 @@ module Mutations
           .mark_pending_closure(
             possible_close_date: possible_close_date,
             closure_reason: closure_reason,
+            closure_notes: closure_notes,
             initiated_by: initiated_by
           )
 
