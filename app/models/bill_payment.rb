@@ -78,6 +78,8 @@ class BillPayment < ApplicationRecord
   after_update :update_prediction_data, if: :should_update_prediction_data?
   after_commit :instrument_save
 
+  alias_attribute :error, :tp_error
+
   class << self
     def cull_extended_unpaid
       all

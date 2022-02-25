@@ -31,8 +31,6 @@ module BillCounterparties
         return nil
       end
 
-      register_in_tp if bcp.activatable?
-
       bcp
     end
 
@@ -48,7 +46,6 @@ module BillCounterparties
           state: data.state,
           zipcode: data.zipcode,
           external_account_id: data.external_account_id,
-          payment_method: data.payment_method || 'check',
           email: data.email
         )
     end
@@ -59,20 +56,6 @@ module BillCounterparties
 
     def set_error(field, value)
       @errors << { field: field, error: value }
-    end
-
-    def register_in_tp
-      response =
-        bcp.vault_client.bill_counterparty_api.create(
-          params: bcp.tp_registration_params
-        )
-
-      if response.data&.id.present?
-        bcp.update(tp_id: response.data.id, tp_registered_at: Time.now.utc)
-      else
-        set_error('name', 'Could not be registered as a bill merchant')
-        bcp.destroy
-      end
     end
   end
 end

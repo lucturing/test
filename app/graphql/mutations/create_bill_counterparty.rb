@@ -15,8 +15,12 @@ module Mutations
              String,
              required: false,
              description:
-               'The merchant code coming from external billpay systems (FIS)'
-    argument :requested_payment_method, String, required: false
+               'DEPRECATED: FIS is no longer used. The merchant code coming from external billpay systems (FIS)'
+    argument :requested_payment_method,
+             String,
+             required: false,
+             description:
+               'DEPRECATED: Bill counterparties will be created as `tracked` regardless of requested payment method.'
 
     field :bill_counterparty, Types::BillCounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -56,36 +60,22 @@ module Mutations
       bcp = nil
       params = {}
 
-      if merchant_code
-        creator = BillCounterparties::MerchantCreator.new
-        params = {
-          name: name,
-          merchant_code: merchant_code,
-          external_account_id: external_account_id,
-          payment_method: 'ach',
-          email: email
-        }
-      else
-        creator = BillCounterparties::ManualCreator.new
-        params = {
-          name: name,
-          street_address_1: street_address_1,
-          street_address_2: street_address_2,
-          city: city,
-          state: state,
-          zipcode: zipcode,
-          external_account_id: external_account_id,
-          payment_method: 'check',
-          email: email
-        }
-      end
+      creator = BillCounterparties::ManualCreator.new
+      params = {
+        name: name,
+        street_address_1: street_address_1,
+        street_address_2: street_address_2,
+        city: city,
+        state: state,
+        zipcode: zipcode,
+        external_account_id: external_account_id,
+        payment_method: 'check',
+        email: email
+      }
 
       bcp = creator.create(user: current_user, account: account, params: params)
 
       if bcp && bcp.persisted? && creator.errors.empty?
-        if requested_payment_method
-          bcp.update(requested_payment_method: requested_payment_method)
-        end
         log_event(
           name: 'bill-counterparty-created',
           source: 'Mutations::CreateBillCounterparty',

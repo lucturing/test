@@ -73,7 +73,7 @@ RSpec.describe BillPayment, type: :model do
     let!(:bp2) do
       create(
         :bill_payment,
-        send_date: 2.days.from_now,
+        send_date: Date.current,
         account: account,
         from: account,
         creator: user,
@@ -84,7 +84,7 @@ RSpec.describe BillPayment, type: :model do
 
     it 'enqueues a job for eligible bill payments' do
       expect(BillPayments::ProcessorJob).to receive(:perform_later).with(
-        id: bp.id
+        id: bp2.id
       )
       described_class.enqueue_eligible_for_processing
     end

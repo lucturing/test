@@ -35,12 +35,6 @@ describe Mutations::EditBillCounterparty do
     }
   end
 
-  before do
-    allow_any_instance_of(Vault::Interfaces::Treasury::BillPayment).to receive(
-      :create
-    ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp_1234'))
-  end
-
   describe '#resolve' do
     context 'without an authenticated user' do
       let(:ctx) { {} }
@@ -67,39 +61,6 @@ describe Mutations::EditBillCounterparty do
                { path: %w[attributes id], message: 'could not be found' }
              ]
            )
-      end
-
-      it 'edits and registers a check bill counterparty when valid and ready' do
-        allow_any_instance_of(
-          Vault::Interfaces::Treasury::BillCounterparty
-        ).to receive(:create).and_return OpenStruct.new(
-                                      data: OpenStruct.new(id: 'bp123')
-                                    )
-
-        user.set_owner_id_for_account(account, 'abc123')
-        response = subject.resolve(id: bcp.id, **bcp_args)
-        expect(response.errors).to eq []
-        bcp = response.bill_counterparty
-        expect(bcp.id).to_not eq nil
-        expect(bcp.name).to eq 'George Washington'
-        expect(bcp.street_address_1).to eq '1600 Pennsylvania Ave'
-        expect(bcp.street_address_2).to eq 'Apt A'
-        expect(bcp.city).to eq 'Washington'
-        expect(bcp.state).to eq 'DC'
-        expect(bcp.zipcode).to eq '20500'
-        expect(bcp.account).to eq account
-        expect(bcp.tp_id).to eq 'bp123'
-        expect(response.bill.id).to eq bill.id
-      end
-
-      it 'doesnt attempt to register unless the bill counterparty is registerable' do
-        allow_any_instance_of(BillCounterparty).to receive(
-          :activatable?
-        ).and_return false
-        response = subject.resolve(id: bcp.id, **bcp_args)
-        expect(response.errors).to eq []
-        expect(response.bill_counterparty.tp_id).to eq nil
-        expect(response.bill.id).to eq bill.id
       end
     end
   end
@@ -156,7 +117,6 @@ describe Mutations::EditBillCounterparty do
         variables: {
           input: {
             id: bcp.id,
-            merchant_code: 'm123',
             bill_id: bill.id
           }
         },
@@ -164,25 +124,14 @@ describe Mutations::EditBillCounterparty do
       )
     end
 
-    before do
-      user.set_owner_id_for_account(account, 'p123')
-      allow_any_instance_of(
-        Vault::Interfaces::Treasury::BillCounterparty
-      ).to receive(:create).and_return OpenStruct.new(
-                                    data:
-                                      OpenStruct.new(
-                                        id: 'bp123',
-                                        status: 'submitted'
-                                      )
-                                  )
-    end
+    before { user.set_owner_id_for_account(account, 'p123') }
 
     it 'should return the expected response' do
       expect(bcp.payment_method).to eq 'tracked'
       bcp2 = response.data.dig('editBillCounterparty', 'billCounterparty')
       expect(bcp2['id']).to_not eq nil
-      expect(bcp2['paymentMethod']).to eq 'check'
-      expect(bcp2['tpId']).to eq 'bp123'
+      expect(bcp2['paymentMethod']).to eq 'tracked'
+      expect(bcp2['tpId']).to be nil
       bill2 = response.data.dig('editBillCounterparty', 'bill')
       expect(bill2['id']).to eq bill.id.to_s
     end
@@ -190,8 +139,8 @@ describe Mutations::EditBillCounterparty do
     it 'updates the payment method for ach' do
       expect(bcp.payment_method).to eq 'tracked'
       bcp2 = ach_response.data.dig('editBillCounterparty', 'billCounterparty')
-      expect(BillCounterparty.find(bcp2['id']).merchant_code).to eq 'm123'
-      expect(bcp2['paymentMethod']).to eq 'ach'
+      expect(BillCounterparty.find(bcp2['id']).merchant_code).to eq nil
+      expect(bcp2['paymentMethod']).to eq 'tracked'
       bill2 = response.data.dig('editBillCounterparty', 'bill')
       expect(bill2['id']).to eq bill.id.to_s
     end
