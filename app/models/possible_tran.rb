@@ -105,10 +105,6 @@ class PossibleTran < ApplicationRecord
     'purchase'
   end
 
-  def merchant_hold_expires_at
-    nil
-  end
-
   def notes
     Note.none
   end

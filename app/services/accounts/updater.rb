@@ -34,7 +34,7 @@ module Accounts
         account.update(last_updated_at: Time.now.utc)
 
         unless balance_only
-          update_card_events if account.fbo?
+          update_card_events
           update_trans_data
         end
 

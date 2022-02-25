@@ -173,7 +173,6 @@ class Tran < ApplicationRecord
   scope :not_archived, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
   scope :not_children, -> { where(parent_id: nil) }
-  scope :miser_merchant_holds, -> { where(code: 'miser_merchant_hold') }
   scope :subaccount_disbursements, -> { where(code: 'subaccount_disbursement') }
 
   before_create :set_display_date

@@ -76,6 +76,7 @@ describe Resolvers::Transaction do
             }
             name
             occurredAt
+            merchantHoldExpiresAt
             ownership
             pending
             transfer {
@@ -105,6 +106,7 @@ describe Resolvers::Transaction do
       expect(t.goal).to eq nil
       expect(t.name).to eq posted.name
       expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
+      expect(t.merchantHoldExpiresAt).to be nil
       expect(t.ownership).to eq 'shared'
       expect(t.pending).to eq false
       expect(t.transfer).to eq nil
