@@ -1,3 +1,4 @@
+# DEPRECATED: Retaining as reference for future account migrations
 module FboMigration
   module Accounts
     class Creator

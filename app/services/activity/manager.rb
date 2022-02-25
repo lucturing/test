@@ -33,7 +33,6 @@ module Activity
       create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
       deposit_posted: Activity::Transfers::DepositPosted,
       external_account_unlinked: Activity::ExternalAccounts::Unlinked,
-      first_opt_in_reminder: Activity::FboMigration::FirstOptInReminder,
       first_ach_deposit_funds_available:
         Activity::Transfers::FirstDepositFundsAvailable,
       first_ach_deposit_posted: Activity::Transfers::FirstDepositPosted,
@@ -41,10 +40,6 @@ module Activity
       funding_transfer_canceled: Activity::Accounts::FundingTransferCanceled,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
-      goal_replenishment_failed:
-        Activity::FboMigration::GoalReplenishmentFailed,
-      goal_replenishment_succeeded:
-        Activity::FboMigration::GoalReplenishmentSucceeded,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
       goal_target_reached: Activity::Goals::TargetReached,
       holiday_new_years_day: Activity::Holidays::NewYearsDay,
@@ -78,9 +73,7 @@ module Activity
       referral_referrer_converted_full:
         Activity::Referrals::ReferrerConvertedFull,
       referred_reminder: Activity::Referrals::ReferredReminder,
-      second_opt_in_reminder: Activity::FboMigration::SecondOptInReminder,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
-      third_opt_in_reminder: Activity::FboMigration::ThirdOptInReminder,
       transfer_canceled_nsf: Activity::Transfers::CanceledNsf,
       transfer_canceled: Activity::Transfers::Canceled,
       transfer_errored: Activity::Transfers::Errored,

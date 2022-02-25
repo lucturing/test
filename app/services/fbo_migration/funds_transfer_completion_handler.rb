@@ -1,3 +1,4 @@
+# DEPRECATED: Retaining as reference for future account migrations
 module FboMigration
   class FundsTransferCompletionHandler
     attr_reader :tx, :account
@@ -18,25 +19,11 @@ module FboMigration
       if replenishment_service.process &&
            replenishment_service.all_subaccounts_replenished?
         account.users.each do |user|
-          ActivityEvent.create(
-            user: user,
-            event: Activity::FboMigration::GoalReplenishmentSucceeded::EVENT,
-            meta: {
-              account_id: account.id
-            }
-          )
+          # Notify of success
         end
       else
         account.users.each do |user|
-          ActivityEvent.create(
-            user: user,
-            event: Activity::FboMigration::GoalReplenishmentFailed::EVENT,
-            meta: {
-              unreplenished:
-                replenishment_service.unreplenished_subaccounts.map(&:nickname),
-              account_id: account.id
-            }
-          )
+          # Notify of failure
         end
       end
 

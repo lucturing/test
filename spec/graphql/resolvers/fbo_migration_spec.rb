@@ -11,7 +11,6 @@ describe Resolvers::FboMigration do
   end
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:valid_status) { FboPendingMigration.statuses[:started] }
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
@@ -23,23 +22,16 @@ describe Resolvers::FboMigration do
 
   describe '#resolve' do
     context 'with a logged in user' do
+      it 'returns an empty response' do
+        expect(subject.resolve).to eq nil
+      end
     end
   end
 
   describe 'integration' do
     let(:account) { user.accounts.first }
-    let!(:fbo_migration) do
-      user.create_fbo_pending_migration(
-        account: account,
-        ssn_last_4: '4321',
-        ssn_token: 'tkn_it5am3mar10'
-      )
-    end
-    let!(:fbo_account) do
-      create :account, bank_client: :fbo, owners: account.users
-    end
 
-    let(:mutation_string) { <<-GRAPHQL }
+    let(:query_string) { <<-GRAPHQL }
       query fboMigration {
         fboMigration {
           status
@@ -50,22 +42,11 @@ describe Resolvers::FboMigration do
       }
       GRAPHQL
 
-    let(:response) do
-      mutation(
-        mutation_string,
-        variables: {
-          input: {
-            status: valid_status
-          }
-        },
-        context: ctx
-      )
-    end
+    let(:response) { query(query_string, context: ctx) }
 
     it 'should return the expected response' do
       fbo_migration = response.data['fboMigration']
-      expect(fbo_migration).to be_present
-      expect(fbo_migration['fundsTransfer']['transferTotal']).to eq 0
+      expect(fbo_migration).to be_nil
     end
   end
 end

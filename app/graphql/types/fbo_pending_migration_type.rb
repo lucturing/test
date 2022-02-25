@@ -1,6 +1,7 @@
+# DEPRECATED
 module Types
   class FboPendingMigrationType < BaseObject
-    description 'Data fields for the user migration to new account.'
+    description 'DEPRECATED: Data fields for the user migration to new account.'
 
     field :id, ID, null: true
     field :date_of_birth, String, null: true

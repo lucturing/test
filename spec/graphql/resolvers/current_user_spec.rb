@@ -128,30 +128,6 @@ describe Resolvers::CurrentUser do
       end
     end
 
-    context 'with a complete FBO migration' do
-      let(:old_account) { create :account, :miser, owners: [user] }
-      let(:new_account) { create :account, owners: [user] }
-      let!(:migration) do
-        create :fbo_pending_migration, account: old_account, user: user
-      end
-
-      context 'with open miser account' do
-        it 'returns the correct status' do
-          expect(response.data['currentUser']['fboOptInStatus']).to eq(
-            'unstarted'
-          )
-        end
-      end
-
-      context 'with a closed miser account' do
-        before { old_account.update!(closed_at: Time.current) }
-
-        it 'returns nil' do
-          expect(response.data['currentUser']['fboOptInStatus']).to be nil
-        end
-      end
-    end
-
     it 'should return the expected response' do
       user.update(preferences: { foo: 'bar' })
       expect_any_instance_of(PfmUser).to receive(
@@ -196,7 +172,7 @@ describe Resolvers::CurrentUser do
           'temporaryAuthToken' => 'abc123',
           'fboOptInStatus' => nil,
           'fboPendingMigration' => nil,
-          'requiresFboMigration' => false,
+          'requiresFboMigration' => nil,
           'zetaOnboardingStatus' => 'primary_onboarding_incomplete',
           'zetaAnniversary' => nil,
           'activeProductTests' => [

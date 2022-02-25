@@ -1,3 +1,4 @@
+# DEPRECATED: Retaining as reference for future account migrations
 module FboMigration
   class MiserCloseout
     def self.excluded_account_ids

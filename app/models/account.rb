@@ -121,7 +121,6 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
-  has_many :fbo_pending_migrations
   has_many :monthly_account_snapshots
 
   has_one :referral_log,

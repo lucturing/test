@@ -1,6 +1,7 @@
+# DEPRECATED
 module Types
   class FboMigrationType < BaseObject
-    description 'State of user\'s progress through the account migration process.'
+    description 'DEPRECATED: State of user\'s progress through the account migration process.'
 
     class SettingsType < BaseObject
       field :goal_count, Integer, null: false
@@ -24,7 +25,7 @@ module Types
     end
 
     field :user, Types::UserType, null: false
-    field :status, Types::Enum::FboMigrationStatus, null: false
+    field :status, String, null: false
     field :settings, SettingsType, null: false
     field :funds_transfer, FundsTransferType, null: false
     field :errors, [Types::ErrorType], null: true
