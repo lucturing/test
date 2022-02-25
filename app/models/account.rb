@@ -448,23 +448,12 @@ class Account < ApplicationRecord
   end
 
   def lock_or_unlock_account
-    if miser?
-      return if closed?
-      if tp_locked
-        Accounts::Locker.new(account: self, lock_type: 'hard').lock
-      else
-        if beyond_account_open_notification_window? && id != 149
-          Accounts::Locker.new(account: self).unlock
-        end
-      end
-    else
-      ErrorLog.create(
-        location: "#{self.class}#lock_or_unlock_account",
-        message:
-          "A #{bank_client} account is showing locked upstream, but not locked in Zeta",
-        source: self
-      )
-    end
+    ErrorLog.create(
+      location: "#{self.class}#lock_or_unlock_account",
+      message:
+        "A #{bank_client} account is showing locked upstream, but not locked in Zeta",
+      source: self
+    )
   end
 
   def update_from_tp(async: false)

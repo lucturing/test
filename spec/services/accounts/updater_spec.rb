@@ -52,21 +52,6 @@ RSpec.describe Accounts::Updater do
       subject.process(force_refresh: false)
     end
 
-    it 'refreshes holds on a miser account' do
-      account.update(bank_client: 'miser')
-      allow_any_instance_of(Accounts::Balance).to receive(:fetch)
-      allow_any_instance_of(Transactions::Sync).to receive(
-        :process
-      ).and_return true
-      allow_any_instance_of(CardEvents::Sync).to receive(:process)
-      holder = Accounts::Holds.new(account: account)
-      expect(holder).to receive(:refresh)
-      expect(Accounts::Holds).to receive(:new).with(
-        account: account
-      ).and_return holder
-      subject.process(force_refresh: false)
-    end
-
     it 'syncs transactions with the correct day if trans have never syncd' do
       allow_any_instance_of(Accounts::Holds).to receive(:refresh)
       allow_any_instance_of(Accounts::Balance).to receive(:fetch)
