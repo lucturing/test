@@ -4,8 +4,7 @@ module Users
 
     def perform(id:, segments: ['all'])
       user = User.find_by(id: id)
-      raise SafeJobRetryError unless user
-      Hive::Subscriber.new(user: user).process(segments: segments)
+      Hive::Subscriber.new(user: user).process(segments: segments) if user
     end
   end
 end
