@@ -31,7 +31,7 @@ module Accounts
             account.users.map do |user|
               Mailchimp::Journeys.new(
                 user: user,
-                journey_name: welcome_pt_2_funded
+                journey_name: 'welcome_pt_2_funded'
               ).process
             end
           else

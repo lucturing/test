@@ -17,12 +17,12 @@ module Cards
         .includes(:card)
         .map do |cir|
           next if cir.card_product&.virtual?
-          next if Tran.where(card_id: cir.card.id).exists?
+          next if CardEvent.where(card_id: cir.card.id).exists?
           ActivityEvent.create(
-            user: card.user,
+            user: cir.card.user,
             event: 'use_card_reminder',
             meta: {
-              id: card.id
+              id: cir.card.id
             }
           )
         end

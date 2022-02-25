@@ -4,6 +4,7 @@
 #
 #  id                        :bigint           not null, primary key
 #  archived_at               :datetime
+#  balance_in_cents          :integer          default(0)
 #  balance_in_cents_at_close :integer
 #  completed_at              :datetime
 #  emoji                     :string
@@ -39,16 +40,37 @@ RSpec.describe Subaccount, type: :model do
   let(:subaccount) { create(:subaccount, account: account, creator: user) }
 
   describe '#update_funding_options' do
-    it 'is triggered on goal creation' do
+    let(:message_handler) { double :message_handler, handle: true }
+    let!(:subscriber) do
+      Notifications::Event.subscribe(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED
+      ) { |payload| message_handler.handle(payload) }
+    end
+    after { Notifications::Event.unsubscribe(subscriber) }
+
+    it 'is triggered on creation' do
       goal = build(:subaccount, account: account, creator: user)
-      expect(goal).to receive(:update_funding_options)
+      expect(message_handler).to receive(:handle).with(
+        OpenStruct.new(account_id: account.id, user_id: user.id)
+      )
       goal.save
     end
 
     it 'is trigggered on subaccount "deletion"' do
-      subaccount
-      expect(subaccount).to receive(:update_funding_options)
+      expect(message_handler).to receive(:handle).with(
+        OpenStruct.new(account_id: account.id, user_id: user.id)
+      )
+
       subaccount.update(archived_at: Time.current)
+    end
+
+    it 'is trigggered on subaccount balance change' do
+      subaccount
+      expect(message_handler).to receive(:handle).with(
+        OpenStruct.new(account_id: account.id, user_id: user.id)
+      )
+
+      subaccount.update(balance_in_cents: 1_000_000)
     end
   end
 

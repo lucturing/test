@@ -54,12 +54,21 @@ module Fraud
         )
     end
 
+    def card_events
+      @card_events ||=
+        if tx.card_events.present?
+          tx.card_events
+        else
+          CardEvent.where(trace_id: tx.external_trace_id)
+        end
+    end
+
     def card_id
-      @card_id ||= tx.card_events.pluck(:external_card_id).compact.first
+      @card_id ||= card_events.pluck(:external_card_id).compact.first
     end
 
     def merchant
-      @merchant ||= tx.card_events.map(&:merchant).compact.first
+      @merchant ||= card_events.map(&:merchant).compact.first
     end
 
     def tx

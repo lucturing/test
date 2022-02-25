@@ -24,25 +24,13 @@ module Accounts
         account_number_archive: account.account_number,
         routing_number_archive: account.routing_number
       )
-      if account.miser?
-        request_closure_from_lcb
-        account.users.map do |user|
-          Alert.create(
-            user: user,
-            event: 'fbo_closure',
-            title: 'Your upgrade is complete ✅',
-            subtitle:
-              "Your old account is now closed. We're excited to share new features with you as we continue to support Team #{user.teams.order(:created_at).last&.name}"
-          )
-        end
-      else
-        archive_transfers_and_bills
-        request_closure_from_tp
 
-        if by.is_a?(User)
-          account.users.map do |user|
-            AccountMailer.close_account(user: user, account: account).deliver
-          end
+      archive_transfers_and_bills
+      request_closure_from_tp
+
+      if by.is_a?(User)
+        account.users.map do |user|
+          AccountMailer.close_account(user: user, account: account).deliver
         end
       end
 

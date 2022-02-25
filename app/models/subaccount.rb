@@ -4,6 +4,7 @@
 #
 #  id                        :bigint           not null, primary key
 #  archived_at               :datetime
+#  balance_in_cents          :integer          default(0)
 #  balance_in_cents_at_close :integer
 #  completed_at              :datetime
 #  emoji                     :string
@@ -12,6 +13,7 @@
 #  funded_quarter_at         :datetime
 #  funded_three_quarters_at  :datetime
 #  nickname                  :string           not null
+
 #  positions                 :jsonb            not null
 #  purpose                   :string           not null
 #  target_amount_in_cents    :integer
@@ -51,7 +53,7 @@ class Subaccount < ApplicationRecord
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
 
-  after_commit :update_funding_options
+  after_save :update_funding_options
 
   delegate :bank_client, :external_id, to: :account
 
@@ -69,10 +71,6 @@ class Subaccount < ApplicationRecord
 
   def archived?
     !active?
-  end
-
-  def balance_in_cents
-    ledger_items.order(created_at: :desc).first&.ending_balance_in_cents || 0
   end
 
   def can_transfer_to?(obj)
@@ -133,16 +131,32 @@ class Subaccount < ApplicationRecord
   end
 
   def update_funding_options
-    account.users.map do |user|
-      Notifications::Event.instrument(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account_id,
-        user_id: user.id
-      )
-      Notifications::Event.instrument(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account_id
-      )
+    attr_names = %i[purpose emoji nickname balance_in_cents archived_at]
+    if attr_names.any? { |attr| saved_change_to_attribute?(attr) }
+      account.users.map do |user|
+        Notifications::Event.instrument(
+          Notifications::Event::FUNDING_OPTIONS_UPDATED,
+          account_id: account_id,
+          user_id: user.id
+        )
+      end
     end
+  end
+
+  def update_balance
+    RedisMutex.with_lock("Subaccount.update_balance.#{id}") do
+      update(balance_in_cents: last_ledger_item_balance)
+    end
+  rescue RedisMutex::LockError
+    # try again if need be. Timeout is a second
+    update_balance if balance_in_cents != last_ledger_item_balance
+  end
+
+  def last_ledger_item_balance
+    LedgerItem
+      .where(subaccount: self)
+      .order(created_at: :desc)
+      .first
+      &.ending_balance_in_cents || 0
   end
 end

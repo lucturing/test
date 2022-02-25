@@ -6,7 +6,7 @@ module Types
     field :apy, String, null: true
 
     def apy
-      @object.miser? ? '0.14' : '0.10'
+      '0.10'
     end
 
     field :features,

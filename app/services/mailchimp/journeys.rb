@@ -104,6 +104,8 @@ module Mailchimp
       else
         return true
       end
+    rescue MailchimpMarketing::ApiError
+      return false
     end
 
     def client

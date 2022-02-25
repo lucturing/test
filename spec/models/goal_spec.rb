@@ -4,6 +4,7 @@
 #
 #  id                        :bigint           not null, primary key
 #  archived_at               :datetime
+#  balance_in_cents          :integer          default(0)
 #  balance_in_cents_at_close :integer
 #  completed_at              :datetime
 #  emoji                     :string
@@ -49,8 +50,12 @@ RSpec.describe Goal, type: :model do
 
     it 'instruments a FUNDING_OPTIONS_UPDATED event' do
       expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: account.id)
+        OpenStruct.new(account_id: account.id, user_id: user.id)
       )
+      expect(message_handler).to receive(:handle).with(
+        OpenStruct.new(account_id: account.id, user_id: partner.id)
+      )
+
       goal.update!(nickname: 'New name')
     end
 
