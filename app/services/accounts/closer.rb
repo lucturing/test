@@ -12,7 +12,6 @@ module Accounts
     def mark_pending_closure(
       possible_close_date: nil,
       closure_reason:,
-      closure_notes: nil,
       initiated_by: nil
     )
       return true if account.close_requested_at?
