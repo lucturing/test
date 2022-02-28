@@ -90,12 +90,16 @@ module Types
     field :merchant_hold_expires_at,
           GraphQL::Types::ISO8601Date,
           null: true,
-          description: 'The date that a merchant hold on this amount expires'
-
+          deprecation_reason: 'Merchant holds no longer exist.',
+          description:
+            '[DEPRECATED] The date that a merchant hold on this amount expires'
+    def merchant_hold_expires_at
+      nil
+    end
     field :hold_type,
           String,
           null: true,
-          description: 'The type of hold applied - merchant_hold or bank_hold'
+          description: 'The type of hold applied - bank_hold'
     field :hold_release_date,
           GraphQL::Types::ISO8601Date,
           null: true,

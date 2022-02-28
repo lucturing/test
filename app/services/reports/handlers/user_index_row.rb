@@ -30,7 +30,6 @@ module Reports
           engagement_data,
           account_data,
           version_data,
-          fbo_opt_in_data,
           user_and_partner_data,
           transfer_data
         ].map { |d| h.merge!(d) }
@@ -223,18 +222,6 @@ module Reports
             cents_to_dollars_string(debit_interchange),
           'Account Closed At' => account&.closed_at&.to_date,
           'Account Closure Reason' => account&.closure_reason
-        }
-      end
-
-      def fbo_opt_in_data
-        user_opted_in = user.fbo_pending_migration&.opt_in_complete? || false
-        partner_opted_in =
-          user.partner&.fbo_pending_migration&.opt_in_complete? || false
-
-        {
-          'FBO Opted In' => user_opted_in && partner_opted_in,
-          'FBO Migration Completed' =>
-            user.fbo_pending_migration&.fully_complete? || false
         }
       end
 

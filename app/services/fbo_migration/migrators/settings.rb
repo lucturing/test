@@ -1,9 +1,13 @@
+# DEPRECATED: Retaining as reference for future account migrations
 module FboMigration
   module Migrators
     class Settings < Base
-      BEGINNING_STATUS = FboPendingMigration.statuses[:settings_started]
-      SUCCESS_STATUS = FboPendingMigration.statuses[:settings_completed]
-      ERROR_STATUS = FboPendingMigration.statuses[:settings_error]
+      # BEGINNING_STATUS = FboPendingMigration.statuses[:settings_started]
+      # SUCCESS_STATUS = FboPendingMigration.statuses[:settings_completed]
+      # ERROR_STATUS = FboPendingMigration.statuses[:settings_error]
+      BEGINNING_STATUS = nil
+      SUCCESS_STATUS = nil
+      ERROR_STATUS = nil
 
       def process
         update_fbo_migration do

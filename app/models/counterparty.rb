@@ -134,9 +134,9 @@ class Counterparty < ApplicationRecord
     payment_info =
       case payment_method
       when 'wire'
-        tp_data.wire
+        tp_data&.wire
       when 'ach'
-        tp_data.ach
+        tp_data&.ach
       else
         nil
       end
@@ -274,7 +274,8 @@ class Counterparty < ApplicationRecord
       Notifications::Event.instrument(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
         account_id: a.id,
-        user_id: creator.id
+        user_id: creator.id,
+        async?: true
       )
     end
   end

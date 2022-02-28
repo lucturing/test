@@ -1,3 +1,5 @@
+# DEPRECATED: Retaining as reference for future account migrations
+
 module FboMigration
   class FundsTransferCalculator
     delegate :available_balance, to: :account

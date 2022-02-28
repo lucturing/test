@@ -2,7 +2,7 @@ class Types::AdminAccountType < Types::BaseObject
   field :apy, String, null: true
 
   def apy
-    @object.miser? ? '0.14' : '0.10'
+    '0.10'
   end
 
   field :abilities,

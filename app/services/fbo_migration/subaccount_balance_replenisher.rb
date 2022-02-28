@@ -1,3 +1,4 @@
+# DEPRECATED: Retaining as reference for future account migrations
 module FboMigration
   class SubaccountBalanceReplenisher
     attr_reader :account, :errors, :replenished_subaccounts

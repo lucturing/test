@@ -21,8 +21,6 @@ module Transactions
     def process
       Enricher.new(transactions: transactions, account: account).process
 
-      # handle card event matchup
-      # figure out pending to posted conversion
       update_account_timestamps
       trigger_webhooks
       handle_notifications
@@ -45,8 +43,6 @@ module Transactions
         )
       end
 
-      handle_fbo_migration_funding_transfer
-
       if account.initially_funded_at.nil? &&
            transactions.not_microdeposit.count > 0
         account.update(initially_funded_at: Time.now.utc)
@@ -68,20 +64,6 @@ module Transactions
 
       if first_debited_at.nil? && transactions.debit.count > 0
         account.update(first_debited_at: Time.now.utc)
-      end
-    end
-
-    def handle_fbo_migration_funding_transfer
-      return if account.funding_transfer_completed?
-      return unless account.migrated_from.present?
-
-      transactions.credit.each do |tx|
-        next unless tx.original_name.match? Tran::FBO_DEPOSIT_HEURISTIC
-        break if account.reload.funding_transfer_completed?
-        FboMigration::SubaccountReplenishmentJob.perform_later(
-          tx_id: tx.id,
-          retriable: true
-        )
       end
     end
 

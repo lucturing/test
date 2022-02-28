@@ -79,43 +79,6 @@ RSpec.describe Reports::Handlers::UserIndexRow do
       end
     end
 
-    context 'fbo opt in data' do
-      it 'includes the correct info without opt in' do
-        expect(subject.to_h).to include(
-          { 'FBO Opted In' => false, 'FBO Migration Completed' => false }
-        )
-      end
-
-      it 'includes the correct info when opted in' do
-        [user, user.partner].each do |u|
-          u.create_fbo_pending_migration!(
-            ssn_token: 'ssn_token',
-            ssn_last_4: 'ssn_last_4',
-            account: user.accounts.first
-          )
-        end
-
-        expect(subject.to_h).to include(
-          { 'FBO Opted In' => true, 'FBO Migration Completed' => false }
-        )
-      end
-
-      it 'includes the correct info when migrated' do
-        [user, user.partner].each do |u|
-          u.create_fbo_pending_migration!(
-            ssn_token: 'ssn_token',
-            ssn_last_4: 'ssn_last_4',
-            account: user.accounts.first,
-            status: :completed
-          )
-        end
-
-        expect(subject.to_h).to include(
-          { 'FBO Opted In' => true, 'FBO Migration Completed' => true }
-        )
-      end
-    end
-
     context 'user and partner data' do
       context 'no one has cards yet' do
         it 'includes the correct info' do

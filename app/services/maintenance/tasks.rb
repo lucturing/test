@@ -136,10 +136,6 @@ module Maintenance
       Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
 
-      if ENV.fetch('AUTOCREATE_FBO_ACCOUNTS_FOR_OPT_IN', false) == 'true'
-        FboMigration::AccountCreatorJob.perform_later
-      end
-
       if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
         Fraud::CounterpartySyncJob.perform_later
       end

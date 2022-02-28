@@ -31,6 +31,7 @@ module Transactions
       handle_local_modifications
       enrich_from_bureau
       flag_direct_deposits
+      assign_card_events
       apply_rules
     end
 
@@ -149,6 +150,13 @@ module Transactions
           original_category: new_category&.name,
           vendor_matcher_id: t_data.vendor_matcher_id
         )
+      end
+    end
+
+    def assign_card_events
+      transactions.map do |tx|
+        next if tx.external_trace_id.blank?
+        CardEvents::AssignToTransaction.new(tx: tx).process
       end
     end
   end

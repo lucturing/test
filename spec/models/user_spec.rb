@@ -73,56 +73,6 @@ RSpec.describe User, type: :model do
     subject { create :user }
   end
 
-  describe '#requires_fbo_migration' do
-    let!(:user) { create(:user) }
-
-    before { user.update!(features: %w[fbo_migration fbo_opt_in]) }
-
-    context 'user has no miser accounts' do
-      it 'is false' do
-        expect(user.requires_fbo_migration).to be false
-      end
-    end
-
-    context 'user has miser account & feature enabled' do
-      let!(:account) { create :account, bank_client: :miser, owners: [user] }
-
-      it 'is false' do
-        expect(user.requires_fbo_migration).to be false
-      end
-
-      context 'user has completed opt in' do
-        before do
-          user.create_fbo_pending_migration!(
-            account: account,
-            ssn_token: 'tkn_lol',
-            ssn_last_4: '1234'
-          )
-        end
-
-        it 'is false' do
-          expect(user.requires_fbo_migration).to be false
-        end
-
-        context 'user has an FBO account' do
-          let!(:fbo_account) do
-            create :account, bank_client: :fbo, owners: [user]
-          end
-          it 'is true' do
-            expect(user.requires_fbo_migration).to be true
-          end
-        end
-
-        context 'user has completed migration' do
-          before { user.fbo_pending_migration.completed! }
-          it 'is false' do
-            expect(user.requires_fbo_migration).to be false
-          end
-        end
-      end
-    end
-  end
-
   describe '#login_locked?' do
     context 'login_locked_at is nil' do
       it 'is false' do
@@ -416,50 +366,6 @@ RSpec.describe User, type: :model do
     it 'returns a utc offset and name if timezone is set and valid' do
       user.update(timezone: 'Saskatchewan')
       expect(user.formatted_timezone).to eq '(GMT-06:00) Saskatchewan'
-    end
-  end
-
-  describe '#requires_fbo_opt_in' do
-    let!(:user) { create :user, :with_account, account_bank_client: 'fbo' }
-
-    it 'is false when the feature flag is off' do
-      expect(user.requires_fbo_opt_in).to be false
-    end
-
-    context 'feature flag is on' do
-      before { user.update!(features: %w[fbo_opt_in]) }
-
-      it 'is false when the user has no miser accounts' do
-        expect(user.requires_fbo_opt_in).to be false
-      end
-
-      context 'user has miser account(s)' do
-        let!(:user) do
-          create :user, :with_account, account_bank_client: 'miser'
-        end
-
-        it 'is true when no pending migration data exists' do
-          expect(user.requires_fbo_opt_in).to be true
-        end
-
-        it 'is true when pending migration data is incomplete' do
-          user.create_fbo_pending_migration(date_of_birth: '1999-12-31')
-          expect(user.requires_fbo_opt_in).to be true
-        end
-
-        it 'is false when pending migration data is complete' do
-          user.create_fbo_pending_migration(
-            date_of_birth: '1999-12-31',
-            ssn_token: 'tkn_0hithere123',
-            ssn_last_4: '4321',
-            city: 'Bozzzeman',
-            state: 'Montana',
-            street_address_1: 'Meow St',
-            zipcode: '10101'
-          )
-          expect(user.requires_fbo_opt_in).to be false
-        end
-      end
     end
   end
 

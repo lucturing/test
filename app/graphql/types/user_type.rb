@@ -15,7 +15,15 @@ module Types
           method: :awaiting_documentation?
     field :completed_onboarding_at, GraphQL::Types::ISO8601DateTime, null: true
     field :email, String, null: true
-    field :fbo_pending_migration, Types::FboPendingMigrationType, null: true
+
+    # DEPRECATED
+    field :fbo_pending_migration,
+          Types::FboPendingMigrationType,
+          null: true,
+          deprecation_reason: 'FBO Migration no longer necessary'
+    def fbo_pending_migration
+      nil
+    end
     field :features, [String], null: true
     field :first_name, String, null: true
     field :legal_first_name, String, null: true
@@ -86,14 +94,20 @@ module Types
           null: true,
           method: :last_person_application_external_id
 
-    # FBO Migration
+    # DEPRECATED: FBO Migration
     field :requires_fbo_opt_in, Boolean, null: true
+    def requires_fbo_opt_in
+      nil
+    end
+
     field :requires_fbo_migration, Boolean, null: true
+    def requires_fbo_migration
+      nil
+    end
+
     field :fbo_opt_in_status, String, null: true
     def fbo_opt_in_status
-      if @object.accounts.miser.not_pending_closure.present?
-        @object.fbo_pending_migration&.status
-      end
+      nil
     end
 
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true

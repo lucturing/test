@@ -1,16 +1,11 @@
 module Transactions
   module Presenters
     class BaseParamsFromTp
-      def format(data:, bank_client:)
+      def format(data:, bank_client: nil)
         d = OpenStruct.new(data)
 
         name = d.summary.present? ? d.summary : d.desc
-        usable_type =
-          if bank_client == Vault::Client::TP_MISER_KEY
-            d.type || 'purchase'
-          else
-            d.type == 'hold' ? 'card' : d.type || 'purchase'
-          end
+        usable_type = d.type == 'hold' ? 'card' : d.type || 'purchase'
         bank_timestamp =
           if d.extended_timestamp
             begin

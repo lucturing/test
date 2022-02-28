@@ -121,7 +121,6 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
-  has_many :fbo_pending_migrations
   has_many :monthly_account_snapshots
 
   has_one :referral_log,
@@ -448,23 +447,12 @@ class Account < ApplicationRecord
   end
 
   def lock_or_unlock_account
-    if miser?
-      return if closed?
-      if tp_locked
-        Accounts::Locker.new(account: self, lock_type: 'hard').lock
-      else
-        if beyond_account_open_notification_window? && id != 149
-          Accounts::Locker.new(account: self).unlock
-        end
-      end
-    else
-      ErrorLog.create(
-        location: "#{self.class}#lock_or_unlock_account",
-        message:
-          "A #{bank_client} account is showing locked upstream, but not locked in Zeta",
-        source: self
-      )
-    end
+    ErrorLog.create(
+      location: "#{self.class}#lock_or_unlock_account",
+      message:
+        "A #{bank_client} account is showing locked upstream, but not locked in Zeta",
+      source: self
+    )
   end
 
   def update_from_tp(async: false)
@@ -567,7 +555,8 @@ class Account < ApplicationRecord
         Notifications::Event.instrument(
           Notifications::Event::FUNDING_OPTIONS_UPDATED,
           account_id: id,
-          user_id: user.id
+          user_id: user.id,
+          async?: true
         )
       end
     end

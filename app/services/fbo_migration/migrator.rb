@@ -1,3 +1,4 @@
+# DEPRECATED: Retaining as reference for future account migrations
 module FboMigration
   class Migrator
     UPDATE_STATUS = 'update_status'
@@ -7,7 +8,11 @@ module FboMigration
     LIMIT_OLD_TEAM = 'limit_old_team'
 
     attr_reader :errors
-    delegate :statuses, to: FboPendingMigration
+
+    # delegate :statuses, to: FboPendingMigration
+    def statuses
+      {}
+    end
 
     def initialize(user:, status:)
       @user = user
