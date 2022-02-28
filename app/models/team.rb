@@ -56,7 +56,8 @@ class Team < ApplicationRecord
           Notifications::Event.instrument(
             Notifications::Event::FUNDING_OPTIONS_UPDATED,
             account_id: account_id,
-            user_id: user.id
+            user_id: user.id,
+            async?: true
           )
         end
       end

@@ -127,7 +127,7 @@ RSpec.describe Counterparty, type: :model do
 
     it 'instruments a FUNDING_OPTIONS_UPDATED event' do
       expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: account.id, user_id: user.id)
+        OpenStruct.new(account_id: account.id, user_id: user.id, async?: true)
       )
       cp.update!(name: 'New name')
     end

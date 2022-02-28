@@ -50,22 +50,26 @@ RSpec.describe Team, type: :model do
       expect(Notifications::Event).to receive(:instrument).with(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
         account_id: account_1.id,
-        user_id: user.id
+        user_id: user.id,
+        async?: true
       )
       expect(Notifications::Event).to receive(:instrument).with(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
         account_id: account_1.id,
-        user_id: partner.id
+        user_id: partner.id,
+        async?: true
       )
       expect(Notifications::Event).to receive(:instrument).with(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
         account_id: account_2.id,
-        user_id: user.id
+        user_id: user.id,
+        async?: true
       )
       expect(Notifications::Event).to receive(:instrument).with(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
         account_id: account_2.id,
-        user_id: partner.id
+        user_id: partner.id,
+        async?: true
       )
       team.update!(name: 'The Nothingness')
     end
