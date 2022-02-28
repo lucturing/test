@@ -51,14 +51,14 @@ RSpec.describe Subaccount, type: :model do
     it 'is triggered on creation' do
       goal = build(:subaccount, account: account, creator: user)
       expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: account.id, user_id: user.id)
+        OpenStruct.new(account_id: account.id, user_id: user.id, async?: true)
       )
       goal.save
     end
 
     it 'is trigggered on subaccount "deletion"' do
       expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: account.id, user_id: user.id)
+        OpenStruct.new(account_id: account.id, user_id: user.id, async?: true)
       )
 
       subaccount.update(archived_at: Time.current)
@@ -67,7 +67,7 @@ RSpec.describe Subaccount, type: :model do
     it 'is trigggered on subaccount balance change' do
       subaccount
       expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: account.id, user_id: user.id)
+        OpenStruct.new(account_id: account.id, user_id: user.id, async?: true)
       )
 
       subaccount.update(balance_in_cents: 1_000_000)
