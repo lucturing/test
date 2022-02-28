@@ -16,6 +16,11 @@ module Accounts
       initiated_by: nil
     )
       return true if account.close_requested_at?
+
+      if account.last_current_balance != 0 && account.last_current_balance > 0
+        Accounts::ChargeOff::Creator.new(account: account, cx_admin: cx_admin)
+      end
+
       account.update(
         close_requester: by,
         close_requested_at: Time.current,
