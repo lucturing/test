@@ -30,5 +30,36 @@ RSpec.describe ProductTest, type: :model do
       create :product_test_assignment, participant: user, product_test: t
     end
   end
-  pending "add some examples to (or delete) #{__FILE__}"
+
+  describe 'variant validation' do
+    context 'multivariant' do
+      let(:test) do
+        build :product_test, assignment_method: 'multivariant', variants: ['a']
+      end
+
+      it 'is invalid for less than 2 variants' do
+        expect(test.valid?).to be false
+        expect(test.errors.full_messages).to eq [
+             'Variants must have at least 2 unique values for multivariant rule'
+           ]
+        test.update!(variants: %w[a b c])
+        expect(test.valid?).to be true
+      end
+    end
+
+    context 'even_odd' do
+      let(:test) do
+        build :product_test, assignment_method: 'even_odd', variants: %w[a b c]
+      end
+
+      it 'is invalid for anything but 2 variants' do
+        expect(test.valid?).to be false
+        expect(test.errors.full_messages).to eq [
+             'Variants must have exactly 2 unique values for even_odd rule'
+           ]
+        test.update!(variants: %w[a c])
+        expect(test.valid?).to be true
+      end
+    end
+  end
 end

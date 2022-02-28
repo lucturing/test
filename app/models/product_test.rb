@@ -18,9 +18,12 @@
 #  index_product_tests_on_name  (name) UNIQUE
 #
 class ProductTest < ApplicationRecord
-  ASSIGNERS = { 'even_odd' => ProductTests::Assigners::EvenOdd }
+  ASSIGNERS = {
+    'even_odd' => ProductTests::Assigners::EvenOdd,
+    'multivariant' => ProductTests::Assigners::Multivariant
+  }
 
-  enum assignment_method: { even_odd: 'even_odd' }
+  enum assignment_method: { even_odd: 'even_odd', multivariant: 'multivariant' }
   enum scope: { account: 'account', user: 'user' }
   before_save :ensure_variants_unique_in_list
   validate :variant_count_is_valid
@@ -55,6 +58,11 @@ class ProductTest < ApplicationRecord
       errors.add(
         :variants,
         'must have exactly 2 unique values for even_odd rule'
+      )
+    elsif multivariant? && variants&.uniq&.count < 2
+      errors.add(
+        :variants,
+        'must have at least 2 unique values for multivariant rule'
       )
     end
   end
