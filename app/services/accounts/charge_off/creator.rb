@@ -24,7 +24,7 @@ module Accounts
           }
         end
 
-        ia.process
+        account.update(closure_workflow: 'chargeoff') if ia.process
         ia
       end
 
