@@ -72,7 +72,6 @@ class Types::MutationType < Types::BaseObject
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
   field :relink_plaid_item, mutation: Mutations::RelinkPlaidItem
-  field :remediate_bill_payment, mutation: Mutations::RemediateBillPayment
   field :remove_asset, mutation: Mutations::RemoveAsset
   field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
   field :reset_partner_pass_device, mutation: Mutations::ResetPartnerPassDevice
