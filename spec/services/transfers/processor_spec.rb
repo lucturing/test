@@ -259,6 +259,14 @@ RSpec.describe Transfers::Processor do
       ).to eq 1
     end
 
+    it 'overrides the account locked check' do
+      xfer.update(bypass_account_locked: true)
+      account.update(tp_locked: true)
+      expect(xfer.processed_at).to eq nil
+      subject.process
+      expect(xfer.reload.processed_at).to_not eq nil
+    end
+
     it 'stops if the involved account has been closed' do
       account.update(closed_at: Time.now.utc)
       expect(subject.handler).to_not receive(:new)
