@@ -50,7 +50,15 @@ module Counterparties
     end
 
     def update_data_loaded
-      counterparty.update(plaid_data_first_load_at: Time.current)
+      counterparty.update(
+        plaid_data_first_load_at: Time.current,
+        plaid_supported_products:
+          if client.supported_products.nil?
+            counterparty.plaid_supported_products
+          else
+            client.supported_products
+          end
+      )
       if counterparty.external_keys.present?
         Fraud::CounterpartySyncJob.perform_later(id: id)
       end
