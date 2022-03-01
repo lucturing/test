@@ -2,7 +2,7 @@ module Accounts
   module ChargeOff
     class Creator
       attr_reader :account, :cx_admin, :errors
-      CODE = 'account_close_chrage_off'
+      CODE = 'account_close_charge_off'
 
       def initialize(account:, cx_admin:)
         @account = account
