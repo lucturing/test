@@ -21,8 +21,7 @@ module InternalAdjustments
           idempotency_key: ia.idempotency_key + '-processing',
           root_adjustment_id: ia.id,
           source: ia,
-          bypass_account_locked:
-            code == ::InternalAdjustment::LIST[:account_close_charge_off]
+          bypass_account_locked: code == 'account_close_charge_off'
         )
     end
 

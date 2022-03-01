@@ -35,10 +35,7 @@ module Accounts
 
       if by.is_a?(User)
         account.users.map do |user|
-          if account.closure_initiated_by == 'Piermont Requested' ||
-               account.closure_initiated_by == 'Fraud'
-            next
-          end
+          next unless account.closure_initiated_by == 'user requested'
           AccountMailer.close_account(user: user, account: account).deliver
         end
       end

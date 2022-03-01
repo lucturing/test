@@ -2,6 +2,7 @@ module Accounts
   module ChargeOff
     class Creator
       attr_reader :account, :cx_admin, :errors
+      CODE = 'account_close_chrage_off'
 
       def initialize(account:, cx_admin:)
         @account = account
@@ -28,10 +29,6 @@ module Accounts
         ia
       end
 
-      def ia_code
-        ::InternalAdjustment::LIST[:account_close_charge_off]
-      end
-
       def ia
         @ia ||=
           ::InternalAdjustment.new(
@@ -40,8 +37,8 @@ module Accounts
             to: account,
             amount_in_cents: account.last_current_balance,
             creator: Admin.system_account,
-            code: ia_code,
-            idempotency_key: "#{ia_code}-#{account.class}-#{Date.current}"
+            code: CODE,
+            idempotency_key: "#{CODE}-#{account.class}-#{Date.current}"
           )
       end
 
