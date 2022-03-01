@@ -103,8 +103,6 @@ class Tran < ApplicationRecord
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
 
-  # TODO: DELETE this assoc & drop ID column after backfill
-  belongs_to :card_event, optional: true
   has_many :card_events
   belongs_to :owner, optional: true, class_name: 'User', foreign_key: :owner_id
 

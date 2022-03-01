@@ -218,8 +218,8 @@ module Types
           description:
             'How often this transfer recurs. If nil, transfer is not recurring'
 
-    field :card_event,
-          Types::CardEventType,
+    field :card_events,
+          [Types::CardEventType],
           null: true,
           description:
             'The card event that is the source of the transaction. If nil this transaction was not sourced from a card.'
