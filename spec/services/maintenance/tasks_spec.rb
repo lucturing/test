@@ -108,24 +108,6 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
-    context 'Pay Someone Notification' do
-      ((0..24).to_a).map do |i|
-        if i == Maintenance::Tasks::PAY_SOMEONE_NOTIF_HOUR
-          it "enqueues the notification job on the #{i} hour" do
-            expect(BillPayments::NotifyPaySomeoneJob).to receive(:perform_later)
-            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
-          end
-        else
-          it "doesnt enqueue the notification job on the #{i} hour" do
-            expect(BillPayments::NotifyPaySomeoneJob).to_not receive(
-                                                               :perform_later
-                                                             )
-            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
-          end
-        end
-      end
-    end
-
     context 'documentation request reminder notification' do
       ((0..24).to_a).map do |i|
         if i == Maintenance::Tasks::DOC_REQ_REMINDER_HOUR
