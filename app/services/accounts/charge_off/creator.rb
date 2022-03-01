@@ -1,12 +1,11 @@
 module Accounts
   module ChargeOff
     class Creator
-      attr_reader :account, :cx_admin, :errors
+      attr_reader :account, :errors
       CODE = 'account_close_charge_off'
 
-      def initialize(account:, cx_admin:)
+      def initialize(account:)
         @account = account
-        @cx_admin = cx_admin
         @errors = []
       end
 
@@ -15,22 +14,11 @@ module Accounts
       end
 
       def create_charge_off
+        return nil unless account.present?
         validate
-        return nil if @errors.present?
+        return @errors if @errors.present?
 
-        unless ia.save && ia.persisted?
-          @errors << {
-            field: 'internal_adjustment',
-            error: 'failure to persist internal adjustment'
-          }
-        end
-
-        account.update(closure_workflow: 'chargeoff') if ia.process
-        ia
-      end
-
-      def ia
-        @ia ||=
+        ia =
           ::InternalAdjustment.new(
             source: account,
             from: internal_account,
@@ -40,10 +28,16 @@ module Accounts
             code: CODE,
             idempotency_key: "#{CODE}-#{account.class}-#{Date.current}"
           )
+
+        if ia.present?
+          ia.process
+          account.update(closure_workflow: 'chargeoff')
+        end
+        ia
       end
 
       def validate
-        if account.last_current_balance == 0
+        unless account.last_current_balance > 0
           @errors << {
             field: 'balance',
             error: 'must be above 0 to charge off'
