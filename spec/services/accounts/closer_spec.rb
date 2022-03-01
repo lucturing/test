@@ -7,7 +7,7 @@ RSpec.describe Accounts::Closer do
   let(:subject) { described_class.new(account: account, by: system_account) }
 
   let(:closure_reason) { 'bibbity boppity give me the zoppity' }
-  let(:initiated_by) { 'zeta' }
+  let(:initiated_by) { 'user requested' }
 
   let(:mark_pending_closure) do
     subject.mark_pending_closure(
@@ -133,6 +133,14 @@ RSpec.describe Accounts::Closer do
         expect(recurring_xfer.reload.deleted_at).to eq now
         expect(payment.reload.canceled_at).to eq now
         expect(bill.reload.deleted_at).to eq now
+      end
+    end
+
+    context 'account closure mailer' do
+      it 'sends the mailer only if closure is initiated by user request' do
+        account.update(closure_initiated_by: 'user requested')
+        expect(AccountMailer.close_account).to receive(:deliver)
+        marking_pending_closure
       end
     end
   end

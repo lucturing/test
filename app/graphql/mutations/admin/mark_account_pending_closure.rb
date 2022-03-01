@@ -21,8 +21,12 @@ module Mutations
                description: 'The id of the conversation that requested closure'
       argument :initiated_by,
                String,
-               required: false,
+               required: true,
                description: 'The party that requested the closure'
+      argument :admin_confirms_balance_adjustment,
+               Boolean,
+               required: false,
+               description: 'Whether to run a charge off or not'
 
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -32,7 +36,8 @@ module Mutations
         initiated_by:,
         possible_close_date: nil,
         closure_reason: nil,
-        conversation_id: nil
+        conversation_id: nil,
+        admin_confirms_balance_adjustment: false
       )
         unless current_admin
           return(
@@ -49,7 +54,6 @@ module Mutations
             id: id,
             possible_close_date: possible_close_date,
             closure_reason: closure_reason,
-            closure_notes: closure_notes,
             initiated_by: initiated_by
           },
           admin: current_admin,
@@ -64,6 +68,21 @@ module Mutations
             OpenStruct.new(
               account: nil,
               errors: [error_response('id', 'could not be found')]
+            )
+          )
+        end
+
+        if account.last_current_balance != 0 &&
+             !admin_confirms_balance_adjustment
+          return(
+            OpenStruct.new(
+              account: nil,
+              errors: [
+                error_response(
+                  'balance_confirmation',
+                  'You must agree to the balance modification for this account to be closed'
+                )
+              ]
             )
           )
         end
