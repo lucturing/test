@@ -4,7 +4,8 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
   describe '#application_manual_review' do
     let(:doc_req) do
       create :documentation_request,
-             requested_documents: ['**A picture of your dog**']
+             requested_documents: ['**A picture of your dog**'],
+             file_request_link: 'www.cats.com'
     end
     let(:reminder) { false }
     let(:mail) do
@@ -26,7 +27,13 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
     it 'renders the copy' do
       body = Nokogiri.HTML(mail.body.encoded)
       paragraphs = body.search('p').to_a.join("\n")
-      puts paragraphs.inspect
+      links = body.search('a').to_a
+      expect(
+        links.map { |l| { href: l.attr('href'), text: l.text.strip } }
+      ).to include(
+        { text: 'this secure link', href: 'www.cats.com' },
+        { text: 'Upload documentation', href: 'www.cats.com' }
+      )
       expect(paragraphs).to eq <<~BODY.chomp
         Hi #{doc_req.user.first_name},
         Looks like we need a little more documentation from you before we can open your Zeta Joint Cards Account. Can you please send us the documents below for us to review? To protect your information, please DO NOT email us these documents! Instead, use  this secure link  to upload your documents. That way, we can all rest assured that your information is safe and sound.
