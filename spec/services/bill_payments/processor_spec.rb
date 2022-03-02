@@ -9,49 +9,21 @@ RSpec.describe BillPayments::Processor do
     let(:today) { Date.current }
     let!(:bill_payment) do
       create :bill_payment,
-             :check,
              account: user.main_account,
              creator: user,
-             send_date: today
+             send_date: today,
+             bill: create(:bill)
     end
 
-    it 'does not adds the payment to a payment digest' do
-      expect { subject.process }.to_not change { PaymentDigestObject.count }
+    it 'updates the payments status' do
+      expect { subject.process }.to change { bill_payment.tp_status }
+        .from(nil)
+        .to('sent')
     end
 
-    context 'for paysomeone' do
-      let!(:bill_payment) do
-        create :bill_payment,
-               :check,
-               account: user.main_account,
-               creator: user,
-               send_date: today,
-               context: PaySomeone::Query::BILL_CONTEXT
-      end
-
-      it 'adds the payment to the digest for both users' do
-        expect { subject.process }.to change {
-            [
-              user
-                .payment_digests
-                .find_by(process_date: today)
-                &.payments
-                &.map(&:to_h),
-              partner
-                .payment_digests
-                .find_by(process_date: today)
-                &.payments
-                &.map(&:to_h)
-            ]
-          }
-          .from([nil, nil])
-          .to(
-            [
-              [Payment.new(payment: bill_payment).to_h],
-              [Payment.new(payment: bill_payment).to_h]
-            ]
-          )
-      end
+    it 'asks the parent bill to create the next payment' do
+      expect(bill_payment.bill).to receive(:create_upcoming_payments)
+      subject.process
     end
   end
 end

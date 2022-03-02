@@ -80,7 +80,6 @@ module Rules
 
       bill = Bill.where(creator_id: tx.account.user_ids).find_by(id: bill_id)
       return unless bill && bill.active?
-      return if bill.bill_counterparty.payable?
 
       bp = bill.upcoming_or_uncashed_bill_payments.order(:due_date).first
       return unless bp && bp.trans.empty?

@@ -8,11 +8,12 @@ RSpec.describe PaysomeoneMailer, type: :mailer do
     let(:mail) { described_class.digest(digest: digest) }
 
     context 'with one payment' do
-      let!(:bill_payment) do
-        create :bill_payment,
+      let!(:check_payment) do
+        create :transfer,
                :check,
                payment_digests: [digest],
-               account: user.main_account,
+               to: create(:counterparty, :check, name: 'Mom', creator: user),
+               from: user.main_account,
                creator: user,
                context: PaySomeone::Query::CONTEXT
       end
@@ -25,16 +26,18 @@ RSpec.describe PaysomeoneMailer, type: :mailer do
     end
 
     context 'with multiple payments' do
-      let!(:bill_payment) do
-        create :bill_payment,
+      let!(:check_payment) do
+        create :transfer,
                :check,
                payment_digests: [digest],
-               account: user.main_account,
+               to: create(:counterparty, :check, name: 'Mom', creator: user),
+               from: user.main_account,
                creator: user,
                context: PaySomeone::Query::CONTEXT
       end
-      let!(:xfer) do
+      let!(:ach_payment) do
         create :transfer,
+               :ach_debit,
                payment_digests: [digest],
                to: create(:counterparty, name: 'Mom', creator: user),
                from: user.main_account,

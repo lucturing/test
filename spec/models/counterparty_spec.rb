@@ -33,6 +33,7 @@
 #  plaid_provided_balance        :boolean          default(FALSE), not null
 #  plaid_public_token            :string
 #  plaid_status                  :string
+#  plaid_supported_products      :text             default([]), is an Array
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string

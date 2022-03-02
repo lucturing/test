@@ -71,11 +71,6 @@ module Maintenance
       end
       Users::IvrKeyExpiryJob.perform_later
       CheckDeposits::UpdaterJob.perform_later
-
-      if p_time.hour == PAY_SOMEONE_NOTIF_HOUR
-        BillPayments::NotifyPaySomeoneJob.perform_later
-      end
-
       Predictive::CullJob.perform_later
       Metrics::CaptureJob.perform_later
       Trackers::ProfileSyncJob.perform_later
@@ -123,7 +118,6 @@ module Maintenance
       # DataSync::PreprodSyncJob.perform_later if ENV['SERVER_ENV'] == 'preprod'
       ExternalAccounts::UpdateJob.perform_later
 
-      BillPayments::UpdaterJob.perform_later
       BillPayments::ProcessorJob.perform_later
       BillPayments::CullJob.perform_later
 

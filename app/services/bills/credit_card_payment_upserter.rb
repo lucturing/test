@@ -92,30 +92,7 @@ module Bills
         payment.update(canceled_at: nil, tp_status: 'pending')
       end
 
-      # Dont reissue if amount isnt changing
-      return true if payment_amount == payment.amount_in_cents
-
-      if payment.enrolled?
-        return false unless payment.editable?
-        reissue_with_new_amount
-      else
-        payment.update(amount_in_cents: payment_amount)
-      end
-    end
-
-    def reissue_with_new_amount
-      cancelation = payment.cancel_in_vault
-
-      if cancelation.data&.status == 'canceled'
-        payment.update(amount_in_cents: payment_amount)
-        if amount_in_cents > 0
-          BillPayments::Registerer
-            .new(payment: payment)
-            .process(retry_date_errors: true)
-        end
-      else
-        return false
-      end
+      payment.update(amount_in_cents: payment_amount)
     end
   end
 end

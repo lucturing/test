@@ -38,7 +38,8 @@ module Mutations
       end
       bcp =
         BillCounterparty.find_by(
-          id: id, account_id: current_user.accounts.pluck(:id)
+          id: id,
+          account_id: current_user.accounts.pluck(:id)
         )
       unless bcp
         return(
@@ -51,64 +52,19 @@ module Mutations
       end
 
       bill = bcp.bills.find_by(id: args[:bill_id])
-
-      if bcp.tp_registered_at.present?
-        return(
-          OpenStruct.new(
-            bill_counterparty: bcp,
-            bill: bill,
-            errors: [error_response('id', 'can no longer be edited')]
-          )
-        )
-      end
-
       to_update = args.except(:bill_id).compact
       bcp.update(to_update)
-
-      bill = bill.reload if bill
-
-      if bcp.activatable?
-        response =
-          bcp.vault_client.bill_counterparty_api.create(
-            params: bcp.tp_registration_params
-          )
-
-        if response.data&.id.present?
-          bcp.update(tp_id: response.data.id, tp_registered_at: Time.now.utc)
-          bcp.update_bills_from_activation
-          log_event(
-            name: 'bill-counterparty-edited',
-            source: 'Mutations::EditBillCounterparty',
-            data: { id: bcp.id, activated: true, **args }
-          )
-          OpenStruct.new(bill_counterparty: bcp, bill: bill&.reload, errors: [])
-        else
-          log_event(
-            name: 'bill-counterparty-edited',
-            source: 'Mutations::EditBillCounterparty',
-            data: {
-              id: bcp.id, activated: false, **args, tp_data: response.data
-            }
-          )
-          OpenStruct.new(
-            bill_counterparty: bcp,
-            bill: bill,
-            errors: [
-              error_response(
-                'id',
-                'Sorry, this bill cant be activated at this time.'
-              )
-            ]
-          )
-        end
-      else
-        log_event(
-          name: 'bill-counterparty-edited',
-          source: 'Mutations::EditBillCounterparty',
-          data: { id: bcp.id, activated: false, **args }
-        )
-        OpenStruct.new(bill_counterparty: bcp, bill: bill, errors: [])
-      end
+      bill&.reload
+      log_event(
+        name: 'bill-counterparty-edited',
+        source: 'Mutations::EditBillCounterparty',
+        data: {
+          id: bcp.id,
+          activated: false,
+          **args
+        }
+      )
+      OpenStruct.new(bill_counterparty: bcp, bill: bill, errors: [])
     end
   end
 end

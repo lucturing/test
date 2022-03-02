@@ -31,41 +31,35 @@ RSpec.describe PaymentDigest, type: :model do
   describe '#payments' do
     let(:user) { create :user, :with_account }
 
-    context 'with both transfers and bill payments' do
-      let!(:bill_payment) do
-        create :bill_payment,
-               amount_in_cents: 10_000,
-               payment_digests: [subject],
-               account: user.main_account,
-               creator: user,
-               context: PaySomeone::Query::BILL_CONTEXT,
-               bill_counterparty:
-                 create(
-                   :bill_counterparty,
-                   name: 'Bob Bobberson',
-                   creator: user,
-                   street_address_1: '123 Main St.',
-                   account: user.main_account
-                 )
-      end
+    let!(:transfer1) do
+      create :transfer,
+             :wire,
+             payment_digests: [subject],
+             amount_in_cents: 55_000,
+             account: user.main_account,
+             to: create(:counterparty, name: 'Mom', creator: user),
+             from: user.main_account,
+             creator: user,
+             context: PaySomeone::Query::CONTEXT
+    end
 
-      let!(:transfer) do
-        create :transfer,
-               payment_digests: [subject],
-               amount_in_cents: 55_000,
-               account: user.main_account,
-               to: create(:counterparty, name: 'Mom', creator: user),
-               from: user.main_account,
-               creator: user,
-               context: PaySomeone::Query::CONTEXT
-      end
+    let!(:transfer2) do
+      create :transfer,
+             :ach_credit,
+             payment_digests: [subject],
+             amount_in_cents: 55_000,
+             account: user.main_account,
+             to: create(:counterparty, name: 'Mom', creator: user),
+             from: user.main_account,
+             creator: user,
+             context: PaySomeone::Query::CONTEXT
+    end
 
-      it 'returns a set of uniform objects' do
-        expect(subject.payments.map(&:to_h)).to contain_exactly(
-          Payment.new(payment: bill_payment).to_h,
-          Payment.new(payment: transfer).to_h
-        )
-      end
+    it 'returns a set of uniform objects' do
+      expect(subject.payments.map(&:to_h)).to contain_exactly(
+        Payment.new(payment: transfer1).to_h,
+        Payment.new(payment: transfer2).to_h
+      )
     end
   end
 end

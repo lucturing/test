@@ -46,7 +46,16 @@ module Counterparties
             data: tx_data
           ).process
         end
-      update_data_loaded if transactions.present? && !plaid_data_first_load_at
+
+      if transactions.present?
+        unless client.supported_products.nil?
+          counterparty.update(
+            plaid_supported_products: client.supported_products
+          )
+        end
+
+        update_data_loaded unless plaid_data_first_load_at
+      end
     end
 
     def update_data_loaded

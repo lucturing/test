@@ -44,7 +44,7 @@ RSpec.describe BillCounterparty, type: :model do
         build(
           :bill_counterparty,
           creator: user,
-          email: 'EMAIL@email.com',
+          email: 'EMAIL@email.com ',
           account: account
         )
       bcp.save
@@ -52,28 +52,8 @@ RSpec.describe BillCounterparty, type: :model do
     end
 
     it 'is called on normal updates' do
-      bcp.update(email: 'EMAIL@email.com')
+      bcp.update(email: ' EMAIL@email.com')
       expect(bcp.email).to eq 'email@email.com'
-    end
-  end
-
-  describe '#update_bills_from_activation' do
-    let(:bill) do
-      create(
-        :bill,
-        creator: user,
-        account: account,
-        bill_counterparty: bcp,
-        starts_on: Date.current
-      )
-    end
-    let(:bp) { bill.bill_payments.last }
-
-    it 'force updates the send date when called' do
-      expected = 2.days.from_now
-      bp.update(send_date: expected)
-      bcp.update_bills_from_activation
-      expect(bp.reload.send_date).to_not eq expected
     end
   end
 end

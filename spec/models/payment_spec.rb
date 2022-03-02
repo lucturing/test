@@ -7,43 +7,6 @@ RSpec.describe Payment do
     let(:a_monday) { Date.parse('2021-03-01') }
     subject { described_class.new(payment: payment) }
 
-    context 'with a billpayment' do
-      let!(:payment) do
-        create :bill_payment,
-               amount_in_cents: 10_000,
-               account: user.main_account,
-               creator: user,
-               memo: 'for fish',
-               send_date: a_monday,
-               context: PaySomeone::Query::BILL_CONTEXT,
-               bill_counterparty:
-                 create(
-                   :bill_counterparty,
-                   name: 'Bob Bobberson',
-                   creator: user,
-                   street_address_1: '123 Main St.',
-                   account: user.main_account
-                 )
-      end
-
-      it 'serializes as expected' do
-        Timecop.freeze(a_monday) do
-          expect(subject.to_h).to eq(
-            amount_in_cents: 10_000,
-            to_name: 'Bob Bobberson',
-            from_name: 'Available to Spend',
-            type: 'Check',
-            memo: 'for fish',
-            send_date: a_monday,
-            est_arrival_date: {
-              from: a_monday + 7.days, # 5 banking days + 1 weekend
-              to: a_monday + 21.days # 15 banking days + 3 weekends
-            }
-          )
-        end
-      end
-    end
-
     context 'with an ACH' do
       let!(:payment) do
         create :transfer,
@@ -76,7 +39,7 @@ RSpec.describe Payment do
       end
     end
 
-    context 'with an check_issue' do
+    context 'with a check_issue' do
       let!(:payment) do
         create :transfer,
                amount_in_cents: 55_000,
