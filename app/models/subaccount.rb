@@ -13,6 +13,23 @@
 #  funded_quarter_at         :datetime
 #  funded_three_quarters_at  :datetime
 #  nickname                  :string           not null
+#  positions                 :jsonb            not null
+#  purpose                   :string           not null
+#  target_amount_in_cents    :integer
+#  target_date               :date
+#  type                      :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  account_id                :integer          not null
+#  archiver_id               :integer
+#  creator_id                :integer          not null
+#
+# Indexes
+#
+#  index_subaccounts_on_account_id    (account_id)
+#  index_subaccounts_on_completed_at  (completed_at)
+#  index_subaccounts_on_target_date   (target_date)
+#
 
 #  positions                 :jsonb            not null
 #  purpose                   :string           not null
