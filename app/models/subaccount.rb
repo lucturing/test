@@ -13,7 +13,6 @@
 #  funded_quarter_at         :datetime
 #  funded_three_quarters_at  :datetime
 #  nickname                  :string           not null
-
 #  positions                 :jsonb            not null
 #  purpose                   :string           not null
 #  target_amount_in_cents    :integer
@@ -30,7 +29,6 @@
 #  index_subaccounts_on_account_id    (account_id)
 #  index_subaccounts_on_completed_at  (completed_at)
 #  index_subaccounts_on_target_date   (target_date)
-#
 
 class Subaccount < ApplicationRecord
   include Migratable

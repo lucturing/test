@@ -54,10 +54,13 @@ module Counterparties
       upstream_balance_data unless data
       if data && data.available_balance
         counterparty.update(
-          last_available_balance: data.available_balance,
-          last_current_balance: data.current_balance,
-          last_balance_updates_at: Time.current,
-          plaid_provided_balance: data.plaid_provided_balance
+          {
+            last_available_balance: data.available_balance,
+            last_current_balance: data.current_balance,
+            last_balance_updates_at: Time.current,
+            plaid_provided_balance: data.plaid_provided_balance,
+            plaid_supported_products: supported_products.presence
+          }.compact
         )
       end
     rescue ActiveModel::RangeError
@@ -69,6 +72,20 @@ module Counterparties
         (raw_data.accounts || []).select do |a|
           a['account_id'] == plaid_account_id
         end.first
+    end
+
+    def supported_products
+      @supported_products ||=
+        begin
+          item = raw_data[:item]
+          return if item.blank?
+
+          billed_products = item[:billed_products]
+          available_products = item[:available_products]
+          return if billed_products.nil? || available_products.nil?
+
+          billed_products + available_products
+        end
     end
 
     def raw_data

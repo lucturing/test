@@ -1,6 +1,7 @@
 module PlaidApi
   class Transactions < Base
     RETRY_LIMIT = 5
+    attr_reader :supported_products
 
     def product_status(access_token:)
       r =
@@ -89,6 +90,7 @@ module PlaidApi
     def fetch(params)
       response = safe_fetch(params)
       if response[:success]
+        set_supported_products(response[:data])
         response[:data]
       else
         if response[:retry]
@@ -102,6 +104,8 @@ module PlaidApi
               response = { retry: true }
             end
           end
+          set_supported_products(response[:data])
+
           response[:data]
         else
           # simulated plaid response
@@ -116,6 +120,20 @@ module PlaidApi
       ErrorLog.new
     rescue ::JSON::ParserError, ::Faraday::ConnectionFailed, ::Faraday::SSLError
       { data: [], retry: true, success: false }
+    end
+
+    def set_supported_products(data)
+      @supported_products ||=
+        begin
+          item = data[:item]
+          return if item.blank?
+
+          billed_products = item[:billed_products]
+          available_products = item[:available_products]
+          return if billed_products.nil? || available_products.nil?
+
+          billed_products + available_products
+        end
     end
   end
 end
