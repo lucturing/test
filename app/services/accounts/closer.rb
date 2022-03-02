@@ -34,11 +34,14 @@ module Accounts
       archive_transfers_and_bills
       request_closure_from_tp
 
-      if by.is_a?(User)
-        account.users.map do |user|
-          if initiated_by == 'user requested'
-            AccountMailer.close_account(user: user, account: account).deliver
-          end
+      account.users.map do |user|
+        if by.is_a?(User) && initiated_by == 'user requested'
+          AccountMailer.close_account(user: user, account: account).deliver
+        elsif by.is_a?(Admin) && initiated_by != 'user requested'
+          AccountMailer.charge_off(
+            user: user,
+            possible_close_date: possible_close_date
+          ).deliver
         end
       end
 

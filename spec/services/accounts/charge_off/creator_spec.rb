@@ -62,10 +62,6 @@ RSpec.describe Accounts::ChargeOff::Creator do
       end
     end
 
-    it 'returns nil if no account is found' do
-      expect(described_class.new(account: {}).create_charge_off).to eq nil
-    end
-
     it 'returns an error if the recipients bank client is different from the internal account' do
       account.update(bank_client: 'simon_enterprises')
       expect(subject.create_charge_off).to eq [

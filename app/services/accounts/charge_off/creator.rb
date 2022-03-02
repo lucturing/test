@@ -14,7 +14,6 @@ module Accounts
       end
 
       def create_charge_off
-        return nil unless account.present?
         validate
         return @errors if @errors.present?
 

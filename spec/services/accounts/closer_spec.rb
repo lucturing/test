@@ -4,7 +4,6 @@ RSpec.describe Accounts::Closer do
   let!(:system_account) { create(:system_account_admin) }
   let!(:account) { create(:account, close_requested_at: nil, closed_at: nil) }
   let(:user) { account.users.first }
-  let(:subject) { described_class.new(account: account, by: system_account) }
 
   let(:closure_reason) { 'bibbity boppity give me the zoppity' }
   let(:initiated_by) { 'user requested' }
@@ -15,6 +14,8 @@ RSpec.describe Accounts::Closer do
       initiated_by: initiated_by
     )
   end
+
+  let(:subject) { described_class.new(account: account, by: system_account) }
 
   let(:now) { Time.current.beginning_of_minute }
 
@@ -138,18 +139,39 @@ RSpec.describe Accounts::Closer do
 
     context 'mailers' do
       it 'sends the account closure email only for a user requested closure' do
-        # expect(
-        #   AccountMailer.close_account(user: user, account: account)
-        # ).to receive(:deliver)
-        expect(AccountMailer).to receive(:close_account).with(
-          user: user,
-          account: account
-        ).and_return double(deliver: true)
-        expect(AccountMailer).to_not receive(:charge_off)
-        mark_pending_closure
+        account.users.map do |user|
+          expect(AccountMailer).to receive(:close_account).with(
+            user: user,
+            account: account
+          ).and_return double(deliver: true)
+          expect(AccountMailer).to_not receive(:charge_off)
+        end
+        described_class
+          .new(account: account, by: user)
+          .mark_pending_closure(
+            closure_reason: 'frog',
+            initiated_by: 'user requested'
+          )
       end
 
-      # it 'sends the charge off mailer '
+      it 'sends the charge off mailer' do
+        Timecop.freeze do
+          account.users.map do |user|
+            expect(AccountMailer).to receive(:charge_off).with(
+              user: user,
+              possible_close_date: Date.current
+            ).and_return double(deliver: true)
+            expect(AccountMailer).to_not receive(:close_account)
+          end
+          described_class
+            .new(account: account, by: system_account)
+            .mark_pending_closure(
+              closure_reason: 'frawd',
+              initiated_by: 'piermont requested',
+              possible_close_date: Date.current
+            )
+        end
+      end
     end
   end
 
