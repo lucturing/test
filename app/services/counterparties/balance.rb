@@ -59,7 +59,7 @@ module Counterparties
             last_current_balance: data.current_balance,
             last_balance_updates_at: Time.current,
             plaid_provided_balance: data.plaid_provided_balance,
-            plaid_supported_products: supported_products
+            plaid_supported_products: supported_products.presence
           }.compact
         )
       end
