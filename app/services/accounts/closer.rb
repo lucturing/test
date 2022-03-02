@@ -10,14 +10,15 @@ module Accounts
     end
 
     def mark_pending_closure(
-      possible_close_date: nil,
       closure_reason:,
-      initiated_by: nil
+      initiated_by:,
+      possible_close_date: nil
     )
       return true if account.close_requested_at?
 
       if account.last_current_balance != 0 && account.last_current_balance > 0
-        Accounts::ChargeOff::Creator.new(account: account)
+        charge_off_adjustment =
+          Accounts::ChargeOff::Creator.new(account: account).create_charge_off
       end
 
       account.update(
@@ -35,8 +36,9 @@ module Accounts
 
       if by.is_a?(User)
         account.users.map do |user|
-          next unless account.closure_initiated_by == 'user requested'
-          AccountMailer.close_account(user: user, account: account).deliver
+          if initiated_by == 'user requested'
+            AccountMailer.close_account(user: user, account: account).deliver
+          end
         end
       end
 

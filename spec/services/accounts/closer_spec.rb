@@ -136,12 +136,20 @@ RSpec.describe Accounts::Closer do
       end
     end
 
-    context 'account closure mailer' do
-      it 'sends the mailer only if closure is initiated by user request' do
-        account.update(closure_initiated_by: 'user requested')
-        expect(AccountMailer.close_account).to receive(:deliver)
-        marking_pending_closure
+    context 'mailers' do
+      it 'sends the account closure email only for a user requested closure' do
+        # expect(
+        #   AccountMailer.close_account(user: user, account: account)
+        # ).to receive(:deliver)
+        expect(AccountMailer).to receive(:close_account).with(
+          user: user,
+          account: account
+        ).and_return double(deliver: true)
+        expect(AccountMailer).to_not receive(:charge_off)
+        mark_pending_closure
       end
+
+      # it 'sends the charge off mailer '
     end
   end
 
