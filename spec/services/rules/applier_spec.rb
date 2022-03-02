@@ -76,7 +76,7 @@ RSpec.describe Rules::Applier do
           expect(goal.balance_in_cents).to eq 0
           subject.process
           expect(tx.reload.goal_id).to eq goal.id
-          expect(goal.balance_in_cents).to eq 1234
+          expect(goal.reload.balance_in_cents).to eq 1234
         end
       end
 
@@ -94,7 +94,7 @@ RSpec.describe Rules::Applier do
           expect(tx.goal_id).to eq nil
           subject.process
           expect(tx.reload.goal_id).to eq goal.id
-          expect(goal.balance_in_cents).to eq (10_000 - 1234)
+          expect(goal.reload.balance_in_cents).to eq (10_000 - 1234)
         end
 
         it 'doesnt apply a debit to the goal w/o enough balance' do
@@ -163,16 +163,6 @@ RSpec.describe Rules::Applier do
 
         it 'doesnt try to apply if the bill is deleted' do
           Bills::Destroyer.new(bill: bill, user: user).process
-          subject.process
-          expect(tx.reload.bill_payment_id).to eq nil
-        end
-
-        it 'doesnt try to apply if the bill counterparty is payable' do
-          bcp.update(
-            payment_method: 'check',
-            street_address_1: '10 something st',
-            tp_id: '1234'
-          )
           subject.process
           expect(tx.reload.bill_payment_id).to eq nil
         end

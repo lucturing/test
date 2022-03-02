@@ -120,38 +120,13 @@ describe Resolvers::PaymentCompletionEstimate do
       end
     end
 
-    context 'for checks' do
-      let(:params) do
-        {
-          from_id: account.id,
-          from_type: 'Account',
-          to_id: bill_counterparty.id,
-          to_type: 'BillCounterparty',
-          send_on: Date.current
-        }
-      end
-
-      it 'responds correctly' do
-        Timecop.freeze(a_monday) do
-          expect(subject.resolve(params)).to have_attributes(
-            adjusted_send_on: Date.current,
-            start_date: 7.days.from_now.to_date,
-            end_date: 21.days.from_now.to_date,
-            payment_method: 'check',
-            service: nil,
-            errors: []
-          )
-        end
-      end
-    end
-
     context 'not found' do
       let(:params) do
         {
           from_id: account.id,
           from_type: 'Account',
-          to_id: BillCounterparty.last.id + 1,
-          to_type: 'BillCounterparty',
+          to_id: Counterparty.last.id + 1,
+          to_type: 'Counterparty',
           send_on: Date.current
         }
       end
