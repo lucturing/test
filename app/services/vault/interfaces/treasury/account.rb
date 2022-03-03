@@ -12,8 +12,14 @@ module Vault
           client.patch(resource: "#{RESOURCE}/#{id}", data: { locked: false })
         end
 
-        def request_lock(id:)
-          client.patch(resource: "#{RESOURCE}/#{id}", data: { locked: true })
+        def request_lock(id:, reason:)
+          client.patch(
+            resource: "#{RESOURCE}/#{id}",
+            data: {
+              locked: true,
+              reason: reason
+            }
+          )
         end
 
         def request_close(id:)

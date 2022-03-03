@@ -74,6 +74,17 @@ module Accounts
       )
     end
 
+    def request_bank_lock(reason:)
+      account.vault_client.account_api.request_lock(
+        id: account.id,
+        reason: reason
+      )
+    end
+
+    def request_bank_unlock
+      account.vault_client.account_api.request_unlock(id: account.id)
+    end
+
     def suspend_cards
       account
         .cards
