@@ -101,6 +101,9 @@ RSpec.describe Accounts::Closer do
 
   describe '#mark_pending_closure' do
     before do
+      allow(account).to receive(:raw_balance_data).and_return(
+        OpenStruct.new(available_balance: 10_000, current_balance: 10_000)
+      )
       allow_any_instance_of(::Account).to receive(
         :account_number
       ).and_return '01234'
@@ -167,7 +170,7 @@ RSpec.describe Accounts::Closer do
             .new(account: account, by: system_account)
             .mark_pending_closure(
               closure_reason: 'frawd',
-              initiated_by: 'piermont requested',
+              initiated_by: 'charge off',
               possible_close_date: Date.current
             )
         end

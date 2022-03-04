@@ -34,8 +34,8 @@ module Mutations
       def resolve(
         id:,
         initiated_by:,
+        closure_reason:,
         possible_close_date: nil,
-        closure_reason: nil,
         conversation_id: nil,
         admin_confirms_balance_adjustment: false
       )

@@ -16,6 +16,9 @@ module Accounts
     )
       return true if account.close_requested_at?
 
+      account.raw_balance_data(force_refresh: true)
+      account.reload
+
       if account.last_current_balance != 0 && account.last_current_balance > 0
         charge_off_adjustment =
           Accounts::ChargeOff::Creator.new(account: account).create_charge_off
@@ -35,9 +38,17 @@ module Accounts
       request_closure_from_tp
 
       account.users.map do |user|
-        if by.is_a?(User) && initiated_by == 'user requested'
+        if by.is_a?(User) &&
+             (
+               initiated_by == 'user requested' ||
+                 initiated_by == 'piermont requested' || initiated_by == 'fraud'
+             )
           AccountMailer.close_account(user: user, account: account).deliver
-        elsif by.is_a?(Admin) && initiated_by != 'user requested'
+        elsif by.is_a?(Admin) &&
+              (
+                initiated_by == 'charge off' ||
+                  initiated_by == 'fraud with charge off'
+              )
           AccountMailer.charge_off(
             user: user,
             possible_close_date: possible_close_date

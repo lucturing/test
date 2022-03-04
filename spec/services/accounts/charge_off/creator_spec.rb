@@ -24,12 +24,12 @@ RSpec.describe Accounts::ChargeOff::Creator do
     before { allow_book_api }
 
     it 'returns the ia code' do
-      expect(described_class::CODE).to eq code
+      expect(InternalAdjustment::CHARGE_OFF_CODE).to eq code
     end
 
     context 'with a balance above 0' do
       it 'creates an internal adjustment' do
-        expect(InternalAdjustment).to receive(:new).with(
+        expect(InternalAdjustment).to receive(:create).with(
           {
             source: account,
             from: fees_account,

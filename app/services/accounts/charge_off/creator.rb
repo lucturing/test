@@ -2,7 +2,6 @@ module Accounts
   module ChargeOff
     class Creator
       attr_reader :account, :errors
-      CODE = 'account_close_charge_off'
 
       def initialize(account:)
         @account = account
@@ -13,24 +12,41 @@ module Accounts
         ::InternalAccount.fees_account
       end
 
+      def code
+        ::InternalAdjustment::CHARGE_OFF_CODE
+      end
+
       def create_charge_off
+        account.raw_balance_data(force_refresh: true)
+        account.reload
         validate
         return @errors if @errors.present?
 
         ia =
-          ::InternalAdjustment.new(
+          ::InternalAdjustment.create(
             source: account,
             from: internal_account,
             to: account,
             amount_in_cents: account.last_current_balance,
             creator: Admin.system_account,
-            code: CODE,
-            idempotency_key: "#{CODE}-#{account.class}-#{Date.current}"
+            code: code,
+            idempotency_key: "#{code}-#{account.class}-#{Date.current}"
           )
 
         if ia.present?
-          ia.process
-          account.update(closure_workflow: 'chargeoff')
+          result = ia.process
+
+          if !result
+            @errors << {
+              field: 'internal_adjustment',
+              error: 'could not be processed'
+            }
+            return false
+          elsif result.errors.present?
+            return result.errors
+          else
+            account.update(closure_workflow: 'chargeoff')
+          end
         end
         ia
       end

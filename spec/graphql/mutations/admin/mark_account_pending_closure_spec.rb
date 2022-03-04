@@ -23,7 +23,7 @@ describe Mutations::Admin::MarkAccountPendingClosure do
       id: account.id,
       possible_close_date: 5.days.from_now.to_date.to_s,
       initiated_by: 'user requested',
-      closure_reason: 'One bad apple',
+      closure_reason: 'fraud',
       conversation_id: conversation.id
     }
   end
