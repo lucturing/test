@@ -49,7 +49,7 @@ describe Mutations::Admin::EditBankLock, :include_vault_client do
       context 'locking' do
         before { allow_lock_api }
 
-        it 'sends a lock request to treasury prime' do
+        it 'sends a lock request to the bank provider' do
           expect(vault_client.account_api).to receive(:request_lock)
             .with({ id: account.id, reason: Account::BANK_LOCK_REASONS.last })
             .and_return(
