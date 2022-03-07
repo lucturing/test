@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 RSpec.describe Accounts::Closer do
   let!(:system_account) { create(:system_account_admin) }

@@ -41,9 +41,7 @@ module Accounts
               field: 'internal_adjustment',
               error: 'could not be processed'
             }
-            return false
-          elsif result.errors.present?
-            return result.errors
+            return @errors
           else
             account.update(closure_workflow: 'chargeoff')
           end

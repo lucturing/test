@@ -1,9 +1,10 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::Admin::MarkAccountPendingClosure do
+describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
+  let!(:fees_account) { create :internal_account, key: 'funding-book-mirror' }
   let(:user) { account.users.first }
   let(:conversation) do
     c = create(:conversation)
@@ -22,8 +23,8 @@ describe Mutations::Admin::MarkAccountPendingClosure do
     {
       id: account.id,
       possible_close_date: 5.days.from_now.to_date.to_s,
-      initiated_by: 'user requested',
-      closure_reason: 'fraud',
+      initiated_by: 'chargeoff',
+      closure_reason: 'One bad apple',
       conversation_id: conversation.id
     }
   end
@@ -62,6 +63,13 @@ describe Mutations::Admin::MarkAccountPendingClosure do
     end
 
     it 'closes the account successfully' do
+      # expect(Accounts::Closer).to receive(:new).with(
+      #   account: account,
+      #   by: admin,
+      #   cx_admin: admin,
+      #   conversation_id: c.id
+      # )
+      # subject.resolve(args)
       expect(subject.resolve(args)).to eq OpenStruct.new(
            account: account.reload,
            errors: []
