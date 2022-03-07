@@ -87,6 +87,15 @@ class Account < ApplicationRecord
   include ProductTestable
   include FeatureAdoptionLevelable
 
+  BANK_LOCK_REASONS = %w[
+    transactions_being_investigated_wire
+    transactions_being_investigated_ACH
+    transactions_being_investigated_card
+    transactions_being_investigated_check_issued
+    transactions_being_investigated_check_deposit
+    identity_of_customer_being_investigated
+  ]
+
   ######################
   #### ASSOCIATIONS ####
   ######################

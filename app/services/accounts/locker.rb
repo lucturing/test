@@ -75,6 +75,8 @@ module Accounts
     end
 
     def request_bank_lock(reason:)
+      return false unless Account::BANK_LOCK_REASONS.include?(reason)
+
       account.vault_client.account_api.request_lock(
         id: account.id,
         reason: reason
