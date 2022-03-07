@@ -13,7 +13,7 @@ module Accounts
       end
 
       def code
-        ::InternalAdjustment::CHARGE_OFF_CODE
+        InternalAdjustment::CHARGE_OFF_CODE
       end
 
       def create_charge_off
@@ -27,33 +27,31 @@ module Accounts
             source: account,
             from: internal_account,
             to: account,
-            amount_in_cents: account.last_current_balance,
+            amount_in_cents: account.last_current_balance * -1,
             creator: Admin.system_account,
             code: code,
             idempotency_key: "#{code}-#{account.class}-#{Date.current}"
           )
 
-        if ia.present?
-          result = ia.process
-
-          if !result
+        unless ia.persisted?
+          return(
             @errors << {
               field: 'internal_adjustment',
               error: 'could not be processed'
             }
-            return @errors
-          else
-            account.update(closure_workflow: 'chargeoff')
-          end
+          )
         end
+
+        account.update(closure_workflow: 'chargeoff') if ia.process
+
         ia
       end
 
       def validate
-        unless account.last_current_balance > 0
+        unless account.last_current_balance < 0
           @errors << {
             field: 'balance',
-            error: 'must be above 0 to charge off'
+            error: 'must be below 0 to charge off'
           }
         end
 
