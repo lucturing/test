@@ -134,6 +134,7 @@ class Account < ApplicationRecord
 
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
+  after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
   after_create :setup_environment, unless: :skip_environment_setup
   after_update :track_product_test_events
 
@@ -357,7 +358,7 @@ class Account < ApplicationRecord
   end
 
   def should_notify_team?
-    saved_change_to_status?
+    saved_change_to_status? || saved_change_to_tp_locked?
   end
 
   def features
@@ -568,6 +569,10 @@ class Account < ApplicationRecord
       if saved_change_to_status? && beyond_account_open_notification_window?
         "Account ##{id} changed status to #{
           status
+        }. https://jarvis.askzeta.com/users/show?id=#{users.first.id}"
+      elsif saved_change_to_tp_locked?
+        "Account ##{id} is now #{
+          tp_locked ? 'LOCKED' : 'UNLOCKED'
         }. https://jarvis.askzeta.com/users/show?id=#{users.first.id}"
       end
 
