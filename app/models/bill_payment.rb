@@ -117,7 +117,7 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
-    Date.current < send_date
+    true
   end
 
   def derived_send_date(d)
