@@ -62,8 +62,25 @@ module Mutations
               )
             )
           end
+
+          unless !account.tp_locked
+            return(
+              OpenStruct.new(
+                account: nil,
+                errors: [error_response('account', 'is already locked')]
+              )
+            )
+          end
           locker.request_bank_lock(reason: reason)
         elsif status == 'unlock'
+          unless account.tp_locked
+            return(
+              OpenStruct.new(
+                account: nil,
+                errors: [error_response('account', 'is already unlocked')]
+              )
+            )
+          end
           locker.request_bank_unlock
         end
 
