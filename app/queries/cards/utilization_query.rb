@@ -28,15 +28,17 @@ module Cards
 
     # sum of posted card transactions + sum of pendings (things currently under hold)
     def velocity
-      card
-        .account
-        .trans
-        .where.not(external_trace_id: nil)
-        .not_archived
-        .where(bank_timestamp: velocity_range)
-        .joins(:card_events)
-        .where(card_events: { card: card })
-        .sum(:amount_in_cents)
+      @velocity ||=
+        card
+          .account
+          .trans
+          .where.not(external_trace_id: nil)
+          .not_archived
+          .where(bank_timestamp: velocity_range)
+          .joins(:card_events)
+          .where(card_events: { card: card })
+          .distinct(:id)
+          .sum(:amount_in_cents)
     end
 
     def remaining_velocity
