@@ -38,6 +38,8 @@ module Conversations
           "%#{criteria}%",
           "%#{criteria}%"
         )
+      else
+        convos
       end
     end
   end
