@@ -27,7 +27,7 @@ module Accounts
             source: account,
             from: internal_account,
             to: account,
-            amount_in_cents: account.last_current_balance * -1,
+            amount_in_cents: account.last_current_balance.abs,
             creator: Admin.system_account,
             code: code,
             idempotency_key: "#{code}-#{account.class}-#{Date.current}"
