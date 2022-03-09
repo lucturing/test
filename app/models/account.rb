@@ -366,7 +366,7 @@ class Account < ApplicationRecord
   end
 
   def should_notify_team?
-    saved_change_to_status?
+    saved_change_to_status? || saved_change_to_tp_locked?
   end
 
   def features
