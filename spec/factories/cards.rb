@@ -51,11 +51,12 @@ FactoryBot.define do
 
     after(:build) { |c| c.user ||= c.account.users.first }
 
-    trait :virtual do
-      modality { :virtual }
-    end
     trait :physical do
-      modality { :physical }
+      modality { LimitRestriction::PHYSICAL_CARD_KEY }
+    end
+
+    trait :virtual do
+      modality { LimitRestriction::VIRTUAL_CARD_KEY }
     end
   end
 end

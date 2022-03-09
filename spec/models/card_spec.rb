@@ -47,10 +47,35 @@ RSpec.describe Card, type: :model do
   let(:card) { create(:card, account: account, bank_client: 'fbo') }
 
   describe '#generate_limit_restriction' do
-    let(:card) { build(:card) }
+    let(:card) { build(:card, :physical, account: account, bank_client: 'fbo') }
+
     it 'is called on create' do
       expect(card).to receive(:generate_limit_restriction)
       card.save
+    end
+
+    it 'is set to bank limit' do
+      expect { card.save }.to change { LimitRestriction.count }.from(0).to(1)
+      expect(card.limit_restrictions).to contain_exactly(
+        an_object_having_attributes(
+          amount_in_cents: account.bank.standard_day_physical_card_limit
+        )
+      )
+    end
+
+    context 'virtual' do
+      let(:card) do
+        build(:card, :virtual, account: account, bank_client: 'fbo')
+      end
+
+      it 'defaults to $0 limit' do
+        expect { card.save }.to change { LimitRestriction.count }.from(0).to(1)
+        expect(card.limit_restrictions).to contain_exactly(
+          an_object_having_attributes(
+            amount_in_cents: account.bank.standard_day_physical_card_limit
+          )
+        )
+      end
     end
   end
 

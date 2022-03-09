@@ -1,6 +1,7 @@
 module Limits
   module Upserters
     class Base
+      INITIAL_VIRTUAL_CARD_LIMIT = 0
       attr_reader :obj, :context
 
       def initialize(obj:, context: nil)
@@ -27,26 +28,47 @@ module Limits
 
       def create(type, period)
         limit_amount =
-          Limits::BankLimitFinder.amount_for(
-            obj: obj,
-            limit_type: type,
-            period: period
-          )
+          if obj.is_a?(Card) && obj.virtual?
+            INITIAL_VIRTUAL_CARD_LIMIT
+          else
+            Limits::BankLimitFinder.amount_for(
+              obj: obj,
+              limit_type: type,
+              period: period
+            )
+          end
 
         begin
-          LimitRestriction.create(
-            limited_object: obj,
-            limit_type: type,
-            amount_in_cents: limit_amount,
-            period: period
-          )
-          SystemLog.create(
-            context: 'info',
-            event: "#{obj.class.to_s.downcase}_limit_restriction_setup",
-            message:
-              "Limit Restriction for #{type} for #{period} has been created",
-            object: obj
-          )
+          lr =
+            LimitRestriction.create(
+              limited_object: obj,
+              limit_type: type,
+              amount_in_cents: limit_amount,
+              period: period
+            )
+          if lr.persisted?
+            SystemLog.create(
+              context: 'info',
+              event: "#{obj.class.to_s.downcase}_limit_restriction_setup",
+              message:
+                "Limit Restriction for #{type} for #{period} has been created",
+              object: obj
+            )
+          else
+            ErrorLog.create(
+              location: "#{self.class.name}#process",
+              message: 'LimitRestriction creation failed',
+              data: {
+                limited_object_class: obj.class.name,
+                limited_object_id: obj.id,
+                period: period,
+                limit_type: type,
+                errors: lr.errors.full_messages
+              },
+              escalation: 'sre',
+              source: obj
+            )
+          end
         rescue ActiveRecord::RecordNotUnique
           if LimitRestriction.exists?(
                limited_object: obj,
@@ -56,10 +78,10 @@ module Limits
             true # already exists
           else
             ErrorLog.create(
-              location: "#{self.class}#process",
+              location: "#{self.class.name}#process",
               message: 'LimitRestriction creation failed',
               data: {
-                limited_object_class: obj.class,
+                limited_object_class: obj.class.name,
                 limited_object_id: obj.id,
                 period: period,
                 limit_type: type
