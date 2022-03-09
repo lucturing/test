@@ -1,7 +1,6 @@
 module Limits
   module Upserters
     class Base
-      INITIAL_VIRTUAL_CARD_LIMIT = 0
       attr_reader :obj, :context
 
       def initialize(obj:, context: nil)
@@ -28,15 +27,11 @@ module Limits
 
       def create(type, period)
         limit_amount =
-          if obj.is_a?(Card) && obj.virtual?
-            INITIAL_VIRTUAL_CARD_LIMIT
-          else
-            Limits::BankLimitFinder.amount_for(
-              obj: obj,
-              limit_type: type,
-              period: period
-            )
-          end
+          Limits::BankLimitFinder.amount_for(
+            obj: obj,
+            limit_type: type,
+            period: period
+          )
 
         begin
           lr =

@@ -69,7 +69,19 @@ RSpec.describe Card, type: :model do
       end
 
       it 'defaults to $0 limit' do
+        account.update!(initially_funded_at: 1.hour.ago)
         expect { card.save }.to change { LimitRestriction.count }.from(0).to(1)
+        expect(card.limit_restrictions).to contain_exactly(
+          an_object_having_attributes(amount_in_cents: 0)
+        )
+      end
+
+      it 'is set to bank limit if account qualifies' do
+        account.update!(initially_funded_at: 25.hours.ago)
+        expect { card.save }.to change { LimitRestriction.count }.from(0).to(1)
+        expect(card.limit_restrictions.last.amount_in_cents).to eq(
+          account.bank.standard_day_virtual_card_limit
+        )
         expect(card.limit_restrictions).to contain_exactly(
           an_object_having_attributes(
             amount_in_cents: account.bank.standard_day_physical_card_limit

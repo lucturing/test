@@ -48,6 +48,8 @@ module Transactions
         account.update(initially_funded_at: Time.now.utc)
         issue_cards unless cards_issued?
 
+        update_virtual_card_limit_restrictions
+
         users.map do |user|
           AnalyticsEvent.create(
             pfm_identity: user.reportable_identity,
@@ -141,6 +143,12 @@ module Transactions
             api_client_id: api_client_id
           )
         end
+    end
+
+    def update_virtual_card_limit_restrictions
+      has_dd = transactions.direct_deposit.not_microdeposit.exists?
+      # if has dd schedule async job for now
+      # if not, schedule for 24 hours from now
     end
   end
 end
