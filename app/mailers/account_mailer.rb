@@ -140,4 +140,21 @@ class AccountMailer < ApplicationMailer
       subject: 'Your account balance is below $0'
     )
   end
+
+  def charge_off(user:, possible_close_date:)
+    @user = user
+    @possible_close_date = possible_close_date
+    headers['X-MC-Tags'] = 'charge-off'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'charge_off'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge  <vip@askzeta.com>',
+      subject: 'Your account balance is below $0'
+    )
+  end
 end

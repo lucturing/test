@@ -10,11 +10,20 @@ module Accounts
     end
 
     def mark_pending_closure(
-      possible_close_date: nil,
       closure_reason:,
-      initiated_by: nil
+      initiated_by:,
+      possible_close_date: nil
     )
       return true if account.close_requested_at?
+
+      account.raw_balance_data(force_refresh: true)
+      account.reload
+
+      if account.last_current_balance != 0 && account.last_current_balance < 0
+        charge_off_adjustment =
+          Accounts::ChargeOff::Creator.new(account: account).create_charge_off
+      end
+
       account.update(
         close_requester: by,
         close_requested_at: Time.current,
@@ -28,9 +37,16 @@ module Accounts
       archive_transfers_and_bills
       request_closure_from_tp
 
-      if by.is_a?(User)
-        account.users.map do |user|
+      account.users.map do |user|
+        if by.is_a?(User) &&
+             initiated_by.in?(['user requested', 'piermont requested', 'fraud'])
           AccountMailer.close_account(user: user, account: account).deliver
+        elsif by.is_a?(Admin) &&
+              initiated_by.in?(['charge off', 'fraud with charge off'])
+          AccountMailer.charge_off(
+            user: user,
+            possible_close_date: possible_close_date
+          ).deliver
         end
       end
 

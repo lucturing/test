@@ -1,0 +1,27 @@
+container{style="background-color: #F8F8F8;"}
+  row
+    columns
+      spacer{size="16"}
+      p
+        | Hi #{@user.first_name},
+        spacer{size="16"}
+      p
+        ' This is to inform you that Zeta Joint Cards will no longer be able to 
+        ' serve your shared financial needs. Your account has been closed 
+        ' effective #{@possible_close_date.strftime('%b %d, %Y')}.
+        ' All financial institutions are required to periodically evaluate their products, 
+        ' services, and customers. Based on each institution's evaluated risk, they may choose 
+        ' to discontinue certain products, services, and in some cases, customer relationships. 
+        ' The decision to exit our relationship is based on our overall evaluated risk and not 
+        ' necessarily a reflection of you or your account.
+        br
+        br
+      p 
+        ' If you have any questions, you can respond to this email. Have a great day.
+        br
+        br
+        ' Cheers,
+        br
+        ' Zeta Concierge
+
+      

@@ -74,6 +74,11 @@ class Admin::MailController < AdminController
               ]
             )
         )
+      elsif params[:t] == 'charge_off'
+        AccountMailer.charge_off(
+          user: User.first,
+          possible_close_date: Date.current
+        )
       elsif params[:t] == 'partner_manual_review'
         DocumentationRequestMailer.partner_manual_review(user: User.first)
       elsif params[:t] == 'converted'

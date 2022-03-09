@@ -20,7 +20,8 @@ module InternalAdjustments
           service: Transfer::ON_DEMAND_SERVICE,
           idempotency_key: ia.idempotency_key + '-processing',
           root_adjustment_id: ia.id,
-          source: ia
+          source: ia,
+          bypass_account_locked: ia.code == InternalAdjustment::CHARGE_OFF_CODE
         )
     end
 

@@ -16,6 +16,7 @@
 #  closer_type                               :string
 #  closure_initiated_by                      :string
 #  closure_reason                            :string
+#  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  enabled_bank_features                     :text             default([]), not null, is an Array
@@ -87,6 +88,15 @@ class Account < ApplicationRecord
   include ProductTestable
   include FeatureAdoptionLevelable
 
+  BANK_LOCK_REASONS = %w[
+    transactions_being_investigated_wire
+    transactions_being_investigated_ACH
+    transactions_being_investigated_card
+    transactions_being_investigated_check_issued
+    transactions_being_investigated_check_deposit
+    identity_of_customer_being_investigated
+  ]
+
   ######################
   #### ASSOCIATIONS ####
   ######################
@@ -133,7 +143,7 @@ class Account < ApplicationRecord
 
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
-  after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
+
   after_create :setup_environment, unless: :skip_environment_setup
   after_update :track_product_test_events
 
@@ -444,15 +454,6 @@ class Account < ApplicationRecord
       raise FboMigration::Error.new("Account #{id} cannot be migrated")
     end
     users.map { |u| u.enable_feature(:fbo_migration) }
-  end
-
-  def lock_or_unlock_account
-    ErrorLog.create(
-      location: "#{self.class}#lock_or_unlock_account",
-      message:
-        "A #{bank_client} account is showing locked upstream, but not locked in Zeta",
-      source: self
-    )
   end
 
   def update_from_tp(async: false)
