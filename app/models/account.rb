@@ -569,6 +569,10 @@ class Account < ApplicationRecord
         "Account ##{id} changed status to #{
           status
         }. https://jarvis.askzeta.com/users/show?id=#{users.first.id}"
+      elsif saved_change_to_tp_locked?
+        "Account ##{id} is now #{
+          tp_locked ? 'LOCKED' : 'UNLOCKED'
+        }. https://jarvis.askzeta.com/users/show?id=#{users.first.id}"
       end
 
     return unless msg.present?
