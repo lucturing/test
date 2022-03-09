@@ -92,6 +92,7 @@ class Transfer < ApplicationRecord
   CHECK_COMPLETED_STATUSES = %w[
     canceled
     cleared
+    paid
     dishonored
     error
     expired

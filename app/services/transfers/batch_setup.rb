@@ -2,6 +2,7 @@ module Transfers
   class BatchSetup
     include ApplicationHelper
     SENT_STATUS_CHECK_DAYS_AGO = 14
+    SENT_CHECK_STATUS_CHECK_DAYS_AGO = 95
 
     def enqueue_sameday_batch
       run_xfer_batch(service: Transfer::SAMEDAY_SERVICE)
@@ -12,7 +13,11 @@ module Transfers
     end
 
     def enqueue_status_checks
-      base = Transfer.where.not(processed_at: nil).where.not(tp_id: nil)
+      base =
+        Transfer
+          .where.not(processed_at: nil)
+          .where.not(tp_id: nil)
+          .where.not(provider: 'check_issue')
       base
         .where.not(status: Transfer::COMPLETED_STATUSES)
         .or(
@@ -21,6 +26,26 @@ module Transfers
             processed_at:
               SENT_STATUS_CHECK_DAYS_AGO.days.ago.beginning_of_day..Time.current
                 .utc
+          )
+        )
+        .find_each do |xfer|
+          Transfers::UpdaterJob.perform_later(transfer_id: xfer.id)
+        end
+
+      check_base =
+        Transfer
+          .where.not(processed_at: nil)
+          .where.not(tp_id: nil)
+          .where.not(provider: 'check_issue')
+      check_base
+        .where(provider: 'check_issue')
+        .or(
+          check_base.where(
+            status: 'sent',
+            provider: 'check_issue',
+            processed_at:
+              SENT_CHECK_STATUS_CHECK_DAYS_AGO.days.ago.beginning_of_day..Time
+                .current.utc
           )
         )
         .find_each do |xfer|
