@@ -16,6 +16,7 @@
 #  closer_type                               :string
 #  closure_initiated_by                      :string
 #  closure_reason                            :string
+#  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  enabled_bank_features                     :text             default([]), not null, is an Array

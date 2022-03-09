@@ -259,6 +259,14 @@ RSpec.describe Transfers::Processor do
       ).to eq 1
     end
 
+    it 'overrides the account locked check' do
+      xfer.update(bypass_account_locked: true)
+      account.update(tp_locked: true)
+      expect(xfer.processed_at).to eq nil
+      subject.process
+      expect(xfer.reload.processed_at).to_not eq nil
+    end
+
     it 'stops if the involved account has been closed' do
       account.update(closed_at: Time.now.utc)
       expect(subject.handler).to_not receive(:new)
@@ -319,8 +327,8 @@ RSpec.describe Transfers::Processor do
       subject.process
     end
 
-    it 'enqueues the ensure fact checker for the recurring' do
-      rt =
+    context 'recurring xfer' do
+      let(:rt) do
         create(
           :recurring_transfer,
           from: goal,
@@ -329,14 +337,22 @@ RSpec.describe Transfers::Processor do
           frequency: 'monthly',
           day_one: Date.current.day
         )
-      xfer.update(recurring_transfer: rt)
-      expect(Canary::Feeder).to receive(:trigger)
-        .with(
-          'recurring_transfers.next_instance_checker',
-          { id: rt.id, async: true }
-        )
-        .and_call_original
-      subject.process
+      end
+
+      let(:xfer) { rt.transfers.first }
+
+      it 'enqueues the ensure fact checker for the recurring' do
+        expect(Canary::Feeder).to receive(:trigger)
+          .with(
+            'recurring_transfers.next_instance_checker',
+            { id: rt.id, async: true }
+          )
+          .and_call_original
+        expect(Canary::Feeder).to receive(:trigger)
+          .with('recurring_transfers.next_instance_checker', { id: rt.id })
+          .and_call_original
+        subject.process
+      end
     end
 
     it 'doesnt generate the next transfer if the recurring transfer is deleted' do
@@ -351,7 +367,9 @@ RSpec.describe Transfers::Processor do
           deleted_at: Time.now.utc
         )
       xfer.update(recurring_transfer: rt)
-      expect(Canary::Feeder).to_not receive(:trigger)
+      expect(Canary::Feeder).to receive(:trigger)
+        .with('recurring_transfers.next_instance_checker', { id: rt.id })
+        .once
       subject.process
     end
 

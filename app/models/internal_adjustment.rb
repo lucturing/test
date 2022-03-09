@@ -35,6 +35,7 @@
 #
 class InternalAdjustment < ApplicationRecord
   INTEREST_TX_NAME = 'Zeta Savings Boost'
+  CHARGE_OFF_CODE = 'account_close_charge_off'
 
   LIST =
     %w[

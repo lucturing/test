@@ -1,10 +1,11 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::Admin::MarkAccountPendingClosure do
-  let!(:admin) { create(:system_account_admin) }
+describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
+  let!(:fees_account) { create :internal_account, key: 'funding-book-mirror' }
+  let(:user) { account.users.first }
   let(:conversation) do
     c = create(:conversation)
     c.user_conversations.create(user_id: account.users.first.id)
@@ -22,6 +23,7 @@ describe Mutations::Admin::MarkAccountPendingClosure do
     {
       id: account.id,
       possible_close_date: 5.days.from_now.to_date.to_s,
+      initiated_by: 'chargeoff',
       closure_reason: 'One bad apple',
       conversation_id: conversation.id
     }
@@ -61,11 +63,49 @@ describe Mutations::Admin::MarkAccountPendingClosure do
     end
 
     it 'closes the account successfully' do
+      # expect(Accounts::Closer).to receive(:new).with(
+      #   account: account,
+      #   by: admin,
+      #   cx_admin: admin,
+      #   conversation_id: c.id
+      # )
+      # subject.resolve(args)
       expect(subject.resolve(args)).to eq OpenStruct.new(
            account: account.reload,
            errors: []
          )
       expect(account.pending_close?).to eq true
+    end
+
+    context 'with a positive last current balance' do
+      let!(:account) { create(:account, last_current_balance: 100_000) }
+
+      it 'returns an error if admin_confirms_balance_adjustment is not passed in' do
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             account: nil,
+             errors: [
+               {
+                 path: %w[attributes balanceConfirmation],
+                 message:
+                   'You must agree to the balance modification for this account to be closed'
+               }
+             ]
+           )
+      end
+
+      it 'continues normally with the closure process with admin_confirms_balance_adjustment' do
+        Timecop.freeze do
+          res =
+            subject.resolve(args.merge(admin_confirms_balance_adjustment: true))
+          expect(res.account.close_requester).to eq user
+          expect(res.account.close_requested_at).to eq Time.current
+          expect(res.account.possible_close_date.to_s).to eq args[
+               :possible_close_date
+             ]
+          expect(res.account.closure_reason).to eq args[:closure_reason]
+          expect(res.account.closure_initiated_by).to eq args[:initiated_by]
+        end
+      end
     end
 
     it 'errors if the account doesnt match the convo participants' do

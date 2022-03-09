@@ -88,6 +88,7 @@ describe Mutations::Admin::MarkAccountClosed do
             .new(account: account, by: account.users.first)
             .mark_pending_closure(
               closure_reason: 'because',
+              initiated_by: 'fraud',
               possible_close_date: 5.days.from_now
             )
           expect(response.data['adminMarkAccountClosed']['errors']).to eq []

@@ -117,7 +117,7 @@ module Transfers
         end
       end
 
-      if transfer.account.locked?
+      if transfer.account.locked? && !transfer.bypass_account_locked
         transfer.cancel!(by_user: false, error_message: 'account is locked')
         notify_user_of_cancellation
         return false

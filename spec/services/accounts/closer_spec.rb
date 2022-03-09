@@ -1,13 +1,13 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 RSpec.describe Accounts::Closer do
   let!(:system_account) { create(:system_account_admin) }
   let!(:account) { create(:account, close_requested_at: nil, closed_at: nil) }
   let(:user) { account.users.first }
-  let(:subject) { described_class.new(account: account, by: system_account) }
 
   let(:closure_reason) { 'bibbity boppity give me the zoppity' }
-  let(:initiated_by) { 'zeta' }
+  let(:initiated_by) { 'user requested' }
 
   let(:mark_pending_closure) do
     subject.mark_pending_closure(
@@ -15,6 +15,8 @@ RSpec.describe Accounts::Closer do
       initiated_by: initiated_by
     )
   end
+
+  let(:subject) { described_class.new(account: account, by: system_account) }
 
   let(:now) { Time.current.beginning_of_minute }
 
@@ -100,6 +102,9 @@ RSpec.describe Accounts::Closer do
 
   describe '#mark_pending_closure' do
     before do
+      allow(account).to receive(:raw_balance_data).and_return(
+        OpenStruct.new(available_balance: 10_000, current_balance: 10_000)
+      )
       allow_any_instance_of(::Account).to receive(
         :account_number
       ).and_return '01234'
@@ -133,6 +138,43 @@ RSpec.describe Accounts::Closer do
         expect(recurring_xfer.reload.deleted_at).to eq now
         expect(payment.reload.canceled_at).to eq now
         expect(bill.reload.deleted_at).to eq now
+      end
+    end
+
+    context 'mailers' do
+      it 'sends the account closure email only for a user requested closure' do
+        account.users.map do |user|
+          expect(AccountMailer).to receive(:close_account).with(
+            user: user,
+            account: account
+          ).and_return double(deliver: true)
+          expect(AccountMailer).to_not receive(:charge_off)
+        end
+        described_class
+          .new(account: account, by: user)
+          .mark_pending_closure(
+            closure_reason: 'frog',
+            initiated_by: 'user requested'
+          )
+      end
+
+      it 'sends the charge off mailer' do
+        Timecop.freeze do
+          account.users.map do |user|
+            expect(AccountMailer).to receive(:charge_off).with(
+              user: user,
+              possible_close_date: Date.current
+            ).and_return double(deliver: true)
+            expect(AccountMailer).to_not receive(:close_account)
+          end
+          described_class
+            .new(account: account, by: system_account)
+            .mark_pending_closure(
+              closure_reason: 'frawd',
+              initiated_by: 'charge off',
+              possible_close_date: Date.current
+            )
+        end
       end
     end
   end
