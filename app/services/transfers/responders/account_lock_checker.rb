@@ -1,7 +1,7 @@
 module Transfers
   module Responders
     class AccountLockChecker
-      FIRST_LOCK_CODES = %w[R01 R02 R03 R04 R20]
+      FIRST_LOCK_CODES = %w[R02 R03 R04 R20]
       HARD_LOCK_CODES = %w[R10 R16]
       ELIGIBLE_TYPES = %w[ach_credit ach_debit]
 

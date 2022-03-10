@@ -44,7 +44,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
     end
 
     it 'does nothing if the account is already hard locked' do
-      transfer.update(tp_error: 'R01', status: 'returned')
+      transfer.update(tp_error: 'R02', status: 'returned')
       expect(subject).to_not receive(:is_first_incoming_xfer_and_failed?)
       subject.process
     end
@@ -66,14 +66,14 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
 
       it 'continues if the account is already soft locked' do
         account.update(lock_type: 'soft')
-        transfer.update(tp_error: 'R01')
+        transfer.update(tp_error: 'R02')
         r = subject.process
         expect(r.event).to eq 'account_auto_locked'
         expect(r.context).to eq 'warn'
       end
 
       it 'when the first transfer is returned with a corresponding r-code' do
-        transfer.update(tp_error: 'R01', status: 'returned')
+        transfer.update(tp_error: 'R02', status: 'returned')
         r = subject.process
         expect(r.event).to eq 'account_auto_locked'
         expect(r.context).to eq 'warn'
@@ -89,7 +89,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
           created_at: 1.week.ago,
           amount_in_cents: 50_000
         )
-        transfer.update(tp_error: 'R01', status: 'returned')
+        transfer.update(tp_error: 'R02', status: 'returned')
         r = subject.process
         expect(r.event).to eq 'account_auto_locked'
         expect(r.context).to eq 'warn'
