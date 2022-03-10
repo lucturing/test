@@ -1,11 +1,11 @@
 module TranEvents
   module Processors
-    class Clearance
+    class Clearance < Base
       attr_reader :tran_event, :data
 
       def initialize(tran_event:, data:)
         @tran_event = tran_event
-        @data = data
+        @data = OpenStruct.new(data)
       end
 
       def tx
@@ -58,7 +58,9 @@ module TranEvents
           pending: false,
           description: create_params[:description],
           archived_at: nil,
-          archived_reason: nil
+          archived_reason: nil,
+          posted_at: posted_at,
+          charged_at: charged_at
         }
 
         update_args[:name] =

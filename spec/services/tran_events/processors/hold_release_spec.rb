@@ -57,12 +57,35 @@ RSpec.describe TranEvents::Processors::HoldRelease do
 
   describe '#process' do
     it 'gets the existing transaction and just associates the tran event and makes it no longer pending' do
-      expect(subject.process.id).to eq tx.id
+      expect(subject.process).to have_attributes(
+        class: Tran,
+        id: tx.id,
+        posted_at: nil,
+        charged_at: tran_event.extended_timestamp
+      )
       expect(tran_event.reload.processed_at).to_not eq nil
       expect(tran_event.tran.id).to eq tx.id
       expect(tran_event.tran.pending).to eq false
       expect(tran_event.tran.archived_at).to_not eq nil
       expect(tran_event.tran.archived_reason).to eq 'hold released'
+    end
+
+    context 'prior tran events exist for trace ID' do
+      let!(:prior_te) do
+        create :tran_event,
+               :hold,
+               trace_id: data['trace_id'],
+               extended_timestamp: '2021-08-29T14:52:18Z'
+      end
+
+      it 'sets charged_at to the earliest tran event timestamp' do
+        expect(subject.process).to have_attributes(
+          class: Tran,
+          id: tx.id,
+          posted_at: nil,
+          charged_at: prior_te.extended_timestamp
+        )
+      end
     end
   end
 end

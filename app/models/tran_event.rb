@@ -45,6 +45,7 @@ class TranEvent < ApplicationRecord
         -> { hold.or(release).where(sardine_synced_at: nil) }
   scope :hold, -> { where(external_type: HOLD_KEY) }
   scope :release, -> { where(external_type: RELEASE_KEY) }
+  scope :clearance, -> { where(external_type: [WITHDRAWAL_KEY, DEPOSIT_KEY]) }
 
   belongs_to :tran, optional: true
   belongs_to :account

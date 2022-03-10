@@ -1,6 +1,6 @@
 module TranEvents
   module Processors
-    class HoldRelease
+    class HoldRelease < Base
       EXTERNAL_TYPE = 'hold_release'
       attr_reader :tran_event, :data, :tx
 
@@ -18,7 +18,7 @@ module TranEvents
 
         # At the hold_release stage, the funds are about to clear and the tx
         # should no longer be 'pending'.
-        update_args = { pending: false }
+        update_args = { pending: false, charged_at: charged_at }
 
         unless tx.clearance_processed_at
           update_args[:archived_at] = Time.current

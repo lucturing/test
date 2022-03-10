@@ -1,6 +1,6 @@
 module TranEvents
   module Processors
-    class Hold
+    class Hold < Base
       EXTERNAL_TYPE = 'hold'
       attr_reader :tran_event, :data, :tx
 
@@ -29,7 +29,7 @@ module TranEvents
         # to revert it back to pending state as it may have already cleared.
         return unless tx&.persisted?
 
-        tx.update(pending: true)
+        tx.update(pending: true, charged_at: charged_at)
         tran_event.update(processed_at: Time.current, tran: tx)
         tx
       end

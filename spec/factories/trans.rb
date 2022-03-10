@@ -8,6 +8,7 @@
 #  archived_at                  :datetime
 #  archived_reason              :string
 #  bank_timestamp               :datetime
+#  charged_at                   :datetime
 #  check_number                 :string
 #  clearance_processed_at       :datetime
 #  code                         :string           default("other")
@@ -26,6 +27,7 @@
 #  original_description         :string
 #  original_name                :string
 #  pending                      :boolean          default(FALSE)
+#  posted_at                    :datetime
 #  processed_data_at            :datetime
 #  processed_notifications_at   :datetime
 #  recurring_transfer_frequency :string

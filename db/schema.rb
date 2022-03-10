@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_03_01_210822) do
+ActiveRecord::Schema.define(version: 2022_03_10_173751) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2011,6 +2011,8 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.boolean "interest", default: false, null: false
     t.string "tp_issued_check_id"
     t.boolean "internal_adjustment", default: false, null: false
+    t.datetime "charged_at"
+    t.datetime "posted_at"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -2284,6 +2286,11 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
 
+  create_view "pg_stat_statements_info", sql_definition: <<-SQL
+      SELECT pg_stat_statements_info.dealloc,
+      pg_stat_statements_info.stats_reset
+     FROM pg_stat_statements_info() pg_stat_statements_info(dealloc, stats_reset);
+  SQL
   create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
       SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'EST'::text))::timestamp(6) without time zone AS created_at,
       u.id AS user_id,
