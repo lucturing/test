@@ -32,6 +32,10 @@ class Types::AdminConversationType < Types::BaseObject
   field :user_names, String, null: true, method: :user_names
   field :admin_notes, [Types::AdminNoteType], null: true
   field :product_raised, Boolean, null: true
+  field :conversation_categories,
+        [String],
+        null: true,
+        method: :convo_categories
 
   field :cx_emails, [Types::AdminCxEmailType], null: true
 end

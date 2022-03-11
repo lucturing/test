@@ -76,6 +76,7 @@ class Conversation < ApplicationRecord
   has_many :cx_emails
   has_many :cx_complaints
   has_many :status_change_logs
+  has_many :conversation_categories
   belongs_to :assigned_admin, optional: true, class_name: 'Admin'
 
   scope :for_helpdesk, -> { where(helpdesk: true) }
@@ -121,5 +122,9 @@ class Conversation < ApplicationRecord
 
   def user_names
     users.map(&:full_name).join(' & ')
+  end
+
+  def convo_categories
+    conversation_categories.map(&:name)
   end
 end
