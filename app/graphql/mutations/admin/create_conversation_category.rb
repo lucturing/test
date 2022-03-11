@@ -29,7 +29,26 @@ module Mutations
           )
         end
 
-        # ConversationCategory.create(name: )
+        unless ConversationCategory::LIST.include?(name)
+          return(
+            OpenStruct.new(
+              ok: false,
+              errors: [
+                error_response('name', 'is not part of approved names list')
+              ]
+            )
+          )
+        end
+
+        cc = ConversationCategory.create(name: name, conversation_id: convo.id)
+        if cc.persisted?
+          OpenStruct.new(ok: true, errors: [])
+        else
+          OpenStruct.new(
+            ok: false,
+            errors: [error_response('category', 'could not be created ')]
+          )
+        end
       end
     end
   end
