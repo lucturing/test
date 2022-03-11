@@ -10,4 +10,32 @@
 #
 class ConversationCategory < ApplicationRecord
   belongs_to :conversation
+
+  LIST = [
+    'Close account',
+    'Fraud lock',
+    'Debit card',
+    'Transfer in/out',
+    'Dispute',
+    'Feature request',
+    'Profile',
+    'Teams',
+    'Transactions',
+    'Balances',
+    'Wires',
+    'Check writing',
+    'Pay someone ACH',
+    'Referral',
+    'Overview',
+    'Onboarding',
+    'Sign-in',
+    'Rules',
+    'Goals',
+    'Bill reserve',
+    'Statements',
+    'Mobile check deposit',
+    'Companion cards',
+    'Notifications',
+    'Other'
+  ]
 end
