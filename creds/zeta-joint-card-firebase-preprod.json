@@ -1,0 +1,12 @@
+{
+  "type": "service_account",
+  "project_id": "zeta-joint-card-preprod",
+  "private_key_id": "c33192e61c3c971f91707461984cdca73d03af4f",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCsHpw3xtj5UXVz\nUf0Yc2Bz5M5QucygsrQ25ZB8+WU/fhN/iyH2arrdBXye5EuQ/mFhp0X/GJmsvUZr\ne8xPTMGSIybFbFepC1xSxJypJLlwyfEJyqRD7nGxuXuhpVVQCJHyPlP/9rqi7VRj\n11GU7z1rGqRQvyCfY6P2z+FWceKgVnRSJiQIXzcVXEYE6OkdLplH2lkLTdZGSGHT\nVYbPqiGdvrXJFn26HyRuoVF5a9GSYS+J2FAde8k1jF+RSHTB3325AZ7rMQtecpRn\n4tc4et5GRkpQLc5qdlUB8YSasCkgYST1u7M4KFs0p4IWbz2DTqrLNQ7ha5P/QRtV\nk21EjV3rAgMBAAECggEAFMu/V484qKmqmtwIIXZ8lo7Jor/1imECcd47c+4fc+lu\nv6qhgt1oZctY6vXDGj9cqBOG2zMvYMtJq948VER+NYL2bJoSNAQsYSUM7J7ZolgJ\nPdlJuZogteF8Sjk+B+UmhRykwjjJr2Ukx3S85arLl++TH4fIOu8rYLxt3yeewyfG\nmQJGtWPh/mZVd3q+qjNg9qyqxGW6L3CVp+f1TzwIJCBep0nTF4WWsi2XePWVEkP+\nL2p9nYFReBY6nM6/FdxHxXswF4cWTsPHqGnj6hPSBUnEXDR3nzzVBGnfa6EjRHYI\nxnFpMRIcOgQRHfTRVH7iRzK8tkuQfuatxZeLoz082QKBgQDqXxH5lmNYkntmMWGW\n41v0c68pvqEG+sEYGFhj77EVwvrh2wewms8/WYeQr/jeVsSk8DGeelsAHXOG7TEj\n8BxEKqoU+A5wliB/oYTsh960/of3orHZBFj8MIiB5BT+3hXcv/sQzqFg9XATZSeg\nLStDvMK74iNyHXupS7uTxngrdQKBgQC8AN3AsZcbCOL4JP5Sybux67TEYcrIS6pM\nYFvQKx5Mx2eAGTEy6xwCRfElpksxqAMT5IQ1H6Taw/vrq+G8zbsnev/G0JnVFA5p\nWA+EP3Egdh9TDkZvuUY8d6eg40+wROcuPopMqEqpX+oNMfSU8SzqN3vSRMsN4EoK\noKGHFxgX3wKBgQCeX8wHuqY7bhDRB8GIcu7qi1nsfZLW4o+lNp5UOd6SdAWQpa/W\nmWY+ysMe9KrZpAyR4HXHP6tKspwkqxevz0tqjOIN9WncjrY7SOxH4bCO4gkDP/+q\nRJPVJv63t2awq2Zem6SOwPKwUGqB0LMsPBmmVmHJEJEfRekQh8qjm1QNGQKBgGE6\n+XS84+9Ba1D2oOlkF8RuqLCf+uYX691QQGuqwSLoRekEHmO9IGE0lwDnvh/SSrUx\nDAcFdJcHoPRDkp24sMA8ZqgGHmkK1GE6/9tfjDxDmvOzgE4rvd1r7K/Sn9YD7KQI\nCDKZHvP1/PASE/IrwRTo2QroNTPZ+bEBXkilcvp1AoGAFCOkh7oYzc3GYNbnAzpV\n60bOwo/UBQo1Df+a1uLf2VxQCuyrPmue16y7y2wVAGhjS9Jd6M2oluH5U/Xu1Wpd\nYcEc0icD2gk/QQ+8YS/8Y/zw44Sr66JR+ZZdaexgYJlQ4n9u5HUwKB5HMbPFusNL\nOZBkserbIW6zo/iXJWHSAcM=\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-4g63a@zeta-joint-card-preprod.iam.gserviceaccount.com",
+  "client_id": "113958846030767584495",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-4g63a%40zeta-joint-card-preprod.iam.gserviceaccount.com"
+}

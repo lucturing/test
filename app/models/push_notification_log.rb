@@ -18,8 +18,9 @@ class PushNotificationLog < ApplicationRecord
   after_create :enqueue_receipt_check
 
   def enqueue_receipt_check
-    return unless push_rollup_id
-    PushNotifications::ReceiptCheckJob.set(wait_until: 5.seconds.from_now)
+    return unless push_rollup_id && token.include?('Exponent')
+    PushNotifications::ReceiptCheckJob
+      .set(wait_until: 5.seconds.from_now)
       .perform_later(id: self.id)
   end
 end
