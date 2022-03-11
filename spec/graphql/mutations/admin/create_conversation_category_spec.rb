@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Mutations::Admin::CreateConversationCategory do
   let(:admin) { create(:admin) }
@@ -69,8 +70,8 @@ describe Mutations::Admin::CreateConversationCategory do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-    mutation adminCreateConversationCategory($conversationId: ID!, $name: ConversationCategoryType!) {
-      adminCreateConversationCategory(conversationId: $conversationId, name: $name) {
+    mutation adminCreateConversationCategory($input: CreateConversationCategoryInput!) {
+      adminCreateConversationCategory(input: $input) {
         ok
         errors {
           path
@@ -89,12 +90,22 @@ describe Mutations::Admin::CreateConversationCategory do
               conversation_id: convo.id,
               name: category_name
             }
+          },
+          context: {
+            current_admin: admin
           }
         )
       end
 
       it 'should return the expected response' do
-        expect(resolve).to eq OpenStruct.new(ok: true, errors: [])
+        resolve
+
+        expect(
+          response.data['adminCreateConversationCategory']['ok']
+        ).to eq true
+        expect(
+          response.data['adminCreateConversationCategory']['errors']
+        ).to eq []
         convo_categories = convo.conversation_categories.reload
         expect(convo_categories.first.name).to eq category_name
       end
