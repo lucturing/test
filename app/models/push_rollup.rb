@@ -77,30 +77,28 @@ class PushRollup < ApplicationRecord
   def deliver_to_push_tokens
     deliveries = []
     user.push_tokens.map do |token|
-      if token.include?('Exponent')
+      deliveries << if token.include?('Exponent')
         # send via Expo
-        deliveries <<
-          ExpoAdapter.new.deliver(
-            token: token,
-            title: delivered_title,
-            body: delivered_body,
-            message_type: event,
-            data: delivered_meta,
-            rollup: self,
-            priority: priority
-          )
+        ExpoAdapter.new.deliver(
+          token: token,
+          title: delivered_title,
+          body: delivered_body,
+          message_type: event,
+          data: delivered_meta,
+          rollup: self,
+          priority: priority
+        )
       else
         # send via FCM
-        deliveries <<
-          FcmAdapter.new(
-            token: token,
-            title: delivered_title,
-            body: delivered_body,
-            message_type: event,
-            data: delivered_meta,
-            rollup: self,
-            priority: priority
-          )
+        FcmAdapter.new(
+          token: token,
+          title: delivered_title,
+          body: delivered_body,
+          message_type: event,
+          data: delivered_meta,
+          rollup: self,
+          priority: priority
+        )
       end
     end
     if deliveries.empty?
