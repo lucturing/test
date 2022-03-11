@@ -3,10 +3,10 @@
 # Table name: conversation_categories
 #
 #  id              :bigint           not null, primary key
-#  name            :string
+#  name            :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
-#  conversation_id :bigint
+#  conversation_id :bigint           not null
 #
 class ConversationCategory < ApplicationRecord
   belongs_to :conversation
