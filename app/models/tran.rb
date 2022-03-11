@@ -98,6 +98,7 @@ class Tran < ApplicationRecord
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
   FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/.freeze
+
   attr_accessor :editor
 
   belongs_to :account
@@ -281,6 +282,18 @@ class Tran < ApplicationRecord
       'Goal'
     else
       nil
+    end
+  end
+
+  def transaction_type
+    if transfer_id
+      'transfer'
+    elsif check_deposit_id
+      'check_deposit'
+    elsif external_trace_id
+      'card'
+    else
+      'unknown'
     end
   end
 

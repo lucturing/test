@@ -89,6 +89,10 @@ class PossibleTran < ApplicationRecord
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
 
+  def transaction_type
+    'unknown'
+  end
+
   def support_conversation
     nil
   end

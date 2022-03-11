@@ -251,5 +251,6 @@ module Types
           Types::ConversationType,
           null: true,
           description: 'A conversation about this transaction with CX.'
+    field :transaction_type, String, null: true
   end
 end
