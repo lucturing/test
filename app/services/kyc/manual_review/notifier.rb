@@ -42,7 +42,7 @@ module Kyc
                 message:
                   'Failed to process obtain file request link from Box.com integration',
                 data: {
-                  person_application_id: person_application.id
+                  person_application_ids: person_applications.map(&:id)
                 }
               )
               next
