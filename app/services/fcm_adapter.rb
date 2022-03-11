@@ -64,8 +64,7 @@ class FcmAdapter
   def formatted_params
     {
       token: token,
-      data: {
-        payload: { data: deliverable_data }.to_json
+      data: deliverable_data.to_json
       },
       notification: {
         title: deliverable_title,
