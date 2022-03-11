@@ -83,6 +83,12 @@ describe Resolvers::Transaction do
               id
             }
             transferCompletionEstimate
+            cardEvents { id }
+            card { id }
+            supportConversation { id }
+            postedAt
+            chargedAt
+            merchantLocation
           }
         }
       GRAPHQL
@@ -105,6 +111,7 @@ describe Resolvers::Transaction do
       expect(t.description).to eq posted.description
       expect(t.goal).to eq nil
       expect(t.name).to eq posted.name
+      expect(t.card).to eq posted.card
       expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
       expect(t.merchantHoldExpiresAt).to be nil
       expect(t.ownership).to eq 'shared'

@@ -13,6 +13,8 @@ module Transactions
           :transfer,
           :check_deposit,
           :goal,
+          :card,
+          :card_events,
           :comments,
           :notes,
           :bill_payment,
@@ -61,7 +63,13 @@ module Transactions
             owner: t.owner,
             owner_id: t.owner_id,
             owner_avatar_url: t.owner_avatar_url,
-            recurring_transfer_frequency: t.recurring_transfer_frequency
+            recurring_transfer_frequency: t.recurring_transfer_frequency,
+            card_events: t.card_events,
+            card: t.card,
+            merchant_location: t.merchant_location,
+            charged_at: t.charged_at,
+            posted_at: t.posted_at,
+            support_conversation: nil
           )
         end
     end

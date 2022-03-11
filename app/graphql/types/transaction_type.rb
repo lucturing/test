@@ -223,5 +223,33 @@ module Types
           null: true,
           description:
             'The card event that is the source of the transaction. If nil this transaction was not sourced from a card.'
+
+    field :card,
+          Types::CardType,
+          null: true,
+          description:
+            'The card that was used to make this transaction (if applicable)'
+
+    field :merchant_location,
+          String,
+          null: true,
+          description:
+            'Location of the merchant where this transaction took place (card transactions only)'
+
+    field :charged_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          description:
+            'Time this transaction took place (card transactions only)'
+
+    field :posted_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          description: 'Time this transaction was applied to the ledger'
+
+    field :support_conversation,
+          Types::ConversationType,
+          null: true,
+          description: 'A conversation about this transaction with CX.'
   end
 end

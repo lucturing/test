@@ -17,11 +17,18 @@ module CardEvents
           next
         end
 
-        card_event.update!(
-          tran: tx,
-          tran_event:
-            CardEvents::TranEventMatcher.new(card_event).matched_tran_event
-        )
+        card_event
+          .update!(
+            tran: tx,
+            tran_event:
+              CardEvents::TranEventMatcher.new(card_event).matched_tran_event
+          )
+          .tap do
+            if tx.merchant_location.blank? &&
+                 card_event.merchant_location.present?
+              tx.update(merchant_location: card_event.merchant_location)
+            end
+          end
       end
     end
 

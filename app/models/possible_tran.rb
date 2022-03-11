@@ -89,6 +89,26 @@ class PossibleTran < ApplicationRecord
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
 
+  def support_conversation
+    nil
+  end
+
+  def merchant_location
+    nil
+  end
+
+  def charged_at
+    nil
+  end
+
+  def posted_at
+    nil
+  end
+
+  def card
+    nil
+  end
+
   def user_accessible_transfer
     transfer&.source_type == InternalAdjustment.name ? nil : transfer
   end

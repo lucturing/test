@@ -53,7 +53,8 @@ RSpec.describe CardEvents::Processor do
           :auth_request,
           card: card,
           amount_in_cents: -30_00,
-          trace_id: '123abc'
+          trace_id: '123abc',
+          merchant: create(:merchant)
         ),
         create(
           :card_event,
@@ -82,6 +83,10 @@ RSpec.describe CardEvents::Processor do
       expect { subject.process }.to change { card_events.map(&:tran_event) }
         .from([nil, nil, nil, nil])
         .to([nil, tran_event_1, tran_event_3, nil])
+    end
+
+    it 'updates the matched transactions location' do
+      expect { subject.process }.to change { tx_1.reload.merchant_location }
     end
 
     context 'when a tx cannot be found for a card event' do
