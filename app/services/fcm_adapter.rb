@@ -57,11 +57,15 @@ class FcmAdapter
     end
   end
 
+  def deliverable_data
+    data.merge(type: message_type, title: deliverable_title, body: body)
+  end
+
   def formatted_params
     {
       token: token,
       data: {
-        payload: { data: data }.to_json
+        payload: { data: deliverable_data }.to_json
       },
       notification: {
         title: deliverable_title,
