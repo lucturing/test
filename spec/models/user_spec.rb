@@ -363,9 +363,18 @@ RSpec.describe User, type: :model do
       expect(user.formatted_timezone).to eq nil
     end
 
-    it 'returns a utc offset and name if timezone is set and valid' do
-      user.update(timezone: 'Saskatchewan')
-      expect(user.formatted_timezone).to eq '(GMT-06:00) Saskatchewan'
+    it 'returns a EDT zone if timezone is set and valid' do
+      Timecop.freeze(DateTime.parse('2022-03-31 20:00:00 UTC')) do
+        user.update(timezone: 'America/New_York')
+        expect(user.formatted_timezone).to eq 'EDT'
+      end
+    end
+
+    it 'returns a EST zone if timezone is set and valid' do
+      Timecop.freeze(DateTime.parse('2022-03-01 20:00:00 UTC')) do
+        user.update(timezone: 'America/New_York')
+        expect(user.formatted_timezone).to eq 'EST'
+      end
     end
   end
 
