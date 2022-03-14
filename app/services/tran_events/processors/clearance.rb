@@ -1,6 +1,6 @@
 module TranEvents
   module Processors
-    class Clearance < Base
+    class Clearance
       attr_reader :tran_event, :data
 
       def initialize(tran_event:, data:)

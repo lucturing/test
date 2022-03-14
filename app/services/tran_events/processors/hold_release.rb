@@ -1,6 +1,6 @@
 module TranEvents
   module Processors
-    class HoldRelease < Base
+    class HoldRelease
       EXTERNAL_TYPE = 'hold_release'
       attr_reader :tran_event, :data, :tx
 

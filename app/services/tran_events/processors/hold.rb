@@ -1,6 +1,6 @@
 module TranEvents
   module Processors
-    class Hold < Base
+    class Hold
       EXTERNAL_TYPE = 'hold'
       attr_reader :tran_event, :data, :tx
 
