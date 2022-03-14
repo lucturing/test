@@ -86,9 +86,11 @@ describe Resolvers::Transaction do
             cardEvents { id }
             card { id }
             supportConversation { id }
-            postedAt
-            chargedAt
             merchantLocation
+            statusTimeline {
+              description
+              timestamp
+            }
           }
         }
       GRAPHQL
@@ -98,6 +100,7 @@ describe Resolvers::Transaction do
     end
 
     it 'should return the expected response' do
+      puts response.inspect
       t = OpenStruct.new(response.data['transaction'])
       expect(t.id).to eq posted.id.to_s
       expect(t.account).to eq({ 'id' => account.id.to_s })

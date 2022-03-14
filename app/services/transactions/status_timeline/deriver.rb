@@ -73,6 +73,8 @@ module Transactions
       end
 
       def mrdc_submitted_item
+        return unless check_deposit
+
         creator_name = check_deposit&.creator&.first_name
         {
           description:
@@ -86,6 +88,8 @@ module Transactions
       end
 
       def mrdc_releases
+        return unless check_deposit
+
         check_deposit
           .tran_events
           .order(extended_timestamp: :asc)
@@ -99,22 +103,22 @@ module Transactions
       end
 
       def mrdc_remaining_item
-        @mrdc_remaining_item ||=
-          begin
-            remaining =
-              check_deposit.amount_in_cents -
-                check_deposit.tran_events.sum(&:amount_in_cents)
-            return nil if remaining <= 0
+        return unless check_deposit
 
-            {
-              description:
-                "#{cents_to_dollars_string remaining} still on bank hold",
-              timestamp: nil
-            }
-          end
+        remaining =
+          check_deposit.amount_in_cents -
+            check_deposit.tran_events.sum(&:amount_in_cents)
+        return nil if remaining <= 0
+
+        {
+          description:
+            "#{cents_to_dollars_string remaining} still on bank hold",
+          timestamp: nil
+        }
       end
 
       def xfer_processed_item
+        return unless transfer
         creator_name = transfer&.creator&.first_name
         {
           description:
