@@ -29,7 +29,7 @@ module TranEvents
         # to revert it back to pending state as it may have already cleared.
         return unless tx&.persisted?
 
-        tx.update(pending: true, charged_at: charged_at)
+        tx.update(pending: true)
         tran_event.update(processed_at: Time.current, tran: tx)
         tx
       end

@@ -67,10 +67,9 @@ module Transactions
             card_events: t.card_events,
             card: t.card,
             merchant_location: t.merchant_location,
-            charged_at: t.charged_at,
-            posted_at: t.posted_at,
             support_conversation: nil,
-            transaction_type: t.transaction_type
+            transaction_type: t.transaction_type,
+            status_timeline: t.status_timeline
           )
         end
     end

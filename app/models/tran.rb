@@ -8,7 +8,6 @@
 #  archived_at                  :datetime
 #  archived_reason              :string
 #  bank_timestamp               :datetime
-#  charged_at                   :datetime
 #  check_number                 :string
 #  clearance_processed_at       :datetime
 #  code                         :string           default("other")
@@ -28,12 +27,12 @@
 #  original_description         :string
 #  original_name                :string
 #  pending                      :boolean          default(FALSE)
-#  posted_at                    :datetime
 #  processed_data_at            :datetime
 #  processed_notifications_at   :datetime
 #  recurring_transfer_frequency :string
 #  related_transfer_ids         :text             default([]), not null, is an Array
 #  release_hold_on              :date
+#  status_timeline              :jsonb            not null
 #  tp_type                      :string           default("purchase"), not null
 #  type_source                  :string
 #  wire                         :string
@@ -98,6 +97,11 @@ class Tran < ApplicationRecord
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
   FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/.freeze
+  TRANSFER_TYPE = 'transfer'
+  CHECK_DEPOSIT_TYPE = 'check_deposit'
+  CARD_TYPE = 'card'
+  INTEREST_TYPE = 'interest'
+  FEE_TYPE = 'fee'
 
   attr_accessor :editor
 
@@ -184,6 +188,7 @@ class Tran < ApplicationRecord
   before_create :ensure_category
   before_save :ensure_category
   before_save :set_internal_transfer, if: :saved_change_to_transfer_id?
+  before_save :update_status_timeline
 
   has_paper_trail only: %i[
                     amount_in_cents
@@ -286,12 +291,16 @@ class Tran < ApplicationRecord
   end
 
   def transaction_type
-    if transfer_id
-      'transfer'
+    if interest?
+      INTEREST_TYPE
+    elsif internal_adjustment? && amount_in_cents < 0
+      FEE_TYPE
+    elsif !internal_adjustment? && transfer_id
+      TRANSFER_TYPE
     elsif check_deposit_id
-      'check_deposit'
+      CHECK_DEPOSIT_TYPE
     elsif external_trace_id
-      'card'
+      CARD_TYPE
     else
       'unknown'
     end
@@ -327,5 +336,10 @@ class Tran < ApplicationRecord
 
   def is_zeta_interest?
     interest
+  end
+
+  def update_status_timeline
+    self.status_timeline =
+      Transactions::StatusTimeline::Deriver.new(tran: self).timeline
   end
 end

@@ -24,10 +24,17 @@ module CardEvents
               CardEvents::TranEventMatcher.new(card_event).matched_tran_event
           )
           .tap do
-            if tx.merchant_location.blank? &&
-                 card_event.merchant_location.present?
-              tx.update(merchant_location: card_event.merchant_location)
-            end
+            update_params =
+              {
+                card: card_event.card,
+                merchant_location: card_event.merchant_location
+              }.merge(
+                {
+                  card: tx.card,
+                  merchant_location: tx.merchant_location
+                }.compact
+              )
+            tx.update(update_params)
           end
       end
     end

@@ -54,11 +54,7 @@ RSpec.describe TranEvents::Processors::Hold do
         data: OpenStruct.new(data)
       ).and_return creator
 
-      expect(subject.process).to have_attributes(
-        class: Tran,
-        posted_at: nil,
-        charged_at: tran_event.extended_timestamp
-      )
+      expect(subject.process).to have_attributes(class: Tran)
       expect(tran_event.reload.processed_at).to_not eq nil
       expect(tran_event.tran).to_not eq nil
       expect(tran_event.tran.pending).to eq true

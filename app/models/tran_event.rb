@@ -48,6 +48,10 @@ class TranEvent < ApplicationRecord
   scope :clearance, -> { where(external_type: [WITHDRAWAL_KEY, DEPOSIT_KEY]) }
 
   belongs_to :tran, optional: true
+  belongs_to :check_deposit,
+             optional: true,
+             primary_key: :tp_id,
+             foreign_key: :check_id
   belongs_to :account
 
   def hold?

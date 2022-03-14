@@ -101,12 +101,8 @@ class PossibleTran < ApplicationRecord
     nil
   end
 
-  def charged_at
-    nil
-  end
-
-  def posted_at
-    nil
+  def status_timeline
+    []
   end
 
   def card

@@ -50,5 +50,12 @@ FactoryBot.define do
     sequence :tp_id
 
     after(:build) { |c| c.user ||= c.account.users.first }
+
+    trait :virtual do
+      modality { :virtual }
+    end
+    trait :physical do
+      modality { :physical }
+    end
   end
 end

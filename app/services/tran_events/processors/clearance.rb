@@ -58,9 +58,7 @@ module TranEvents
           pending: false,
           description: create_params[:description],
           archived_at: nil,
-          archived_reason: nil,
-          posted_at: posted_at,
-          charged_at: charged_at
+          archived_reason: nil
         }
 
         update_args[:name] =

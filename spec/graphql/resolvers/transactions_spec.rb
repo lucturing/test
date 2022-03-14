@@ -24,9 +24,7 @@ describe Resolvers::Transactions do
       account: account,
       owner: user,
       merchant_location: "Your Mom's House",
-      card: card,
-      charged_at: 2.days.ago,
-      posted_at: 1.day.ago
+      card: card
     )
   end
   let!(:other_user_account) { create(:account) }
@@ -221,9 +219,11 @@ describe Resolvers::Transactions do
             cardEvents { id }
             card { id }
             supportConversation { id }
-            postedAt
-            chargedAt
             merchantLocation
+            statusTimeline {
+              description
+              timestamp
+            }
           }
         }
       GRAPHQL
@@ -255,8 +255,6 @@ describe Resolvers::Transactions do
         expect(t.merchantHoldExpiresAt).to eq nil
         expect(t.name).to eq posted.name
         expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
-        expect(t.postedAt).to eq posted.posted_at.iso8601
-        expect(t.chargedAt).to eq posted.charged_at.iso8601
         expect(t.merchantLocation).to eq "Your Mom's House"
         expect(t.card['id']).to eq card.id.to_s
         expect(t.supportConversation).to be nil
@@ -271,6 +269,12 @@ describe Resolvers::Transactions do
         expect(t.sourceId).to_not eq nil
         expect(t.recurringTransferFrequency).to eq nil
         expect(t.owner['id']).to eq user.id.to_s
+        expect(t.statusTimeline).to eq [
+             {
+               'description' => 'Transaction posted',
+               'timestamp' => posted.occurred_at.iso8601
+             }
+           ]
       end
     end
   end
