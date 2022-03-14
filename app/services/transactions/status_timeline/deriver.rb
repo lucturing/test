@@ -58,8 +58,8 @@ module Transactions
         card_w_type = card&.virtual? ? 'virtual card' : 'card'
         {
           description:
-            if tran.owner&.first_name
-              "#{tran.owner.first_name.possessive} #{card_w_type} swiped"
+            if creator_name
+              "#{creator_name.possessive} #{card_w_type} swiped"
             else
               "#{card_w_type.capitalize} swiped"
             end,
@@ -75,7 +75,6 @@ module Transactions
       def mrdc_submitted_item
         return unless check_deposit
 
-        creator_name = check_deposit&.creator&.first_name
         {
           description:
             if creator_name
@@ -119,14 +118,9 @@ module Transactions
 
       def xfer_processed_item
         return unless transfer
-        creator_name = transfer&.creator&.first_name
+
         {
-          description:
-            if creator_name
-              "#{creator_name} initiated a transfer"
-            else
-              'Transfer initiated'
-            end,
+          description: xfer_creation_description,
           timestamp: transfer.processed_at
         }
       end
@@ -140,6 +134,61 @@ module Transactions
 
       def tx_pending_item
         { description: 'Transaction pending', timestamp: nil }
+      end
+
+      def xfer_creation_description
+        if initiator
+          if transfer.context == 'paysomeone'
+            case transfer.provider
+            when Transfer::ACH_KEY
+              "#{initiator} sent an ACH payment#{on_behalf_of}"
+            when Transfer::WIRE_KEY
+              "#{initiator} sent a wire payment#{on_behalf_of}"
+            when Transfer::CHECK_ISSUE_KEY
+              "#{initiator} mailed a check#{on_behalf_of}"
+            else
+              "#{initiator} sent a payment#{on_behalf_of}"
+            end
+          else
+            "#{initiator} initiated a transfer#{on_behalf_of}"
+          end
+        else
+          if transfer.context == 'paysomeone'
+            case transfer.provider
+            when Transfer::ACH_KEY
+              'ACH payment sent'
+            when Transfer::WIRE_KEY
+              'Wire payment sent'
+            when Transfer::CHECK_ISSUE_KEY
+              'Check mailed'
+            else
+              'Payment sent'
+            end
+          else
+            'Transfer initiated'
+          end
+        end
+      end
+
+      def initiator
+        transfer&.recurring_transfer_id ? 'Zeta' : creator_name
+      end
+
+      def on_behalf_of
+        " for #{creator_name}" if initiator == 'Zeta'
+      end
+
+      def creator_name
+        case tran.transaction_type
+        when Tran::CARD_TYPE
+          card&.user&.first_name
+        when Tran::CHECK_DEPOSIT_TYPE
+          check_deposit&.creator&.first_name
+        when Tran::TRANSFER_TYPE
+          transfer&.creator&.first_name
+        else
+          tran.owner&.first_name
+        end
       end
     end
   end

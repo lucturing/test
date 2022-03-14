@@ -6,12 +6,14 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
     subject { described_class.new(tran: tran) }
 
     context 'with a pending card transaction' do
-      let(:tran) { create :tran, :pending_card, owner: create(:user) }
+      let(:tran) do
+        create :tran, :pending_card, owner: create(:user), card: create(:card)
+      end
 
       it 'contains the correct status line item' do
         expect(subject.timeline).to contain_exactly(
           {
-            description: "#{tran.owner.first_name.possessive} card swiped",
+            description: "#{tran.card.user.first_name.possessive} card swiped",
             timestamp: tran.tran_events.hold.first.extended_timestamp
           },
           { description: 'Transaction pending', timestamp: nil }
@@ -20,7 +22,7 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
     end
 
     context 'with a posted card transaction (and no owner recorded yet)' do
-      let(:tran) { create :tran, :posted_card }
+      let(:tran) { create :tran, :posted_card, card: nil }
 
       it 'contains the correct status line items' do
         expect(subject.timeline).to contain_exactly(
@@ -46,7 +48,7 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
         expect(subject.timeline).to contain_exactly(
           {
             description:
-              "#{tran.owner.first_name.possessive} virtual card swiped",
+              "#{tran.card.user.first_name.possessive} virtual card swiped",
             timestamp: tran.tran_events.hold.first.extended_timestamp
           },
           { description: 'Transaction posted', timestamp: tran.occurred_at }
@@ -79,8 +81,229 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
         end
       end
 
-      context 'with an outgoing transfer'
-      context 'with a recurring transfer'
+      context 'with an outgoing ACH transfer' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(
+                     :transfer,
+                     :ach_credit,
+                     account: account,
+                     processed_at: Time.current.beginning_of_minute
+                   )
+        end
+
+        it 'contains the correct status line items' do
+          expect(subject.timeline).to contain_exactly(
+            {
+              description:
+                "#{tran.transfer.creator.first_name} initiated a transfer",
+              timestamp: tran.transfer.processed_at
+            },
+            { description: 'Transaction posted', timestamp: tran.occurred_at }
+          )
+        end
+      end
+
+      context 'with an outgoing paysomeone ACH transfer' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(
+                     :transfer,
+                     :ach_credit,
+                     :paysomeone,
+                     account: account,
+                     processed_at: Time.current.beginning_of_minute
+                   )
+        end
+        it 'contains the correct status line items' do
+          expect(subject.timeline).to contain_exactly(
+            {
+              description:
+                "#{tran.transfer.creator.first_name} sent an ACH payment",
+              timestamp: tran.transfer.processed_at
+            },
+            { description: 'Transaction posted', timestamp: tran.occurred_at }
+          )
+        end
+      end
+
+      context 'with a paysomeone check transfer' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(
+                     :transfer,
+                     :check,
+                     :paysomeone,
+                     account: account,
+                     processed_at: Time.current.beginning_of_minute
+                   )
+        end
+        it 'contains the correct status line items' do
+          expect(subject.timeline).to contain_exactly(
+            {
+              description: "#{tran.transfer.creator.first_name} mailed a check",
+              timestamp: tran.transfer.processed_at
+            },
+            { description: 'Transaction posted', timestamp: tran.occurred_at }
+          )
+        end
+      end
+
+      context 'with a paysomeone wire transfer' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(
+                     :transfer,
+                     :wire,
+                     :paysomeone,
+                     account: account,
+                     processed_at: Time.current.beginning_of_minute
+                   )
+        end
+
+        it 'contains the correct status line items' do
+          expect(subject.timeline).to contain_exactly(
+            {
+              description:
+                "#{tran.transfer.creator.first_name} sent a wire payment",
+              timestamp: tran.transfer.processed_at
+            },
+            { description: 'Transaction posted', timestamp: tran.occurred_at }
+          )
+        end
+      end
+
+      context 'with a recurring transfer' do
+        context 'with an incoming transfer' do
+          let(:tran) do
+            create :tran,
+                   transfer:
+                     create(
+                       :transfer,
+                       :ach_debit,
+                       :recurring,
+                       account: account,
+                       processed_at: Time.current.beginning_of_minute
+                     )
+          end
+
+          it 'contains the correct status line items' do
+            expect(subject.timeline).to contain_exactly(
+              {
+                description:
+                  "Zeta initiated a transfer for #{tran.transfer.creator.first_name}",
+                timestamp: tran.transfer.processed_at
+              },
+              { description: 'Transaction posted', timestamp: tran.occurred_at }
+            )
+          end
+        end
+
+        context 'with an outgoing ACH transfer' do
+          let(:tran) do
+            create :tran,
+                   transfer:
+                     create(
+                       :transfer,
+                       :ach_credit,
+                       :recurring,
+                       account: account,
+                       processed_at: Time.current.beginning_of_minute
+                     )
+          end
+
+          it 'contains the correct status line items' do
+            expect(subject.timeline).to contain_exactly(
+              {
+                description:
+                  "Zeta initiated a transfer for #{tran.transfer.creator.first_name}",
+                timestamp: tran.transfer.processed_at
+              },
+              { description: 'Transaction posted', timestamp: tran.occurred_at }
+            )
+          end
+        end
+
+        context 'with an outgoing paysomeone ACH transfer' do
+          let(:tran) do
+            create :tran,
+                   transfer:
+                     create(
+                       :transfer,
+                       :ach_credit,
+                       :recurring,
+                       :paysomeone,
+                       account: account,
+                       processed_at: Time.current.beginning_of_minute
+                     )
+          end
+          it 'contains the correct status line items' do
+            expect(subject.timeline).to contain_exactly(
+              {
+                description:
+                  "Zeta sent an ACH payment for #{tran.transfer.creator.first_name}",
+                timestamp: tran.transfer.processed_at
+              },
+              { description: 'Transaction posted', timestamp: tran.occurred_at }
+            )
+          end
+        end
+
+        context 'with a paysomeone check transfer' do
+          let(:tran) do
+            create :tran,
+                   transfer:
+                     create(
+                       :transfer,
+                       :check,
+                       :recurring,
+                       :paysomeone,
+                       account: account,
+                       processed_at: Time.current.beginning_of_minute
+                     )
+          end
+          it 'contains the correct status line items' do
+            expect(subject.timeline).to contain_exactly(
+              {
+                description:
+                  "Zeta mailed a check for #{tran.transfer.creator.first_name}",
+                timestamp: tran.transfer.processed_at
+              },
+              { description: 'Transaction posted', timestamp: tran.occurred_at }
+            )
+          end
+        end
+
+        context 'with a paysomeone wire transfer' do
+          let(:tran) do
+            create :tran,
+                   transfer:
+                     create(
+                       :transfer,
+                       :recurring,
+                       :wire,
+                       :paysomeone,
+                       account: account,
+                       processed_at: Time.current.beginning_of_minute
+                     )
+          end
+
+          it 'contains the correct status line items' do
+            expect(subject.timeline).to contain_exactly(
+              {
+                description:
+                  "Zeta sent a wire payment for #{tran.transfer.creator.first_name}",
+                timestamp: tran.transfer.processed_at
+              },
+              { description: 'Transaction posted', timestamp: tran.occurred_at }
+            )
+          end
+        end
+      end
     end
 
     context 'with check deposit transaction' do

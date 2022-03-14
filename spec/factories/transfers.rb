@@ -97,6 +97,10 @@ FactoryBot.define do
       end
     end
 
+    trait :recurring do
+      association(:recurring_transfer)
+    end
+
     trait :wire do
       to { create(:counterparty, :wire, creator: creator) }
       from { account || creator.accounts.first }
