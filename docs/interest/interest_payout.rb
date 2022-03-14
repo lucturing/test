@@ -1,9 +1,6 @@
-account_ids =
-  Account
-    .fbo
-    .not_closed
-    .where('created_at <= ?', 1.month.ago.end_of_month)
-    .pluck(:id)
+stop prettier)
+
+account_ids = Account.fbo.not_closed.where('created_at <= ?', 1.month.ago.end_of_month).pluck(:id)
 
 accounts_owed_in_cents = {}
 account_ids.map do |id|
@@ -30,8 +27,7 @@ accounts_owed_in_cents.map do |account_id, interest_amount|
   interest_amount_in_cents = (interest_amount * 100).to_i
   account = Account.find(account_id)
   next unless account.eligible_for_adjustment?
-  ia =
-    InternalAdjustment.create(
+  ia = InternalAdjustment.create(
       creator: Admin.system_account,
       from: InternalAccount.fees_account,
       to: account,
