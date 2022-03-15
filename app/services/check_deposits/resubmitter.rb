@@ -7,7 +7,8 @@ module CheckDeposits
     end
 
     def reprocess
-      @creator = CheckDeposits::Creator.new(
+      @creator =
+        CheckDeposits::Creator.new(
           front_image_asset: {
             key: check_deposit.front_image_file_name,
             type: 'image/jpeg'
@@ -24,7 +25,7 @@ module CheckDeposits
           os_version: check_deposit.os_version,
           user: check_deposit.creator
         )
-        creator.process
+      if creator.process
         creator
       else
         raise Exception.new("could not reprocess Check ##{check_deposit.id}")
