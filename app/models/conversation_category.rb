@@ -9,7 +9,7 @@
 #  conversation_id :bigint           not null
 #
 class ConversationCategory < ApplicationRecord
-  has_many :convo_categories
+  has_many :conversation_category_conversations
   has_many :conversation_categories, through: :convo_categories
 
   LIST = [
