@@ -2,15 +2,15 @@
 #
 # Table name: conversation_categories
 #
-#  id              :bigint           not null, primary key
-#  name            :string           not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  conversation_id :bigint           not null
+#  id         :bigint           not null, primary key
+#  name       :string           not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
 #
 class ConversationCategory < ApplicationRecord
   has_many :conversation_category_conversations
-  has_many :conversation_categories, through: :convo_categories
+  has_many :conversation_categories,
+           through: :conversation_category_conversations
 
   LIST = [
     'Close account',

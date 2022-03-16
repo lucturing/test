@@ -19,9 +19,22 @@ module Mutations
           )
         end
 
-        category_to_remove = ConversationCategory.find_by(id: category_id)
+        conversation = Conversation.find_by(id: conversation_id)
+        unless conversation.present?
+          return(
+            OpenStruct.new(
+              ok: false,
+              errors: [error_response('conversation', 'could not be found')]
+            )
+          )
+        end
 
-        unless category_to_remove.present?
+        ccc =
+          conversation.conversation_category_conversations.find_by(
+            conversation_category_id: category_id
+          )
+
+        unless ccc.present?
           return(
             OpenStruct.new(
               ok: false,
@@ -30,20 +43,12 @@ module Mutations
           )
         end
 
-        if category_to_remove.conversation_id == conversation_id
-          category_to_remove.update(conversation_id: nil)
-          return OpenStruct.new(ok: true, errors: [])
+        if ccc.destroy
+          OpenStruct.new(ok: true, errors: [])
         else
-          return(
-            OpenStruct.new(
-              ok: false,
-              errors: [
-                error_response(
-                  'category',
-                  'is not associated with conversation_id '
-                )
-              ]
-            )
+          OpenStruct.new(
+            ok: false,
+            errors: [error_response('category', 'could not be deleted')]
           )
         end
       end

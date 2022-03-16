@@ -19,16 +19,6 @@ module Mutations
           )
         end
 
-        convo = Conversation.find_by(id: conversation_id)
-        unless convo
-          return(
-            OpenStruct.new(
-              ok: false,
-              errors: [error_response('conversation', 'could not be found')]
-            )
-          )
-        end
-
         unless ConversationCategory::LIST.include?(name)
           return(
             OpenStruct.new(
@@ -40,9 +30,14 @@ module Mutations
           )
         end
 
-        cc = ConversationCategory.find_by(name: name)
+        ccc =
+          ConversationCategoryConversation.create(
+            conversation_id: conversation_id,
+            conversation_category_id:
+              ConversationCategory.find_by(name: name).id
+          )
 
-        if cc.update(conversation_id: conversation_id)
+        if ccc.persisted?
           OpenStruct.new(ok: true, errors: [])
         else
           OpenStruct.new(

@@ -9,14 +9,6 @@ describe Mutations::Admin::AddConversationCategory do
     create(:conversation_category, name: 'Mobile check deposit')
   end
 
-  let!(:convo_category) do
-    create(
-      :convo_category,
-      conversation_id: convo.id,
-      conversation_category_id: conversation_category.id
-    )
-  end
-
   let(:ctx) { { current_admin: admin } }
   let(:category_name) { 'Mobile check deposit' }
 
@@ -42,13 +34,18 @@ describe Mutations::Admin::AddConversationCategory do
     end
 
     context 'with an authenticated admin' do
-      it 'appends the conversation_id to the conversation category with a correlating name' do
-        expect(conversation_category.conversation_id).to eq nil
+      it 'creates a new conversation category' do
+        expect(ConversationCategoryConversation).to receive(:create)
+          .with(
+            conversation_id: convo.id,
+            conversation_category_id: conversation_category.id
+          )
+          .and_call_original
         expect(resolve).to eq OpenStruct.new(ok: true, errors: [])
-        expect(conversation_category.reload.conversation_id).to eq convo.id
       end
 
       it 'returns an error if name is not on the list' do
+        expect(ConversationCategoryConversation).to_not receive(:create)
         expect(
           subject.resolve(conversation_id: convo.id, name: 'spaghettt')
         ).to eq OpenStruct.new(
@@ -57,20 +54,6 @@ describe Mutations::Admin::AddConversationCategory do
                {
                  path: %w[attributes name],
                  message: 'is not part of approved names list'
-               }
-             ]
-           )
-      end
-
-      it 'returns an error if the conversation cannot be found' do
-        expect(
-          subject.resolve(conversation_id: 1234, name: category_name)
-        ).to eq OpenStruct.new(
-             ok: false,
-             errors: [
-               {
-                 path: %w[attributes conversation],
-                 message: 'could not be found'
                }
              ]
            )
@@ -108,11 +91,9 @@ describe Mutations::Admin::AddConversationCategory do
       end
 
       it 'should return the expected response' do
-        resolve
-
         expect(response.data['adminAddConversationCategory']['ok']).to eq true
         expect(response.data['adminAddConversationCategory']['errors']).to eq []
-        expect(conversation_category.reload.conversation_id).to eq convo.id
+        expect(convo.reload.conversation_category_conversations.count).to eq(1)
       end
     end
   end

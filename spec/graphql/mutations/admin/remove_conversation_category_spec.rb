@@ -6,19 +6,28 @@ describe Mutations::Admin::RemoveConversationCategory do
   let!(:convo) { create(:conversation) }
 
   let(:ctx) { { current_admin: admin } }
+
   let!(:mobile_check_deposit) do
+    create(:conversation_category, name: 'Mobile check deposit')
+  end
+
+  let!(:feature_request) do
+    create(:conversation_category, name: 'Feature request')
+  end
+
+  let!(:ccc) do
     create(
-      :conversation_category,
+      :conversation_category_conversation,
       conversation_id: convo.id,
-      name: 'Mobile check deposit'
+      conversation_category_id: mobile_check_deposit.id
     )
   end
 
-  let!(:close_account) do
+  let!(:ccc2) do
     create(
-      :conversation_category,
+      :conversation_category_conversation,
       conversation_id: convo.id,
-      name: 'Close account'
+      conversation_category_id: feature_request.id
     )
   end
 
@@ -44,31 +53,31 @@ describe Mutations::Admin::RemoveConversationCategory do
     end
 
     context 'with an authenticated admin' do
-      it 'removes the conversation category from the conversation' do
-        expect(close_account.conversation_id).to eq convo.id
+      it 'deletes the conversation category' do
+        expect(ccc.persisted?).to eq true
         subject.resolve(
           conversation_id: convo.id,
-          category_id: close_account.id
+          category_id: mobile_check_deposit.id
         )
-        expect(close_account.reload.conversation_id).to eq nil
+        expect(ConversationCategoryConversation.find_by(id: ccc.id)).to eq nil
       end
 
-      # it 'returns an error if the conversation cannot be found' do
-      #   expect(
-      #     subject.resolve(
-      #       conversation_id: 1234,
-      #       category_id: mobile_check_deposit.id
-      #     )
-      #   ).to eq OpenStruct.new(
-      #        ok: false,
-      #        errors: [
-      #          {
-      #            path: %w[attributes conversation],
-      #            message: 'could not be found'
-      #          }
-      #        ]
-      #      )
-      # end
+      it 'returns an error if the conversation cannot be found' do
+        expect(
+          subject.resolve(
+            conversation_id: 1234,
+            category_id: mobile_check_deposit.id
+          )
+        ).to eq OpenStruct.new(
+             ok: false,
+             errors: [
+               {
+                 path: %w[attributes conversation],
+                 message: 'could not be found'
+               }
+             ]
+           )
+      end
 
       it 'returns an error if the category cannot be found' do
         expect(
@@ -97,14 +106,6 @@ describe Mutations::Admin::RemoveConversationCategory do
   GRAPHQL
 
     context 'success' do
-      let!(:feature_request) do
-        create(
-          :conversation_category,
-          conversation_id: convo.id,
-          name: 'Feature request'
-        )
-      end
-
       let(:response) do
         mutation(
           query_string,
@@ -120,7 +121,7 @@ describe Mutations::Admin::RemoveConversationCategory do
         )
       end
 
-      it 'should return the expected response', focus: true do
+      it 'should return the expected response' do
         expect(
           response.data['adminRemoveConversationCategory']['ok']
         ).to eq true
