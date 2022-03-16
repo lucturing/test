@@ -11,7 +11,13 @@ module Transactions
       end
 
       def timeline
-        items.compact
+        @timeline ||=
+          begin
+            active_index = items.rindex { |item| item[:timestamp].present? }
+            items.map.with_index do |item, index|
+              item.merge(position: index + 1, active: index == active_index)
+            end
+          end
       end
 
       private
@@ -137,7 +143,7 @@ module Transactions
       end
 
       def xfer_creation_description
-        if initiator
+        if initiator.present?
           if transfer.context == 'paysomeone'
             case transfer.provider
             when Transfer::ACH_KEY

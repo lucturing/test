@@ -14,9 +14,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
         expect(subject.timeline).to contain_exactly(
           {
             description: "#{tran.card.user.first_name.possessive} card swiped",
-            timestamp: tran.tran_events.hold.first.extended_timestamp
+            timestamp: tran.tran_events.hold.first.extended_timestamp,
+            position: 1,
+            active: true
           },
-          { description: 'Transaction pending', timestamp: nil }
+          {
+            description: 'Transaction pending',
+            timestamp: nil,
+            position: 2,
+            active: false
+          }
         )
       end
     end
@@ -28,9 +35,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
         expect(subject.timeline).to contain_exactly(
           {
             description: 'Card swiped',
-            timestamp: tran.tran_events.hold.first.extended_timestamp
+            timestamp: tran.tran_events.hold.first.extended_timestamp,
+            position: 1,
+            active: false
           },
-          { description: 'Transaction posted', timestamp: tran.occurred_at }
+          {
+            description: 'Transaction posted',
+            timestamp: tran.occurred_at,
+            position: 2,
+            active: true
+          }
         )
       end
     end
@@ -49,9 +63,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
           {
             description:
               "#{tran.card.user.first_name.possessive} virtual card swiped",
-            timestamp: tran.tran_events.hold.first.extended_timestamp
+            timestamp: tran.tran_events.hold.first.extended_timestamp,
+            position: 1,
+            active: false
           },
-          { description: 'Transaction posted', timestamp: tran.occurred_at }
+          {
+            description: 'Transaction posted',
+            timestamp: tran.occurred_at,
+            position: 2,
+            active: true
+          }
         )
       end
     end
@@ -74,9 +95,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
             {
               description:
                 "#{tran.transfer.creator.first_name} initiated a transfer",
-              timestamp: tran.transfer.processed_at
+              timestamp: tran.transfer.processed_at,
+              position: 1,
+              active: false
             },
-            { description: 'Transaction posted', timestamp: tran.occurred_at }
+            {
+              description: 'Transaction posted',
+              timestamp: tran.occurred_at,
+              position: 2,
+              active: true
+            }
           )
         end
       end
@@ -98,9 +126,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
             {
               description:
                 "#{tran.transfer.creator.first_name} initiated a transfer",
-              timestamp: tran.transfer.processed_at
+              timestamp: tran.transfer.processed_at,
+              position: 1,
+              active: false
             },
-            { description: 'Transaction posted', timestamp: tran.occurred_at }
+            {
+              description: 'Transaction posted',
+              timestamp: tran.occurred_at,
+              position: 2,
+              active: true
+            }
           )
         end
       end
@@ -122,9 +157,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
             {
               description:
                 "#{tran.transfer.creator.first_name} sent an ACH payment",
-              timestamp: tran.transfer.processed_at
+              timestamp: tran.transfer.processed_at,
+              position: 1,
+              active: false
             },
-            { description: 'Transaction posted', timestamp: tran.occurred_at }
+            {
+              description: 'Transaction posted',
+              timestamp: tran.occurred_at,
+              position: 2,
+              active: true
+            }
           )
         end
       end
@@ -145,9 +187,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
           expect(subject.timeline).to contain_exactly(
             {
               description: "#{tran.transfer.creator.first_name} mailed a check",
-              timestamp: tran.transfer.processed_at
+              timestamp: tran.transfer.processed_at,
+              position: 1,
+              active: false
             },
-            { description: 'Transaction posted', timestamp: tran.occurred_at }
+            {
+              description: 'Transaction posted',
+              timestamp: tran.occurred_at,
+              position: 2,
+              active: true
+            }
           )
         end
       end
@@ -170,9 +219,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
             {
               description:
                 "#{tran.transfer.creator.first_name} sent a wire payment",
-              timestamp: tran.transfer.processed_at
+              timestamp: tran.transfer.processed_at,
+              position: 1,
+              active: false
             },
-            { description: 'Transaction posted', timestamp: tran.occurred_at }
+            {
+              description: 'Transaction posted',
+              timestamp: tran.occurred_at,
+              position: 2,
+              active: true
+            }
           )
         end
       end
@@ -196,9 +252,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
               {
                 description:
                   "Zeta initiated a transfer for #{tran.transfer.creator.first_name}",
-                timestamp: tran.transfer.processed_at
+                timestamp: tran.transfer.processed_at,
+                position: 1,
+                active: false
               },
-              { description: 'Transaction posted', timestamp: tran.occurred_at }
+              {
+                description: 'Transaction posted',
+                timestamp: tran.occurred_at,
+                position: 2,
+                active: true
+              }
             )
           end
         end
@@ -221,9 +284,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
               {
                 description:
                   "Zeta initiated a transfer for #{tran.transfer.creator.first_name}",
-                timestamp: tran.transfer.processed_at
+                timestamp: tran.transfer.processed_at,
+                position: 1,
+                active: false
               },
-              { description: 'Transaction posted', timestamp: tran.occurred_at }
+              {
+                description: 'Transaction posted',
+                timestamp: tran.occurred_at,
+                position: 2,
+                active: true
+              }
             )
           end
         end
@@ -246,9 +316,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
               {
                 description:
                   "Zeta sent an ACH payment for #{tran.transfer.creator.first_name}",
-                timestamp: tran.transfer.processed_at
+                timestamp: tran.transfer.processed_at,
+                position: 1,
+                active: false
               },
-              { description: 'Transaction posted', timestamp: tran.occurred_at }
+              {
+                description: 'Transaction posted',
+                timestamp: tran.occurred_at,
+                position: 2,
+                active: true
+              }
             )
           end
         end
@@ -271,9 +348,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
               {
                 description:
                   "Zeta mailed a check for #{tran.transfer.creator.first_name}",
-                timestamp: tran.transfer.processed_at
+                timestamp: tran.transfer.processed_at,
+                position: 1,
+                active: false
               },
-              { description: 'Transaction posted', timestamp: tran.occurred_at }
+              {
+                description: 'Transaction posted',
+                timestamp: tran.occurred_at,
+                position: 2,
+                active: true
+              }
             )
           end
         end
@@ -297,9 +381,16 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
               {
                 description:
                   "Zeta sent a wire payment for #{tran.transfer.creator.first_name}",
-                timestamp: tran.transfer.processed_at
+                timestamp: tran.transfer.processed_at,
+                position: 1,
+                active: false
               },
-              { description: 'Transaction posted', timestamp: tran.occurred_at }
+              {
+                description: 'Transaction posted',
+                timestamp: tran.occurred_at,
+                position: 2,
+                active: true
+              }
             )
           end
         end
@@ -345,19 +436,27 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
             {
               description:
                 "#{tran.check_deposit.creator.first_name} deposited a check",
-              timestamp: check_deposit.submitted_at
+              timestamp: check_deposit.submitted_at,
+              position: 1,
+              active: false
             },
             {
               description: '$225.00 released',
-              timestamp: te1.extended_timestamp
+              timestamp: te1.extended_timestamp,
+              position: 2,
+              active: false
             },
             {
               description: '$410.00 released',
-              timestamp: te2.extended_timestamp
+              timestamp: te2.extended_timestamp,
+              position: 3,
+              active: false
             },
             {
               description: '$5,365.00 released',
-              timestamp: te3.extended_timestamp
+              timestamp: te3.extended_timestamp,
+              position: 4,
+              active: true
             }
           )
         end
@@ -376,13 +475,22 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
             {
               description:
                 "#{tran.check_deposit.creator.first_name} deposited a check",
-              timestamp: check_deposit.submitted_at
+              timestamp: check_deposit.submitted_at,
+              position: 1,
+              active: false
             },
             {
               description: '$225.00 released',
-              timestamp: te1.extended_timestamp
+              timestamp: te1.extended_timestamp,
+              position: 2,
+              active: true
             },
-            { description: '$5,775.00 still on bank hold', timestamp: nil }
+            {
+              description: '$5,775.00 still on bank hold',
+              timestamp: nil,
+              position: 3,
+              active: false
+            }
           )
         end
       end
@@ -393,8 +501,18 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
 
       it 'contains the correct status line items' do
         expect(subject.timeline).to contain_exactly(
-          { description: 'Zeta made you money', timestamp: tran.occurred_at },
-          { description: 'Transaction posted', timestamp: tran.occurred_at }
+          {
+            description: 'Zeta made you money',
+            timestamp: tran.occurred_at,
+            position: 1,
+            active: false
+          },
+          {
+            description: 'Transaction posted',
+            timestamp: tran.occurred_at,
+            position: 2,
+            active: true
+          }
         )
       end
     end
@@ -421,8 +539,18 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
 
       it 'contains the correct status line items' do
         expect(subject.timeline).to contain_exactly(
-          { description: 'Zeta charged a fee', timestamp: tran.occurred_at },
-          { description: 'Transaction posted', timestamp: tran.occurred_at }
+          {
+            description: 'Zeta charged a fee',
+            timestamp: tran.occurred_at,
+            position: 1,
+            active: false
+          },
+          {
+            description: 'Transaction posted',
+            timestamp: tran.occurred_at,
+            position: 2,
+            active: true
+          }
         )
       end
     end
@@ -432,7 +560,12 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
 
       it 'contains the correct status line item' do
         expect(subject.timeline).to contain_exactly(
-          { description: 'Transaction posted', timestamp: tran.occurred_at }
+          {
+            description: 'Transaction posted',
+            timestamp: tran.occurred_at,
+            position: 1,
+            active: true
+          }
         )
       end
     end

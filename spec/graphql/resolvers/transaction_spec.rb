@@ -90,6 +90,8 @@ describe Resolvers::Transaction do
             statusTimeline {
               description
               timestamp
+              position
+              active
             }
           }
         }
@@ -100,7 +102,6 @@ describe Resolvers::Transaction do
     end
 
     it 'should return the expected response' do
-      puts response.inspect
       t = OpenStruct.new(response.data['transaction'])
       expect(t.id).to eq posted.id.to_s
       expect(t.account).to eq({ 'id' => account.id.to_s })
@@ -122,6 +123,14 @@ describe Resolvers::Transaction do
       expect(t.transfer).to eq nil
       expect(t.transferCompletionEstimate).to eq nil
       expect(t.memories).to eq []
+      expect(t.statusTimeline).to eq [
+           {
+             'active' => true,
+             'description' => 'Transaction posted',
+             'position' => 1,
+             'timestamp' => posted.occurred_at.iso8601
+           }
+         ]
     end
   end
 end
