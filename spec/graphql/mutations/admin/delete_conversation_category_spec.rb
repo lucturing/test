@@ -93,13 +93,21 @@ describe Mutations::Admin::DeleteConversationCategory do
   GRAPHQL
 
     context 'success' do
+      let!(:feature_request) do
+        create(
+          :conversation_category,
+          conversation_id: convo.id,
+          name: 'Feature request'
+        )
+      end
+
       let(:response) do
         mutation(
           query_string,
           variables: {
             input: {
               conversation_id: convo.id,
-              category_id: another_category.id
+              category_id: feature_request.id
             }
           },
           context: {
@@ -111,10 +119,12 @@ describe Mutations::Admin::DeleteConversationCategory do
       it 'should return the expected response', focus: true do
         subject.resolve(
           conversation_id: convo.id,
-          category_id: another_category.id
+          category_id: feature_request.id
         )
 
-        binding.pry
+        expect(
+          response.data['adminDeleteConversationCategory']['ok']
+        ).to eq true
       end
     end
   end

@@ -32,7 +32,7 @@ module Mutations
         category_to_delete =
           convo.conversation_categories.find_by(id: category_id)
 
-        unless category_to_delete
+        unless category_to_delete.present?
           return(
             OpenStruct.new(
               ok: false,

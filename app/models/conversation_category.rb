@@ -9,7 +9,7 @@
 #  conversation_id :bigint           not null
 #
 class ConversationCategory < ApplicationRecord
-  belongs_to :conversation
+  has_many :conversations
 
   LIST = [
     'Close account',

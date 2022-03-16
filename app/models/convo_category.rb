@@ -1,0 +1,2 @@
+class ConvoCategory < ApplicationRecord
+end
