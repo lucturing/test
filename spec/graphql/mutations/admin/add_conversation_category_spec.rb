@@ -5,6 +5,18 @@ describe Mutations::Admin::AddConversationCategory do
   let(:admin) { create(:admin) }
   let!(:convo) { create(:conversation) }
 
+  let!(:conversation_category) do
+    create(:conversation_category, name: 'Mobile check deposit')
+  end
+
+  let!(:convo_category) do
+    create(
+      :convo_category,
+      conversation_id: convo.id,
+      conversation_category_id: conversation_category.id
+    )
+  end
+
   let(:ctx) { { current_admin: admin } }
   let(:category_name) { 'Mobile check deposit' }
 
@@ -30,12 +42,10 @@ describe Mutations::Admin::AddConversationCategory do
     end
 
     context 'with an authenticated admin' do
-      it 'creates a conversation category' do
-        expect(ConversationCategory).to receive(:create)
-          .with({ conversation_id: convo.id, name: category_name })
-          .and_call_original
+      it 'appends the conversation_id to the conversation category with a correlating name' do
+        expect(conversation_category.conversation_id).to eq nil
         expect(resolve).to eq OpenStruct.new(ok: true, errors: [])
-        expect(convo.conversation_categories.count).to eq(1)
+        expect(conversation_category.reload.conversation_id).to eq convo.id
       end
 
       it 'returns an error if name is not on the list' do
@@ -70,8 +80,8 @@ describe Mutations::Admin::AddConversationCategory do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-    mutation adminCreateConversationCategory($input: CreateConversationCategoryInput!) {
-      adminCreateConversationCategory(input: $input) {
+    mutation adminAddConversationCategory($input: AddConversationCategoryInput!) {
+      adminAddConversationCategory(input: $input) {
         ok
         errors {
           path
@@ -100,14 +110,9 @@ describe Mutations::Admin::AddConversationCategory do
       it 'should return the expected response' do
         resolve
 
-        expect(
-          response.data['adminCreateConversationCategory']['ok']
-        ).to eq true
-        expect(
-          response.data['adminCreateConversationCategory']['errors']
-        ).to eq []
-        convo_categories = convo.conversation_categories.reload
-        expect(convo_categories.first.name).to eq category_name
+        expect(response.data['adminAddConversationCategory']['ok']).to eq true
+        expect(response.data['adminAddConversationCategory']['errors']).to eq []
+        expect(conversation_category.reload.conversation_id).to eq convo.id
       end
     end
   end

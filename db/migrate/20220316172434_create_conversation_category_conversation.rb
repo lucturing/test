@@ -1,4 +1,4 @@
-class CreateConvoCategories < ActiveRecord::Migration[6.1]
+class CreateConversationCategoryConversation < ActiveRecord::Migration[6.1]
   def change
     create_table :convo_categories do |t|
       t.integer :conversation_id

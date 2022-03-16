@@ -108,7 +108,7 @@ class Types::MutationType < Types::BaseObject
   field :admin_create_conversation,
         mutation: Mutations::Admin::AdminCreateConversation
   field :admin_add_conversation_category,
-        mutation: Mutations::Admin::CreateConversationCategory
+        mutation: Mutations::Admin::AddConversationCategory
   field :admin_create_cx_email, mutation: Mutations::Admin::CreateCxEmail
   field :admin_create_cx_complaint,
         mutation: Mutations::Admin::CreateCxComplaint
@@ -123,7 +123,7 @@ class Types::MutationType < Types::BaseObject
   field :admin_delete_content_update,
         mutation: Mutations::Admin::DeleteContentUpdate
   field :admin_remove_conversation_category,
-        mutation: Mutations::Admin::DeleteConversationCategory
+        mutation: Mutations::Admin::RemoveConversationCategory
 
   field :admin_delete_recurring_transfer,
         mutation: Mutations::Admin::AdminDeleteRecurringTransfer
