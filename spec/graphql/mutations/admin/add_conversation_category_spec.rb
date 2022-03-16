@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::Admin::CreateConversationCategory do
+describe Mutations::Admin::AddConversationCategory do
   let(:admin) { create(:admin) }
   let!(:convo) { create(:conversation) }
 

@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::Admin::DeleteConversationCategory do
+describe Mutations::Admin::RemoveConversationCategory do
   let(:admin) { create(:admin) }
   let!(:convo) { create(:conversation) }
 

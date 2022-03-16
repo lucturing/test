@@ -1,15 +1,15 @@
 module Mutations
   module Admin
-    class CreateConversationCategory < BaseMutation
-      description 'Creates a category for a specified conversation'
+    class RemoveConversationCategory < BaseMutation
+      description 'Deletes a conversation category'
 
       argument :conversation_id, ID, required: true
-      argument :name, Types::Enum::ConversationCategoryType, required: true
+      argument :category_id, ID, required: true
 
       field :ok, Boolean, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(conversation_id:, name:)
+      def resolve(conversation_id:, category_id:)
         unless current_admin
           return(
             OpenStruct.new(
@@ -29,24 +29,24 @@ module Mutations
           )
         end
 
-        unless ConversationCategory::LIST.include?(name)
+        category_to_delete =
+          convo.conversation_categories.find_by(id: category_id)
+
+        unless category_to_delete.present?
           return(
             OpenStruct.new(
               ok: false,
-              errors: [
-                error_response('name', 'is not part of approved names list')
-              ]
+              errors: [error_response('category', 'could not be found')]
             )
           )
         end
 
-        cc = ConversationCategory.create(name: name, conversation_id: convo.id)
-        if cc.persisted?
+        if category_to_delete.destroy
           OpenStruct.new(ok: true, errors: [])
         else
           OpenStruct.new(
             ok: false,
-            errors: [error_response('category', 'could not be created ')]
+            errors: [error_response('category', 'could not be deleted ')]
           )
         end
       end
