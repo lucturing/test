@@ -1,6 +1,6 @@
 module Mutations
   module Admin
-    class AddConversationCategory < BaseMutation
+    class CreateConversationCategory < BaseMutation
       description 'Creates a category for a specified conversation'
 
       argument :conversation_id, ID, required: true

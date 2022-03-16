@@ -1,6 +1,6 @@
 module Mutations
   module Admin
-    class RemoveConversationCategory < BaseMutation
+    class DeleteConversationCategory < BaseMutation
       description 'Deletes a conversation category'
 
       argument :conversation_id, ID, required: true

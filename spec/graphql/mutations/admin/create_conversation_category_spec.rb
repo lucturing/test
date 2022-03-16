@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::Admin::AddConversationCategory do
+describe Mutations::Admin::CreateConversationCategory do
   let(:admin) { create(:admin) }
   let!(:convo) { create(:conversation) }
 
@@ -63,8 +63,8 @@ describe Mutations::Admin::AddConversationCategory do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-    mutation adminAddConversationCategory($input: AddConversationCategoryInput!) {
-      adminAddConversationCategory(input: $input) {
+    mutation adminCreateConversationCategory($input: CreateConversationCategoryInput!) {
+      adminCreateConversationCategory(input: $input) {
         ok
         errors {
           path
@@ -91,8 +91,12 @@ describe Mutations::Admin::AddConversationCategory do
       end
 
       it 'should return the expected response' do
-        expect(response.data['adminAddConversationCategory']['ok']).to eq true
-        expect(response.data['adminAddConversationCategory']['errors']).to eq []
+        expect(
+          response.data['adminCreateConversationCategory']['ok']
+        ).to eq true
+        expect(
+          response.data['adminCreateConversationCategory']['errors']
+        ).to eq []
         expect(convo.reload.conversation_category_conversations.count).to eq(1)
       end
     end

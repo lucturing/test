@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::Admin::RemoveConversationCategory do
+describe Mutations::Admin::DeleteConversationCategory do
   let(:admin) { create(:admin) }
   let!(:convo) { create(:conversation) }
 
@@ -94,8 +94,8 @@ describe Mutations::Admin::RemoveConversationCategory do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-    mutation adminRemoveConversationCategory($input: RemoveConversationCategoryInput!) {
-      adminRemoveConversationCategory(input: $input) {
+    mutation adminDeleteConversationCategory($input: DeleteConversationCategoryInput!) {
+      adminDeleteConversationCategory(input: $input) {
         ok
         errors {
           path
@@ -123,8 +123,11 @@ describe Mutations::Admin::RemoveConversationCategory do
 
       it 'should return the expected response' do
         expect(
-          response.data['adminRemoveConversationCategory']['ok']
+          response.data['adminDeleteConversationCategory']['ok']
         ).to eq true
+        expect(
+          response.data['adminDeleteConversationCategory']['errors']
+        ).to eq []
       end
     end
   end
