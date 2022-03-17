@@ -32,6 +32,15 @@ module Mutations
 
         conversation = Conversation.find_by(id: conversation_id)
 
+        unless conversation.present?
+          return(
+            OpenStruct.new(
+              ok: false,
+              errors: [error_response('conversation', 'could not be found')]
+            )
+          )
+        end
+
         existing_category =
           conversation.conversation_categories.where(name: name).first
 

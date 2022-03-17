@@ -12,6 +12,18 @@ describe Mutations::Admin::CreateConversationCategory do
   let(:ctx) { { current_admin: admin } }
   let(:category_name) { 'Mobile check deposit' }
 
+  let!(:existing_category) do
+    create(:conversation_category, name: 'Fraud lock')
+  end
+
+  let!(:ccc) do
+    create(
+      :conversation_category_conversation,
+      conversation_id: convo.id,
+      conversation_category_id: existing_category.id
+    )
+  end
+
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:resolve) do
     subject.resolve(conversation_id: convo.id, name: category_name)
@@ -42,6 +54,39 @@ describe Mutations::Admin::CreateConversationCategory do
           )
           .and_call_original
         expect(resolve).to eq OpenStruct.new(ok: true, errors: [])
+      end
+
+      it 'returns an error if the conversation cannot be found' do
+        expect(ConversationCategoryConversation).to_not receive(:create)
+        expect(
+          subject.resolve(conversation_id: 1234, name: category_name)
+        ).to eq OpenStruct.new(
+             ok: false,
+             errors: [
+               {
+                 path: %w[attributes conversation],
+                 message: 'could not be found'
+               }
+             ]
+           )
+      end
+
+      it 'returns an error if an existing category with the same name already exists' do
+        expect(ConversationCategoryConversation).to_not receive(:create)
+        expect(
+          subject.resolve(
+            conversation_id: convo.id,
+            name: existing_category.name
+          )
+        ).to eq OpenStruct.new(
+             ok: false,
+             errors: [
+               {
+                 path: %w[attributes category],
+                 message: 'already exists for this conversation'
+               }
+             ]
+           )
       end
 
       it 'returns an error if name is not on the list' do
@@ -97,7 +142,7 @@ describe Mutations::Admin::CreateConversationCategory do
         expect(
           response.data['adminCreateConversationCategory']['errors']
         ).to eq []
-        expect(convo.reload.conversation_category_conversations.count).to eq(1)
+        expect(convo.reload.conversation_category_conversations.count).to eq(2)
       end
     end
   end
