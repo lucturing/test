@@ -29,13 +29,14 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
     end
 
     context 'with a posted card transaction (and no owner recorded yet)' do
-      let(:tran) { create :tran, :posted_card, card: nil }
+      let(:tran) { create :posted_tran, external_trace_id: '12234', card: nil }
+      let!(:tran_event) { create :tran_event, :withdrawal, tran: tran }
 
       it 'contains the correct status line items' do
         expect(subject.timeline).to contain_exactly(
           {
             description: 'Card swiped',
-            timestamp: tran.tran_events.hold.first.extended_timestamp,
+            timestamp: tran_event.extended_timestamp,
             position: 1,
             active: false
           },
