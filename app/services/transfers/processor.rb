@@ -197,7 +197,7 @@ module Transfers
       DigestAssigner.new(transfer: transfer).process
 
       if transfer.context == PaySomeone::Query::CONTEXT &&
-           transfer.status.in?(%w[pending sent])
+           transfer.status.in?(%w[pending sent]) && transfer.creator.is_a?(User)
         ActivityEvent.create(
           event: Activity::PaySomeone::Sent::EVENT,
           user: transfer.creator,
