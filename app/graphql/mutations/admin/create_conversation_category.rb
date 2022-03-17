@@ -4,7 +4,7 @@ module Mutations
       description 'Creates a category for a specified conversation'
 
       argument :conversation_id, ID, required: true
-      argument :name, Types::Enum::ConversationCategoryType, required: true
+      argument :name, Types::Enum::ConversationCategoryNameType, required: true
 
       field :ok, Boolean, null: true
       field :errors, [Types::ErrorType], null: true
@@ -25,6 +25,25 @@ module Mutations
               ok: false,
               errors: [
                 error_response('name', 'is not part of approved names list')
+              ]
+            )
+          )
+        end
+
+        conversation = Conversation.find_by(id: conversation_id)
+
+        existing_category =
+          conversation.conversation_categories.where(name: name)
+
+        if existing_category
+          return(
+            OpenStruct.new(
+              ok: false,
+              errors: [
+                error_response(
+                  'category',
+                  'already exists for this conversation'
+                )
               ]
             )
           )
