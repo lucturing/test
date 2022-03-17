@@ -33,9 +33,9 @@ module Mutations
         conversation = Conversation.find_by(id: conversation_id)
 
         existing_category =
-          conversation.conversation_categories.where(name: name)
+          conversation.conversation_categories.where(name: name).first
 
-        if existing_category
+        if existing_category.present?
           return(
             OpenStruct.new(
               ok: false,
