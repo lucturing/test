@@ -1,0 +1,191 @@
+require 'rails_helper'
+
+RSpec.describe Transactions::Via do
+  let_it_be(:user) { create :user, :with_partner, :with_account }
+  let_it_be(:account) { user.accounts.first }
+  let_it_be(:user_card) { create :card, account: account, user: user }
+  let_it_be(:user_virtual_card) do
+    create :card, :virtual, account: account, user: user
+  end
+  let_it_be(:partner_card) do
+    create :card, account: account, user: user.partner
+  end
+
+  subject { described_class.new(user: user, tran: tran) }
+
+  # the "Via" line is information about what caused this transaction to exist. Its one of transfer, check deposit, or a card.
+
+  # if tx has a check deposit
+  # show "See check deposit"
+  # if tx is flagged as having been from an internal adjustment (check w/ API team to find out this field name)
+  # dont show the Via line at all. Its from us charging them a fee, or interest payment or something and they dont have access to the transfer.
+
+  describe '#present' do
+    context 'card' do
+      context 'users own physical card' do
+        let(:tran) do
+          create :tran, :pending_card, account: account, card: user_card
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: "#{user.first_name.possessive} card",
+            id: user_card.id,
+            type: Tran::CARD_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
+      context 'users own virtual card' do
+        let(:tran) do
+          create :tran, :posted_card, account: account, card: user_virtual_card
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: "#{user.first_name.possessive} virtual card",
+            id: user_virtual_card.id,
+            type: Tran::CARD_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
+      context 'partners card' do
+        let(:tran) do
+          create :tran, :pending_card, account: account, card: partner_card
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: "#{user.partner.first_name.possessive} card",
+            id: partner_card.id,
+            type: Tran::CARD_TYPE,
+            user_has_access: false
+          )
+        end
+      end
+    end
+
+    context 'transfers' do
+      context 'one-time transfer' do
+        let(:tran) do
+          create :tran,
+                 transfer: create(:transfer, :ach_debit, account: account)
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: 'See one-time transfer',
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
+      context 'recurring transfer' do
+        let(:tran) do
+          create :tran,
+                 transfer: create(:transfer, :recurring, account: account)
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: 'See monthly transfer',
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
+      context 'ACH payment' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(:transfer, :paysomeone, :ach_credit, account: account)
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: 'See ACH payment',
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
+      context 'Wire payment' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(:transfer, :paysomeone, :wire, account: account)
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: 'See wire payment',
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
+      context 'Check payment' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(:transfer, :paysomeone, :check, account: account)
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: 'See check payment',
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
+      context 'fee' do
+        let(:tran) do
+          create :tran,
+                 internal_adjustment: true,
+                 transfer: create(:transfer, :fee, account: account)
+        end
+
+        it 'is nil' do
+          expect(subject.present).to be nil
+        end
+      end
+
+      context 'interest' do
+        let(:tran) { create :tran, interest: true }
+
+        it 'is nil' do
+          expect(subject.present).to be nil
+        end
+      end
+    end
+
+    context 'check deposit' do
+      let(:tran) do
+        create :tran, check_deposit: create(:check_deposit, account: account)
+      end
+
+      it 'returns the expected result' do
+        expect(subject.present).to eq(
+          id: 1,
+          name: 'See check',
+          type: 'check_deposit',
+          user_has_access: true
+        )
+      end
+    end
+  end
+end

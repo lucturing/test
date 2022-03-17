@@ -14,9 +14,12 @@ module Transactions
         @timeline ||=
           begin
             active_index = items.rindex { |item| item[:timestamp].present? }
-            items.map.with_index do |item, index|
-              item.merge(position: index + 1, active: index == active_index)
-            end
+            items
+              .compact
+              .map
+              .with_index do |item, index|
+                item.merge(position: index + 1, active: index == active_index)
+              end
           end
       end
 
@@ -70,11 +73,8 @@ module Transactions
               "#{card_w_type.capitalize} swiped"
             end,
           timestamp:
-            tran
-              .tran_events
-              .order(extended_timestamp: :asc)
-              .first
-              &.extended_timestamp || tran.bank_timestamp
+            tran.tran_events.minimum(:extended_timestamp) ||
+              tran.bank_timestamp || tran.occurred_at
         }
       end
 

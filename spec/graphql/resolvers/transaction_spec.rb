@@ -10,7 +10,7 @@ describe Resolvers::Transaction do
     )
   end
   let(:user) { account.users.first }
-  let!(:posted) { create(:posted_tran, account: account) }
+  let!(:posted) { create(:tran, :posted_card, account: account) }
   let!(:other_posted) { create(:posted_tran) }
 
   let(:context) { { current_user: user } }
@@ -87,11 +87,18 @@ describe Resolvers::Transaction do
             card { id }
             supportConversation { id }
             merchantLocation
+            transactionType
             statusTimeline {
               description
               timestamp
               position
               active
+            }
+            via {
+              name
+              id
+              type
+              userHasAccess
             }
           }
         }
@@ -115,7 +122,7 @@ describe Resolvers::Transaction do
       expect(t.description).to eq posted.description
       expect(t.goal).to eq nil
       expect(t.name).to eq posted.name
-      expect(t.card).to eq posted.card
+      expect(t.card).to eq('id' => posted.card.id.to_s)
       expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
       expect(t.merchantHoldExpiresAt).to be nil
       expect(t.ownership).to eq 'shared'
@@ -125,12 +132,25 @@ describe Resolvers::Transaction do
       expect(t.memories).to eq []
       expect(t.statusTimeline).to eq [
            {
+             'active' => false,
+             'description' =>
+               "#{posted.card.user.first_name.possessive} card swiped",
+             'position' => 1,
+             'timestamp' => posted.tran_events.first.extended_timestamp.iso8601
+           },
+           {
              'active' => true,
              'description' => 'Transaction posted',
-             'position' => 1,
+             'position' => 2,
              'timestamp' => posted.occurred_at.iso8601
            }
          ]
+      expect(t.via).to eq(
+        'name' => "#{posted.card.user.first_name.possessive} card",
+        'id' => posted.card.id.to_s,
+        'type' => 'card',
+        'userHasAccess' => true
+      )
     end
   end
 end

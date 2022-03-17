@@ -128,15 +128,9 @@ FactoryBot.define do
     end
 
     trait :posted_card do
+      card { create(:card, account: account) }
       hold_released_at { Time.current }
-      card_events do
-        create_list(
-          :card_event,
-          1,
-          card: card || create(:card, account: account),
-          tran: instance
-        )
-      end
+      card_events { create_list(:card_event, 1, card: card, tran: instance) }
       external_trace_id { SecureRandom.hex }
       tran_events do
         [

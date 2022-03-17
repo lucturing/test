@@ -237,6 +237,16 @@ module Types
           null: true,
           description: 'A conversation about this transaction with CX.'
     field :transaction_type, String, null: true
-    field :status_timeline, [Types::TransactionStatusType], null: true
+    field :status_timeline,
+          [Types::TransactionStatusType],
+          null: true,
+          description: 'Lifecycle stages for this transaction'
+    field :via,
+          Types::TransactionViaType,
+          null: true,
+          description: 'Originating object for this transaction'
+    def via
+      ::Transactions::Via.for(user: current_user, tran: @object)
+    end
   end
 end

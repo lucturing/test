@@ -248,7 +248,7 @@ class Transfer < ApplicationRecord
   end
 
   def frequency
-    recurring_transfer ? recurring_transfer.frequency : 'onetime'
+    recurring_transfer ? recurring_transfer.frequency : 'one-time'
   end
 
   def editable?
