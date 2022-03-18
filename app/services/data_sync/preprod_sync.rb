@@ -13,7 +13,8 @@ module DataSync
                 :check_deposit_map,
                 :transfer_map,
                 :goal_map,
-                :trans_map
+                :trans_map,
+                :card_map
 
     def initialize(local_account_id:, remote_account_id:, key: nil)
       @local_account = Account.find_by(id: local_account_id)
@@ -69,11 +70,15 @@ module DataSync
       @check_deposit_map = {}
       @transfer_map = {}
       @trans_map = {}
+      @card_map = {}
     end
 
     def nuke_old_data
       user_ids = [local_primary.id, local_partner.id]
       Tran.where(account_id: local_account.id).destroy_all
+      TranEvent.where(account_id: local_account.id).destroy_all
+      CardEvent.where(card_id: local_account.cards.map(&:id)).destroy_all
+      local_account.cards.destroy_all
       Transfer.where(creator_id: user_ids).destroy_all
       goals = Goal.where(creator_id: user_ids)
       LedgerItem.where(goal_id: goals.pluck(:id)).destroy_all
@@ -273,6 +278,21 @@ module DataSync
         end
     end
 
+    def move_cards
+      [remote_primary, remote_partner].map do |user|
+        SourceCards
+          .where(user_id: user.id)
+          .map do |card|
+            attrs = card.attributes.symbolize_keys.except(:id)
+            c =
+              Card.create!(
+                attrs.merge(user_id: user.id, account_id: local_account.id)
+              )
+            card_map["source-#{card.id}"] = c.id
+          end
+      end
+    end
+
     def move_trans
       SourceTran
         .where(account_id: remote_account.id)
@@ -298,9 +318,36 @@ module DataSync
             attrs[:goal_id] = transfer_map["source-#{attrs[:goal_id]}"]
           end
 
+          if attrs[:card_id].present?
+            attrs[:card_id] = card_map["source-#{attrs[:card_id]}"]
+          end
+
           attrs[:category_id] = category_map["source-#{attrs[:category_id]}"]
           t = Tran.create!(attrs)
           trans_map["source-#{st.id}"] = t.id
+
+          SourceTranEvents
+            .where(tran_id: st.id)
+            .map do |te|
+              TranEvent.create(
+                te
+                  .attributes
+                  .symbolize_keys
+                  .except(:id)
+                  .merge(account_id: local_account.id, tran_id: t.id)
+              )
+            end
+          SourceCardEvents
+            .where(tran_id: st.id)
+            .map do |ce|
+              CardEvent.create(
+                ce
+                  .attributes
+                  .symbolize_keys
+                  .except(:id)
+                  .merge(card_id: card_map["source-#{ce.card_id}"])
+              )
+            end
         end
     end
 
@@ -379,6 +426,18 @@ module DataSync
 
   class SourceTran < ::SourceBase
     self.table_name = 'trans'
+  end
+
+  class SourceTranEvents < ::SourceBase
+    self.table_name = 'tran_events'
+  end
+
+  class SourcCards < ::SourceBase
+    self.table_name = 'cards'
+  end
+
+  class SourceCardEvents < ::SourceBase
+    self.table_name = 'card_events'
   end
 
   class SourceTransfer < ::SourceBase
