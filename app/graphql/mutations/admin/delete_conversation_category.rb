@@ -29,12 +29,9 @@ module Mutations
           )
         end
 
-        ccc =
-          conversation.conversation_category_conversations.find_by(
-            conversation_category_id: category_id
-          )
+        category = ConversationCategory.find_by(id: category_id)
 
-        unless ccc.present?
+        unless category.present?
           return(
             OpenStruct.new(
               ok: false,
@@ -43,7 +40,7 @@ module Mutations
           )
         end
 
-        if ccc.destroy
+        if conversation.conversation_categories.destroy(category)
           OpenStruct.new(ok: true, errors: [])
         else
           OpenStruct.new(

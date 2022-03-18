@@ -20,7 +20,7 @@ class Types::AdminConversationType < Types::BaseObject
 
   field :last_admin_comment, Types::AdminCommentType, null: true
   def last_admin_comment
-    @object.comments.where(creator_type: 'Admin').order(:created_at).last
+    @object.comments.where(creator_type: 'Admin').order(created_at: :desc).first
   end
 
   field :resolved_at, String, null: true

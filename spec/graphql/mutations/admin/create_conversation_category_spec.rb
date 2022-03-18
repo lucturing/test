@@ -47,13 +47,14 @@ describe Mutations::Admin::CreateConversationCategory do
 
     context 'with an authenticated admin' do
       it 'creates a new conversation category' do
-        expect(ConversationCategoryConversation).to receive(:create)
-          .with(
-            conversation_id: convo.id,
-            conversation_category_id: conversation_category.id
-          )
-          .and_call_original
         expect(resolve).to eq OpenStruct.new(ok: true, errors: [])
+        expect(
+          convo
+            .reload
+            .conversation_categories
+            .pluck(:name)
+            .include?(category_name)
+        ).to eq true
       end
 
       it 'returns an error if the conversation cannot be found' do
@@ -83,7 +84,7 @@ describe Mutations::Admin::CreateConversationCategory do
              errors: [
                {
                  path: %w[attributes category],
-                 message: 'already exists for this conversation'
+                 message: 'already assigned to this conversation'
                }
              ]
            )

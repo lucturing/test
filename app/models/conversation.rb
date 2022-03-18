@@ -125,8 +125,4 @@ class Conversation < ApplicationRecord
   def user_names
     users.map(&:full_name).join(' & ')
   end
-
-  def convo_categories
-    conversation_categories.map(&:name)
-  end
 end

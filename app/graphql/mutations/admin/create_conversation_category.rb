@@ -42,7 +42,7 @@ module Mutations
         end
 
         existing_category =
-          conversation.conversation_categories.where(name: name).first
+          conversation.conversation_categories.find_by(name: name)
 
         if existing_category.present?
           return(
@@ -51,27 +51,30 @@ module Mutations
               errors: [
                 error_response(
                   'category',
-                  'already exists for this conversation'
+                  'already assigned to this conversation'
                 )
               ]
             )
           )
         end
 
-        ccc =
-          ConversationCategoryConversation.create(
-            conversation_id: conversation_id,
-            conversation_category_id:
-              ConversationCategory.find_by(name: name).id
-          )
+        conversation.conversation_categories <<
+          ConversationCategory.find_by(name: name)
 
-        if ccc.persisted?
+        if conversation
+             .reload
+             .conversation_categories
+             .pluck(:name)
+             .include?(name)
           OpenStruct.new(ok: true, errors: [])
         else
           OpenStruct.new(
             ok: false,
             errors: [
-              error_response('category', 'could not be added to conversation ')
+              error_response(
+                'category',
+                'could not be assigned to the conversation'
+              )
             ]
           )
         end
