@@ -161,7 +161,7 @@ module DataSync
     end
 
     def move_goals
-      SourceGoal
+      SourceSubaccounts
         .where(creator_id: [remote_primary.id, remote_partner.id])
         .map do |sg|
           g =
@@ -353,7 +353,7 @@ module DataSync
     end
 
     def move_ledger_items
-      SourceGoal
+      SourceSubaccounts
         .where(creator_id: [remote_primary.id, remote_partner.id])
         .pluck(:id)
         .map do |sg_id|
@@ -418,7 +418,7 @@ module DataSync
     self.table_name = 'ledger_items'
   end
 
-  class SourceGoal < ::SourceBase
+  class SourceSubaccounts < ::SourceBase
     self.table_name = 'subaccounts'
   end
 
