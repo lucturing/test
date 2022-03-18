@@ -19,8 +19,8 @@ account_ids.map do |id|
     d += 1.day
   end
   accrued = (daily_amounts.sum / 100).round(2).to_f
-  accounts_owed_in_cents[id] = accrued if accrued != 0.0
-end
+  accounts_owed_in_cents[id] = accrued if accrued != 0.0 && accrued > 0
+end; nil
 
 internal_adjustments = []
 accounts_owed_in_cents.map do |account_id, interest_amount|
@@ -34,11 +34,10 @@ accounts_owed_in_cents.map do |account_id, interest_amount|
       code: 'interest_disbursement',
       amount_in_cents: interest_amount_in_cents,
       source: account,
-      idempotency_key: "interest-disbursement-#{account.id}-12-2021"
+      idempotency_key: "interest-disbursement-#{account.id}-2-2021"
     )
   ia.process
   internal_adjustments << ia
-end
-nil
+end; nil
 
 internal_adjustments.select { |ia| !ia.completed_processing? }
