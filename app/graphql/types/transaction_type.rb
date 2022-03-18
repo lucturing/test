@@ -232,9 +232,6 @@ module Types
           null: true,
           description:
             'Location of the merchant where this transaction took place (card transactions only)'
-    def merchant_location
-      @object.merchant_location&.split(' ')&.map(&:capitalize)&.join(' ')
-    end
 
     field :support_conversation,
           Types::ConversationType,

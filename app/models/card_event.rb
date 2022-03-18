@@ -64,6 +64,6 @@ class CardEvent < ApplicationRecord
   def merchant_location
     return unless merchant.present?
 
-    "#{merchant.city}, #{merchant.state} #{merchant.postal_code} #{merchant.country}"
+    "#{merchant.city&.split(' ')&.map(&:capitalize)&.join(' ')}, #{merchant.state} #{merchant.postal_code} #{merchant.country}"
   end
 end
