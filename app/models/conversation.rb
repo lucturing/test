@@ -76,6 +76,9 @@ class Conversation < ApplicationRecord
   has_many :cx_emails
   has_many :cx_complaints
   has_many :status_change_logs
+  has_many :conversation_category_conversations
+  has_many :conversation_categories,
+           through: :conversation_category_conversations
   belongs_to :assigned_admin, optional: true, class_name: 'Admin'
 
   scope :for_helpdesk, -> { where(helpdesk: true) }

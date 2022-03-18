@@ -18,6 +18,11 @@ class Types::AdminConversationType < Types::BaseObject
     @object.comments.order(:created_at).last
   end
 
+  field :last_admin_comment, Types::AdminCommentType, null: true
+  def last_admin_comment
+    @object.comments.where(creator_type: 'Admin').order(created_at: :desc).first
+  end
+
   field :resolved_at, String, null: true
   def resolved_at
     @object.resolved_at&.iso8601
@@ -32,6 +37,7 @@ class Types::AdminConversationType < Types::BaseObject
   field :user_names, String, null: true, method: :user_names
   field :admin_notes, [Types::AdminNoteType], null: true
   field :product_raised, Boolean, null: true
+  field :conversation_categories, [Types::ConversationCategoryType], null: true
 
   field :cx_emails, [Types::AdminCxEmailType], null: true
 end
