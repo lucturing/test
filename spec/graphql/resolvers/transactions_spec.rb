@@ -23,7 +23,7 @@ describe Resolvers::Transactions do
       :posted_tran,
       account: account,
       owner: user,
-      merchant_location: "Your Mom's House",
+      merchant_location: "YOUR MOM'S HOUSE",
       card: card
     )
   end
