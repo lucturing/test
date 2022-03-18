@@ -192,6 +192,7 @@ module DataSync
                 .merge(
                   creator_id: local_primary.id,
                   to_id: local_account.id,
+                  to_type: 'Account',
                   account: local_account
                 )
             )
@@ -377,10 +378,11 @@ module DataSync
     def run
       nuke_old_data
       move_counterparties
+      move_goals
       move_check_deposits
       move_categories
       move_category_trackings
-      move_goals
+      move_cards
       move_transfers
       move_trans
       move_ledger_items
