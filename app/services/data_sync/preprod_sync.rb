@@ -419,7 +419,7 @@ module DataSync
   end
 
   class SourceGoal < ::SourceBase
-    self.table_name = 'goals'
+    self.table_name = 'subaccounts'
   end
 
   class SourceRelationship < ::SourceBase
