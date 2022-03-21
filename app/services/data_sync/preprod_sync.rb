@@ -289,6 +289,12 @@ module DataSync
                 .symbolize_keys
                 .except(:id)
                 .merge(tp_id: SecureRandom.hex)
+            attrs[:user_id] =
+              if attrs[:user_id] == remote_primary.id
+                local_primary.id
+              else
+                local_partner.id
+              end
             c =
               Card.create!(
                 attrs.merge(user_id: user.id, account_id: local_account.id)
