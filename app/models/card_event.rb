@@ -60,4 +60,10 @@ class CardEvent < ApplicationRecord
   def denied?
     status == 'denied'
   end
+
+  def merchant_location
+    return unless merchant.present?
+
+    "#{merchant.city&.split(' ')&.map(&:capitalize)&.join(' ')}, #{merchant.state} #{merchant.postal_code} #{merchant.country}"
+  end
 end

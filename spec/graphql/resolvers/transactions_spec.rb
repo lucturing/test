@@ -16,8 +16,17 @@ describe Resolvers::Transactions do
       starts_on: Date.current
     )
   end
+  let(:card) { create(:card, user: user, account: account) }
   let!(:pending) { create(:pending_tran, account: account) }
-  let!(:posted) { create(:posted_tran, account: account, owner: user) }
+  let!(:posted) do
+    create(
+      :posted_tran,
+      account: account,
+      owner: user,
+      merchant_location: "Your Mom's House",
+      card: card
+    )
+  end
   let!(:other_user_account) { create(:account) }
   let!(:other_user) { other_user_account.users.first }
   let!(:other_posted) { create(:posted_tran, account: other_user_account) }
@@ -207,6 +216,14 @@ describe Resolvers::Transactions do
             sourceId
             sourceType
             owner { id }
+            cardEvents { id }
+            card { id }
+            supportConversation { id }
+            merchantLocation
+            statusTimeline {
+              description
+              timestamp
+            }
           }
         }
       GRAPHQL
@@ -238,6 +255,9 @@ describe Resolvers::Transactions do
         expect(t.merchantHoldExpiresAt).to eq nil
         expect(t.name).to eq posted.name
         expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
+        expect(t.merchantLocation).to eq "Your Mom's House"
+        expect(t.card['id']).to eq card.id.to_s
+        expect(t.supportConversation).to be nil
         expect(t.ownership).to eq 'personal'
         expect(t.pending).to eq false
         expect(t.transfer).to eq nil
@@ -249,6 +269,12 @@ describe Resolvers::Transactions do
         expect(t.sourceId).to_not eq nil
         expect(t.recurringTransferFrequency).to eq nil
         expect(t.owner['id']).to eq user.id.to_s
+        expect(t.statusTimeline).to eq [
+             {
+               'description' => 'Transaction posted',
+               'timestamp' => posted.occurred_at.iso8601
+             }
+           ]
       end
     end
   end

@@ -94,7 +94,7 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
       end
 
       it 'continues normally with the closure process with admin_confirms_balance_adjustment' do
-        Timecop.freeze do
+        Timecop.freeze(Time.current.beginning_of_minute) do
           res =
             subject.resolve(args.merge(admin_confirms_balance_adjustment: true))
           expect(res.account.close_requester).to eq user

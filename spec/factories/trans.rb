@@ -20,6 +20,7 @@
 #  interest                     :boolean          default(FALSE), not null
 #  internal_adjustment          :boolean          default(FALSE), not null
 #  merchant_hold_expires_at     :datetime
+#  merchant_location            :string
 #  name                         :string           not null
 #  occurred_at                  :datetime
 #  original_category            :string           default("other expense"), not null
@@ -31,6 +32,7 @@
 #  recurring_transfer_frequency :string
 #  related_transfer_ids         :text             default([]), not null, is an Array
 #  release_hold_on              :date
+#  status_timeline              :jsonb            not null
 #  tp_type                      :string           default("purchase"), not null
 #  type_source                  :string
 #  wire                         :string
@@ -39,6 +41,7 @@
 #  account_id                   :integer          not null
 #  bill_payment_id              :integer
 #  card_event_id                :integer
+#  card_id                      :bigint
 #  category_editor_id           :integer
 #  category_id                  :integer
 #  check_deposit_id             :integer
@@ -65,6 +68,7 @@
 #  index_trans_on_bank_timestamp               (bank_timestamp)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
 #  index_trans_on_card_event_id                (card_event_id)
+#  index_trans_on_card_id                      (card_id)
 #  index_trans_on_category_id                  (category_id)
 #  index_trans_on_check_deposit_id             (check_deposit_id)
 #  index_trans_on_code                         (code)
@@ -94,8 +98,6 @@ FactoryBot.define do
   end
 
   factory :tran do
-    transient { card { nil } }
-
     account { create(:account) }
     tp_id
     occurred_at { Time.now.utc.beginning_of_day }
@@ -126,15 +128,9 @@ FactoryBot.define do
     end
 
     trait :posted_card do
+      card { create(:card, account: account) }
       hold_released_at { Time.current }
-      card_events do
-        create_list(
-          :card_event,
-          1,
-          card: card || create(:card, account: account),
-          tran: instance
-        )
-      end
+      card_events { create_list(:card_event, 1, card: card, tran: instance) }
       external_trace_id { SecureRandom.hex }
       tran_events do
         [

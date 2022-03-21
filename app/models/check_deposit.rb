@@ -51,6 +51,7 @@ class CheckDeposit < ApplicationRecord
   has_many :trans
   has_many :prediction_items, as: :source, dependent: :destroy
   has_many :pending_disbursements, as: :source, dependent: :destroy
+  has_many :tran_events, primary_key: :tp_id, foreign_key: :check_id
 
   validates :amount_in_cents, :to_type, :to_id, :creator_id, presence: true
 
@@ -153,10 +154,6 @@ class CheckDeposit < ApplicationRecord
 
   def derived_transaction_name
     Transactions::Namer.name_from_check_deposit(to: to, status: status)
-  end
-
-  def tran_events
-    @tran_events ||= TranEvent.where(check_id: tp_id)
   end
 
   def released_amount_in_cents

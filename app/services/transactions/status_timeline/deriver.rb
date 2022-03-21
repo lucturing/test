@@ -1,0 +1,201 @@
+module Transactions
+  module StatusTimeline
+    #  This class determines the user-facing "steps" a transaction is expected to go through
+    class Deriver
+      include ApplicationHelper
+      attr_reader :tran
+      delegate :transfer, :check_deposit, :card, to: :tran
+
+      def initialize(tran:)
+        @tran = tran
+      end
+
+      def timeline
+        @timeline ||=
+          begin
+            active_index = items.rindex { |item| item[:timestamp].present? }
+            items
+              .compact
+              .map
+              .with_index do |item, index|
+                item.merge(position: index + 1, active: index == active_index)
+              end
+          end
+      end
+
+      private
+
+      def items
+        case tran.transaction_type
+        when Tran::CARD_TYPE
+          if tran.pending?
+            [card_swiped_item, tx_pending_item]
+          else
+            [card_swiped_item, tx_posted_item]
+          end
+        when Tran::CHECK_DEPOSIT_TYPE
+          case check_deposit.reload.derived_release_status
+          when 'completed'
+            [mrdc_submitted_item, *mrdc_releases]
+          else
+            [mrdc_submitted_item, *mrdc_releases, mrdc_remaining_item]
+          end
+        when Tran::TRANSFER_TYPE
+          [xfer_processed_item, tx_posted_item]
+        when Tran::INTEREST_TYPE
+          [
+            {
+              description: 'Zeta made you money',
+              timestamp: tran.bank_timestamp || tran.occurred_at
+            },
+            tx_posted_item
+          ]
+        when Tran::FEE_TYPE
+          [
+            {
+              description: 'Zeta charged a fee',
+              timestamp: tran.bank_timestamp || tran.occurred_at
+            },
+            tx_posted_item
+          ]
+        else
+          tran.pending? ? [tx_pending_item] : [tx_posted_item]
+        end
+      end
+
+      def card_swiped_item
+        card_w_type = card&.virtual? ? 'virtual card' : 'card'
+        {
+          description:
+            if creator_name
+              "#{creator_name.possessive} #{card_w_type} swiped"
+            else
+              "#{card_w_type.capitalize} swiped"
+            end,
+          timestamp:
+            tran.tran_events.minimum(:extended_timestamp) ||
+              tran.bank_timestamp || tran.occurred_at
+        }
+      end
+
+      def mrdc_submitted_item
+        return unless check_deposit
+
+        {
+          description:
+            if creator_name
+              "#{creator_name} deposited a check"
+            else
+              'Check deposited'
+            end,
+          timestamp: check_deposit.submitted_at
+        }
+      end
+
+      def mrdc_releases
+        return unless check_deposit
+
+        check_deposit
+          .tran_events
+          .order(extended_timestamp: :asc)
+          .map do |te|
+            {
+              description:
+                "#{cents_to_dollars_string te.amount_in_cents} released",
+              timestamp: te.extended_timestamp
+            }
+          end
+      end
+
+      def mrdc_remaining_item
+        return unless check_deposit
+
+        remaining =
+          check_deposit.amount_in_cents -
+            check_deposit.tran_events.sum(&:amount_in_cents)
+        return nil if remaining <= 0
+
+        {
+          description:
+            "#{cents_to_dollars_string remaining} still on bank hold",
+          timestamp: nil
+        }
+      end
+
+      def xfer_processed_item
+        return unless transfer
+
+        {
+          description: xfer_creation_description,
+          timestamp: transfer.processed_at
+        }
+      end
+
+      def tx_posted_item
+        {
+          description: 'Transaction posted',
+          timestamp: tran.bank_timestamp || tran.occurred_at
+        }
+      end
+
+      def tx_pending_item
+        { description: 'Transaction pending', timestamp: nil }
+      end
+
+      def xfer_creation_description
+        if initiator.present?
+          if transfer.context == 'paysomeone'
+            case transfer.provider
+            when Transfer::ACH_KEY
+              "#{initiator} sent an ACH payment#{on_behalf_of}"
+            when Transfer::WIRE_KEY
+              "#{initiator} sent a wire payment#{on_behalf_of}"
+            when Transfer::CHECK_ISSUE_KEY
+              "#{initiator} mailed a check#{on_behalf_of}"
+            else
+              "#{initiator} sent a payment#{on_behalf_of}"
+            end
+          else
+            "#{initiator} initiated a transfer#{on_behalf_of}"
+          end
+        else
+          if transfer.context == 'paysomeone'
+            case transfer.provider
+            when Transfer::ACH_KEY
+              'ACH payment sent'
+            when Transfer::WIRE_KEY
+              'Wire payment sent'
+            when Transfer::CHECK_ISSUE_KEY
+              'Check mailed'
+            else
+              'Payment sent'
+            end
+          else
+            'Transfer initiated'
+          end
+        end
+      end
+
+      def initiator
+        transfer&.recurring_transfer_id ? 'Zeta' : creator_name
+      end
+
+      def on_behalf_of
+        " for #{creator_name}" if initiator == 'Zeta'
+      end
+
+      def creator_name
+        case tran.transaction_type
+        when Tran::CARD_TYPE
+          card&.user&.first_name
+        when Tran::CHECK_DEPOSIT_TYPE
+          check_deposit&.creator&.first_name
+        when Tran::TRANSFER_TYPE
+          transfer&.creator&.first_name
+        else
+          tran.owner&.first_name
+        end
+      end
+    end
+  end
+end

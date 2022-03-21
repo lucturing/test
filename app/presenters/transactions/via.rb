@@ -1,0 +1,59 @@
+module Transactions
+  class Via
+    attr_reader :user, :tran
+    delegate :transfer, :card, :check_deposit, to: :tran, allow_nil: true
+
+    def self.for(tran:, user:)
+      new(user: user, tran: tran).present
+    end
+
+    def initialize(user:, tran:)
+      @user = user
+      @tran = tran
+    end
+
+    def present
+      case tran.transaction_type
+      when Tran::TRANSFER_TYPE
+        {
+          name: transfer_via_name,
+          id: transfer.id,
+          type: tran.transaction_type,
+          user_has_access: true
+        }
+      when Tran::CHECK_DEPOSIT_TYPE
+        {
+          name: 'See check',
+          id: check_deposit.id,
+          type: tran.transaction_type,
+          user_has_access: true
+        }
+      when Tran::CARD_TYPE
+        return unless card.present?
+        {
+          name:
+            "#{card.user.first_name.possessive} #{card.virtual? ? 'virtual card' : 'card'}",
+          id: card.id,
+          type: tran.transaction_type,
+          user_has_access: card.user_id == user.id
+        }
+      else
+        nil
+      end
+    end
+
+    def transfer_via_name
+      if transfer.paysomeone?
+        if transfer.ach?
+          'See ACH payment'
+        elsif transfer.check?
+          'See check payment'
+        else
+          "See #{transfer.provider} payment"
+        end
+      else
+        "See #{transfer.frequency} transfer"
+      end
+    end
+  end
+end

@@ -97,6 +97,10 @@ FactoryBot.define do
       end
     end
 
+    trait :recurring do
+      association(:recurring_transfer, frequency: 'monthly')
+    end
+
     trait :wire do
       to { create(:counterparty, :wire, creator: creator) }
       from { account || creator.accounts.first }
@@ -126,6 +130,21 @@ FactoryBot.define do
         )
       end
       from { account || creator.accounts.first }
+    end
+
+    trait :fee do
+      transient do
+        ia do
+          create :internal_adjustment,
+                 from: account,
+                 to: create(:internal_account)
+        end
+      end
+
+      to { ia.to }
+      from { ia.from }
+      root_adjustment_id { ia.id }
+      source { ia }
     end
   end
 end

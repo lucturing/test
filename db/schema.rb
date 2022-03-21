@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_03_01_210822) do
+ActiveRecord::Schema.define(version: 2022_03_14_150657) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2011,11 +2011,15 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.boolean "interest", default: false, null: false
     t.string "tp_issued_check_id"
     t.boolean "internal_adjustment", default: false, null: false
+    t.string "merchant_location"
+    t.bigint "card_id"
+    t.jsonb "status_timeline", default: [], null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["card_event_id"], name: "index_trans_on_card_event_id"
+    t.index ["card_id"], name: "index_trans_on_card_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
