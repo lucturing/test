@@ -330,6 +330,13 @@ module DataSync
             attrs[:card_id] = card_map["source-#{attrs[:card_id]}"]
           end
 
+          attrs[:owner_id] =
+            if attrs[:owner_id] == remote_primary.id
+              local_primary.id
+            else
+              local_partner.id
+            end
+
           attrs[:category_id] = category_map["source-#{attrs[:category_id]}"]
           t =
             begin
