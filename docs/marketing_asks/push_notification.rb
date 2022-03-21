@@ -1,18 +1,22 @@
+stop it prettier)
+
+
 no_device_tokens = []
 sent_to = []
+
 accounts =
   Account.fbo.open.not_pending_closure.where(
     created_at:
-      Time.current.beginning_of_year..Date.parse('2022-02-10').end_of_day,
+      Time.current.beginning_of_year..Date.parse('2022-02-17').end_of_day,
     initially_funded_at: nil
-  )
+  ).select{|a| !a.attempted_funding?}
+  
 users = []
 accounts.map do |a|
   a.users.map do |u|
     u.push_tokens.present? ? users << u : no_device_tokens << u
   end
-end
-nil
+end; nil
 
 users.map do |user|
   # throttle ourselves
@@ -21,9 +25,9 @@ users.map do |user|
   begin
     PushNotifications::Creator.new(
       user: user,
-      title: '🕒 Reminder: Spring Forward',
+      title: 'Start growing that green 🪴💵',
       body:
-        "Don’t forget to get ahead and start saving for your first Goal with #{user.partner.first_name || 'your partner'}",
+        "Make a deposit into your account and let Zeta automate your saving & spending",
       event: 'move_money',
       no_rollup: true,
       meta: {
@@ -35,6 +39,6 @@ users.map do |user|
   rescue StandardError
     next
   end
-end
+end; nil
 
 users.map { |u| [u.id, u.email] }
