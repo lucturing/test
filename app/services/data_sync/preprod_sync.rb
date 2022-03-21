@@ -73,15 +73,29 @@ module DataSync
       @card_map = {}
     end
 
+    def run
+      nuke_old_data
+      move_counterparties
+      move_goals
+      move_check_deposits
+      move_categories
+      move_category_trackings
+      move_cards
+      move_transfers
+      move_trans
+      move_ledger_items
+      true
+    end
+
     def nuke_old_data
       user_ids = [local_primary.id, local_partner.id]
       Tran.where(account_id: local_account.id).destroy_all
       TranEvent.where(account_id: local_account.id).destroy_all
       CardEvent.where(card_id: local_account.cards.map(&:id)).destroy_all
       local_account.cards.destroy_all
-      Transfer.where(creator_id: user_ids).destroy_all
+      Transfer.where(creator_id: user_ids).delete_all
       goals = Goal.where(creator_id: user_ids)
-      LedgerItem.where(goal_id: goals.pluck(:id)).destroy_all
+      LedgerItem.where(subaccount_id: goals.pluck(:id)).destroy_all
       goals.destroy_all
 
       local_primary.counterparties.delete_all
@@ -93,76 +107,53 @@ module DataSync
     end
 
     def move_counterparties
-      SourceCounterparty
-        .where(creator_id: remote_primary.id)
-        .where.not(context: 'internal')
-        .map do |scp|
-          attrs =
-            scp
-              .attributes
-              .symbolize_keys
-              .except(:id)
-              .merge(
-                creator_id: local_primary.id,
-                plaid_access_token:
-                  if scp.plaid_access_token
-                    scp.plaid_access_token.gsub('production', 'sandbox')
-                  else
-                    nil
-                  end,
-                linked: false
-              )
-          cp = Counterparty.create!(attrs)
-          AccessibleCounterparty.create(
-            user: local_primary,
-            counterparty: cp,
-            added_by_id: local_primary
-          )
-          AccessibleCounterparty.create(
-            user: local_partner,
-            counterparty: cp,
-            added_by_id: local_primary
-          )
-          counterparty_map["source-#{scp.id}"] = cp.id
-        end
-
-      SourceCounterparty
-        .where(creator_id: remote_partner.id)
-        .map do |scp|
-          attrs =
-            scp
-              .attributes
-              .symbolize_keys
-              .except(:id)
-              .merge(
-                creator_id: local_primary.id,
-                plaid_access_token:
-                  if scp.plaid_access_token
-                    scp.plaid_access_token.gsub('production', 'sandbox')
-                  else
-                    nil
-                  end,
-                linked: false,
-                account: local_account
-              )
-          cp = Counterparty.create!(attrs)
-          AccessibleCounterparty.create(
-            user: local_primary,
-            counterparty: cp,
-            added_by_id: local_partner
-          )
-          AccessibleCounterparty.create(
-            user: local_partner,
-            counterparty: cp,
-            added_by_id: local_partner
-          )
-          counterparty_map["source-#{scp.id}"] = cp.id
-        end
+      [remote_primary, remote_partner].map do |user|
+        SourceCounterparty
+          .where(creator_id: user.id)
+          .where.not(context: 'internal')
+          .map do |scp|
+            attrs =
+              scp
+                .attributes
+                .symbolize_keys
+                .except(:id)
+                .merge(
+                  creator_id: local_primary.id,
+                  plaid_access_token:
+                    if scp.plaid_access_token
+                      scp.plaid_access_token.gsub('production', 'sandbox')
+                    else
+                      nil
+                    end,
+                  linked: false
+                )
+            cp =
+              begin
+                Counterparty.create(attrs)
+              rescue StandardError,
+                     ActiveRecord::RecordNotUnique,
+                     PG::UniqueViolation
+                nil
+              end
+            next unless cp.persisted?
+            AccessibleCounterparty.create(
+              user: local_primary,
+              counterparty: cp,
+              added_by_id: local_primary
+            )
+            AccessibleCounterparty.create(
+              user: local_partner,
+              counterparty: cp,
+              added_by_id: local_primary
+            )
+            counterparty_map["source-#{scp.id}"] = cp.id
+          end
+      end
     end
 
     def move_goals
-      SourceSubaccounts
-        .where(creator_id: [remote_primary.id, remote_partner.id])
+      SourceSubaccount
+        .where(account_id: remote_account.id)
         .map do |sg|
           g =
             Goal.create!(
@@ -172,7 +163,7 @@ module DataSync
                 .except(:id)
                 .merge(
                   creator_id: local_primary.id,
-                  users: [local_primary, local_partner]
+                  account_id: local_account.id
                 )
             )
           goal_map["source-#{sg.id}"] = g.id
@@ -180,24 +171,27 @@ module DataSync
     end
 
     def move_check_deposits
-      SourceCheckDeposit
-        .where(creator_id: [remote_primary.id, remote_partner.id])
-        .map do |sc|
-          c =
-            CheckDeposit.create!(
-              sc
-                .attributes
-                .symbolize_keys
-                .except(:id)
-                .merge(
-                  creator_id: local_primary.id,
-                  to_id: local_account.id,
-                  to_type: 'Account',
-                  account: local_account
-                )
-            )
-          check_deposit_map["source-#{sc.id}"] = c.id
-        end
+      [remote_primary, remote_partner].map do |user|
+        SourceCheckDeposit
+          .where(creator_id: user.id)
+          .map do |sc|
+            c =
+              CheckDeposit.create(
+                sc
+                  .attributes
+                  .symbolize_keys
+                  .except(:id)
+                  .merge(
+                    creator_id: user.id,
+                    to_id: local_account.id,
+                    to_type: 'Account',
+                    account: local_account,
+                    tp_id: SecureRandom.hex
+                  )
+              )
+            check_deposit_map["source-#{sc.id}"] = c.id
+          end
+      end
     end
 
     def move_transfers
@@ -205,7 +199,7 @@ module DataSync
         .where(creator_id: [remote_primary.id, remote_partner.id])
         .map do |st|
           attrs = st.attributes.symbolize_keys.except(:id)
-
+          attrs[:idempotency_key] = SecureRandom.hex
           if attrs[:from_type] == 'Counterparty'
             attrs[:from_id] = counterparty_map["source-#{attrs[:from_id]}"]
           elsif attrs[:from_type] == 'Goal'
@@ -245,13 +239,18 @@ module DataSync
         .where(relationship_id: remote_relationship.id)
         .map do |sc|
           c =
+            Category.find_by(
+              relationship_id: local_relationship.id,
+              name: sc.name
+            )
+          c =
             Category.create!(
               sc
                 .attributes
                 .symbolize_keys
                 .except(:id)
                 .merge(relationship_id: local_relationship.id)
-            )
+            ) unless c
           category_map["source-#{sc.id}"] = c.id
         end
     end
@@ -275,16 +274,21 @@ module DataSync
               local_partner.id
             end
 
-          CategoryTracking.create!(attrs)
+          CategoryTracking.create(attrs)
         end
     end
 
     def move_cards
       [remote_primary, remote_partner].map do |user|
-        SourceCards
+        SourceCard
           .where(user_id: user.id)
           .map do |card|
-            attrs = card.attributes.symbolize_keys.except(:id)
+            attrs =
+              card
+                .attributes
+                .symbolize_keys
+                .except(:id)
+                .merge(tp_id: SecureRandom.hex)
             c =
               Card.create!(
                 attrs.merge(user_id: user.id, account_id: local_account.id)
@@ -324,7 +328,13 @@ module DataSync
           end
 
           attrs[:category_id] = category_map["source-#{attrs[:category_id]}"]
-          t = Tran.create!(attrs)
+          t =
+            begin
+              Tran.create(attrs)
+            rescue StandardError
+              nil
+            end
+          next unless t&.persisted?
           trans_map["source-#{st.id}"] = t.id
 
           SourceTranEvents
@@ -353,40 +363,27 @@ module DataSync
     end
 
     def move_ledger_items
-      SourceSubaccounts
-        .where(creator_id: [remote_primary.id, remote_partner.id])
+      SourceSubaccount
+        .where(account_id: remote_account.id)
         .pluck(:id)
         .map do |sg_id|
           SourceLedgerItem
-            .where(goal_id: sg_id)
+            .where(subaccount_id: sg_id)
             .map do |sgli|
               next unless goal_map["source-#{sg_id}"].present?
               attrs = sgli.attributes.symbolize_keys.except(:id)
               if attrs[:source_type] == 'Tran'
                 attrs[:source_id] = trans_map["source-#{attrs[:source_id]}"]
               end
-              attrs[:goal_id] = goal_map["source-#{sg_id}"]
+              attrs[:subaccount_id] = goal_map["source-#{sg_id}"]
               begin
+                binding.pry
                 LedgerItem.create!(attrs.merge(skip_funding_trigger: true))
               rescue ActiveRecord::RecordInvalid => e
                 next if e.message.include?('Source must exist')
               end
             end
         end
-    end
-
-    def run
-      nuke_old_data
-      move_counterparties
-      move_goals
-      move_check_deposits
-      move_categories
-      move_category_trackings
-      move_cards
-      move_transfers
-      move_trans
-      move_ledger_items
-      true
     end
   end
 
@@ -418,9 +415,17 @@ module DataSync
     self.table_name = 'ledger_items'
   end
 
-  class SourceSubaccounts < ::SourceBase
+  class SourceSubaccount < ::SourceBase
+    self.inheritance_column = :_type_disabled
     self.table_name = 'subaccounts'
   end
+
+  # fix this
+  # class SourceGoal < SourceSubaccount
+  #   def self.sti_name
+  #     'Goal'
+  #   end
+  # end
 
   class SourceRelationship < ::SourceBase
     self.table_name = 'relationships'
@@ -428,6 +433,10 @@ module DataSync
 
   class SourceTran < ::SourceBase
     self.table_name = 'trans'
+  end
+
+  class SourceCard < ::SourceBase
+    self.table_name = 'cards'
   end
 
   class SourceTranEvents < ::SourceBase
