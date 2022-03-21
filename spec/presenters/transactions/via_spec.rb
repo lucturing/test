@@ -182,7 +182,7 @@ RSpec.describe Transactions::Via do
 
       it 'returns the expected result' do
         expect(subject.present).to eq(
-          id: 1,
+          id: tran.check_deposit_id,
           name: 'See check',
           type: 'check_deposit',
           user_has_access: true
