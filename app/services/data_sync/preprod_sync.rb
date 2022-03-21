@@ -323,7 +323,7 @@ module DataSync
           end
 
           if attrs[:goal_id].present?
-            attrs[:goal_id] = transfer_map["source-#{attrs[:goal_id]}"]
+            attrs[:goal_id] = goal_map["source-#{attrs[:goal_id]}"]
           end
 
           if attrs[:card_id].present?
