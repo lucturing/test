@@ -11,6 +11,7 @@ module Cards
             DAYS_AGO.days.ago.beginning_of_day..DAYS_AGO.days.ago.end_of_day,
           last_transaction_at: nil
         )
+        .physical
         .map do |card|
           next if card.card_events.present?
           ActivityEvent.create(
