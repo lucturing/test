@@ -194,7 +194,7 @@ module DataSync
                 local_partner.id
               end
 
-            c = CheckDeposit.create
+            c = CheckDeposit.create(attrs)
             check_deposit_map["source-#{sc.id}"] = c.id
           end
       end
