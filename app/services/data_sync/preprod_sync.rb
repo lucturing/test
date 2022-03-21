@@ -377,9 +377,9 @@ module DataSync
               end
               attrs[:subaccount_id] = goal_map["source-#{sg_id}"]
               begin
-                binding.pry
                 LedgerItem.create!(attrs.merge(skip_funding_trigger: true))
-              rescue ActiveRecord::RecordInvalid => e
+              rescue ActiveRecord::RecordInvalid,
+                     ActiveModel::UnknownAttributeError => e
                 next if e.message.include?('Source must exist')
               end
             end
