@@ -196,7 +196,7 @@ module DataSync
 
     def move_transfers
       SourceTransfer
-        .where(creator_id: [remote_primary.id, remote_partner.id])
+        .where(account_id: remote_account.id)
         .map do |st|
           attrs = st.attributes.symbolize_keys.except(:id)
           attrs[:idempotency_key] = SecureRandom.hex
@@ -281,7 +281,7 @@ module DataSync
     def move_cards
       [remote_primary, remote_partner].map do |user|
         SourceCard
-          .where(user_id: user.id)
+          .where(user_id: user.id, account_id: remote_account.id)
           .map do |card|
             attrs =
               card
@@ -295,10 +295,7 @@ module DataSync
               else
                 local_partner.id
               end
-            c =
-              Card.create!(
-                attrs.merge(user_id: user.id, account_id: local_account.id)
-              )
+            c = Card.create!(attrs.merge(account_id: local_account.id))
             card_map["source-#{card.id}"] = c.id
           end
       end
