@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_03_14_150657) do
+ActiveRecord::Schema.define(version: 2022_03_16_193303) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -784,6 +784,19 @@ ActiveRecord::Schema.define(version: 2022_03_14_150657) do
     t.string "cta_text"
     t.string "cta_location"
     t.index ["app_version"], name: "index_content_updates_on_app_version"
+  end
+
+  create_table "conversation_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "conversation_category_conversations", force: :cascade do |t|
+    t.integer "conversation_id"
+    t.integer "conversation_category_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "conversations", force: :cascade do |t|
