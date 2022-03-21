@@ -77,7 +77,7 @@ RSpec.describe Transactions::Via do
 
         it 'returns the expected result' do
           expect(subject.present).to eq(
-            name: 'See one-time transfer',
+            name: 'See onetime transfer',
             id: tran.transfer.id,
             type: Tran::TRANSFER_TYPE,
             user_has_access: true
@@ -175,7 +175,9 @@ RSpec.describe Transactions::Via do
 
     context 'check deposit' do
       let(:tran) do
-        create :tran, check_deposit: create(:check_deposit, account: account)
+        create :tran,
+               check_deposit:
+                 create(:check_deposit, creator: user, account: account)
       end
 
       it 'returns the expected result' do
