@@ -67,7 +67,7 @@ module Transactions
             card_events: t.card_events,
             card: t.card,
             merchant_location: t.merchant_location,
-            support_conversation: nil,
+            support_conversation: t.support_conversation,
             transaction_type: t.transaction_type,
             status_timeline: t.status_timeline
           )
