@@ -175,20 +175,26 @@ module DataSync
         SourceCheckDeposit
           .where(creator_id: user.id)
           .map do |sc|
-            c =
-              CheckDeposit.create(
-                sc
-                  .attributes
-                  .symbolize_keys
-                  .except(:id)
-                  .merge(
-                    creator_id: user.id,
-                    to_id: local_account.id,
-                    to_type: 'Account',
-                    account: local_account,
-                    tp_id: SecureRandom.hex
-                  )
-              )
+            attrs =
+              sc
+                .attributes
+                .symbolize_keys
+                .except(:id)
+                .merge(
+                  to_id: local_account.id,
+                  to_type: 'Account',
+                  account: local_account,
+                  tp_id: SecureRandom.hex
+                )
+
+            attrs[:creator_id] =
+              if attrs[:creator_id] == remote_primary.id
+                local_primary.id
+              else
+                local_partner.id
+              end
+
+            c = CheckDeposit.create
             check_deposit_map["source-#{sc.id}"] = c.id
           end
       end
