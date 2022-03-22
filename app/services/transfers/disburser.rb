@@ -103,7 +103,7 @@ module Transfers
             from: from,
             to: subaccount,
             direction: Transactions::Namer::DIRECTIONS[:internal],
-            amount_in_cents: amount_in_cents
+            amount_in_cents: effect['amount_in_cents'] || amount_in_cents
           )
 
         child =
