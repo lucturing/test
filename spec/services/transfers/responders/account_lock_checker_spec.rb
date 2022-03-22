@@ -79,32 +79,45 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
         allow_any_instance_of(CanaryMailer).to receive(:notify).and_return true
       end
 
-      it 'locks the account at the bank level' do
-        transfer.update(tp_error: 'R10')
-        expect(vault_client.account_api).to receive(:request_lock)
-          .with({ id: account.tp_id, reason: bank_lock_reason })
-          .and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                status: 200,
-                body: { account: account, errors: [] }.to_json
+      context 'bank lock' do
+        it 'locks the account at the bank level' do
+          transfer.update(tp_error: 'R10')
+          expect(vault_client.account_api).to receive(:request_lock)
+            .with({ id: account.tp_id, reason: bank_lock_reason })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  status: 200,
+                  body: { account: account, errors: [] }.to_json
+                )
               )
             )
-          )
-        subject.process
+          subject.process
+        end
+
+        it 'locks the account at the bank level' do
+          transfer.update(tp_error: 'R16')
+          expect(vault_client.account_api).to receive(:request_lock)
+            .with({ id: account.tp_id, reason: bank_lock_reason })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  status: 200,
+                  body: { account: account, errors: [] }.to_json
+                )
+              )
+            )
+          subject.process
+        end
+
+        it 'wont lock at the bank level unless error code R10 or R16' do
+          transfer.update(tp_error: 'R11')
+          expect(vault_client.account_api).to_not receive(:request_unlock)
+          subject.process
+        end
       end
 
       it 'continues if the account is already soft locked' do
-        expect(vault_client.account_api).to receive(:request_lock)
-          .with({ id: account.tp_id, reason: bank_lock_reason })
-          .and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                status: 200,
-                body: { account: account, errors: [] }.to_json
-              )
-            )
-          )
         account.update(lock_type: 'soft')
         transfer.update(tp_error: 'R02')
         r = subject.process
