@@ -80,7 +80,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
       end
 
       context 'bank lock' do
-        it 'locks the account at the bank level' do
+        it 'with code R10' do
           transfer.update(tp_error: 'R10')
           expect(vault_client.account_api).to receive(:request_lock)
             .with({ id: account.tp_id, reason: bank_lock_reason })
@@ -95,7 +95,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
           subject.process
         end
 
-        it 'locks the account at the bank level' do
+        it 'with code R16' do
           transfer.update(tp_error: 'R16')
           expect(vault_client.account_api).to receive(:request_lock)
             .with({ id: account.tp_id, reason: bank_lock_reason })
@@ -125,7 +125,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
         expect(r.context).to eq 'warn'
       end
 
-      it 'when the first transfer is returned with a corresponding r-code' do
+      it 'when the first transfer is returned with a corresponding r code' do
         transfer.update(tp_error: 'R02', status: 'returned')
         r = subject.process
         expect(r.event).to eq 'account_auto_locked'
