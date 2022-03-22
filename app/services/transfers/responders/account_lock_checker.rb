@@ -44,7 +44,6 @@ module Transfers
         elsif real_bad_fail?
           should_lock = true
           reason = 'Transfer returned for account with the forbidden code'
-          lock_at_bank
         end
 
         return unless should_lock && is_idempotent?
@@ -64,6 +63,7 @@ module Transfers
         )
 
         lock_account(reason: reason)
+        lock_at_bank if real_bad_fail?
 
         SystemLog.create(
           context: 'warn',
