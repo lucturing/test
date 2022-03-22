@@ -63,6 +63,11 @@ module Transfers
         )
 
         lock_account(reason: reason)
+        account.vault_client.account_api.request_lock(
+          id: account.tp_id,
+          reason: 'transactions_being_investigated_ACH'
+        )
+
         SystemLog.create(
           context: 'warn',
           event: 'account_auto_locked',
