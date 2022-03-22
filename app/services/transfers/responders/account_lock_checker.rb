@@ -4,6 +4,7 @@ module Transfers
       FIRST_LOCK_CODES = %w[R02 R03 R04 R20]
       HARD_LOCK_CODES = %w[R10 R16]
       ELIGIBLE_TYPES = %w[ach_credit ach_debit]
+      BANK_LOCK_REASON = 'transactions_being_investigated_ACH'
 
       attr_reader :xfer
       delegate :id, :tp_error, :account, to: :xfer
@@ -106,7 +107,7 @@ module Transfers
       def lock_at_bank
         account.vault_client.account_api.request_lock(
           id: account.tp_id,
-          reason: 'transactions_being_investigated_ACH'
+          reason: BANK_LOCK_REASON
         )
       end
     end
