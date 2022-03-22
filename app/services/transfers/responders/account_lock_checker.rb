@@ -44,6 +44,7 @@ module Transfers
         elsif real_bad_fail?
           should_lock = true
           reason = 'Transfer returned for account with the forbidden code'
+          lock_at_bank
         end
 
         return unless should_lock && is_idempotent?
@@ -63,10 +64,6 @@ module Transfers
         )
 
         lock_account(reason: reason)
-        account.vault_client.account_api.request_lock(
-          id: account.tp_id,
-          reason: 'transactions_being_investigated_ACH'
-        )
 
         SystemLog.create(
           context: 'warn',
@@ -104,6 +101,13 @@ module Transfers
         Accounts::Locker
           .new(account: account, lock_type: 'hard', reason: reason)
           .lock(lock_causing_object: xfer)
+      end
+
+      def lock_at_bank
+        account.vault_client.account_api.request_lock(
+          id: account.tp_id,
+          reason: 'transactions_being_investigated_ACH'
+        )
       end
     end
   end

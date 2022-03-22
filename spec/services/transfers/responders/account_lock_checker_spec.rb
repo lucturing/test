@@ -112,7 +112,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
 
         it 'wont lock at the bank level unless error code R10 or R16' do
           transfer.update(tp_error: 'R11')
-          expect(vault_client.account_api).to_not receive(:request_unlock)
+          expect(vault_client.account_api).to_not receive(:request_lock)
           subject.process
         end
       end
