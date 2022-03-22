@@ -466,6 +466,57 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
             }
           )
         end
+
+        context 'returned' do
+          let!(:te1) do
+            create :tran_event,
+                   amount_in_cents: 225_00,
+                   check_deposit: check_deposit,
+                   extended_timestamp: 3.days.ago.beginning_of_minute
+          end
+          let!(:te2) do
+            create :tran_event,
+                   amount_in_cents: 410_00,
+                   check_deposit: check_deposit,
+                   extended_timestamp: 2.days.ago.beginning_of_minute
+          end
+          let!(:te3) do
+            create :tran_event,
+                   amount_in_cents: -635_00,
+                   check_deposit: check_deposit,
+                   extended_timestamp: 2.days.ago.beginning_of_minute
+          end
+
+          it 'contains the correct status line items' do
+            expect(subject.timeline).to contain_exactly(
+              {
+                description:
+                  "#{tran.check_deposit.creator.first_name} deposited a check",
+                timestamp: check_deposit.submitted_at,
+                position: 1,
+                active: false
+              },
+              {
+                description: '$225.00 released',
+                timestamp: te1.extended_timestamp,
+                position: 2,
+                active: false
+              },
+              {
+                description: '$410.00 released',
+                timestamp: te2.extended_timestamp,
+                position: 3,
+                active: false
+              },
+              {
+                description: '- $635.00 reversed',
+                timestamp: te3.extended_timestamp,
+                position: 4,
+                active: true
+              }
+            )
+          end
+        end
       end
 
       context 'without all funds released' do
