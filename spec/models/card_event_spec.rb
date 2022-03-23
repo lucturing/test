@@ -7,10 +7,12 @@
 #  atm_network              :string
 #  atm_network_fee_in_cents :integer
 #  currency                 :string
+#  decline_reason           :string
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
 #  message_type             :string           not null
 #  network                  :string
+#  network_created_at       :datetime
 #  processor                :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
