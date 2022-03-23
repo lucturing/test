@@ -3,5 +3,5 @@ Card
   .distinct(:user_id)
   .pluck(:user_id)
   .map do |id|
-    Users::HiveSubscribeJob.perform_later(id: u.id, segments: ['funding'])
+    Users::HiveSubscribeJob.perform_later(id: id, segments: ['funding'])
   end
