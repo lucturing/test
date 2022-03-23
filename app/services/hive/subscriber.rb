@@ -112,7 +112,9 @@ module Hive
             .sort
             .first
             &.to_date
-            &.iso8601
+            &.iso8601,
+        jc_physical_cards_issued_on:
+          user.accounts.minimum(:cards_issued_at)&.to_date&.iso8601
       }
     end
 
