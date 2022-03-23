@@ -8,13 +8,12 @@ module Activity
       end
 
       def process
-        # deposit
-        #   .account
-        #   .users
-        #   .each do |u|
-        #     CheckDepositMailer.submitted(check_deposit: deposit, user: u)
-        #       .deliver
-        #   end
+        deposit
+          .account
+          .users
+          .each do |u|
+            CheckDepositMailer.pending(check_deposit: deposit, user: u).deliver
+          end
       end
 
       def process_async
