@@ -40,10 +40,19 @@
 class CheckDeposit < ApplicationRecord
   include ApplicationHelper
 
-  LOWER_AMOUNT_BOUNDARY_IN_CENTS = 22_500
-  UPPER_AMOUNT_BOUNDARY_IN_CENTS = 552_500
+  LOWER_AMOUNT_BOUNDARY_IN_CENTS = 225_00
+  UPPER_AMOUNT_BOUNDARY_IN_CENTS = 5525_00
+  PENDING_STATUS = 'pending'
+  SUBMITTED_STATUS = 'submitted'
+  SENT_STATUS = 'sent'
   ERRORED_STATUS = 'error'
-  SUBMITTED_STATUSES = ['sent', 'returned', 'submitted', ERRORED_STATUS]
+  RETURNED_STATUS = 'returned'
+  SUBMITTED_STATUSES = [
+    SENT_STATUS,
+    RETURNED_STATUS,
+    SUBMITTED_STATUS,
+    ERRORED_STATUS
+  ]
 
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true

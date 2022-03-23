@@ -1,106 +1,63 @@
 module CheckDeposits
   class Updater
-    attr_accessor :obj
+    attr_accessor :deposit, :previous_status
 
     def initialize(check_deposit:)
-      @obj = check_deposit
+      @deposit = check_deposit
     end
 
     def tp_data
       @tp_data ||=
         # if HiddenTemple::Client.online?
         #   OpenStruct.new(
-        #     HiddenTemple::CheckDeposit.new(check_deposit: obj).retrieve
+        #     HiddenTemple::CheckDeposit.new(check_deposit: deposit).retrieve
         #   )
         # else
-        obj.upstream_data
+        deposit.upstream_data
       # end
     end
 
     # if the check deposit was created in the last 5 mins, we're still waiting on initial errors from
     # CheckAlt and TP. Using 5 mins to allow for user uploading check images time.
     def newly_created?
-      (Time.current - 5.minutes) < obj.created_at
+      (Time.current - 5.minutes) < deposit.created_at
     end
 
     def process
-      previous_status = obj.tp_status
+      @previous_status = deposit.tp_status
 
       return false unless tp_data && tp_data['status'].present?
 
-      obj.tp_status = tp_data['status']
-      obj.amount_in_cents = (BigDecimal(tp_data['amount']) * 100).to_i
-      obj.tp_error = tp_data['error']
-      obj.sent_at = Time.current if obj.tp_status == 'sent' && !obj.sent_at
+      deposit.tp_status = tp_data['status']
+      deposit.amount_in_cents = (BigDecimal(tp_data['amount']) * 100).to_i
+      deposit.tp_error = tp_data['error']
+      deposit.sent_at = Time.current if deposit.tp_status == 'sent' &&
+        !deposit.sent_at
 
-      obj.save
-      obj.update_release_status
-      return true if obj.no_error_notify
+      deposit.save
+      deposit.update_release_status
+      return true if deposit.no_error_notify
+      return true unless status_changed?
 
-      if previous_status != 'error' && obj.tp_status == 'error'
-        unless newly_created?
-          ikey =
-            begin
-              IdempotencyKey.create(
-                key: "check-deposit-error-#{obj.id}",
-                location: self.class.name
-              )
-            rescue ActiveRecord::RecordNotUnique
-              nil
-            end
-          if ikey&.persisted?
-            ActivityEvent.create(
-              user: obj.creator,
-              event: Activity::CheckDeposits::DepositError::EVENT,
-              meta: {
-                id: obj.id
-              }
-            )
-          end
-        end
-        CheckDeposits::Responders::AccountLockChecker.new(check_deposit: obj)
-          .process
-      elsif previous_status != 'returned' && obj.tp_status == 'returned'
-        ikey =
-          begin
-            IdempotencyKey.create(
-              key: "check-deposit-returned-#{obj.id}",
-              location: self.class.name
-            )
-          rescue ActiveRecord::RecordNotUnique
-            nil
-          end
-        if ikey&.persisted?
-          ActivityEvent.create(
-            user: obj.creator,
-            event: Activity::CheckDeposits::ReturnedError::EVENT,
-            meta: {
-              id: obj.id
-            }
-          )
-        end
-      elsif previous_status != 'submitted' && obj.tp_status == 'submitted' &&
-            !obj.notifications_sent_at
-        ikey =
-          begin
-            IdempotencyKey.create(
-              key: "check-deposit-submitted-#{obj.id}",
-              location: self.class.name
-            )
-          rescue ActiveRecord::RecordNotUnique
-            nil
-          end
-        if ikey&.persisted?
-          ActivityEvent.create(
-            user: obj.creator,
-            event: Activity::CheckDeposits::Submitted::EVENT,
-            meta: {
-              id: obj.id
-            }
-          )
-          obj.update(notifications_sent_at: Time.current)
-        end
+      notifier =
+        CheckDeposits::Responders::StatusChangeNotifier.new(
+          check_deposit: deposit
+        )
+
+      if deposit.tp_status == 'error'
+        notifier.process unless newly_created?
+        CheckDeposits::Responders::AccountLockChecker.new(
+          check_deposit: deposit
+        ).process
+      else
+        notifier.process
       end
+    end
+
+    private
+
+    def status_changed?
+      previous_status != deposit.tp_status
     end
   end
 end
