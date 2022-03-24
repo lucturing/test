@@ -114,7 +114,12 @@ module Hive
             &.to_date
             &.iso8601,
         jc_physical_cards_issued_on:
-          user.accounts.minimum(:cards_issued_at)&.to_date&.iso8601
+          user
+            .accounts
+            .where.not(cards_issued_at: nil)
+            .minimum(:cards_issued_at)
+            &.to_date
+            &.iso8601
       }
     end
 
