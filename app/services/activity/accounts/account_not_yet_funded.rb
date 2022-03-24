@@ -131,6 +131,14 @@ module Activity
           'Tap here to get started funding your Zeta account'
         end
       end
+
+      def in_instant_issue_test?
+        @in_instant_issue_test ||=
+          account.product_test_participant?(
+            test_name: ProductTests::Name::FUNDING_FLOW_V5_5,
+            variant: 'test_b'
+          )
+      end
     end
   end
 end
