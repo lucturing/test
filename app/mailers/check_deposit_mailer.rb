@@ -46,7 +46,7 @@ class CheckDepositMailer < ApplicationMailer
     mail(
       to: @user.delivery_email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: "#{@creator_possessive} check was submitted"
+      subject: "#{@creator_possessive.capitalize} check was submitted"
     )
   end
 
