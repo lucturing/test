@@ -8,13 +8,13 @@ module CheckDeposits
 
     def tp_data
       @tp_data ||=
-        # if HiddenTemple::Client.online?
-        #   OpenStruct.new(
-        #     HiddenTemple::CheckDeposit.new(check_deposit: deposit).retrieve
-        #   )
-        # else
-        deposit.upstream_data
-      # end
+        if HiddenTemple::Client.online?
+          OpenStruct.new(
+            HiddenTemple::CheckDeposit.new(check_deposit: deposit).retrieve
+          )
+        else
+          deposit.upstream_data
+        end
     end
 
     # if the check deposit was created in the last 5 mins, we're still waiting on initial errors from
