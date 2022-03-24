@@ -43,6 +43,7 @@ module Types
     field :team_name, String, null: true
     field :teams, [Types::AdminTeamType], null: true
     field :user_type, String, null: true
+    field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
 
     field :tp_id,
           String,
