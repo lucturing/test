@@ -1,6 +1,4 @@
 container{style="background-color: #F8F8F8;"}
-  
-
   row
     columns
       p Hi #{@user.first_name},
@@ -14,14 +12,7 @@ container{style="background-color: #F8F8F8;"}
       p 
         | Click below to view the check. If you have any questions or need 
         | assistance, send us a message.
-      p
-        ' Hi #{@user.first_name},
-        br
-        br
-        ' The #{cents_to_dollars_string(@check_deposit.amount_in_cents)} check #{@is_creator ? 'you' : @check_deposit.creator.first_name} submitted is processing. Don't destroy your check; it can take 5 business days to process. Click below to view the check. If you have any questions or need assistance, send us a message.
       spacer{size="16"}
       p Your Zeta Concierge
       br
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Check"}
-
-      
