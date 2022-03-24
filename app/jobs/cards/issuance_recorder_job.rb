@@ -45,6 +45,11 @@ module Cards
       unless account.cards_issued_at
         account.update(cards_issued_at: Time.current)
       end
+      account.users.each do |u|
+        Users::HiveSubscribeJob
+          .set(wait_until: 1.minute.from_now)
+          .perform_later(id: u.id, segments: ['funding'])
+      end
     end
   end
 end
