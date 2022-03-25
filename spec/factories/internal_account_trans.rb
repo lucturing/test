@@ -9,7 +9,7 @@
 #  date                     :date             not null
 #  desc                     :string
 #  extended_timestamp       :datetime
-#  external_type            :string           not null
+#  external_type            :string
 #  fingerprint              :string
 #  related_transfer_ids     :text             default([]), not null, is an Array
 #  summary                  :string
