@@ -50,6 +50,9 @@ module Transferrable
       scope provider.to_sym, -> { where(provider: provider) }
     end
 
+    scope :ach_debit,
+          -> { ach.where(limit_type: LimitRestriction::ACH_DEBIT_KEY) }
+
     def ensure_provider_and_limit
       set_provider
       set_limit_type
