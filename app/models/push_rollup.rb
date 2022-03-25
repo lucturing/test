@@ -91,7 +91,7 @@ class PushRollup < ApplicationRecord
         ExpoAdapter.new.deliver(args)
       else
         # send via FCM
-        FcmAdapter.new(args)
+        FcmAdapter.new(args).deliver
       end
     end
     if deliveries.empty?
