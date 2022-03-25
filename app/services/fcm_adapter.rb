@@ -136,12 +136,12 @@ class FcmAdapter
     elsif response[:status_code] == 404
       # device token is deactivated / no longer exists
       PushNotificationLog.create(
-        payload: args,
+        payload: formatted_params,
         response: {
           exception: error,
           action: 'deactivating token'
         },
-        token: args[:to],
+        token: formatted_params[:token],
         push_rollup_id: rollup&.id
       )
       DeviceToken.find_by(token: token)&.deactivate!
