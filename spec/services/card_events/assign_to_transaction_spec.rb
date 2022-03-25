@@ -4,7 +4,10 @@ RSpec.describe CardEvents::AssignToTransaction do
   describe '#process' do
     let(:trace_id) { SecureRandom.uuid }
     let!(:auth_card_event) do
-      create :card_event, :auth_request, trace_id: trace_id
+      create :card_event,
+             :auth_request,
+             trace_id: trace_id,
+             merchant: create(:merchant)
     end
     let!(:capture_card_event) do
       create :card_event, :auth_capture, trace_id: trace_id
@@ -25,6 +28,10 @@ RSpec.describe CardEvents::AssignToTransaction do
             a_collection_containing_exactly(auth_card_event, capture_card_event)
           )
       )
+    end
+
+    it 'updates the transactions location' do
+      expect { subject.process }.to change { tx.reload.merchant_location }
     end
   end
 end

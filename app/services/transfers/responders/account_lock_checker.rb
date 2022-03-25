@@ -4,6 +4,7 @@ module Transfers
       FIRST_LOCK_CODES = %w[R02 R03 R04 R20]
       HARD_LOCK_CODES = %w[R10 R16]
       ELIGIBLE_TYPES = %w[ach_credit ach_debit]
+      BANK_LOCK_REASON = 'transactions_being_investigated_ACH'
 
       attr_reader :xfer
       delegate :id, :tp_error, :account, to: :xfer
@@ -63,6 +64,8 @@ module Transfers
         )
 
         lock_account(reason: reason)
+        lock_at_bank if real_bad_fail?
+
         SystemLog.create(
           context: 'warn',
           event: 'account_auto_locked',
@@ -99,6 +102,13 @@ module Transfers
         Accounts::Locker
           .new(account: account, lock_type: 'hard', reason: reason)
           .lock(lock_causing_object: xfer)
+      end
+
+      def lock_at_bank
+        account.vault_client.account_api.request_lock(
+          id: account.tp_id,
+          reason: BANK_LOCK_REASON
+        )
       end
     end
   end

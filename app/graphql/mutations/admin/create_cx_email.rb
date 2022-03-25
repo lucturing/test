@@ -98,6 +98,8 @@ module Mutations
           email.reload
           email.deliver
 
+          conversation.update(code: Conversation::SUPPORT_CODE, helpdesk: true)
+
           AdminLog.create(
             action: 'Mutations::Admin::CreateCxEmail',
             params: {

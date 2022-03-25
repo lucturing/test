@@ -651,7 +651,7 @@ class Account < ApplicationRecord
   end
 
   def update_user_trackers
-    segments = []
+    segments = ['application']
     segments << 'balance' if saved_change_to_last_current_balance?
     if saved_change_to_initially_funded_at? ||
          saved_change_to_first_transfer_scheduled_at?

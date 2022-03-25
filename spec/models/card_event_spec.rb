@@ -7,10 +7,12 @@
 #  atm_network              :string
 #  atm_network_fee_in_cents :integer
 #  currency                 :string
+#  decline_reason           :string
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
 #  message_type             :string           not null
 #  network                  :string
+#  network_created_at       :datetime
 #  processor                :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
@@ -37,5 +39,30 @@
 require 'rails_helper'
 
 RSpec.describe CardEvent, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  subject { create :card_event }
+
+  describe '#merchant_location' do
+    context 'when merchant is blank' do
+      it 'is nil' do
+        expect(subject.merchant_location).to be_nil
+      end
+    end
+
+    context 'when merchant exists' do
+      subject do
+        create :card_event,
+               merchant:
+                 create(
+                   :merchant,
+                   city: 'New Bork',
+                   state: 'NJ',
+                   postal_code: '12345'
+                 )
+      end
+
+      it 'is a string representation of the merchant location' do
+        expect(subject.merchant_location).to eq 'New Bork, NJ 12345 US'
+      end
+    end
+  end
 end

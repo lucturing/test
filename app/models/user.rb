@@ -553,7 +553,8 @@ class User < ApplicationRecord
   end
 
   def formatted_timezone
-    ActiveSupport::TimeZone[timezone]&.to_s if timezone.present?
+    return nil unless timezone
+    ActiveSupport::TimeZone[timezone].now.zone
   end
 
   def first_product

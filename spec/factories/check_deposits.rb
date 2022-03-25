@@ -42,8 +42,8 @@ FactoryBot.define do
     creator_id { 1 }
     to { create(:account) }
     amount_in_cents { 1 }
-    memo { 'MyString' }
-    tp_id { 'MyString' }
+    memo { 'Hi a memo' }
+    tp_id { "chk_dep_#{SecureRandom.uuid}" }
     submitted_at { '2020-10-27 11:54:35' }
   end
 end

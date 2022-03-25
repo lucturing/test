@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_03_01_210822) do
+ActiveRecord::Schema.define(version: 2022_03_23_160428) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -143,6 +143,7 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.integer "consecutive_overdraft_days", default: 0, null: false
     t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
     t.datetime "qualified_for_referral_full_conversion_at"
+    t.string "closure_workflow", default: "standard"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -589,6 +590,8 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.integer "atm_network_fee_in_cents"
     t.bigint "tran_event_id"
     t.bigint "tran_id"
+    t.string "decline_reason"
+    t.datetime "network_created_at"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
@@ -782,6 +785,19 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.string "cta_text"
     t.string "cta_location"
     t.index ["app_version"], name: "index_content_updates_on_app_version"
+  end
+
+  create_table "conversation_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "conversation_category_conversations", force: :cascade do |t|
+    t.integer "conversation_id"
+    t.integer "conversation_category_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "conversations", force: :cascade do |t|
@@ -2009,11 +2025,15 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.boolean "interest", default: false, null: false
     t.string "tp_issued_check_id"
     t.boolean "internal_adjustment", default: false, null: false
+    t.string "merchant_location"
+    t.bigint "card_id"
+    t.jsonb "status_timeline", default: [], null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["card_event_id"], name: "index_trans_on_card_event_id"
+    t.index ["card_id"], name: "index_trans_on_card_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
@@ -2106,6 +2126,7 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.string "fraud_risk_status"
     t.integer "from_balance_in_cents_at_create"
     t.string "memo"
+    t.boolean "bypass_account_locked", default: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

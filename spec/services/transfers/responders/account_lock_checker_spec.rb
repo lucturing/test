@@ -1,6 +1,7 @@
 require 'rails_helper'
 
-RSpec.describe Transfers::Responders::AccountLockChecker do
+RSpec.describe Transfers::Responders::AccountLockChecker,
+               :include_vault_client do
   let!(:account) { create(:account) }
   let!(:user) { account.users.first }
   let!(:rel) do
@@ -25,6 +26,19 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
 
   let(:account_locked_event) do
     user.activity_events.find_by(event: Activity::Users::AccountLocked::EVENT)
+  end
+
+  let(:bank_lock_reason) { 'transactions_being_investigated_ACH' }
+
+  let(:allow_lock_api) do
+    allow(vault_client.account_api).to receive(:request_lock).and_return(
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(
+          status: 200,
+          body: { account: account, errors: [] }.to_json
+        )
+      )
+    )
   end
 
   describe '#new' do
@@ -60,8 +74,47 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
       let(:account) { create(:account) }
 
       before do
+        allow_lock_api
         allow_any_instance_of(CxEmail).to receive(:deliver).and_return true
         allow_any_instance_of(CanaryMailer).to receive(:notify).and_return true
+      end
+
+      context 'bank lock' do
+        it 'with code R10' do
+          transfer.update(tp_error: 'R10')
+          expect(vault_client.account_api).to receive(:request_lock)
+            .with({ id: account.tp_id, reason: bank_lock_reason })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  status: 200,
+                  body: { account: account, errors: [] }.to_json
+                )
+              )
+            )
+          subject.process
+        end
+
+        it 'with code R16' do
+          transfer.update(tp_error: 'R16')
+          expect(vault_client.account_api).to receive(:request_lock)
+            .with({ id: account.tp_id, reason: bank_lock_reason })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  status: 200,
+                  body: { account: account, errors: [] }.to_json
+                )
+              )
+            )
+          subject.process
+        end
+
+        it 'wont lock at the bank level unless error code R10 or R16' do
+          transfer.update(tp_error: 'R11')
+          expect(vault_client.account_api).to_not receive(:request_lock)
+          subject.process
+        end
       end
 
       it 'continues if the account is already soft locked' do
@@ -72,7 +125,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
         expect(r.context).to eq 'warn'
       end
 
-      it 'when the first transfer is returned with a corresponding r-code' do
+      it 'when the first transfer is returned with a corresponding r code' do
         transfer.update(tp_error: 'R02', status: 'returned')
         r = subject.process
         expect(r.event).to eq 'account_auto_locked'

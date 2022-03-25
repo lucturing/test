@@ -20,6 +20,7 @@
 #  interest                     :boolean          default(FALSE), not null
 #  internal_adjustment          :boolean          default(FALSE), not null
 #  merchant_hold_expires_at     :datetime
+#  merchant_location            :string
 #  name                         :string           not null
 #  occurred_at                  :datetime
 #  original_category            :string           default("other expense"), not null
@@ -31,6 +32,7 @@
 #  recurring_transfer_frequency :string
 #  related_transfer_ids         :text             default([]), not null, is an Array
 #  release_hold_on              :date
+#  status_timeline              :jsonb            not null
 #  tp_type                      :string           default("purchase"), not null
 #  type_source                  :string
 #  wire                         :string
@@ -39,6 +41,7 @@
 #  account_id                   :integer          not null
 #  bill_payment_id              :integer
 #  card_event_id                :integer
+#  card_id                      :bigint
 #  category_editor_id           :integer
 #  category_id                  :integer
 #  check_deposit_id             :integer
@@ -65,6 +68,7 @@
 #  index_trans_on_bank_timestamp               (bank_timestamp)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
 #  index_trans_on_card_event_id                (card_event_id)
+#  index_trans_on_card_id                      (card_id)
 #  index_trans_on_category_id                  (category_id)
 #  index_trans_on_check_deposit_id             (check_deposit_id)
 #  index_trans_on_code                         (code)
@@ -93,6 +97,12 @@ class Tran < ApplicationRecord
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
   FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/.freeze
+  TRANSFER_TYPE = 'transfer'
+  CHECK_DEPOSIT_TYPE = 'check_deposit'
+  CARD_TYPE = 'card'
+  INTEREST_TYPE = 'interest'
+  FEE_TYPE = 'fee'
+
   attr_accessor :editor
 
   belongs_to :account
@@ -104,6 +114,7 @@ class Tran < ApplicationRecord
   belongs_to :parent, optional: true, class_name: 'Tran'
 
   has_many :card_events
+  belongs_to :card, optional: true
   belongs_to :owner, optional: true, class_name: 'User', foreign_key: :owner_id
 
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
@@ -177,6 +188,7 @@ class Tran < ApplicationRecord
   before_create :ensure_category
   before_save :ensure_category
   before_save :set_internal_transfer, if: :saved_change_to_transfer_id?
+  before_save :update_status_timeline
 
   has_paper_trail only: %i[
                     amount_in_cents
@@ -191,6 +203,11 @@ class Tran < ApplicationRecord
                   ],
                   on: %i[update destroy],
                   editor: proc { |tran| tran.editor&.full_name }
+
+  def support_conversation
+    # TODO https://askzeta.atlassian.net/browse/ENG-57
+    nil
+  end
 
   def set_display_date
     return if display_date
@@ -273,6 +290,22 @@ class Tran < ApplicationRecord
     end
   end
 
+  def transaction_type
+    if interest?
+      INTEREST_TYPE
+    elsif internal_adjustment? && amount_in_cents < 0
+      FEE_TYPE
+    elsif !internal_adjustment? && transfer_id
+      TRANSFER_TYPE
+    elsif check_deposit_id
+      CHECK_DEPOSIT_TYPE
+    elsif external_trace_id
+      CARD_TYPE
+    else
+      'unknown'
+    end
+  end
+
   def user_accessible_transfer
     return nil if internal_adjustment?
 
@@ -303,5 +336,10 @@ class Tran < ApplicationRecord
 
   def is_zeta_interest?
     interest
+  end
+
+  def update_status_timeline
+    self.status_timeline =
+      Transactions::StatusTimeline::Deriver.new(tran: self).timeline
   end
 end

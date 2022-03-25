@@ -6,7 +6,18 @@ module CardEvents
     end
 
     def process
-      tx.update(card_events: card_events)
+      location = card_events.map(&:merchant_location).compact.first
+      card = card_events.map(&:card).compact.first
+
+      update_params =
+        {
+          card_events: card_events,
+          card: card,
+          merchant_location: location
+        }.merge(
+          { card: tx.card, merchant_location: tx.merchant_location }.compact
+        )
+      tx.update(update_params)
     end
 
     def card_events

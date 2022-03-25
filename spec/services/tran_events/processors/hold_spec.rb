@@ -53,7 +53,8 @@ RSpec.describe TranEvents::Processors::Hold do
         account: account,
         data: OpenStruct.new(data)
       ).and_return creator
-      expect(subject.process.is_a?(Tran)).to eq true
+
+      expect(subject.process).to have_attributes(class: Tran)
       expect(tran_event.reload.processed_at).to_not eq nil
       expect(tran_event.tran).to_not eq nil
       expect(tran_event.tran.pending).to eq true

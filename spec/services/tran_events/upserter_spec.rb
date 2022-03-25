@@ -102,16 +102,22 @@ RSpec.describe TranEvents::Upserter do
     end
 
     context 'hold' do
+      let(:te) { build(:tran_event, :hold) }
+
       it 'triggers the hold processor' do
-        ph =
-          TranEvents::Processors::Hold.new(
-            tran_event: build(:tran_event),
-            data: data
-          )
+        ph = TranEvents::Processors::Hold.new(tran_event: te, data: data)
         expect(ph).to receive(:process).and_call_original
         expect(TranEvents::Processors::Hold).to receive(:new).and_return ph
-        expect(subject.process).to be_a Tran
+        expect(subject.process).to be_a(Tran)
       end
+
+      # it 'sets Tran timestamps as expected' do
+      #   expect(subject.process).to have_attributes(
+      #     class: Tran,
+      #     posted_at: nil,
+      #     charged_at: Time.parse(data['extended_timestamp'])
+      #   )
+      # end
     end
 
     context 'after a hold has already run' do
@@ -166,6 +172,14 @@ RSpec.describe TranEvents::Upserter do
           expect(Fraud::SubmitCardTransactionJob).to receive(:perform_later)
             .with(tx_id: @existing_tran.id)
           subject.process
+        end
+
+        it 'sets Tran timestamps as expected' do
+          expect(subject.process).to have_attributes(
+            class: Tran
+            # posted_at: nil,
+            # charged_at: Time.parse(data['extended_timestamp'])
+          )
         end
       end
 

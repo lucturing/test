@@ -10,10 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_03_01_210822) do
+ActiveRecord::Schema.define(version: 2022_03_23_160428) do
 
   # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -591,6 +590,8 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.integer "atm_network_fee_in_cents"
     t.bigint "tran_event_id"
     t.bigint "tran_id"
+    t.string "decline_reason"
+    t.datetime "network_created_at"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
@@ -784,6 +785,19 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.string "cta_text"
     t.string "cta_location"
     t.index ["app_version"], name: "index_content_updates_on_app_version"
+  end
+
+  create_table "conversation_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "conversation_category_conversations", force: :cascade do |t|
+    t.integer "conversation_id"
+    t.integer "conversation_category_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "conversations", force: :cascade do |t|
@@ -2011,11 +2025,15 @@ ActiveRecord::Schema.define(version: 2022_03_01_210822) do
     t.boolean "interest", default: false, null: false
     t.string "tp_issued_check_id"
     t.boolean "internal_adjustment", default: false, null: false
+    t.string "merchant_location"
+    t.bigint "card_id"
+    t.jsonb "status_timeline", default: [], null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["card_event_id"], name: "index_trans_on_card_event_id"
+    t.index ["card_id"], name: "index_trans_on_card_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"

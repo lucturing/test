@@ -54,7 +54,7 @@ gem 'will_paginate'
 gem 'redis-mutex'
 gem 'store_base_sti_class'
 gem 'mock_redis'
-gem 'scenic'
+gem 'scenic', '>= 1.6.0'
 # User agent string parsing
 gem 'browser'
 

@@ -38,7 +38,7 @@ RSpec.describe TranEvents::Processors::Clearance do
     )
   end
 
-  let(:tran_event) do
+  let!(:tran_event) do
     create(
       :tran_event,
       account: account,
@@ -66,6 +66,35 @@ RSpec.describe TranEvents::Processors::Clearance do
       expect(tran_event.tran.name).to eq 'my name'
       expect(tran_event.tran.archived_at).to eq nil
       expect(tran_event.tran.archived_reason).to eq nil
+    end
+
+    it 'sets charged_at correctly' do
+      # expect(subject.process).to have_attributes(
+      #   class: Tran,
+      #   id: tx.id,
+      #   posted_at: tran_event.extended_timestamp,
+      #   charged_at: tran_event.extended_timestamp
+      # )
+    end
+
+    context 'prior tran events exist for trace ID' do
+      let!(:prior_te) do
+        create :tran_event,
+               :hold,
+               trace_id: data['trace_id'],
+               extended_timestamp: '2021-08-29T14:52:18Z'
+      end
+
+      let!(:prior_clearance_te) do
+        create :tran_event,
+               :withdrawal,
+               trace_id: data['trace_id'],
+               extended_timestamp: '2021-08-30T14:52:18Z'
+      end
+
+      it 'sets posted_at and charged_at correctly' do
+        expect(subject.process).to have_attributes(class: Tran, id: tx.id)
+      end
     end
   end
 end

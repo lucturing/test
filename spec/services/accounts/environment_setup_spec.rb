@@ -3,6 +3,19 @@ require 'rails_helper'
 RSpec.describe Accounts::EnvironmentSetup do
   let(:account) { create(:account, skip_environment_setup: false) }
 
+  before do
+    account
+      .account_application
+      .users
+      .map do |owner|
+        Accounts::OwnerAssigner.new(
+          account: account,
+          user: owner,
+          async_owner_sync: true
+        ).process
+      end
+  end
+
   subject { described_class.new(account: account) }
 
   describe '#process', :include_vault_client do
@@ -49,6 +62,49 @@ RSpec.describe Accounts::EnvironmentSetup do
       it 'adds the account to active account-level product tests' do
         subject.process
         expect(account.product_tests).to contain_exactly active_product_test
+      end
+
+      context 'ProductTest funding_flow_v5.5' do
+        let!(:active_product_test) do
+          create :product_test,
+                 :active,
+                 scope: :account,
+                 assignment_method: :multivariant,
+                 name: ProductTests::Name::FUNDING_FLOW_V5_5
+        end
+
+        before do
+          allow_any_instance_of(ProductTest).to receive(:variants).and_return(
+            [variant]
+          )
+        end
+
+        context 'is participant in control' do
+          let(:variant) { 'control' }
+
+          it 'does not instantly issue physical cards' do
+            expect(account).to_not receive(:issue_cards)
+            subject.process
+          end
+        end
+
+        context 'is participant in test_a' do
+          let(:variant) { 'test_a' }
+
+          it 'does not instantly issue physical cards' do
+            expect(account).to_not receive(:issue_cards)
+            subject.process
+          end
+        end
+
+        context 'is participant in test_b' do
+          let(:variant) { 'test_b' }
+
+          it 'instantly issues physical cards' do
+            expect(account).to receive(:issue_cards)
+            subject.process
+          end
+        end
       end
     end
 
