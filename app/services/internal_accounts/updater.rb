@@ -60,7 +60,8 @@ module InternalAccounts
             external_id: d.id,
             internal_account: account,
             trace_id: d.trace_id,
-            account_balance_in_cents: (BigDecimal(d.balance) * 100).to_i,
+            account_balance_in_cents:
+              d.balance ? (BigDecimal(d.balance) * 100).to_i : nil,
             amount_in_cents: (BigDecimal(d.amount) * 100).to_i,
             check_number: d.check_number,
             date: d.date,
