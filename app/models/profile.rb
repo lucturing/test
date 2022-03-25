@@ -3,6 +3,7 @@
 # Table name: profiles
 #
 #  id                          :bigint           not null, primary key
+#  address_updated_at          :datetime
 #  anniversary                 :date
 #  citizenship                 :string
 #  city                        :string
