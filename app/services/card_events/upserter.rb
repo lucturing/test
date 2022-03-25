@@ -14,9 +14,16 @@ module CardEvents
     end
 
     def process
-      %w[trace_id message_type network processor status currency].map do |k|
-        card_event.send("#{k}=", data.send(k))
-      end
+      %w[
+        trace_id
+        message_type
+        network
+        processor
+        status
+        currency
+        decline_reason
+        network_created_at
+      ].map { |k| card_event.send("#{k}=", data.send(k)) }
 
       %w[created_at updated_at card_id bank_id org_id].map do |k|
         card_event.send("external_#{k}=", data.send(k))

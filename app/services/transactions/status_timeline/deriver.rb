@@ -99,9 +99,10 @@ module Transactions
           .tran_events
           .order(extended_timestamp: :asc)
           .map do |te|
+            action = te.amount_in_cents.positive? ? 'released' : 'reversed'
             {
               description:
-                "#{cents_to_dollars_string te.amount_in_cents} released",
+                "#{cents_to_dollars_string te.amount_in_cents} #{action}",
               timestamp: te.extended_timestamp
             }
           end
