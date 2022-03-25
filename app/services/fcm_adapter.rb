@@ -59,7 +59,7 @@ class FcmAdapter
 
   def deliverable_data
     data
-      .except(:id)
+      .except(:id, :ids)
       .merge(
         type: message_type,
         title: deliverable_title,
