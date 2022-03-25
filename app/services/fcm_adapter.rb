@@ -58,14 +58,15 @@ class FcmAdapter
   end
 
   def deliverable_data
-    data
-      .except(:id, :ids, 'id', 'ids')
-      .merge(
+    formatted_data =
+      data.merge(
         type: message_type,
         title: deliverable_title,
         body: body,
         obj_id: data[:id]
       )
+    formatted_data.map { |k, v| formatted_data[k] = v.to_s }
+    formatted_data
   end
 
   def formatted_params
