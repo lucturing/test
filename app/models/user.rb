@@ -461,7 +461,7 @@ class User < ApplicationRecord
   end
 
   def team_member?
-    cohort_id == TEAM_COHORT_ID
+    cohort_id == TEAM_COHORT_ID || email.include?('@askzeta.com')
   end
 
   def push_tokens
