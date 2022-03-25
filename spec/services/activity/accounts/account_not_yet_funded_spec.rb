@@ -198,8 +198,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
           user: user,
-          title: 'Don’t miss out on the full experience:',
-          subtitle: 'Fund your account and get your Zeta Joint Cards',
+          title: '🚨 Action Required: Debit Cards Pending',
+          subtitle: 'Tap for more info',
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -207,8 +207,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(PushNotifications::Creator).to receive(:new)
           .with(
             user: user,
-            title: 'Don’t miss out on the full experience:',
-            body: 'Fund your account and get your Zeta Joint Cards',
+            title: '🚨 Action Required: Debit Cards Pending',
+            body: 'Tap for more info',
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -276,8 +276,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
           user: user,
-          title: '🚨 Action Required: Debit Cards Pending',
-          subtitle: 'Tap for more info',
+          title: 'Don’t miss out on the full experience:',
+          subtitle: 'Fund your account and get your Zeta Joint Cards',
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -285,8 +285,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(PushNotifications::Creator).to receive(:new)
           .with(
             user: user,
-            title: '🚨 Action Required: Debit Cards Pending',
-            body: 'Tap for more info',
+            title: 'Don’t miss out on the full experience:',
+            body: 'Fund your account and get your Zeta Joint Cards',
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
