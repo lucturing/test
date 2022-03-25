@@ -37,6 +37,44 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    context 'Transfer risk assessment' do
+      [Maintenance::Tasks::RISK_ASSESSMENT_STANDARD_HOUR].map do |i|
+        it "enqueues the standard batch job on the #{i} hour" do
+          expect(Fraud::AssessTransferRiskJob).to receive(:perform_later).with(
+            service: :standard
+          )
+          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+
+      ((0..23).to_a - [Maintenance::Tasks::RISK_ASSESSMENT_STANDARD_HOUR])
+        .map do |i|
+        it "doesnt enqueue the standard batch job on the #{i} hour" do
+          expect(Fraud::AssessTransferRiskJob).to_not(
+            receive(:perform_later).with(service: :standard)
+          )
+          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+
+      ((0..24).to_a).map do |i|
+        if i == Maintenance::Tasks::RISK_ASSESSMENT_SAMEDAY_HOUR
+          it "enqueues the sameday batch job on the #{i} hour" do
+            expect(Fraud::AssessTransferRiskJob).to receive(:perform_later)
+              .with(service: :sameday)
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        else
+          it "doesnt enqueue the sameday batch job on the #{i} hour" do
+            expect(Fraud::AssessTransferRiskJob).to_not(
+              receive(:perform_later).with(service: :sameday)
+            )
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        end
+      end
+    end
+
     context 'Transfer Digest Mailer Processing' do
       [Maintenance::Tasks::TRANSFER_DIGEST_HOUR].map do |i|
         it "enqueues the transfer digest mailer job on the #{i} hour" do
