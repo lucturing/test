@@ -140,7 +140,7 @@ class FcmAdapter
     else
       # raise to sentry cuz i dunno
       Raven.capture_message(
-        FcmAdapter::UnhandledError,
+        FcmAdapter::UnhandledError.new('FM could not send push notification'),
         extra: response,
         level: :debug
       )
