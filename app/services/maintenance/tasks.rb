@@ -10,6 +10,8 @@ module Maintenance
     STATUS_UPDATE_HOURS = [0, 4, 8, 12, 16, 20]
     TRANSFER_DIGEST_HOUR = TRANSFER_STANDARD_HOUR + 1
     PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
+    RISK_ASSESSMENT_STANDARD_HOUR = TRANSFER_STANDARD_HOUR - 1
+    RISK_ASSESSMENT_SAMEDAY_HOUR = TRANSFER_SAMEDAY_HOUR - 1
 
     PAY_SOMEONE_NOTIF_HOUR = 5
     DOC_REQ_REMINDER_HOUR = 8 # 8a PT, 11a ET
@@ -24,6 +26,14 @@ module Maintenance
     def run_hourly
       if p_time.hour == DAY_ROLLOVER_HOUR
         ::Tasks::DailyRolloverJob.perform_later
+      end
+
+      if p_time.hour == RISK_ASSESSMENT_STANDARD_HOUR
+        Fraud::AssessTransferRiskJob.perform_later(service: :standard)
+      end
+
+      if p_time.hour == RISK_ASSESSMENT_SAMEDAY_HOUR
+        Fraud::AssessTransferRiskJob.perform_later(service: :sameday)
       end
 
       if p_time.hour == TRANSFER_STANDARD_HOUR
