@@ -3,7 +3,7 @@ class ExpoAdapter
     token:,
     title:,
     body:,
-    type:,
+    message_type:,
     data: {},
     priority: 'default',
     rollup: nil
@@ -14,7 +14,12 @@ class ExpoAdapter
       title: deliverable_title(title),
       body: body,
       priority: priority,
-      data: data.merge(type: type, title: deliverable_title(title), body: body)
+      data:
+        data.merge(
+          type: message_type,
+          title: deliverable_title(title),
+          body: body
+        )
     }
     if data.with_indifferent_access['badge_count']
       args[:badge] = data.with_indifferent_access['badge_count']

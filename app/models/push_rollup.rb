@@ -31,9 +31,9 @@ class PushRollup < ApplicationRecord
   def enqueue_for_delivery(deliver_at: nil)
     return if enqueued_at.present?
     update(status: 'scheduling')
-    PushNotifications::RollupScheduler.new(push_rollup: self).enqueue(
-      deliver_at: deliver_at
-    )
+    PushNotifications::RollupScheduler
+      .new(push_rollup: self)
+      .enqueue(deliver_at: deliver_at)
   end
 
   def deliver
@@ -52,10 +52,6 @@ class PushRollup < ApplicationRecord
 
     update(update_args)
     status == 'delivered'
-  end
-
-  def expo_adapter
-    @expo_adapter ||= ExpoAdapter.new
   end
 
   def title
@@ -81,16 +77,22 @@ class PushRollup < ApplicationRecord
   def deliver_to_push_tokens
     deliveries = []
     user.push_tokens.map do |token|
-      deliveries <<
-        expo_adapter.deliver(
-          token: token,
-          title: delivered_title,
-          body: delivered_body,
-          type: event,
-          data: delivered_meta,
-          rollup: self,
-          priority: priority
-        )
+      args = {
+        token: token,
+        title: delivered_title,
+        body: delivered_body,
+        message_type: event,
+        data: delivered_meta,
+        rollup: self,
+        priority: priority
+      }
+      deliveries << if token.include?('Exponent')
+        # send via Expo
+        ExpoAdapter.new.deliver(args)
+      else
+        # send via FCM
+        FcmAdapter.new(args).deliver
+      end
     end
     if deliveries.empty?
       'no_tokens'
