@@ -35,7 +35,9 @@ module Fraud
         .send(service.to_sym)
         .where('process_on <= ?', Date.current)
         .pluck(:id)
-        .each { |id| Fraud::AssessTransferRiskJob.perform_later(id: id) }
+        .each do |id|
+          Fraud::AssessTransferRiskJob.perform_later(transfer_id: id)
+        end
     end
 
     def transfer
