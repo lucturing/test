@@ -63,49 +63,6 @@ RSpec.describe Accounts::EnvironmentSetup do
         subject.process
         expect(account.product_tests).to contain_exactly active_product_test
       end
-
-      context 'ProductTest funding_flow_v5.5' do
-        let!(:active_product_test) do
-          create :product_test,
-                 :active,
-                 scope: :account,
-                 assignment_method: :multivariant,
-                 name: ProductTests::Name::FUNDING_FLOW_V5_5
-        end
-
-        before do
-          allow_any_instance_of(ProductTest).to receive(:variants).and_return(
-            [variant]
-          )
-        end
-
-        context 'is participant in control' do
-          let(:variant) { 'control' }
-
-          it 'does not instantly issue physical cards' do
-            expect(account).to_not receive(:issue_cards)
-            subject.process
-          end
-        end
-
-        context 'is participant in test_a' do
-          let(:variant) { 'test_a' }
-
-          it 'does not instantly issue physical cards' do
-            expect(account).to_not receive(:issue_cards)
-            subject.process
-          end
-        end
-
-        context 'is participant in test_b' do
-          let(:variant) { 'test_b' }
-
-          it 'instantly issues physical cards' do
-            expect(account).to receive(:issue_cards)
-            subject.process
-          end
-        end
-      end
     end
 
     context 'referrals' do
