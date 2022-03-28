@@ -138,8 +138,9 @@ class FcmAdapter
       PushNotificationLog.create(
         payload: formatted_params,
         response: {
-          exception: error,
-          action: 'deactivating token'
+          exception: response[:status_code],
+          action: 'deactivating token',
+          full: response
         },
         token: formatted_params[:token],
         push_rollup_id: rollup&.id
