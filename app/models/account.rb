@@ -651,10 +651,15 @@ class Account < ApplicationRecord
   end
 
   def update_user_trackers
-    segments = ['application']
+    segments = []
+    if saved_change_to_created_at? ||
+         saved_change_to_funding_transfer_completed?
+      segments << 'application'
+    end
     segments << 'balance' if saved_change_to_last_current_balance?
     if saved_change_to_initially_funded_at? ||
-         saved_change_to_first_transfer_scheduled_at?
+         saved_change_to_first_transfer_scheduled_at? ||
+         saved_change_to_funding_transfer_completed?
       segments << 'funding'
     end
     segments << 'all' if saved_change_to_closed_at?
