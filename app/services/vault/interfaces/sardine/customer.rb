@@ -66,15 +66,20 @@ module Vault
                 createdAtMillis: in_milliseconds(params.created_at),
                 id: params.transaction_id,
                 amount: params.amount_in_cents.to_f / 100,
-                actionType: 'withdraw',
+                actionType: 'transfer',
                 currencyCode: 'USD',
                 # the counterparty
                 paymentMethod: {
                   type: 'bank',
                   bank: {
                     accountNumber: params.from_account_number,
+                    accountType: params.from_account_type,
+                    balance: params.from_account_balance, # last known
+                    balanceCurrencyCode: 'USD',
+                    id: params.from_account_id,
+                    idSource: params.from_account_id_source,
                     routingNumber: params.from_routing_number,
-                    accountType: params.from_account_type
+                    transferType: 'ACH'
                   }
                 },
                 # Our user's account data
@@ -84,8 +89,13 @@ module Vault
                     type: 'bank',
                     bank: {
                       accountNumber: params.to_account_number,
+                      accountType: params.to_account_type,
+                      balance: params.to_account_balance,
+                      balanceCurrencyCode: 'USD',
+                      id: params.to_account_id,
+                      idSource: params.to_account_id_source,
                       routingNumber: params.to_routing_number,
-                      accountType: params.to_account_type
+                      transferType: 'ACH'
                     }
                   }
                 }

@@ -141,6 +141,7 @@ module CheckDeposits
         retries += 1
         sleep(2)
       end
+      obj
     end
 
     def handle_failed_submit
