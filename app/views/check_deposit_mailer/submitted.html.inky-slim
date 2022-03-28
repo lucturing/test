@@ -6,8 +6,7 @@ container{style="background-color: #F8F8F8;"}
       br
       p 
         | #{@creator_possessive.capitalize} #{cents_to_dollars_string(@check_deposit.amount_in_cents)} 
-        | check was submitted.
-        | and we'll keep you posted on its status. Don't destroy the check; 
+        | check was submitted. Don't destroy the check; 
         | it can take 5 business days to process.
       p 
         | Click below to view the check. If you have any questions or need 
