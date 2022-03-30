@@ -13,6 +13,7 @@ class Types::AdminAccountType < Types::BaseObject
   field :id, ID, null: true
   field :mask, Int, null: true
   field :bank_client, String, null: true
+  field :balances, Types::AccountBalancesType, null: true
   field :created_at, GraphQL::Types::ISO8601DateTime, null: true
   field :initially_funded_at, GraphQL::Types::ISO8601DateTime, null: true
   field :enabled_bank_features, [String], null: true
