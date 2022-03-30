@@ -21,6 +21,12 @@ describe Resolvers::CurrentUser do
       it 'returns the user' do
         expect(subject.resolve).to eq user
       end
+
+      it 'stores the email against the user' do
+        expect(user.temp_email).to eq nil
+        subject.resolve
+        expect(user.reload.temp_email).to eq user.pfm_user.email
+      end
     end
   end
 

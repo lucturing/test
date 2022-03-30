@@ -32,6 +32,7 @@
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
 #  team_name                     :string
+#  temp_email                    :string
 #  timezone                      :string
 #  two_factor_code               :string
 #  two_factor_code_issued_at     :datetime
@@ -60,6 +61,7 @@
 #  index_users_on_ivr_key_2              (ivr_key_2)
 #  index_users_on_locked_at              (locked_at)
 #  index_users_on_pfm_user_id            (pfm_user_id) UNIQUE
+#  index_users_on_temp_email             (temp_email)
 #  index_users_on_verified_at            (verified_at)
 #
 
