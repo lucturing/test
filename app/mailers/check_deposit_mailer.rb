@@ -2,11 +2,37 @@ class CheckDepositMailer < ApplicationMailer
   include RouteHelper
   include ApplicationHelper
 
+  def pending(check_deposit:, user:)
+    @user = user
+    @check_deposit = check_deposit
+    @cta_url = check_deposit_url(check_deposit)
+    @is_creator = check_deposit.creator_id == user.id
+    @creator_possessive =
+      @is_creator ? 'your' : @check_deposit.creator.first_name.possessive
+    if user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @user.email,
+        mailer_class: 'CheckDepositMailer',
+        mailer: 'pending'
+      )
+    end
+    headers['X-MC-Tags'] = 'check-deposit-pending'
+
+    mail(
+      to: @user.delivery_email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: "We received #{@creator_possessive} check"
+    )
+  end
+
   def submitted(check_deposit:, user:)
     @user = user
     @check_deposit = check_deposit
-    @cta_url = check_deposit_returned_url(check_deposit)
+    @cta_url = check_deposit_url(check_deposit)
     @is_creator = check_deposit.creator_id == user.id
+    @creator_possessive =
+      @is_creator ? 'your' : @check_deposit.creator.first_name.possessive
     if user.persisted?
       EmailLog.create(
         user: @user,
@@ -17,17 +43,10 @@ class CheckDepositMailer < ApplicationMailer
     end
     headers['X-MC-Tags'] = 'check-deposit-submitted'
 
-    subject =
-      if @is_creator
-        'Your check was submitted'
-      else
-        "#{possessive(check_deposit.creator.first_name)} check was submitted"
-      end
-
     mail(
       to: @user.delivery_email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: subject
+      subject: "#{@creator_possessive.capitalize} check was submitted"
     )
   end
 

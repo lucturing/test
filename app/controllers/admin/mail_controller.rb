@@ -158,6 +158,20 @@ class Admin::MailController < AdminController
           account: nil,
           no_attachment: true
         )
+      elsif params[:t] == 'check_deposit_pending'
+        CheckDepositMailer.pending(
+          check_deposit:
+            CheckDeposit.new(
+              creator: User.new(pfm_user: PfmUser.new(first_name: 'Smeagol')),
+              submitted_at: 1.day.ago,
+              amount_in_cents: 123_45
+            ),
+          user:
+            User.new(
+              pfm_user:
+                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
+            )
+        )
       elsif params[:t] == 'check_deposit_returned'
         CheckDepositMailer.returned(
           check_deposit:
@@ -177,7 +191,7 @@ class Admin::MailController < AdminController
             CheckDeposit.new(
               creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
               submitted_at: 1.day.ago,
-              amount_in_cents: 12_345
+              amount_in_cents: 123_45
             ),
           user:
             User.new(

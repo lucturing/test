@@ -159,7 +159,7 @@ module AccountApplications
             .process
         end
 
-      account.issue_cards if account_application.automatically_issue_cards?
+      account.issue_cards if should_instant_issue_cards?
       account.issue_virtual_cards
 
       Teams::AccountApplicationHandler.new(account_application, account).assign!
@@ -264,6 +264,14 @@ module AccountApplications
           signup_flow: signup_flow
         }
       ).process
+    end
+
+    def should_instant_issue_cards?
+      account_application.automatically_issue_cards? ||
+        account.reload.product_test_participant?(
+          test_name: ProductTests::Name::FUNDING_FLOW_V5_5,
+          variant: 'test_b'
+        )
     end
   end
 end

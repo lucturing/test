@@ -38,18 +38,19 @@ RSpec.describe CheckDeposits::Updater do
   describe '#tp_data' do
     it 'queries TP for its response' do
       expect(deposit.vault_client).to receive_message_chain(
-        :check_deposit_api,
-        :get
-      ).with(id: 'abc123').and_return OpenStruct.new(
-                                                                                    data: {
-                                                                                      'status' =>
-                                                                                        'sent',
-                                                                                      'amount' =>
-                                                                                        '100.10',
-                                                                                      'error' =>
-                                                                                        'no error'
-                                                                                    }
-                                                                                  )
+          :check_deposit_api,
+          :get
+        )
+        .with(id: 'abc123')
+        .and_return(
+          OpenStruct.new(
+            data: {
+              'status' => 'sent',
+              'amount' => '100.10',
+              'error' => 'no error'
+            }
+          )
+        )
       expect(subject.tp_data).to eq(
         { 'status' => 'sent', 'amount' => '100.10', 'error' => 'no error' }
       )
@@ -75,16 +76,15 @@ RSpec.describe CheckDeposits::Updater do
       expect(deposit.vault_client).to receive_message_chain(
         :check_deposit_api,
         :get
-      ).and_return OpenStruct.new(
-                                                                  data: {
-                                                                    'status' =>
-                                                                      'error',
-                                                                    'amount' =>
-                                                                      '100.10',
-                                                                    'error' =>
-                                                                      ''
-                                                                  }
-                                                                )
+      ).and_return(
+        OpenStruct.new(
+          data: {
+            'status' => 'error',
+            'amount' => '100.10',
+            'error' => ''
+          }
+        )
+      )
       expect { subject.process }.to change(ActivityEvent, :count).by(2)
       expect(
         ActivityEvent
@@ -103,16 +103,15 @@ RSpec.describe CheckDeposits::Updater do
       expect(deposit.vault_client).to receive_message_chain(
         :check_deposit_api,
         :get
-      ).and_return OpenStruct.new(
-                                                                  data: {
-                                                                    'status' =>
-                                                                      'error',
-                                                                    'amount' =>
-                                                                      '100.10',
-                                                                    'error' =>
-                                                                      ''
-                                                                  }
-                                                                )
+      ).and_return(
+        OpenStruct.new(
+          data: {
+            'status' => 'error',
+            'amount' => '100.10',
+            'error' => ''
+          }
+        )
+      )
       expect { subject.process }.to_not change(ActivityEvent, :count)
     end
 
@@ -121,16 +120,15 @@ RSpec.describe CheckDeposits::Updater do
       expect(deposit.vault_client).to receive_message_chain(
         :check_deposit_api,
         :get
-      ).and_return OpenStruct.new(
-                                                                  data: {
-                                                                    'status' =>
-                                                                      'error',
-                                                                    'amount' =>
-                                                                      '100.10',
-                                                                    'error' =>
-                                                                      ''
-                                                                  }
-                                                                )
+      ).and_return(
+        OpenStruct.new(
+          data: {
+            'status' => 'error',
+            'amount' => '100.10',
+            'error' => ''
+          }
+        )
+      )
       expect(ActivityEvent).to_not receive(:create)
       subject.process
     end
@@ -139,16 +137,15 @@ RSpec.describe CheckDeposits::Updater do
       expect(deposit.vault_client).to receive_message_chain(
         :check_deposit_api,
         :get
-      ).and_return OpenStruct.new(
-                                                                  data: {
-                                                                    'status' =>
-                                                                      'returned',
-                                                                    'amount' =>
-                                                                      '100.10',
-                                                                    'error' =>
-                                                                      ''
-                                                                  }
-                                                                )
+      ).and_return(
+        OpenStruct.new(
+          data: {
+            'status' => 'returned',
+            'amount' => '100.10',
+            'error' => ''
+          }
+        )
+      )
       expect { subject.process }.to change(ActivityEvent, :count).by(2)
       expect(
         ActivityEvent
@@ -168,16 +165,15 @@ RSpec.describe CheckDeposits::Updater do
       expect(deposit.vault_client).to receive_message_chain(
         :check_deposit_api,
         :get
-      ).and_return OpenStruct.new(
-                                                                  data: {
-                                                                    'status' =>
-                                                                      'submitted',
-                                                                    'amount' =>
-                                                                      '100.10',
-                                                                    'error' =>
-                                                                      ''
-                                                                  }
-                                                                )
+      ).and_return(
+        OpenStruct.new(
+          data: {
+            'status' => 'submitted',
+            'amount' => '100.10',
+            'error' => ''
+          }
+        )
+      )
       expect { subject.process }.to change(ActivityEvent, :count).by(1)
       expect(
         ActivityEvent
@@ -191,16 +187,15 @@ RSpec.describe CheckDeposits::Updater do
       expect(deposit.vault_client).to receive_message_chain(
         :check_deposit_api,
         :get
-      ).and_return OpenStruct.new(
-                                                                  data: {
-                                                                    'status' =>
-                                                                      'returned',
-                                                                    'amount' =>
-                                                                      '100.10',
-                                                                    'error' =>
-                                                                      ''
-                                                                  }
-                                                                )
+      ).and_return(
+        OpenStruct.new(
+          data: {
+            'status' => 'returned',
+            'amount' => '100.10',
+            'error' => ''
+          }
+        )
+      )
       expect(ActivityEvent).to_not receive(:create)
       subject.process
     end

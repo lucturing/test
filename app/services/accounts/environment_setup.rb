@@ -15,7 +15,6 @@ module Accounts
       setup_bill_info
       setup_internal_counterparty
       setup_product_test_assignment
-      handle_instant_issue_product_test
       setup_referral_links
 
       Limits::Upserter.new(limited_object: account).process
@@ -40,15 +39,6 @@ module Accounts
 
     def setup_product_test_assignment
       ProductTests::Assigner.new(scope: 'account', participant: account).process
-    end
-
-    def handle_instant_issue_product_test
-      if account.reload.product_test_participant?(
-           test_name: ProductTests::Name::FUNDING_FLOW_V5_5,
-           variant: 'test_b'
-         )
-        account.issue_cards
-      end
     end
 
     def setup_referral_links

@@ -7,7 +7,7 @@ container{style="background-color: #F8F8F8;"}
         ' Hi #{@user.first_name},
         br
         br
-        ' The check you submitted for deposit on #{@check_deposit.submitted_at.strftime('%b %d, %Y')} was returned. Click below to view the check. If you have any questions, or need assistance, send us a message.
+        ' The check you submitted for deposit on #{@check_deposit.submitted_at.strftime('%b %d, %Y')} was returned. Click below to view the check details. If you have any questions, or need assistance, send us a message.
       spacer{size="16"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Check"}
 
