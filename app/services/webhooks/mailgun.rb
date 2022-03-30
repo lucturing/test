@@ -15,7 +15,8 @@ module Webhooks
     end
 
     def content
-      @content ||= data['stripped-text'] || data['stripped-html']
+      @content ||=
+        data['body-plain'] || data['stripped-text'] || data['stripped-html']
     end
 
     def context
