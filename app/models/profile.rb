@@ -93,6 +93,26 @@ class Profile < ApplicationRecord
       end
   end
 
+  def address
+    Address::Domestic.new(
+      city: city,
+      postal_code: zipcode,
+      state: state,
+      street_line_1: street_address_1,
+      street_line_2: street_address_2
+    )
+  end
+
+  def mailing_address
+    Address::Domestic.new(
+      city: mailing_city,
+      postal_code: mailing_zipcode,
+      state: mailing_state,
+      street_line_1: mailing_street_address_1,
+      street_line_2: mailing_street_address_2
+    )
+  end
+
   def saved_change_to_address?
     saved_change_to_city? || saved_change_to_state? ||
       saved_change_to_street_address_1? || saved_change_to_street_address_2? ||

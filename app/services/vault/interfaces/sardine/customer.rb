@@ -14,25 +14,7 @@ module Vault
               flow: 'onboarding',
               sessionKey: params.session_key,
               created_at: in_milliseconds(params.created_at),
-              customer: {
-                id: params.user_id.to_s,
-                taxId: params.tin, # we need to proxy this
-                firstName: params.first_name,
-                lastName: params.last_name,
-                dateOfBirth: params.date_of_birth,
-                address: {
-                  street1: params.street1,
-                  street2: params.street2,
-                  city: params.city,
-                  regionCode: params.state_abbrev,
-                  postalCode: params.zipcode
-                },
-                # potentially add mailing address? add to personalInfo array, source: bank_verification
-                isEmailVerified: params.email_verified?,
-                emailAddress: params.email,
-                phone: params.phone_number,
-                isPhoneVerified: params.phone_verified?
-              }
+              customer: customer_data(params)
             }
           )
         end
@@ -46,42 +28,7 @@ module Vault
               checkpoints: %w[aml customer],
               flow: 'new-transaction',
               sessionKey: params.session_key,
-              customer: {
-                id: params.user_id.to_s,
-                taxId: params.tin, # we need to proxy this
-                firstName: params.first_name,
-                lastName: params.last_name,
-                dateOfBirth: params.date_of_birth,
-                address: {
-                  street1: params.street1,
-                  street2: params.street2,
-                  city: params.city,
-                  regionCode: params.state_abbrev,
-                  postalCode: params.zipcode
-                },
-                isEmailVerified: params.email_verified?,
-                emailAddress: params.email,
-                phone: params.phone_number,
-                isPhoneVerified: params.phone_verified?,
-                personalInfo: [
-                  {
-                    # mailing address
-                    source: 'bank_verification',
-                    firstName: params.first_name,
-                    lastName: params.last_name,
-                    street1: params.street1,
-                    street2: params.street2,
-                    city: params.city,
-                    regionCode: params.state_abbrev,
-                    postalCode: params.zipcode,
-                    isEmailVerified: params.email_verified?,
-                    emailAddress: params.email,
-                    phone: params.phone_number,
-                    isPhoneVerified: params.phone_verified?,
-                    dateOfBirth: params.date_of_birth
-                  }
-                ]
-              },
+              customer: customer_data(params),
               transaction: {
                 createdAtMillis: in_milliseconds(params.created_at),
                 id: params.transaction_id,
@@ -92,8 +39,6 @@ module Vault
                 paymentMethod: {
                   type: 'bank',
                   bank: {
-                    id: 'plaid account ID',
-                    idSource: 'plaid',
                     accountNumber: params.from_account_number,
                     accountType: params.from_account_type,
                     balance: params.from_account_balance, # last known
@@ -110,8 +55,6 @@ module Vault
                   paymentMethod: {
                     type: 'bank',
                     bank: {
-                      id: 'internal Zeta ID',
-                      idSource: 'zeta',
                       accountNumber: params.to_account_number,
                       accountType: params.to_account_type,
                       balance: params.to_account_balance,
@@ -126,6 +69,51 @@ module Vault
               }
             }
           )
+        end
+
+        private
+
+        def customer_data(params)
+          {
+            id: params.user_id.to_s,
+            taxId: params.tin, # we need to proxy this
+            firstName: params.first_name,
+            lastName: params.last_name,
+            dateOfBirth: params.date_of_birth,
+            address: {
+              street1: params.street1,
+              street2: params.street2,
+              city: params.city,
+              regionCode: params.state_abbrev,
+              postalCode: params.zipcode
+            },
+            isEmailVerified: params.email_verified?,
+            emailAddress: params.email,
+            phone: params.phone_number,
+            isPhoneVerified: params.phone_verified?
+          }.tap do |data|
+            if params.mailing_street1.present?
+              data.merge!(
+                personalInfo: [
+                  {
+                    source: 'bank_verification',
+                    firstName: params.first_name,
+                    lastName: params.last_name,
+                    street1: params.mailing_street1,
+                    street2: params.mailing_street2,
+                    city: params.mailing_city,
+                    regionCode: params.mailing_state_abbrev,
+                    postalCode: params.mailing_zipcode,
+                    isEmailVerified: params.email_verified?,
+                    emailAddress: params.email,
+                    phone: params.phone_number,
+                    isPhoneVerified: params.phone_verified?,
+                    dateOfBirth: params.date_of_birth
+                  }
+                ]
+              )
+            end
+          end
         end
       end
     end

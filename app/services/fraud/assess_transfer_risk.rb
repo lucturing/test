@@ -48,13 +48,18 @@ module Fraud
             email: creator.email,
             first_name: creator.profile.legal_first_name || creator.first_name,
             from_account_balance: counterparty.last_current_balance,
-            from_account_id: counterparty.plaid_account_id,
             from_account_id_source: 'plaid',
+            from_account_id: counterparty.plaid_account_id,
             from_account_number: counterparty_info.account_number,
             from_account_type:
               Fraud::AccountTypes.coerce(counterparty.account_type),
             from_routing_number: counterparty_info.routing_number,
             last_name: creator.last_name,
+            mailing_city: mailing_address.city,
+            mailing_state_abbrev: mailing_address.state,
+            mailing_street1: mailing_address.street_line_1,
+            mailing_street2: mailing_address.street_line_2,
+            mailing_zipcode: mailing_address.postal_code,
             phone_number: "+1#{creator.phone_number.gsub(/\D+/i, '')}",
             phone_verified?: false,
             session_key: SecureRandom.uuid,
@@ -63,8 +68,8 @@ module Fraud
             street2: creator.profile.street_address_2,
             tin: creator.profile.ssn_token,
             to_account_balance: account.last_current_balance,
-            to_account_id: account.id,
             to_account_id_source: 'zeta',
+            to_account_id: account.id,
             to_account_number: account.account_number,
             to_account_type: Fraud::AccountTypes.coerce(account.account_type),
             to_routing_number: account.routing_number,
@@ -106,6 +111,14 @@ module Fraud
             routing_number: tp_response.data.ach['routing_number']
           )
         end
+    end
+
+    def address
+      @address ||= creator.profile.address
+    end
+
+    def mailing_address
+      @mailing_address ||= creator.profile.mailing_address
     end
   end
 end

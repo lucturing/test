@@ -88,7 +88,12 @@ RSpec.describe Fraud::AssessTransferRisk, :include_vault_client do
             to_account_type: 'checking',
             to_account_balance: account.last_current_balance,
             to_account_id: account.id,
-            to_account_id_source: 'zeta'
+            to_account_id_source: 'zeta',
+            mailing_city: nil,
+            mailing_state_abbrev: nil,
+            mailing_street1: nil,
+            mailing_street2: nil,
+            mailing_zipcode: nil
           }
         )
         .and_return(expected_sardine_customer_response)

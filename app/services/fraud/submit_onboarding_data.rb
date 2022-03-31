@@ -31,6 +31,8 @@ module Fraud
     end
 
     def params
+      address = user.profile.address
+      mailing_address = user.profile.mailing_address
       {
         session_key: user.universal_id, # 👾
         created_at: user.created_at,
@@ -39,15 +41,20 @@ module Fraud
         first_name: user.profile.legal_first_name || user.first_name,
         last_name: user.last_name,
         date_of_birth: user.profile.date_of_birth,
-        street1: user.profile.street_address_1,
-        street2: user.profile.street_address_2,
-        city: user.profile.city,
-        state_abbrev: user.profile.state,
-        zipcode: user.profile.zipcode,
+        street1: address.street_line_1,
+        street2: address.street_line_2,
+        city: address.city,
+        state_abbrev: address.state,
+        zipcode: address.postal_code,
         email_verified?: false,
         email: user.email,
         phone_number: "+1#{user.phone_number.gsub(/\D+/i, '')}",
-        phone_verified?: false
+        phone_verified?: false,
+        mailing_street1: mailing_address.street_line_1,
+        mailing_street2: mailing_address.street_line_2,
+        mailing_city: mailing_address.city,
+        mailing_state_abbrev: mailing_address.state,
+        mailing_zipcode: mailing_address.postal_code
       }
     end
   end
