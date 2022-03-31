@@ -38,6 +38,7 @@ module Types
       'BillPayment'
     end
 
+    field :transfer, Types::TransferType, null: true
     field :transaction, Types::TransactionType, null: true
     def transaction
       @object.trans.first

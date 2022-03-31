@@ -59,8 +59,10 @@ class BillPayment < ApplicationRecord
   belongs_to :bill_counterparty, optional: true
   belongs_to :canceler, polymorphic: true, optional: true
   belongs_to :from, polymorphic: true
+
   has_many :trans
   has_many :prediction_items, as: :source, dependent: :destroy
+  has_one :transfer, as: :source
 
   validates_presence_of :amount_in_cents, :creator_id, :account_id
 

@@ -66,5 +66,10 @@ module Types
     field :tp_error, String, null: true
     field :transactions, [Types::TransactionType], null: true, method: :trans
     field :zeta_context, String, null: true, method: :context
+    field :bill_payment, Types::BillPaymentType, null: true
+    def bill_payment
+      return unless @object.source_type == BillPayment.name
+      @object.source
+    end
   end
 end

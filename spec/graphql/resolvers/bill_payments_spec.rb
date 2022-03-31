@@ -19,6 +19,9 @@ describe Resolvers::BillPayments do
     )
   end
   let!(:pmt) { bill.bill_payments.first }
+  let!(:transfer) do
+    create :transfer, :ach_credit, creator: user, from: account, source: pmt
+  end
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -45,6 +48,10 @@ describe Resolvers::BillPayments do
           billPayments(context: $context, limit: $limit) {
             id
             amountInCents
+            transfer {
+              id
+              status
+            }
             bill {
               notes
               splitData {
@@ -71,10 +78,23 @@ describe Resolvers::BillPayments do
       end
 
       it 'should return the expected response' do
-        b = response.data['billPayments'][0]
-        expect(b['id']).to eq pmt.id.to_s
-        expect(b['amountInCents']).to eq pmt.amount_in_cents
-        expect(b['sourceSynced']).to eq false
+        expect(response.data).to eq(
+          'billPayments' => [
+            {
+              'id' => pmt.id.to_s,
+              'amountInCents' => pmt.amount_in_cents,
+              'sourceSynced' => false,
+              'bill' => {
+                'notes' => nil,
+                'splitData' => []
+              },
+              'transfer' => {
+                'id' => transfer.id.to_s,
+                'status' => 'hold'
+              }
+            }
+          ]
+        )
       end
     end
   end
