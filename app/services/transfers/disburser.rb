@@ -115,6 +115,9 @@ module Transfers
               goal: subaccount
             )
           )
+
+        # instant release b/c of fbo it doesnt appear till after the hold is applied.
+        Transactions::HoldReleaser.new(tx: child).process
       end
       disbursement.update(processed_at: Time.current)
     end
