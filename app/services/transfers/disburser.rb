@@ -76,14 +76,7 @@ module Transfers
 
       # fbo transactions show up when the hold is released, so the funds should get
       # immediately disbursed
-      if transfer.account.miser?
-        # outgoing transfers should apply now as funds arent subject to hold
-        if transfer.from_type == 'Goal'
-          Transactions::HoldReleaser.new(tx: child).process
-        end
-      else
-        Transactions::HoldReleaser.new(tx: child).process
-      end
+      Transactions::HoldReleaser.new(tx: child).process
     end
 
     # Some transfers arent direct from to to target, they have multiple
