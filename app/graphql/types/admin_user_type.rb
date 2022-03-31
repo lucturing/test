@@ -51,9 +51,9 @@ module Types
           null: true,
           method: :last_person_application_external_id
 
-    field :address_updated_at, GraphQL::Types::ISO8601DateTime
+    field :address_updated_at, String, null: true
     def address_updated_at
-      @object.profile&.address_updated_at
+      @object.profile&.address_updated_at&.iso8601
     end
 
     field :created_at, String, null: true
