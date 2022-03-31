@@ -43,7 +43,7 @@ module Vault
                     accountType: params.from_account_type,
                     balance: params.from_account_balance, # last known
                     balanceCurrencyCode: 'USD',
-                    id: params.from_account_id,
+                    id: params.from_account_id.to_s,
                     idSource: params.from_account_id_source,
                     routingNumber: params.from_routing_number,
                     transferType: 'ACH'
@@ -59,7 +59,7 @@ module Vault
                       accountType: params.to_account_type,
                       balance: params.to_account_balance,
                       balanceCurrencyCode: 'USD',
-                      id: params.to_account_id,
+                      id: params.to_account_id.to_s,
                       idSource: params.to_account_id_source,
                       routingNumber: params.to_routing_number,
                       transferType: 'ACH'
