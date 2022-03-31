@@ -13,6 +13,7 @@ module Types
     end
     field :concierge, Types::AdminType, null: true
     field :counterparties, [Types::AdminCounterpartyType], null: true
+    field :cohort, Types::CohortType, null: true
     field :device_tokens, [Types::DeviceTokenType], null: true
     field :email, String, null: true
     field :features, [String], null: true
