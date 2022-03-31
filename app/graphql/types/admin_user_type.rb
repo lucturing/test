@@ -17,6 +17,7 @@ module Types
     field :email, String, null: true
     field :features, [String], null: true
     field :first_name, String, null: true
+    field :first_name_updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :legal_first_name, String, null: true
     def legal_first_name
       @object.profile&.legal_first_name
@@ -49,6 +50,11 @@ module Types
           String,
           null: true,
           method: :last_person_application_external_id
+
+    field :address_updated_at, GraphQL::Types::ISO8601DateTime
+    def address_updated_at
+      @object.profile&.address_updated_at
+    end
 
     field :created_at, String, null: true
     def created_at
