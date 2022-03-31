@@ -146,7 +146,6 @@ module Mutations
           if args[:first_name].present?
             to_update_pfm_user[:first_name] =
               convert_quotes(args[:first_name].strip)
-            to_update_first_name_timestamp = true
           end
 
           if args[:last_name].present?
@@ -242,12 +241,7 @@ module Mutations
 
           if profile.saved_change_to_address? ||
                profile.saved_change_to_mailing_address?
-            profile.update(address_updated_at: Time.current)
             Users::UpdateTpAddressJob.perform_later(user_id: user.id)
-          end
-
-          if to_update_first_name_timestamp
-            user.update(first_name_updated_at: Time.current)
           end
 
           AdminLog.create(

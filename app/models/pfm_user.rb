@@ -112,6 +112,7 @@ class PfmUser < PfmBase
 
   before_save :normalize_phone_number
   after_commit :hive_subscribe, if: :should_update_hive?
+  after_save :record_first_name_update, if: :saved_change_to_first_name?
 
   alias identity reportable_identity
 
@@ -125,6 +126,10 @@ class PfmUser < PfmBase
     def onex
       find_by(email: 'onex@askzeta.com')
     end
+  end
+
+  def saved_changed_to_first_name?
+    user&.update(first_name_updated_at: Time.currrent)
   end
 
   def global_tracking_id
