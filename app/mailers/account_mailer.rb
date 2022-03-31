@@ -143,7 +143,12 @@ class AccountMailer < ApplicationMailer
 
   def charge_off(user:, possible_close_date:)
     @user = user
-    @possible_close_date = possible_close_date
+    @possible_close_date =
+      if possible_close_date.is_a?(String)
+        DateTime.parse(possible_close_date)
+      else
+        possible_close_date
+      end
     headers['X-MC-Tags'] = 'charge-off'
     EmailLog.create(
       user: user,
