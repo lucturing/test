@@ -107,7 +107,14 @@ module Mutations
             )
           )
         else
-          message = "#{current_admin.first_name} #{status} a card"
+          card_action =
+            if status == 'terminated' || status == 'suspended'
+              status
+            elsif status == 'active'
+              'reactivated'
+            end
+
+          message = "#{current_admin.first_name} #{card_action} a card"
           SystemLog.create(
             creator: current_admin,
             context: 'admin_action',
