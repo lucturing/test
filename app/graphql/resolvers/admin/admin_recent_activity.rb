@@ -13,7 +13,7 @@ module Resolvers
           object_type: 'Account',
           object_id: account_ids
         )
-      end
+      end.order(created_at: :desc)
     end
   end
 end
