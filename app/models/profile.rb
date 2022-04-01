@@ -108,6 +108,10 @@ class Profile < ApplicationRecord
       saved_change_to_mailing_zipcode?
   end
 
+  def update_address_timestamp
+    update(address_updated_at: Time.current)
+  end
+
   def saved_changed_to_address_fields?
     saved_change_to_address? || saved_change_to_mailing_address?
   end
