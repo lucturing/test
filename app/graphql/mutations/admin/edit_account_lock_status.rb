@@ -50,7 +50,7 @@ module Mutations
             lock_type: lock_type,
             reason: reason
           ).lock
-          message = "#{current_admin.first_name} issued a #{lock_type} app lock"
+          message = "#{current_admin.first_name} issued a #{lock_type} lock"
         elsif !locked
           Accounts::Locker.new(account: account).unlock
           message = "#{current_admin.first_name} issued an app unlock"
