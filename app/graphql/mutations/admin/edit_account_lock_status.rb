@@ -59,7 +59,7 @@ module Mutations
 
         SystemLog.create(
           creator: current_admin,
-          context: 'info',
+          context: 'admin_action',
           event: 'admin_edit_bank_lock',
           object: account,
           message: message,

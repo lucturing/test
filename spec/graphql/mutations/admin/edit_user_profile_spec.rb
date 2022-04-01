@@ -103,11 +103,11 @@ describe Mutations::Admin::EditUserProfile do
       end
 
       context 'when address is changed' do
-        it 'enqueues a TP address update job' do
+        it 'enqueues a TP address update job', focus: true do
           expect(Users::UpdateTpAddressJob).to receive(:perform_later).with(
             user_id: user.id
           )
-          subject.resolve(id: user.id, street_address_1: '123 Different St.')
+          subject.resolve(id: user.id, street_address_1: '123 Cheese St.')
         end
       end
 

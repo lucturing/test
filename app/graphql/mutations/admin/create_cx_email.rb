@@ -112,7 +112,7 @@ module Mutations
             conversation_id: context.dig(:log_params, :conversation_id)
           )
 
-          message = "#{current_admin.first_name} sent email to TP"
+          message = "#{current_admin.first_name} sent an email to TP"
           SystemLog.create(
             creator: current_admin,
             context: 'admin_action',
