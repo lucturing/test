@@ -84,6 +84,19 @@ module Mutations
           locker.request_bank_unlock
         end
 
+        message =
+          "#{current_admin.first_name} requested a bank #{status} on account ##{account_id}"
+        SystemLog.create(
+          creator: current_admin,
+          context: 'info',
+          event: 'admin_edit_bank_lock',
+          object: account,
+          message: message,
+          data: {
+            account_id: account_id
+          }
+        )
+
         OpenStruct.new(account: account.reload, errors: [])
       end
     end

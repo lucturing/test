@@ -50,9 +50,24 @@ module Mutations
             lock_type: lock_type,
             reason: reason
           ).lock
+          message =
+            "#{current_admin.first_name} issued a #{lock_type} on account ##{id}"
         elsif !locked
           Accounts::Locker.new(account: account).unlock
+          message = "#{current_admin.first_name} unlocked account ##{id}"
         end
+
+        SystemLog.create(
+          creator: current_admin,
+          context: 'info',
+          event: 'admin_edit_bank_lock',
+          object: account,
+          message: message,
+          data: {
+            account_id: id
+          }
+        )
+
         OpenStruct.new(account: account.reload, errors: [])
       end
     end

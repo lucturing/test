@@ -141,6 +141,18 @@ module Mutations
             initiated_by: initiated_by
           )
 
+        message =
+          "#{current_admin.first_name} requested closure on account #{id}"
+        SystemLog.create(
+          context: 'admin_action',
+          event: 'mark_account_pending_closure',
+          message: message,
+          object: account,
+          data: {
+            account_id: id
+          }
+        )
+
         OpenStruct.new(account: account.reload, errors: [])
       end
     end

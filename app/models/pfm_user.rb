@@ -128,7 +128,7 @@ class PfmUser < PfmBase
     end
   end
 
-  def saved_changed_to_first_name?
+  def record_first_name_update
     user&.update(first_name_updated_at: Time.currrent)
   end
 

@@ -151,6 +151,20 @@ module Mutations
         end
 
         if (ia.process)
+          message =
+            "#{current_admin.first_name} created an Internal Adjustment on account ##{account_id}"
+          SystemLog.create(
+            context: 'admin_action',
+            event: 'admin_create_internal_adjustment',
+            message: message,
+            object: account,
+            data: {
+              account_id: account_id,
+              amount_in_cents: amount_in_cents,
+              direction: direction,
+              reason: reason
+            }
+          )
           OpenStruct.new(internal_adjustment: ia, errors: [])
         else
           OpenStruct.new(

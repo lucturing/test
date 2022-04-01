@@ -86,18 +86,33 @@ module Mutations
 
         if status.present?
           last_status_recorded_at =
-              conversation
-                .status_change_logs
-                .maximum(:created_at) || conversation.created_at
+            conversation.status_change_logs.maximum(:created_at) ||
+              conversation.created_at
+
+          previous_status = conversation.status
 
           StatusChangeLog.create(
             current_status: status,
-            previous_status: conversation.status,
-            previous_status_duration: (Time.current - last_status_recorded_at).round,
+            previous_status: previous_status,
+            previous_status_duration:
+              (Time.current - last_status_recorded_at).round,
             conversation_id: conversation.id
           )
 
           conversation.update(status: status)
+
+          message = "#{current_admin.first_name} updated status to #{status}"
+          SystemLog.create(
+            context: 'info',
+            event: 'edit_conversation',
+            message: message,
+            object: conversation,
+            data: {
+              conversation_id: id,
+              previous_status: previous_status,
+              current_status: status
+            }
+          )
         end
 
         AdminLog.create(
