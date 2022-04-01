@@ -141,8 +141,7 @@ module Mutations
             initiated_by: initiated_by
           )
 
-        message =
-          "#{current_admin.first_name} requested closure on account #{id}"
+        message = "#{current_admin.first_name} requested account closure"
         SystemLog.create(
           context: 'admin_action',
           event: 'mark_account_pending_closure',

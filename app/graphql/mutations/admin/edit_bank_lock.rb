@@ -84,8 +84,7 @@ module Mutations
           locker.request_bank_unlock
         end
 
-        message =
-          "#{current_admin.first_name} requested a bank #{status} on account ##{account_id}"
+        message = "#{current_admin.first_name} requested a bank #{status}"
         SystemLog.create(
           creator: current_admin,
           context: 'admin_action',

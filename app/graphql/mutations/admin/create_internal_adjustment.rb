@@ -151,8 +151,7 @@ module Mutations
         end
 
         if (ia.process)
-          message =
-            "#{current_admin.first_name} created an Internal Adjustment on account ##{account_id}"
+          message = "#{current_admin.first_name} created an Internal Adjustment"
           SystemLog.create(
             context: 'admin_action',
             event: 'admin_create_internal_adjustment',
