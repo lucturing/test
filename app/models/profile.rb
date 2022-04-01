@@ -3,6 +3,7 @@
 # Table name: profiles
 #
 #  id                          :bigint           not null, primary key
+#  address_updated_at          :datetime
 #  anniversary                 :date
 #  citizenship                 :string
 #  city                        :string
@@ -55,6 +56,7 @@ class Profile < ApplicationRecord
   after_commit :release_last_ssn, on: [:update], if: :saved_change_to_ssn_token?
   after_commit :run_account_feature_enabler,
                if: :saved_change_to_dec_2021_attestation_at?
+  after_save :update_address_timestamp, if: :saved_changed_to_address_fields?
 
   validates :city,
             length: {
@@ -104,6 +106,14 @@ class Profile < ApplicationRecord
       saved_change_to_mailing_street_address_1? ||
       saved_change_to_mailing_street_address_2? ||
       saved_change_to_mailing_zipcode?
+  end
+
+  def update_address_timestamp
+    update(address_updated_at: Time.current)
+  end
+
+  def saved_changed_to_address_fields?
+    saved_change_to_address? || saved_change_to_mailing_address?
   end
 
   def decrypted_ssn(decrypter:, reason: nil)

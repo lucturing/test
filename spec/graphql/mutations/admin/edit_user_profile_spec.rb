@@ -107,7 +107,7 @@ describe Mutations::Admin::EditUserProfile do
           expect(Users::UpdateTpAddressJob).to receive(:perform_later).with(
             user_id: user.id
           )
-          subject.resolve(id: user.id, street_address_1: '123 Different St.')
+          subject.resolve(id: user.id, street_address_1: '123 Cheese St.')
         end
       end
 

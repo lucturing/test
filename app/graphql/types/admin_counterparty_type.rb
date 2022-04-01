@@ -32,6 +32,7 @@ class Types::AdminCounterpartyType < Types::BaseObject
   field :linked, Boolean, null: true
 
   field :scope, String, null: true
+  field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
 
   field :transferrable_type, String, null: true
   def transferrable_type
