@@ -81,7 +81,7 @@ module Mutations
         if args[:street_address_1].present?
           to_update[:street_address_1] = args[:street_address_1].strip
         end
-        if args[:street_address_2].present?
+        if args[:street_address_2] != nil
           to_update[:street_address_2] = args[:street_address_2].strip
         end
         to_update[:city] = args[:city].strip if args[:city].present?
@@ -103,7 +103,7 @@ module Mutations
         if args[:mailing_street_address_1].present?
           to_update[:mailing_street_address_1] = args[:mailing_street_address_1]
         end
-        if args[:mailing_street_address_2].present?
+        if args[:mailing_street_address_2] != nil
           to_update[:mailing_street_address_2] = args[:mailing_street_address_2]
         end
         if args[:mailing_city].present? &&
