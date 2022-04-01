@@ -107,7 +107,7 @@ module Mutations
             )
           )
         else
-          message = "#{current_admin.first_name} #{status} card ##{id}"
+          message = "#{current_admin.first_name} #{status} a card"
           SystemLog.create(
             creator: current_admin,
             context: 'admin_action',
