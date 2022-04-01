@@ -274,7 +274,7 @@ module Mutations
             context: 'admin_action',
             event: 'admin_edit_user_profile',
             message: message,
-            object: user,
+            object: user.main_account,
             data: {
               **args
             }

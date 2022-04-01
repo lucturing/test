@@ -41,6 +41,7 @@ module Mutations
           browser: context.dig(:log_params, :browser),
           conversation_id: context.dig(:log_params, :conversation_id)
         )
+
         if note.persisted?
           message = "#{current_admin.first_name} created a #{source_type} note"
           SystemLog.create(
