@@ -484,7 +484,7 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
     t.integer "bill_counterparty_id"
     t.string "memo"
     t.integer "creator_id", null: false
-    t.date "send_date", null: false
+    t.date "send_date"
     t.datetime "processed_at"
     t.string "tp_id"
     t.string "tp_error"

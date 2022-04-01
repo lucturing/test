@@ -16,7 +16,7 @@
 #  original_send_date       :date
 #  processed_at             :datetime
 #  remediation_expired_at   :datetime
-#  send_date                :date             not null
+#  send_date                :date
 #  source_synced_at         :datetime
 #  tp_error                 :string
 #  tp_status                :string
@@ -102,14 +102,6 @@ RSpec.describe BillPayment, type: :model do
     pending
   end
 
-  describe '#derived_send_date' do
-    pending
-  end
-
-  describe '#set_send_date' do
-    pending
-  end
-
   describe '#set_bill_idempotency_key' do
     pending
   end
@@ -127,10 +119,6 @@ RSpec.describe BillPayment, type: :model do
   end
 
   describe '#tp_params' do
-    pending
-  end
-
-  describe '#update_from_tp_data' do
     pending
   end
 

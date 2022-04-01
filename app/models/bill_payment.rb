@@ -16,7 +16,7 @@
 #  original_send_date       :date
 #  processed_at             :datetime
 #  remediation_expired_at   :datetime
-#  send_date                :date             not null
+#  send_date                :date
 #  source_synced_at         :datetime
 #  tp_error                 :string
 #  tp_status                :string
@@ -67,8 +67,6 @@ class BillPayment < ApplicationRecord
   validates_presence_of :amount_in_cents, :creator_id, :account_id
 
   before_create :set_bill_idempotency_key
-  before_create :set_send_date
-  before_save :set_send_date
 
   scope :not_canceled, -> { where(canceled_at: nil) }
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
@@ -122,20 +120,6 @@ class BillPayment < ApplicationRecord
     true
   end
 
-  def derived_send_date(d)
-    d
-  end
-
-  def set_send_date(force_override: false)
-    return if !force_override && send_date.present?
-    unless bill_counterparty && bill_counterparty.payment_method.present?
-      self.send_date = due_date
-      return
-    end
-
-    self.send_date = derived_send_date(due_date)
-  end
-
   def set_bill_idempotency_key
     self.bill_idempotency_key =
       if bill_id
@@ -161,16 +145,6 @@ class BillPayment < ApplicationRecord
 
   def canceled?
     canceled_at.present?
-  end
-
-  def update_from_tp_data(data)
-    update(
-      tp_id: data.id,
-      processed_at: Time.now.utc,
-      tp_error: nil,
-      tp_status: data.status,
-      deliver_by_date: data.deliver_by_date
-    )
   end
 
   def update_amount_and_reissue(amount_in_cents:, user_edited: false)

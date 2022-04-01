@@ -16,7 +16,7 @@
 #  original_send_date       :date
 #  processed_at             :datetime
 #  remediation_expired_at   :datetime
-#  send_date                :date             not null
+#  send_date                :date
 #  source_synced_at         :datetime
 #  tp_error                 :string
 #  tp_status                :string
