@@ -24,7 +24,11 @@ module Types
           null: true,
           description: 'The ID of an associated bill object'
 
-    field :bill_counterparty, Types::BillCounterpartyType, null: true
+    field :bill_counterparty,
+          Types::BillCounterpartyType,
+          null: true,
+          deprecation_reason:
+            'Bills are no longer paid through BillCounterparties; use counterpartyId for autopay'
     field :creator, Types::UserType, null: true
     field :canceler, Types::UserType, null: true
     field :canceled_at, GraphQL::Types::ISO8601DateTime, null: true

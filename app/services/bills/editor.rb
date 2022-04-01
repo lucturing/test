@@ -32,18 +32,22 @@ module Bills
       amount_basis_changing =
         data.amount_basis != nil && bill.amount_basis != data.amount_basis
 
-      bill.amount_in_cents = data.amount_in_cents if data.amount_in_cents != nil
-      bill.day_one = data.day_one if data.day_one != nil
-      bill.day_two = data.day_two if data.day_two != nil
-      bill.month_one = data.month_one if data.month_one != nil
-      bill.month_two = data.month_two if data.month_two != nil
-      bill.notes = data.notes if data.notes != nil
-      bill.amount_basis = data.amount_basis if data.amount_basis != nil
-      bill.name = data.name if data.name.present?
-
-      if data.split_data != nil && data.split_data != ''
-        @bill.split_data = JSON.parse(data.split_data)
-      end
+      bill.assign_attributes(
+        {
+          amount_in_cents: data.amount_in_cents.presence,
+          day_one: data.day_one.presence,
+          day_two: data.day_two.presence,
+          month_one: data.month_one.presence,
+          month_two: data.month_two.presence,
+          notes: data.notes.presence,
+          amount_basis: data.amount_basis.presence,
+          name: data.name.presence,
+          autopay: data.autopay,
+          counterparty: Counterparty.find_by(id: data.counterparty_id),
+          split_data:
+            data.split_data.present? ? JSON.parse(data.split_data) : nil
+        }.compact
+      )
 
       validate_schedule
       validate_amount
@@ -63,8 +67,10 @@ module Bills
       if bill.amount_in_cents.nil?
         @errors << { field: 'amount_in_cents', error: 'Must be present' }
       elsif bill.amount_in_cents < 0
-        @errors <<
-          { field: 'amount_in_cents', error: 'Must be a positive integer' }
+        @errors << {
+          field: 'amount_in_cents',
+          error: 'Must be a positive integer'
+        }
       end
     end
   end

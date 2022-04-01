@@ -45,10 +45,9 @@ describe Mutations::EditBill do
       expect(
         resp.bill.bill_payments.not_canceled.first.amount_in_cents
       ).to eq 12_345
-      expect(resp.bill.bill_payments.not_canceled.pluck(:id)).to_not eq [
-                                                                          orig_pmt
-                                                                            .id
-                                                                        ]
+      expect(resp.bill.bill_payments.not_canceled.pluck(:id)).to_not(
+        eq [orig_pmt.id]
+      )
     end
   end
 

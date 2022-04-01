@@ -5,6 +5,7 @@
 #  id                   :bigint           not null, primary key
 #  amount_basis         :string
 #  amount_in_cents      :integer          not null
+#  autopay              :boolean          default(FALSE)
 #  autopay_enabled_at   :datetime
 #  day_one              :integer          not null
 #  day_two              :integer
@@ -21,6 +22,7 @@
 #  updated_at           :datetime         not null
 #  account_id           :integer          not null
 #  bill_counterparty_id :integer
+#  counterparty_id      :bigint
 #  creator_id           :integer          not null
 #  deleter_id           :integer
 #  original_bill_id     :integer
@@ -31,6 +33,7 @@
 #  index_bills_on_account_id                 (account_id)
 #  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
 #  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
+#  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
 #  index_bills_on_source_id                  (source_id)
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
