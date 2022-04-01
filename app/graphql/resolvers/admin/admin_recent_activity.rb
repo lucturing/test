@@ -8,12 +8,14 @@ module Resolvers
       def resolve(account_ids:)
         return nil unless current_admin
 
-        ::SystemLog.where(
-          context: 'admin_action',
-          object_type: 'Account',
-          object_id: account_ids
-        )
-      end.order(created_at: :desc)
+        ::SystemLog
+          .where(
+            context: 'admin_action',
+            object_type: 'Account',
+            object_id: account_ids
+          )
+          .order(created_at: :desc)
+      end
     end
   end
 end
