@@ -16,6 +16,7 @@
 #
 # Indexes
 #
+#  index_system_logs_on_context                      (context)
 #  index_system_logs_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_system_logs_on_event                        (event)
 #  index_system_logs_on_object_id_and_object_type    (object_id,object_type)

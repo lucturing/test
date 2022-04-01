@@ -110,7 +110,7 @@ module Mutations
           message = "#{current_admin.first_name} #{status} card ##{id}"
           SystemLog.create(
             creator: current_admin,
-            context: 'info',
+            context: 'admin_action',
             event: 'admin_edit_card',
             object: card,
             message: message,

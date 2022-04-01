@@ -88,7 +88,7 @@ module Mutations
           "#{current_admin.first_name} requested a bank #{status} on account ##{account_id}"
         SystemLog.create(
           creator: current_admin,
-          context: 'info',
+          context: 'admin_action',
           event: 'admin_edit_bank_lock',
           object: account,
           message: message,

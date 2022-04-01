@@ -129,7 +129,7 @@ class PfmUser < PfmBase
   end
 
   def record_first_name_update
-    user&.update(first_name_updated_at: Time.currrent)
+    user&.update(first_name_updated_at: Time.current)
   end
 
   def global_tracking_id
