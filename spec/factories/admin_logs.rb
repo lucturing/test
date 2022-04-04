@@ -15,8 +15,7 @@
 #
 # Indexes
 #
-#  index_admin_logs_on_admin_id         (admin_id)
-#  index_admin_logs_on_conversation_id  (conversation_id)
+#  index_admin_logs_on_admin_id  (admin_id)
 #
 
 FactoryBot.define do

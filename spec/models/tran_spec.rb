@@ -67,7 +67,6 @@
 #  index_trans_on_archived_at                  (archived_at)
 #  index_trans_on_bank_timestamp               (bank_timestamp)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
-#  index_trans_on_card_event_id                (card_event_id)
 #  index_trans_on_card_id                      (card_id)
 #  index_trans_on_category_id                  (category_id)
 #  index_trans_on_check_deposit_id             (check_deposit_id)

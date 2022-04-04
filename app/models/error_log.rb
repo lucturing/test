@@ -16,7 +16,6 @@
 #
 # Indexes
 #
-#  index_error_logs_on_reviewed_at                (reviewed_at)
 #  index_error_logs_on_source_id_and_source_type  (source_id,source_type)
 #
 class ErrorLog < ApplicationRecord

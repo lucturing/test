@@ -74,7 +74,8 @@ module Maintenance
         Accounts::OverdrawnReminderJob.perform_later
       end
       Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0
-      KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
+
+      # KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
       if p_time.hour.in?(STATUS_UPDATE_HOURS)
         Transfers::UpdaterJob.perform_later
         Cards::UpdateJob.perform_later
@@ -137,7 +138,7 @@ module Maintenance
 
       Transfers::DepositNotifierJob.perform_later
 
-      Reports::DailyToplineJob.perform_later
+      # Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
 
       if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
