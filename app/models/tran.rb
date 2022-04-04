@@ -190,20 +190,6 @@ class Tran < ApplicationRecord
   before_save :set_internal_transfer, if: :saved_change_to_transfer_id?
   before_save :update_status_timeline
 
-  has_paper_trail only: %i[
-                    amount_in_cents
-                    name
-                    category
-                    transfer_id
-                    tp_ach_id
-                    tp_book_id
-                    tp_check_id
-                    tp_billpay_payment_id
-                    tp_wire_id
-                  ],
-                  on: %i[update destroy],
-                  editor: proc { |tran| tran.editor&.full_name }
-
   def support_conversation
     # TODO https://askzeta.atlassian.net/browse/ENG-57
     nil

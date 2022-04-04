@@ -49,7 +49,16 @@ class Profile < ApplicationRecord
           as: :parent
 
   validates_presence_of :user_id
-  has_paper_trail ignore: %i[created_at updated_at ssn ssn_iv ssn_key]
+  has_paper_trail ignore: %i[
+                    created_at
+                    updated_at
+                    ssn
+                    ssn_iv
+                    ssn_key
+                    anniversary
+                    dec_2021_attestation_at
+                    rdc_jac_2022_attestation_at
+                  ]
 
   before_create :set_default_citizenship
   after_commit :release_last_ssn, on: [:update], if: :saved_change_to_ssn_token?

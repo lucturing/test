@@ -187,15 +187,6 @@ class Account < ApplicationRecord
 
   attr_accessor :skip_environment_setup
 
-  has_paper_trail ignore: %i[
-                    updated_at
-                    created_at
-                    last_available_balance
-                    last_current_balance
-                    last_transaction_posted_at
-                    last_updated_at
-                  ]
-
   def notify_branch_of_dir_dep
     return unless primary_user&.global_id
     Analytics::Branch.track_custom(
