@@ -14,7 +14,7 @@ RSpec.describe Fraud::SubmitTransferJob, type: :job do
 
   it 'submits tx info' do
     expect(Fraud::SubmitTransferFeedback).to receive(:new)
-      .with(transfer: tx.transfer, chargeback: false)
+      .with(transfer: tx.transfer, chargeback: false, canceled: false)
       .and_return(double(process: true))
 
     perform
@@ -22,7 +22,7 @@ RSpec.describe Fraud::SubmitTransferJob, type: :job do
 
   it 'passes along chargeback arg' do
     expect(Fraud::SubmitTransferFeedback).to receive(:new)
-      .with(transfer: tx.transfer, chargeback: true)
+      .with(transfer: tx.transfer, chargeback: true, canceled: false)
       .and_return(double(process: true))
 
     described_class.new.perform(transfer_id: tx.transfer.id, chargeback: true)
@@ -30,7 +30,7 @@ RSpec.describe Fraud::SubmitTransferJob, type: :job do
 
   it 'retries if the risk assessment fails' do
     expect(Fraud::SubmitTransferFeedback).to receive(:new)
-      .with(transfer: tx.transfer, chargeback: false)
+      .with(transfer: tx.transfer, chargeback: false, canceled: false)
       .and_return(double(process: false))
 
     expect { perform }.to raise_error(SafeJobRetryError)

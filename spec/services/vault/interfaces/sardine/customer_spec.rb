@@ -75,7 +75,7 @@ RSpec.describe Vault::Interfaces::Sardine::Customer do
         first_name: 'Markov',
         from_account_balance: 100_00,
         from_account_id_source: 'plaid',
-        from_account_id: 1,
+        from_account_id: '1',
         from_account_number: '123456789',
         from_account_type: 'checking',
         from_routing_number: '987654321',
@@ -99,7 +99,7 @@ RSpec.describe Vault::Interfaces::Sardine::Customer do
         to_account_type: 'checking',
         to_routing_number: '0504030201',
         transaction_id: 123,
-        user_id: 1,
+        user_id: '1',
         zipcode: address.postal_code
       }
     end
@@ -161,7 +161,7 @@ RSpec.describe Vault::Interfaces::Sardine::Customer do
                 accountType: data.from_account_type,
                 balance: data.from_account_balance, # last known
                 balanceCurrencyCode: 'USD',
-                id: data.from_account_id,
+                id: data.from_account_id.to_s,
                 idSource: data.from_account_id_source,
                 routingNumber: data.from_routing_number,
                 transferType: 'ACH'
@@ -176,7 +176,7 @@ RSpec.describe Vault::Interfaces::Sardine::Customer do
                   accountType: data.to_account_type,
                   balance: data.to_account_balance,
                   balanceCurrencyCode: 'USD',
-                  id: data.to_account_id,
+                  id: data.to_account_id.to_s,
                   idSource: data.to_account_id_source,
                   routingNumber: data.to_routing_number,
                   transferType: 'ACH'
