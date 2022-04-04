@@ -35,6 +35,7 @@ module Mutations
 
       def resolve(**args)
         to_update = {}
+
         unless current_admin
           return(
             OpenStruct.new(
@@ -82,12 +83,6 @@ module Mutations
         end
         if args[:street_address_2] != nil
           to_update[:street_address_2] = args[:street_address_2].strip
-        end
-        if args[:street_address1].present?
-          to_update[:street_address_1] = args[:street_address1].strip
-        end
-        if args[:street_address2] != nil
-          to_update[:street_address_2] = args[:street_address2].strip
         end
         to_update[:city] = args[:city].strip if args[:city].present?
         to_update[:state] = args[:state].strip if args[:state].present?
@@ -272,6 +267,19 @@ module Mutations
             browser: context.dig(:log_params, :browser),
             note: args[:note]
           )
+
+          message =
+            "#{current_admin.first_name} updated #{user.first_name}'s profile"
+          SystemLog.create(
+            context: 'admin_action',
+            event: 'admin_edit_user_profile',
+            message: message,
+            object: user.main_account,
+            data: {
+              **args
+            }
+          )
+
           OpenStruct.new(user: user, errors: [])
         else
           OpenStruct.new(user: user, errors: model_errors(user))

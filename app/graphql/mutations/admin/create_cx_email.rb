@@ -112,6 +112,20 @@ module Mutations
             conversation_id: context.dig(:log_params, :conversation_id)
           )
 
+          message = "#{current_admin.first_name} sent an email to TP"
+          SystemLog.create(
+            creator: current_admin,
+            context: 'admin_action',
+            event: 'admin_create_cx_email',
+            message: message,
+            object: conversation.users.first.main_account,
+            data: {
+              conversation_id: conversation_id,
+              zeta_context: zeta_context,
+              subject: subject
+            }
+          )
+
           OpenStruct.new(cx_email: email, errors: [])
         else
           OpenStruct.new(cx_email: nil, errors: model_errors(email))

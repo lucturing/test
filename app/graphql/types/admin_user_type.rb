@@ -13,10 +13,12 @@ module Types
     end
     field :concierge, Types::AdminType, null: true
     field :counterparties, [Types::AdminCounterpartyType], null: true
+    field :cohort, Types::CohortType, null: true
     field :device_tokens, [Types::DeviceTokenType], null: true
     field :email, String, null: true
     field :features, [String], null: true
     field :first_name, String, null: true
+    field :first_name_updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :legal_first_name, String, null: true
     def legal_first_name
       @object.profile&.legal_first_name
@@ -43,11 +45,17 @@ module Types
     field :team_name, String, null: true
     field :teams, [Types::AdminTeamType], null: true
     field :user_type, String, null: true
+    field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
 
     field :tp_id,
           String,
           null: true,
           method: :last_person_application_external_id
+
+    field :address_updated_at, String, null: true
+    def address_updated_at
+      @object.profile&.address_updated_at&.iso8601
+    end
 
     field :created_at, String, null: true
     def created_at

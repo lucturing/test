@@ -17,6 +17,11 @@ module Resolvers
                required: false,
                description: 'Goal ID to filter transactions by'
 
+      argument :card_id,
+               ID,
+               required: false,
+               description: 'Card ID to filter transactions by'
+
       type Types::AdminTransactionsPaginationType, null: true
 
       def resolve(**args)
@@ -63,6 +68,20 @@ module Resolvers
           ).transactions
 
         trans = trans.where(account: account) if account.present?
+
+        if args[:card_id].present?
+          trans = trans.where(card_id: card_id)
+
+          return(
+            OpenStruct.new(
+              transactions:
+                trans
+                  .order(display_date: :desc)
+                  .paginate(page: args[:page] || 1, per_page: PER_PAGE),
+              page_count: (trans.count.to_f / PER_PAGE).ceil
+            )
+          )
+        end
 
         filter = 'checking'
         if args[:goal_id] &&

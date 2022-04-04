@@ -6,7 +6,8 @@ module Mutations
       argument :id, ID, required: true
       argument :status,
                Types::Enum::CardStatusType,
-               required: true, description: 'The status to update the card to.'
+               required: true,
+               description: 'The status to update the card to.'
 
       argument :reason,
                Types::Enum::CardTerminationReasonType,
@@ -26,7 +27,8 @@ module Mutations
         unless current_admin
           return(
             OpenStruct.new(
-              card: nil, errors: [error_response('admin', 'must be signed in')]
+              card: nil,
+              errors: [error_response('admin', 'must be signed in')]
             )
           )
         end
@@ -36,7 +38,8 @@ module Mutations
         unless card
           return(
             OpenStruct.new(
-              card: nil, errors: [error_response('id', 'could not be found')]
+              card: nil,
+              errors: [error_response('id', 'could not be found')]
             )
           )
         end
@@ -104,6 +107,24 @@ module Mutations
             )
           )
         else
+          card_action =
+            if status == 'terminated' || status == 'suspended'
+              status
+            elsif status == 'active'
+              'reactivated'
+            end
+
+          message = "#{current_admin.first_name} #{card_action} a card"
+          SystemLog.create(
+            creator: current_admin,
+            context: 'admin_action',
+            event: 'admin_edit_card',
+            object: card.account,
+            message: message,
+            data: {
+              card_id: card.id
+            }
+          )
           OpenStruct.new(card: card.reload, errors: [])
         end
       end

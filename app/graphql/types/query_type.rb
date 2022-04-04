@@ -112,6 +112,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_push_rollups, resolver: Resolvers::Admin::AdminPushRollups
   field :admin_prediction_items,
         resolver: Resolvers::Admin::AdminPredictionItems
+  field :admin_recent_activity, resolver: Resolvers::Admin::AdminRecentActivity
   field :admin_rules, resolver: Resolvers::Admin::AdminRules
   field :admin_user, resolver: Resolvers::Admin::User
   field :admin_users, resolver: Resolvers::Admin::Users
