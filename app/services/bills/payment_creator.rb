@@ -2,29 +2,12 @@ module Bills
   class PaymentCreator
     attr_reader :bill, :payments, :reissue
 
-    delegate :account, :bill_counterparty, to: :bill
+    delegate :account, :counterparty, to: :bill
 
     def initialize(bill:, reissue: false)
       @bill = bill
       @reissue = reissue
       @payments = []
-    end
-
-    def eligible_dates
-      @eligible_dates ||=
-        payment_schedule.select do |d|
-          d >= Date.current && d <= account.bill_reserve_window_end
-        end
-    end
-
-    # Only use dates > today as today's payment will have already passed
-    def payment_schedule
-      @payment_schedule ||=
-        RecurringSchedule
-          .new(obj: bill)
-          .list
-          .select { |d| d > Date.current }
-          .sort
     end
 
     def process
@@ -57,6 +40,25 @@ module Bills
       backdate_source_trans
 
       @payments
+    end
+
+    private
+
+    def eligible_dates
+      @eligible_dates ||=
+        payment_schedule.select do |d|
+          d >= Date.current && d <= account.bill_reserve_window_end
+        end
+    end
+
+    # Only use dates > today as today's payment will have already passed
+    def payment_schedule
+      @payment_schedule ||=
+        RecurringSchedule
+          .new(obj: bill)
+          .list
+          .select { |d| d > Date.current }
+          .sort
     end
 
     def backdate_source_trans
@@ -108,9 +110,8 @@ module Bills
         bill: bill,
         creator: bill.creator,
         account: bill.account,
-        bill_counterparty: bill_counterparty,
         amount_in_cents: bill.amount_in_cents,
-        will_deliver: false,
+        will_deliver: bill.autopay?,
         from: bill.account
       }
     end

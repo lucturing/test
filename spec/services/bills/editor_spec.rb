@@ -4,6 +4,7 @@ RSpec.describe Bills::Editor do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
+  let(:cp) { create :counterparty, :ach, creator: user }
   let(:bill) do
     create(
       :bill,
@@ -62,6 +63,18 @@ RSpec.describe Bills::Editor do
             [{ error: 'must be between 1 and 31', field: 'day_one' }]
           )
         end
+      end
+    end
+
+    context 'setting up autopay' do
+      let(:data) { { autopay: true, counterparty_id: cp.id } }
+
+      it 'sets the bill to autopay' do
+        expect { subject.process }.to(
+          change { [bill.reload.counterparty_id, bill.reload.autopay] }
+            .from([nil, false])
+            .to([cp.id, true])
+        )
       end
     end
   end

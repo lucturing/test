@@ -47,5 +47,11 @@ FactoryBot.define do
     amount_in_cents { 100 }
     day_one { 1 }
     frequency { 'monthly' }
+
+    trait :autopay do
+      autopay { true }
+      autopay_enabled_at { Time.current }
+      association(:counterparty, :ach)
+    end
   end
 end

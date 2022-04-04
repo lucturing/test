@@ -41,6 +41,18 @@
 require 'rails_helper'
 
 RSpec.describe Bill, type: :model do
+  context 'counterparty validation' do
+    it 'does not validate when autopay is false' do
+      build(:bill, autopay: false)
+        .should
+        .not(validate_presence_of(:counterparty))
+    end
+
+    it 'does validate when autopay is true' do
+      build(:bill, autopay: true).should(validate_presence_of(:counterparty))
+    end
+  end
+
   let(:account) { create(:account) }
   let(:user) { account.users.first }
 

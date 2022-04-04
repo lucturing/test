@@ -58,6 +58,7 @@ class Bill < ApplicationRecord
   has_one :team, through: :account
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
+  belongs_to :counterparty, optional: true
   belongs_to :bill_counterparty, optional: true
   belongs_to :source, polymorphic: true, optional: true
   has_many :bill_payments
@@ -71,6 +72,8 @@ class Bill < ApplicationRecord
                         :starts_on,
                         :account_id,
                         :creator_id
+
+  validates_presence_of :counterparty, if: :autopay?
 
   after_create :create_upcoming_payments
 

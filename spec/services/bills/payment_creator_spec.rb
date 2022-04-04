@@ -4,15 +4,7 @@ RSpec.describe Bills::PaymentCreator do
   let(:date) { Date.parse('01-01-2021') }
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:bcp) do
-    create(
-      :bill_counterparty,
-      creator: user,
-      account: account,
-      payment_method: 'check',
-      tp_id: nil
-    )
-  end
+
   let(:bill) do
     build(
       :bill,
@@ -22,20 +14,11 @@ RSpec.describe Bills::PaymentCreator do
       day_one: 5,
       amount_in_cents: 12_345,
       starts_on: date,
-      bill_counterparty: bcp
+      autopay: false
     )
   end
 
   let(:subject) { described_class.new(bill: bill) }
-
-  describe '#payment_schedule' do
-    it 'asks the scheduler what the schedule is' do
-      sch = RecurringSchedule.new(obj: bill)
-      expect(sch).to receive(:list).and_call_original
-      expect(RecurringSchedule).to receive(:new).with(obj: bill).and_return sch
-      subject.payment_schedule
-    end
-  end
 
   describe '#process' do
     before { allow(bill).to receive(:create_upcoming_payments).and_return true }
@@ -54,7 +37,6 @@ RSpec.describe Bills::PaymentCreator do
               day_one: 5,
               amount_in_cents: 12_345,
               starts_on: date,
-              bill_counterparty: bcp,
               source: tx
             )
           bill.bill_payments.destroy_all
@@ -79,7 +61,6 @@ RSpec.describe Bills::PaymentCreator do
             day_one: 5,
             amount_in_cents: 12_345,
             starts_on: date,
-            bill_counterparty: bcp,
             source: tx
           )
         bill.bill_payments.destroy_all
@@ -103,7 +84,6 @@ RSpec.describe Bills::PaymentCreator do
           pmt = subject.payments.first
           expect(pmt.creator).to eq user
           expect(pmt.account).to eq account
-          expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-02-06')
           expect(pmt.will_deliver).to eq false
@@ -120,7 +100,6 @@ RSpec.describe Bills::PaymentCreator do
           pmt = subject.payments.first
           expect(pmt.creator).to eq user
           expect(pmt.account).to eq account
-          expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-02-05')
           expect(pmt.will_deliver).to eq false
@@ -138,14 +117,12 @@ RSpec.describe Bills::PaymentCreator do
           pmt = subject.payments.first
           expect(pmt.creator).to eq user
           expect(pmt.account).to eq account
-          expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-01-08')
           expect(pmt.will_deliver).to eq false
           pmt = subject.payments.last
           expect(pmt.creator).to eq user
           expect(pmt.account).to eq account
-          expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-01-15')
           expect(pmt.will_deliver).to eq false
@@ -162,7 +139,6 @@ RSpec.describe Bills::PaymentCreator do
           pmt = subject.payments.first
           expect(pmt.creator).to eq user
           expect(pmt.account).to eq account
-          expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-01-06')
           expect(pmt.will_deliver).to eq false
