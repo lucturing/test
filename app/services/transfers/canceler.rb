@@ -23,6 +23,8 @@ module Transfers
         ia.cancel(reason: reason || 'source transfer was canceled')
       end
 
+      alert_fraud_integration
+
       if recurring_transfer_id
         Canary::Feeder.trigger(
           'recurring_transfers.next_instance_checker',
@@ -48,6 +50,13 @@ module Transfers
         )
         return false
       end
+    end
+
+    def alert_fraud_integration
+      Fraud::SubmitTransferJob.perform_later(
+        transfer_id: transfer.id,
+        canceled: true
+      )
     end
 
     def base_cancel_args
