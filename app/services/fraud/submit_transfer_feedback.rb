@@ -51,7 +51,7 @@ module Fraud
 
     def feedback_timestamp
       if canceled
-        transfer.canceled_at
+        transfer.canceled_at || Time.current
       else
         transfer.trans.maximum(:created_at) || transfer.updated_at
       end
