@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_01_185033) do
+ActiveRecord::Schema.define(version: 2022_04_05_163939) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -481,47 +481,42 @@ ActiveRecord::Schema.define(version: 2022_04_01_185033) do
   create_table "bill_payments", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "amount_in_cents", null: false
-    t.integer "bill_counterparty_id"
+    t.integer "deprecated_bill_counterparty_id"
     t.string "memo"
-    t.integer "creator_id", null: false
-    t.date "send_date"
+    t.integer "deprecated_creator_id"
+    t.date "deprecated_send_date"
     t.datetime "processed_at"
-    t.string "tp_id"
-    t.string "tp_error"
-    t.string "tp_status"
+    t.string "deprecated_tp_id"
+    t.string "deprecated_tp_error"
+    t.string "deprecated_tp_status"
     t.datetime "canceled_at"
     t.integer "canceler_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.date "deliver_by_date"
+    t.date "deprecated_deliver_by_date"
     t.integer "bill_id"
     t.string "bill_idempotency_key"
     t.date "due_date", null: false
     t.date "transaction_appeared_at"
     t.string "canceler_type"
-    t.boolean "will_deliver", default: true, null: false
+    t.boolean "deprecated_will_deliver", default: true
     t.datetime "remediation_expired_at"
-    t.date "original_send_date"
+    t.date "deprecated_original_send_date"
     t.string "context", default: "billpay", null: false
     t.datetime "counterparty_notified_at"
-    t.integer "from_id", null: false
-    t.string "from_type", null: false
+    t.integer "deprecated_from_id"
+    t.string "deprecated_from_type"
     t.datetime "source_synced_at"
     t.boolean "user_edited_amount", default: false
+    t.string "status", default: "pending"
+    t.boolean "payable", default: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
-    t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
     t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["counterparty_notified_at"], name: "index_bill_payments_on_counterparty_notified_at"
-    t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
-    t.index ["from_id", "from_type"], name: "index_bill_payments_on_from_id_and_from_type"
-    t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
-    t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
-    t.index ["tp_status"], name: "index_bill_payments_on_tp_status"
     t.index ["transaction_appeared_at"], name: "index_bill_payments_on_transaction_appeared_at"
-    t.index ["will_deliver"], name: "index_bill_payments_on_will_deliver"
   end
 
   create_table "bills", force: :cascade do |t|
@@ -549,11 +544,14 @@ ActiveRecord::Schema.define(version: 2022_04_01_185033) do
     t.integer "original_bill_id"
     t.boolean "autopay", default: false
     t.bigint "counterparty_id"
+    t.string "from_type"
+    t.bigint "from_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
+    t.index ["from_type", "from_id"], name: "index_bills_on_from"
     t.index ["source_id"], name: "index_bills_on_source_id"
     t.index ["source_type", "source_id"], name: "index_bills_on_source_type_and_source_id"
   end

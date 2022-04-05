@@ -26,11 +26,12 @@ module Bills
 
       if BillPayment
            .where(bill: bill)
-           .where('send_date > ?', Date.current)
+           .where('due_date > ?', Date.current)
            .not_canceled
            .count == 0
         i = 0
         while @payments.empty?
+          puts i
           pmt = create_for(payment_schedule[i])
           @payments << pmt if pmt && pmt.persisted?
           i += 1
@@ -76,9 +77,7 @@ module Bills
           BillPayment.create(
             base_bill_params.merge(
               due_date: bill.source.occurred_at,
-              send_date: bill.source.occurred_at,
-              transaction_appeared_at: bill.source.occurred_at,
-              tp_status: 'sent'
+              transaction_appeared_at: bill.source.occurred_at
             )
           )
         bill.source.update(bill_payment_id: bp.id)
@@ -96,7 +95,7 @@ module Bills
 
       bp =
         begin
-          #send_date is set by the payment on create
+          #due_date is set by the payment on create
           BillPayment.create(base_bill_params.merge(due_date: d))
         rescue ActiveRecord::RecordNotUnique
           return nil
@@ -108,11 +107,8 @@ module Bills
     def base_bill_params
       {
         bill: bill,
-        creator: bill.creator,
         account: bill.account,
-        amount_in_cents: bill.amount_in_cents,
-        will_deliver: bill.autopay?,
-        from: bill.account
+        amount_in_cents: bill.amount_in_cents
       }
     end
   end

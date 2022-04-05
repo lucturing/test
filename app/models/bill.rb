@@ -11,6 +11,7 @@
 #  day_two              :integer
 #  deleted_at           :datetime
 #  frequency            :string           default("monthly"), not null
+#  from_type            :string
 #  month_one            :integer
 #  month_two            :integer
 #  name                 :string           not null
@@ -25,6 +26,7 @@
 #  counterparty_id      :bigint
 #  creator_id           :integer          not null
 #  deleter_id           :integer
+#  from_id              :bigint
 #  original_bill_id     :integer
 #  source_id            :integer
 #
@@ -35,6 +37,7 @@
 #  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
 #  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
+#  index_bills_on_from                       (from_type,from_id)
 #  index_bills_on_source_id                  (source_id)
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #
@@ -61,6 +64,7 @@ class Bill < ApplicationRecord
   belongs_to :counterparty, optional: true
   belongs_to :bill_counterparty, optional: true
   belongs_to :source, polymorphic: true, optional: true
+  belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
@@ -73,7 +77,7 @@ class Bill < ApplicationRecord
                         :account_id,
                         :creator_id
 
-  validates_presence_of :counterparty, if: :autopay?
+  validates_presence_of :counterparty, :from, if: :autopay?
 
   after_create :create_upcoming_payments
 

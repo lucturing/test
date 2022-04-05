@@ -11,6 +11,7 @@
 #  day_two              :integer
 #  deleted_at           :datetime
 #  frequency            :string           default("monthly"), not null
+#  from_type            :string
 #  month_one            :integer
 #  month_two            :integer
 #  name                 :string           not null
@@ -25,6 +26,7 @@
 #  counterparty_id      :bigint
 #  creator_id           :integer          not null
 #  deleter_id           :integer
+#  from_id              :bigint
 #  original_bill_id     :integer
 #  source_id            :integer
 #
@@ -35,6 +37,7 @@
 #  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
 #  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
+#  index_bills_on_from                       (from_type,from_id)
 #  index_bills_on_source_id                  (source_id)
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #

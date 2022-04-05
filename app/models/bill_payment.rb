@@ -2,69 +2,63 @@
 #
 # Table name: bill_payments
 #
-#  id                       :bigint           not null, primary key
-#  amount_in_cents          :integer          not null
-#  bill_idempotency_key     :string
-#  canceled_at              :datetime
-#  canceler_type            :string
-#  context                  :string           default("billpay"), not null
-#  counterparty_notified_at :datetime
-#  deliver_by_date          :date
-#  due_date                 :date             not null
-#  from_type                :string           not null
-#  memo                     :string
-#  original_send_date       :date
-#  processed_at             :datetime
-#  remediation_expired_at   :datetime
-#  send_date                :date
-#  source_synced_at         :datetime
-#  tp_error                 :string
-#  tp_status                :string
-#  transaction_appeared_at  :date
-#  user_edited_amount       :boolean          default(FALSE)
-#  will_deliver             :boolean          default(TRUE), not null
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :integer          not null
-#  bill_counterparty_id     :integer
-#  bill_id                  :integer
-#  canceler_id              :integer
-#  creator_id               :integer          not null
-#  from_id                  :integer          not null
-#  tp_id                    :string
+#  id                              :bigint           not null, primary key
+#  amount_in_cents                 :integer          not null
+#  bill_idempotency_key            :string
+#  canceled_at                     :datetime
+#  canceler_type                   :string
+#  context                         :string           default("billpay"), not null
+#  counterparty_notified_at        :datetime
+#  deprecated_deliver_by_date      :date
+#  deprecated_from_type            :string
+#  deprecated_original_send_date   :date
+#  deprecated_send_date            :date
+#  deprecated_tp_error             :string
+#  deprecated_tp_status            :string
+#  deprecated_will_deliver         :boolean          default(TRUE)
+#  due_date                        :date             not null
+#  memo                            :string
+#  payable                         :boolean          default(FALSE)
+#  processed_at                    :datetime
+#  remediation_expired_at          :datetime
+#  source_synced_at                :datetime
+#  status                          :string           default("pending")
+#  transaction_appeared_at         :date
+#  user_edited_amount              :boolean          default(FALSE)
+#  created_at                      :datetime         not null
+#  updated_at                      :datetime         not null
+#  account_id                      :integer          not null
+#  bill_id                         :integer
+#  canceler_id                     :integer
+#  deprecated_bill_counterparty_id :integer
+#  deprecated_creator_id           :integer
+#  deprecated_from_id              :integer
+#  deprecated_tp_id                :string
 #
 # Indexes
 #
-#  index_bill_payments_on_account_id                  (account_id)
-#  index_bill_payments_on_bill_counterparty_id        (bill_counterparty_id)
-#  index_bill_payments_on_bill_id                     (bill_id)
-#  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
-#  index_bill_payments_on_canceled_at                 (canceled_at)
-#  index_bill_payments_on_context                     (context)
-#  index_bill_payments_on_counterparty_notified_at    (counterparty_notified_at)
-#  index_bill_payments_on_deliver_by_date             (deliver_by_date)
-#  index_bill_payments_on_from_id_and_from_type       (from_id,from_type)
-#  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
-#  index_bill_payments_on_tp_id                       (tp_id)
-#  index_bill_payments_on_tp_status                   (tp_status)
-#  index_bill_payments_on_transaction_appeared_at     (transaction_appeared_at)
-#  index_bill_payments_on_will_deliver                (will_deliver)
+#  index_bill_payments_on_account_id                (account_id)
+#  index_bill_payments_on_bill_id                   (bill_id)
+#  index_bill_payments_on_bill_idempotency_key      (bill_idempotency_key) UNIQUE
+#  index_bill_payments_on_canceled_at               (canceled_at)
+#  index_bill_payments_on_context                   (context)
+#  index_bill_payments_on_counterparty_notified_at  (counterparty_notified_at)
+#  index_bill_payments_on_transaction_appeared_at   (transaction_appeared_at)
 #
+
 class BillPayment < ApplicationRecord
   CANCELED_STATUS = 'canceled'
 
   belongs_to :account
   belongs_to :bill, optional: true
-  belongs_to :creator, class_name: 'User'
   belongs_to :bill_counterparty, optional: true
   belongs_to :canceler, polymorphic: true, optional: true
-  belongs_to :from, polymorphic: true
 
   has_many :trans
   has_many :prediction_items, as: :source, dependent: :destroy
   has_one :transfer, as: :source
 
-  validates_presence_of :amount_in_cents, :creator_id, :account_id
+  validates_presence_of :amount_in_cents, :account_id
 
   before_create :set_bill_idempotency_key
 
@@ -78,7 +72,14 @@ class BillPayment < ApplicationRecord
   after_update :update_prediction_data, if: :should_update_prediction_data?
   after_commit :instrument_save
 
-  alias_attribute :error, :tp_error
+  enum status: {
+         pending: 'pending',
+         payment_sent: 'payment_sent',
+         completed: 'completed',
+         canceled: CANCELED_STATUS,
+         error: 'error',
+         expired: 'expired'
+       }
 
   class << self
     def cull_extended_unpaid
@@ -90,7 +91,7 @@ class BillPayment < ApplicationRecord
 
     def enqueue_eligible_for_processing
       all
-        .where(send_date: Date.current)
+        .where(due_date: Date.current)
         .pluck(:id)
         .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }
     end
@@ -190,8 +191,7 @@ class BillPayment < ApplicationRecord
         user_id: user.id,
         affects_bill_reserve?:
           saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
-            saved_change_to_transaction_appeared_at? ||
-            saved_change_to_tp_status?
+            saved_change_to_transaction_appeared_at? || saved_change_to_status?
       )
     end
   end
