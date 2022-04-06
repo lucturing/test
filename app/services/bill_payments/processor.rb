@@ -2,15 +2,21 @@ module BillPayments
   class Processor
     class ValidationError < StandardError
     end
-    attr_reader :bill_payment
+    attr_reader :errors, :bill_payment
     delegate :bill, to: :bill_payment
 
     def initialize(bill_payment:)
       @bill_payment = bill_payment
+      @errors = []
     end
 
     def process
       bill_payment.payable? ? handle_payable : handle_tracked
+    rescue ValidationError => e
+      log_error(e)
+      bill_payment.error!
+      false
+    ensure
       bill_payment.bill&.create_upcoming_payments
     end
 
@@ -22,8 +28,13 @@ module BillPayments
 
     def handle_payable
       validate_bill
-      transfer = create_transfer
-      transfer.persisted? ? bill_payment.payment_sent! : bill_payment.error!
+      transfer = xfer_creator.create
+      if transfer.persisted?
+        bill_payment.payment_sent!
+      else
+        @errors += xfer_creator.errors.flatten
+        bill_payment.error!
+      end
     end
 
     def validate_bill
@@ -33,25 +44,42 @@ module BillPayments
       end
     end
 
-    def create_transfer
-      Transfers::Creator.new(
-        user: bill.creator,
+    def xfer_creator
+      @xfer_creator ||=
+        Transfers::Creator.new(
+          user: bill.creator,
+          data: {
+            amount_in_cents: bill_payment.amount_in_cents,
+            from_type: bill.from_type,
+            from_id: bill.from_id,
+            to_type: 'Counterparty',
+            to_id: bill.counterparty_id,
+            process_on: bill_payment.due_date,
+            source: bill_payment,
+            service:
+              if bill.counterparty.check?
+                Transfer::ON_DEMAND_SERVICE
+              else
+                Transfer::DEFAULT_SERVICE
+              end
+          }
+        )
+    end
+
+    def log_error(e)
+      @errors << e.message
+      ErrorLog.create(
         data: {
-          amount_in_cents: bill_payment.amount_in_cents,
-          from_type: bill.from_type,
-          from_id: bill.from_id,
-          to_type: 'Counterparty',
-          to_id: bill.counterparty_id,
-          process_on: bill_payment.due_date,
-          source: bill_payment,
-          service:
-            if bill.counterparty.check?
-              Transfer::ON_DEMAND_SERVICE
-            else
-              Transfer::DEFAULT_SERVICE
-            end
-        }
-      ).create
+          account_id: bill_payment.account_id,
+          bill_payment_id: bill_payment.id,
+          user_id: bill&.creator_id,
+          bill_id: bill&.id,
+          errors: @errors
+        },
+        location: "#{self.class.name}#process",
+        message: e.message,
+        source: bill_payment
+      )
     end
   end
 end
