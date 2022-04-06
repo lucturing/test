@@ -67,6 +67,7 @@ class BillPayment < ApplicationRecord
   scope :paid, -> { where.not(transaction_appeared_at: nil) }
   scope :eligible_for_transaction_association,
         -> { not_canceled.unpaid.where(context: 'billpay') }
+  scope :payable, -> { where(payable: true) }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
@@ -84,7 +85,7 @@ class BillPayment < ApplicationRecord
   class << self
     def cull_extended_unpaid
       all
-        .where(tp_status: [nil, 'pending'])
+        .where(status: %w[pending processing])
         .where('due_date <= ?', 4.months.ago)
         .update_all(tp_status: 'canceled')
     end
@@ -99,7 +100,7 @@ class BillPayment < ApplicationRecord
     def enqueue_eligible_for_expiry
       all
         .where(
-          tp_status: 'canceled',
+          status: 'canceled',
           canceler_id: nil,
           remediation_expired_at: nil
         )

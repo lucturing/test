@@ -182,8 +182,8 @@ class Bill < ApplicationRecord
   def next_autopay_bill_payment
     bill_payments
       .not_canceled
+      .payable
       .unpaid
-      .where.not(tp_id: nil)
       .where('due_date >= ?', Date.current)
       .order(:due_date)
       .first

@@ -14,6 +14,9 @@ module Types
     field :send_date, GraphQL::Types::ISO8601Date, null: true
 
     field :tp_status, String, null: true
+    def tp_status
+      nil
+    end
     field :account, Types::AccountType, null: true
     field :bill,
           Types::BillType,
@@ -29,6 +32,9 @@ module Types
           null: true,
           deprecation_reason:
             'Bills are no longer paid through BillCounterparties; use counterpartyId for autopay'
+    def bill_counterparty
+      nil
+    end
     field :creator, Types::UserType, null: true
     field :canceler, Types::UserType, null: true
     field :canceled_at, GraphQL::Types::ISO8601DateTime, null: true
@@ -53,7 +59,13 @@ module Types
     end
 
     field :tp_id, String, null: true
+    def tp_id
+      nil
+    end
     field :user_edited_amount, Boolean, null: true
     field :will_deliver, Boolean, null: true
+    def will_deliver
+      nil
+    end
   end
 end

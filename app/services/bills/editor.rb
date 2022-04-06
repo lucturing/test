@@ -19,6 +19,16 @@ module Bills
     end
 
     def process
+      from =
+        if data.from_id.present? && data.from_type.present?
+          case data.from_type
+          when 'Account'
+            user.accounts.find_by(id: data.from_id)
+          when 'Goal'
+            user.goals.find_by(id: data.from_id)
+          end
+        end
+
       amount_changing =
         data.amount_in_cents != nil &&
           bill.amount_in_cents != data.amount_in_cents
@@ -31,6 +41,7 @@ module Bills
           )
       amount_basis_changing =
         data.amount_basis != nil && bill.amount_basis != data.amount_basis
+      autopay_changing = data.autopay != nil && bill.autopay != data.autopay
 
       bill.assign_attributes(
         {
@@ -43,6 +54,8 @@ module Bills
           amount_basis: data.amount_basis.presence,
           name: data.name.presence,
           autopay: data.autopay,
+          from: from.presence,
+          autopay_enabled_at: data.autopay ? Time.current : nil,
           counterparty: Counterparty.find_by(id: data.counterparty_id),
           split_data:
             data.split_data.present? ? JSON.parse(data.split_data) : nil
@@ -55,8 +68,13 @@ module Bills
       return bill.reload unless errors.empty?
 
       if bill.save
+        bill.reissue_upcoming_payments(user: user) if autopay_changing
         if amount_changing || schedule_changing || amount_basis_changing
           bill.reissue_upcoming_payments(user: user)
+        end
+      else
+        bill.errors.map do |e|
+          @errors << { field: e.attribute, error: e.message }
         end
       end
 

@@ -17,7 +17,11 @@ module Types
         return @object.associatable_bill_payments
       end
     end
-
+    field :autopay,
+          Boolean,
+          null: true,
+          description:
+            'Whether or not Zeta will attempt to pay this bill automatically'
     field :autopay_enabled_at, String, null: true
     def autopay_enabled_at
       @object.autopay_enabled_at&.iso8601

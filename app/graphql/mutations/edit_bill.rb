@@ -30,6 +30,16 @@ module Mutations
              required: false,
              description:
                'Whether or not Zeta will send automatic payments for this bill'
+    argument :from_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the account or subaccount to issue autopay payments from'
+    argument :from_type,
+             String,
+             required: false,
+             description:
+               'The type of the account or subaccount to issue autopay payments from'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
