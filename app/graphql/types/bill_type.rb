@@ -66,5 +66,6 @@ module Types
     field :bill_payment_for_transaction, Types::BillPaymentType, null: true do
       argument :transaction_id, ID, required: false
     end
+    field :schedule, [GraphQL::Types::ISO8601Date], null: true
   end
 end
