@@ -117,6 +117,10 @@ class Bill < ApplicationRecord
     end
   end
 
+  def schedule
+    Bills::PaymentCreator.new(bill: self).payment_schedule
+  end
+
   def not_user_canceled_upcoming_payments
     bill_payments
       .where(tp_status: [nil, 'hold', 'pending', 'canceled'])
