@@ -5,13 +5,10 @@ describe Mutations::EditBill do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:bcp) do
-    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
-  end
+
   let(:bill) do
     create(
       :bill,
-      bill_counterparty: bcp,
       account: account,
       creator: user,
       starts_on: Date.current,

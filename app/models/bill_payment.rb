@@ -74,7 +74,7 @@ class BillPayment < ApplicationRecord
 
   enum status: {
          pending: 'pending',
-         payment_sent: 'payment_sent',
+         processed: 'processed',
          completed: 'completed',
          canceled: CANCELED_STATUS,
          error: 'error',
@@ -134,9 +134,9 @@ class BillPayment < ApplicationRecord
     return true if canceled?
 
     update(
-      canceled_at: Time.now.utc,
+      canceled_at: Time.current,
       canceler: canceler,
-      tp_status: 'canceled',
+      status: 'canceled',
       bill_idempotency_key:
         bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
     )

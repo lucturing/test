@@ -23,16 +23,16 @@ module BillPayments
     private
 
     def handle_tracked
-      bill_payment.completed!
+      bill_payment.processed!
     end
 
     def handle_payable
       validate_bill
       transfer = xfer_creator.create
       if transfer.persisted?
-        bill_payment.payment_sent!
+        bill_payment.processed!
       else
-        @errors += xfer_creator.errors.flatten
+        @errors += xfer_creator.errors
         bill_payment.error!
       end
     end
