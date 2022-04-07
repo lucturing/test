@@ -61,6 +61,8 @@ module BillPayments
             to_id: bill.counterparty_id,
             process_on: bill_payment.due_date,
             source: bill_payment,
+            memo: bill.creator.name,
+            notes: bill.notes,
             service:
               if bill.counterparty.check?
                 Transfer::ON_DEMAND_SERVICE

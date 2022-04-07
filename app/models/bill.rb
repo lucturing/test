@@ -133,12 +133,12 @@ class Bill < ApplicationRecord
 
   def not_user_canceled_upcoming_payments
     bill_payments
-      .where(tp_status: [nil, 'hold', 'pending', 'canceled'])
+      .where(status: BillPayment::CANCELED_STATUS)
       .where(canceler_id: nil, remediation_expired_at: nil)
   end
 
   def upcoming_payments
-    bill_payments.pending.not_canceled
+    bill_payments.incomplete
   end
 
   def associatable_bill_payments
@@ -147,7 +147,7 @@ class Bill < ApplicationRecord
 
   def upcoming_or_uncashed_bill_payments
     bill_payments
-      .where(status: %w[pending payment_sent])
+      .incomplete
       .where(due_date: 1.month.ago.to_date..account.bill_reserve_window_end)
       .not_canceled
       .unpaid
@@ -155,7 +155,7 @@ class Bill < ApplicationRecord
 
   def cancel_upcoming_payments(user: nil)
     bill_payments
-      .pending
+      .incomplete
       .not_canceled
       .unpaid
       .map { |bp| bp.mark_canceled(canceler: user) }
