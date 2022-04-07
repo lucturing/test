@@ -12,7 +12,9 @@ module Types
     field :memo, String, null: true
     field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :send_date, GraphQL::Types::ISO8601Date, null: true
-
+    def send_date
+      nil
+    end
     field :tp_status, String, null: true
     def tp_status
       nil
@@ -36,10 +38,16 @@ module Types
       nil
     end
     field :creator, Types::UserType, null: true
+    def creator
+      @object.bill&.creator
+    end
     field :canceler, Types::UserType, null: true
     field :canceled_at, GraphQL::Types::ISO8601DateTime, null: true
     field :due_date, GraphQL::Types::ISO8601Date, null: true
     field :deliver_by_date, GraphQL::Types::ISO8601Date, null: true
+    def deliver_by_date
+      nil
+    end
 
     field :editable, Boolean, null: true, method: :editable?
     field :payable, Boolean, null: true, method: :payable?

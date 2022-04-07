@@ -31,7 +31,7 @@ module Resolvers
             .where(
               bill_payments: {
                 canceled_at: nil,
-                tp_status: [nil, 'pending', 'processing', 'sent'],
+                status: %w[pending processing sent],
                 transaction_appeared_at: nil,
                 due_date:
                   1.month.ago.to_date..accounts.last.bill_reserve_window_end
@@ -49,7 +49,7 @@ module Resolvers
         .joins(:bill_payments)
         .where(
           bill_payments: {
-            tp_status: 'canceled',
+            status: 'canceled',
             canceler_id: nil,
             remediation_expired_at: nil
           }
