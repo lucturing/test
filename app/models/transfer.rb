@@ -304,6 +304,9 @@ class Transfer < ApplicationRecord
       reason: error_message
     ).process
 
+    # if source.is_a?(BillPayment) && !source.canceled?
+    #   source.mark_canceled!(canceler: by_user ? creator : nil)
+    # end
     handle_funding_cancellation if for_account_fund?
   end
 

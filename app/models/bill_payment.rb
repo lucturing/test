@@ -142,7 +142,7 @@ class BillPayment < ApplicationRecord
       bill_idempotency_key:
         bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
     )
-    if transfer.present?
+    if transfer.present? && transfer.status != Transfer::CANCELED_STATUS
       transfer.cancel!(error_message: 'This bill payment has been canceled')
     end
 
