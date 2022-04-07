@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe BillPayments::Processor do
+RSpec.describe BillPayments::Processor, :include_vault_client do
   let!(:user) { create :user }
   let!(:account) { create :account, :with_limits, owners: [user] }
 
@@ -16,14 +16,14 @@ RSpec.describe BillPayments::Processor do
              payable: payable
     end
 
-    context 'payable bill_payment', :include_vault_client do
+    context 'payable bill_payment' do
       let(:payable) { true }
       let(:bill) { create(:bill, :autopay, creator: user) }
 
       it 'updates the payments status' do
         expect { subject.process }.to change { bill_payment.status }
           .from('pending')
-          .to('payment_sent')
+          .to('processed')
       end
 
       it 'creates a transfer for the correct date/payment_method' do
@@ -90,6 +90,9 @@ RSpec.describe BillPayments::Processor do
               field: 'amount_in_cents'
             }
           )
+          expect(
+            bill_payment.reload.error_message
+          ).to eq "This transfer will exceed your limit on #{dude_date}. Either edit the amount or move it to another day."
         end
       end
     end

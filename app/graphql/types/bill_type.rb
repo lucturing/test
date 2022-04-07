@@ -50,6 +50,9 @@ module Types
 
     field :account, Types::AccountType, null: true
     field :bill_counterparty, Types::BillCounterpartyType, null: true
+    def bill_counterparty
+      nil
+    end
     field :creator, Types::UserType, null: true
     field :deleter, Types::UserType, null: true
     field :deleted_at, String, null: true
@@ -65,6 +68,7 @@ module Types
     field :source_type, String, null: true
     field :source, Types::Union::BillSourceType, null: true
 
+    field :counterparty, Types::CounterpartyType, null: true
     field :next_bill_payment, Types::BillPaymentType, null: true
     field :next_autopay_bill_payment, Types::BillPaymentType, null: true
     field :bill_payment_for_transaction, Types::BillPaymentType, null: true do

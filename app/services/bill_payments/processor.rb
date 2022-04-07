@@ -23,7 +23,7 @@ module BillPayments
     private
 
     def handle_tracked
-      bill_payment.processed!
+      bill_payment.completed!
     end
 
     def handle_payable
@@ -33,7 +33,12 @@ module BillPayments
         bill_payment.processed!
       else
         @errors += xfer_creator.errors
-        bill_payment.error!
+        msg =
+          xfer_creator.errors.first&.fetch(
+            :error,
+            'Please contact your concierge or try again.'
+          )
+        bill_payment.mark_errored(reason: msg)
       end
     end
 

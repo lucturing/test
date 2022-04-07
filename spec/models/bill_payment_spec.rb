@@ -17,6 +17,7 @@
 #  deprecated_tp_status            :string
 #  deprecated_will_deliver         :boolean          default(TRUE)
 #  due_date                        :date             not null
+#  error_message                   :string
 #  memo                            :string
 #  payable                         :boolean          default(FALSE)
 #  processed_at                    :datetime

@@ -17,6 +17,7 @@
 #  deprecated_tp_status            :string
 #  deprecated_will_deliver         :boolean          default(TRUE)
 #  due_date                        :date             not null
+#  error_message                   :string
 #  memo                            :string
 #  payable                         :boolean          default(FALSE)
 #  processed_at                    :datetime
@@ -47,6 +48,10 @@
 #
 
 class BillPayment < ApplicationRecord
+  PENDING_STATUS = 'pending'
+  PROCESSED_STATUS = 'processed'
+  COMPLETED_STATUS = 'completed'
+  ERROR_STATUS = 'error'
   CANCELED_STATUS = 'canceled'
 
   belongs_to :account
@@ -74,19 +79,17 @@ class BillPayment < ApplicationRecord
   after_commit :instrument_save
 
   enum status: {
-         pending: 'pending',
-         processed: 'processed',
-         sent: 'sent',
-         completed: 'completed',
-         canceled: CANCELED_STATUS,
-         error: 'error',
-         expired: 'expired'
+         pending: PENDING_STATUS, # just created; default
+         processed: PROCESSED_STATUS, # post-creation processing completed
+         completed: COMPLETED_STATUS, # TX associated (payable) or due date passed (tracked)
+         canceled: CANCELED_STATUS, # user canceled/skipped, or was cancelled for reissue
+         error: ERROR_STATUS # autopay transfer errored
        }
 
   class << self
     def cull_extended_unpaid
       all
-        .where(status: %w[pending processing])
+        .where(status: %w[pending processed])
         .where('due_date <= ?', 4.months.ago)
         .update_all(tp_status: 'canceled')
     end
@@ -135,19 +138,38 @@ class BillPayment < ApplicationRecord
   def mark_canceled(canceler: nil)
     return true if canceled?
 
+    # only if xfer could be cancelled
+    if transfer.present?
+      if transfer.status != Transfer::CANCELED_STATUS
+        transfer.cancel!(
+          by_user: canceler.present?,
+          error_message: 'This bill payment has been canceled'
+        )
+        return false if transfer.reload.status != Transfer::CANCELED_STATUS
+      end
+    end
+
     update(
       canceled_at: Time.current,
       canceler: canceler,
-      status: 'canceled',
+      status: CANCELED_STATUS,
       bill_idempotency_key:
         bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
     )
-    if transfer.present? && transfer.status != Transfer::CANCELED_STATUS
-      transfer.cancel!(error_message: 'This bill payment has been canceled')
-    end
 
     bill.create_upcoming_payments if bill && bill&.active?
     true
+  end
+
+  def mark_errored(reason:)
+    return true if error?
+
+    update(
+      error_message: reason,
+      status: ERROR_STATUS,
+      bill_idempotency_key:
+        bill_id ? "#{bill_idempotency_key}-errored-#{Time.now.to_i}" : nil
+    )
   end
 
   def canceled?
