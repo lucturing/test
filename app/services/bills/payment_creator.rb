@@ -42,15 +42,6 @@ module Bills
       @payments
     end
 
-    private
-
-    def eligible_dates
-      @eligible_dates ||=
-        payment_schedule.select do |d|
-          d >= Date.current && d <= account.bill_reserve_window_end
-        end
-    end
-
     # Only use dates > today as today's payment will have already passed
     def payment_schedule
       @payment_schedule ||=
@@ -59,6 +50,15 @@ module Bills
           .list
           .select { |d| d > Date.current }
           .sort
+    end
+
+    private
+
+    def eligible_dates
+      @eligible_dates ||=
+        payment_schedule.select do |d|
+          d >= Date.current && d <= account.bill_reserve_window_end
+        end
     end
 
     def backdate_source_trans
