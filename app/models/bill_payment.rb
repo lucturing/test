@@ -60,7 +60,7 @@ class BillPayment < ApplicationRecord
   belongs_to :canceler, polymorphic: true, optional: true
 
   has_many :trans
-  has_many :prediction_items, as: :source, dependent: :destroy
+
   has_one :transfer, as: :source
 
   validates_presence_of :amount_in_cents, :account_id
@@ -75,8 +75,6 @@ class BillPayment < ApplicationRecord
   scope :payable, -> { where(payable: true) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
 
-  after_create :run_predictions
-  after_update :update_prediction_data, if: :should_update_prediction_data?
   after_commit :instrument_save
 
   enum status: {
@@ -116,11 +114,6 @@ class BillPayment < ApplicationRecord
 
   def canceled_by_user?
     canceler_id.present?
-  end
-
-  def should_update_prediction_data?
-    saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
-      saved_change_to_transaction_appeared_at?
   end
 
   def editable?
@@ -181,34 +174,6 @@ class BillPayment < ApplicationRecord
     return false unless amount_in_cents.to_i > 0
 
     update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
-  end
-
-  def run_predictions
-    PredictionItem.create(
-      source: self,
-      amount_in_cents: amount_in_cents,
-      amount_type: 'debit',
-      code: 'BillPayment',
-      status: 'active',
-      confidence_score: 100,
-      account: account
-    )
-  end
-
-  def update_prediction_data
-    return true unless prediction_items.present?
-    prediction_items.update(amount_in_cents: amount_in_cents)
-    prediction_items.map do |pi|
-      to_update =
-        if transaction_appeared_at || canceled_at
-          { expired_at: canceled_at || Time.now.utc }
-        else
-          { amount_in_cents: -amount_in_cents, display_date: due_date }
-        end
-      if to_update.keys.present?
-        pi.possible_trans.not_expired.update_all(to_update)
-      end
-    end
   end
 
   def instrument_save
