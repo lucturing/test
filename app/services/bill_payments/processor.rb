@@ -62,6 +62,7 @@ module BillPayments
             process_on: bill_payment.due_date,
             source: bill_payment,
             memo: bill.creator.name,
+            context: PaySomeone::Query::CONTEXT,
             notes: bill.notes,
             service:
               if bill.counterparty.check?
