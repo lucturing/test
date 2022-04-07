@@ -76,6 +76,7 @@ class BillPayment < ApplicationRecord
   enum status: {
          pending: 'pending',
          processed: 'processed',
+         sent: 'sent',
          completed: 'completed',
          canceled: CANCELED_STATUS,
          error: 'error',
@@ -141,6 +142,10 @@ class BillPayment < ApplicationRecord
       bill_idempotency_key:
         bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
     )
+    if transfer.present?
+      transfer.cancel!(error_message: 'This bill payment has been canceled')
+    end
+
     bill.create_upcoming_payments if bill && bill&.active?
     true
   end

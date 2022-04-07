@@ -42,6 +42,8 @@ module Types
     field :deliver_by_date, GraphQL::Types::ISO8601Date, null: true
 
     field :editable, Boolean, null: true, method: :editable?
+    field :payable, Boolean, null: true, method: :payable?
+    field :status, String, null: true
 
     field :object_type, String, null: true
     def object_type

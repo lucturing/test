@@ -21,7 +21,12 @@ RSpec.describe Bills::PaymentCreator do
   let(:subject) { described_class.new(bill: bill) }
 
   describe '#process' do
-    before { allow(bill).to receive(:create_upcoming_payments).and_return true }
+    before do
+      allow_any_instance_of(Account).to receive(:available_balance).and_return(
+        1234_56
+      )
+      allow(bill).to receive(:create_upcoming_payments).and_return true
+    end
 
     context 'with a bill source' do
       let(:tx) { create(:tran, account: account) }
@@ -70,6 +75,38 @@ RSpec.describe Bills::PaymentCreator do
         ).by(2)
         expect(tx.reload.bill_payment).to_not eq nil
         expect(tx.bill_payment.due_date).to eq tx.occurred_at
+      end
+
+      context 'autopayable bill' do
+        let(:bill) do
+          create(
+            :bill,
+            :autopay,
+            creator: user,
+            account: account,
+            frequency: 'monthly',
+            day_one: 5,
+            amount_in_cents: 123_45,
+            starts_on: date
+          )
+        end
+
+        it 'reissues new payable payments' do
+          Timecop.freeze(date) do
+            expect { described_class.new(bill: bill).process }.to(
+              change { bill.reload.bill_payments.count }.by(1)
+            )
+            expect(bill.bill_payments.first).to have_attributes(payable: true)
+          end
+        end
+
+        it 'processes these payments' do
+          Timecop.freeze(date) do
+            expect { described_class.new(bill: bill).process }.to(
+              change { Transfer.count }.by(1)
+            )
+          end
+        end
       end
     end
 

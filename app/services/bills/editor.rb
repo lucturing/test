@@ -68,8 +68,8 @@ module Bills
       return bill.reload unless errors.empty?
 
       if bill.save
-        bill.reissue_upcoming_payments(user: user) if autopay_changing
-        if amount_changing || schedule_changing || amount_basis_changing
+        if autopay_changing || amount_changing || schedule_changing ||
+             amount_basis_changing
           bill.reissue_upcoming_payments(user: user)
         end
       else

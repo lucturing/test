@@ -67,13 +67,28 @@ RSpec.describe Bills::Editor do
     end
 
     context 'setting up autopay' do
-      let(:data) { { autopay: true, counterparty_id: cp.id } }
+      let(:data) do
+        {
+          autopay: true,
+          counterparty_id: cp.id,
+          from_id: account.id,
+          from_type: 'Account'
+        }
+      end
 
       it 'sets the bill to autopay' do
         expect { subject.process }.to(
           change { [bill.reload.counterparty_id, bill.reload.autopay] }
             .from([nil, false])
             .to([cp.id, true])
+        )
+      end
+
+      it 'cancels existing payments and reissues' do
+        expect { subject.process }.to(
+          change { bill.bill_payments.not_canceled.map(&:payable?) }
+            .from([false])
+            .to([true])
         )
       end
     end

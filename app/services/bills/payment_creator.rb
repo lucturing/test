@@ -38,7 +38,7 @@ module Bills
       end
 
       backdate_source_trans
-
+      process_payments if bill.autopay?
       @payments
     end
 
@@ -107,8 +107,15 @@ module Bills
       {
         bill: bill,
         account: bill.account,
-        amount_in_cents: bill.amount_in_cents
+        amount_in_cents: bill.amount_in_cents,
+        payable: bill.autopay?
       }
+    end
+
+    def process_payments
+      @payments.each do |payment|
+        BillPayments::Processor.new(bill_payment: payment).process
+      end
     end
   end
 end
