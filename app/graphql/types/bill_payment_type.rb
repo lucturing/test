@@ -28,7 +28,6 @@ module Types
           ID,
           null: true,
           description: 'The ID of an associated bill object'
-
     field :bill_counterparty,
           Types::BillCounterpartyType,
           null: true,
@@ -52,6 +51,12 @@ module Types
     field :editable, Boolean, null: true, method: :editable?
     field :payable, Boolean, null: true, method: :payable?
     field :status, String, null: true
+
+    field :payment_status,
+          String,
+          null: true,
+          description:
+            'Human-readable message relating the status of this payment'
 
     field :object_type, String, null: true
     def object_type

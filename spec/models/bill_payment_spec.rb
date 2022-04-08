@@ -115,6 +115,88 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
   end
 
+  describe '#payment_status' do
+    context 'tracked bill' do
+      it 'returns the correct text' do
+        expect(bp.payment_status).to eq(
+          "You can edit the name, amount or the split for your #{bill.name} bill."
+        )
+      end
+    end
+
+    context 'autopay bill' do
+      let(:bill) do
+        create(
+          :bill,
+          :autopay,
+          payment_method: payment_method,
+          name: 'Kittens',
+          creator: user,
+          frequency: 'monthly',
+          day_one: 10.days.from_now.day,
+          account: account
+        )
+      end
+      let(:payment_method) { :ach }
+      let(:estimator) { bp.completion_estimator }
+
+      context 'transfer has not yet been processed' do
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            "You can edit the name, amount or the split for your #{bill.name} bill."
+          )
+        end
+      end
+
+      context 'ACH transfer is on the way' do
+        before { bp.transfer.update(processed_at: Time.current) }
+
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            "This ACH payment is already on its way. It's estimated to arrive on #{estimator.from.strftime('%B %-d, %Y')}"
+          )
+        end
+      end
+
+      context 'check transfer is on the way' do
+        let(:payment_method) { :check }
+        before { bp.transfer.update(processed_at: Time.current) }
+
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            "This check payment is already on its way. It's estimated to arrive between #{estimator.from.strftime('%B %-d, %Y')} and #{estimator.to.strftime('%B %-d, %Y')}"
+          )
+        end
+      end
+
+      context 'check transfer cleared' do
+        let(:payment_method) { :check }
+        before do
+          bp.transfer.update(
+            processed_at: Time.current,
+            cleared_at: Time.current
+          )
+        end
+
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            "This check was cashed on #{bp.transfer.cleared_at.to_s(:month_day_and_year)}."
+          )
+        end
+      end
+
+      context 'transfer is canceled' do
+        before { bp.transfer.cancel! }
+
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            'This ACH payment has been canceled. You will need to make this payment directly.'
+          )
+        end
+      end
+    end
+  end
+
   describe '#autopay?' do
     pending
   end

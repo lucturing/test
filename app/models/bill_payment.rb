@@ -114,6 +114,44 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def payment_status
+    if editable?
+      "You can edit the name, amount or the split for your #{bill&.name} bill."
+    elsif transfer.status.in?(
+          [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
+        )
+      "This #{payment_method} payment has been canceled. You will need to make this payment directly."
+    elsif transfer.provider == Transfer::CHECK_ISSUE_KEY && transfer.cleared_at?
+      "This check was cashed on #{transfer.cleared_at.to_s(:month_day_and_year)}."
+    elsif transfer.process_on <= Date.current || transfer.processed_at?
+      arrival_estimate =
+        if check?
+          "between #{completion_estimator.from.to_s(:month_day_and_year)} and #{completion_estimator.to.to_s(:month_day_and_year)}"
+        else
+          "on #{completion_estimator.from.to_s(:month_day_and_year)}"
+        end
+      "This #{payment_method} payment is already on its way. It's estimated to arrive #{arrival_estimate}"
+    end
+  end
+
+  def payment_method
+    return 'tracked' unless payable?
+
+    if ach?
+      'ACH'
+    elsif check?
+      'check'
+    end
+  end
+
+  def ach?
+    @is_ach ||= bill.counterparty.ach?
+  end
+
+  def check?
+    @is_check ||= bill.counterparty.check?
+  end
+
   def canceled_by_user?
     canceler_id.present?
   end
@@ -122,6 +160,7 @@ class BillPayment < ApplicationRecord
     return true unless payable?
 
     if transfer.present?
+      return false if transfer.status == 'canceled' || transfer.processed_at?
       transfer.process_on > Date.current && transfer.tp_id.nil?
     else
       true
@@ -240,5 +279,16 @@ class BillPayment < ApplicationRecord
       else
         'unknown'
       end
+  end
+
+  def completion_estimator
+    return unless transfer.present?
+
+    @completion_estimator ||=
+      Payments::CompletionEstimator.new(
+        send_on: transfer.process_on,
+        payment_method: transfer.provider,
+        service: transfer.service
+      )
   end
 end

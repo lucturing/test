@@ -43,6 +43,7 @@
 #
 FactoryBot.define do
   factory :bill do
+    transient { payment_method { :ach } }
     association(:creator, :with_account, factory: :user)
     account { creator.accounts.first }
     starts_on { Date.current }
@@ -54,7 +55,9 @@ FactoryBot.define do
     trait :autopay do
       autopay { true }
       autopay_enabled_at { Time.current }
-      counterparty { association :counterparty, :ach, creator: creator }
+      counterparty do
+        association :counterparty, payment_method, creator: creator
+      end
       from { account }
     end
   end
