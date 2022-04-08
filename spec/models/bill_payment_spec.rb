@@ -48,8 +48,8 @@
 #
 require 'rails_helper'
 
-RSpec.describe BillPayment, type: :model do
-  let(:account) { create(:account) }
+RSpec.describe BillPayment, :include_vault_client, type: :model do
+  let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
   let(:bcp) { create(:bill_counterparty, account: account) }
   let(:bill) do
@@ -76,7 +76,43 @@ RSpec.describe BillPayment, type: :model do
   end
 
   describe '#editable?' do
-    pending
+    context 'tracked bill payment' do
+      it 'is true' do
+        expect(bp).to be_editable
+      end
+    end
+
+    context 'payable bill payment' do
+      let(:bill) do
+        create(
+          :bill,
+          :autopay,
+          creator: user,
+          frequency: 'monthly',
+          day_one: 10.days.from_now.day,
+          account: account
+        )
+      end
+      it 'is true if the transfer has not yet been processed and will be processed in the future' do
+        expect(bp).to be_editable
+      end
+
+      context 'the transfer will be processed today' do
+        before { bp.transfer.update!(process_on: Date.current) }
+
+        it 'is false' do
+          expect(bp).to_not be_editable
+        end
+      end
+
+      context do
+        before { bp.transfer.update!(tp_id: '123_howdy_there') }
+
+        it 'is false if the transfer has already been processed' do
+          expect(bp).to_not be_editable
+        end
+      end
+    end
   end
 
   describe '#autopay?' do

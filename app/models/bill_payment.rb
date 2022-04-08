@@ -48,6 +48,8 @@
 #
 
 class BillPayment < ApplicationRecord
+  include ApplicationHelper
+
   PENDING_STATUS = 'pending'
   PROCESSED_STATUS = 'processed'
   COMPLETED_STATUS = 'completed'
@@ -75,7 +77,7 @@ class BillPayment < ApplicationRecord
   scope :payable, -> { where(payable: true) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
 
-  after_commit :instrument_save
+  after_save :instrument_save
 
   enum status: {
          pending: PENDING_STATUS, # just created; default
@@ -117,7 +119,13 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
-    true
+    return true unless payable?
+
+    if transfer.present?
+      transfer.process_on > Date.current && transfer.tp_id.nil?
+    else
+      true
+    end
   end
 
   def set_bill_idempotency_key
@@ -172,8 +180,29 @@ class BillPayment < ApplicationRecord
 
   def update_amount_and_reissue(amount_in_cents:, user_edited: false)
     return false unless amount_in_cents.to_i > 0
+    if bill&.autopay?
+      checker = limit_checker(amount_in_cents)
+      if checker.insufficient_funds?
+        errors.add(:amount_in_cents, message: <<~MSG.squish)
+        Your current balance is 
+        #{cents_to_dollars_string(account.current_balance)}, 
+        and not enough for this transfer.
+      MSG
+      end
 
-    update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
+      if checker.errors.present?
+        errors.add(:amount_in_cents, message: <<~MSG.squish)
+        This payment will exceed your limit for 
+        #{due_date.strftime('%B %e')}. Either edit the 
+        amount or move it to another day.
+      MSG
+      end
+    end
+
+    if errors.blank?
+      transfer&.update(amount_in_cents: amount_in_cents)
+      update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
+    end
   end
 
   def instrument_save
@@ -188,5 +217,28 @@ class BillPayment < ApplicationRecord
             saved_change_to_transaction_appeared_at? || saved_change_to_status?
       )
     end
+  end
+
+  def limit_checker(new_amount)
+    Limits::Checker.new(
+      from: bill.from,
+      to: bill.counterparty,
+      limit_type: limit_type,
+      date: due_date,
+      process_now: false,
+      amount_in_cents: new_amount,
+      obj_id_being_edited: transfer&.id
+    )
+  end
+
+  def limit_type
+    @limit_type ||=
+      if bill&.counterparty&.ach?
+        LimitRestriction::ACH_CREDIT_KEY
+      elsif bill&.counterparty&.check?
+        LimitRestriction::CHECK_ISSUE_KEY
+      else
+        'unknown'
+      end
   end
 end

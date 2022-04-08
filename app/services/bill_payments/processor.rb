@@ -29,7 +29,7 @@ module BillPayments
     def handle_payable
       validate_bill
       transfer = xfer_creator.create
-      if transfer.persisted?
+      if transfer&.persisted?
         bill_payment.processed!
       else
         @errors += xfer_creator.errors

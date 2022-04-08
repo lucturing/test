@@ -69,6 +69,9 @@ module Mutations
           amount_in_cents: amount_in_cents,
           user_edited: true
         )
+        if pmt.errors.present?
+          return OpenStruct.new(bill_payment: nil, errors: model_errors(pmt))
+        end
       end
 
       if pmt.bill
