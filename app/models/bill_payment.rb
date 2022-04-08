@@ -162,6 +162,7 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
+    return false if canceled? || error?
     return true unless payable?
 
     if transfer.present?
@@ -216,10 +217,6 @@ class BillPayment < ApplicationRecord
       bill_idempotency_key:
         bill_id ? "#{bill_idempotency_key}-errored-#{Time.now.to_i}" : nil
     )
-  end
-
-  def canceled?
-    canceled_at.present?
   end
 
   def update_amount_and_reissue(amount_in_cents:, user_edited: false)

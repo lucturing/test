@@ -80,6 +80,22 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       it 'is true' do
         expect(bp).to be_editable
       end
+
+      context 'canceled' do
+        before { bp.canceled! }
+
+        it 'is false' do
+          expect(bp).to_not be_editable
+        end
+      end
+
+      context 'error' do
+        before { bp.error! }
+
+        it 'is false' do
+          expect(bp).to_not be_editable
+        end
+      end
     end
 
     context 'payable bill payment' do
