@@ -117,10 +117,15 @@ class BillPayment < ApplicationRecord
   def payment_status
     if editable?
       "You can edit the name, amount or the split for your #{bill&.name} bill."
-    elsif transfer.status.in?(
-          [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
-        )
-      "This #{payment_method} payment has been canceled. You will need to make this payment directly."
+    elsif canceled? ||
+          transfer.status.in?(
+            [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
+          )
+      if payable?
+        "This #{payment_method} payment has been canceled. You will need to make this payment directly."
+      else
+        'This payment has been canceled.'
+      end
     elsif transfer.provider == Transfer::CHECK_ISSUE_KEY && transfer.cleared_at?
       "This check was cashed on #{transfer.cleared_at.to_s(:month_day_and_year)}."
     elsif transfer.process_on <= Date.current || transfer.processed_at?
