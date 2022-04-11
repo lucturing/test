@@ -19,6 +19,11 @@ module Mutations
           name: name || device_token.name
         )
       else
+        current_user
+          .device_tokens
+          .active
+          .where(platform: platform)
+          .map(&:deactivate)
         device_token =
           current_user.device_tokens.create(
             token: token,
@@ -28,6 +33,7 @@ module Mutations
             name: name
           )
       end
+
       current_user.update(
         push_balance_updates: true,
         push_new_charges: true,
