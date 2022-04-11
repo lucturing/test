@@ -36,35 +36,8 @@ module Mutations
           )
         )
       end
-      bcp =
-        BillCounterparty.find_by(
-          id: id,
-          account_id: current_user.accounts.pluck(:id)
-        )
-      unless bcp
-        return(
-          OpenStruct.new(
-            bill_counterparty: nil,
-            bill: nil,
-            errors: [error_response('id', 'could not be found')]
-          )
-        )
-      end
 
-      bill = bcp.bills.find_by(id: args[:bill_id])
-      to_update = args.except(:bill_id).compact
-      bcp.update(to_update)
-      bill&.reload
-      log_event(
-        name: 'bill-counterparty-edited',
-        source: 'Mutations::EditBillCounterparty',
-        data: {
-          id: bcp.id,
-          activated: false,
-          **args
-        }
-      )
-      OpenStruct.new(bill_counterparty: bcp, bill: bill, errors: [])
+      OpenStruct.new(bill_counterparty: nil, bill: nil, errors: [])
     end
   end
 end

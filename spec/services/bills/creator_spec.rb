@@ -90,10 +90,15 @@ RSpec.describe Bills::Creator do
       creator.bill.creator_id = nil
       creator.create
       expect(creator.bill.persisted?).to eq false
-      expect(creator.errors).to match_array [
-                    { field: 'creator_id', error: "can't be blank" },
-                    { field: 'creator', error: 'must exist' }
-                  ]
+      expect(creator.errors).to(
+        match_array(
+          [
+            { field: 'creator_id', error: "can't be blank" },
+            { field: 'creator', error: 'must exist' },
+            { error: "can't be blank", field: 'from' }
+          ]
+        )
+      )
     end
   end
 

@@ -6,7 +6,8 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
   let(:cp) do
     create(
       :counterparty,
-      creator: account.users.first, name: 'Bobert the Builder'
+      creator: account.users.first,
+      name: 'Bobert the Builder'
     )
   end
   let!(:xfer) do
@@ -19,23 +20,22 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
       amount_in_cents: 54_321
     )
   end
-  let(:bcp) do
-    create(
-      :bill_counterparty,
-      creator: account.users.first, name: 'Bobbie the Builder', account: account
-    )
-  end
+
   let(:bp) do
     create(
       :bill_payment,
-      creator: account.users.first,
+      bill:
+        create(
+          :bill,
+          creator: account.users.first,
+          counterparty: cp,
+          from: account,
+          account: account
+        ),
       context: PaySomeone::Query::CONTEXT,
-      bill_counterparty: bcp,
       amount_in_cents: 12_345,
       account: account,
-      from: account,
-      due_date: 10.days.from_now,
-      deliver_by_date: 10.days.from_now
+      due_date: 10.days.from_now
     )
   end
 

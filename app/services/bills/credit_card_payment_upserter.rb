@@ -52,13 +52,9 @@ module Bills
       else
         @payment =
           bill.bill_payments.create(
-            creator: bill.creator,
             account: bill.account,
-            from: bill.account,
-            bill_counterparty: bill.bill_counterparty,
             amount_in_cents: payment_amount,
             due_date: adjusted_date,
-            will_deliver: true,
             source_synced_at: source_in_sync? ? Time.current : nil
           ) if source_in_sync? || payment_amount > 0
       end

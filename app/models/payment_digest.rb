@@ -21,21 +21,6 @@
 class PaymentDigest < ApplicationRecord
   belongs_to :user
   has_many :payment_digest_objects
-  has_many :bill_payments,
-           -> {
-             joins(:bill_counterparty).where(
-               context: [
-                 PaySomeone::Query::CONTEXT,
-                 PaySomeone::Query::BILL_CONTEXT
-               ],
-               bill_counterparties: {
-                 payment_method: %w[ach check]
-               }
-             )
-           },
-           through: :payment_digest_objects,
-           source_type: BillPayment.name,
-           source: :payment
 
   has_many :transfers,
            -> { where(context: [PaySomeone::Query::CONTEXT]) },
@@ -53,7 +38,7 @@ class PaymentDigest < ApplicationRecord
   end
 
   def payments
-    (bill_payments + transfers)
+    transfers
       .sort_by(&:created_at)
       .map { |payment| Payment.new(payment: payment) }
   end

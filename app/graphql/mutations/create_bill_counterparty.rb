@@ -47,60 +47,7 @@ module Mutations
         )
       end
 
-      unless account = current_user.accounts.find_by(id: account_id)
-        return(
-          OpenStruct.new(
-            bill_counterparty: nil,
-            errors: [error_response('account_id', 'could not be found')]
-          )
-        )
-      end
-
-      creator = nil
-      bcp = nil
-      params = {}
-
-      creator = BillCounterparties::ManualCreator.new
-      params = {
-        name: name,
-        street_address_1: street_address_1,
-        street_address_2: street_address_2,
-        city: city,
-        state: state,
-        zipcode: zipcode,
-        external_account_id: external_account_id,
-        payment_method: 'check',
-        email: email
-      }
-
-      bcp = creator.create(user: current_user, account: account, params: params)
-
-      if bcp && bcp.persisted? && creator.errors.empty?
-        log_event(
-          name: 'bill-counterparty-created',
-          source: 'Mutations::CreateBillCounterparty',
-          data: {
-            id: bcp.id
-          }
-        )
-        OpenStruct.new(bill_counterparty: bcp, errors: [])
-      else
-        log_event(
-          name: 'bill-counterparty-creation-failed',
-          source: 'Mutations::CreateBillCounterparty',
-          data: {
-            errors: creator.errors.flatten
-          }
-        )
-        OpenStruct.new(
-          bill_counterparty: nil,
-          errors:
-            creator
-              .errors
-              .flatten
-              .map { |e| error_response(e[:field], e[:error]) }
-        )
-      end
+      OpenStruct.new(bill_counterparty: nil, errors: [])
     end
   end
 end

@@ -20,11 +20,8 @@ describe Mutations::EditTransaction do
   let(:bill) do
     create(
       :bill,
-      bill_counterparty:
-        create(:bill_counterparty, creator: user, account: account),
       frequency: 'monthly',
       day_one: 1,
-      creator: user,
       account: account,
       starts_on: 1.month.ago
     )
@@ -169,7 +166,7 @@ describe Mutations::EditTransaction do
       end
 
       it 'raises an error if the bill payment is an actually paid bill that isnt associated' do
-        bp.update(tp_id: 'bp_123')
+        bp.update(transfer: create(:transfer))
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
@@ -183,7 +180,7 @@ describe Mutations::EditTransaction do
       end
 
       it 'allows changing from one bill payment to another' do
-        bp.update(due_date: 1.month.ago, send_date: 1.month.ago)
+        bp.update(due_date: 1.month.ago)
         bill.create_upcoming_payments
         bp2 = bill.bill_payments.order(:due_date).last
         expect(bp2.id).to_not eq bp.id
@@ -199,15 +196,13 @@ describe Mutations::EditTransaction do
         bill2 =
           create(
             :bill,
-            bill_counterparty:
-              create(:bill_counterparty, creator: user, account: account),
             frequency: 'monthly',
             day_one: 1,
             creator: user,
             account: account,
             starts_on: 1.month.ago
           )
-        bp.update(due_date: 1.month.ago, send_date: 1.month.ago)
+        bp.update(due_date: 1.month.ago)
         bp2 = bill2.bill_payments.order(:due_date).last
         expect(bp2.id).to_not eq bp.id
         tx.update(bill_payment_id: bp.id)
@@ -224,7 +219,7 @@ describe Mutations::EditTransaction do
       end
 
       it 'allows changing from one bill payment (assigned by rule) to another and not remove the rule effect if same bill' do
-        bp.update(due_date: 1.month.ago, send_date: 1.month.ago)
+        bp.update(due_date: 1.month.ago)
         bill.create_upcoming_payments
         bp2 = bill.bill_payments.order(:due_date).last
         expect(bp2.id).to_not eq bp.id
@@ -281,7 +276,10 @@ describe Mutations::EditTransaction do
 
       it 'doesnt disassociate a bill payment thats an actual payment transaction' do
         tx.update(bill_payment_id: bp.id)
-        bp.update(transaction_appeared_at: 1.day.ago, tp_id: 'bp_123')
+        bp.update(
+          transaction_appeared_at: 1.day.ago,
+          transfer: create(:transfer)
+        )
         r =
           subject.resolve(
             id: tx.id,

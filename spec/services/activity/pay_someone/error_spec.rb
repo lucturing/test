@@ -20,21 +20,19 @@ RSpec.describe Activity::PaySomeone::Error do
 
   describe '#process' do
     context 'payment was sent via check' do
-      let(:bill_counterparty) do
-        create :bill_counterparty,
-               account: account,
-               creator: user,
-               name: 'Shrimp Shoppe'
-      end
-
       let(:bill_payment) do
         create :bill_payment,
-               creator: user,
+               bill:
+                 create(
+                   :bill,
+                   creator: user,
+                   from: account,
+                   name: 'Shrimp Shoppe',
+                   counterparty: create(:counterparty, creator: user)
+                 ),
                amount_in_cents: 2500,
                account: account,
-               from: account,
-               context: PaySomeone::Query::BILL_CONTEXT,
-               bill_counterparty: bill_counterparty
+               context: PaySomeone::Query::BILL_CONTEXT
       end
       let(:event_meta) { { id: bill_payment.id, source_type: 'bill_payment' } }
 

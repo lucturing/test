@@ -4,13 +4,11 @@ include GraphQL::TestHelpers
 describe Resolvers::BillPayments do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
-  let!(:bcp) do
-    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
-  end
+
   let(:bill) do
     create(
       :bill,
-      bill_counterparty: bcp,
+      counterparty: create(:counterparty),
       account: account,
       creator: user,
       starts_on: Date.current,

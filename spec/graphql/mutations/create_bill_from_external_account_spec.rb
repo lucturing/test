@@ -135,8 +135,7 @@ describe Mutations::CreateBillFromExternalAccount do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createBillFromExternalAccount($input: CreateBillFromExternalAccountInput!) {
         createBillFromExternalAccount(input: $input) {
           bill {
@@ -173,7 +172,6 @@ describe Mutations::CreateBillFromExternalAccount do
         }
       }
       GRAPHQL
-    end
     let(:args) do
       {
         external_account_id: external_account.id,
@@ -201,9 +199,8 @@ describe Mutations::CreateBillFromExternalAccount do
       expect(bill['sourceId']).to eq external_account.id.to_s
       expect(bill['sourceType']).to eq 'ExternalAccount'
       expect(bill['source']['id']).to eq external_account.id.to_s
-      expect(bill.dig('billCounterparty', 'id')).to_not eq nil
-      expect(bill.dig('billCounterparty', 'name')).to eq external_account.name
-           .to_s
+      expect(bill.dig('billCounterparty', 'id')).to be_blank
+      expect(bill.dig('billCounterparty', 'name')).to be_blank
     end
   end
 end

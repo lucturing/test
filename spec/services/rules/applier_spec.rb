@@ -114,7 +114,6 @@ RSpec.describe Rules::Applier do
       let(:bill) do
         create(
           :bill,
-          bill_counterparty: bcp,
           account: account,
           creator: user,
           starts_on: Date.current,
