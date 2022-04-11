@@ -71,7 +71,10 @@ module InternalAdjustments
       if xfer.persisted?
         ia.update(processing_initiated_at: Time.current)
         processor = Transfers::Processor.new(transfer: xfer)
-        processor.process
+        processor.process(
+          skip_pending_closure_check:
+            ia.code == InternalAdjustment::CHARGE_OFF_CODE
+        )
 
         if xfer.processed_at.present?
           ia.update(processing_completed_at: Time.current, status: 'processed')
