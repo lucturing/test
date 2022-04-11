@@ -26,9 +26,9 @@ RSpec.describe Canary::Domains::Bills do
     end
 
     it 'analyzes a single bill when provided' do
-      expect(Canary::Monitors::Bills::PlaidSyncChecker).to_not receive(
-                                                                 :analyze_all
-                                                               )
+      expect(Canary::Monitors::Bills::PlaidSyncChecker).to_not(
+        receive(:analyze_all)
+      )
       psc = Canary::Monitors::Bills::PlaidSyncChecker.new(bill: bill)
       expect(psc).to receive(:process)
       expect(Canary::Monitors::Bills::PlaidSyncChecker).to receive(:new).with(

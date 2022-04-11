@@ -22,21 +22,19 @@ RSpec.describe Activity::PaySomeone::Sent do
     before { allow(ActivityEvent).to receive(:create) }
 
     context 'payment was sent via check' do
-      let(:bill_counterparty) do
-        create :bill_counterparty,
-               account: account,
-               creator: user,
-               name: 'Shrimp Shoppe'
-      end
-
       let(:bill_payment) do
         create :bill_payment,
-               creator: user,
+               bill:
+                 create(
+                   :bill,
+                   from: account,
+                   creator: user,
+                   counterparty: create(:counterparty),
+                   name: 'Shrimp Shoppe'
+                 ),
                amount_in_cents: 2500,
                account: account,
-               from: account,
-               context: PaySomeone::Query::BILL_CONTEXT,
-               bill_counterparty: bill_counterparty
+               context: PaySomeone::Query::BILL_CONTEXT
       end
       let(:event_meta) { { id: bill_payment.id, source_type: 'bill_payment' } }
 

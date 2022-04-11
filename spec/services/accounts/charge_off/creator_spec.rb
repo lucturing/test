@@ -38,7 +38,7 @@ RSpec.describe Accounts::ChargeOff::Creator do
               amount_in_cents: account.last_current_balance.abs,
               creator: Admin.system_account,
               code: code,
-              idempotency_key: "#{code}-#{account.class}-#{Date.current}"
+              idempotency_key: "#{code}-#{account.id}-#{Date.current}"
             }
           )
           .and_call_original

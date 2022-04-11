@@ -40,13 +40,12 @@ module Transactions
     end
 
     def clear_bill_payment
-      if tx.bill_payment.tp_id
-        @errors <<
-          {
-            field: 'bill_payment_id',
-            error:
-              'This transaction cannot be unassociated from a directly paid bill payment.'
-          }
+      if tx.bill_payment.paid?
+        @errors << {
+          field: 'bill_payment_id',
+          error:
+            'This transaction cannot be unassociated from a directly paid bill payment.'
+        }
       else
         ActiveRecord::Base.transaction do
           tx.bill_payment.update(transaction_appeared_at: nil)
@@ -68,12 +67,10 @@ module Transactions
 
       too_much_spend_from = params.bill_payment_id && params.goal_id
       if too_much_spend_from
-        @errors <<
-          {
-            field: 'bill_payment_id',
-            error:
-              "A transaction can't belong to both a goal and a bill payment"
-          }
+        @errors << {
+          field: 'bill_payment_id',
+          error: "A transaction can't belong to both a goal and a bill payment"
+        }
       elsif goal_swap
         handle_goal_swap
       elsif payment_swap
@@ -92,12 +89,11 @@ module Transactions
 
     def validate_new_goal
       if tx.credit?
-        @errors <<
-          {
-            field: 'id',
-            error:
-              "Credit transactions can't be applied directly to a goal. Please transfer funds instead."
-          }
+        @errors << {
+          field: 'id',
+          error:
+            "Credit transactions can't be applied directly to a goal. Please transfer funds instead."
+        }
       end
       unless new_goal
         @errors << { field: 'goal_id', error: 'That goal could not be found' }
@@ -133,12 +129,11 @@ module Transactions
 
     def revert_from_goal(goal:)
       if tx.transfer_id || tx.credit?
-        @errors <<
-          {
-            field: 'goal_id',
-            error:
-              "You can't unassociate from that goal. This transaction is from a transfer to that goal."
-          }
+        @errors << {
+          field: 'goal_id',
+          error:
+            "You can't unassociate from that goal. This transaction is from a transfer to that goal."
+        }
         return false
       end
       reverter = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
@@ -172,7 +167,8 @@ module Transactions
       return nil unless params.bill_payment_id
       @bill_payment ||=
         BillPayment.find_by(
-          account: editor.accounts, id: params.bill_payment_id
+          account: editor.accounts,
+          id: params.bill_payment_id
         )
     end
 
@@ -189,13 +185,12 @@ module Transactions
 
     def handle_payment_swap
       validate_new_payment
-      if tx.bill_payment.tp_id
-        @errors <<
-          {
-            field: 'bill_payment_id',
-            error:
-              'This transaction cannot be unassociated from a directly paid bill payment.'
-          }
+      if tx.bill_payment.paid?
+        @errors << {
+          field: 'bill_payment_id',
+          error:
+            'This transaction cannot be unassociated from a directly paid bill payment.'
+        }
       end
       return false if @errors.present?
 
@@ -210,32 +205,31 @@ module Transactions
 
     def validate_new_payment
       if tx.credit?
-        @errors <<
-          {
-            field: 'id',
-            error: "Credit transactions can't be applied to a bill payment."
-          }
+        @errors << {
+          field: 'id',
+          error: "Credit transactions can't be applied to a bill payment."
+        }
       end
       unless new_payment
-        @errors <<
-          { field: 'bill_payment_id', error: 'That payment could not be found' }
+        @errors << {
+          field: 'bill_payment_id',
+          error: 'That payment could not be found'
+        }
       end
       return if @errors.present?
       if new_payment.trans.present?
-        @errors <<
-          {
-            field: 'bill_payment_id',
-            error: 'That payment is already associated with a transaction'
-          }
+        @errors << {
+          field: 'bill_payment_id',
+          error: 'That payment is already associated with a transaction'
+        }
       end
 
-      if new_payment.tp_id
-        @errors <<
-          {
-            field: 'bill_payment_id',
-            error:
-              'That payment was directly paid and cannot be associated manually'
-          }
+      if new_payment.transfer&.id.present?
+        @errors << {
+          field: 'bill_payment_id',
+          error:
+            'That payment was directly paid and cannot be associated manually'
+        }
       end
     end
 

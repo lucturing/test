@@ -69,6 +69,7 @@ class BillPayment < ApplicationRecord
   has_many :trans
 
   has_one :transfer, as: :source
+  has_one :creator, through: :bill
 
   validates_presence_of :amount_in_cents, :account_id
 
@@ -117,6 +118,10 @@ class BillPayment < ApplicationRecord
         .pluck(:id)
         .map { |id| BillPayments::CompleteTrackedJob.perform_later(id: id) }
     end
+  end
+
+  def paid?
+    transfer.present? && transfer.transaction_appeared_at?
   end
 
   def payment_status

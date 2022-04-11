@@ -75,10 +75,7 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
           expect(bill.reload.bill_payments.find_by(due_date: d)).to_not eq nil
           bp = bill.bill_payments.find_by(due_date: d)
           expect(bp).to have_attributes(
-            creator: bill.creator,
             account: bill.account,
-            from: bill.account,
-            bill_counterparty: bill.bill_counterparty,
             amount_in_cents: bill.next_credit_card_payment_amount_in_cents
           )
           expect(bp.source_synced_at).to_not eq nil
@@ -101,10 +98,7 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
           expect(bill.reload.bill_payments.find_by(due_date: d)).to_not eq nil
           bp = bill.bill_payments.find_by(due_date: d)
           expect(bp).to have_attributes(
-            creator: bill.creator,
             account: bill.account,
-            from: bill.account,
-            bill_counterparty: bill.bill_counterparty,
             amount_in_cents: bill.next_credit_card_payment_amount_in_cents
           )
           expect(bp.source_synced_at).to_not eq nil
@@ -133,10 +127,7 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
           expect(bill.reload.bill_payments.find_by(due_date: d)).to_not eq nil
           existing.reload
           expect(existing).to have_attributes(
-            creator: bill.creator,
             account: bill.account,
-            from: bill.account,
-            bill_counterparty: bill.bill_counterparty,
             amount_in_cents: bill.next_credit_card_payment_amount_in_cents
           )
           expect(existing.source_synced_at).to_not eq nil
@@ -160,10 +151,7 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
           subject.process
           bp = bill.bill_payments.find_by(due_date: expected_date)
           expect(bp).to have_attributes(
-            creator: bill.creator,
             account: bill.account,
-            from: bill.account,
-            bill_counterparty: bill.bill_counterparty,
             amount_in_cents: 98_765
           )
           expect(bp.source_synced_at).to eq nil

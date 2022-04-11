@@ -23,7 +23,6 @@ require 'rails_helper'
 RSpec.describe PaymentDigest, type: :model do
   it { should belong_to(:user) }
   it { should have_many(:payment_digest_objects) }
-  it { should have_many(:bill_payments) }
   it { should have_many(:transfers) }
 
   subject { create :payment_digest }

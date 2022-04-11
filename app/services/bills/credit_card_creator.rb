@@ -49,10 +49,6 @@ module Bills
           source: external_account,
           amount_basis: amount_basis,
           original_bill_id: original_bill_id,
-          bill_counterparty:
-            BillCounterparty.new(
-              account: account, name: external_account.name, creator: user
-            ),
           split_data: split_data.present? ? JSON.parse(split_data) : []
         )
       if amount_basis == 'other'
@@ -68,28 +64,32 @@ module Bills
       validate_ownerships
       return bill unless errors.empty?
 
-      bill.save && bill.bill_counterparty.save if bill.valid?
+      bill.save if bill.valid?
 
       if !bill.persisted?
-        bill.errors.messages.map do |attr, value|
-          @errors << { field: attr.to_s, error: value.join(', ') }
-        end
+        bill
+          .errors
+          .messages
+          .map do |attr, value|
+            @errors << { field: attr.to_s, error: value.join(', ') }
+          end
       end
       bill
     end
 
     def validate_ownerships
       if !user.accounts.pluck(:id).include?(account.id)
-        @errors <<
-          { field: 'account_id', error: 'Must be accessible by the user' }
+        @errors << {
+          field: 'account_id',
+          error: 'Must be accessible by the user'
+        }
       end
 
       if !user.all_external_accounts.pluck(:id).include?(external_account.id)
-        @errors <<
-          {
-            field: 'external_account_id',
-            error: 'Must be accessible by the user'
-          }
+        @errors << {
+          field: 'external_account_id',
+          error: 'Must be accessible by the user'
+        }
       end
     end
 
@@ -97,8 +97,10 @@ module Bills
       if bill.amount_in_cents.nil?
         @errors << { field: 'amount_in_cents', error: 'Amount must be present' }
       elsif bill.amount_in_cents < 0
-        @errors <<
-          { field: 'amount_in_cents', error: 'Must be a positive integer' }
+        @errors << {
+          field: 'amount_in_cents',
+          error: 'Must be a positive integer'
+        }
       end
     end
   end

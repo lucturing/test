@@ -66,7 +66,7 @@ RSpec.describe Bills::Editor do
       end
     end
 
-    context 'setting up autopay' do
+    context 'setting up autopay', :include_vault_client do
       let(:data) do
         {
           autopay: true,
@@ -86,9 +86,9 @@ RSpec.describe Bills::Editor do
 
       it 'cancels existing payments and reissues' do
         expect { subject.process }.to(
-          change { bill.bill_payments.not_canceled.map(&:payable?) }
-            .from([false])
-            .to([true])
+          change { bill.reload.bill_payments.not_canceled.first.payable? }
+            .from(false)
+            .to(true)
         )
       end
     end
