@@ -471,6 +471,17 @@ class Account < ApplicationRecord
       account_id: id,
       skip_notifications: skip_notifications
     )
+    Analytics::Branch.track_custom(
+      global_id: initial_user.global_id,
+      event: 'Funding_Initiated',
+      ip:
+        initial_user
+          .analytics_events
+          .where.not(ip_address: nil)
+          .last
+          &.ip_address
+    )
+
     if created_at >= 24.hours.ago
       initial_user = users.order(:created_at).first
       Analytics::Branch.track_custom(
