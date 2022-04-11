@@ -547,10 +547,10 @@ ActiveRecord::Schema.define(version: 2022_04_11_141920) do
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
     t.integer "original_bill_id"
-    t.boolean "autopay", default: false
-    t.bigint "counterparty_id"
     t.string "from_type"
     t.bigint "from_id"
+    t.boolean "autopay", default: false
+    t.bigint "counterparty_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"

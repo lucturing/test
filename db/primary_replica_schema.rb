@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_07_191952) do
+ActiveRecord::Schema.define(version: 2022_04_11_141920) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -500,7 +500,7 @@ ActiveRecord::Schema.define(version: 2022_04_07_191952) do
     t.date "transaction_appeared_at"
     t.string "canceler_type"
     t.boolean "deprecated_will_deliver", default: true
-    t.datetime "remediation_expired_at"
+    t.datetime "deprecated_remediation_expired_at"
     t.date "deprecated_original_send_date"
     t.string "context", default: "billpay", null: false
     t.datetime "counterparty_notified_at"
@@ -514,9 +514,13 @@ ActiveRecord::Schema.define(version: 2022_04_07_191952) do
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
+    t.index ["canceled_at", "status", "transaction_appeared_at", "due_date"], name: "index_bill_payments_on_bills_with_info_fields"
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
     t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["counterparty_notified_at"], name: "index_bill_payments_on_counterparty_notified_at"
+    t.index ["due_date"], name: "index_bill_payments_on_due_date"
+    t.index ["payable"], name: "index_bill_payments_on_payable"
+    t.index ["status"], name: "index_bill_payments_on_status"
     t.index ["transaction_appeared_at"], name: "index_bill_payments_on_transaction_appeared_at"
   end
 
@@ -533,7 +537,7 @@ ActiveRecord::Schema.define(version: 2022_04_07_191952) do
     t.integer "creator_id", null: false
     t.integer "source_id"
     t.string "name", null: false
-    t.integer "bill_counterparty_id"
+    t.integer "deprecated_bill_counterparty_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id", null: false
@@ -543,13 +547,12 @@ ActiveRecord::Schema.define(version: 2022_04_07_191952) do
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
     t.integer "original_bill_id"
-    t.boolean "autopay", default: false
-    t.bigint "counterparty_id"
     t.string "from_type"
     t.bigint "from_id"
+    t.boolean "autopay", default: false
+    t.bigint "counterparty_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
-    t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
     t.index ["from_type", "from_id"], name: "index_bills_on_from"
