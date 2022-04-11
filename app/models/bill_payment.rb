@@ -59,6 +59,7 @@ class BillPayment < ApplicationRecord
   COMPLETED_STATUS = 'completed'
   ERROR_STATUS = 'error'
   CANCELED_STATUS = 'canceled'
+  EXPIRED_STATUS = 'expired'
 
   belongs_to :account
   belongs_to :bill, optional: true
@@ -89,7 +90,8 @@ class BillPayment < ApplicationRecord
          processed: PROCESSED_STATUS, # post-creation processing completed
          completed: COMPLETED_STATUS, # TX associated (payable) or due date passed (tracked)
          canceled: CANCELED_STATUS, # user canceled/skipped, or was cancelled for reissue
-         error: ERROR_STATUS # autopay transfer errored
+         error: ERROR_STATUS, # autopay transfer errored
+         expired: EXPIRED_STATUS # unpaid payments that get culled after X months
        }
 
   class << self
@@ -97,7 +99,7 @@ class BillPayment < ApplicationRecord
       all
         .incomplete
         .where('due_date <= ?', 4.months.ago)
-        .update_all(status: CANCELED_STATUS)
+        .update_all(status: EXPIRED_STATUS)
     end
 
     def enqueue_eligible_for_processing
