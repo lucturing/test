@@ -127,6 +127,8 @@ class BillPayment < ApplicationRecord
   def payment_status
     if editable?
       "You can edit the name, amount or the split for your #{bill&.name} bill."
+    elsif transfer.blank?
+      ''
     elsif canceled? ||
           transfer.status.in?(
             [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
