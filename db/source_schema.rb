@@ -1599,6 +1599,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_141920) do
     t.string "ssn_token"
     t.datetime "dec_2021_attestation_at"
     t.datetime "rdc_jan_2022_attestation_at"
+    t.datetime "address_updated_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -2236,6 +2237,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_141920) do
     t.string "last_ip"
     t.datetime "fraud_synced_at"
     t.string "temp_email"
+    t.datetime "first_name_updated_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
