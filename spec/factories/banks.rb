@@ -6,6 +6,7 @@
 #  active                           :boolean          default(TRUE), not null
 #  bank_client                      :string
 #  billpay_ach                      :boolean          default(FALSE), not null
+#  billpay_auto                     :boolean          default(FALSE)
 #  billpay_check                    :boolean          default(FALSE), not null
 #  check_issue                      :boolean
 #  city                             :string
