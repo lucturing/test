@@ -7,7 +7,8 @@ module Accounts
         wires: Accounts::FeatureGate::Wires,
         mrdc: Accounts::FeatureGate::MobileRemoteDepositCapture,
         billpay_ach: Accounts::FeatureGate::BillpayAch,
-        check_issue: Accounts::FeatureGate::CheckIssue
+        check_issue: Accounts::FeatureGate::CheckIssue,
+        billpay_auto: Accounts::FeatureGate::BillpayAuto
       }.with_indifferent_access.freeze
 
       attr_reader :account
