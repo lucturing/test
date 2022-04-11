@@ -23,7 +23,7 @@ module Mutations
           .device_tokens
           .active
           .where(platform: platform)
-          .map(&:deactivate)
+          .map(&:deactivate!)
         device_token =
           current_user.device_tokens.create(
             token: token,
