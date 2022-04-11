@@ -89,7 +89,7 @@ module Bills
       end
 
       unless payment.canceled_by_user?
-        payment.update(canceled_at: nil, tp_status: 'pending')
+        payment.update(canceled_at: nil, status: BillPayment::PENDING_STATUS)
       end
 
       payment.update(amount_in_cents: payment_amount)
