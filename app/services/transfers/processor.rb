@@ -218,7 +218,7 @@ module Transfers
 
         case transfer.status
         when 'pending', 'sent'
-          bill_payment.sent!
+          bill_payment.completed!
         when 'error'
           bill_payment.error!
         end
