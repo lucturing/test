@@ -471,6 +471,7 @@ class Account < ApplicationRecord
       account_id: id,
       skip_notifications: skip_notifications
     )
+    initial_user = users.order(:created_at).first
     Analytics::Branch.track_custom(
       global_id: initial_user.global_id,
       event: 'Funding_Initiated',
@@ -483,7 +484,6 @@ class Account < ApplicationRecord
     )
 
     if created_at >= 24.hours.ago
-      initial_user = users.order(:created_at).first
       Analytics::Branch.track_custom(
         global_id: initial_user.global_id,
         event: 'Funding_24_hours',
