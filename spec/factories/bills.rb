@@ -51,6 +51,12 @@ FactoryBot.define do
     day_one { 1 }
     frequency { 'monthly' }
 
+    trait :skip_payment_creation do
+      after(:build) do |bp|
+        bp.define_singleton_method(:create_upcoming_payments) { true }
+      end
+    end
+
     trait :autopay do
       autopay { true }
       autopay_enabled_at { Time.current }

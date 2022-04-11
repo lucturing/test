@@ -110,7 +110,7 @@ module Transactions
       elsif tx&.bill_payment&.memo.present?
         tx.notes.find_or_create_by(
           body: tx.bill_payment.memo,
-          creator: tx.bill_payment.creator
+          creator: tx.bill_payment.bill&.creator
         )
       elsif tx&.transfer&.notes.present?
         tx.notes.find_or_create_by(
