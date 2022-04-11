@@ -64,7 +64,15 @@
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 class Bank < ApplicationRecord
-  FEATURES = %i[physical_cards virtual_cards wires mrdc billpay_ach check_issue]
+  FEATURES = %i[
+    billpay_ach
+    billpay_auto
+    check_issue
+    mrdc
+    physical_cards
+    virtual_cards
+    wires
+  ]
 
   has_many :accounts
 
