@@ -2,39 +2,38 @@
 #
 # Table name: bills
 #
-#  id                   :bigint           not null, primary key
-#  amount_basis         :string
-#  amount_in_cents      :integer          not null
-#  autopay              :boolean          default(FALSE)
-#  autopay_enabled_at   :datetime
-#  day_one              :integer          not null
-#  day_two              :integer
-#  deleted_at           :datetime
-#  frequency            :string           default("monthly"), not null
-#  from_type            :string
-#  month_one            :integer
-#  month_two            :integer
-#  name                 :string           not null
-#  notes                :text
-#  source_type          :string
-#  split_data           :jsonb            not null
-#  starts_on            :date             not null
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  account_id           :integer          not null
-#  bill_counterparty_id :integer
-#  counterparty_id      :bigint
-#  creator_id           :integer          not null
-#  deleter_id           :integer
-#  from_id              :bigint
-#  original_bill_id     :integer
-#  source_id            :integer
+#  id                              :bigint           not null, primary key
+#  amount_basis                    :string
+#  amount_in_cents                 :integer          not null
+#  autopay                         :boolean          default(FALSE)
+#  autopay_enabled_at              :datetime
+#  day_one                         :integer          not null
+#  day_two                         :integer
+#  deleted_at                      :datetime
+#  frequency                       :string           default("monthly"), not null
+#  from_type                       :string
+#  month_one                       :integer
+#  month_two                       :integer
+#  name                            :string           not null
+#  notes                           :text
+#  source_type                     :string
+#  split_data                      :jsonb            not null
+#  starts_on                       :date             not null
+#  created_at                      :datetime         not null
+#  updated_at                      :datetime         not null
+#  account_id                      :integer          not null
+#  counterparty_id                 :bigint
+#  creator_id                      :integer          not null
+#  deleter_id                      :integer
+#  deprecated_bill_counterparty_id :integer
+#  from_id                         :bigint
+#  original_bill_id                :integer
+#  source_id                       :integer
 #
 # Indexes
 #
 #  index_bills_on_account_id                 (account_id)
 #  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
-#  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
 #  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
 #  index_bills_on_from                       (from_type,from_id)

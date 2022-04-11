@@ -2,48 +2,52 @@
 #
 # Table name: bill_payments
 #
-#  id                              :bigint           not null, primary key
-#  amount_in_cents                 :integer          not null
-#  bill_idempotency_key            :string
-#  canceled_at                     :datetime
-#  canceler_type                   :string
-#  context                         :string           default("billpay"), not null
-#  counterparty_notified_at        :datetime
-#  deprecated_deliver_by_date      :date
-#  deprecated_from_type            :string
-#  deprecated_original_send_date   :date
-#  deprecated_send_date            :date
-#  deprecated_tp_error             :string
-#  deprecated_tp_status            :string
-#  deprecated_will_deliver         :boolean          default(TRUE)
-#  due_date                        :date             not null
-#  error_message                   :string
-#  memo                            :string
-#  payable                         :boolean          default(FALSE)
-#  processed_at                    :datetime
-#  remediation_expired_at          :datetime
-#  source_synced_at                :datetime
-#  status                          :string           default("pending")
-#  transaction_appeared_at         :date
-#  user_edited_amount              :boolean          default(FALSE)
-#  created_at                      :datetime         not null
-#  updated_at                      :datetime         not null
-#  account_id                      :integer          not null
-#  bill_id                         :integer
-#  canceler_id                     :integer
-#  deprecated_bill_counterparty_id :integer
-#  deprecated_creator_id           :integer
-#  deprecated_from_id              :integer
-#  deprecated_tp_id                :string
+#  id                                :bigint           not null, primary key
+#  amount_in_cents                   :integer          not null
+#  bill_idempotency_key              :string
+#  canceled_at                       :datetime
+#  canceler_type                     :string
+#  context                           :string           default("billpay"), not null
+#  counterparty_notified_at          :datetime
+#  deprecated_deliver_by_date        :date
+#  deprecated_from_type              :string
+#  deprecated_original_send_date     :date
+#  deprecated_remediation_expired_at :datetime
+#  deprecated_send_date              :date
+#  deprecated_tp_error               :string
+#  deprecated_tp_status              :string
+#  deprecated_will_deliver           :boolean          default(TRUE)
+#  due_date                          :date             not null
+#  error_message                     :string
+#  memo                              :string
+#  payable                           :boolean          default(FALSE)
+#  processed_at                      :datetime
+#  source_synced_at                  :datetime
+#  status                            :string           default("pending")
+#  transaction_appeared_at           :date
+#  user_edited_amount                :boolean          default(FALSE)
+#  created_at                        :datetime         not null
+#  updated_at                        :datetime         not null
+#  account_id                        :integer          not null
+#  bill_id                           :integer
+#  canceler_id                       :integer
+#  deprecated_bill_counterparty_id   :integer
+#  deprecated_creator_id             :integer
+#  deprecated_from_id                :integer
+#  deprecated_tp_id                  :string
 #
 # Indexes
 #
 #  index_bill_payments_on_account_id                (account_id)
 #  index_bill_payments_on_bill_id                   (bill_id)
 #  index_bill_payments_on_bill_idempotency_key      (bill_idempotency_key) UNIQUE
+#  index_bill_payments_on_bills_with_info_fields    (canceled_at,status,transaction_appeared_at,due_date)
 #  index_bill_payments_on_canceled_at               (canceled_at)
 #  index_bill_payments_on_context                   (context)
 #  index_bill_payments_on_counterparty_notified_at  (counterparty_notified_at)
+#  index_bill_payments_on_due_date                  (due_date)
+#  index_bill_payments_on_payable                   (payable)
+#  index_bill_payments_on_status                    (status)
 #  index_bill_payments_on_transaction_appeared_at   (transaction_appeared_at)
 #
 
