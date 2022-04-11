@@ -23,7 +23,7 @@ module BillPayments
     private
 
     def handle_tracked
-      bill_payment.completed!
+      bill_payment.processed!
     end
 
     def handle_payable

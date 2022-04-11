@@ -75,6 +75,7 @@ class BillPayment < ApplicationRecord
   scope :eligible_for_transaction_association,
         -> { not_canceled.unpaid.where(context: 'billpay') }
   scope :payable, -> { where(payable: true) }
+  scope :tracked, -> { where(payable: false) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
 
   after_save :instrument_save
@@ -97,20 +98,18 @@ class BillPayment < ApplicationRecord
 
     def enqueue_eligible_for_processing
       all
-        .where(due_date: Date.current)
+        .pending
         .pluck(:id)
         .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }
     end
 
-    def enqueue_eligible_for_expiry
+    def enqueue_eligible_for_completion
       all
-        .where(
-          status: CANCELED_STATUS,
-          canceler_id: nil,
-          remediation_expired_at: nil
-        )
+        .tracked
+        .incomplete
+        .where(due_date: Date.current)
         .pluck(:id)
-        .map { |id| BillPayments::RemediationExpiryJob.perform_later(id: id) }
+        .map { |id| BillPayments::CompleteTrackedJob.perform_later(id: id) }
     end
   end
 

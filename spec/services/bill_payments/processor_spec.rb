@@ -104,7 +104,7 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
       it 'updates the payments status' do
         expect { subject.process }.to change { bill_payment.status }
           .from('pending')
-          .to('completed')
+          .to('processed')
       end
 
       it 'asks the parent bill to create the next payment' do

@@ -53,8 +53,7 @@ module Resolvers
         .where(
           bill_payments: {
             status: ::BillPayment::CANCELED_STATUS,
-            canceler_id: nil,
-            remediation_expired_at: nil
+            canceler_id: nil
           }
         )
         .distinct(:id)

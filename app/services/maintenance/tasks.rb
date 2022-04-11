@@ -130,6 +130,7 @@ module Maintenance
       ExternalAccounts::UpdateJob.perform_later
 
       BillPayments::ProcessorJob.perform_later
+      BillPayments::CompleteTrackedJob.perform_later
       BillPayments::CullJob.perform_later
 
       PendingDisbursements::ApplyJob.perform_later

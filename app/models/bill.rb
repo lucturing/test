@@ -134,7 +134,7 @@ class Bill < ApplicationRecord
   def not_user_canceled_upcoming_payments
     bill_payments
       .where(status: BillPayment::CANCELED_STATUS)
-      .where(canceler_id: nil, remediation_expired_at: nil)
+      .where(canceler_id: nil)
   end
 
   def upcoming_payments
