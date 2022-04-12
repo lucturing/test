@@ -5,9 +5,6 @@ describe Mutations::CreateBill do
   let(:account) { create(:account, bill_reserve_window_days: 30) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
-  let!(:bcp) do
-    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
-  end
   let(:trans) { create(:tran, account: account) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -18,7 +15,6 @@ describe Mutations::CreateBill do
       frequency: 'monthly',
       day_one: 1,
       account_id: account.id,
-      bill_counterparty_id: bcp.id,
       starts_on: Date.current.iso8601,
       name: 'Verizon',
       original_trans_id: trans.id,
@@ -93,9 +89,6 @@ describe Mutations::CreateBill do
             id
             amountInCents
             frequency
-            billCounterparty {
-              id
-            }
             account {
               id
             }
@@ -129,7 +122,6 @@ describe Mutations::CreateBill do
         frequency: 'monthly',
         day_one: 1,
         account_id: account.id,
-        bill_counterparty_id: bcp.id,
         starts_on: Date.current.iso8601,
         name: 'Verizon',
         original_trans_id: trans.id,
@@ -151,7 +143,6 @@ describe Mutations::CreateBill do
       expect(bill['amountInCents']).to eq 10_000
       expect(bill['frequency']).to eq 'monthly'
       expect(bill.dig('account', 'id')).to eq account.id.to_s
-      expect(bill.dig('billCounterparty', 'id')).to eq bcp.id.to_s
       expect(
         bill['billPayments'].select { |pmt|
           Date.parse(pmt['dueDate']) > Date.current

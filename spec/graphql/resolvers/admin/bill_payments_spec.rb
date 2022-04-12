@@ -11,27 +11,12 @@ describe Resolvers::Admin::BillPayments do
     described_class.new(object: nil, context: context, field: nil)
   end
 
-  let(:bcp) do
-    create(
-      :bill_counterparty,
-      account: account,
-      creator: user,
-      payment_method: 'check',
-      street_address_1: '10 Something St',
-      tp_id: 'bcp_123'
-    )
-  end
-
   let!(:payment) do
     create(
       :bill_payment,
-      bill_id: nil,
-      send_date: 2.days.from_now,
       account: account,
-      from: account,
       creator: user,
-      due_date: 6.days.from_now,
-      bill_counterparty: bcp
+      due_date: 2.days.from_now
     )
   end
 
@@ -39,9 +24,9 @@ describe Resolvers::Admin::BillPayments do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
         r =
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            account_id: account.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(account_id: account.id)
         expect(r.payments).to eq ::BillPayment.none
         expect(r.page_count).to eq 1
       end
@@ -61,32 +46,26 @@ describe Resolvers::Admin::BillPayments do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
       query adminBillPayments($accountId: ID!) {
         adminBillPayments(accountId: $accountId) {
           payments {
             id
             amountInCents
             billId
-            billCounterparty {
-              id
-              name
-              tpId
-              paymentMethod
-              streetAddress1
-            }
           }
         }
       }
       GRAPHQL
-    end
 
     context 'payments' do
       let(:response) do
         query(
           query_string,
-          variables: { account_id: account.id }, context: context
+          variables: {
+            account_id: account.id
+          },
+          context: context
         )
       end
 
@@ -96,14 +75,7 @@ describe Resolvers::Admin::BillPayments do
             {
               'id' => payment.id.to_s,
               'amountInCents' => payment.amount_in_cents,
-              'billId' => nil,
-              'billCounterparty' => {
-                'id' => payment.bill_counterparty.id.to_s,
-                'name' => payment.bill_counterparty.name,
-                'paymentMethod' => payment.bill_counterparty.payment_method,
-                'streetAddress1' => payment.bill_counterparty.street_address_1,
-                'tpId' => payment.bill_counterparty.tp_id.to_s
-              }
+              'billId' => nil
             }
           ]
         )

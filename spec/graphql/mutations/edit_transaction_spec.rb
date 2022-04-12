@@ -278,7 +278,7 @@ describe Mutations::EditTransaction do
         tx.update(bill_payment_id: bp.id)
         bp.update(
           transaction_appeared_at: 1.day.ago,
-          transfer: create(:transfer)
+          transfer: create(:transfer, transaction_appeared_at: 1.day.ago)
         )
         r =
           subject.resolve(

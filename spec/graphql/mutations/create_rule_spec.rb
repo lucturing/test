@@ -76,21 +76,12 @@ describe Mutations::CreateRule do
       end
 
       context 'bill rule' do
-        let(:bcp) do
-          create(
-            :bill_counterparty,
-            name: 'test vendor',
-            creator: user,
-            account: account
-          )
-        end
         let(:bill) do
           create(
             :bill,
             creator: user,
             day_one: Date.current.day,
             frequency: 'monthly',
-            bill_counterparty: bcp,
             starts_on: Date.current,
             account: account
           )

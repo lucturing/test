@@ -4,17 +4,8 @@ include GraphQL::TestHelpers
 describe Mutations::DeleteBill do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
-  let!(:bcp) do
-    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
-  end
   let(:bill) do
-    create(
-      :bill,
-      bill_counterparty: bcp,
-      account: account,
-      creator: user,
-      starts_on: Date.current
-    )
+    create(:bill, account: account, creator: user, starts_on: Date.current)
   end
 
   let(:ctx) { { current_user: user } }

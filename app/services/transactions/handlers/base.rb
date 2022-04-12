@@ -35,16 +35,6 @@ module Transactions
           data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
       end
 
-      def matched_bill_payment
-        return nil unless data.billpay_payment_id
-        @matched_bill_payment ||=
-          if data.billpay_payment_id
-            BillPayment.find_by(tp_id: data.billpay_payment_id)
-          else
-            nil
-          end
-      end
-
       def owner_id
         if matched_transfer.present? && matched_transfer.creator.is_a?(User)
           matched_transfer.creator_id
@@ -52,17 +42,13 @@ module Transactions
           matched_card_event.user&.id
         elsif matched_check.present?
           matched_check.creator_id
-        elsif matched_bill_payment.present? && matched_bill_payment.enrolled?
-          matched_bill_payment.creator_id
         end
       end
 
       # don't match Transfers. They all get run through the Disburser, both
       # direct and multi-disbursement which always spawns a child transaction
       def goal
-        if matched_bill_payment && matched_bill_payment&.from.is_a?(Subaccount)
-          matched_bill_payment.from
-        elsif matched_check && matched_check.to.is_a?(Subaccount)
+        if matched_check && matched_check.to.is_a?(Subaccount)
           matched_check.to
         else
           nil

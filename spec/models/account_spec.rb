@@ -160,7 +160,7 @@ RSpec.describe Account, type: :model do
       end
 
       it 'contains only features enabled for for the account & the bank' do
-        expect(account.features).to eq %i[physical_cards mrdc]
+        expect(account.features).to match_array %i[physical_cards mrdc]
       end
     end
   end

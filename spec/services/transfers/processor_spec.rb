@@ -347,7 +347,7 @@ RSpec.describe Transfers::Processor do
 
       context 'success' do
         it 'sets the bill payment to sent' do
-          expect { subject.process }.to(change { bp.status }.to('sent'))
+          expect { subject.process }.to(change { bp.status }.to('completed'))
         end
       end
       context 'error' do

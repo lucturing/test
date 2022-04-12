@@ -118,7 +118,7 @@ module Accounts
           Bills::Destroyer.new(bill: bill, user: bill.creator).process
         end
       BillPayment
-        .where('send_date >= ?', Date.current)
+        .where('due_date > ?', Date.current)
         .where(account: account)
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
     end

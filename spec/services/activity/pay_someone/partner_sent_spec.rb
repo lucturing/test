@@ -22,21 +22,20 @@ RSpec.describe Activity::PaySomeone::PartnerSent do
 
   describe '#process' do
     context 'payment was sent via check' do
-      let(:bill_counterparty) do
-        create :bill_counterparty,
-               account: account,
-               creator: user,
-               name: 'Shrimp Shoppe'
-      end
-
       let(:bill_payment) do
         create :bill_payment,
-               creator: user,
                amount_in_cents: 2500,
                account: account,
-               from: account,
                context: PaySomeone::Query::BILL_CONTEXT,
-               bill_counterparty: bill_counterparty
+               bill:
+                 create(
+                   :bill,
+                   :autopay,
+                   :skip_payment_creation,
+                   name: 'Shrimp Shoppe',
+                   creator: user,
+                   account: account
+                 )
       end
       let(:event_meta) { { id: bill_payment.id, source_type: 'bill_payment' } }
 

@@ -18,7 +18,6 @@ module Transactions
               transfer_id: matched_transfer&.id,
               goal_id: goal&.id,
               check_deposit_id: matched_check&.id,
-              bill_payment_id: matched_bill_payment&.id,
               owner_id: owner_id
             )
       end
@@ -39,8 +38,6 @@ module Transactions
         elsif tx.check_deposit_id
           CheckDeposits::Disburser.new(tx: tx).process
         end
-
-        matched_bill_payment&.update(transaction_appeared_at: tx.occurred_at)
       end
     end
   end

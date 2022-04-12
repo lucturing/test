@@ -6,13 +6,9 @@ describe Resolvers::Admin::Bill do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
 
-  let!(:bcp) do
-    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
-  end
   let!(:bill) do
     create(
       :bill,
-      bill_counterparty: bcp,
       day_one: 4,
       name: 'peanut butter',
       amount_in_cents: 100,

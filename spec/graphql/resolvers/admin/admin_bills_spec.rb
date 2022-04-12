@@ -9,13 +9,10 @@ describe Resolvers::Admin::Bills do
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end
-  let!(:bcp) do
-    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
-  end
+
   let!(:bill) do
     create(
       :bill,
-      bill_counterparty: bcp,
       day_one: 4,
       name: 'food',
       amount_in_cents: 100,
