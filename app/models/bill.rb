@@ -162,7 +162,7 @@ class Bill < ApplicationRecord
 
   def reissue_upcoming_payments(user: nil)
     return false unless active?
-    cancel_upcoming_payments(user: nil)
+    cancel_upcoming_payments(user: user)
     if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else

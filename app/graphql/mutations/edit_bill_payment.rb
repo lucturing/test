@@ -74,9 +74,11 @@ module Mutations
         end
       end
 
+      pmt.memo = notes unless notes.nil?
+
       if pmt.bill
         pmt.bill.name = name if name != nil
-        pmt.bill.notes = notes if notes != nil
+        pmt.bill.notes = notes unless notes.nil?
         if split_data && split_data.length > 0
           pmt.bill.split_data = JSON.parse(split_data)
         end

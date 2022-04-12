@@ -29,7 +29,8 @@ module Transfers
             address: counterparty.address.to_hash
           },
           memo: transfer.memo&.first(Transfer::MEMO_LIMIT),
-          message: transfer.notes&.first(Transfer::NOTES_LIMIT)
+          message:
+            "#{transfer.notes&.first(Transfer::NOTES_LIMIT - 8)}(#{transfer.idempotency_key.last(6)})"
         }
       end
 

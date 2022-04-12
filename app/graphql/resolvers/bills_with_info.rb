@@ -50,12 +50,7 @@ module Resolvers
 
       base
         .joins(:bill_payments)
-        .where(
-          bill_payments: {
-            status: ::BillPayment::CANCELED_STATUS,
-            canceler_id: nil
-          }
-        )
+        .where(bill_payments: { status: ::BillPayment::ERROR_STATUS })
         .distinct(:id)
         .map { |bill| bills << bill unless existing_ids.include?(bill.id) }
 

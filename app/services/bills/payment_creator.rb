@@ -107,6 +107,7 @@ module Bills
       {
         bill: bill,
         account: bill.account,
+        memo: bill.notes,
         amount_in_cents: bill.amount_in_cents,
         payable: bill.autopay?
       }
