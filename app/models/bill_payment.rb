@@ -85,6 +85,7 @@ class BillPayment < ApplicationRecord
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
 
   after_save :instrument_save
+  after_save :update_transfer_notes, if: :saved_change_to_memo?
 
   enum status: {
          pending: PENDING_STATUS, # just created; default
@@ -304,5 +305,9 @@ class BillPayment < ApplicationRecord
         payment_method: transfer.provider,
         service: transfer.service
       )
+  end
+
+  def update_transfer_notes
+    transfer.update(notes: memo) if transfer.present? && transfer.notes != memo
   end
 end

@@ -72,6 +72,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
 
     it 'enqueues a job for eligible bill payments' do
+      bp.completed!
       expect(BillPayments::ProcessorJob).to receive(:perform_later).with(
         id: bp2.id
       )
