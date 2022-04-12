@@ -5,6 +5,7 @@ module Cards
     def self.enqueue
       Card
         .where(fulfillment_status: %w[issued ordered reordered])
+        .where.not(status: %w[terminated active])
         .pluck(:id)
         .map { |id| Cards::UpdateJob.perform_later(id: id) }
     end
