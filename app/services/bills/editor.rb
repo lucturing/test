@@ -52,7 +52,7 @@ module Bills
           month_two: data.month_two.presence,
           notes: data.notes.presence,
           amount_basis: data.amount_basis.presence,
-          name: data.name.presence,
+          name: data.name&.squish.presence,
           autopay: data.autopay,
           from: from.presence,
           autopay_enabled_at: data.autopay ? Time.current : nil,

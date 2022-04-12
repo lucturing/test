@@ -56,7 +56,7 @@ RSpec.describe Transfers::Handlers::Check do
                 address: counterparty.address.to_hash
               },
               memo: xfer.memo,
-              message: xfer.notes
+              message: "#{xfer.notes}(#{xfer.idempotency_key.last(6)})"
             },
             idempotency_key: xfer.idempotency_key
           )
@@ -76,7 +76,7 @@ RSpec.describe Transfers::Handlers::Check do
                 address: counterparty.address.to_hash
               },
               memo: xfer.memo,
-              message: xfer.notes
+              message: "#{xfer.notes}(#{xfer.idempotency_key.last(6)})"
             },
             idempotency_key: xfer.idempotency_key
           )
