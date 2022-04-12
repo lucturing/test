@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe Bills::Creator do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let(:cp) { create :counterparty, :ach, creator: user }
   let(:data) do
     {
       amount_in_cents: 10_000,
@@ -13,7 +14,9 @@ RSpec.describe Bills::Creator do
       month_two: 6,
       starts_on: 1.month.from_now.to_date.iso8601,
       name: 'Verizon',
-      account_id: account.id
+      account_id: account.id,
+      autopay: true,
+      counterparty_id: cp.id
     }
   end
 
@@ -87,10 +90,15 @@ RSpec.describe Bills::Creator do
       creator.bill.creator_id = nil
       creator.create
       expect(creator.bill.persisted?).to eq false
-      expect(creator.errors).to match_array [
-                    { field: 'creator_id', error: "can't be blank" },
-                    { field: 'creator', error: 'must exist' }
-                  ]
+      expect(creator.errors).to(
+        match_array(
+          [
+            { field: 'creator_id', error: "can't be blank" },
+            { field: 'creator', error: 'must exist' },
+            { error: "can't be blank", field: 'from' }
+          ]
+        )
+      )
     end
   end
 

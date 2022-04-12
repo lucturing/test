@@ -20,6 +20,26 @@ module Mutations
              required: false,
              description:
                'The bill payment basis of the credit card balance - options are current, mininum, statement or other'
+    argument :counterparty_id,
+             ID,
+             required: false,
+             description:
+               'The ID of a counterparty that will be used to autopay this bill'
+    argument :autopay,
+             Boolean,
+             required: false,
+             description:
+               'Whether or not Zeta will send automatic payments for this bill'
+    argument :from_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the account or subaccount to issue autopay payments from'
+    argument :from_type,
+             String,
+             required: false,
+             description:
+               'The type of the account or subaccount to issue autopay payments from'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -28,7 +48,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            bill: nil, errors: [error_response('user', 'must be signed in')]
+            bill: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -38,7 +59,8 @@ module Mutations
       unless bill
         return(
           OpenStruct.new(
-            bill: nil, errors: [error_response('id', 'could not be found')]
+            bill: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -65,20 +87,25 @@ module Mutations
         log_event(
           name: 'bill-editing-failed',
           source: 'Mutations::EditBill',
-          data: { errors: editor.errors.flatten }
+          data: {
+            errors: editor.errors.flatten
+          }
         )
         OpenStruct.new(
           bill: bill.reload,
           errors:
-            editor.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end
+            editor
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
         )
       else
         log_event(
           name: 'bill-edited',
           source: 'Mutations::EditBill',
-          data: { id: bill.id }
+          data: {
+            id: bill.id
+          }
         )
         OpenStruct.new(bill: bill.reload, errors: [])
       end

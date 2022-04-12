@@ -2,19 +2,15 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditBillPayment do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_limits) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:bcp) do
-    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
-  end
+
   let(:bill) do
     create(
       :bill,
-      bill_counterparty: bcp,
       account: account,
       creator: user,
-      starts_on: Date.current,
       amount_in_cents: 10_000,
       frequency: 'monthly'
     )
@@ -56,56 +52,122 @@ describe Mutations::EditBillPayment do
          )
     end
 
-    it 'returns an error if the payment is no longer editable' do
-      expect_any_instance_of(BillPayment).to receive(
-        :editable?
-      ).and_return false
-      expect(
-        subject.resolve(id: pmt.id, amount_in_cents: 12_345)
-      ).to eq OpenStruct.new(
-           bill_payment: nil,
-           errors: [
-             { path: %w[attributes id], message: 'Can no longer be edited' }
-           ]
-         )
+    context 'autopay bills', :include_vault_client do
+      let(:bill) do
+        create(
+          :bill,
+          :autopay,
+          account: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          frequency: 'monthly'
+        )
+      end
+
+      it 'successfully updates the amount' do
+        expect { subject.resolve(id: pmt.id, amount_in_cents: 123) }.to(
+          change { [pmt.reload.amount_in_cents, pmt.user_edited_amount] }.to(
+            [123, true]
+          )
+        )
+      end
+
+      it 'does not error' do
+        expect(
+          subject.resolve(id: pmt.id, amount_in_cents: 123)
+        ).to have_attributes(errors: [])
+      end
+
+      it 'updates the transfer' do
+        expect { subject.resolve(id: pmt.id, amount_in_cents: 123) }.to(
+          change { pmt.reload.transfer&.amount_in_cents }.to(123)
+        )
+      end
+
+      context 'new payment amount would exceed limits' do
+        let!(:existing_transfer) do
+          create :transfer,
+                 :ach_credit,
+                 creator: user,
+                 account: account,
+                 amount_in_cents: 1_000_000,
+                 process_on: pmt.due_date
+        end
+
+        it 'does not update the payment' do
+          expect { subject.resolve(id: pmt.id, amount_in_cents: 123) }.to_not(
+            change { [pmt.reload.amount_in_cents, pmt.user_edited_amount] }
+          )
+        end
+
+        it 'returns errors' do
+          expect(
+            subject.resolve(id: pmt.id, amount_in_cents: 123)
+          ).to have_attributes(
+            errors: [
+              {
+                message:
+                  "This payment will exceed your limit for #{pmt.due_date.strftime('%B%e')}. Either edit the amount or move it to another day.",
+                path: %w[attributes amountInCents]
+              }
+            ]
+          )
+        end
+      end
     end
 
-    it 'successfully updates the amount' do
-      expect(pmt.amount_in_cents).to_not eq 123
-      expect(pmt.user_edited_amount).to eq false
-      r = subject.resolve(id: pmt.id, amount_in_cents: 123)
-      expect(r.errors).to eq []
-      expect(r.bill_payment.amount_in_cents).to eq 123
-      expect(pmt.reload.user_edited_amount).to eq true
-    end
+    context 'tracked bills' do
+      it 'returns an error if the payment is no longer editable' do
+        expect_any_instance_of(BillPayment).to receive(
+          :editable?
+        ).and_return false
+        expect(
+          subject.resolve(id: pmt.id, amount_in_cents: 12_345)
+        ).to eq OpenStruct.new(
+             bill_payment: nil,
+             errors: [
+               { path: %w[attributes id], message: 'Can no longer be edited' }
+             ]
+           )
+      end
 
-    it 'successfully updates the split data' do
-      d = [
-        { 'userId' => user.id.to_s, 'percentage' => 73 },
-        { 'userId' => partner.id.to_s, 'percentage' => 27 }
-      ].to_json
-      r = subject.resolve(id: pmt.id, split_data: d)
-      expect(r.errors).to eq []
-      expect(r.bill_payment.bill.split_data).to eq JSON.parse(d)
-    end
+      it 'successfully updates the amount' do
+        expect(pmt.amount_in_cents).to_not eq 123
+        expect(pmt.user_edited_amount).to eq false
+        r = subject.resolve(id: pmt.id, amount_in_cents: 123)
+        expect(r.errors).to eq []
+        expect(r.bill_payment.amount_in_cents).to eq 123
+        expect(pmt.reload.user_edited_amount).to eq true
+      end
 
-    it 'successfully updates notes' do
-      r = subject.resolve(id: pmt.id, notes: 'hi there')
-      expect(r.errors).to eq []
-      expect(r.bill_payment.bill.notes).to eq 'hi there'
+      it 'successfully updates the split data' do
+        d = [
+          { 'userId' => user.id.to_s, 'percentage' => 73 },
+          { 'userId' => partner.id.to_s, 'percentage' => 27 }
+        ].to_json
+        r = subject.resolve(id: pmt.id, split_data: d)
+        expect(r.errors).to eq []
+        expect(r.bill_payment.bill.split_data).to eq JSON.parse(d)
+      end
+
+      it 'successfully updates notes' do
+        r = subject.resolve(id: pmt.id, notes: 'hi there')
+        expect(r.errors).to eq []
+        expect(r.bill_payment.bill.notes).to eq 'hi there'
+      end
     end
   end
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-        mutation editBillPayment($input: EditBillPaymentInput!) {
-          editBillPayment(input: $input) {
-            billPayment {
-              id
-              amountInCents
-              bill {
-                notes
-                splitData {
+    mutation editBillPayment($input: EditBillPaymentInput!) {
+      editBillPayment(input: $input) {
+        billPayment {
+          id
+          amountInCents
+          bill {
+            notes
+            splitData {
                   userId
                   percentage
                 }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_04_213150) do
+ActiveRecord::Schema.define(version: 2022_04_11_175512) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -412,6 +412,7 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
     t.integer "min_month_check_issue_limit"
     t.boolean "check_issue"
     t.boolean "active", default: true, null: false
+    t.boolean "billpay_auto", default: false
     t.index ["active"], name: "index_banks_on_active"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
@@ -481,47 +482,47 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
   create_table "bill_payments", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "amount_in_cents", null: false
-    t.integer "bill_counterparty_id"
+    t.integer "deprecated_bill_counterparty_id"
     t.string "memo"
-    t.integer "creator_id", null: false
-    t.date "send_date", null: false
+    t.integer "deprecated_creator_id"
+    t.date "deprecated_send_date"
     t.datetime "processed_at"
-    t.string "tp_id"
-    t.string "tp_error"
-    t.string "tp_status"
+    t.string "deprecated_tp_id"
+    t.string "deprecated_tp_error"
+    t.string "deprecated_tp_status"
     t.datetime "canceled_at"
     t.integer "canceler_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.date "deliver_by_date"
+    t.date "deprecated_deliver_by_date"
     t.integer "bill_id"
     t.string "bill_idempotency_key"
     t.date "due_date", null: false
     t.date "transaction_appeared_at"
     t.string "canceler_type"
-    t.boolean "will_deliver", default: true, null: false
-    t.datetime "remediation_expired_at"
-    t.date "original_send_date"
+    t.boolean "deprecated_will_deliver", default: true
+    t.datetime "deprecated_remediation_expired_at"
+    t.date "deprecated_original_send_date"
     t.string "context", default: "billpay", null: false
     t.datetime "counterparty_notified_at"
-    t.integer "from_id", null: false
-    t.string "from_type", null: false
+    t.integer "deprecated_from_id"
+    t.string "deprecated_from_type"
     t.datetime "source_synced_at"
     t.boolean "user_edited_amount", default: false
+    t.string "status", default: "pending"
+    t.boolean "payable", default: false
+    t.string "error_message"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
-    t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
+    t.index ["canceled_at", "status", "transaction_appeared_at", "due_date"], name: "index_bill_payments_on_bills_with_info_fields"
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
     t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["counterparty_notified_at"], name: "index_bill_payments_on_counterparty_notified_at"
-    t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
-    t.index ["from_id", "from_type"], name: "index_bill_payments_on_from_id_and_from_type"
-    t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
-    t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
-    t.index ["tp_status"], name: "index_bill_payments_on_tp_status"
+    t.index ["due_date"], name: "index_bill_payments_on_due_date"
+    t.index ["payable"], name: "index_bill_payments_on_payable"
+    t.index ["status"], name: "index_bill_payments_on_status"
     t.index ["transaction_appeared_at"], name: "index_bill_payments_on_transaction_appeared_at"
-    t.index ["will_deliver"], name: "index_bill_payments_on_will_deliver"
   end
 
   create_table "bills", force: :cascade do |t|
@@ -537,7 +538,7 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
     t.integer "creator_id", null: false
     t.integer "source_id"
     t.string "name", null: false
-    t.integer "bill_counterparty_id"
+    t.integer "deprecated_bill_counterparty_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id", null: false
@@ -547,10 +548,15 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
     t.integer "original_bill_id"
+    t.boolean "autopay", default: false
+    t.bigint "counterparty_id"
+    t.string "from_type"
+    t.bigint "from_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
-    t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
+    t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
+    t.index ["from_type", "from_id"], name: "index_bills_on_from"
     t.index ["source_id"], name: "index_bills_on_source_id"
     t.index ["source_type", "source_id"], name: "index_bills_on_source_type_and_source_id"
   end
@@ -1594,6 +1600,7 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
     t.string "ssn_token"
     t.datetime "dec_2021_attestation_at"
     t.datetime "rdc_jan_2022_attestation_at"
+    t.datetime "address_updated_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -1909,6 +1916,10 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
     t.string "context", default: "info", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "creator_id"
+    t.string "creator_type"
+    t.index ["context"], name: "index_system_logs_on_context"
+    t.index ["creator_id", "creator_type"], name: "index_system_logs_on_creator_id_and_creator_type"
     t.index ["event"], name: "index_system_logs_on_event"
     t.index ["object_id", "object_type"], name: "index_system_logs_on_object_id_and_object_type"
   end
@@ -2231,6 +2242,7 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
     t.string "last_ip"
     t.datetime "fraud_synced_at"
     t.string "temp_email"
+    t.datetime "first_name_updated_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
@@ -2341,7 +2353,7 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2410,7 +2422,7 @@ ActiveRecord::Schema.define(version: 2022_04_04_213150) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

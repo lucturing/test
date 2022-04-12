@@ -1,8 +1,9 @@
 class BillPaymentMailer < ApplicationMailer
   def counterparty_notification(bill_payment:, admin_preview: false)
+    bill = bill_payment.bill
     @bill_payment = bill_payment
-    @counterparty = bill_payment.bill_counterparty
-    @user = bill_payment.creator
+    @counterparty = bill.counterparty
+    @user = bill.creator
 
     return false unless @counterparty.email.present? || admin_preview
 

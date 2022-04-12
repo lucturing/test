@@ -21,7 +21,11 @@ RSpec.describe Transfers::Processor do
   end
 
   let(:subject) { described_class.new(transfer: xfer) }
-
+  before do
+    allow_any_instance_of(Account).to receive(:available_balance).and_return(
+      1234_56
+    )
+  end
   describe '.next_standard_time' do
     it 'returns a time object 2 hours behind the Treasury window' do
       expect(described_class.next_standard_time).to eq Treasury::Utils
@@ -325,6 +329,34 @@ RSpec.describe Transfers::Processor do
       xfer.update(recurring_transfer: rt)
       expect(rt).to receive(:create_next_transfer)
       subject.process
+    end
+
+    context 'for a bill payment' do
+      let(:bp) { create(:bill_payment, bill: create(:bill, :autopay)) }
+      let(:xfer) do
+        create(
+          :transfer,
+          account: account,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          source: bp
+        )
+      end
+
+      context 'success' do
+        it 'sets the bill payment to sent' do
+          expect { subject.process }.to(change { bp.status }.to('completed'))
+        end
+      end
+      context 'error' do
+        it 'sets the bill payment to error' do
+          account.update(tp_locked: true)
+
+          expect { subject.process }.to(change { bp.status }.to('error'))
+        end
+      end
     end
 
     context 'recurring xfer' do

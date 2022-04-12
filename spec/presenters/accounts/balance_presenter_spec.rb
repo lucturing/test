@@ -18,33 +18,32 @@ RSpec.describe Accounts::BalancePresenter do
       creator: account.users.first
     )
   end
+  let(:bill) do
+    create(
+      :bill,
+      :autopay,
+      :skip_payment_creation,
+      creator: account.users.first,
+      from: account,
+      account: account
+    )
+  end
   let!(:upcoming_bp) do
     create(
       :bill_payment,
-      creator: account.users.first,
       account: account,
-      from: account,
       amount_in_cents: 234,
       due_date: 1.week.from_now,
-      bill_id: 1,
-      bill_counterparty:
-        create(
-          :bill_counterparty,
-          creator: account.users.first,
-          account: account
-        )
+      bill: bill
     )
   end
   let!(:paid_in_range_bp) do
     create(
       :bill_payment,
-      creator: account.users.first,
       account: account,
-      from: account,
       amount_in_cents: 234,
       due_date: 1.week.ago,
-      bill_id: 1,
-      bill_counterparty: upcoming_bp.bill_counterparty,
+      bill_id: bill,
       transaction_appeared_at: 3.days.ago
     )
   end
@@ -52,31 +51,10 @@ RSpec.describe Accounts::BalancePresenter do
   let!(:out_of_range_unpaid_bp) do
     create(
       :bill_payment,
-      creator: account.users.first,
       account: account,
-      from: account,
       amount_in_cents: 10_000,
-      due_date: 1.month.ago - 1.day,
-      bill_id: 1,
-      bill_counterparty: upcoming_bp.bill_counterparty
-    )
-  end
-
-  let!(:checkbook_bp) do
-    create(
-      :bill_payment,
-      creator: account.users.first,
-      account: account,
-      from: account,
-      amount_in_cents: 234,
-      due_date: 1.day.from_now,
-      bill_id: nil,
-      bill_counterparty:
-        create(
-          :bill_counterparty,
-          creator: account.users.first,
-          account: account
-        )
+      due_date: 2.months.ago,
+      bill: bill
     )
   end
 

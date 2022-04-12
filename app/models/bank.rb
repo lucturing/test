@@ -6,6 +6,7 @@
 #  active                           :boolean          default(TRUE), not null
 #  bank_client                      :string
 #  billpay_ach                      :boolean          default(FALSE), not null
+#  billpay_auto                     :boolean          default(FALSE)
 #  billpay_check                    :boolean          default(FALSE), not null
 #  check_issue                      :boolean
 #  city                             :string
@@ -63,7 +64,15 @@
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 class Bank < ApplicationRecord
-  FEATURES = %i[physical_cards virtual_cards wires mrdc billpay_ach check_issue]
+  FEATURES = %i[
+    billpay_ach
+    billpay_auto
+    check_issue
+    mrdc
+    physical_cards
+    virtual_cards
+    wires
+  ]
 
   has_many :accounts
 

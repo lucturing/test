@@ -2,29 +2,12 @@ module Bills
   class PaymentCreator
     attr_reader :bill, :payments, :reissue
 
-    delegate :account, :bill_counterparty, to: :bill
+    delegate :account, :counterparty, to: :bill
 
     def initialize(bill:, reissue: false)
       @bill = bill
       @reissue = reissue
       @payments = []
-    end
-
-    def eligible_dates
-      @eligible_dates ||=
-        payment_schedule.select do |d|
-          d >= Date.current && d <= account.bill_reserve_window_end
-        end
-    end
-
-    # Only use dates > today as today's payment will have already passed
-    def payment_schedule
-      @payment_schedule ||=
-        RecurringSchedule
-          .new(obj: bill)
-          .list
-          .select { |d| d > Date.current }
-          .sort
     end
 
     def process
@@ -43,7 +26,7 @@ module Bills
 
       if BillPayment
            .where(bill: bill)
-           .where('send_date > ?', Date.current)
+           .where('due_date > ?', Date.current)
            .not_canceled
            .count == 0
         i = 0
@@ -55,8 +38,27 @@ module Bills
       end
 
       backdate_source_trans
-
+      process_payments if bill.autopay?
       @payments
+    end
+
+    # Only use dates > today as today's payment will have already passed
+    def payment_schedule
+      @payment_schedule ||=
+        RecurringSchedule
+          .new(obj: bill)
+          .list
+          .select { |d| d > Date.current }
+          .sort
+    end
+
+    private
+
+    def eligible_dates
+      @eligible_dates ||=
+        payment_schedule.select do |d|
+          d >= Date.current && d <= account.bill_reserve_window_end
+        end
     end
 
     def backdate_source_trans
@@ -74,9 +76,7 @@ module Bills
           BillPayment.create(
             base_bill_params.merge(
               due_date: bill.source.occurred_at,
-              send_date: bill.source.occurred_at,
-              transaction_appeared_at: bill.source.occurred_at,
-              tp_status: 'sent'
+              transaction_appeared_at: bill.source.occurred_at
             )
           )
         bill.source.update(bill_payment_id: bp.id)
@@ -94,7 +94,7 @@ module Bills
 
       bp =
         begin
-          #send_date is set by the payment on create
+          #due_date is set by the payment on create
           BillPayment.create(base_bill_params.merge(due_date: d))
         rescue ActiveRecord::RecordNotUnique
           return nil
@@ -106,13 +106,17 @@ module Bills
     def base_bill_params
       {
         bill: bill,
-        creator: bill.creator,
         account: bill.account,
-        bill_counterparty: bill_counterparty,
+        memo: bill.notes,
         amount_in_cents: bill.amount_in_cents,
-        will_deliver: false,
-        from: bill.account
+        payable: bill.autopay?
       }
+    end
+
+    def process_payments
+      @payments.each do |payment|
+        BillPayments::Processor.new(bill_payment: payment).process
+      end
     end
   end
 end

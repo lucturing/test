@@ -234,11 +234,6 @@ module Mutations
             end
           end
 
-          if profile.saved_change_to_address? ||
-               profile.saved_change_to_mailing_address?
-            Users::UpdateTpAddressJob.perform_later(user_id: user.id)
-          end
-
           AdminLog.create(
             action: 'Mutations::Admin::EditUserProfile',
             params: args,
@@ -254,11 +249,6 @@ module Mutations
 
         # IF there is no note, we continue normal updates to profile only
         if to_update.keys.size > 0 && profile.update(to_update)
-          if profile.saved_change_to_address? ||
-               profile.saved_change_to_mailing_address?
-            Users::UpdateTpAddressJob.perform_later(user_id: user.id)
-          end
-
           AdminLog.create(
             action: 'Mutations::Admin::EditUserProfile',
             params: args,

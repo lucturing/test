@@ -2,36 +2,41 @@
 #
 # Table name: bills
 #
-#  id                   :bigint           not null, primary key
-#  amount_basis         :string
-#  amount_in_cents      :integer          not null
-#  autopay_enabled_at   :datetime
-#  day_one              :integer          not null
-#  day_two              :integer
-#  deleted_at           :datetime
-#  frequency            :string           default("monthly"), not null
-#  month_one            :integer
-#  month_two            :integer
-#  name                 :string           not null
-#  notes                :text
-#  source_type          :string
-#  split_data           :jsonb            not null
-#  starts_on            :date             not null
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  account_id           :integer          not null
-#  bill_counterparty_id :integer
-#  creator_id           :integer          not null
-#  deleter_id           :integer
-#  original_bill_id     :integer
-#  source_id            :integer
+#  id                              :bigint           not null, primary key
+#  amount_basis                    :string
+#  amount_in_cents                 :integer          not null
+#  autopay                         :boolean          default(FALSE)
+#  autopay_enabled_at              :datetime
+#  day_one                         :integer          not null
+#  day_two                         :integer
+#  deleted_at                      :datetime
+#  frequency                       :string           default("monthly"), not null
+#  from_type                       :string
+#  month_one                       :integer
+#  month_two                       :integer
+#  name                            :string           not null
+#  notes                           :text
+#  source_type                     :string
+#  split_data                      :jsonb            not null
+#  starts_on                       :date             not null
+#  created_at                      :datetime         not null
+#  updated_at                      :datetime         not null
+#  account_id                      :integer          not null
+#  counterparty_id                 :bigint
+#  creator_id                      :integer          not null
+#  deleter_id                      :integer
+#  deprecated_bill_counterparty_id :integer
+#  from_id                         :bigint
+#  original_bill_id                :integer
+#  source_id                       :integer
 #
 # Indexes
 #
 #  index_bills_on_account_id                 (account_id)
 #  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
-#  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
+#  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
+#  index_bills_on_from                       (from_type,from_id)
 #  index_bills_on_source_id                  (source_id)
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #
@@ -55,8 +60,10 @@ class Bill < ApplicationRecord
   has_one :team, through: :account
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
+  belongs_to :counterparty, optional: true
   belongs_to :bill_counterparty, optional: true
   belongs_to :source, polymorphic: true, optional: true
+  belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
@@ -68,6 +75,8 @@ class Bill < ApplicationRecord
                         :starts_on,
                         :account_id,
                         :creator_id
+
+  validates_presence_of :counterparty, :from, if: :autopay?
 
   after_create :create_upcoming_payments
 
@@ -117,14 +126,18 @@ class Bill < ApplicationRecord
     end
   end
 
+  def schedule
+    Bills::PaymentCreator.new(bill: self).payment_schedule
+  end
+
   def not_user_canceled_upcoming_payments
     bill_payments
-      .where(tp_status: [nil, 'hold', 'pending', 'canceled'])
-      .where(canceler_id: nil, remediation_expired_at: nil)
+      .where(status: BillPayment::CANCELED_STATUS)
+      .where(canceler_id: nil)
   end
 
   def upcoming_payments
-    bill_payments.where(tp_status: [nil, 'hold', 'pending']).not_canceled
+    bill_payments.incomplete
   end
 
   def associatable_bill_payments
@@ -133,7 +146,7 @@ class Bill < ApplicationRecord
 
   def upcoming_or_uncashed_bill_payments
     bill_payments
-      .where(tp_status: [nil, 'hold', 'pending', 'sent'])
+      .incomplete
       .where(due_date: 1.month.ago.to_date..account.bill_reserve_window_end)
       .not_canceled
       .unpaid
@@ -141,7 +154,7 @@ class Bill < ApplicationRecord
 
   def cancel_upcoming_payments(user: nil)
     bill_payments
-      .where(tp_status: [nil, 'hold', 'pending', 'sent'])
+      .incomplete
       .not_canceled
       .unpaid
       .map { |bp| bp.mark_canceled(canceler: user) }
@@ -149,7 +162,7 @@ class Bill < ApplicationRecord
 
   def reissue_upcoming_payments(user: nil)
     return false unless active?
-    cancel_upcoming_payments(user: nil)
+    cancel_upcoming_payments(user: user)
     if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
@@ -168,8 +181,8 @@ class Bill < ApplicationRecord
   def next_autopay_bill_payment
     bill_payments
       .not_canceled
+      .payable
       .unpaid
-      .where.not(tp_id: nil)
       .where('due_date >= ?', Date.current)
       .order(:due_date)
       .first

@@ -2,136 +2,188 @@
 #
 # Table name: bill_payments
 #
-#  id                       :bigint           not null, primary key
-#  amount_in_cents          :integer          not null
-#  bill_idempotency_key     :string
-#  canceled_at              :datetime
-#  canceler_type            :string
-#  context                  :string           default("billpay"), not null
-#  counterparty_notified_at :datetime
-#  deliver_by_date          :date
-#  due_date                 :date             not null
-#  from_type                :string           not null
-#  memo                     :string
-#  original_send_date       :date
-#  processed_at             :datetime
-#  remediation_expired_at   :datetime
-#  send_date                :date             not null
-#  source_synced_at         :datetime
-#  tp_error                 :string
-#  tp_status                :string
-#  transaction_appeared_at  :date
-#  user_edited_amount       :boolean          default(FALSE)
-#  will_deliver             :boolean          default(TRUE), not null
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :integer          not null
-#  bill_counterparty_id     :integer
-#  bill_id                  :integer
-#  canceler_id              :integer
-#  creator_id               :integer          not null
-#  from_id                  :integer          not null
-#  tp_id                    :string
+#  id                                :bigint           not null, primary key
+#  amount_in_cents                   :integer          not null
+#  bill_idempotency_key              :string
+#  canceled_at                       :datetime
+#  canceler_type                     :string
+#  context                           :string           default("billpay"), not null
+#  counterparty_notified_at          :datetime
+#  deprecated_deliver_by_date        :date
+#  deprecated_from_type              :string
+#  deprecated_original_send_date     :date
+#  deprecated_remediation_expired_at :datetime
+#  deprecated_send_date              :date
+#  deprecated_tp_error               :string
+#  deprecated_tp_status              :string
+#  deprecated_will_deliver           :boolean          default(TRUE)
+#  due_date                          :date             not null
+#  error_message                     :string
+#  memo                              :string
+#  payable                           :boolean          default(FALSE)
+#  processed_at                      :datetime
+#  source_synced_at                  :datetime
+#  status                            :string           default("pending")
+#  transaction_appeared_at           :date
+#  user_edited_amount                :boolean          default(FALSE)
+#  created_at                        :datetime         not null
+#  updated_at                        :datetime         not null
+#  account_id                        :integer          not null
+#  bill_id                           :integer
+#  canceler_id                       :integer
+#  deprecated_bill_counterparty_id   :integer
+#  deprecated_creator_id             :integer
+#  deprecated_from_id                :integer
+#  deprecated_tp_id                  :string
 #
 # Indexes
 #
-#  index_bill_payments_on_account_id                  (account_id)
-#  index_bill_payments_on_bill_counterparty_id        (bill_counterparty_id)
-#  index_bill_payments_on_bill_id                     (bill_id)
-#  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
-#  index_bill_payments_on_canceled_at                 (canceled_at)
-#  index_bill_payments_on_context                     (context)
-#  index_bill_payments_on_counterparty_notified_at    (counterparty_notified_at)
-#  index_bill_payments_on_deliver_by_date             (deliver_by_date)
-#  index_bill_payments_on_from_id_and_from_type       (from_id,from_type)
-#  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
-#  index_bill_payments_on_tp_id                       (tp_id)
-#  index_bill_payments_on_tp_status                   (tp_status)
-#  index_bill_payments_on_transaction_appeared_at     (transaction_appeared_at)
-#  index_bill_payments_on_will_deliver                (will_deliver)
+#  index_bill_payments_on_account_id                (account_id)
+#  index_bill_payments_on_bill_id                   (bill_id)
+#  index_bill_payments_on_bill_idempotency_key      (bill_idempotency_key) UNIQUE
+#  index_bill_payments_on_bills_with_info_fields    (canceled_at,status,transaction_appeared_at,due_date)
+#  index_bill_payments_on_canceled_at               (canceled_at)
+#  index_bill_payments_on_context                   (context)
+#  index_bill_payments_on_counterparty_notified_at  (counterparty_notified_at)
+#  index_bill_payments_on_due_date                  (due_date)
+#  index_bill_payments_on_payable                   (payable)
+#  index_bill_payments_on_status                    (status)
+#  index_bill_payments_on_transaction_appeared_at   (transaction_appeared_at)
 #
+
 class BillPayment < ApplicationRecord
+  include ApplicationHelper
+
+  PENDING_STATUS = 'pending'
+  PROCESSED_STATUS = 'processed'
+  COMPLETED_STATUS = 'completed'
+  ERROR_STATUS = 'error'
   CANCELED_STATUS = 'canceled'
+  EXPIRED_STATUS = 'expired'
 
   belongs_to :account
   belongs_to :bill, optional: true
-  belongs_to :creator, class_name: 'User'
   belongs_to :bill_counterparty, optional: true
   belongs_to :canceler, polymorphic: true, optional: true
-  belongs_to :from, polymorphic: true
-  has_many :trans
-  has_many :prediction_items, as: :source, dependent: :destroy
 
-  validates_presence_of :amount_in_cents, :creator_id, :account_id
+  has_many :trans
+
+  has_one :transfer, as: :source
+  has_one :creator, through: :bill
+
+  validates_presence_of :amount_in_cents, :account_id
 
   before_create :set_bill_idempotency_key
-  before_create :set_send_date
-  before_save :set_send_date
 
   scope :not_canceled, -> { where(canceled_at: nil) }
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
   scope :paid, -> { where.not(transaction_appeared_at: nil) }
   scope :eligible_for_transaction_association,
         -> { not_canceled.unpaid.where(context: 'billpay') }
+  scope :payable, -> { where(payable: true) }
+  scope :tracked, -> { where(payable: false) }
+  scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
 
-  after_create :run_predictions
-  after_update :update_prediction_data, if: :should_update_prediction_data?
-  after_commit :instrument_save
+  after_save :instrument_save
+  after_save :update_transfer_notes, if: :saved_change_to_memo?
 
-  alias_attribute :error, :tp_error
+  enum status: {
+         pending: PENDING_STATUS, # just created; default
+         processed: PROCESSED_STATUS, # post-creation processing completed
+         completed: COMPLETED_STATUS, # TX associated (payable) or due date passed (tracked)
+         canceled: CANCELED_STATUS, # user canceled/skipped, or was cancelled for reissue
+         error: ERROR_STATUS, # autopay transfer errored
+         expired: EXPIRED_STATUS # unpaid payments that get culled after X months
+       }
 
   class << self
     def cull_extended_unpaid
       all
-        .where(tp_status: [nil, 'pending'])
+        .incomplete
         .where('due_date <= ?', 4.months.ago)
-        .update_all(tp_status: 'canceled')
+        .update_all(status: EXPIRED_STATUS)
     end
 
     def enqueue_eligible_for_processing
       all
-        .where(send_date: Date.current)
+        .pending
         .pluck(:id)
         .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }
     end
 
-    def enqueue_eligible_for_expiry
+    def enqueue_eligible_for_completion
       all
-        .where(
-          tp_status: 'canceled',
-          canceler_id: nil,
-          remediation_expired_at: nil
-        )
+        .tracked
+        .incomplete
+        .where(due_date: Date.current)
         .pluck(:id)
-        .map { |id| BillPayments::RemediationExpiryJob.perform_later(id: id) }
+        .map { |id| BillPayments::CompleteTrackedJob.perform_later(id: id) }
     end
+  end
+
+  def paid?
+    transfer.present? && transfer.transaction_appeared_at?
+  end
+
+  def payment_status
+    if editable?
+      "You can edit the name, amount or the split for your #{bill&.name} bill."
+    elsif transfer.blank?
+      ''
+    elsif canceled? ||
+          transfer.status.in?(
+            [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
+          )
+      if payable?
+        "This #{payment_method} payment has been canceled. You will need to make this payment directly."
+      else
+        'This payment has been canceled.'
+      end
+    elsif transfer.provider == Transfer::CHECK_ISSUE_KEY && transfer.cleared_at?
+      "This check was cashed on #{transfer.cleared_at.to_s(:month_day_and_year)}."
+    elsif transfer.process_on <= Date.current || transfer.processed_at?
+      arrival_estimate =
+        if check?
+          "between #{completion_estimator.from.to_s(:month_day_and_year)} and #{completion_estimator.to.to_s(:month_day_and_year)}"
+        else
+          "on #{completion_estimator.from.to_s(:month_day_and_year)}"
+        end
+      "This #{payment_method} payment is already on its way. It's estimated to arrive #{arrival_estimate}"
+    end
+  end
+
+  def payment_method
+    return 'tracked' unless payable?
+
+    if ach?
+      'ACH'
+    elsif check?
+      'check'
+    end
+  end
+
+  def ach?
+    @is_ach ||= bill.counterparty.ach?
+  end
+
+  def check?
+    @is_check ||= bill.counterparty.check?
   end
 
   def canceled_by_user?
     canceler_id.present?
   end
 
-  def should_update_prediction_data?
-    saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
-      saved_change_to_transaction_appeared_at?
-  end
-
   def editable?
-    true
-  end
+    return false if canceled? || error?
+    return true unless payable?
 
-  def derived_send_date(d)
-    d
-  end
-
-  def set_send_date(force_override: false)
-    return if !force_override && send_date.present?
-    unless bill_counterparty && bill_counterparty.payment_method.present?
-      self.send_date = due_date
-      return
+    if transfer.present?
+      return false if transfer.status == 'canceled' || transfer.processed_at?
+      transfer.process_on > Date.current && transfer.tp_id.nil?
+    else
+      true
     end
-
-    self.send_date = derived_send_date(due_date)
   end
 
   def set_bill_idempotency_key
@@ -146,62 +198,64 @@ class BillPayment < ApplicationRecord
   def mark_canceled(canceler: nil)
     return true if canceled?
 
+    # only if xfer could be cancelled
+    if transfer.present?
+      if transfer.status != Transfer::CANCELED_STATUS
+        transfer.cancel!(
+          by_user: canceler.present?,
+          error_message: 'This bill payment has been canceled'
+        )
+        return false if transfer.reload.status != Transfer::CANCELED_STATUS
+      end
+    end
+
     update(
-      canceled_at: Time.now.utc,
+      canceled_at: Time.current,
       canceler: canceler,
-      tp_status: 'canceled',
+      status: CANCELED_STATUS,
       bill_idempotency_key:
         bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
     )
+
     bill.create_upcoming_payments if bill && bill&.active?
     true
   end
 
-  def canceled?
-    canceled_at.present?
-  end
+  def mark_errored(reason:)
+    return true if error?
 
-  def update_from_tp_data(data)
     update(
-      tp_id: data.id,
-      processed_at: Time.now.utc,
-      tp_error: nil,
-      tp_status: data.status,
-      deliver_by_date: data.deliver_by_date
+      error_message: reason,
+      status: ERROR_STATUS,
+      bill_idempotency_key:
+        bill_id ? "#{bill_idempotency_key}-errored-#{Time.now.to_i}" : nil
     )
   end
 
   def update_amount_and_reissue(amount_in_cents:, user_edited: false)
     return false unless amount_in_cents.to_i > 0
-
-    update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
-  end
-
-  def run_predictions
-    PredictionItem.create(
-      source: self,
-      amount_in_cents: amount_in_cents,
-      amount_type: 'debit',
-      code: 'BillPayment',
-      status: 'active',
-      confidence_score: 100,
-      account: account
-    )
-  end
-
-  def update_prediction_data
-    return true unless prediction_items.present?
-    prediction_items.update(amount_in_cents: amount_in_cents)
-    prediction_items.map do |pi|
-      to_update =
-        if transaction_appeared_at || canceled_at
-          { expired_at: canceled_at || Time.now.utc }
-        else
-          { amount_in_cents: -amount_in_cents, display_date: due_date }
-        end
-      if to_update.keys.present?
-        pi.possible_trans.not_expired.update_all(to_update)
+    if bill&.autopay?
+      checker = limit_checker(amount_in_cents)
+      if checker.insufficient_funds?
+        errors.add(:amount_in_cents, message: <<~MSG.squish)
+        Your current balance is 
+        #{cents_to_dollars_string(account.current_balance)}, 
+        and not enough for this transfer.
+      MSG
       end
+
+      if checker.errors.present?
+        errors.add(:amount_in_cents, message: <<~MSG.squish)
+        This payment will exceed your limit for 
+        #{due_date.strftime('%B %e')}. Either edit the 
+        amount or move it to another day.
+      MSG
+      end
+    end
+
+    if errors.blank?
+      transfer&.update(amount_in_cents: amount_in_cents)
+      update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
     end
   end
 
@@ -214,9 +268,46 @@ class BillPayment < ApplicationRecord
         user_id: user.id,
         affects_bill_reserve?:
           saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
-            saved_change_to_transaction_appeared_at? ||
-            saved_change_to_tp_status?
+            saved_change_to_transaction_appeared_at? || saved_change_to_status?
       )
     end
+  end
+
+  def limit_checker(new_amount)
+    Limits::Checker.new(
+      from: bill.from,
+      to: bill.counterparty,
+      limit_type: limit_type,
+      date: due_date,
+      process_now: false,
+      amount_in_cents: new_amount,
+      obj_id_being_edited: transfer&.id
+    )
+  end
+
+  def limit_type
+    @limit_type ||=
+      if bill&.counterparty&.ach?
+        LimitRestriction::ACH_CREDIT_KEY
+      elsif bill&.counterparty&.check?
+        LimitRestriction::CHECK_ISSUE_KEY
+      else
+        'unknown'
+      end
+  end
+
+  def completion_estimator
+    return unless transfer.present?
+
+    @completion_estimator ||=
+      Payments::CompletionEstimator.new(
+        send_on: transfer.process_on,
+        payment_method: transfer.provider,
+        service: transfer.service
+      )
+  end
+
+  def update_transfer_notes
+    transfer.update(notes: memo) if transfer.present? && transfer.notes != memo
   end
 end

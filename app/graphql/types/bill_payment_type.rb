@@ -12,8 +12,13 @@ module Types
     field :memo, String, null: true
     field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :send_date, GraphQL::Types::ISO8601Date, null: true
-
+    def send_date
+      nil
+    end
     field :tp_status, String, null: true
+    def tp_status
+      nil
+    end
     field :account, Types::AccountType, null: true
     field :bill,
           Types::BillType,
@@ -23,21 +28,42 @@ module Types
           ID,
           null: true,
           description: 'The ID of an associated bill object'
-
-    field :bill_counterparty, Types::BillCounterpartyType, null: true
+    field :bill_counterparty,
+          Types::BillCounterpartyType,
+          null: true,
+          deprecation_reason:
+            'Bills are no longer paid through BillCounterparties; use counterpartyId for autopay'
+    def bill_counterparty
+      nil
+    end
     field :creator, Types::UserType, null: true
+    def creator
+      @object.bill&.creator
+    end
     field :canceler, Types::UserType, null: true
     field :canceled_at, GraphQL::Types::ISO8601DateTime, null: true
     field :due_date, GraphQL::Types::ISO8601Date, null: true
     field :deliver_by_date, GraphQL::Types::ISO8601Date, null: true
+    def deliver_by_date
+      nil
+    end
 
     field :editable, Boolean, null: true, method: :editable?
+    field :payable, Boolean, null: true, method: :payable?
+    field :status, String, null: true
+
+    field :payment_status,
+          String,
+          null: true,
+          description:
+            'Human-readable message relating the status of this payment'
 
     field :object_type, String, null: true
     def object_type
       'BillPayment'
     end
 
+    field :transfer, Types::TransferType, null: true
     field :transaction, Types::TransactionType, null: true
     def transaction
       @object.trans.first
@@ -48,7 +74,13 @@ module Types
     end
 
     field :tp_id, String, null: true
+    def tp_id
+      nil
+    end
     field :user_edited_amount, Boolean, null: true
     field :will_deliver, Boolean, null: true
+    def will_deliver
+      nil
+    end
   end
 end

@@ -14,8 +14,8 @@
 
 FactoryBot.define do
   factory :push_notification_log do
-    payload { "" }
-    response { "" }
-    token { "MyString" }
+    payload { '' }
+    response { '' }
+    token { "Exponent_#{SecureRandom.hex(5)}" }
   end
 end

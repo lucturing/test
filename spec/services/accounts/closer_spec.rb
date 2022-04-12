@@ -20,17 +20,6 @@ RSpec.describe Accounts::Closer do
 
   let(:now) { Time.current.beginning_of_minute }
 
-  let(:bcp) do
-    create(
-      :bill_counterparty,
-      account: account,
-      creator: user,
-      payment_method: 'check',
-      street_address_1: '10 Something St',
-      tp_id: 'bcp_123'
-    )
-  end
-
   let!(:xfer) do
     create(
       :transfer,
@@ -60,13 +49,9 @@ RSpec.describe Accounts::Closer do
   let!(:payment) do
     create(
       :bill_payment,
-      bill_id: nil,
-      send_date: Date.current,
       account: account,
-      from: account,
-      creator: user,
-      due_date: 2.days.from_now,
-      bill_counterparty: bcp
+      due_date: Date.current + 1.day,
+      creator: user
     )
   end
 

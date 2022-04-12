@@ -33,9 +33,9 @@ RSpec.describe PushRollup, type: :model do
     end
 
     it 'uses the scheduler to enqueue the rollup' do
-      expect(PushNotifications::RollupScheduler).to receive(:new).with(
-        push_rollup: rollup
-      ).and_call_original
+      expect(PushNotifications::RollupScheduler).to receive(:new)
+        .with(push_rollup: rollup)
+        .and_call_original
       expect_any_instance_of(PushNotifications::RollupScheduler).to receive(
         :enqueue
       ).and_call_original
@@ -81,7 +81,9 @@ RSpec.describe PushRollup, type: :model do
             body: rollup.body,
             type: rollup.event,
             rollup: rollup,
-            data: { 'dog' => 'cat' },
+            data: {
+              'dog' => 'cat'
+            },
             priority: rollup.priority
           ).and_return false
           rollup.deliver

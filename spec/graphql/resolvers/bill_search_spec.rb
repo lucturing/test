@@ -4,13 +4,12 @@ include GraphQL::TestHelpers
 describe Resolvers::BillSearch do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:bcp) do
-    create(:bill_counterparty, name: 'Verizon', creator: user, account: account)
-  end
+
   let!(:bill) do
     create(
       :bill,
-      bill_counterparty: bcp,
+      :autopay,
+      :skip_payment_creation,
       name: 'Verizon Wireless',
       creator: user,
       account: account,
@@ -19,18 +18,12 @@ describe Resolvers::BillSearch do
       starts_on: Date.current
     )
   end
-  let(:bcp2) do
-    create(
-      :bill_counterparty,
-      name: 'American Express',
-      creator: user,
-      account: account
-    )
-  end
+
   let!(:bill2) do
     create(
       :bill,
-      bill_counterparty: bcp2,
+      :autopay,
+      :skip_payment_creation,
       name: 'AMEX',
       creator: user,
       account: account,

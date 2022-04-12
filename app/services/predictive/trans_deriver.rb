@@ -102,10 +102,7 @@ module Predictive
       PossibleTran.create(
         account: account,
         occurred_at: source.due_date,
-        name:
-          "#{
-            source.bill ? source.bill.name : source.bill_counterparty.name
-          } Payment",
+        name: "#{source.bill ? source.bill.name : 'Bill'} Payment",
         description: "Due #{source.due_date}",
         bill_payment_id: source.id,
         prediction_item: item,

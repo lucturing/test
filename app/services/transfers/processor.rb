@@ -212,6 +212,17 @@ module Transfers
           obj_id: transfer.id
         )
       end
+
+      if transfer.source.is_a?(BillPayment)
+        bill_payment = transfer.source
+
+        case transfer.status
+        when 'pending', 'sent'
+          bill_payment.completed!
+        when 'error'
+          bill_payment.error!
+        end
+      end
     end
   end
 end

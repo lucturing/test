@@ -23,8 +23,14 @@ module Transfers
 
     def process
       return false unless transfer && transfer.persisted?
-      unless transfer.transaction_appeared_at
+      unless transfer.transaction_appeared_at?
         transfer.update(transaction_appeared_at: tx.created_at)
+        if transfer.source.is_a?(BillPayment)
+          transfer.source.update(
+            transaction_appeared_at: tx.created_at,
+            status: BillPayment::COMPLETED_STATUS
+          )
+        end
       end
 
       transfer.update_completion_estimate

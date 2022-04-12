@@ -76,7 +76,7 @@ module Transfers
     def format_date(date)
       Date.parse(date.to_s)
     rescue StandardError
-      @errors << { field: 'process_on', error: 'must be a valid date' }
+      @errors << { field: 'process_on', error: 'must be on a valid date' }
       date
     end
 

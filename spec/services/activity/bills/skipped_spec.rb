@@ -13,16 +13,11 @@ RSpec.describe Activity::Bills::Skipped do
     Relationship.create_couple(user: user, partner: partner)
   end
 
-  let(:bill) { create(:bill, creator: user, name: 'Cheese Emporium') }
+  let(:bill) do
+    create(:bill, creator: user, account: account, name: 'Cheese Emporium')
+  end
   let(:bill_payment) do
-    create(
-      :bill_payment,
-      account: account,
-      creator: user,
-      from: account,
-      bill: bill,
-      due_date: Date.parse('2021-05-26')
-    )
+    create(:bill_payment, bill: bill, due_date: Date.parse('2021-05-26'))
   end
 
   let(:event) do
@@ -39,7 +34,11 @@ RSpec.describe Activity::Bills::Skipped do
 
   before do
     user.pfm_user.update(first_name: 'Dennis')
-    bill_payment.update!(canceler: user, canceled_at: Time.current)
+    bill_payment.update!(
+      status: BillPayment::CANCELED_STATUS,
+      canceler: user,
+      canceled_at: Time.current
+    )
   end
 
   describe '#process' do

@@ -17,7 +17,11 @@ module Types
         return @object.associatable_bill_payments
       end
     end
-
+    field :autopay,
+          Boolean,
+          null: true,
+          description:
+            'Whether or not Zeta will attempt to pay this bill automatically'
     field :autopay_enabled_at, String, null: true
     def autopay_enabled_at
       @object.autopay_enabled_at&.iso8601
@@ -46,6 +50,9 @@ module Types
 
     field :account, Types::AccountType, null: true
     field :bill_counterparty, Types::BillCounterpartyType, null: true
+    def bill_counterparty
+      nil
+    end
     field :creator, Types::UserType, null: true
     field :deleter, Types::UserType, null: true
     field :deleted_at, String, null: true
@@ -61,10 +68,12 @@ module Types
     field :source_type, String, null: true
     field :source, Types::Union::BillSourceType, null: true
 
+    field :counterparty, Types::CounterpartyType, null: true
     field :next_bill_payment, Types::BillPaymentType, null: true
     field :next_autopay_bill_payment, Types::BillPaymentType, null: true
     field :bill_payment_for_transaction, Types::BillPaymentType, null: true do
       argument :transaction_id, ID, required: false
     end
+    field :schedule, [GraphQL::Types::ISO8601Date], null: true
   end
 end

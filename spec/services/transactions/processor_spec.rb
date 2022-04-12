@@ -86,13 +86,16 @@ RSpec.describe Transactions::Processor do
       let(:bill_payment) do
         create(
           :bill_payment,
-          tp_id: 'bp-123',
-          creator: user,
           memo: 'wow cooool a bill payment',
           account: account,
-          from: create(:counterparty, creator: user),
-          bill_counterparty:
-            create(:bill_counterparty, account: account, creator: user)
+          bill:
+            create(
+              :bill,
+              :skip_payment_creation,
+              :autopay,
+              from: account,
+              creator: user
+            )
         )
       end
 

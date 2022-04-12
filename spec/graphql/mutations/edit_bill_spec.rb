@@ -5,13 +5,10 @@ describe Mutations::EditBill do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:bcp) do
-    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
-  end
+
   let(:bill) do
     create(
       :bill,
-      bill_counterparty: bcp,
       account: account,
       creator: user,
       starts_on: Date.current,
@@ -45,10 +42,9 @@ describe Mutations::EditBill do
       expect(
         resp.bill.bill_payments.not_canceled.first.amount_in_cents
       ).to eq 12_345
-      expect(resp.bill.bill_payments.not_canceled.pluck(:id)).to_not eq [
-                                                                          orig_pmt
-                                                                            .id
-                                                                        ]
+      expect(resp.bill.bill_payments.not_canceled.pluck(:id)).to_not(
+        eq [orig_pmt.id]
+      )
     end
   end
 

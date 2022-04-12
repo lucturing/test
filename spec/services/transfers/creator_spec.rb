@@ -86,7 +86,7 @@ RSpec.describe Transfers::Creator do
       data[:process_on] = nil
       expect { subject }.to_not raise_error
       expect(subject.errors).to eq [
-           { field: 'process_on', error: 'must be a valid date' }
+           { field: 'process_on', error: 'must be on a valid date' }
          ]
     end
 
@@ -215,7 +215,7 @@ RSpec.describe Transfers::Creator do
     it 'rescues the error but records it if its an invalid date' do
       subject.format_date(nil)
       expect(subject.errors).to eq [
-           { field: 'process_on', error: 'must be a valid date' }
+           { field: 'process_on', error: 'must be on a valid date' }
          ]
     end
   end

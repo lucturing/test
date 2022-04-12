@@ -26,7 +26,7 @@ RSpec.describe Fraud::AssessTransferRiskJob, type: :job do
       expect { described_class.perform_now(service: :standard) }.to enqueue_job(
           described_class
         )
-        .with(id: xfer.id)
+        .with(transfer_id: xfer.id)
         .exactly(:once)
         .on_queue(:low)
     end
@@ -35,7 +35,7 @@ RSpec.describe Fraud::AssessTransferRiskJob, type: :job do
       expect { described_class.perform_now(service: :sameday) }.to enqueue_job(
           described_class
         )
-        .with(id: sameday_xfer.id)
+        .with(transfer_id: sameday_xfer.id)
         .exactly(:once)
         .on_queue(:low)
     end

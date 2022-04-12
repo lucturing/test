@@ -62,10 +62,10 @@ class Profile < ApplicationRecord
                   ]
 
   before_create :set_default_citizenship
-  after_commit :release_last_ssn, on: [:update], if: :saved_change_to_ssn_token?
-  after_commit :run_account_feature_enabler,
-               if: :saved_change_to_dec_2021_attestation_at?
-  after_save :update_address_timestamp, if: :saved_changed_to_address_fields?
+  after_update :release_last_ssn, if: :saved_change_to_ssn_token?
+  after_save :run_account_feature_enabler,
+             if: :saved_change_to_dec_2021_attestation_at?
+  after_save :update_address_timestamp, if: :saved_change_to_address_fields?
 
   validates :city,
             length: {
@@ -139,9 +139,10 @@ class Profile < ApplicationRecord
 
   def update_address_timestamp
     update(address_updated_at: Time.current)
+    Users::UpdateTpAddressJob.perform_later(user_id: user.id)
   end
 
-  def saved_changed_to_address_fields?
+  def saved_change_to_address_fields?
     saved_change_to_address? || saved_change_to_mailing_address?
   end
 

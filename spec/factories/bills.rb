@@ -2,47 +2,68 @@
 #
 # Table name: bills
 #
-#  id                   :bigint           not null, primary key
-#  amount_basis         :string
-#  amount_in_cents      :integer          not null
-#  autopay_enabled_at   :datetime
-#  day_one              :integer          not null
-#  day_two              :integer
-#  deleted_at           :datetime
-#  frequency            :string           default("monthly"), not null
-#  month_one            :integer
-#  month_two            :integer
-#  name                 :string           not null
-#  notes                :text
-#  source_type          :string
-#  split_data           :jsonb            not null
-#  starts_on            :date             not null
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  account_id           :integer          not null
-#  bill_counterparty_id :integer
-#  creator_id           :integer          not null
-#  deleter_id           :integer
-#  original_bill_id     :integer
-#  source_id            :integer
+#  id                              :bigint           not null, primary key
+#  amount_basis                    :string
+#  amount_in_cents                 :integer          not null
+#  autopay                         :boolean          default(FALSE)
+#  autopay_enabled_at              :datetime
+#  day_one                         :integer          not null
+#  day_two                         :integer
+#  deleted_at                      :datetime
+#  frequency                       :string           default("monthly"), not null
+#  from_type                       :string
+#  month_one                       :integer
+#  month_two                       :integer
+#  name                            :string           not null
+#  notes                           :text
+#  source_type                     :string
+#  split_data                      :jsonb            not null
+#  starts_on                       :date             not null
+#  created_at                      :datetime         not null
+#  updated_at                      :datetime         not null
+#  account_id                      :integer          not null
+#  counterparty_id                 :bigint
+#  creator_id                      :integer          not null
+#  deleter_id                      :integer
+#  deprecated_bill_counterparty_id :integer
+#  from_id                         :bigint
+#  original_bill_id                :integer
+#  source_id                       :integer
 #
 # Indexes
 #
 #  index_bills_on_account_id                 (account_id)
 #  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
-#  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
+#  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
+#  index_bills_on_from                       (from_type,from_id)
 #  index_bills_on_source_id                  (source_id)
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #
 FactoryBot.define do
   factory :bill do
-    association(:creator, factory: :user)
-    association(:account)
+    transient { payment_method { :ach } }
+    association(:creator, :with_account, factory: :user)
+    account { creator.accounts.first }
     starts_on { Date.current }
     name { 'Bill' }
     amount_in_cents { 100 }
     day_one { 1 }
     frequency { 'monthly' }
+
+    trait :skip_payment_creation do
+      after(:build) do |bp|
+        bp.define_singleton_method(:create_upcoming_payments) { true }
+      end
+    end
+
+    trait :autopay do
+      autopay { true }
+      autopay_enabled_at { Time.current }
+      counterparty do
+        association :counterparty, payment_method, creator: creator
+      end
+      from { account }
+    end
   end
 end

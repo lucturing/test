@@ -2,35 +2,41 @@ module Bills
   class Creator
     include ::SchedulingValidations
 
-    attr_reader :data, :user, :bill, :errors
-
-    alias obj bill
+    attr_reader :data, :user, :errors
 
     def initialize(data:, user:)
       @data = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
       @errors = []
-      build
-      self
     end
 
-    def build
-      attrs = data.to_h
-      attrs[:starts_on] =
-        attrs[:starts_on] ? Date.parse(attrs[:starts_on]) : Date.current
-      @bill = Bill.new(attrs.except(:split_data, :original_trans_id))
+    def bill
+      @bill ||=
+        begin
+          attrs = data.to_h
+          attrs[:starts_on] =
+            attrs[:starts_on] ? Date.parse(attrs[:starts_on]) : Date.current
+          Bill
+            .new(attrs.except(:split_data, :original_trans_id))
+            .tap do |b|
+              if (attrs[:original_trans_id])
+                tx =
+                  Tran.find_by(
+                    id: attrs[:original_trans_id],
+                    account: user.accounts
+                  )
+                b.source = tx if tx
+              end
 
-      if (attrs[:original_trans_id])
-        tx = Tran.find_by(id: attrs[:original_trans_id], account: user.accounts)
-        @bill.source = tx if tx
-      end
-
-      if attrs[:split_data] && attrs[:split_data].length > 0
-        @bill.split_data = JSON.parse(attrs[:split_data])
-      end
-      @bill.split_data = {} unless @bill.split_data
-      @bill.frequency = bill.frequency&.downcase
+              if attrs[:split_data] && attrs[:split_data].length > 0
+                b.split_data = JSON.parse(attrs[:split_data])
+              end
+              b.split_data = {} unless b.split_data
+              b.frequency = b.frequency&.downcase
+            end
+        end
     end
+    alias obj bill
 
     def create
       validate_schedule

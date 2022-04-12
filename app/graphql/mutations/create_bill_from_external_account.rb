@@ -36,7 +36,8 @@ module Mutations
              description: 'The original bill that this bill replaces'
     argument :name,
              String,
-             required: false, description: 'The name you want the bill to have'
+             required: false,
+             description: 'The name you want the bill to have'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -54,7 +55,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            bill: nil, errors: [error_response('user', 'must be signed in')]
+            bill: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -62,7 +64,8 @@ module Mutations
       unless account_id
         return(
           OpenStruct.new(
-            bill: nil, errors: [error_response('account_id', 'must be present')]
+            bill: nil,
+            errors: [error_response('account_id', 'must be present')]
           )
         )
       end
@@ -150,21 +153,26 @@ module Mutations
         log_event(
           name: 'bill-created',
           source: 'Mutations::CreateBillFromExternalAccount',
-          data: { id: creator.bill.id }
+          data: {
+            id: creator.bill.id
+          }
         )
         OpenStruct.new(bill: creator.bill.reload, errors: [])
       else
         log_event(
           name: 'bill-creation-failed',
           source: 'Mutations::CreateBillFromExternalAccount',
-          data: { errors: creator.errors.flatten }
+          data: {
+            errors: creator.errors.flatten
+          }
         )
         OpenStruct.new(
           bill: nil,
           errors:
-            creator.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end
+            creator
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
         )
       end
     end

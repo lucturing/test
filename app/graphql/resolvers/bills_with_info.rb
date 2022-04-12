@@ -31,7 +31,10 @@ module Resolvers
             .where(
               bill_payments: {
                 canceled_at: nil,
-                tp_status: [nil, 'pending', 'processing', 'sent'],
+                status: [
+                  ::BillPayment::PENDING_STATUS,
+                  ::BillPayment::PROCESSED_STATUS
+                ],
                 transaction_appeared_at: nil,
                 due_date:
                   1.month.ago.to_date..accounts.last.bill_reserve_window_end
@@ -47,13 +50,7 @@ module Resolvers
 
       base
         .joins(:bill_payments)
-        .where(
-          bill_payments: {
-            tp_status: 'canceled',
-            canceler_id: nil,
-            remediation_expired_at: nil
-          }
-        )
+        .where(bill_payments: { status: ::BillPayment::ERROR_STATUS })
         .distinct(:id)
         .map { |bill| bills << bill unless existing_ids.include?(bill.id) }
 

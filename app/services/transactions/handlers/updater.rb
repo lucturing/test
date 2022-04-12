@@ -18,30 +18,6 @@ module Transactions
 
         return false if update_params[:amount_in_cents] == 0
 
-        if matched_bill_payment
-          update_params[:bill_payment_id] = matched_bill_payment&.id
-        end
-
-        if !tx.tp_billpay_payment_id && update_params[:tp_billpay_payment_id]
-          update_params[:bill_payment_id] = matched_bill_payment&.id
-          update_params[:goal_id] = goal&.id
-          run_bill_payment_adjustments = true if goal
-        elsif tx.tp_billpay_payment_id && !update_params[:tp_billpay_payment_id]
-          log(
-            "Tran ##{tx.id} attempt clear tp_billpay_payment_id from #{
-              tx.tp_billpay_payment_id
-            }",
-            tx
-          )
-        elsif tx.tp_billpay_payment_id != update_params[:tp_billpay_payment_id]
-          log(
-            "Tran ##{tx.id} attempt to change tp_billpay_payment_id from #{
-              tx.tp_billpay_payment_id
-            } to #{update_params[:tp_billpay_payment_id]}",
-            tx
-          )
-        end
-
         new_transfer_match =
           update_params[:tp_ach_id].present? ||
             update_params[:tp_book_id].present? ||
@@ -120,7 +96,6 @@ module Transactions
           CheckDeposits::Disburser.new(tx: tx).process
         end
 
-        matched_bill_payment&.update(transaction_appeared_at: tx.occurred_at)
         tx
       end
     end

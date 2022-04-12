@@ -15,6 +15,11 @@ module Mutations
              required: false,
              description:
                'The ID of the bill counterparty that should be paid for the bill'
+    argument :counterparty_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the counterparty that should be paid for an auto-payable bill'
     argument :frequency,
              Types::Enum::BillFrequencyType,
              required: true,

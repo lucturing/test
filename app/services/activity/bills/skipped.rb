@@ -9,7 +9,7 @@ module Activity
       end
 
       def payee
-        bill_payment&.bill || bill_payment&.bill_counterparty
+        bill_payment&.bill
       end
 
       def process
@@ -29,7 +29,7 @@ module Activity
             event: EVENT,
             source: bill_payment&.bill,
             meta: meta.merge(grouping: 'bills'),
-            team: bill_payment&.account&.team
+            team: payee.account&.team
           )
       end
 

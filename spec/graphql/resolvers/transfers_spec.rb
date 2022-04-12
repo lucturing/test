@@ -14,7 +14,8 @@ describe Resolvers::Transfers do
       from: cp,
       to: account,
       creator: user,
-      amount_in_cents: 10_000
+      amount_in_cents: 10_000,
+      source: create(:bill_payment)
     )
   end
   let!(:book_xfer) do
@@ -84,6 +85,9 @@ describe Resolvers::Transfers do
             }
             amountInCents
             eligibleForRetry
+            billPayment {
+              id
+            }
           }
         }
       GRAPHQL
@@ -108,7 +112,10 @@ describe Resolvers::Transfers do
                 'id' => xfer.to.id.to_s
               },
               'amountInCents' => xfer.amount_in_cents,
-              'eligibleForRetry' => false
+              'eligibleForRetry' => false,
+              'billPayment' => {
+                'id' => xfer.source_id.to_s
+              }
             },
             {
               'id' => book_xfer.id.to_s,
@@ -122,7 +129,8 @@ describe Resolvers::Transfers do
                 'id' => book_xfer.to.id.to_s
               },
               'amountInCents' => book_xfer.amount_in_cents,
-              'eligibleForRetry' => false
+              'eligibleForRetry' => false,
+              'billPayment' => nil
             }
           ]
         )
