@@ -61,7 +61,9 @@ class Bill < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
   belongs_to :counterparty, optional: true
-  belongs_to :bill_counterparty, optional: true
+  belongs_to :bill_counterparty,
+             optional: true,
+             foreign_key: :deprecated_bill_counterparty_id
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments
