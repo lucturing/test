@@ -8,7 +8,7 @@ module Accounts
       end
 
       def qualified?
-        account.users.first.team_member?
+        account.users.first&.team_member? || false
       end
     end
   end
