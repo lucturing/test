@@ -34,7 +34,7 @@ module Types
           deprecation_reason:
             'Bills are no longer paid through BillCounterparties; use counterpartyId for autopay'
     def bill_counterparty
-      nil
+      ::BillCounterparty.find_by(id: @object.deprecated_bill_counterparty_id)
     end
     field :creator, Types::UserType, null: true
     def creator
