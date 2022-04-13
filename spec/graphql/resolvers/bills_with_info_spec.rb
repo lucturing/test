@@ -7,6 +7,7 @@ describe Resolvers::BillsWithInfo do
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:bill_info) { account.bill_info }
+  let(:bcp) { create :bill_counterparty, creator: user, account: account }
   let!(:bill) do
     create(
       :bill,
@@ -16,7 +17,8 @@ describe Resolvers::BillsWithInfo do
       frequency: 'monthly',
       starts_on: Date.current,
       amount_in_cents: 12_345,
-      name: 'Verizon'
+      name: 'Verizon',
+      deprecated_bill_counterparty_id: bcp.id
     )
   end
   let(:context) { { current_user: user } }
@@ -147,6 +149,9 @@ describe Resolvers::BillsWithInfo do
                 id
               }
             }
+            billCounterparty {
+              id
+            }
             notes
             sourceId
             sourceType
@@ -177,6 +182,9 @@ describe Resolvers::BillsWithInfo do
         expect(response.data['billsWithInfo'][0]['id']).to eq bill.id.to_s
         expect(response.data['billsWithInfo'][0]['name']).to eq 'Verizon'
         expect(response.data['billsWithInfo'][0]['amountInCents']).to eq 12_345
+        expect(
+          response.data['billsWithInfo'][0]['billCounterparty']['id']
+        ).to eq bcp.id.to_s
         expect(
           response.data['billsWithInfo'][1]['id']
         ).to eq 'bill-info-Rent/Mortgage'

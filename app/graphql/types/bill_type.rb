@@ -51,7 +51,7 @@ module Types
     field :account, Types::AccountType, null: true
     field :bill_counterparty, Types::BillCounterpartyType, null: true
     def bill_counterparty
-      nil
+      ::BillCounterparty.find_by(id: @object.deprecated_bill_counterparty_id)
     end
     field :creator, Types::UserType, null: true
     field :deleter, Types::UserType, null: true
