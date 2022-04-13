@@ -15,12 +15,8 @@ module Mutations
              String,
              required: false,
              description:
-               'DEPRECATED: FIS is no longer used. The merchant code coming from external billpay systems (FIS)'
-    argument :requested_payment_method,
-             String,
-             required: false,
-             description:
-               'DEPRECATED: Bill counterparties will be created as `tracked` regardless of requested payment method.'
+               'The merchant code coming from external billpay systems (FIS)'
+    argument :requested_payment_method, String, required: false
 
     field :bill_counterparty, Types::BillCounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -47,7 +43,63 @@ module Mutations
         )
       end
 
-      OpenStruct.new(bill_counterparty: nil, errors: [])
+      unless account = current_user.accounts.find_by(id: account_id)
+        return(
+          OpenStruct.new(
+            bill_counterparty: nil,
+            errors: [error_response('account_id', 'could not be found')]
+          )
+        )
+      end
+
+      creator = nil
+      bcp = nil
+      params = {}
+
+      creator = BillCounterparties::ManualCreator.new
+      params = {
+        name: name,
+        street_address_1: street_address_1,
+        street_address_2: street_address_2,
+        city: city,
+        state: state,
+        zipcode: zipcode,
+        external_account_id: external_account_id,
+        payment_method: 'check',
+        email: email
+      }
+
+      bcp = creator.create(user: current_user, account: account, params: params)
+
+      if bcp && bcp.persisted? && creator.errors.empty?
+        if requested_payment_method
+          bcp.update(requested_payment_method: requested_payment_method)
+        end
+        log_event(
+          name: 'bill-counterparty-created',
+          source: 'Mutations::CreateBillCounterparty',
+          data: {
+            id: bcp.id
+          }
+        )
+        OpenStruct.new(bill_counterparty: bcp, errors: [])
+      else
+        log_event(
+          name: 'bill-counterparty-creation-failed',
+          source: 'Mutations::CreateBillCounterparty',
+          data: {
+            errors: creator.errors.flatten
+          }
+        )
+        OpenStruct.new(
+          bill_counterparty: nil,
+          errors:
+            creator
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
+        )
+      end
     end
   end
 end
