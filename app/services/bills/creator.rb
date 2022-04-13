@@ -16,6 +16,8 @@ module Bills
           attrs = data.to_h
           attrs[:starts_on] =
             attrs[:starts_on] ? Date.parse(attrs[:starts_on]) : Date.current
+
+          # @TODO - remove this once 4.0.3 is the dominant version
           attrs[:deprecated_bill_counterparty_id] = attrs[:bill_counterparty_id]
           Bill
             .new(
@@ -50,6 +52,7 @@ module Bills
       validate_amount
       return bill if errors.present?
 
+      # @TODO - remove this once 4.0.3 is the dominant version
       unless bill.bill_counterparty
         bill.bill_counterparty =
           BillCounterparty.new(
