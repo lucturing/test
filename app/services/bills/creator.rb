@@ -16,8 +16,15 @@ module Bills
           attrs = data.to_h
           attrs[:starts_on] =
             attrs[:starts_on] ? Date.parse(attrs[:starts_on]) : Date.current
+          attrs[:deprecated_bill_counterparty_id] = attrs[:bill_counterparty_id]
           Bill
-            .new(attrs.except(:split_data, :original_trans_id))
+            .new(
+              attrs.except(
+                :split_data,
+                :original_trans_id,
+                :bill_counterparty_id
+              )
+            )
             .tap do |b|
               if (attrs[:original_trans_id])
                 tx =
