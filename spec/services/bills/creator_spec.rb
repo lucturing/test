@@ -16,7 +16,8 @@ RSpec.describe Bills::Creator do
       name: 'Verizon',
       account_id: account.id,
       autopay: true,
-      counterparty_id: cp.id
+      counterparty_id: cp.id,
+      from: account
     }
   end
 
@@ -75,9 +76,22 @@ RSpec.describe Bills::Creator do
 
   describe '#create' do
     it 'validates the necessary fields' do
+      expect_any_instance_of(Account).to receive(
+        :available_balance
+      ).and_return 100_00
       expect(creator).to receive(:validate_schedule)
       expect(creator).to receive(:validate_amount)
       creator.create
+    end
+
+    it 'creates a bill counterparty to keep mobile happy' do
+      expect_any_instance_of(Account).to receive(
+        :available_balance
+      ).and_return 100_00
+      expect { creator.create }.to change(BillCounterparty, :count).by(1)
+      expect(creator.bill.bill_counterparty.name).to eq creator.bill.name
+      expect(creator.bill.bill_counterparty.account).to eq creator.bill.account
+      expect(creator.bill.bill_counterparty.creator).to eq creator.bill.creator
     end
 
     it 'doesnt create the bill if there are validation errors' do
@@ -94,8 +108,7 @@ RSpec.describe Bills::Creator do
         match_array(
           [
             { field: 'creator_id', error: "can't be blank" },
-            { field: 'creator', error: 'must exist' },
-            { error: "can't be blank", field: 'from' }
+            { field: 'creator', error: 'must exist' }
           ]
         )
       )

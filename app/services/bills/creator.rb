@@ -43,6 +43,15 @@ module Bills
       validate_amount
       return bill if errors.present?
 
+      unless bill.bill_counterparty
+        bill.bill_counterparty =
+          BillCounterparty.new(
+            account: bill.account,
+            name: bill.name,
+            creator: user
+          )
+      end
+
       bill.save if bill.valid?
 
       if !bill.persisted?
