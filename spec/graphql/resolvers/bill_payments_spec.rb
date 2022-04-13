@@ -4,6 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::BillPayments do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let(:bcp) { create :bill_counterparty, creator: user, account: account }
 
   let(:bill) do
     create(
@@ -16,7 +17,12 @@ describe Resolvers::BillPayments do
       frequency: 'monthly'
     )
   end
-  let!(:pmt) { bill.bill_payments.first }
+  let!(:pmt) do
+    bill
+      .bill_payments
+      .first
+      .tap { |p| p.update(deprecated_bill_counterparty_id: bcp.id) }
+  end
   let!(:transfer) do
     create :transfer, :ach_credit, creator: user, from: account, source: pmt
   end
@@ -50,6 +56,9 @@ describe Resolvers::BillPayments do
               id
               status
             }
+            billCounterparty {
+              id
+            }
             bill {
               notes
               splitData {
@@ -82,6 +91,9 @@ describe Resolvers::BillPayments do
               'id' => pmt.id.to_s,
               'amountInCents' => pmt.amount_in_cents,
               'sourceSynced' => false,
+              'billCounterparty' => {
+                'id' => bcp.id.to_s
+              },
               'bill' => {
                 'notes' => nil,
                 'splitData' => []
