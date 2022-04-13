@@ -24,9 +24,9 @@ users.map do |user|
   begin
     PushNotifications::Creator.new(
       user: user,
-      title: '👀 $25 is waiting for you…',
+      title: "Don't miss out 😲 💵",
       body:
-        "Manage your money with #{user.partner&.first_name || 'your partner'} smarter and claim your limited time bonus (when you spend $500 by 4/30 – terms apply: zeta.life/fund25)",
+        "We want to give you cash money – $25 to be exact. Just fund your Zeta account and spend $500 by 4/30 to claim your bonus (Terms apply: zeta.life/fund25)",
       event: 'funding',
       no_rollup: true,
       meta: {
