@@ -133,7 +133,6 @@ module Vault
           Faraday.new(
             url: ENV.fetch('TOKEN_ID_PROXY_ENDPOINT'),
             headers: {
-              'Target-Url' => url,
               'X-Api-Key' => ENV.fetch('TOKEN_ID_KEY')
             }
           ) do |connection|

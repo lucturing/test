@@ -44,8 +44,8 @@ module Vault
       )
         ::Vault::Responses::Sardine.new(
           proxy_connection.post do |req|
-            req.url format_url(resource)
-            req.headers['Content-Type'] = content_type
+            req.headers['Target-Url'] = "#{url}#{format_url(resource)}"
+            req.headers['Content-Type'] = 'application/json'
             req.body = data.to_json
           end
         )
@@ -133,8 +133,7 @@ module Vault
           Faraday.new(
             url: ENV.fetch('TOKEN_ID_PROXY_ENDPOINT'),
             headers: {
-              'Target-Url' => url,
-              'X-Api-Key' => ENV.fetch('TOKEN_ID_KEY')
+              'X-Api-Key' => ENV.fetch('TOKEN_ID_PASS')
             }
           ) do |connection|
             if ENV['SERVER_ENV'] != 'production'
