@@ -156,7 +156,7 @@ class Transfer < ApplicationRecord
   after_create :notify_creator_partner
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
-  after_save :update_bill_payment?, if: :has_bill_payment?
+  after_save :update_bill_payment?, if: :from_bill_payment?
 
   def self.external_for_account_on_hold(account:)
     Transfer
@@ -440,8 +440,10 @@ class Transfer < ApplicationRecord
   private
 
   def update_bill_payment
-    if from_bill_payment? && (notes != source.memo || amount_in_cents != source.amount_in_cents)
-    source.update(memo: notes, amount_in_cents: amount_in_cents) 
+    if from_bill_payment? &&
+         (notes != source.memo || amount_in_cents != source.amount_in_cents)
+      source.update(memo: notes, amount_in_cents: amount_in_cents)
+    end
   end
 
   def handle_funding_cancellation
