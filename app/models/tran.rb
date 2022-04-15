@@ -281,9 +281,11 @@ class Tran < ApplicationRecord
       INTEREST_TYPE
     elsif internal_adjustment? && amount_in_cents < 0
       FEE_TYPE
-    elsif !internal_adjustment? && bill_payment_id?
+    elsif internal_adjustment? && amount_in_cents >= 0
+      'unknown'
+    elsif bill_payment_id? || transfer&.from_bill_payment?
       BILLPAY_TYPE
-    elsif !internal_adjustment? && transfer_id
+    elsif transfer_id
       TRANSFER_TYPE
     elsif check_deposit_id
       CHECK_DEPOSIT_TYPE
