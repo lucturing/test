@@ -7,7 +7,7 @@ module StringExtensions
   end
 
   def remove_smart_quotes!
-    self.gsub!(DOUBLE_QUOTES, '"').gsub!(SINGLE_QUOTES, "'")
+    self&.gsub!(DOUBLE_QUOTES, '"')&.gsub!(SINGLE_QUOTES, "'")
   end
 end
 
