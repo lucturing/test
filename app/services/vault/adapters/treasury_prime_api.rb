@@ -137,7 +137,7 @@ module Vault
           Faraday.new(
             url: ENV.fetch('TOKEN_ID_PROXY_ENDPOINT'),
             headers: {
-              'X-Api-Key' => ENV.fetch('TOKEN_ID_KEY')
+              'X-Api-Key' => ENV.fetch('TOKEN_ID_PASS')
             }
           ) do |connection|
             if ENV['SERVER_ENV'] != 'production'
