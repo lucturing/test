@@ -79,6 +79,7 @@ class Transfer < ApplicationRecord
   include Migratable
 
   CANCELED_STATUS = 'canceled'
+  CLEARED_STATUS = 'cleared'
   ERRORED_STATUS = 'error'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'

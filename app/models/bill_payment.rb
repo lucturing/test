@@ -139,7 +139,8 @@ class BillPayment < ApplicationRecord
       else
         'This payment has been canceled.'
       end
-    elsif transfer.provider == Transfer::CHECK_ISSUE_KEY && transfer.cleared_at?
+    elsif transfer.provider == Transfer::CHECK_ISSUE_KEY &&
+          transfer.status == Transfer::CLEARED_STATUS
       "This check was cashed on #{transfer.cleared_at.to_s(:month_day_and_year)}."
     elsif transfer.process_on <= Date.current || transfer.processed_at?
       arrival_estimate =

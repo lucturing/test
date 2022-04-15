@@ -195,7 +195,8 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         before do
           bp.transfer.update(
             processed_at: Time.current,
-            cleared_at: Time.current
+            cleared_at: Time.current,
+            status: Transfer::CLEARED_STATUS
           )
         end
 
