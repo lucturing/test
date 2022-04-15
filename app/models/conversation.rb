@@ -65,7 +65,8 @@ class Conversation < ApplicationRecord
          'pending closure' => 'pending closure',
          'tp responded' => 'tp responded',
          'escalated triage' => 'escalated triage',
-         'escalated fraud' => 'escalated fraud'
+         'escalated fraud' => 'escalated fraud',
+         'reminder' => 'reminder'
        }
 
   belongs_to :source, polymorphic: true, optional: true
