@@ -46,11 +46,6 @@ describe Resolvers::Admin::PreviousConversations do
       it 'should return up to 3 other help desk conversations the user has or is participating in' do
         response = subject.resolve(user_id: user.id)
         expect(response).to eq [second_convo, first_convo]
-        expect(response).to_not eq [
-                                     second_convo,
-                                     first_convo,
-                                     non_associated_convo
-                                   ]
       end
     end
   end
