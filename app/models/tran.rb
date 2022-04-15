@@ -195,6 +195,14 @@ class Tran < ApplicationRecord
     nil
   end
 
+  def bill_payment
+    if bill_payment_id.present?
+      BillPayment.find_by(id: bill_payment_id)
+    elsif transfer&.from_bill_payment?
+      transfer.source
+    end
+  end
+
   def set_display_date
     return if display_date
     self.display_date =
