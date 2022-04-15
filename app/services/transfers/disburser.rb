@@ -26,6 +26,7 @@ module Transfers
       unless transfer.transaction_appeared_at?
         transfer.update(transaction_appeared_at: tx.created_at)
         if transfer.source.is_a?(BillPayment)
+          tx.update(bill_payment: transfer.source)
           transfer.source.update(
             transaction_appeared_at: tx.created_at,
             status: BillPayment::COMPLETED_STATUS
