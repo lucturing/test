@@ -450,6 +450,8 @@ class Transfer < ApplicationRecord
   end
 
   def remove_smart_quotes
+    return if notes.blank?
+
     notes&.remove_smart_quotes!
   end
 end
