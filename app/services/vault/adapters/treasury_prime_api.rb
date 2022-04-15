@@ -42,7 +42,11 @@ module Vault
       )
         ::Vault::Responses::TreasuryPrime.new(
           (proxy ? proxy_connection : write_connection).post do |req|
-            req.url format_url(resource)
+            if proxy
+              req.headers['Target-Url'] = "#{url}#{format_url(resource)}"
+            else
+              req.url format_url(resource)
+            end
             req.headers['Content-Type'] = content_type
             if idempotency_key
               req.headers['X-Idempotency-Key'] = idempotency_key

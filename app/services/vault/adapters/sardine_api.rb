@@ -45,7 +45,7 @@ module Vault
         ::Vault::Responses::Sardine.new(
           proxy_connection.post do |req|
             req.headers['Target-Url'] = "#{url}#{format_url(resource)}"
-            req.headers['Content-Type'] = 'application/json'
+            req.headers['Content-Type'] = content_type
             req.body = data.to_json
           end
         )
