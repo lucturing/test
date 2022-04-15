@@ -129,7 +129,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       context do
         before { bp.transfer.update!(tp_id: '123_howdy_there') }
 
-        it 'is false if the transfer has already been processed' do
+        it 'is false if the transfer has been processed' do
           expect(bp).to_not be_editable
         end
       end
@@ -174,7 +174,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
         it 'returns the correct text' do
           expect(bp.payment_status).to eq(
-            "This ACH payment is already on its way. It's estimated to arrive on #{estimator.from.strftime('%B %-d, %Y')}"
+            "This ACH payment is on its way. It's estimated to arrive on #{estimator.from.strftime('%B %-d, %Y')}"
           )
         end
       end
@@ -185,7 +185,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
         it 'returns the correct text' do
           expect(bp.payment_status).to eq(
-            "This check payment is already on its way. It's estimated to arrive between #{estimator.from.strftime('%B %-d, %Y')} and #{estimator.to.strftime('%B %-d, %Y')}"
+            "This check payment is on its way. It's estimated to arrive between #{estimator.from.strftime('%B %-d, %Y')} and #{estimator.to.strftime('%B %-d, %Y')}"
           )
         end
       end
@@ -207,11 +207,41 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       end
 
       context 'transfer is canceled' do
-        before { bp.transfer.cancel! }
+        before { bp.transfer.cancel!(by_user: true) }
 
         it 'returns the correct text' do
           expect(bp.payment_status).to eq(
             'This ACH payment has been canceled. You will need to make this payment directly.'
+          )
+        end
+      end
+
+      context 'transfer is canceled for NSF' do
+        before do
+          bp.transfer.update(
+            status: Transfer::CANCELED_STATUS,
+            tp_error: 'non-sufficient funds'
+          )
+        end
+
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            'Your balance was below the payment amount. Add funds to Zeta and try again.'
+          )
+        end
+      end
+
+      context 'transfer is errored for other reason' do
+        before do
+          bp.transfer.update(
+            status: Transfer::ERRORED_STATUS,
+            tp_error: 'cats dont dance'
+          )
+        end
+
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            'There was an error with your ACH payment.'
           )
         end
       end
