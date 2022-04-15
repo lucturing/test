@@ -47,7 +47,8 @@ module Transactions
         payment_type =
           bill_payment.payable? ? " #{bill_payment.payment_method}" : ''
         {
-          name: "#{bill_payment.frequency.capitalize}#{payment_type} payment",
+          name:
+            "#{bill_payment.frequency.humanize.capitalize}#{payment_type} payment",
           id: bill_payment.id,
           type: tran.transaction_type,
           user_has_access: true
