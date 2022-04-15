@@ -141,7 +141,13 @@ class BillPayment < ApplicationRecord
       end
     elsif transfer.provider == Transfer::CHECK_ISSUE_KEY &&
           transfer.status == Transfer::CLEARED_STATUS
-      "This check was cashed on #{transfer.cleared_at.to_s(:month_day_and_year)}."
+      clearance_at =
+        if transfer.cleared_at?
+          " on #{transfer.cleared_at.to_s(:month_day_and_year)}"
+        else
+          ''
+        end
+      "This check was cashed#{clearance_at}."
     elsif transfer.process_on <= Date.current || transfer.processed_at?
       arrival_estimate =
         if check?
