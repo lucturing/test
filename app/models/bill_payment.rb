@@ -61,6 +61,8 @@ class BillPayment < ApplicationRecord
   CANCELED_STATUS = 'canceled'
   EXPIRED_STATUS = 'expired'
 
+  delegate :frequency, to: :bill, allow_nil: true
+
   belongs_to :account
   belongs_to :bill, optional: true
   belongs_to :bill_counterparty, optional: true

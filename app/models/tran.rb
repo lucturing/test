@@ -96,6 +96,7 @@ class Tran < ApplicationRecord
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
   FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/.freeze
+  BILLPAY_TYPE = 'bill_payment'
   TRANSFER_TYPE = 'transfer'
   CHECK_DEPOSIT_TYPE = 'check_deposit'
   CARD_TYPE = 'card'
@@ -262,12 +263,12 @@ class Tran < ApplicationRecord
   end
 
   def source_type
-    if transfer_id
+    if bill_payment_id
+      'BillPayment'
+    elsif transfer_id
       'Transfer'
     elsif check_deposit_id
       'CheckDeposit'
-    elsif bill_payment_id
-      'BillPayment'
     elsif goal_id
       'Goal'
     else
@@ -280,6 +281,8 @@ class Tran < ApplicationRecord
       INTEREST_TYPE
     elsif internal_adjustment? && amount_in_cents < 0
       FEE_TYPE
+    elsif !internal_adjustment? && bill_payment_id?
+      BILLPAY_TYPE
     elsif !internal_adjustment? && transfer_id
       TRANSFER_TYPE
     elsif check_deposit_id

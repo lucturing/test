@@ -1,7 +1,12 @@
 module Transactions
   class Via
     attr_reader :user, :tran
-    delegate :transfer, :card, :check_deposit, to: :tran, allow_nil: true
+    delegate :transfer,
+             :card,
+             :bill_payment,
+             :check_deposit,
+             to: :tran,
+             allow_nil: true
 
     def self.for(tran:, user:)
       new(user: user, tran: tran).present
@@ -36,6 +41,16 @@ module Transactions
           id: card.id,
           type: tran.transaction_type,
           user_has_access: card.user_id == user.id
+        }
+      when Tran::BILLPAY_TYPE
+        return unless bill_payment.present?
+        payment_type =
+          bill_payment.payable? ? " #{bill_payment.payment_method}" : ''
+        {
+          name: "#{bill_payment.frequency.capitalize}#{payment_type} payment",
+          id: bill_payment.id,
+          type: tran.transaction_type,
+          user_has_access: true
         }
       else
         nil
