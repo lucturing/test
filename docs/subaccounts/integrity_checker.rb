@@ -2,8 +2,7 @@ stopprettier)
 
 has_errors = []
 
-Account.find(4476).subaccounts.map do |g|
-  g = Goal.find(4476)
+Account.find(1303).subaccounts.map do |g|
   bal = 0
   g.ledger_items.order(:created_at).map do |li|
     if li.credit_amount_in_cents != 0
