@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_18_152316) do
+ActiveRecord::Schema.define(version: 2022_04_18_163108) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -265,7 +265,7 @@ ActiveRecord::Schema.define(version: 2022_04_18_152316) do
     t.datetime "processed_at"
     t.string "source"
     t.string "target", default: "system", null: false
-    t.integer "reportable_identity_id", null: false
+    t.integer "reportable_identity_id"
     t.string "ip_address"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
@@ -1432,6 +1432,23 @@ ActiveRecord::Schema.define(version: 2022_04_18_152316) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["from_id", "from_type"], name: "index_object_migrations_on_from_id_and_from_type", unique: true
     t.index ["to_id", "to_type"], name: "index_object_migrations_on_to_id_and_to_type", unique: true
+  end
+
+  create_table "partner_offer_analytics", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "partner_offer_id"
+    t.string "duuid"
+    t.string "ip_address"
+    t.string "name", null: false
+    t.string "source"
+    t.string "target"
+    t.jsonb "data", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["name"], name: "index_partner_offer_analytics_on_name"
+    t.index ["partner_offer_id"], name: "index_partner_offer_analytics_on_partner_offer_id"
+    t.index ["user_id"], name: "index_partner_offer_analytics_on_user_id"
   end
 
   create_table "partner_offers", force: :cascade do |t|

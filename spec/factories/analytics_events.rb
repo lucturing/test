@@ -12,7 +12,7 @@
 #  target                 :string           default("system"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
-#  reportable_identity_id :integer          not null
+#  reportable_identity_id :integer
 #  user_id                :integer
 #
 # Indexes
