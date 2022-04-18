@@ -98,7 +98,6 @@ class Transfer < ApplicationRecord
     error
     expired
     returned
-    sent
     stop_payment
   ]
   COMPLETED_STATUSES = ACH_AND_WIRE_COMPLETED_STATUS | CHECK_COMPLETED_STATUSES

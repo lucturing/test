@@ -34,23 +34,17 @@ module Transfers
 
       check_base =
         Transfer
-          .where.not(processed_at: nil)
+          .check_issue
           .where.not(tp_id: nil)
-          .where.not(provider: 'check_issue')
-      check_base
-        .where(provider: 'check_issue')
-        .or(
-          check_base.where(
-            status: 'sent',
-            provider: 'check_issue',
+          .where(
             processed_at:
               SENT_CHECK_STATUS_CHECK_DAYS_AGO.days.ago.beginning_of_day..Time
                 .current.utc
           )
-        )
-        .find_each do |xfer|
-          Transfers::UpdaterJob.perform_later(transfer_id: xfer.id)
-        end
+          .where.not(status: Transfer::CHECK_COMPLETED_STATUSES)
+          .find_each do |xfer|
+            Transfers::UpdaterJob.perform_later(transfer_id: xfer.id)
+          end
     end
 
     def enqueue_canceled_recurring_checks
