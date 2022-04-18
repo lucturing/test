@@ -11,7 +11,7 @@ module BillPayments
     end
 
     def process
-      bill_payment.payable? ? handle_payable : handle_tracked
+      handle_payable if bill_payment.payable?
     rescue ValidationError => e
       log_error(e)
       bill_payment.error!
@@ -21,10 +21,6 @@ module BillPayments
     end
 
     private
-
-    def handle_tracked
-      bill_payment.processed!
-    end
 
     def handle_payable
       validate_bill
