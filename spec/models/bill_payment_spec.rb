@@ -207,6 +207,40 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         end
       end
 
+      context 'check transfer failed' do
+        let(:payment_method) { :check }
+        before do
+          bp.transfer.update(
+            processed_at: Time.current,
+            cleared_at: Time.current,
+            status: 'dishonored'
+          )
+        end
+
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            'There was an error with your check payment.'
+          )
+        end
+      end
+
+      context 'check transfer sent' do
+        let(:payment_method) { :check }
+        before do
+          bp.transfer.update(
+            processed_at: Time.current,
+            cleared_at: Time.current,
+            status: 'sent'
+          )
+        end
+
+        it 'returns the correct text' do
+          expect(bp.payment_status).to eq(
+            "This check payment is on its way. It's estimated to arrive between #{estimator.from.strftime('%B %-d, %Y')} and #{estimator.to.strftime('%B %-d, %Y')}"
+          )
+        end
+      end
+
       context 'transfer is canceled' do
         before { bp.transfer.cancel!(by_user: true) }
 

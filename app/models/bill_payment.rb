@@ -148,7 +148,12 @@ class BillPayment < ApplicationRecord
           ''
         end
       "This check was cashed#{clearance_at}."
-    elsif transfer.process_on <= Date.current || transfer.processed_at?
+    elsif transfer.status.in?(Transfer::FAILED_STATUSES)
+      "There was an error with your #{payment_method} payment."
+    elsif (
+          transfer.provider == Transfer::CHECK_ISSUE_KEY &&
+            transfer.status == 'sent'
+        ) || transfer.process_on <= Date.current || transfer.processed_at?
       arrival_estimate =
         if check?
           "between #{completion_estimator.from.to_s(:month_day_and_year)} and #{completion_estimator.to.to_s(:month_day_and_year)}"
@@ -156,6 +161,8 @@ class BillPayment < ApplicationRecord
           "on #{completion_estimator.from.to_s(:month_day_and_year)}"
         end
       "This #{payment_method} payment is on its way. It's estimated to arrive #{arrival_estimate}"
+    elsif transfer.status.in?(Transfer::COMPLETED_STATUSES)
+      'Here’s a snapshot of your past transfer.'
     end
   end
 
