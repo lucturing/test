@@ -68,9 +68,13 @@ module Accounts
     end
 
     def bill_payments_in_reserve_window
-      account.bill_payments.not_canceled.unpaid.where(
-        due_date: 1.month.ago.to_date..account.bill_reserve_window_end
-      ).where.not(bill_id: nil)
+      account
+        .bill_payments
+        .not_canceled
+        .unpaid
+        .where(due_date: 1.month.ago.to_date..account.bill_reserve_window_end)
+        .where.not(bill_id: nil)
+        .where.not(status: BillPayment::COMOPLETED_STATUS)
     end
   end
 end
