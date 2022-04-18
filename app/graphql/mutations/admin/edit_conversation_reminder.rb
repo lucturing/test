@@ -1,10 +1,8 @@
 module Mutations
   module Admin
     class EditConversationReminder < BaseMutation
-      description 'Edit a cohort'
-
       argument :conversation_id, ID, required: true
-      argument :reminder_date, String, required: false
+      argument :reminder_date, GraphQL::Types::ISO8601Date, required: false
 
       field :ok, Boolean, null: false
       field :errors, [Types::ErrorType], null: true

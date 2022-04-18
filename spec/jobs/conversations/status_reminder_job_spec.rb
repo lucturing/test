@@ -6,7 +6,7 @@ RSpec.describe Conversations::StatusReminderJob, type: :job do
   let(:reminder_convo) do
     create(
       :conversation,
-      reminder_date: Date.today,
+      reminder_date: Date.current,
       status: 'read',
       created_at: 2.days.ago.to_date,
       resolved_at: nil,
@@ -37,11 +37,9 @@ RSpec.describe Conversations::StatusReminderJob, type: :job do
 
   context 'with a reminder date set to today' do
     it 'updates the conversation status to reminder' do
-      expect(reminder_convo.status).to eq 'read'
-      expect(reminder_convo.reminder_date).to eq Date.today
-      perform
-      expect(reminder_convo.reload.status).to eq 'reminder'
-      expect(remind_me_tomorrow.reload.status).to eq 'read'
+      expect { perform }.to(
+        change { reminder_convo.reload.status }.from('read').to('reminder')
+      )
     end
   end
 
