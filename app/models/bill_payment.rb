@@ -100,7 +100,7 @@ class BillPayment < ApplicationRecord
     def cull_extended_unpaid
       all
         .incomplete
-        .where('due_date <= ?', 4.months.ago)
+        .where('due_date <= ?', 2.months.ago)
         .update_all(status: EXPIRED_STATUS)
     end
 
