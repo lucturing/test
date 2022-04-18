@@ -74,7 +74,7 @@ module Accounts
         .unpaid
         .where(due_date: 1.month.ago.to_date..account.bill_reserve_window_end)
         .where.not(bill_id: nil)
-        .where.not(status: BillPayment::COMOPLETED_STATUS)
+        .where.not(status: BillPayment::COMPLETED_STATUS)
     end
   end
 end
