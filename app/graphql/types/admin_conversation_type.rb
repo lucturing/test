@@ -38,6 +38,7 @@ class Types::AdminConversationType < Types::BaseObject
   field :admin_notes, [Types::AdminNoteType], null: true
   field :product_raised, Boolean, null: true
   field :conversation_categories, [Types::ConversationCategoryType], null: true
+  field :reminder_date, GraphQL::Types::ISO8601Date, null: true
 
   field :cx_emails, [Types::AdminCxEmailType], null: true
 end
