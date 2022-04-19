@@ -224,7 +224,7 @@ module Transactions
         }
       end
 
-      if new_payment.transfer&.id.present?
+      if new_payment.payable? && new_payment.paid?
         @errors << {
           field: 'bill_payment_id',
           error:
