@@ -79,7 +79,7 @@ class BillPayment < ApplicationRecord
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
   scope :paid, -> { where.not(transaction_appeared_at: nil) }
   scope :eligible_for_transaction_association,
-        -> { not_canceled.unpaid.where(context: 'billpay') }
+        -> { not_canceled.unpaid.incomplete.where(context: 'billpay') }
   scope :payable, -> { where(payable: true) }
   scope :tracked, -> { where(payable: false) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
@@ -100,7 +100,7 @@ class BillPayment < ApplicationRecord
     def cull_extended_unpaid
       all
         .incomplete
-        .where('due_date <= ?', 4.months.ago)
+        .where('due_date <= ?', 2.months.ago)
         .update_all(status: EXPIRED_STATUS)
     end
 

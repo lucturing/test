@@ -42,7 +42,11 @@ module Vault
       )
         ::Vault::Responses::TreasuryPrime.new(
           (proxy ? proxy_connection : write_connection).post do |req|
-            req.url format_url(resource)
+            if proxy
+              req.headers['Target-Url'] = "#{url}#{format_url(resource)}"
+            else
+              req.url format_url(resource)
+            end
             req.headers['Content-Type'] = content_type
             if idempotency_key
               req.headers['X-Idempotency-Key'] = idempotency_key
@@ -131,18 +135,17 @@ module Vault
       def proxy_connection
         @proxy_connection ||=
           Faraday.new(
-            url: url,
-            proxy: ENV.fetch('TOKEN_ID_PROXY'),
+            url: ENV.fetch('TOKEN_ID_PROXY_ENDPOINT'),
             headers: {
-              'Strac-Authorization' =>
-                "#{ENV.fetch('TOKEN_ID_USER')}:#{ENV.fetch('TOKEN_ID_PASS')}"
-            },
-            ssl: {
-              ca_file: "#{Rails.root}/config/token_id_cert.pem"
+              'X-Api-Key' => ENV.fetch('TOKEN_ID_PASS')
             }
           ) do |connection|
+            if ENV['SERVER_ENV'] != 'production'
+              connection.response :logger, nil, { headers: true, bodies: true }
+            end
             connection.adapter Faraday.default_adapter
             connection.basic_auth(key, secret)
+
             connection.options[:open_timeout] = PROXY_OPEN_TIMEOUT
             connection.options[:read_timeout] = PROXY_POST_READ_TIMEOUT
             connection.options[:timeout] = PROXY_POST_TOTAL_TIMEOUT

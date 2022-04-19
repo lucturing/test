@@ -28,6 +28,8 @@ class PushRollup < ApplicationRecord
   scope :undelivered, -> { not_in_delivery_progress.where(delivered_at: nil) }
   scope :not_in_delivery_progress, -> { where.not(status: 'delivering') }
 
+  attr_accessor :deliveries
+
   def enqueue_for_delivery(deliver_at: nil)
     return if enqueued_at.present?
     update(status: 'scheduling')
@@ -75,7 +77,7 @@ class PushRollup < ApplicationRecord
   private
 
   def deliver_to_push_tokens
-    deliveries = []
+    @deliveries = []
     user.push_tokens.map do |token|
       args = {
         token: token,
@@ -86,7 +88,7 @@ class PushRollup < ApplicationRecord
         rollup: self,
         priority: priority
       }
-      deliveries << if token.include?('Exponent')
+      @deliveries << if token.include?('Exponent')
         # send via Expo
         ExpoAdapter.new.deliver(args)
       else
@@ -94,9 +96,9 @@ class PushRollup < ApplicationRecord
         FcmAdapter.new(args).deliver
       end
     end
-    if deliveries.empty?
+    if @deliveries.empty?
       'no_tokens'
-    elsif deliveries.include?(true)
+    elsif @deliveries.include?(true)
       'delivered'
     else
       'failed'

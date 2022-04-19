@@ -75,22 +75,25 @@ RSpec.describe PushRollup, type: :model do
           expect(rollup).to receive(:meta).and_return({ dog: 'cat' })
           rollup.enqueue_for_delivery
           expect(rollup.status).to eq 'enqueued'
-          expect(rollup.expo_adapter).to receive(:deliver).with(
+          args = {
             token: rollup.user.push_tokens.first,
             title: rollup.title,
+            message_type: rollup.event,
             body: rollup.body,
-            type: rollup.event,
             rollup: rollup,
             data: {
               'dog' => 'cat'
             },
             priority: rollup.priority
-          ).and_return false
+          }
+          fcm = FcmAdapter.new(args)
+          expect(fcm).to receive(:deliver)
+          expect(FcmAdapter).to receive(:new).with(args).and_return fcm
           rollup.deliver
         end
 
         it 'updates the status to delivered if delivery is successful' do
-          allow(rollup.expo_adapter).to receive(:deliver).and_return true
+          allow_any_instance_of(FcmAdapter).to receive(:deliver).and_return true
           rollup.enqueue_for_delivery
           rollup.deliver
           expect(rollup.status).to eq 'delivered'
@@ -98,7 +101,6 @@ RSpec.describe PushRollup, type: :model do
         end
 
         it 'updates the status to failed if delivery is unsuccessful' do
-          allow(rollup.expo_adapter).to receive(:deliver).and_return false
           rollup.enqueue_for_delivery
           rollup.deliver
           expect(rollup.status).to eq 'failed'

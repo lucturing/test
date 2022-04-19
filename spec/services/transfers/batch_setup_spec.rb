@@ -37,6 +37,20 @@ RSpec.describe Transfers::BatchSetup do
       )
     end
 
+    let!(:unprocessed_check) do
+      create(
+        :transfer,
+        :check,
+        from: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'hold',
+        process_on: Date.current,
+        processed_at: nil
+      )
+    end
+
     let!(:unprocessed_wire) do
       create(
         :transfer,
@@ -56,6 +70,21 @@ RSpec.describe Transfers::BatchSetup do
         :transfer,
         from: cp,
         to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'canceled',
+        process_on: Date.current,
+        processed_at: nil,
+        canceled_at: 1.day.ago
+      )
+    end
+
+    let!(:unprocessed_check) do
+      create(
+        :transfer,
+        :check,
+        from: account,
         creator: user,
         amount_in_cents: 10_000,
         service: 'sameday',
@@ -184,6 +213,44 @@ RSpec.describe Transfers::BatchSetup do
         transfer_id: external_xfer.id
       )
       described_class.new.enqueue_status_checks
+    end
+
+    context 'check checkin' do
+      let(:external_xfer) do
+        create(
+          :transfer,
+          :check,
+          creator: user,
+          amount_in_cents: 10_000,
+          status: 'pending',
+          processed_at: 90.days.ago,
+          tp_id: 'abc123'
+        )
+      end
+
+      it 'still enqueues a job for a pending external check transfer from 90 days ago' do
+        expect(Transfers::UpdaterJob).to receive(:perform_later).with(
+          transfer_id: external_xfer.id
+        )
+        described_class.new.enqueue_status_checks
+      end
+
+      it 'does not enqueue a job for a pending external check transfer from 96 days ago' do
+        external_xfer.update!(processed_at: 96.days.ago.beginning_of_day)
+
+        expect(Transfers::UpdaterJob).to_not receive(:perform_later)
+        described_class.new.enqueue_status_checks
+      end
+
+      it 'does not enqueue a job for a completed external check transfer from 90 days ago' do
+        external_xfer.update!(
+          status: Transfer::CHECK_COMPLETED_STATUSES.sample,
+          processed_at: 90.days.ago.beginning_of_day
+        )
+
+        expect(Transfers::UpdaterJob).to_not receive(:perform_later)
+        described_class.new.enqueue_status_checks
+      end
     end
 
     it 'doesnt enqueue a job for an canceled external transfer from 10 days ago' do

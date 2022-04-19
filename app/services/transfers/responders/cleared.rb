@@ -8,7 +8,10 @@ module Transfers
       end
 
       def process
-        return unless xfer.context == PaySomeone::Query::CONTEXT
+        unless xfer.context == PaySomeone::Query::CONTEXT &&
+                 xfer.creator.is_a?(User)
+          return
+        end
         ActivityEvent.create(
           user: xfer.creator,
           event: Activity::PaySomeone::CheckIssue::Cleared::EVENT,
