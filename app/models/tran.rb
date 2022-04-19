@@ -291,7 +291,7 @@ class Tran < ApplicationRecord
       FEE_TYPE
     elsif internal_adjustment? && amount_in_cents >= 0
       'unknown'
-    elsif bill_payment_id? || transfer&.from_bill_payment?
+    elsif transfer&.from_bill_payment?
       BILLPAY_TYPE
     elsif transfer_id
       TRANSFER_TYPE
