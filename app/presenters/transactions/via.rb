@@ -50,7 +50,7 @@ module Transactions
           name:
             "#{bill_payment.frequency.humanize.capitalize}#{payment_type} payment",
           id: transfer.id,
-          type: tran.transaction_type,
+          type: Tran::TRANSFER_TYPE,
           user_has_access: true
         }
       else
