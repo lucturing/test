@@ -188,12 +188,12 @@ RSpec.describe Transfers::Disburser do
         expect(child_tx.category).to eq user.categories.find_by(
              name: 'transfer'
            )
-        expect(child_tx.pending).to eq true
+        expect(child_tx.pending).to eq false
         expect(child_tx.release_hold_on).to eq transfer.completion_estimate
       end
 
-      it 'doesnt instantly release the hold' do
-        expect(Transactions::HoldReleaser).to_not receive(:new)
+      it 'instantly releases the hold' do
+        expect(Transactions::HoldReleaser).to receive(:new).and_call_original
         subject.handle_direct
       end
     end
@@ -256,7 +256,7 @@ RSpec.describe Transfers::Disburser do
         expect(child_tx.category).to eq user.categories.find_by(
              name: 'transfer'
            )
-        expect(child_tx.pending).to eq true
+        expect(child_tx.pending).to eq false
         expect(child_tx.release_hold_on).to eq transfer.completion_estimate
       end
 

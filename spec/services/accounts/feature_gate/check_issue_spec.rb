@@ -16,18 +16,8 @@ RSpec.describe Accounts::FeatureGate::CheckIssue do
     context 'when bank supports feature' do
       let(:bank) { create :bank, check_issue: true }
 
-      context 'old app versions' do
-        it 'is false' do
-          expect(subject.qualified?).to be false
-        end
-      end
-
-      context 'sufficient app versions' do
-        before { account.users.first.update!(last_app_version: 302) }
-
-        it 'is true' do
-          expect(subject.qualified?).to be true
-        end
+      it 'is true' do
+        expect(subject.qualified?).to be true
       end
     end
   end

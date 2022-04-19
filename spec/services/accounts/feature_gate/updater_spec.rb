@@ -51,7 +51,7 @@ RSpec.describe Accounts::FeatureGate::Updater do
         Accounts::FeatureGate::Updater.new(account: qualifiable_account)
       processor.process
       expect(qualifiable_account.reload.enabled_bank_features).to match_array(
-        %w[wires physical_cards virtual_cards]
+        %w[wires physical_cards virtual_cards check_issue]
       )
     end
 
