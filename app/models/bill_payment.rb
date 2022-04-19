@@ -110,15 +110,6 @@ class BillPayment < ApplicationRecord
         .pluck(:id)
         .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }
     end
-
-    def enqueue_eligible_for_completion
-      all
-        .tracked
-        .incomplete
-        .where(due_date: Date.current)
-        .pluck(:id)
-        .map { |id| BillPayments::CompleteTrackedJob.perform_later(id: id) }
-    end
   end
 
   def paid?
