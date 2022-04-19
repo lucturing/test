@@ -698,6 +698,19 @@ RSpec.describe Transfer, type: :model do
     end
   end
 
+  describe 'smart quotes' do
+    let(:apocalyptic_string) { <<~MSG.strip }
+        “Wow,” he said. “This ‘mondo’ harshes Ian’s vibe bro”
+      MSG
+    let!(:transfer) { create :transfer, notes: apocalyptic_string }
+
+    it 'removes them from notes on save' do
+      expect(transfer.notes).to eq(
+        '"Wow," he said. "This \'mondo\' harshes Ian\'s vibe bro"'
+      )
+    end
+  end
+
   describe '#update_prediction_data' do
     let!(:xfer) do
       create(
@@ -716,7 +729,7 @@ RSpec.describe Transfer, type: :model do
 
     let(:pt) { xfer.reload.prediction_items.first.possible_trans.first }
 
-    it 'creates predictionsif there are none' do
+    it 'creates predictions if there are none' do
       xfer.prediction_items.destroy_all
       expect(xfer).to receive(:run_predictions)
       xfer.update_prediction_data

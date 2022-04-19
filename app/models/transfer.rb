@@ -150,6 +150,7 @@ class Transfer < ApplicationRecord
   before_create :estimate_completion
   before_save :set_idempotency_key
   before_save :disallow_bypass_ach_limit, unless: :internal_ach?
+  before_save :remove_smart_quotes
   before_commit :set_wire_service
   after_create :ensure_disbursements
   after_create :notify_creator_partner
@@ -445,5 +446,11 @@ class Transfer < ApplicationRecord
         id: account_id
       }
     )
+  end
+
+  def remove_smart_quotes
+    return if notes.blank?
+
+    notes&.remove_smart_quotes!
   end
 end
