@@ -43,13 +43,13 @@ module Transactions
           user_has_access: card.user_id == user.id
         }
       when Tran::BILLPAY_TYPE
-        return unless bill_payment.present?
+        return unless bill_payment.present? && transfer.present?
         payment_type =
           bill_payment.payable? ? " #{bill_payment.payment_method}" : ''
         {
           name:
             "#{bill_payment.frequency.humanize.capitalize}#{payment_type} payment",
-          id: bill_payment.id,
+          id: transfer.id,
           type: tran.transaction_type,
           user_has_access: true
         }

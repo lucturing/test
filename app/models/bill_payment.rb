@@ -189,7 +189,7 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
-    return false if canceled? || error?
+    return false if canceled? || error? || completed? || expired?
     return true unless payable?
 
     if transfer.present?
