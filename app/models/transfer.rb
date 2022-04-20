@@ -259,7 +259,7 @@ class Transfer < ApplicationRecord
   end
 
   def editable?
-    processed_at.blank? && !status.in?(COMPLETED_STATUSES)
+    processed_at.blank? && tp_id.blank?
   end
 
   def error_category
