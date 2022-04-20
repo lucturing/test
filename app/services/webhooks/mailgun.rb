@@ -62,6 +62,9 @@ module Webhooks
             root_email_id: convo.first_email(email: root_email)
           )
         )
+
+      # ensure convo is available to support internally
+      convo.update(code: Conversation::SUPPORT_CODE, helpdesk: true)
       @log.notify_zeta_of_convo_update
     end
 
