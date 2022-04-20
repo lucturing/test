@@ -24,7 +24,7 @@ module Transfers
 
     def cleared_at
       return transfer.cleared_at if transfer.cleared_at?
-      if transfer.status == 'cleared' && previous_status != 'cleared'
+      if treasury_data.status == 'cleared' && previous_status != 'cleared'
         Time.current
       end
     end
