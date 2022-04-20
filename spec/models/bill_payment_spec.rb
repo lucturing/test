@@ -114,6 +114,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           account: account
         )
       end
+
       it 'is true if the transfer has not yet been processed and will be processed in the future' do
         expect(bp).to be_editable
       end
@@ -174,7 +175,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
         it 'returns the correct text' do
           expect(bp.payment_status).to eq(
-            "This ACH payment is on its way. It's estimated to arrive on #{estimator.from.strftime('%B %-d, %Y')}"
+            "This ACH payment is on its way.\nIt's estimated to arrive on #{estimator.from.strftime('%b %-d, %Y')}."
           )
         end
       end
@@ -185,7 +186,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
         it 'returns the correct text' do
           expect(bp.payment_status).to eq(
-            "This check payment is on its way. It's estimated to arrive between #{estimator.from.strftime('%B %-d, %Y')} and #{estimator.to.strftime('%B %-d, %Y')}"
+            "This check payment is on its way.\nIt's estimated to arrive between #{estimator.from.strftime('%b %-d, %Y')} and #{estimator.to.strftime('%b %-d, %Y')}."
           )
         end
       end
@@ -236,7 +237,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
         it 'returns the correct text' do
           expect(bp.payment_status).to eq(
-            "This check payment is on its way. It's estimated to arrive between #{estimator.from.strftime('%B %-d, %Y')} and #{estimator.to.strftime('%B %-d, %Y')}"
+            "This check payment is on its way.\nIt's estimated to arrive between #{estimator.from.strftime('%b %-d, %Y')} and #{estimator.to.strftime('%b %-d, %Y')}."
           )
         end
       end
