@@ -47,7 +47,7 @@ class PossibleTran < ApplicationRecord
 
   after_commit :instrument_upsert
 
-  scope :not_expired, -> { where(expired_at: nil) }
+  scope :not_expired, -> { where(display_date: nil) }
 
   def self.expired_predictions
     where(expired_at: nil).where('occurred_at <= ?', Date.current)
