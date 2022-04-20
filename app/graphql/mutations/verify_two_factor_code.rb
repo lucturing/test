@@ -26,6 +26,7 @@ module Mutations
             user: nil,
             valid: false,
             expired: false,
+            token: nil,
             login_unlocks_at: nil,
             login_locked: nil,
             remaining_login_attempts: nil,
