@@ -160,7 +160,7 @@ class BillPayment < ApplicationRecord
         else
           "on #{completion_estimator.from.to_s(:month_day_and_year)}"
         end
-      "This #{payment_method} payment is on its way. It's estimated to arrive #{arrival_estimate}"
+      "This #{payment_method} payment is on its way.\nIt's estimated to arrive #{arrival_estimate}"
     elsif transfer.status.in?(Transfer::COMPLETED_STATUSES)
       'Here’s a snapshot of your past transfer.'
     end
