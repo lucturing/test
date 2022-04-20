@@ -1,11 +1,11 @@
 class AddPartnerOffersData < ActiveRecord::Migration[6.1]
   def change
     body = <<-EOF
-    Tally is an automated debt manager that helps pay down your balances.
+Tally is an automated debt manager that helps pay down your balances.
 
-    - Helps you automate your debt paydown
-    - Tally only makes money if they can save you money
-    - You'll need a minimum FICO score of 660 to be approved for a paydown loan
+- Helps you automate your debt paydown
+- Tally only makes money if they can save you money
+- You'll need a minimum FICO score of 660 to be approved for a paydown loan
     EOF
 
     PartnerOffer.create!(
@@ -20,11 +20,11 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    Lemonade offers tech-powered home, renters and pet insurance.
+Lemonade offers tech-powered home, renters and pet insurance.
 
-    - Get insurance in minutes, not days
-    - Settle claims instantly without brokers or paperwork
-    - Unclaimed premiums goes to a charity of your choice
+- Get insurance in minutes, not days
+- Settle claims instantly without brokers or paperwork
+- Unclaimed premiums goes to a charity of your choice
     EOF
 
     PartnerOffer.create!(
@@ -39,11 +39,11 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    Bestow offers you affordable and easy life insurance starting at $5/month.
+Bestow offers you affordable and easy life insurance starting at $5/month.
 
-    - An online application with a decision in 10 minutes
-    - Flexible term policies for up to $1 million
-    - Customers aged 21-54 are eligible
+- An online application with a decision in 10 minutes
+- Flexible term policies for up to $1 million
+- Customers aged 21-54 are eligible
     EOF
 
     PartnerOffer.create!(
@@ -58,11 +58,11 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    Lemonade offers tech-powered home, renters and pet insurance.
+Lemonade offers tech-powered home, renters and pet insurance.
 
-    - Get insurance in minutes, not days
-    - Settle claims instantly without brokers or paperwork
-    - Unclaimed premiums goes to a charity of your choice
+- Get insurance in minutes, not days
+- Settle claims instantly without brokers or paperwork
+- Unclaimed premiums goes to a charity of your choice
     EOF
 
     PartnerOffer.create!(
@@ -77,11 +77,11 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    Trust & Will offers a customerized, affordable, and legally valid estate plan in 10 minutes.
+Trust & Will offers a customerized, affordable, and legally valid estate plan in 10 minutes.
 
-    - More affordable than working 1:1 with a lawyer
-    - Digital first
-    - Offers wills, trusts and guardianships
+- More affordable than working 1:1 with a lawyer
+- Digital first
+- Offers wills, trusts and guardianships
     EOF
 
     PartnerOffer.create!(
@@ -96,11 +96,11 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    Join Public.com and start investing in the stock market with as little as $1.
+Join Public.com and start investing in the stock market with as little as $1.
 
-    - Discover investments based on what you care about
-    - Invest in fractional shares
-    - Access a community of investors
+- Discover investments based on what you care about
+- Invest in fractional shares
+- Access a community of investors
     EOF
 
     PartnerOffer.create!(
@@ -115,11 +115,11 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    Capitalize makes it easy to roll up your retirement accounts.
+Capitalize makes it easy to roll up your retirement accounts.
 
-    - Don't lose track of your money. 
-    - Choose a new retirement account
-    - They handle the paperwork, for free.
+- Don't lose track of your money. 
+- Choose a new retirement account
+- They handle the paperwork, for free.
     EOF
 
     PartnerOffer.create!(
@@ -134,11 +134,11 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    Olive helps drivers access extended coverage and protection beyond basic insurance.
+Olive helps drivers access extended coverage and protection beyond basic insurance.
 
-    - They focus on breakdowns not accidents
-    - No monhtly pricing increases
-    - Cancel anytime
+- They focus on breakdowns not accidents
+- No monhtly pricing increases
+- Cancel anytime
     EOF
 
     PartnerOffer.create!(
@@ -153,10 +153,10 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    Your credit scores should be free. And now they are. 
+Your credit scores should be free. And now they are. 
 
-    - Check your scores anytime, anywhere, for free. 
-    - Save smart with Credit Karma.
+- Check your scores anytime, anywhere, for free. 
+- Save smart with Credit Karma.
     EOF
 
     PartnerOffer.create!(
@@ -171,11 +171,11 @@ class AddPartnerOffersData < ActiveRecord::Migration[6.1]
     )
 
     body = <<-EOF
-    1Password manages your passwords for you.
+1Password manages your passwords for you.
 
-    - Reduces the stress of remembering and coordinating passwords
-    - Supports families of all sizes starting at $5/month
-    - Available via web and mobile for easy access
+- Reduces the stress of remembering and coordinating passwords
+- Supports families of all sizes starting at $5/month
+- Available via web and mobile for easy access
     EOF
 
     PartnerOffer.create!(
