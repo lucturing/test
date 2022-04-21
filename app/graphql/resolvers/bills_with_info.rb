@@ -97,6 +97,7 @@ module Resolvers
                   name: bi['name'],
                   next_bill_payment: bp,
                   source: nil,
+                  counterparty: nil,
                   upcoming_or_uncashed_bill_payments: [bp]
                 )
               )
