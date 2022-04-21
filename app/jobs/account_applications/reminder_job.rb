@@ -36,7 +36,11 @@ module AccountApplications
           next if user.onboarding_status.in? User::ONBOARDING_STATUSES.values
           next if user.account_applications.present? # just in case
 
-          Mailchimp::Journeys.new(user: user, journey_name: journey).process
+          begin
+            Mailchimp::Journeys.new(user: user, journey_name: journey).process
+          rescue StandardError => e
+            Raven.capture_message(e)
+          end
         end
     end
   end
