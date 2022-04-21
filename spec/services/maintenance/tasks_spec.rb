@@ -266,6 +266,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Alerter::ExpireJob).to receive(:perform_later)
       expect(Cards::UsageReminderJob).to receive(:perform_later)
       expect(Cards::SentReminderJob).to receive(:perform_later)
+      expect(Conversations::StatusReminderJob).to receive(:perform_later)
       expect(AccountApplications::ReminderJob).to receive(:perform_later)
       expect(Accounts::StatementSyncJob).to receive(:perform_later)
       expect(Counterparties::ManualVerificationReminderJob).to receive(

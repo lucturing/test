@@ -132,6 +132,8 @@ module Maintenance
       BillPayments::ProcessorJob.perform_later
       BillPayments::CullJob.perform_later
 
+      Conversations::StatusReminderJob.perform_later
+
       PendingDisbursements::ApplyJob.perform_later
 
       Transactions::HoldReleaserJob.perform_later
