@@ -63,7 +63,7 @@ module Resolvers
             filterable_value: 'tp responded'
           },
           {
-            title: 'Reminder',
+            title: 'Reminders',
             count: convos.reminder.count,
             filterable_value: 'reminder'
           }
