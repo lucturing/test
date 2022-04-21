@@ -58,25 +58,6 @@ Bestow offers you affordable and easy life insurance starting at $5/month.
     )
 
     body = <<-EOF
-Lemonade offers tech-powered home, renters and pet insurance.
-
-- Get insurance in minutes, not days
-- Settle claims instantly without brokers or paperwork
-- Unclaimed premiums goes to a charity of your choice
-    EOF
-
-    PartnerOffer.create!(
-      active: true,
-      title: 'RENTERS/HOME INSURANCE',
-      description: 'Home insurance made easy',
-      body: body,
-      cta_copy: 'Get a quote',
-      cta_url: 'https://zeta.life/lemonade',
-      position: 4,
-      image_url: 'https://d142whjg6dsdg2.cloudfront.net/partnerOffers/insurance.png'
-    )
-
-    body = <<-EOF
 Trust & Will offers a customerized, affordable, and legally valid estate plan in 10 minutes.
 
 - More affordable than working 1:1 with a lawyer
