@@ -1,6 +1,5 @@
 module Limits
   class BankLimitFinder
-    INITIAL_VIRTUAL_CARD_LIMIT = 0
     class LimitNotFoundError < StandardError
     end
 
@@ -33,6 +32,8 @@ module Limits
       end
       get_limited_amount
     end
+
+    private
 
     def account
       if obj.is_a?(Account)
@@ -76,9 +77,7 @@ module Limits
       @override ||=
         case obj
         when Card
-          if obj.virtual?
-            Limits::Overrides::VirtualCard.new(account: obj.account)
-          end
+          Limits::Overrides::VirtualCard.new(account: account) if obj.virtual?
         else
           nil
         end
