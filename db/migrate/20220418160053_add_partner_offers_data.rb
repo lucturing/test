@@ -117,9 +117,9 @@ Join Public.com and start investing in the stock market with as little as $1.
     body = <<-EOF
 Capitalize makes it easy to roll up your retirement accounts.
 
-- Don't lose track of your money. 
+- Don't lose track of your money
 - Choose a new retirement account
-- They handle the paperwork, for free.
+- They handle the paperwork, for free
     EOF
 
     PartnerOffer.create!(
@@ -137,7 +137,7 @@ Capitalize makes it easy to roll up your retirement accounts.
 Olive helps drivers access extended coverage and protection beyond basic insurance.
 
 - They focus on breakdowns not accidents
-- No monhtly pricing increases
+- No monthly pricing increases
 - Cancel anytime
     EOF
 
@@ -155,8 +155,8 @@ Olive helps drivers access extended coverage and protection beyond basic insuran
     body = <<-EOF
 Your credit scores should be free. And now they are. 
 
-- Check your scores anytime, anywhere, for free. 
-- Save smart with Credit Karma.
+- Check your scores anytime, anywhere, for free
+- Save smart with Credit Karma
     EOF
 
     PartnerOffer.create!(
