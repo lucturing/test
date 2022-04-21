@@ -145,7 +145,7 @@ class Bill < ApplicationRecord
   end
 
   def associatable_bill_payments
-    bill_payments.eligible_for_transaction_association
+    autopay? ? [] : bill_payments.eligible_for_transaction_association
   end
 
   def upcoming_or_uncashed_bill_payments

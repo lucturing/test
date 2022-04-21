@@ -81,7 +81,7 @@ class BillPayment < ApplicationRecord
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
   scope :paid, -> { where.not(transaction_appeared_at: nil) }
   scope :eligible_for_transaction_association,
-        -> { not_canceled.unpaid.incomplete.where(context: 'billpay') }
+        -> { tracked.not_canceled.unpaid.incomplete.where(context: 'billpay') }
   scope :payable, -> { where(payable: true) }
   scope :tracked, -> { where(payable: false) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
