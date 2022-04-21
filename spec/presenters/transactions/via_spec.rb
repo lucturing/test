@@ -88,8 +88,8 @@ RSpec.describe Transactions::Via do
         it 'returns the expected result' do
           expect(subject.present).to eq(
             name: 'Monthly ACH payment',
-            id: tran.bill_payment.id,
-            type: Tran::BILLPAY_TYPE,
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
             user_has_access: true
           )
         end

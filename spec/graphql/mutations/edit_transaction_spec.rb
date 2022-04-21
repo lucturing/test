@@ -166,7 +166,10 @@ describe Mutations::EditTransaction do
       end
 
       it 'raises an error if the bill payment is an actually paid bill that isnt associated' do
-        bp.update(transfer: create(:transfer))
+        bp.update(
+          payable: true,
+          transfer: create(:transfer, transaction_appeared_at: Time.current)
+        )
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [

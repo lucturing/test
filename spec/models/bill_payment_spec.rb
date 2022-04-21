@@ -141,7 +141,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     context 'tracked bill' do
       it 'returns the correct text' do
         expect(bp.payment_status).to eq(
-          "You can edit the name, amount or the split for your #{bill.name} bill."
+          "You can edit the amount or the split for your #{bill.name} bill."
         )
       end
     end
@@ -165,7 +165,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       context 'transfer has not yet been processed' do
         it 'returns the correct text' do
           expect(bp.payment_status).to eq(
-            "You can edit the name, amount or the split for your #{bill.name} bill."
+            "You can edit the amount or the split for your #{bill.name} bill."
           )
         end
       end
