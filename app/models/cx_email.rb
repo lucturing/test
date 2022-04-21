@@ -90,9 +90,7 @@ class CxEmail < ApplicationRecord
   end
 
   def convo_url
-    "https://jarvis.askzeta.com/support-session?id=#{
-      conversation.id
-    }&commsTab=radius&tab=communications"
+    "https://jarvis.askzeta.com/conversation?id=#{conversation.id}&tab=tpsupport"
   end
 
   def notify_zeta_of_convo_update
