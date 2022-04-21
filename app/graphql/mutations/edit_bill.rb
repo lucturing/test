@@ -107,7 +107,8 @@ module Mutations
             id: bill.id
           }
         )
-        OpenStruct.new(bill: bill.reload, errors: [])
+        bill.reload.bill_payments.map(&:reload)
+        OpenStruct.new(bill: bill, errors: [])
       end
     end
   end
