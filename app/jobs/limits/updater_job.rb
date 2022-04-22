@@ -5,7 +5,17 @@ module Limits
     queue_as :low
 
     def perform(obj_id:, obj_class:)
-      return unless obj_class.in?(SUPPORTED_CLASSES)
+      unless obj_class.in?(SUPPORTED_CLASSES)
+        ErrorLog.create(
+          location: "#{self.class}#perform",
+          message: "#{obj_class} is not valid for limit update",
+          data: {
+            obj_class: obj_class,
+            obj_id: obj_id
+          }
+        )
+        return
+      end
 
       obj = obj_class.constantize.find_by(id: obj_id)
       unless obj.present?
