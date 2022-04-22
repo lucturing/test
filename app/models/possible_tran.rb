@@ -47,10 +47,10 @@ class PossibleTran < ApplicationRecord
 
   after_commit :instrument_upsert
 
-  scope :not_expired, -> { where(display_date: nil) }
+  scope :not_expired, -> { where(expired_at: nil) }
 
   def self.expired_predictions
-    where(expired_at: nil).where('occurred_at <= ?', Date.current)
+    where(expired_at: nil).where('display_date <= ?', Date.current)
   end
 
   def instrument_upsert
@@ -58,8 +58,7 @@ class PossibleTran < ApplicationRecord
       Notifications::Event.instrument(
         Notifications::Event::POSSIBLE_TRAN_MODIFIED,
         id: id,
-        user_id: user_id,
-        account_id: account.id
+        user_id: user_id
       )
     end
   end
@@ -72,50 +71,14 @@ class PossibleTran < ApplicationRecord
     account.users.first
   end
 
-  def credit?
-    !debit?
-  end
-
-  def debit?
-    amount_in_cents < 0
-  end
-
   def ensure_category
     return if category_id
     default_category =
-      primary_user&.categories&.find_by(name: Tran::DEFAULT_CATEGORY)
+      primary_user.categories.find_by(name: Tran::DEFAULT_CATEGORY)
     self.category_id = default_category&.id
   end
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
-
-  def transaction_type
-    'unknown'
-  end
-
-  def support_conversation
-    nil
-  end
-
-  def merchant_location
-    nil
-  end
-
-  def status_timeline
-    []
-  end
-
-  def card
-    nil
-  end
-
-  def user_accessible_transfer
-    transfer&.source_type == InternalAdjustment.name ? nil : transfer
-  end
-
-  def interest
-    false
-  end
 
   def category_name
     category&.name
@@ -125,16 +88,16 @@ class PossibleTran < ApplicationRecord
     'purchase'
   end
 
+  def merchant_hold_expires_at
+    nil
+  end
+
   def notes
     Note.none
   end
 
   def originated_bills
     Bill.none
-  end
-
-  def owner_id
-    nil
   end
 
   def ownership
@@ -163,10 +126,6 @@ class PossibleTran < ApplicationRecord
 
   def original_name
     name
-  end
-
-  def interest
-    false
   end
 
   def source_type

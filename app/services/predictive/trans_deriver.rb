@@ -20,11 +20,7 @@ module Predictive
       if source.is_a?(CheckDeposit)
         spawn_check_deposit
       elsif source.is_a?(Transfer)
-        if source.provider == Transfer::ZETA_BOOK_KEY
-          return spawn_book_transfer_tx
-        else
-          return spawn_external_transfer_tx
-        end
+        spawn_transfer
       elsif source.is_a?(Tran) && code == 'paycheck'
         spawn_paycheck
       elsif source.is_a?(BillPayment)
@@ -45,6 +41,14 @@ module Predictive
         prediction_item: item,
         amount_in_cents: amount_in_cents
       )
+    end
+
+    def spawn_transfer
+      if source.provider == Transfer::ZETA_BOOK_KEY
+        spawn_book_transfer_tx
+      else
+        spawn_external_transfer_tx
+      end
     end
 
     def spawn_book_transfer_tx

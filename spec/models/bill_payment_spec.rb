@@ -250,6 +250,61 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     pending
   end
 
+  describe '#run_predictions' do
+    it 'is called on create' do
+      bp =
+        build(
+          :bill_payment,
+          account: account,
+          creator: user,
+          due_date: 10.days.from_now
+        )
+      expect(bp).to receive(:run_predictions)
+      bp.save
+    end
+
+    it 'creates the expected prediction item' do
+      item = bp.prediction_items.first
+      expect(item.amount_in_cents).to eq bp.amount_in_cents
+      expect(item.amount_type).to eq 'debit'
+      expect(item.code).to eq 'BillPayment'
+      expect(item.status).to eq 'active'
+      expect(item.confidence_score).to eq 100
+      expect(item.account).to eq account
+    end
+  end
+
+  describe '#update_prediction_data' do
+    let!(:bp2) do
+      create(
+        :bill_payment,
+        account: account,
+        creator: user,
+        payable: false,
+        due_date: 10.days.from_now
+      )
+    end
+    let(:pt) { bp2.reload.prediction_items.first.possible_trans.first }
+
+    it 'returns true if there are no predictions' do
+      bp2.prediction_items.destroy_all
+      expect(bp2.update_prediction_data).to eq true
+    end
+
+    it 'is called when the amount updates', :focus do
+      expect(bp2).to receive(:update_prediction_data).and_call_original
+      bp2.update(amount_in_cents: 10_001)
+      expect(pt.reload.amount_in_cents).to eq -10_001
+    end
+
+    it 'expires the possible trans if the transaction appeared at timestamp is set' do
+      expect(pt.expired_at).to eq nil
+      expect(bp2).to receive(:update_prediction_data).and_call_original
+      bp2.update(transaction_appeared_at: Time.now.utc)
+      expect(pt.reload.expired_at).to_not eq nil
+    end
+  end
+
   describe '#instrument_save' do
     it 'is called on update' do
       expect(bp).to receive(:instrument_save)
