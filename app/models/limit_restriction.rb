@@ -40,9 +40,13 @@ class LimitRestriction < ApplicationRecord
   VIRTUAL_CARD_KEY = 'virtual_card'
   PHYSICAL_CARD_KEY = 'physical_card'
 
-  CARD_VALID_PERIODS = %w[day]
+  PERIOD_DAY = 'day'
+  PERIOD_WEEK = 'week'
+  PERIOD_MONTH = 'month'
 
-  VALID_PERIODS = %w[day week month]
+  CARD_VALID_PERIODS = [PERIOD_DAY]
+
+  VALID_PERIODS = [PERIOD_DAY, PERIOD_WEEK, PERIOD_MONTH]
   RISK_UPDATED_CONTEXT = 'risk_score_updated'
 
   belongs_to :limited_object, polymorphic: true

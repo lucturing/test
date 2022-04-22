@@ -9,8 +9,10 @@ module Cards
     end
 
     def card_limit
-      # todo - replace this with real limits from card.limit_restrictions when we have it
-      DEFAULT_CARD_LIMIT_IN_CENTS
+      card
+        .limit_restrictions
+        .find_by(period: LimitRestriction::PERIOD_DAY)
+        &.amount_in_cents || DEFAULT_CARD_LIMIT_IN_CENTS
     end
 
     def result
@@ -54,6 +56,8 @@ module Cards
     def utilization
       if velocity > 0
         # credit scenario
+        0
+      elsif card_limit.zero?
         0
       else
         # debit scenario
