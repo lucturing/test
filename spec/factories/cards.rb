@@ -58,5 +58,10 @@ FactoryBot.define do
     trait :virtual do
       modality { CardProduct::VIRTUAL_KEY }
     end
+
+    trait :activated do
+      activated_at { Time.current }
+      status { 'active' }
+    end
   end
 end

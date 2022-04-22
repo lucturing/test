@@ -68,4 +68,8 @@ RSpec.describe Limits::UpdaterJob, type: :job do
       end
     end
   end
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
 end
