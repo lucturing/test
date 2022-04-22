@@ -20,6 +20,11 @@ RSpec.describe Canary::Domains::Bills do
   end
 
   describe '#find_out_of_plaid_sync' do
+    it 'gets called via the feeder' do
+      expect(Canary::Monitors::Bills::PlaidSyncChecker).to receive(:analyze_all)
+      Canary::Feeder.trigger('bills.find_out_of_plaid_sync')
+    end
+
     it 'enqueues the job to get them all checked if no id is provided' do
       expect(Canary::Monitors::Bills::PlaidSyncChecker).to receive(:analyze_all)
       described_class.new('bills.find_out_of_plaid_sync').process
@@ -39,10 +44,19 @@ RSpec.describe Canary::Domains::Bills do
     end
   end
 
-  describe 'feeder hookup' do
+  describe '#ensure_upcoming_payments' do
     it 'gets called via the feeder' do
-      expect(Canary::Monitors::Bills::PlaidSyncChecker).to receive(:analyze_all)
-      Canary::Feeder.trigger('bills.find_out_of_plaid_sync')
+      expect_any_instance_of(Canary::Domains::Bills).to receive(
+        :ensure_upcoming_payments
+      )
+      Canary::Feeder.trigger('bills.ensure_upcoming_payments')
+    end
+
+    it 'makes sure upcoming payments are created' do
+      bill = create(:bill, creator: user)
+      bill.reload.bill_payments.last.update(due_date: Date.today)
+      expect_any_instance_of(Bill).to receive(:create_upcoming_payments)
+      described_class.new('bills.ensure_upcoming_payments').process
     end
   end
 end
