@@ -12,7 +12,6 @@
 #  label                          :string
 #  product_raised                 :boolean          default(FALSE), not null
 #  received_helpdesk_autoresponse :datetime
-#  reminder_date                  :date
 #  resolved_at                    :datetime
 #  source_type                    :string
 #  status                         :string           default("unread"), not null
@@ -34,7 +33,6 @@
 #  index_conversations_on_helpdesk_status            (helpdesk_status)
 #  index_conversations_on_label                      (label)
 #  index_conversations_on_product_raised             (product_raised)
-#  index_conversations_on_reminder_date              (reminder_date)
 #  index_conversations_on_resolved_at                (resolved_at)
 #  index_conversations_on_resolved_by_id             (resolved_by_id)
 #  index_conversations_on_source_type_and_source_id  (source_type,source_id)
