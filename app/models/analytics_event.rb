@@ -12,7 +12,7 @@
 #  target                 :string           default("system"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
-#  reportable_identity_id :integer          not null
+#  reportable_identity_id :integer
 #  user_id                :integer
 #
 # Indexes
@@ -21,7 +21,7 @@
 #  index_analytics_events_on_user_id                 (user_id)
 #
 class AnalyticsEvent < ApplicationRecord
-  belongs_to :pfm_identity, foreign_key: :reportable_identity_id
+  belongs_to :pfm_identity, foreign_key: :reportable_identity_id, optional: true
 
   after_create :enqueue_for_processing
   before_create :set_default_source
@@ -59,7 +59,14 @@ class AnalyticsEvent < ApplicationRecord
     analytics_profile.update_if_nil(update_params.compact)
   end
 
+  def handler
+    if name.include?('partner') && name.include?('offer')
+      Analytics::Handlers::PartnerOffers
+    end
+  end
+
   def syndicate
     return false unless user
+    handler.new(analytics_event: self).process if handler
   end
 end

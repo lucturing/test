@@ -12,7 +12,7 @@
 #  target                 :string           default("system"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
-#  reportable_identity_id :integer          not null
+#  reportable_identity_id :integer
 #  user_id                :integer
 #
 # Indexes
@@ -39,6 +39,31 @@ RSpec.describe AnalyticsEvent, type: :model do
     it 'is called on create' do
       expect(event).to receive(:enqueue_for_processing)
       event.save
+    end
+  end
+
+  describe '#syndicate' do
+    let(:name) { 'name' }
+    let(:event) do
+      create(
+        :analytics_event,
+        name: name,
+        data: {},
+        source: 'ios',
+        target: 'system',
+        user: user
+      )
+    end
+    context 'partner offers' do
+      let(:name) { 'partner-offer-interaction' }
+      it 'proxies to the partner offers handler if it matches' do
+        h = Analytics::Handlers::PartnerOffers.new(analytics_event: event)
+        expect(h).to receive(:process)
+        expect(Analytics::Handlers::PartnerOffers).to receive(:new).with(
+          analytics_event: event
+        ).and_return h
+        event.syndicate
+      end
     end
   end
 

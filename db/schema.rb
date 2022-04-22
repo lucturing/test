@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_13_141515) do
+ActiveRecord::Schema.define(version: 2022_04_18_163108) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -265,7 +265,7 @@ ActiveRecord::Schema.define(version: 2022_04_13_141515) do
     t.datetime "processed_at"
     t.string "source"
     t.string "target", default: "system", null: false
-    t.integer "reportable_identity_id", null: false
+    t.integer "reportable_identity_id"
     t.string "ip_address"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
@@ -777,6 +777,15 @@ ActiveRecord::Schema.define(version: 2022_04_13_141515) do
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
+  end
+
+  create_table "content_blocks", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "content_type", default: "markdown", null: false
+    t.text "content", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["key"], name: "index_content_blocks_on_key", unique: true
   end
 
   create_table "content_updates", force: :cascade do |t|
@@ -1423,6 +1432,37 @@ ActiveRecord::Schema.define(version: 2022_04_13_141515) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["from_id", "from_type"], name: "index_object_migrations_on_from_id_and_from_type", unique: true
     t.index ["to_id", "to_type"], name: "index_object_migrations_on_to_id_and_to_type", unique: true
+  end
+
+  create_table "partner_offer_analytics", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "partner_offer_id"
+    t.string "duuid"
+    t.string "ip_address"
+    t.string "name", null: false
+    t.string "source"
+    t.string "target"
+    t.jsonb "data", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["name"], name: "index_partner_offer_analytics_on_name"
+    t.index ["partner_offer_id"], name: "index_partner_offer_analytics_on_partner_offer_id"
+    t.index ["user_id"], name: "index_partner_offer_analytics_on_user_id"
+  end
+
+  create_table "partner_offers", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "description", null: false
+    t.string "image_url"
+    t.text "body", null: false
+    t.string "cta_url"
+    t.string "cta_copy"
+    t.boolean "active", default: true, null: false
+    t.integer "position"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["active", "position"], name: "index_partner_offers_on_active_and_position"
   end
 
   create_table "payment_digest_objects", force: :cascade do |t|
