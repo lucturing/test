@@ -17,19 +17,21 @@ module Predictive
 
     def process
       return unless source
-      return spawn_check_deposit if source_type == 'CheckDeposit'
-
-      if source_type == 'Transfer'
+      if source.is_a?(CheckDeposit)
+        spawn_check_deposit
+      elsif source.is_a?(Transfer)
         if source.provider == Transfer::ZETA_BOOK_KEY
           return spawn_book_transfer_tx
         else
           return spawn_external_transfer_tx
         end
+      elsif source.is_a?(Tran) && code == 'paycheck'
+        spawn_paycheck
+      elsif source.is_a?(BillPayment)
+        spawn_bill_payment
+      else
+        return nil
       end
-
-      return spawn_paycheck if source_type == 'Tran' && code == 'paycheck'
-      return spawn_bill_payment if source_type == 'BillPayment'
-      return nil
     end
 
     def spawn_check_deposit
