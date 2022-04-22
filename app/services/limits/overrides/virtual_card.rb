@@ -15,7 +15,7 @@ module Limits
       def applicable?
         return false if account.first_direct_deposit_at?
         if account.initially_funded_at? &&
-             account.initially_funded_at <= 24.hours.ago
+             account.initially_funded_at < 24.hours.ago
           return false
         end
 
