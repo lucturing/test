@@ -12,6 +12,13 @@ module Canary
           Monitors::Bills::PlaidSyncChecker.analyze_all
         end
       end
+
+      def ensure_upcoming_payments
+        BillPayment
+          .where(due_date: 1.day.ago.beginning_of_day..Time.current)
+          .where.not(bill_id: nil)
+          .map { |bp| bp.bill.create_upcoming_payments }
+      end
     end
   end
 end
