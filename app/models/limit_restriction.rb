@@ -53,6 +53,8 @@ class LimitRestriction < ApplicationRecord
 
   belongs_to :limited_object, polymorphic: true
 
+  before_save :set_amount_updated_at, if: :will_save_change_to_amount_in_cents?
+
   validates_presence_of :amount_in_cents,
                         :limited_object_type,
                         :limited_object_id,
@@ -82,5 +84,9 @@ class LimitRestriction < ApplicationRecord
         (Date.current - 30.day).beginning_of_day..Date.current.end_of_day
       end
     end
+  end
+
+  def set_amount_updated_at
+    self.assign_attributes(amount_updated_at: Time.current)
   end
 end

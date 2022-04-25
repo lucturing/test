@@ -32,7 +32,8 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
       card_api:
         instance_double(
           'Vault::Interfaces::Treasury::Card',
-          create: card_create_response
+          create: card_create_response,
+          update: card_create_response
         ),
       bill_counterparty_api:
         instance_double(
