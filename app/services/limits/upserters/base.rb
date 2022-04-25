@@ -16,13 +16,24 @@ module Limits
             period: limit_restriction.period
           )
         return true if limit_restriction.amount_in_cents == amount
-        Limits::RestrictionUpdater.new(
-          limit_restriction: limit_restriction,
-          amount_in_cents: amount,
-          notes: "#{obj.class} risk score updated to #{obj.risk_score}",
-          creator: Admin.system_account,
-          process_on: Date.current
-        ).process
+
+        if obj.respond_to?(:risk_score)
+          Limits::RestrictionUpdater.new(
+            limit_restriction: limit_restriction,
+            amount_in_cents: amount,
+            notes: "#{obj.class} risk score updated to #{obj.risk_score}",
+            creator: Admin.system_account,
+            process_on: Date.current
+          ).process
+        else
+          Limits::RestrictionUpdater.new(
+            limit_restriction: limit_restriction,
+            amount_in_cents: amount,
+            notes: "#{obj.class} limit restriction updated to #{amount}",
+            creator: Admin.system_account,
+            process_on: Date.current
+          ).process
+        end
       end
 
       def create(type, period)
