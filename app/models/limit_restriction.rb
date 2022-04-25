@@ -4,6 +4,8 @@
 #
 #  id                  :bigint           not null, primary key
 #  amount_in_cents     :integer          not null
+#  amount_updated_at   :datetime
+#  last_synced_at      :datetime
 #  limit_type          :string           not null
 #  limited_object_type :string           not null
 #  period              :string           not null
