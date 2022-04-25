@@ -1,0 +1,50 @@
+module Namers
+  module Transfers
+    class InternalAdjustment < Base
+      include ApplicationHelper
+
+      INTEREST_TX_NAME = 'Zeta Savings Boost'
+
+      attr_reader :adjustment
+
+      delegate :code,
+               :referrer_name,
+               :source,
+               :referred_name,
+               :to_type,
+               to: :adjustment
+
+      def adjustment
+        @adjustment ||= transfer.root_adjustment
+      end
+
+      def name
+        if code == 'interest_disbursement'
+          INTEREST_TX_NAME
+        elsif code == Referrals::Payout::REFERRED_CODE
+          referrer_name = source&.referral_link&.owner&.first_name
+          if referrer_name
+            "Referral bonus from #{referrer_name}"
+          else
+            'Referral bonus'
+          end
+        elsif code == Referrals::Payout::REFERRER_CODE
+          referred_name = source&.referred_name
+          referred_name ? "Referral bonus: #{referred_name}" : 'Referral bonus'
+        elsif code == 'wire_fee'
+          'Zeta Wire Fee'
+        elsif code == 'wire_return'
+          'Zeta Wire Fee Return'
+        elsif to_type == 'Account'
+          'Zeta Deposit'
+        else
+          'Zeta Fee'
+        end
+      end
+
+      def predictive_name
+        name
+      end
+    end
+  end
+end

@@ -34,7 +34,6 @@
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
-  INTEREST_TX_NAME = 'Zeta Savings Boost'
   CHARGE_OFF_CODE = 'account_close_charge_off'
 
   LIST =
@@ -95,22 +94,8 @@ class InternalAdjustment < ApplicationRecord
   end
 
   def derived_transaction_name
-    if code == 'interest_disbursement'
-      INTEREST_TX_NAME
-    elsif code == Referrals::Payout::REFERRED_CODE
-      referrer_name = source&.referral_link&.owner&.first_name
-      referrer_name ? "Referral bonus from #{referrer_name}" : 'Referral bonus'
-    elsif code == Referrals::Payout::REFERRER_CODE
-      referred_name = source&.referred_name
-      referred_name ? "Referral bonus: #{referred_name}" : 'Referral bonus'
-    elsif code == 'wire_fee'
-      'Zeta Wire Fee'
-    elsif code == 'wire_return'
-      'Zeta Wire Fee Return'
-    elsif to_type == 'Account'
-      'Zeta Deposit'
-    else
-      'Zeta Fee'
-    end
+    Namers::Transfers::InternalAdjustment.new(
+      transfer: Transfer.new(root_adjustment: self)
+    ).name
   end
 end

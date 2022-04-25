@@ -108,10 +108,11 @@ module Transfers
       end
 
       def create_trans
-        name = transfer.derived_transaction_name
+        name = Namers::Transfer.new(source: transfer).name
+
         from_args = {
-          occurred_at: Time.now.utc,
-          processed_data_at: Time.now.utc,
+          occurred_at: Time.current,
+          processed_data_at: Time.current,
           transfer: transfer,
           code: 'book',
           name: name,

@@ -79,6 +79,9 @@ class PossibleTran < ApplicationRecord
   end
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
+  def credit?
+    amount_in_cents > 0
+  end
 
   def category_name
     category&.name

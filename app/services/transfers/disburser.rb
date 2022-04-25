@@ -47,29 +47,22 @@ module Transfers
       return unless [to_type, from_type].include? 'Goal'
       direction =
         if from_type == 'Goal'
-          Transactions::Namer::DIRECTIONS[:outgoing]
+          Namers::Transfer::DIRECTIONS[:outgoing]
         else
-          Transactions::Namer::DIRECTIONS[:incoming]
+          Namers::Transfer::DIRECTIONS[:incoming]
         end
-      target =
-        direction == Transactions::Namer::DIRECTIONS[:incoming] ? to : from
+      target = direction == Namers::Transfer::DIRECTIONS[:incoming] ? to : from
       return unless account.subaccounts.active.find_by(id: target.id).present?
 
       amt =
-        if direction == Transactions::Namer::DIRECTIONS[:incoming]
+        if direction == Namers::Transfer::DIRECTIONS[:incoming]
           amount_in_cents
         else
           -amount_in_cents
         end
 
       return if tx.children.where(account: target).exists?
-      name =
-        Transactions::Namer.name_from_transfer(
-          from: from,
-          to: to,
-          direction: direction,
-          amount_in_cents: amount_in_cents
-        )
+      name = Namers::Transfer.new(source: transfer).name
       child =
         Tran.create(
           child_base_attributes.merge(
@@ -98,12 +91,13 @@ module Transfers
         next unless subaccount
 
         name =
-          Transactions::Namer.name_from_transfer(
-            from: from,
-            to: subaccount,
-            direction: Transactions::Namer::DIRECTIONS[:internal],
-            amount_in_cents: effect['amount_in_cents'] || amount_in_cents
-          )
+          Namers::Transfer
+            .new(source: transfer)
+            .name(
+              to_override: subaccount,
+              amount_in_cents_override:
+                effect['amount_in_cents'] || amount_in_cents
+            )
 
         child =
           Tran.create(

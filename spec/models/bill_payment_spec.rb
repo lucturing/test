@@ -291,7 +291,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       expect(bp2.update_prediction_data).to eq true
     end
 
-    it 'is called when the amount updates', :focus do
+    it 'is called when the amount updates' do
       expect(bp2).to receive(:update_prediction_data).and_call_original
       bp2.update(amount_in_cents: 10_001)
       expect(pt.reload.amount_in_cents).to eq -10_001

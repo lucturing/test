@@ -144,7 +144,6 @@ class BillPayment < ApplicationRecord
         else
           { amount_in_cents: -amount_in_cents, display_date: due_date }
         end
-      binding.pry
       if to_update.keys.present?
         pi.possible_trans.not_expired.update_all(to_update)
       end
