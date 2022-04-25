@@ -24,6 +24,8 @@ module Canary
             Domains::FraudSync
           when 'card_events'
             Domains::CardEvents
+          when 'cards'
+            Domains::Cards
           end
 
         if servicer

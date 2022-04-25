@@ -63,5 +63,17 @@ FactoryBot.define do
       activated_at { Time.current }
       status { 'active' }
     end
+
+    trait :with_limit do
+      transient { daily_limit { 0 } }
+      after(:create) do |c, e|
+        create(
+          :limit_restriction,
+          limited_object: c,
+          period: :day,
+          amount_in_cents: e.daily_limit
+        )
+      end
+    end
   end
 end
