@@ -20,6 +20,9 @@ module Limits
 
       if limit_restriction.update(amount_in_cents: amount_in_cents)
         limit_restriction_change.update(processed_at: Time.current)
+        Limits::SyncJob.perform_later(
+          limit_restriction_id: limit_restriction.id
+        )
       end
     end
   end
