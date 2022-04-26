@@ -42,6 +42,7 @@ class PossibleTran < ApplicationRecord
   belongs_to :prediction_item
   belongs_to :transfer, optional: true
   belongs_to :category, optional: true
+  belongs_to :owner, class_name: 'User', optional: true
 
   before_create :set_display_date
   before_create :ensure_category

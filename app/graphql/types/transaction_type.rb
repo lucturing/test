@@ -207,6 +207,10 @@ module Types
           null: true,
           description:
             'The associated object ID thats the source of why this transaction exists. If nil, its from a card or external transaction we didnt originate'
+    field :ownerId,
+          ID,
+          null: true,
+          description: 'The ID of the owner of this transaction'
     field :owner,
           Types::UserType,
           null: true,
