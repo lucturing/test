@@ -3,7 +3,6 @@ module Accounts
     queue_as :urgent
 
     def perform(account_id: nil)
-      return true
       if account_id
         account = Account.find_by(id: account_id)
         if account
