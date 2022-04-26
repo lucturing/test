@@ -40,7 +40,7 @@ module Transactions
           else
             [mrdc_submitted_item, *mrdc_releases, mrdc_remaining_item]
           end
-        when Tran::TRANSFER_TYPE
+        when Tran::TRANSFER_TYPE, Tran::BILLPAY_TYPE
           [xfer_processed_item, tx_posted_item]
         when Tran::INTEREST_TYPE
           [
