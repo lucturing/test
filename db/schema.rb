@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_26_135110) do
+ActiveRecord::Schema.define(version: 2022_04_26_154648) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -847,7 +847,7 @@ ActiveRecord::Schema.define(version: 2022_04_26_135110) do
     t.index ["reminder_date"], name: "index_conversations_on_reminder_date"
     t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
-    t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
+    t.index ["source_type", "source_id", "helpdesk"], name: "index_conversations_on_source_type_and_source_id_and_helpdesk", unique: true
     t.index ["status"], name: "index_conversations_on_status"
   end
 
@@ -1356,6 +1356,8 @@ ActiveRecord::Schema.define(version: 2022_04_26_135110) do
     t.string "period", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "amount_updated_at"
+    t.datetime "last_synced_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"
@@ -1540,6 +1542,7 @@ ActiveRecord::Schema.define(version: 2022_04_26_135110) do
     t.datetime "expired_at"
     t.date "display_date", null: false
     t.integer "owner_id"
+    t.boolean "zeta_ownership", default: false
     t.index ["account_id"], name: "index_possible_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_possible_trans_on_category_id"
@@ -2287,6 +2290,7 @@ ActiveRecord::Schema.define(version: 2022_04_26_135110) do
     t.datetime "fraud_synced_at"
     t.string "temp_email"
     t.datetime "first_name_updated_at"
+    t.datetime "first_successful_transfer_posted_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"

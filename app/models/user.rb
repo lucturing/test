@@ -2,53 +2,54 @@
 #
 # Table name: users
 #
-#  id                            :bigint           not null, primary key
-#  completed_onboarding_at       :datetime
-#  demo                          :boolean          default(FALSE), not null
-#  failed_login_count            :integer          default(0)
-#  failed_two_factor_code_count  :integer          default(0)
-#  features                      :text             default([]), is an Array
-#  first_name_updated_at         :datetime
-#  first_recent_failed_login_at  :datetime
-#  fraud_synced_at               :datetime
-#  ivr_key_1                     :string
-#  ivr_key_2                     :string
-#  last_app_version              :integer
-#  last_ip                       :string
-#  locked_at                     :datetime
-#  locked_by_type                :string
-#  login_locked_at               :datetime
-#  onboarding_status             :string
-#  pending_partner_date_of_birth :date
-#  pending_partner_first_name    :string
-#  pending_partner_last_name     :string
-#  pending_relationship_status   :string
-#  preferences                   :jsonb            not null
-#  previously_recorded_tp_ids    :jsonb            not null
-#  push_balance_updates          :boolean          default(FALSE), not null
-#  push_new_charges              :boolean          default(FALSE), not null
-#  push_partner_alerts           :boolean          default(FALSE), not null
-#  reset_password_code           :integer
-#  rotate_ivr_keys_at            :datetime
-#  seen_ftes                     :text             default([]), is an Array
-#  sent_love_note_at             :datetime
-#  team_name                     :string
-#  temp_email                    :string
-#  timezone                      :string
-#  two_factor_code               :string
-#  two_factor_code_issued_at     :datetime
-#  user_type                     :string           default("primary"), not null
-#  verification_code             :integer
-#  verified_at                   :datetime
-#  created_at                    :datetime         not null
-#  updated_at                    :datetime         not null
-#  archived_tp_id                :string
-#  archived_tp_person_id         :string
-#  cohort_id                     :integer
-#  concierge_id                  :integer
-#  last_seen_content_update_id   :integer
-#  locked_by_id                  :integer
-#  pfm_user_id                   :integer          not null
+#  id                                  :bigint           not null, primary key
+#  completed_onboarding_at             :datetime
+#  demo                                :boolean          default(FALSE), not null
+#  failed_login_count                  :integer          default(0)
+#  failed_two_factor_code_count        :integer          default(0)
+#  features                            :text             default([]), is an Array
+#  first_name_updated_at               :datetime
+#  first_recent_failed_login_at        :datetime
+#  first_successful_transfer_posted_at :datetime
+#  fraud_synced_at                     :datetime
+#  ivr_key_1                           :string
+#  ivr_key_2                           :string
+#  last_app_version                    :integer
+#  last_ip                             :string
+#  locked_at                           :datetime
+#  locked_by_type                      :string
+#  login_locked_at                     :datetime
+#  onboarding_status                   :string
+#  pending_partner_date_of_birth       :date
+#  pending_partner_first_name          :string
+#  pending_partner_last_name           :string
+#  pending_relationship_status         :string
+#  preferences                         :jsonb            not null
+#  previously_recorded_tp_ids          :jsonb            not null
+#  push_balance_updates                :boolean          default(FALSE), not null
+#  push_new_charges                    :boolean          default(FALSE), not null
+#  push_partner_alerts                 :boolean          default(FALSE), not null
+#  reset_password_code                 :integer
+#  rotate_ivr_keys_at                  :datetime
+#  seen_ftes                           :text             default([]), is an Array
+#  sent_love_note_at                   :datetime
+#  team_name                           :string
+#  temp_email                          :string
+#  timezone                            :string
+#  two_factor_code                     :string
+#  two_factor_code_issued_at           :datetime
+#  user_type                           :string           default("primary"), not null
+#  verification_code                   :integer
+#  verified_at                         :datetime
+#  created_at                          :datetime         not null
+#  updated_at                          :datetime         not null
+#  archived_tp_id                      :string
+#  archived_tp_person_id               :string
+#  cohort_id                           :integer
+#  concierge_id                        :integer
+#  last_seen_content_update_id         :integer
+#  locked_by_id                        :integer
+#  pfm_user_id                         :integer          not null
 #
 # Indexes
 #

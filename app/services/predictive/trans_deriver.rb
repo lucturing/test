@@ -40,7 +40,8 @@ module Predictive
         description: 'Deposited Check',
         check_deposit_id: source.id,
         prediction_item: item,
-        amount_in_cents: amount_in_cents
+        amount_in_cents: amount_in_cents,
+        owner_id: source.creator_id
       )
     end
 
@@ -65,7 +66,8 @@ module Predictive
         prediction_item: item,
         amount_in_cents: amount_in_cents,
         name: namer.predictive_name,
-        description: namer.description
+        description: namer.description,
+        owner_id: source.recurring_transfer.present? ? nil : source.creator_id
       )
     end
 
@@ -90,7 +92,8 @@ module Predictive
           name: source.name,
           description: source.description,
           prediction_item: item,
-          amount_in_cents: source.amount_in_cents
+          amount_in_cents: source.amount_in_cents,
+          owner_id: source.owner_id
         )
       end
     end

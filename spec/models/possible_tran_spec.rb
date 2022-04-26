@@ -9,6 +9,7 @@
 #  expired_at         :datetime
 #  name               :string           not null
 #  occurred_at        :date             not null
+#  zeta_ownership     :boolean          default(FALSE)
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  account_id         :integer          not null
