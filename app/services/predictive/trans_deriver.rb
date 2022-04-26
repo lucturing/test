@@ -68,14 +68,16 @@ module Predictive
         name: namer.predictive_name,
         description: namer.description,
         owner_id:
-          if source.recurring_transfer.present? || source.bill_payment.present?
+          if source.recurring_transfer.present? ||
+               source.source&.is_a?(BillPayment)
             nil
           else
             source.creator_id
           end,
         # if the transfer is recurring or bill autopay, zeta did it
         zeta_ownership:
-          source.recurring_transfer.present? || source.bill_payment.present?
+          source.recurring_transfer.present? ||
+            source.source&.is_a?(BillPayment)
       )
     end
 
