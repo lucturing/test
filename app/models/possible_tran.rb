@@ -145,7 +145,7 @@ class PossibleTran < ApplicationRecord
     elsif check_deposit_id
       'CheckDeposit'
     elsif bill_payment_id
-      prediction_item.source&.bill_id ? 'BillPayment' : 'Checkbook'
+      'BillPayment'
     elsif goal_id
       'Goal'
     else
@@ -156,5 +156,9 @@ class PossibleTran < ApplicationRecord
   def source_id
     transfer_id || check_deposit_id || bill_payment_id || goal_id ||
       prediction_item.source_id
+  end
+
+  def owner_avatar_url
+    owner ? owner.profile&.avatar&.url(width: 60, height: 60) : nil
   end
 end
