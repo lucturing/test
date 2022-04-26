@@ -57,7 +57,7 @@ RSpec.describe Canary::Monitors::Cards::LimitSyncChecker do
         expect(ErrorLog.last).to have_attributes(
           message: 'Limit Restrictions have not propagated to TP',
           data: {
-            'ids' => [limit_restriction.id, other_limit_restriction.id]
+            'ids' => [limit_restriction.id, other_limit_restriction.id].sort
           }
         )
       end
