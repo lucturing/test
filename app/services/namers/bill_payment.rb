@@ -12,11 +12,17 @@ module Namers
         source.name
       elsif source.is_a?(Transfer)
         source.bill_payment&.bill&.name
+      else
+        source.bill.name
       end
     end
 
     def predictive_name
       name
+    end
+
+    def description
+      "Due #{source.due_date}"
     end
   end
 end

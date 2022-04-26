@@ -15,7 +15,7 @@ describe Resolvers::Transfers do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      source: create(:bill_payment)
+      source: create(:bill_payment, bill: create(:bill, creator: user))
     )
   end
   let!(:book_xfer) do

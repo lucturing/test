@@ -43,7 +43,7 @@ RSpec.describe Accounts::BalancePresenter do
       account: account,
       amount_in_cents: 234,
       due_date: 1.week.ago,
-      bill_id: bill,
+      bill: bill,
       transaction_appeared_at: 3.days.ago
     )
   end

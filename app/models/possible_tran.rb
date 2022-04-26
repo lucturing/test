@@ -16,6 +16,7 @@
 #  category_id        :integer
 #  check_deposit_id   :integer
 #  goal_id            :integer
+#  owner_id           :integer
 #  prediction_item_id :integer          not null
 #  transfer_id        :integer
 #
@@ -73,14 +74,23 @@ class PossibleTran < ApplicationRecord
 
   def ensure_category
     return if category_id
+    return unless primary_user.present?
     default_category =
       primary_user.categories.find_by(name: Tran::DEFAULT_CATEGORY)
     self.category_id = default_category&.id
   end
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
+  def user_accessible_transfer
+    transfer
+  end
+
   def credit?
     amount_in_cents > 0
+  end
+
+  def interest
+    false
   end
 
   def category_name

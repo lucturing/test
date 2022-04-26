@@ -67,14 +67,11 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
   let!(:bp) { bill.bill_payments.first }
 
   describe '.enqueue_eligible_for_processing' do
-    let!(:bp2) do
-      create(:bill_payment, account: account, due_date: Date.current)
-    end
+    before { bp.update(status: 'pending', due_date: Date.today) }
 
     it 'enqueues a job for eligible bill payments' do
-      bp.completed!
       expect(BillPayments::ProcessorJob).to receive(:perform_later).with(
-        id: bp2.id
+        id: bp.id
       )
       described_class.enqueue_eligible_for_processing
     end
@@ -257,7 +254,8 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           :bill_payment,
           account: account,
           creator: user,
-          due_date: 10.days.from_now
+          due_date: 10.days.from_now,
+          bill: create(:bill)
         )
       expect(bp).to receive(:run_predictions)
       bp.save
@@ -281,7 +279,8 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         account: account,
         creator: user,
         payable: false,
-        due_date: 10.days.from_now
+        due_date: 10.days.from_now,
+        bill: create(:bill)
       )
     end
     let(:pt) { bp2.reload.prediction_items.first.possible_trans.first }
@@ -346,7 +345,10 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
       context 'on create' do
         let(:bp) do
-          build :bill_payment, account: account, due_date: 10.days.from_now
+          build :bill_payment,
+                account: account,
+                due_date: 10.days.from_now,
+                bill: create(:bill)
         end
 
         it 'instruments an event for each account owner' do

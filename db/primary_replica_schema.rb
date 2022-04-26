@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_11_175512) do
+ActiveRecord::Schema.define(version: 2022_04_26_135110) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -265,7 +265,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
     t.datetime "processed_at"
     t.string "source"
     t.string "target", default: "system", null: false
-    t.integer "reportable_identity_id", null: false
+    t.integer "reportable_identity_id"
     t.string "ip_address"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
@@ -779,6 +779,15 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
   end
 
+  create_table "content_blocks", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "content_type", default: "markdown", null: false
+    t.text "content", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["key"], name: "index_content_blocks_on_key", unique: true
+  end
+
   create_table "content_updates", force: :cascade do |t|
     t.string "title", null: false
     t.string "body", null: false
@@ -825,6 +834,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
     t.boolean "product_raised", default: false, null: false
     t.string "status", default: "unread", null: false
     t.boolean "is_welcome", default: false
+    t.date "reminder_date"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
@@ -833,6 +843,8 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
     t.index ["helpdesk_status"], name: "index_conversations_on_helpdesk_status"
     t.index ["label"], name: "index_conversations_on_label"
     t.index ["product_raised"], name: "index_conversations_on_product_raised"
+    t.index ["reminder_date", "status"], name: "index_conversations_on_reminder_date_and_status"
+    t.index ["reminder_date"], name: "index_conversations_on_reminder_date"
     t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
     t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
@@ -1425,6 +1437,37 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
     t.index ["to_id", "to_type"], name: "index_object_migrations_on_to_id_and_to_type", unique: true
   end
 
+  create_table "partner_offer_analytics", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "partner_offer_id"
+    t.string "duuid"
+    t.string "ip_address"
+    t.string "name", null: false
+    t.string "source"
+    t.string "target"
+    t.jsonb "data", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["name"], name: "index_partner_offer_analytics_on_name"
+    t.index ["partner_offer_id"], name: "index_partner_offer_analytics_on_partner_offer_id"
+    t.index ["user_id"], name: "index_partner_offer_analytics_on_user_id"
+  end
+
+  create_table "partner_offers", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "description", null: false
+    t.string "image_url"
+    t.text "body", null: false
+    t.string "cta_url"
+    t.string "cta_copy"
+    t.boolean "active", default: true, null: false
+    t.integer "position"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["active", "position"], name: "index_partner_offers_on_active_and_position"
+  end
+
   create_table "payment_digest_objects", force: :cascade do |t|
     t.bigint "payment_digest_id", null: false
     t.string "payment_type", null: false
@@ -1496,6 +1539,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "expired_at"
     t.date "display_date", null: false
+    t.integer "owner_id"
     t.index ["account_id"], name: "index_possible_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_possible_trans_on_category_id"
@@ -2314,7 +2358,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
   add_foreign_key "teams", "users", column: "creator_id"
 
   create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
-      SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'EST'::text))::timestamp(6) without time zone AS created_at,
+      SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'America/New_York'::text))::timestamp(6) without time zone AS created_at,
       u.id AS user_id,
       (count(app.id) > 0) AS account_app_exists,
       (count(app.id) FILTER (WHERE ((app.status)::text = 'approved'::text)) > 0) AS app_approved,
@@ -2353,7 +2397,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2396,14 +2440,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
           END AS "24 Hours Initiated Fund %",
       ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
       ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
-          CASE
-              WHEN (raw_numbers."Sent Invite" = 0) THEN (0)::double precision
-              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision)
-          END AS "Claimed Invite (from sent) %",
-          CASE
-              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
-              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision)
-          END AS "Claimed Invite (from app submit) %"
+      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Claimed Invite %"
      FROM raw_numbers
     ORDER BY raw_numbers."Application Started" DESC;
   SQL
@@ -2422,7 +2459,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2465,14 +2502,7 @@ ActiveRecord::Schema.define(version: 2022_04_11_175512) do
           END AS "24 Hours Initiated Fund %",
       ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %",
       ((raw_numbers."Sent Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Sent Invite %",
-          CASE
-              WHEN (raw_numbers."Sent Invite" = 0) THEN (0)::double precision
-              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."Sent Invite")::double precision)
-          END AS "Claimed Invite (from sent) %",
-          CASE
-              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
-              ELSE ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Submits")::double precision)
-          END AS "Claimed Invite (from app submit) %"
+      ((raw_numbers."Claimed Invite")::double precision / (raw_numbers."App Starts")::double precision) AS "Claimed Invite %"
      FROM raw_numbers
     ORDER BY raw_numbers."Application Started" DESC;
   SQL

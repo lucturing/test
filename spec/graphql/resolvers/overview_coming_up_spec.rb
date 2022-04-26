@@ -145,32 +145,6 @@ describe Resolvers::OverviewComingUp do
         query overviewComingUp($limit: Int) {
           overviewComingUp(limit: $limit) {
             id
-            transfers {
-              id
-              from {
-                ... on Account {
-                  id
-                }
-                ... on Counterparty {
-                  id
-                }
-                ... on Goal {
-                  id
-                }
-              }
-              to {
-                ... on Account {
-                  id
-                }
-                ... on Counterparty {
-                  id
-                }
-                ... on Goal {
-                  id
-                }
-              }
-              amountInCents
-            }
             possibleTransactions {
               id
               account {
@@ -226,28 +200,6 @@ describe Resolvers::OverviewComingUp do
     let(:response) { query(query_string, variables: {}, context: context) }
 
     it 'should return the expected response' do
-      expect(response.data['overviewComingUp']['transfers']).to match_array [
-                    {
-                      'id' => xfer.id.to_s,
-                      'from' => {
-                        'id' => xfer.from.id.to_s
-                      },
-                      'to' => {
-                        'id' => xfer.to.id.to_s
-                      },
-                      'amountInCents' => xfer.amount_in_cents
-                    },
-                    {
-                      'id' => book_xfer.id.to_s,
-                      'from' => {
-                        'id' => book_xfer.from.id.to_s
-                      },
-                      'to' => {
-                        'id' => book_xfer.to.id.to_s
-                      },
-                      'amountInCents' => book_xfer.amount_in_cents
-                    }
-                  ]
       xfer_pt = xfer.prediction_items.first.possible_trans.first
       expected_one = {
         'id' => xfer_pt.id.to_s,
@@ -356,12 +308,11 @@ describe Resolvers::OverviewComingUp do
         'sourceId' => book_xfer.id.to_s,
         'sourceType' => 'Transfer'
       }
+      expected = [expected_one, expected_two, expected_three]
       possible = response.data['overviewComingUp']['possibleTransactions']
-      expect(possible).to match_array [
-                    expected_one,
-                    expected_two,
-                    expected_three
-                  ]
+
+      # binding.pry
+      expect(possible).to match_array expected
     end
   end
 end

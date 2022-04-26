@@ -16,6 +16,7 @@
 #  category_id        :integer
 #  check_deposit_id   :integer
 #  goal_id            :integer
+#  owner_id           :integer
 #  prediction_item_id :integer          not null
 #  transfer_id        :integer
 #

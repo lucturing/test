@@ -10,15 +10,8 @@ describe Resolvers::Admin::BillPayments do
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end
-
-  let!(:payment) do
-    create(
-      :bill_payment,
-      account: account,
-      creator: user,
-      due_date: 2.days.from_now
-    )
-  end
+  let(:bill) { create(:bill, account: account) }
+  let!(:payment) { bill.bill_payments.first }
 
   describe '#resolve' do
     context 'without an authenticated admin' do
@@ -75,7 +68,7 @@ describe Resolvers::Admin::BillPayments do
             {
               'id' => payment.id.to_s,
               'amountInCents' => payment.amount_in_cents,
-              'billId' => nil
+              'billId' => bill.id.to_s
             }
           ]
         )

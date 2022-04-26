@@ -12,7 +12,6 @@ module BillPayments
 
     def process
       handle_payable if bill_payment.payable?
-      bill.create_upcoming_payments
     rescue ValidationError => e
       log_error(e)
       bill_payment.error!

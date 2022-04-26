@@ -47,15 +47,16 @@ module Transfers
       return unless [to_type, from_type].include? 'Goal'
       direction =
         if from_type == 'Goal'
-          Namers::Transfer::DIRECTIONS[:outgoing]
+          Namers::Transfers::Base::DIRECTIONS[:outgoing]
         else
-          Namers::Transfer::DIRECTIONS[:incoming]
+          Namers::Transfers::Base::DIRECTIONS[:incoming]
         end
-      target = direction == Namers::Transfer::DIRECTIONS[:incoming] ? to : from
+      target =
+        direction == Namers::Transfers::Base::DIRECTIONS[:incoming] ? to : from
       return unless account.subaccounts.active.find_by(id: target.id).present?
 
       amt =
-        if direction == Namers::Transfer::DIRECTIONS[:incoming]
+        if direction == Namers::Transfers::Base::DIRECTIONS[:incoming]
           amount_in_cents
         else
           -amount_in_cents
@@ -91,13 +92,14 @@ module Transfers
         next unless subaccount
 
         name =
-          Namers::Transfer
-            .new(source: transfer)
-            .name(
-              to_override: subaccount,
-              amount_in_cents_override:
-                effect['amount_in_cents'] || amount_in_cents
-            )
+          Namers::Transfer.new(
+            source:
+              Transfer.new(
+                to: subaccount,
+                amount_in_cents: effect['amount_in_cents'] || amount_in_cents,
+                provider: 'zeta_book'
+              )
+          ).name
 
         child =
           Tran.create(
