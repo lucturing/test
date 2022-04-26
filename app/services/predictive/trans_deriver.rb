@@ -67,7 +67,15 @@ module Predictive
         amount_in_cents: amount_in_cents,
         name: namer.predictive_name,
         description: namer.description,
-        owner_id: source.recurring_transfer.present? ? nil : source.creator_id
+        owner_id:
+          if source.recurring_transfer.present? || source.bill_payment.present?
+            nil
+          else
+            source.creator_id
+          end,
+        # if the transfer is recurring or bill autopay, zeta did it
+        zeta_ownership:
+          source.recurring_transfer.present? || source.bill_payment.present?
       )
     end
 
@@ -80,7 +88,8 @@ module Predictive
         description: namer.description,
         bill_payment_id: source.id,
         prediction_item: item,
-        amount_in_cents: -amount_in_cents
+        amount_in_cents: -amount_in_cents,
+        zeta_ownership: false # tracked only bills dont have an ownership indicator
       )
     end
 
