@@ -30,7 +30,7 @@ RSpec.describe Limits::Sync do
                 version: 1,
                 amount: limit_in_dollars,
                 interval: 'rolling',
-                window: 24
+                window: 12
               }
             ]
           }

@@ -145,7 +145,17 @@ module Cards
           name:
             "#{possessive(user.first_name)} #{modality} card #{user.cards.virtual.not_canceled.count + 1}"
         )
-      card_issue_record.update(card_id: card.id) if card.persisted?
+      if card.persisted?
+        card_issue_record.update(card_id: card.id)
+        card.limit_restrictions.each do |lr|
+          Limits::SyncJob.perform_later(limit_restriction_id: lr.id)
+        end
+
+        Canary::Feeder.trigger(
+          'cards.limit_sync_checker',
+          { id: card.id, async: true, wait_until: 2.hours.from_now }
+        )
+      end
       HiddenTemple::Card.new(card: card).upsert
       card
     end

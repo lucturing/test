@@ -54,7 +54,7 @@ module Limits
     def window_in_hours
       case limit_restriction.period
       when LimitRestriction::PERIOD_DAY
-        24
+        12
         # Only daily limits are currently supported for cards
         # when LimitRestriction::PERIOD_WEEK
         #   168
