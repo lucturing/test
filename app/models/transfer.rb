@@ -79,6 +79,7 @@ class Transfer < ApplicationRecord
   include Migratable
 
   CANCELED_STATUS = 'canceled'
+  CLEARED_STATUS = 'cleared'
   ERRORED_STATUS = 'error'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
@@ -156,6 +157,7 @@ class Transfer < ApplicationRecord
   after_create :notify_creator_partner
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
+  after_save :update_bill_payment, if: :from_bill_payment?
 
   def self.external_for_account_on_hold(account:)
     Transfer
@@ -170,7 +172,11 @@ class Transfer < ApplicationRecord
   end
 
   def from_internal_adjustment?
-    source && source.is_a?(InternalAdjustment)
+    source&.is_a?(InternalAdjustment)
+  end
+
+  def from_bill_payment?
+    source&.is_a?(BillPayment)
   end
 
   def valid_provider?
@@ -253,7 +259,7 @@ class Transfer < ApplicationRecord
   end
 
   def editable?
-    processed_at.blank? && !status.in?(COMPLETED_STATUSES)
+    processed_at.blank? && tp_id.blank? && !status.in?(FAILED_STATUSES)
   end
 
   def error_category
@@ -433,6 +439,13 @@ class Transfer < ApplicationRecord
   end
 
   private
+
+  def update_bill_payment
+    if from_bill_payment? &&
+         (notes != source.memo || amount_in_cents != source.amount_in_cents)
+      source.update(memo: notes, amount_in_cents: amount_in_cents)
+    end
+  end
 
   def handle_funding_cancellation
     return if skip_notifications

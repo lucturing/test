@@ -34,7 +34,6 @@ module Resolvers
                 status: [
                   ::BillPayment::PENDING_STATUS,
                   ::BillPayment::PROCESSED_STATUS,
-                  ::BillPayment::COMPLETED_STATUS,
                   ::BillPayment::ERROR_STATUS
                 ],
                 transaction_appeared_at: nil,
