@@ -120,7 +120,7 @@ class BillPayment < ApplicationRecord
 
   def payment_status
     if editable?
-      "You can edit this #{payment_method.possessive} note."
+      "You can edit this #{payment_method} payment's note."
     elsif transfer.blank?
       ''
     elsif error? || transfer.status == Transfer::ERRORED_STATUS ||
