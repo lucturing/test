@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_25_180746) do
+ActiveRecord::Schema.define(version: 2022_04_25_182438) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -834,6 +834,7 @@ ActiveRecord::Schema.define(version: 2022_04_25_180746) do
     t.boolean "product_raised", default: false, null: false
     t.string "status", default: "unread", null: false
     t.boolean "is_welcome", default: false
+    t.date "reminder_date"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
@@ -842,6 +843,8 @@ ActiveRecord::Schema.define(version: 2022_04_25_180746) do
     t.index ["helpdesk_status"], name: "index_conversations_on_helpdesk_status"
     t.index ["label"], name: "index_conversations_on_label"
     t.index ["product_raised"], name: "index_conversations_on_product_raised"
+    t.index ["reminder_date", "status"], name: "index_conversations_on_reminder_date_and_status"
+    t.index ["reminder_date"], name: "index_conversations_on_reminder_date"
     t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
     t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
