@@ -1,0 +1,21 @@
+container{style="background-color: #F8F8F8;"}
+  row
+    columns
+      p Hi #{@user.first_name},
+      br
+      br
+      p This is a reminder that your scheduled recurring #{'payment'.pluralize(@transfers.count)} will be sent to the recipient tomorrow.
+
+      - @transfers.map do |payment|
+        = render partial: 'paysomeone_mailer/payment_detail', locals: { payment: payment, show_frequency: true }
+
+      p To view or cancel your payment, log in to the app.
+
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Log in to app"}
+      spacer{size="16"}
+      p
+       ' Cheers,
+       br
+       ' Zeta Concierge
+      

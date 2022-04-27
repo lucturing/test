@@ -25,4 +25,9 @@ p
   br
   span{style="font-weight:500;"} Est arrival date:
   span
-    |  #{payment.estimated_arrival_dates.from&.strftime('%m/%d/%Y')}—#{payment.estimated_arrival_dates.to&.strftime('%m/%d/%Y')}    
+    |  #{payment.estimated_arrival_dates.from&.strftime('%m/%d/%Y')}—#{payment.estimated_arrival_dates.to&.strftime('%m/%d/%Y')}
+  - if defined?(show_frequency) && show_frequency
+    br
+    span{style="font-weight:500;"} Frequency:
+    span
+      |  #{payment.frequency.humanize.capitalize}
