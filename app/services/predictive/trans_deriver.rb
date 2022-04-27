@@ -58,13 +58,17 @@ module Predictive
         end
 
       namer = Namers::Transfer.new(source: source)
+
+      # used for sign reversal for credit vs debit
+      amount_multiplier = source.to.is_a?(Counterparty) ? -1 : 1
+
       PossibleTran.create(
         account: account,
         occurred_at: source.process_on,
         transfer_id: source.id,
         goal_id: goal&.id,
         prediction_item: item,
-        amount_in_cents: amount_in_cents,
+        amount_in_cents: amount_in_cents * amount_multiplier,
         name: namer.predictive_name,
         description: namer.description,
         owner_id:

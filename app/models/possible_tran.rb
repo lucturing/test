@@ -107,6 +107,10 @@ class PossibleTran < ApplicationRecord
     nil
   end
 
+  def recurring_transfer_frequency
+    transfer&.recurring_transfer&.frequency
+  end
+
   def notes
     Note.none
   end
