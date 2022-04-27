@@ -13,7 +13,7 @@ module Namers
       elsif source.is_a?(Transfer)
         source.bill_payment&.bill&.name
       else
-        source.bill.name
+        source.bill&.name || 'Upcoming Bill'
       end
     end
 
