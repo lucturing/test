@@ -7,6 +7,13 @@ RSpec.describe Cards::UtilizationQuery do
 
   subject { described_class.new(card: card) }
 
+  before do
+    allow(ENV).to receive(:fetch).and_call_original
+    allow(ENV).to receive(:fetch)
+      .with('CARD_LIMIT_RESTRICTIONS', false)
+      .and_return('true')
+  end
+
   describe '#result' do
     it 'returns defaults when limit restrictions dont exist' do
       expect(subject.result).to have_attributes(
