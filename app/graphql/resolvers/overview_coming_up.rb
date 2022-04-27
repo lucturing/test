@@ -5,9 +5,10 @@ module Resolvers
 
     argument :limit, Integer, required: false
     argument :account_id, ID, required: false
+    argument :days_of_lookout, Integer, required: false
     type Types::OverviewComingUpType, null: true
 
-    def resolve(limit: nil, account_id: nil)
+    def resolve(limit: nil, account_id: nil, days_of_lookout: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -35,12 +36,19 @@ module Resolvers
 
       xfers = xfers.limit(limit) if limit
 
+      range =
+        if days_of_lookout
+          Date.current..days_of_lookout.days.from_now.end_of_day
+        else
+          Date.current..account.bill_reserve_window_end
+        end
+
       ptxs =
         if account
           account
             .possible_trans
             .not_expired
-            .where(display_date: Date.current..account.bill_reserve_window_end)
+            .where(display_date: range)
             .order(:display_date)
         else
           PossibleTran.none
