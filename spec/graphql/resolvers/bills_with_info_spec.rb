@@ -68,6 +68,7 @@ describe Resolvers::BillsWithInfo do
                           amount_in_cents: 200_000,
                           bill_counterparty: nil,
                           counterparty: nil,
+                          transfer: nil,
                           bill_payments: [bp],
                           creator: user,
                           deleter: nil,
