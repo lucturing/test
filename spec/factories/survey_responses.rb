@@ -16,34 +16,34 @@
 #
 FactoryBot.define do
   factory :survey_response do
-    survey_version { 'pmf_1' }
+    survey_version { %w[pmf_1 pmf_2].sample }
     association(:user)
 
     trait :with_results do
       results do
         [
           {
-            "order": '1',
-            "prompt":
+            'order': '1',
+            'prompt':
               'How would you feel if you could no longer use Zeta Joint Cards?',
-            "answer": 'Very disappointed'
+            'answer': 'Very disappointed'
           },
           {
-            "order": '2',
-            "prompt":
+            'order': '2',
+            'prompt':
               'What type of people do you think would most benefit from Zeta Joint Cards?',
-            "answer": 'Couples who wanna manage their money easy'
+            'answer': 'Couples who wanna manage their money easy'
           },
           {
-            "order": '3',
-            "prompt":
+            'order': '3',
+            'prompt':
               'What is the main benefit you receive from your app and/or card?',
-            "answer": 'Easy management and visibility of funds'
+            'answer': 'Easy management and visibility of funds'
           },
           {
-            "order": '4',
-            "prompt": 'How can we improve your shared banking experience?',
-            "answer": 'Keep building cool features and improving android'
+            'order': '4',
+            'prompt': 'How can we improve your shared banking experience?',
+            'answer': 'Keep building cool features and improving android'
           }
         ]
       end

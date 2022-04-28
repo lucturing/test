@@ -15,7 +15,7 @@ describe Resolvers::Transfers do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      source: create(:bill_payment, bill: create(:bill, creator: user))
+      source: create(:bill_payment, bill: create(:bill, frequency: 'monthly'))
     )
   end
   let!(:book_xfer) do
@@ -83,6 +83,7 @@ describe Resolvers::Transfers do
                 id
               }
             }
+            frequency
             amountInCents
             eligibleForRetry
             billPayment {
@@ -111,6 +112,7 @@ describe Resolvers::Transfers do
               'to' => {
                 'id' => xfer.to.id.to_s
               },
+              'frequency' => 'monthly',
               'amountInCents' => xfer.amount_in_cents,
               'eligibleForRetry' => false,
               'billPayment' => {
@@ -128,6 +130,7 @@ describe Resolvers::Transfers do
               'to' => {
                 'id' => book_xfer.to.id.to_s
               },
+              'frequency' => 'onetime',
               'amountInCents' => book_xfer.amount_in_cents,
               'eligibleForRetry' => false,
               'billPayment' => nil

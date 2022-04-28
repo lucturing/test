@@ -1,6 +1,6 @@
 stop prettier)
 
-account_ids = Account.fbo.not_closed.where('created_at <= ?', 1.month.ago.end_of_month).pluck(:id)
+account_ids = Account.fbo.not_closed.not_pending_closure.where('created_at <= ?', 1.month.ago.end_of_month).pluck(:id)
 
 accounts_owed_in_cents = {}
 account_ids.map do |id|
@@ -22,6 +22,8 @@ account_ids.map do |id|
   accounts_owed_in_cents[id] = accrued if accrued != 0.0 && accrued > 0
 end; nil
 
+accounts_owed_in_cents.values.sum
+
 internal_adjustments = []
 accounts_owed_in_cents.map do |account_id, interest_amount|
   interest_amount_in_cents = (interest_amount * 100).to_i
@@ -34,7 +36,7 @@ accounts_owed_in_cents.map do |account_id, interest_amount|
       code: 'interest_disbursement',
       amount_in_cents: interest_amount_in_cents,
       source: account,
-      idempotency_key: "interest-disbursement-#{account.id}-2-2021"
+      idempotency_key: "interest-disbursement-#{account.id}-3-2021"
     )
   ia.process
   internal_adjustments << ia

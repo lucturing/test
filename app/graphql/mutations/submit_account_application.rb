@@ -104,19 +104,7 @@ module Mutations
             current_user.partner.completed_onboarding_at || Time.now.utc,
           onboarding_status: User::ONBOARDING_STATUSES[:completed]
         )
-        Analytics::Branch.track_custom(
-          global_id: user.global_id,
-          event: 'ApplicationSubmitted',
-          ip: user.analytics_events.where.not(ip_address: nil).last&.ip_address
-        )
-        Analytics::Facebook.new.log_event(
-          event_name: 'ApplicationSubmitted',
-          user: user
-        )
-        Analytics::Ga.new.log_event(
-          event_name: 'ApplicationSubmitted',
-          user: user
-        )
+
         return(
           OpenStruct.new(
             account_application: account_app,

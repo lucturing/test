@@ -345,11 +345,6 @@ RSpec.describe Transfers::Processor do
         )
       end
 
-      context 'success' do
-        it 'sets the bill payment to sent' do
-          expect { subject.process }.to(change { bp.status }.to('completed'))
-        end
-      end
       context 'error' do
         it 'sets the bill payment to error' do
           account.update(tp_locked: true)

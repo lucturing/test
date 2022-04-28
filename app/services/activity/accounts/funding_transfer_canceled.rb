@@ -16,9 +16,11 @@ module Activity
         convo.user_conversations.create(user_id: user.id)
 
         message = <<~MSG_ONE
-          Hi #{user.first_name}, I noticed you canceled your transfer.  What went wrong? We want to hear about your experience. 
+          Hi there #{user.first_name}!
+          
+          It looks like you canceled your recent transfer to your Zeta account. We understand that things come up, so we wanted to reach out and offer our help! Did you decide not to pursue Zeta after all? Or maybe you're waiting for payday. Whatever the case may be, we are so here for you! Just reply to this message, and we'll respond lickety-split.
 
-          You'll see Zeta's true potential once you start using all the features — we'd love to help you get your account set up. Is there something we can do to make your first deposit easier?
+          For real, though. If there was something that you didn't like about the process, or if it was confusing, let us know. We want to hear about it!
         MSG_ONE
 
         Comment.create!(

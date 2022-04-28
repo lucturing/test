@@ -96,6 +96,7 @@ class Tran < ApplicationRecord
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
   FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/.freeze
+  BILLPAY_TYPE = 'bill_payment'
   TRANSFER_TYPE = 'transfer'
   CHECK_DEPOSIT_TYPE = 'check_deposit'
   CARD_TYPE = 'card'
@@ -194,6 +195,14 @@ class Tran < ApplicationRecord
     nil
   end
 
+  def bill_payment
+    if bill_payment_id.present?
+      BillPayment.find_by(id: bill_payment_id)
+    elsif transfer&.from_bill_payment?
+      transfer.source
+    end
+  end
+
   def set_display_date
     return if display_date
     self.display_date =
@@ -262,12 +271,12 @@ class Tran < ApplicationRecord
   end
 
   def source_type
-    if transfer_id
+    if bill_payment_id
+      'BillPayment'
+    elsif transfer_id
       'Transfer'
     elsif check_deposit_id
       'CheckDeposit'
-    elsif bill_payment_id
-      'BillPayment'
     elsif goal_id
       'Goal'
     else
@@ -280,7 +289,11 @@ class Tran < ApplicationRecord
       INTEREST_TYPE
     elsif internal_adjustment? && amount_in_cents < 0
       FEE_TYPE
-    elsif !internal_adjustment? && transfer_id
+    elsif internal_adjustment? && amount_in_cents >= 0
+      'unknown'
+    elsif transfer&.from_bill_payment?
+      BILLPAY_TYPE
+    elsif transfer_id
       TRANSFER_TYPE
     elsif check_deposit_id
       CHECK_DEPOSIT_TYPE

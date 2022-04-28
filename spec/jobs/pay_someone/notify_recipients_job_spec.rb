@@ -21,29 +21,8 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
     )
   end
 
-  let(:bp) do
-    create(
-      :bill_payment,
-      bill:
-        create(
-          :bill,
-          creator: account.users.first,
-          counterparty: cp,
-          from: account,
-          account: account
-        ),
-      context: PaySomeone::Query::CONTEXT,
-      amount_in_cents: 12_345,
-      account: account,
-      due_date: 10.days.from_now
-    )
-  end
-
   let(:xfer_perform) do
     described_class.new.perform(obj_type: 'Transfer', obj_id: xfer.id)
-  end
-  let(:bp_perform) do
-    described_class.new.perform(obj_type: 'BillPayment', obj_id: bp.id)
   end
 
   it 'enqueues the job' do
@@ -65,17 +44,6 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
 
     xfer_perform
     expect(xfer.reload.counterparty_notified_at).to_not eq nil
-  end
-
-  it 'mails the right mailer for a bill payment' do
-    mailer = BillPaymentMailer.counterparty_notification(bill_payment: bp)
-    expect(mailer).to receive(:deliver)
-    expect(BillPaymentMailer).to receive(:counterparty_notification).with(
-      bill_payment: bp
-    ).and_return mailer
-
-    bp_perform
-    expect(bp.reload.counterparty_notified_at).to_not eq nil
   end
 
   after do

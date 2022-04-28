@@ -23,6 +23,7 @@ class Types::QueryType < Types::BaseObject
   field :checking_transfers_view, resolver: Resolvers::CheckingTransfersView
   field :check_deposit, resolver: Resolvers::CheckDeposit
   field :check_deposits, resolver: Resolvers::CheckDeposits
+  field :content_blocks, resolver: Resolvers::ContentBlocks, null: true
   field :content_updates, resolver: Resolvers::ContentUpdates
   field :conversations, resolver: Resolvers::Conversations
   field :conversation, resolver: Resolvers::Conversation
@@ -43,6 +44,7 @@ class Types::QueryType < Types::BaseObject
   field :payment_completion_estimate,
         resolver: Resolvers::PaymentCompletionEstimate,
         null: true
+  field :partner_offers, resolver: Resolvers::PartnerOffers, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :transfer, resolver: Resolvers::Transfer, null: true

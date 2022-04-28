@@ -15,7 +15,7 @@
 #  index_survey_responses_on_user_id  (user_id)
 #
 class SurveyResponse < ApplicationRecord
-  enum survey_version: { pmf_1: 'pmf_1' }
+  enum survey_version: { pmf_1: 'pmf_1', pmf_2: 'pmf_2' }
   belongs_to :user
 
   after_create :touch_user

@@ -61,6 +61,8 @@ class BillPayment < ApplicationRecord
   CANCELED_STATUS = 'canceled'
   EXPIRED_STATUS = 'expired'
 
+  delegate :frequency, to: :bill, allow_nil: true
+
   belongs_to :account
   belongs_to :bill, optional: true
   belongs_to :bill_counterparty, optional: true
@@ -156,28 +158,49 @@ class BillPayment < ApplicationRecord
 
   def payment_status
     if editable?
-      "You can edit the name, amount or the split for your #{bill&.name} bill."
+      "You can edit this #{payment_method} payment's note."
     elsif transfer.blank?
       ''
-    elsif canceled? ||
-          transfer.status.in?(
-            [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
+    elsif error? || transfer.status == Transfer::ERRORED_STATUS ||
+          (
+            transfer.status == Transfer::CANCELED_STATUS &&
+              !transfer.canceled_by_user?
           )
+      if transfer.error_category == 'funds'
+        'Your balance was below the payment amount. Add funds to Zeta and try again.'
+      else
+        "There was an error with your #{payment_method} payment."
+      end
+    elsif canceled? || transfer.status == Transfer::CANCELED_STATUS
       if payable?
         "This #{payment_method} payment has been canceled. You will need to make this payment directly."
       else
         'This payment has been canceled.'
       end
-    elsif transfer.provider == Transfer::CHECK_ISSUE_KEY && transfer.cleared_at?
-      "This check was cashed on #{transfer.cleared_at.to_s(:month_day_and_year)}."
-    elsif transfer.process_on <= Date.current || transfer.processed_at?
+    elsif transfer.provider == Transfer::CHECK_ISSUE_KEY &&
+          transfer.status == Transfer::CLEARED_STATUS
+      clearance_at =
+        if transfer.cleared_at?
+          " on #{transfer.cleared_at.to_s(:month_day_and_year)}"
+        else
+          ''
+        end
+      "This check was cashed#{clearance_at}."
+    elsif transfer.status.in?(Transfer::FAILED_STATUSES)
+      "There was an error with your #{payment_method} payment."
+    elsif (
+          transfer.provider == Transfer::CHECK_ISSUE_KEY &&
+            transfer.status == 'sent'
+        ) || transfer.process_on <= Date.current || transfer.processed_at?
       arrival_estimate =
         if check?
           "between #{completion_estimator.from.to_s(:month_day_and_year)} and #{completion_estimator.to.to_s(:month_day_and_year)}"
         else
           "on #{completion_estimator.from.to_s(:month_day_and_year)}"
         end
-      "This #{payment_method} payment is already on its way. It's estimated to arrive #{arrival_estimate}"
+      "This #{payment_method} payment is on its way.\nIt's estimated to arrive #{arrival_estimate}."
+    elsif transfer.status.in?(Transfer::COMPLETED_STATUSES)
+      'Here’s a snapshot of your past transfer.'
     end
   end
 
@@ -204,11 +227,15 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
-    return false if canceled? || error?
+    return false if canceled? || error? || completed? || expired?
     return true unless payable?
 
     if transfer.present?
-      return false if transfer.status == 'canceled' || transfer.processed_at?
+      if transfer.status.in?(
+           [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
+         ) || transfer.processed_at?
+        return false
+      end
       transfer.process_on > Date.current && transfer.tp_id.nil?
     else
       true

@@ -28,7 +28,7 @@ module Bills
            .where(bill: bill)
            .where('due_date > ?', Date.current)
            .not_canceled
-           .count == 0
+           .empty?
         i = 0
         while @payments.empty?
           pmt = create_for(payment_schedule[i])

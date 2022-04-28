@@ -42,6 +42,31 @@ RSpec.describe AnalyticsEvent, type: :model do
     end
   end
 
+  describe '#syndicate' do
+    let(:name) { 'name' }
+    let(:event) do
+      create(
+        :analytics_event,
+        name: name,
+        data: {},
+        source: 'ios',
+        target: 'system',
+        user: user
+      )
+    end
+    context 'partner offers' do
+      let(:name) { 'partner-offer-interaction' }
+      it 'proxies to the partner offers handler if it matches' do
+        h = Analytics::Handlers::PartnerOffers.new(analytics_event: event)
+        expect(h).to receive(:process)
+        expect(Analytics::Handlers::PartnerOffers).to receive(:new).with(
+          analytics_event: event
+        ).and_return h
+        event.syndicate
+      end
+    end
+  end
+
   describe '#update_analytics_profile' do
     let(:data) { {} }
     let(:source) { 'ruby' }

@@ -57,6 +57,16 @@ RSpec.describe Transfers::Disburser do
       expect(transfer.source.reload.transaction_appeared_at).to_not eq nil
     end
 
+    it 'does not updates the transaction appeared at on the transfer source if its a billpayment with trans already associated' do
+      transfer.update(
+        source: create(:bill_payment, trans: create_list(:tran, 1))
+      )
+      expect(transfer.transaction_appeared_at).to eq nil
+      subject.process
+      expect(transfer.reload.transaction_appeared_at).to_not eq nil
+      expect(transfer.source.reload.transaction_appeared_at).to eq nil
+    end
+
     it 'triggers the transfer to update its completion estimate now that the transaction is here' do
       expect(subject.transfer).to receive(:update_completion_estimate)
       subject.process

@@ -34,7 +34,6 @@ module Resolvers
                 status: [
                   ::BillPayment::PENDING_STATUS,
                   ::BillPayment::PROCESSED_STATUS,
-                  ::BillPayment::COMPLETED_STATUS,
                   ::BillPayment::ERROR_STATUS
                 ],
                 transaction_appeared_at: nil,
@@ -98,6 +97,7 @@ module Resolvers
                   next_bill_payment: bp,
                   source: nil,
                   counterparty: nil,
+                  transfer: nil,
                   upcoming_or_uncashed_bill_payments: [bp]
                 )
               )
