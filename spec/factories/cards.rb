@@ -51,11 +51,29 @@ FactoryBot.define do
 
     after(:build) { |c| c.user ||= c.account.users.first }
 
-    trait :virtual do
-      modality { :virtual }
-    end
     trait :physical do
-      modality { :physical }
+      modality { CardProduct::PHYSICAL_KEY }
+    end
+
+    trait :virtual do
+      modality { CardProduct::VIRTUAL_KEY }
+    end
+
+    trait :activated do
+      activated_at { Time.current }
+      status { 'active' }
+    end
+
+    trait :with_limit do
+      transient { daily_limit { 0 } }
+      after(:create) do |c, e|
+        create(
+          :limit_restriction,
+          limited_object: c,
+          period: :day,
+          amount_in_cents: e.daily_limit
+        )
+      end
     end
   end
 end

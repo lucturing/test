@@ -674,4 +674,8 @@ class Account < ApplicationRecord
       end
     end
   end
+
+  def override_virtual_card_limits?
+    Limits::Overrides::VirtualCard.new(account: self).applicable?
+  end
 end

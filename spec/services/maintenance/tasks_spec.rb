@@ -304,6 +304,8 @@ RSpec.describe Maintenance::Tasks do
         bills.ensure_upcoming_payments
         fraud_sync.counterparty_checker
         card_events.tran_matchup_checker
+        cards.limit_adjustment_checker
+        cards.limit_sync_checker
       ].map do |task|
         expect(Canary::Feeder).to receive(:trigger).with(task, { async: true })
       end

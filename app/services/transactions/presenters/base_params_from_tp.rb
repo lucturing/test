@@ -40,7 +40,8 @@ module Transactions
           external_trace_id: d.trace_id,
           extended_timestamp: d.extended_timestamp,
           bank_timestamp: bank_timestamp,
-          related_transfer_ids: d.related_transfer_ids || []
+          related_transfer_ids: d.related_transfer_ids || [],
+          temp_card_id: d.card_id
         }
       end
     end

@@ -51,6 +51,7 @@
 #  owner_id                     :bigint
 #  parent_id                    :integer
 #  spend_from_editor_id         :integer
+#  temp_card_id                 :integer
 #  tp_ach_id                    :string
 #  tp_billpay_payment_id        :string
 #  tp_book_id                   :string
