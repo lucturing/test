@@ -60,26 +60,26 @@ describe Resolvers::BillsWithInfo do
               trans: []
             )
           )
-        expect(subject.resolve.to_a).to match_array [
-                      bill,
-                      OpenStruct.new(
-                        Bill.new.attributes.symbolize_keys.merge(
-                          account: nil,
-                          amount_in_cents: 200_000,
-                          bill_counterparty: nil,
-                          counterparty: nil,
-                          bill_payments: [bp],
-                          creator: user,
-                          deleter: nil,
-                          frequency: 'monthly',
-                          id: obj_id,
-                          name: 'Rent/Mortgage',
-                          next_bill_payment: bp,
-                          source: nil,
-                          upcoming_or_uncashed_bill_payments: [bp]
-                        )
-                      )
-                    ]
+        pseudo_bill =
+          OpenStruct.new(
+            Bill.new.attributes.symbolize_keys.merge(
+              account: nil,
+              amount_in_cents: 200_000,
+              bill_counterparty: nil,
+              counterparty: nil,
+              bill_payments: [bp],
+              creator: user,
+              deleter: nil,
+              frequency: 'monthly',
+              id: obj_id,
+              name: 'Rent/Mortgage',
+              next_bill_payment: bp,
+              source: nil,
+              transfer: nil,
+              upcoming_or_uncashed_bill_payments: [bp]
+            )
+          )
+        expect(subject.resolve.to_a).to match_array [bill, pseudo_bill]
       end
 
       it 'doesnt return bills with payments outside the bill reserve range for upcoming' do

@@ -80,7 +80,7 @@ RSpec.describe CheckDeposits::Disburser do
         expect(pd.target).to eq goal
         expect(pd.amount_in_cents).to eq check_deposit.amount_in_cents
         expect(pd.tran).to eq tx
-        expect(pd.process_on).to eq completion_estimate.to_date
+        expect(pd.process_on).to eq Date.today
       end
     end
   end

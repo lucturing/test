@@ -118,7 +118,8 @@ describe Resolvers::Admin::ConversationFilterCounts do
              title: 'TP Responded',
              count: convos.tp_responded.count,
              filterable_value: 'tp responded'
-           }
+           },
+           { title: 'Reminders', count: 0, filterable_value: 'reminder' }
          ]
     end
   end
