@@ -28,7 +28,11 @@ module Mutations
         end
 
         if reminder_date
-          conversation.update(reminder_date: reminder_date)
+          conversation.update(
+            reminder_date: reminder_date,
+            helpdesk: true,
+            code: Conversation::SUPPORT_CODE
+          )
         else
           conversation.update(reminder_date: nil)
         end
