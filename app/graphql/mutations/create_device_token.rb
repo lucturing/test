@@ -32,13 +32,13 @@ module Mutations
             platform: platform,
             name: name
           )
+        current_user.update(
+          push_balance_updates: true,
+          push_new_charges: true,
+          push_partner_alerts: true
+        )
       end
 
-      current_user.update(
-        push_balance_updates: true,
-        push_new_charges: true,
-        push_partner_alerts: true
-      )
       { ok: device_token.persisted? }
     end
   end
