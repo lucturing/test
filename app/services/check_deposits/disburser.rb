@@ -37,7 +37,7 @@ module CheckDeposits
           target: goal,
           tran: tx,
           source: check_deposit,
-          process_on: check_deposit.completion_estimate
+          process_on: Date.today # if the tx is here in fbo land, process it now
         )
       pd.process if pd.process_on <= Date.today
     end

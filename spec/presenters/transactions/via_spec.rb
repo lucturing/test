@@ -69,6 +69,32 @@ RSpec.describe Transactions::Via do
     end
 
     context 'transfers' do
+      context 'bill payment transfer' do
+        let(:bill) do
+          create :bill, :autopay, :skip_payment_creation, creator: user
+        end
+        let(:bill_payment) { create(:bill_payment, bill: bill, payable: true) }
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(
+                     :transfer,
+                     :ach_debit,
+                     account: account,
+                     source: bill_payment
+                   )
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: 'Monthly ACH payment',
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
       context 'one-time transfer' do
         let(:tran) do
           create :tran,

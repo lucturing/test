@@ -33,6 +33,13 @@ module Types
     end
 
     field :frequency, String, null: true
+    def frequency
+      if @object.from_bill_payment?
+        return @object.source.frequency.presence || 'onetime'
+      else
+        @object.frequency
+      end
+    end
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true
     field :limit_type, String, null: true

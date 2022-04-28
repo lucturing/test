@@ -34,6 +34,7 @@ module Types
         @object.bill_payments
       end
     end
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
 
     field :upcoming_or_uncashed_bill_payments,
           [Types::BillPaymentType],
