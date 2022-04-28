@@ -69,7 +69,8 @@ module Transactions
             merchant_location: t.merchant_location,
             support_conversation: t.support_conversation,
             transaction_type: t.transaction_type,
-            status_timeline: t.status_timeline
+            status_timeline: t.status_timeline,
+            zeta_ownership: t.zeta_ownership || false
           )
         end
     end

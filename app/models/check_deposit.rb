@@ -162,7 +162,7 @@ class CheckDeposit < ApplicationRecord
   end
 
   def derived_transaction_name
-    Transactions::Namer.name_from_check_deposit(to: to, status: status)
+    Namers::CheckDeposit.new(source: self).name
   end
 
   def released_amount_in_cents

@@ -9,6 +9,7 @@
 #  expired_at         :datetime
 #  name               :string           not null
 #  occurred_at        :date             not null
+#  zeta_ownership     :boolean          default(FALSE)
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  account_id         :integer          not null
@@ -16,6 +17,7 @@
 #  category_id        :integer
 #  check_deposit_id   :integer
 #  goal_id            :integer
+#  owner_id           :integer
 #  prediction_item_id :integer          not null
 #  transfer_id        :integer
 #
@@ -40,6 +42,7 @@ class PossibleTran < ApplicationRecord
   belongs_to :prediction_item
   belongs_to :transfer, optional: true
   belongs_to :category, optional: true
+  belongs_to :owner, class_name: 'User', optional: true
 
   before_create :set_display_date
   before_create :ensure_category
@@ -58,8 +61,7 @@ class PossibleTran < ApplicationRecord
       Notifications::Event.instrument(
         Notifications::Event::POSSIBLE_TRAN_MODIFIED,
         id: id,
-        user_id: user_id,
-        account_id: account.id
+        user_id: user_id
       )
     end
   end
@@ -72,45 +74,21 @@ class PossibleTran < ApplicationRecord
     account.users.first
   end
 
-  def credit?
-    !debit?
-  end
-
-  def debit?
-    amount_in_cents < 0
-  end
-
   def ensure_category
     return if category_id
+    return unless primary_user.present?
     default_category =
-      primary_user&.categories&.find_by(name: Tran::DEFAULT_CATEGORY)
+      primary_user.categories.find_by(name: Tran::DEFAULT_CATEGORY)
     self.category_id = default_category&.id
   end
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
-
-  def transaction_type
-    'unknown'
-  end
-
-  def support_conversation
-    nil
-  end
-
-  def merchant_location
-    nil
-  end
-
-  def status_timeline
-    []
-  end
-
-  def card
-    nil
-  end
-
   def user_accessible_transfer
-    transfer&.source_type == InternalAdjustment.name ? nil : transfer
+    transfer
+  end
+
+  def credit?
+    amount_in_cents > 0
   end
 
   def interest
@@ -125,20 +103,20 @@ class PossibleTran < ApplicationRecord
     'purchase'
   end
 
+  def merchant_hold_expires_at
+    nil
+  end
+
+  def recurring_transfer_frequency
+    transfer&.recurring_transfer&.frequency
+  end
+
   def notes
     Note.none
   end
 
   def originated_bills
     Bill.none
-  end
-
-  def owner_id
-    nil
-  end
-
-  def ownership
-    'shared'
   end
 
   def pending
@@ -165,17 +143,13 @@ class PossibleTran < ApplicationRecord
     name
   end
 
-  def interest
-    false
-  end
-
   def source_type
     if transfer_id
       'Transfer'
     elsif check_deposit_id
       'CheckDeposit'
     elsif bill_payment_id
-      prediction_item.source&.bill_id ? 'BillPayment' : 'Checkbook'
+      'BillPayment'
     elsif goal_id
       'Goal'
     else
@@ -186,5 +160,9 @@ class PossibleTran < ApplicationRecord
   def source_id
     transfer_id || check_deposit_id || bill_payment_id || goal_id ||
       prediction_item.source_id
+  end
+
+  def owner_avatar_url
+    owner ? owner.profile&.avatar&.url(width: 60, height: 60) : nil
   end
 end

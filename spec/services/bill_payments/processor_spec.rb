@@ -101,6 +101,10 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
       let(:payable) { false }
       let(:bill) { create(:bill) }
 
+      it 'doesnt update the payments status' do
+        expect { subject.process }.to_not change { bill_payment.status }
+      end
+
       it 'asks the parent bill to create the next payment' do
         expect(bill_payment.bill).to receive(:create_upcoming_payments)
         subject.process

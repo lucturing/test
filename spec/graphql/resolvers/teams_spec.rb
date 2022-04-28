@@ -84,29 +84,26 @@ describe Resolvers::Teams do
 
     it 'should return the expected response for a scheduled payment' do
       teams = response.data['teams']
-      expect(teams).to eq(
-        [
-          {
-            'id' => team.id.to_s,
-            'name' => team.name,
-            'featureLimited' => false,
-            'members' => [
-              { 'firstName' => user.first_name },
-              { 'firstName' => user.partner.first_name }
-            ],
-            'bankClient' => 'fbo',
-            'accounts' => [{ 'id' => fbo_account.id.to_s }]
-          },
-          {
-            'id' => limited_team.id.to_s,
-            'name' => limited_team.name,
-            'featureLimited' => true,
-            'bankClient' => 'miser',
-            'members' => [{ 'firstName' => user.first_name }],
-            'accounts' => [{ 'id' => user.accounts.miser.first.id.to_s }]
-          }
-        ]
-      )
+      team1 = {
+        'id' => team.id.to_s,
+        'name' => team.name,
+        'featureLimited' => false,
+        'members' => [
+          { 'firstName' => user.first_name },
+          { 'firstName' => user.partner.first_name }
+        ],
+        'bankClient' => 'fbo',
+        'accounts' => [{ 'id' => fbo_account.id.to_s }]
+      }
+      team2 = {
+        'id' => limited_team.id.to_s,
+        'name' => limited_team.name,
+        'featureLimited' => true,
+        'bankClient' => 'miser',
+        'members' => [{ 'firstName' => user.first_name }],
+        'accounts' => [{ 'id' => user.accounts.miser.first.id.to_s }]
+      }
+      expect(teams).to match_array([team1, team2])
     end
   end
 end

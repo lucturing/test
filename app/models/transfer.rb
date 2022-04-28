@@ -212,35 +212,6 @@ class Transfer < ApplicationRecord
     self
   end
 
-  def derived_transaction_name(credit: nil)
-    Transactions::Namer.name_from_transfer(
-      to: to,
-      from: from,
-      direction:
-        if credit.nil?
-          transaction_naming_direction
-        else
-          if credit
-            Transactions::Namer::DIRECTIONS[:incoming]
-          else
-            Transactions::Namer::DIRECTIONS[:outgoing]
-          end
-        end,
-      amount_in_cents: amount_in_cents,
-      status: status
-    )
-  end
-
-  def transaction_naming_direction
-    if internal_book?
-      Transactions::Namer::DIRECTIONS[:internal]
-    elsif account_direction == 'debit'
-      Transactions::Namer::DIRECTIONS[:outgoing]
-    elsif account_direction == 'credit'
-      Transactions::Namer::DIRECTIONS[:incoming]
-    end
-  end
-
   # If money is leaving the account, its debit
   # if money is entering the account, its credit
   # zeta_book operates inversely
@@ -436,6 +407,10 @@ class Transfer < ApplicationRecord
     return false if other_funding_xfer_exists
 
     amount_in_cents > Tran::MICRODEPOSIT_THRESHOLD
+  end
+
+  def paysomeone?
+    context == 'paysomeone'
   end
 
   private

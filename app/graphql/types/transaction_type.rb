@@ -152,7 +152,7 @@ module Types
           null: true,
           description: 'If the ownership is personal or partner'
     def ownership
-      return 'zeta' if @object.interest
+      return 'zeta' if @object.zeta_ownership
       return 'shared' unless @object&.owner_id && current_user&.id
       current_user.id == @object.owner_id ? 'personal' : 'partner'
     end
@@ -207,6 +207,10 @@ module Types
           null: true,
           description:
             'The associated object ID thats the source of why this transaction exists. If nil, its from a card or external transaction we didnt originate'
+    field :ownerId,
+          ID,
+          null: true,
+          description: 'The ID of the owner of this transaction'
     field :owner,
           Types::UserType,
           null: true,

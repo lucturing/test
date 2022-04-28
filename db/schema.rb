@@ -847,7 +847,7 @@ ActiveRecord::Schema.define(version: 2022_04_28_185126) do
     t.index ["reminder_date"], name: "index_conversations_on_reminder_date"
     t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
-    t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
+    t.index ["source_type", "source_id", "helpdesk"], name: "index_conversations_on_source_type_and_source_id_and_helpdesk", unique: true
     t.index ["status"], name: "index_conversations_on_status"
   end
 
@@ -1541,6 +1541,8 @@ ActiveRecord::Schema.define(version: 2022_04_28_185126) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "expired_at"
     t.date "display_date", null: false
+    t.integer "owner_id"
+    t.boolean "zeta_ownership", default: false
     t.index ["account_id"], name: "index_possible_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_possible_trans_on_category_id"
@@ -2289,6 +2291,7 @@ ActiveRecord::Schema.define(version: 2022_04_28_185126) do
     t.datetime "fraud_synced_at"
     t.string "temp_email"
     t.datetime "first_name_updated_at"
+    t.datetime "first_successful_transfer_posted_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
@@ -2399,7 +2402,7 @@ ActiveRecord::Schema.define(version: 2022_04_28_185126) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2461,7 +2464,7 @@ ActiveRecord::Schema.define(version: 2022_04_28_185126) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

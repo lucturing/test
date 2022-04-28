@@ -78,7 +78,7 @@ module Transferrable
         )
       elsif provider && provider == derived_provider
         # continue
-      elsif provider && provider != derived_provider
+      elsif provider && provider != derived_provider && provider != 'unknown'
         unless ENV['SERVER_ENV'] == 'preprod'
           if persisted?
             ErrorLog.create(

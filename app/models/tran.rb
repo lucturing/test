@@ -337,6 +337,10 @@ class Tran < ApplicationRecord
     interest
   end
 
+  def zeta_ownership
+    interest
+  end
+
   def update_status_timeline
     self.status_timeline =
       Transactions::StatusTimeline::Deriver.new(tran: self).timeline

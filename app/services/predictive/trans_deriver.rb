@@ -17,19 +17,18 @@ module Predictive
 
     def process
       return unless source
-      return spawn_check_deposit if source_type == 'CheckDeposit'
-
-      if source_type == 'Transfer'
-        if source.provider == Transfer::ZETA_BOOK_KEY
-          return spawn_book_transfer_tx
-        else
-          return spawn_external_transfer_tx
-        end
+      return if item.possible_trans.present?
+      if source.is_a?(CheckDeposit)
+        spawn_check_deposit
+      elsif source.is_a?(Transfer)
+        spawn_transfer
+      elsif source.is_a?(Tran) && code == 'paycheck'
+        spawn_paycheck
+      elsif source.is_a?(BillPayment)
+        spawn_bill_payment
+      else
+        return nil
       end
-
-      return spawn_paycheck if source_type == 'Tran' && code == 'paycheck'
-      return spawn_bill_payment if source_type == 'BillPayment'
-      return nil
     end
 
     def spawn_check_deposit
@@ -37,76 +36,66 @@ module Predictive
       PossibleTran.create(
         account: account,
         occurred_at: source.completion_estimate || 1.day.from_now,
-        name: 'Mobile Check Deposit',
+        name: Namers::CheckDeposit.new(source: source).predictive_name,
         description: 'Deposited Check',
         check_deposit_id: source.id,
         prediction_item: item,
-        amount_in_cents: amount_in_cents
+        amount_in_cents: amount_in_cents,
+        owner_id: source.creator_id
       )
     end
 
-    def spawn_book_transfer_tx
-      return false if item.possible_trans.present?
-      unless source.to.is_a?(Subaccount) || source.from.is_a?(Subaccount)
-        return false
-      end
-      goal = source.to.is_a?(Subaccount) ? source.to : source.from
-      tx =
-        PossibleTran.new(
-          account: account,
-          occurred_at: source.process_on,
-          transfer_id: source.id,
-          goal_id: goal.id,
-          prediction_item: item,
-          amount_in_cents: amount_in_cents
-        )
-      tx.name =
-        "From #{
-          if source.from.respond_to?(:nickname)
-            source.from.nickname
-          else
-            source.from.name
-          end
-        } > #{
-          source.to.respond_to?(:nickanme) ? source.to.nickname : source.to.name
-        }"
-      tx.save!
-    end
+    def spawn_transfer
+      return unless source.is_a?(Transfer)
 
-    def spawn_external_transfer_tx
-      return false if item.possible_trans.present?
-      occurrence_date =
-        if amount_type == 'credit'
-          source.completion_estimate || 5.days.from_now
+      goal =
+        if source.to.is_a?(Subaccount)
+          source.to
+        elsif source.from.is_a?(Subaccount)
+          source.from
         else
-          source.process_on
+          nil
         end
 
-      tx =
-        PossibleTran.new(
-          account: account,
-          occurred_at: occurrence_date,
-          transfer_id: source.id,
-          prediction_item: item,
-          amount_in_cents:
-            amount_type == 'credit' ? amount_in_cents : -amount_in_cents
-        )
-      transfer_processor = Transactions::Processors::Transfer.new(tx: tx)
-      tx.name = transfer_processor.name
-      tx.description = transfer_processor.description
-      tx.save
+      namer = Namers::Transfer.new(source: source)
+
+      # used for sign reversal for credit vs debit
+      amount_multiplier = source.to.is_a?(Counterparty) ? -1 : 1
+
+      PossibleTran.create(
+        account: account,
+        occurred_at: source.process_on,
+        transfer_id: source.id,
+        goal_id: goal&.id,
+        prediction_item: item,
+        amount_in_cents: amount_in_cents * amount_multiplier,
+        name: namer.predictive_name,
+        description: namer.description,
+        owner_id:
+          if source.recurring_transfer.present? ||
+               source.source&.is_a?(BillPayment)
+            nil
+          else
+            source.creator_id
+          end,
+        # if the transfer is recurring or bill autopay, zeta did it
+        zeta_ownership:
+          source.recurring_transfer.present? ||
+            source.source&.is_a?(BillPayment)
+      )
     end
 
     def spawn_bill_payment
-      return false if item.possible_trans.present?
+      namer = Namers::BillPayment.new(source: source)
       PossibleTran.create(
         account: account,
         occurred_at: source.due_date,
-        name: "#{source.bill ? source.bill.name : 'Bill'} Payment",
-        description: "Due #{source.due_date}",
+        name: namer.predictive_name,
+        description: namer.description,
         bill_payment_id: source.id,
         prediction_item: item,
-        amount_in_cents: -amount_in_cents
+        amount_in_cents: -amount_in_cents,
+        zeta_ownership: false # tracked only bills dont have an ownership indicator
       )
     end
 
@@ -118,7 +107,8 @@ module Predictive
           name: source.name,
           description: source.description,
           prediction_item: item,
-          amount_in_cents: source.amount_in_cents
+          amount_in_cents: source.amount_in_cents,
+          owner_id: source.owner_id
         )
       end
     end

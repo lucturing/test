@@ -13,10 +13,7 @@ module Resolvers
         end
 
         payments =
-          ::BillPayment
-            .where(account_id: account_id)
-            .where(bill_id: nil)
-            .order(due_date: :desc)
+          ::BillPayment.where(account_id: account_id).order(due_date: :desc)
 
         OpenStruct.new(
           payments: payments.paginate(page: page, per_page: PER_PAGE),

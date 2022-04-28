@@ -1,0 +1,168 @@
+require 'rails_helper'
+
+RSpec.describe Namers::Transfer do
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+  let(:goal) do
+    create(:goal, account: account, creator: user, user_ids: account.user_ids)
+  end
+  let(:counterparty) do
+    create(
+      :counterparty,
+      creator: user,
+      name: 'Bank',
+      plaid_institution_name: 'Bank'
+    )
+  end
+  let(:recurring_xfer) do
+    create(
+      :recurring_transfer,
+      from: counterparty,
+      to: account,
+      amount_in_cents: 10_000,
+      day_one: Date.current.day,
+      starts_at: Date.current,
+      creator: user,
+      frequency: 'monthly'
+    )
+  end
+  let(:xfer) do
+    create(
+      :transfer,
+      from: counterparty,
+      to: account,
+      creator: user,
+      amount_in_cents: 10_000,
+      recurring_transfer_id: recurring_xfer.id
+    )
+  end
+
+  let(:subject) { described_class.new(source: xfer) }
+
+  describe '#name' do
+    context 'internal adjustments' do
+      let(:internal_account) { create(:internal_account) }
+      let(:ia) do
+        create(
+          :internal_adjustment,
+          from: internal_account,
+          to: account,
+          amount_in_cents: 25_00,
+          code: 'other'
+        )
+      end
+
+      let(:xfer) do
+        create(
+          :transfer,
+          from: internal_account,
+          to: account,
+          creator: user,
+          amount_in_cents: 50_00,
+          root_adjustment: ia
+        )
+      end
+
+      it 'proxies to the IA namer' do
+        namer = Namers::Transfers::InternalAdjustment.new(transfer: xfer)
+        expect(namer).to receive(:name).and_call_original
+        expect(Namers::Transfers::InternalAdjustment).to receive(:new).with(
+          transfer: xfer,
+          tx: nil
+        ).and_return namer
+        subject.name
+      end
+    end
+  end
+
+  describe '#description' do
+    it 'returns the correct string for a recurring transfer' do
+      expect(
+        subject.description
+      ).to eq "#{user.first_name.possessive} monthly transfer from Bank to Available to Spend"
+    end
+
+    it 'returns the correct string when theres no recurring' do
+      xfer.update(recurring_transfer_id: nil)
+      expect(
+        subject.description
+      ).to eq "#{user.first_name.possessive} transfer from Bank to Available to Spend"
+    end
+
+    it 'uses the correct possessive' do
+      user.pfm_user.update(first_name: 'Jess')
+      expect(
+        subject.description
+      ).to eq "Jess' monthly transfer from Bank to Available to Spend"
+    end
+  end
+
+  describe '#from_name' do
+    it 'returns the expected name for a counterparty' do
+      expect(subject.from_name).to eq counterparty.plaid_institution_name
+    end
+
+    it 'returns the expected name for a goal' do
+      xfer.from = goal
+      xfer.to = counterparty
+      expect(subject.from_name).to eq goal.nickname
+    end
+
+    it 'returns the expected name for the root account' do
+      xfer.from = account
+      xfer.to = counterparty
+      expect(subject.from_name).to eq 'Available to Spend'
+    end
+  end
+
+  describe '#to_name' do
+    it 'returns Zeta for multiple disbursements' do
+      xfer.disbursements.create(
+        effects: [
+          { to_id: account.id, to_type: 'Account', amount_in_cents: 100 },
+          { to_id: account.id, to_type: 'Account', amount_in_cents: 150 }
+        ]
+      )
+      expect(subject.to_name).to eq 'Zeta'
+    end
+
+    it 'returns the expected name for a counterparty' do
+      xfer.from = account
+      xfer.to = counterparty
+      expect(subject.to_name).to eq counterparty.plaid_institution_name
+    end
+
+    it 'returns the expected name for a goal' do
+      xfer.from = counterparty
+      xfer.to = goal
+      expect(subject.to_name).to eq goal.nickname
+    end
+
+    it 'returns the expected name for the root account' do
+      xfer.from = counterparty
+      xfer.to = account
+      expect(subject.to_name).to eq 'Available to Spend'
+    end
+
+    context 'for a credit transfer to a goal as a single disbursement' do
+      it 'returns the correct name' do
+        xfer.disbursements.destroy_all
+        goal =
+          create(
+            :goal,
+            creator: xfer.creator,
+            user_ids: [xfer.creator_id],
+            nickname: 'My Goal'
+          )
+        disb =
+          xfer.disbursements.create!(
+            effects: [{ to_id: goal.id, to_type: 'Goal' }],
+            creator: xfer.creator
+          )
+        expect(subject.to_name).to eq 'My Goal'
+      end
+    end
+  end
+end

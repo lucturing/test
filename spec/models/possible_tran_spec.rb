@@ -9,6 +9,7 @@
 #  expired_at         :datetime
 #  name               :string           not null
 #  occurred_at        :date             not null
+#  zeta_ownership     :boolean          default(FALSE)
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  account_id         :integer          not null
@@ -16,6 +17,7 @@
 #  category_id        :integer
 #  check_deposit_id   :integer
 #  goal_id            :integer
+#  owner_id           :integer
 #  prediction_item_id :integer          not null
 #  transfer_id        :integer
 #
