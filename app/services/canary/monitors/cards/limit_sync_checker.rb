@@ -9,6 +9,8 @@ module Canary
         end
 
         def process
+          return if card&.physical?
+
           if unsynced_limits.present?
             Escalations::Sre.notify(
               "#{unsynced_limits.count} limit restriction(s) have not propagated to TP",
