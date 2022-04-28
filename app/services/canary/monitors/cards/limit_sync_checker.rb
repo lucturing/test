@@ -43,6 +43,7 @@ module Canary
               LimitRestriction
                 .where(query_conditions)
                 .where(
+                  limited_object_type: Card.name,
                   id:
                     Card
                       .virtual
