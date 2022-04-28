@@ -8,15 +8,6 @@ module Limits
     end
 
     def process
-      upserter =
-        if limited_object.is_a?(Account)
-          Limits::Upserters::Account
-        elsif limited_object.is_a?(Card)
-          Limits::Upserters::Card
-        else
-          nil
-        end
-
       if upserter
         upserter.new(obj: limited_object, context: context).process
       else
@@ -24,8 +15,17 @@ module Limits
       end
     end
 
-    def handle_card
-      true
+    private
+
+    def upserter
+      @upserter ||=
+        if limited_object.is_a?(Account)
+          Limits::Upserters::Account
+        elsif limited_object.is_a?(Card)
+          Limits::Upserters::Card
+        else
+          nil
+        end
     end
 
     def handle_unsupported

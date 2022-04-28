@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_18_163108) do
+ActiveRecord::Schema.define(version: 2022_04_25_182438) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -834,6 +834,7 @@ ActiveRecord::Schema.define(version: 2022_04_18_163108) do
     t.boolean "product_raised", default: false, null: false
     t.string "status", default: "unread", null: false
     t.boolean "is_welcome", default: false
+    t.date "reminder_date"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
@@ -842,6 +843,8 @@ ActiveRecord::Schema.define(version: 2022_04_18_163108) do
     t.index ["helpdesk_status"], name: "index_conversations_on_helpdesk_status"
     t.index ["label"], name: "index_conversations_on_label"
     t.index ["product_raised"], name: "index_conversations_on_product_raised"
+    t.index ["reminder_date", "status"], name: "index_conversations_on_reminder_date_and_status"
+    t.index ["reminder_date"], name: "index_conversations_on_reminder_date"
     t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
     t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
@@ -1353,6 +1356,8 @@ ActiveRecord::Schema.define(version: 2022_04_18_163108) do
     t.string "period", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "amount_updated_at"
+    t.datetime "last_synced_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"
@@ -2393,7 +2398,7 @@ ActiveRecord::Schema.define(version: 2022_04_18_163108) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2455,7 +2460,7 @@ ActiveRecord::Schema.define(version: 2022_04_18_163108) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

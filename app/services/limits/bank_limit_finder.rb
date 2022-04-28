@@ -33,6 +33,8 @@ module Limits
       get_limited_amount
     end
 
+    private
+
     def account
       if obj.is_a?(Account)
         obj
@@ -56,15 +58,29 @@ module Limits
     end
 
     def get_limited_amount
-      field = "#{account.risk_score}_#{period}_#{limit_type}_limit"
-
-      if bank.respond_to?(field.to_sym)
-        bank.send(field)
+      if override&.applicable?
+        return override.amount_in_cents
       else
-        raise LimitNotFoundError.new(
-                "Bank ##{bank.id} does not define #{field}"
-              )
+        field = "#{account.risk_score}_#{period}_#{limit_type}_limit"
+
+        if bank.respond_to?(field.to_sym)
+          bank.send(field)
+        else
+          raise LimitNotFoundError.new(
+                  "Bank ##{bank.id} does not define #{field}"
+                )
+        end
       end
+    end
+
+    def override
+      @override ||=
+        case obj
+        when Card
+          Limits::Overrides::VirtualCard.new(account: account) if obj.virtual?
+        else
+          nil
+        end
     end
   end
 end

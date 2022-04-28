@@ -20,6 +20,20 @@ module Limits
 
       if limit_restriction.update(amount_in_cents: amount_in_cents)
         limit_restriction_change.update(processed_at: Time.current)
+        Limits::SyncJob.perform_later(
+          limit_restriction_id: limit_restriction.id
+        )
+        if limit_restriction.limited_object.is_a?(Card) &&
+             limit_restriction.limited_object.virtual?
+          Canary::Feeder.trigger(
+            'cards.limit_sync_checker',
+            {
+              id: limit_restriction.limited_object.id,
+              async: true,
+              wait_until: 2.hours.from_now
+            }
+          )
+        end
       end
     end
   end

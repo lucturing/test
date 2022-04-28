@@ -53,12 +53,11 @@ class Card < ApplicationRecord
   TERMINATION_REASONS = %w[damaged lost stolen other]
   DEFAULT_MODALITY = 'physical'
 
-  AUTOMATED_CARD_LIMIT = 500_00 # $500
-
   belongs_to :account
   belongs_to :user
   belongs_to :card_product, optional: true
   has_many :card_events
+  has_many :limit_restrictions, as: :limited_object
 
   delegate :vault_client, to: :account
 

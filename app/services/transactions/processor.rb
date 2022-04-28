@@ -21,6 +21,7 @@ module Transactions
     def process
       Enricher.new(transactions: transactions, account: account).process
 
+      update_virtual_card_limit_restrictions
       update_account_timestamps
       trigger_webhooks
       handle_notifications
@@ -141,6 +142,18 @@ module Transactions
             api_client_id: api_client_id
           )
         end
+    end
+
+    def update_virtual_card_limit_restrictions
+      return if account.initially_funded_at?
+
+      if transactions.direct_deposit.not_microdeposit.exists?
+        Limits::UpdateVirtualCardLimitJob.perform_later(account_id: account.id)
+      elsif transactions.not_microdeposit.exists?
+        Limits::UpdateVirtualCardLimitJob
+          .set(wait: 24.hours)
+          .perform_later(account_id: account.id)
+      end
     end
   end
 end

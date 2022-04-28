@@ -106,6 +106,8 @@ FactoryBot.define do
             standard_day_check_issue_limit: 1_000_000,
             standard_day_mrdc_limit: 0,
             standard_day_wire_limit: 1_000_000,
+            standard_day_physical_card_limit: 1_000_000,
+            standard_day_virtual_card_limit: 1_000_000,
             standard_week_ach_debit_limit: 2_000_000,
             standard_week_ach_credit_limit: 2_000_000,
             standard_week_check_issue_limit: 1_000_000,

@@ -4,6 +4,8 @@
 #
 #  id                  :bigint           not null, primary key
 #  amount_in_cents     :integer          not null
+#  amount_updated_at   :datetime
+#  last_synced_at      :datetime
 #  limit_type          :string           not null
 #  limited_object_type :string           not null
 #  period              :string           not null
@@ -26,15 +28,20 @@ RSpec.describe LimitRestriction, type: :model do
   let(:now) { Time.current }
 
   let(:limit_restriction) do
-    described_class.create(
-      limited_object: limited_object,
-      activate_on: now,
-      deactivate_on: 1.days.from_now,
-      deactivated_at: nil
-    )
+    create :limit_restriction, period: :day, amount_in_cents: 100_00
   end
 
   it { should belong_to(:limited_object) }
+
+  it 'stores when amount changes' do
+    expect { limit_restriction.update(period: 'week') }.to_not(
+      change { limit_restriction.reload.amount_updated_at }
+    )
+
+    expect { limit_restriction.update(amount_in_cents: 200_00) }.to(
+      change { limit_restriction.reload.amount_updated_at }
+    )
+  end
 
   describe '.limited_limit_type?' do
     it 'returns true if the type is in the limited limit types' do
