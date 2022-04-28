@@ -97,6 +97,7 @@ module Resolvers
                   next_bill_payment: bp,
                   source: nil,
                   counterparty: nil,
+                  transfer: nil,
                   upcoming_or_uncashed_bill_payments: [bp]
                 )
               )
