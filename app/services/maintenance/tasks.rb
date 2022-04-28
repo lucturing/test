@@ -168,6 +168,8 @@ module Maintenance
         bills.ensure_upcoming_payments
         fraud_sync.counterparty_checker
         card_events.tran_matchup_checker
+        cards.limit_adjustment_checker
+        cards.limit_sync_checker
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 

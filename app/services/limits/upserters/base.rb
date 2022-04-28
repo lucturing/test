@@ -16,13 +16,24 @@ module Limits
             period: limit_restriction.period
           )
         return true if limit_restriction.amount_in_cents == amount
-        Limits::RestrictionUpdater.new(
-          limit_restriction: limit_restriction,
-          amount_in_cents: amount,
-          notes: "#{obj.class} risk score updated to #{obj.risk_score}",
-          creator: Admin.system_account,
-          process_on: Date.current
-        ).process
+
+        if obj.respond_to?(:risk_score)
+          Limits::RestrictionUpdater.new(
+            limit_restriction: limit_restriction,
+            amount_in_cents: amount,
+            notes: "#{obj.class} risk score updated to #{obj.risk_score}",
+            creator: Admin.system_account,
+            process_on: Date.current
+          ).process
+        else
+          Limits::RestrictionUpdater.new(
+            limit_restriction: limit_restriction,
+            amount_in_cents: amount,
+            notes: "#{obj.class} limit restriction updated to #{amount}",
+            creator: Admin.system_account,
+            process_on: Date.current
+          ).process
+        end
       end
 
       def create(type, period)
@@ -34,19 +45,36 @@ module Limits
           )
 
         begin
-          LimitRestriction.create(
-            limited_object: obj,
-            limit_type: type,
-            amount_in_cents: limit_amount,
-            period: period
-          )
-          SystemLog.create(
-            context: 'info',
-            event: "#{obj.class.to_s.downcase}_limit_restriction_setup",
-            message:
-              "Limit Restriction for #{type} for #{period} has been created",
-            object: obj
-          )
+          lr =
+            LimitRestriction.create(
+              limited_object: obj,
+              limit_type: type,
+              amount_in_cents: limit_amount,
+              period: period
+            )
+          if lr.persisted?
+            SystemLog.create(
+              context: 'info',
+              event: "#{obj.class.to_s.downcase}_limit_restriction_setup",
+              message:
+                "Limit Restriction for #{type} for #{period} has been created",
+              object: obj
+            )
+          else
+            ErrorLog.create(
+              location: "#{self.class.name}#process",
+              message: 'LimitRestriction creation failed',
+              data: {
+                limited_object_class: obj.class.name,
+                limited_object_id: obj.id,
+                period: period,
+                limit_type: type,
+                errors: lr.errors.full_messages
+              },
+              escalation: 'sre',
+              source: obj
+            )
+          end
         rescue ActiveRecord::RecordNotUnique
           if LimitRestriction.exists?(
                limited_object: obj,
@@ -56,10 +84,10 @@ module Limits
             true # already exists
           else
             ErrorLog.create(
-              location: "#{self.class}#process",
+              location: "#{self.class.name}#process",
               message: 'LimitRestriction creation failed',
               data: {
-                limited_object_class: obj.class,
+                limited_object_class: obj.class.name,
                 limited_object_id: obj.id,
                 period: period,
                 limit_type: type

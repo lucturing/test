@@ -1,6 +1,6 @@
 module Cards
   class UtilizationQuery
-    DEFAULT_CARD_LIMIT_IN_CENTS = 250_000
+    DEFAULT_CARD_LIMIT_IN_CENTS = 2500_00
 
     attr_reader :card
 
@@ -9,8 +9,14 @@ module Cards
     end
 
     def card_limit
-      # todo - replace this with real limits from card.limit_restrictions when we have it
-      DEFAULT_CARD_LIMIT_IN_CENTS
+      if ENV.fetch('CARD_LIMIT_RESTRICTIONS', false)
+        card
+          .limit_restrictions
+          .find_by(period: LimitRestriction::PERIOD_DAY)
+          &.amount_in_cents || DEFAULT_CARD_LIMIT_IN_CENTS
+      else
+        DEFAULT_CARD_LIMIT_IN_CENTS
+      end
     end
 
     def result
@@ -54,6 +60,8 @@ module Cards
     def utilization
       if velocity > 0
         # credit scenario
+        0
+      elsif card_limit.zero?
         0
       else
         # debit scenario

@@ -101,5 +101,19 @@ RSpec.describe Cards::Issuer, :include_vault_client do
       expect(HiddenTemple::Card).to receive(:new).and_return ht
       subject.create_card(data)
     end
+
+    context 'jobs' do
+      include ActiveJob::TestHelper
+
+      it 'queues up limit syncs' do
+        expect { subject.create_card(data) }.to have_enqueued_job(
+          Limits::SyncJob
+        )
+      end
+      after do
+        clear_enqueued_jobs
+        clear_performed_jobs
+      end
+    end
   end
 end

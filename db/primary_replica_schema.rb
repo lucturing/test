@@ -10,6 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+
 ActiveRecord::Schema.define(version: 2022_04_27_160337) do
 
   # These are extensions that must be enabled in order to support this database
@@ -1356,6 +1357,8 @@ ActiveRecord::Schema.define(version: 2022_04_27_160337) do
     t.string "period", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "amount_updated_at"
+    t.datetime "last_synced_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"

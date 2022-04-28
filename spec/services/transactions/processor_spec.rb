@@ -421,6 +421,89 @@ RSpec.describe Transactions::Processor do
       expect(account.reload.initially_funded_at).to eq t
     end
   end
+
+  context 'virtual card limits' do
+    before do
+      allow(account).to receive(:issue_cards).and_return true
+      allow_any_instance_of(Transactions::Bureau).to receive(
+        :enrich
+      ).and_return OpenStruct.new(data: OpenStruct.new)
+    end
+
+    context 'account is not yet funded' do
+      context 'direct deposit txes come in' do
+        let!(:t1) do
+          create(
+            :tran,
+            account: account,
+            occurred_at: 1.day.ago,
+            amount_in_cents: 10_000,
+            direct_deposit: true
+          )
+        end
+
+        it 'triggers an upserter job immediately' do
+          expect { subject.process }.to have_enqueued_job(
+              Limits::UpdateVirtualCardLimitJob
+            )
+            .with(account_id: account.id)
+            .at(:no_wait)
+        end
+      end
+
+      context 'account gets funded w/o DD' do
+        let!(:t1) do
+          create(
+            :tran,
+            account: account,
+            occurred_at: 1.day.ago,
+            amount_in_cents: 10_000,
+            direct_deposit: false
+          )
+        end
+
+        it 'schedules an upserter job for tomorrow' do
+          Timecop.freeze(Time.current.beginning_of_minute) do
+            expect { subject.process }.to have_enqueued_job(
+                Limits::UpdateVirtualCardLimitJob
+              )
+              .with(account_id: account.id)
+              .at(24.hours.from_now)
+          end
+        end
+      end
+
+      context 'account does not get funded' do
+        let(:transactions) { [t2] }
+
+        it 'does not schedule an upserter job' do
+          expect { subject.process }.to_not(
+            have_enqueued_job(Limits::UpdateVirtualCardLimitJob)
+          )
+        end
+      end
+    end
+
+    context 'account is already funded' do
+      let!(:t1) do
+        create(
+          :tran,
+          account: account,
+          occurred_at: 1.day.ago,
+          amount_in_cents: 10_000,
+          direct_deposit: true
+        )
+      end
+
+      before { account.update(initially_funded_at: Time.current) }
+      it 'does not schedule an upserter job' do
+        expect { subject.process }.to_not(
+          have_enqueued_job(Limits::UpdateVirtualCardLimitJob)
+        )
+      end
+    end
+  end
+
   after do
     clear_enqueued_jobs
     clear_performed_jobs

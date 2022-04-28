@@ -282,7 +282,7 @@ module Mutations
               errors: [
                 error_response(
                   'last_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                  'Sorry, we only allow letters, apostrophes or dashes in your last name.'
                 )
               ]
             )

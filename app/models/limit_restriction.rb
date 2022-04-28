@@ -4,6 +4,8 @@
 #
 #  id                  :bigint           not null, primary key
 #  amount_in_cents     :integer          not null
+#  amount_updated_at   :datetime
+#  last_synced_at      :datetime
 #  limit_type          :string           not null
 #  limited_object_type :string           not null
 #  period              :string           not null
@@ -40,12 +42,18 @@ class LimitRestriction < ApplicationRecord
   VIRTUAL_CARD_KEY = 'virtual_card'
   PHYSICAL_CARD_KEY = 'physical_card'
 
-  CARD_VALID_PERIODS = %w[day]
+  PERIOD_DAY = 'day'
+  PERIOD_WEEK = 'week'
+  PERIOD_MONTH = 'month'
 
-  VALID_PERIODS = %w[day week month]
+  CARD_VALID_PERIODS = [PERIOD_DAY]
+
+  VALID_PERIODS = [PERIOD_DAY, PERIOD_WEEK, PERIOD_MONTH]
   RISK_UPDATED_CONTEXT = 'risk_score_updated'
 
   belongs_to :limited_object, polymorphic: true
+
+  before_save :set_amount_updated_at, if: :will_save_change_to_amount_in_cents?
 
   validates_presence_of :amount_in_cents,
                         :limited_object_type,
@@ -76,5 +84,9 @@ class LimitRestriction < ApplicationRecord
         (Date.current - 30.day).beginning_of_day..Date.current.end_of_day
       end
     end
+  end
+
+  def set_amount_updated_at
+    self.assign_attributes(amount_updated_at: Time.current)
   end
 end
