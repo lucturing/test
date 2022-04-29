@@ -37,20 +37,18 @@ module Accounts
         AccountMailer.locked(user: user).deliver unless no_notify
       end
 
-      unless no_notify
-        ActivityEvent.create(
-          event: Activity::Users::AccountLocked::EVENT,
-          user: account.users.first,
-          meta: {
-            id: account.id,
-            lock_causing_object_id: lock_causing_object&.id,
-            lock_causing_object_type: lock_causing_object&.class&.to_s
-          }
-        )
-      end
+      ActivityEvent.create(
+        event: Activity::Users::AccountLocked::EVENT,
+        user: account.users.first,
+        meta: {
+          id: account.id,
+          lock_causing_object_id: lock_causing_object&.id,
+          lock_causing_object_type: lock_causing_object&.class&.to_s
+        }
+      )
     end
 
-    def unlock
+    def unlock(no_notify: false)
       return false unless account.zeta_locked_at.present? || account.closed?
       account.update(zeta_locked_at: nil, lock_type: nil, lock_reason: nil)
       SystemLog.create(
@@ -64,7 +62,7 @@ module Accounts
         next unless user.locked?
         user.update(locked_at: nil, locked_by: nil)
         unsuspend_cards
-        AccountMailer.unlocked(user: user).deliver
+        AccountMailer.unlocked(user: user).deliver unless no_notify
       end
 
       ActivityEvent.create(
