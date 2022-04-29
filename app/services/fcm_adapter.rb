@@ -133,7 +133,13 @@ class FcmAdapter
         push_rollup_id: rollup&.id
       )
       log_analytics if rollup&.persisted?
-    elsif response[:status_code] == 404
+    elsif response[:status_code] == 404 ||
+          (
+            response[:status_code] == 400 &&
+              response.message&.downcase.include?(
+                'registration token is not a valid'
+              )
+          )
       # device token is deactivated / no longer exists
       PushNotificationLog.create(
         payload: formatted_params,

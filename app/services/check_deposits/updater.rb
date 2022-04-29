@@ -29,7 +29,10 @@ module CheckDeposits
       return false unless tp_data && tp_data['status'].present?
 
       deposit.tp_status = tp_data['status']
-      deposit.amount_in_cents = (BigDecimal(tp_data['amount']) * 100).to_i
+
+      # I've seen amount come through as nil randomly
+      deposit.amount_in_cents =
+        (BigDecimal(tp_data['amount']) * 100).to_i if tp_data['amount']
       deposit.tp_error = tp_data['error']
       deposit.sent_at = Time.current if deposit.tp_status == 'sent' &&
         !deposit.sent_at
