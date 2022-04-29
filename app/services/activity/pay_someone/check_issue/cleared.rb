@@ -21,6 +21,20 @@ module Activity
               meta: meta.merge(grouping: 'move_money'),
               team: payment.account.team
             )
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: alert_body,
+            event: EVENT,
+            meta:
+              meta.merge(
+                grouping: 'move_money',
+                alert_id: alert.id,
+                team_id: payment&.account&.team&.id
+              ),
+            no_rollup: true,
+            priority: 'high'
+          ).create
           TransferMailer.cashed(transfer: payment, user: user).deliver
         end
       end

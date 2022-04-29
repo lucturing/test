@@ -41,6 +41,22 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Cleared do
         let(:team) { user_team }
       end
 
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { 'Check cashed!' }
+        let(:body) { 'Your check payment to Fisherie Inc was cashed.' }
+        let(:meta) do
+          event.meta.merge(
+            grouping: 'move_money',
+            alert_id: alert.id,
+            team_id: team.id
+          )
+        end
+        let(:source) { transfer }
+        let(:team) { user_team }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
+
       it 'sends an email' do
         mailer_double = double('TransferMailer', deliver: true)
         expect(TransferMailer).to receive(:cashed)
