@@ -19,6 +19,8 @@ module Limits
     private
 
     def handle_card_update
+      return unless limited_object.activated?
+
       response =
         limited_object.vault_client.card_api.update(
           id: limited_object.tp_id,
