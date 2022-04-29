@@ -140,8 +140,14 @@ class RecurringSchedule
       while d <= adjusted_limit
         dates << d
         d += modifier
+        while day_one >= 28 && day_one > d.day && d.day != d.end_of_month.day
+          d += 1.day
+        end
         dates << d2 if d2 <= adjusted_limit
         d2 += modifier
+        while day_two >= 28 && day_two > d2.day && d2.day != d2.end_of_month.day
+          d2 += 1.day
+        end
       end
     elsif frequency == 'onetime'
       dates << date_one
@@ -150,6 +156,9 @@ class RecurringSchedule
       while modifier && d <= adjusted_limit
         dates << d
         d += modifier
+        while day_one >= 28 && day_one > d.day && d.day != d.end_of_month.day
+          d += 1.day
+        end
       end
     end
     dates.sort

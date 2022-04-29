@@ -372,6 +372,74 @@ RSpec.describe RecurringSchedule do
       end
     end
 
+    context "semi_monthly created in february for last day of the month (Lev's example)" do
+      let(:xfer) do
+        create(
+          :recurring_transfer,
+          from: counterparty,
+          to: account,
+          creator: user,
+          frequency: 'semi_monthly',
+          day_one: 15,
+          day_two: 31,
+          starts_at: Date.parse('2022-02-26').beginning_of_day
+        )
+      end
+
+      it 'should have the expected schedule' do
+        Timecop.freeze(Date.parse('2022-02-26')) do
+          expect(subject.list(limit: xfer.starts_at + 6.months)).to eq [
+               Date.parse('2022-02-28'),
+               Date.parse('2022-03-15'),
+               Date.parse('2022-03-31'),
+               Date.parse('2022-04-15'),
+               Date.parse('2022-04-30'),
+               Date.parse('2022-05-15'),
+               Date.parse('2022-05-31'),
+               Date.parse('2022-06-15'),
+               Date.parse('2022-06-30'),
+               Date.parse('2022-07-15'),
+               Date.parse('2022-07-31'),
+               Date.parse('2022-08-15')
+             ]
+        end
+      end
+    end
+
+    context "monthly created in february for last day of the month (Lev's example)" do
+      let(:xfer) do
+        create(
+          :recurring_transfer,
+          from: counterparty,
+          to: account,
+          creator: user,
+          frequency: 'monthly',
+          day_one: 31,
+          starts_at: Date.parse('2022-02-26').beginning_of_day
+        )
+      end
+
+      it 'should have the expected schedule' do
+        Timecop.freeze(Date.parse('2022-02-26')) do
+          expect(subject.list(limit: xfer.starts_at + 13.months)).to eq [
+               Date.parse('2022-02-28'),
+               Date.parse('2022-03-31'),
+               Date.parse('2022-04-30'),
+               Date.parse('2022-05-31'),
+               Date.parse('2022-06-30'),
+               Date.parse('2022-07-31'),
+               Date.parse('2022-08-31'),
+               Date.parse('2022-09-30'),
+               Date.parse('2022-10-31'),
+               Date.parse('2022-11-30'),
+               Date.parse('2022-12-31'),
+               Date.parse('2023-01-31'),
+               Date.parse('2023-02-28')
+             ]
+        end
+      end
+    end
+
     context 'monthly' do
       let(:xfer) do
         create(
