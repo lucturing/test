@@ -160,7 +160,13 @@ module Limits
 
     def fake
       @fake ||=
-        if limit_type.in?(%w[check_issue ach_credit ach_debit wire])
+        if limit_type == 'mrdc'
+          CheckDeposit.new(
+            account: from,
+            amount_in_cents: amount_in_cents,
+            created_at: date
+          )
+        else
           Transfer
             .new(
               from: from,
@@ -172,12 +178,6 @@ module Limits
               xfer.ensure_account_id_is_set
               xfer.ensure_provider_and_limit
             end
-        elsif limit_type == 'mrdc'
-          CheckDeposit.new(
-            account: from,
-            amount_in_cents: amount_in_cents,
-            created_at: date
-          )
         end
     end
 

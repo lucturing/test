@@ -4,7 +4,15 @@ module Users
 
     def perform(id:, segments: ['all'])
       user = User.find_by(id: id)
-      Hive::Subscriber.new(user: user).process(segments: segments) if user
+      return unless user
+      subscriber = Hive::Subscriber.new(user: user)
+      processed = subscriber.process(segments: segments)
+
+      unless processed
+        Users::HiveSubscribeJob
+          .set(wait_until: 1.minute.from_now)
+          .perform_later(id: id, segments: segments)
+      end
     end
   end
 end

@@ -69,6 +69,22 @@ module Mutations
         pfm_user.sourced_from_specify = source_location
       end
 
+      begin
+        pfm_user.save
+      rescue ActiveRecord::RecordNotUnique
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors:
+              error_response(
+                'email',
+                'A user with that email already exists. Please login instead.'
+              ),
+            auth_token: nil
+          )
+        )
+      end
+
       if pfm_user.save
         user = User.create(pfm_user_id: pfm_user.id)
         identity = PfmIdentity.find_by(global_id: global_id)

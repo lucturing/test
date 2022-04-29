@@ -33,7 +33,12 @@ class FcmAdapter
     unless bypass_gate_check
       return false if should_gate_check? && !whitelisted?(token)
     end
-    @response = client.send_v1(formatted_params)
+    begin
+      @response = client.send_v1(formatted_params)
+    rescue Faraday::SSLError
+      return false
+    end
+
     handle_response
 
     response[:status_code] == 200

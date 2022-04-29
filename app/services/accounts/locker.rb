@@ -10,7 +10,7 @@ module Accounts
       @reason = reason
     end
 
-    def lock(lock_causing_object: nil)
+    def lock(lock_causing_object: nil, no_notify: false)
       return false if lock_type == account.lock_type || account.closed?
 
       account.update(
@@ -34,18 +34,20 @@ module Accounts
         next if user.locked?
         user.update(locked_at: Time.current, locked_by: Admin.system_account)
         suspend_cards if lock_type == HARD_KEY
-        AccountMailer.locked(user: user).deliver
+        AccountMailer.locked(user: user).deliver unless no_notify
       end
 
-      ActivityEvent.create(
-        event: Activity::Users::AccountLocked::EVENT,
-        user: account.users.first,
-        meta: {
-          id: account.id,
-          lock_causing_object_id: lock_causing_object&.id,
-          lock_causing_object_type: lock_causing_object&.class&.to_s
-        }
-      )
+      unless no_notify
+        ActivityEvent.create(
+          event: Activity::Users::AccountLocked::EVENT,
+          user: account.users.first,
+          meta: {
+            id: account.id,
+            lock_causing_object_id: lock_causing_object&.id,
+            lock_causing_object_type: lock_causing_object&.class&.to_s
+          }
+        )
+      end
     end
 
     def unlock

@@ -36,6 +36,9 @@ module Hive
         email: user.email,
         data: update_params(segments).reject { |k, v| v.nil? }
       )
+      return true
+    rescue Faraday::ConnectionFailed
+      return false
     end
 
     def user_segment
