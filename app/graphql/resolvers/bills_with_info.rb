@@ -79,7 +79,8 @@ module Resolvers
                   creator: nil,
                   canceler: nil,
                   editable?: false,
-                  trans: []
+                  trans: [],
+                  transfer: nil
                 )
               )
             bills <<
