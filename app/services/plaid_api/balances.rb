@@ -106,22 +106,25 @@ module PlaidApi
       elsif error.item_removed?
         counterparty.flag_unlinked if counterparty.linked?
       else
-        ErrorLog.create(
-          source: counterparty,
-          message: 'Counterparty Plaid Error in updater',
-          location: "#{self.class}#response_for_plaid_exception",
-          data: {
-            counterparty_id: counterparty.id,
-            error_msg: error.message
-          }
-        )
-        Raven.capture_message(
-          'Counterparty Plaid Error in updater',
-          extra: {
-            counterparty_id: counterparty.id,
-            error_msg: error.message
-          }
-        )
+        dont_log = error.credentials_dont_work?
+        unless dont_log
+          ErrorLog.create(
+            source: counterparty,
+            message: 'Counterparty Plaid Error in updater',
+            location: "#{self.class}#response_for_plaid_exception",
+            data: {
+              counterparty_id: counterparty.id,
+              error_msg: error.message
+            }
+          )
+          Raven.capture_message(
+            'Counterparty Plaid Error in updater',
+            extra: {
+              counterparty_id: counterparty.id,
+              error_msg: error.message
+            }
+          )
+        end
       end
 
       { response: OpenStruct.new { 'account' }, retry: false, success: false }

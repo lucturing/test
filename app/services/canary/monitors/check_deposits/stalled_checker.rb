@@ -9,6 +9,7 @@ module Canary
                 created_at: 8.days.ago.beginning_of_day..8.days.ago.end_of_day
               )
               .where.not(tp_status: %w[sent error returned])
+              .where(transaction_appeared_at: nil)
               .where.not(id: CanaryIgnore.check_deposits.pluck(:object_id))
         end
 

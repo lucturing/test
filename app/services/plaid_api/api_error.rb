@@ -51,5 +51,9 @@ module PlaidApi
     def item_removed?
       error_code == 'ITEM_NOT_FOUND'
     end
+
+    def credentials_dont_work?
+      error_code == 'INSUFFICIENT_CREDENTIALS'
+    end
   end
 end
