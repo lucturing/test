@@ -11,7 +11,11 @@ module Address
     def city
       @city ||=
         if suggestions.one?
-          suggestions.first['city'].to_s.downcase.split(' ').map(&:capitalize)
+          suggestions.first['city']
+            .to_s
+            .downcase
+            .split(' ')
+            .map(&:capitalize)
             .join(' ')
         elsif suggestions.present?
           frequency_by_count(
@@ -43,9 +47,9 @@ module Address
 
     def frequency_by_count(arr)
       return [[nil, nil]] if arr.empty?
-      arr.each_with_object(Hash.new(0)) do |key, hash|
-        hash[key] += 1
-      end.sort_by { |k, v| -v }
+      arr
+        .each_with_object(Hash.new(0)) { |key, hash| hash[key] += 1 }
+        .sort_by { |k, v| -v }
     end
 
     def suggestions
@@ -55,11 +59,14 @@ module Address
     def lob_results
       @lob_results ||=
         client.us_autocompletions.autocomplete(
-          address_prefix: address_prefix, zip_code: zipcode
+          address_prefix: address_prefix,
+          zip_code: zipcode
         )
     rescue ArgumentError => e
       { 'suggestions' => [] }
     rescue Lob::InvalidRequestError
+      { 'suggestions' => [] }
+    rescue Errno::ECONNRESET
       { 'suggestions' => [] }
     end
   end
