@@ -9,6 +9,8 @@ module Canary
         end
 
         def process
+          return if card&.physical?
+
           if unsynced_limits.present?
             Escalations::Sre.notify(
               "#{unsynced_limits.count} limit restriction(s) have not propagated to TP",
@@ -43,6 +45,7 @@ module Canary
               LimitRestriction
                 .where(query_conditions)
                 .where(
+                  limited_object_type: Card.name,
                   id:
                     Card
                       .virtual
