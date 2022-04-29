@@ -49,7 +49,7 @@ RSpec.describe TransferMailer, type: :mailer do
     let(:mail) { described_class.reminder(transfers: transfers, user: user) }
 
     context 'one payment' do
-      let(:transfers) { [Payment.new(payment: bill_payment.reload.transfer)] }
+      let(:transfers) { [bill_payment.reload.transfer] }
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Reminder: Your scheduled payment will process tomorrow',
@@ -99,10 +99,7 @@ RSpec.describe TransferMailer, type: :mailer do
       end
 
       let(:transfers) do
-        [
-          Payment.new(payment: bill_payment.reload.transfer),
-          Payment.new(payment: other_bill_payment.reload.transfer)
-        ]
+        [bill_payment.reload.transfer, other_bill_payment.reload.transfer]
       end
 
       it 'renders the headers' do

@@ -2,7 +2,7 @@ class TransferMailer < ApplicationMailer
   helper Helpers::TransferHelper
 
   def reminder(transfers:, user:)
-    @transfers = transfers
+    @transfers = transfers.map { |t| Payment.new(payment: t) }
     @user = user
     @cta_url = move_money_url
 
