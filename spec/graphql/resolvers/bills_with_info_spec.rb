@@ -57,7 +57,8 @@ describe Resolvers::BillsWithInfo do
               creator: nil,
               canceler: nil,
               editable?: false,
-              trans: []
+              trans: [],
+              transfer: nil
             )
           )
         pseudo_bill =
