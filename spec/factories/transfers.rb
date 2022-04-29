@@ -147,5 +147,22 @@ FactoryBot.define do
       root_adjustment_id { ia.id }
       source { ia }
     end
+
+    trait :bill_payment do
+      check
+      paysomeone
+      source do
+        create(
+          :bill_payment,
+          bill:
+            create(
+              :bill,
+              :autopay,
+              :skip_payment_creation,
+              frequency: 'monthly'
+            )
+        )
+      end
+    end
   end
 end
