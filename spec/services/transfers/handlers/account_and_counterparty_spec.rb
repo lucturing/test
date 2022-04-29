@@ -205,6 +205,18 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
       )
     end
 
+    let(:matching_from_and_to_response) do
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(
+          status: 403,
+          body: {
+            error:
+              "The account originating the ACH matches the counterparty's account number and routing number."
+          }.to_json
+        )
+      )
+    end
+
     it 'expects the response as an argument' do
       expect { subject.handle_response }.to raise_error ArgumentError
     end
@@ -214,6 +226,15 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
         Transfers::ProcessingError,
         'ACH could not be submitted - {:status=>500, :data=>#<OpenStruct>}'
       )
+    end
+
+    it 'canceles and raises an error if the response a dupe from and to' do
+      expect {
+        subject.handle_response(matching_from_and_to_response)
+      }.to raise_error(Transfers::ProcessingError, 'ACH could not be submitted')
+      expect(
+        xfer.reload.error_message
+      ).to eq "Transfers can't be from and to the same account"
     end
 
     it 'raises a retry error if the response times out' do

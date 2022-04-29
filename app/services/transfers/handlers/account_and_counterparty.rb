@@ -113,6 +113,12 @@ module Transfers
             raise Transfers::ProcessingError.new(
                     "ACH could not be submitted - #{response.to_h}"
                   )
+          elsif response.status == 403 &&
+                response.data&.error&.downcase&.include?(
+                  'ach matches the counterparty'
+                )
+            cancel!(msg: "Transfers can't be from and to the same account")
+            raise Transfers::ProcessingError.new('ACH could not be submitted')
           else
             ErrorLog.create(
               location:
