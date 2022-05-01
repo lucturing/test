@@ -141,7 +141,7 @@ class FcmAdapter
     elsif response[:status_code] == 404 ||
           (
             response[:status_code] == 400 &&
-              response[:message]&.downcase.include?(
+              response[:message]&.downcase&.include?(
                 'registration token is not a valid'
               )
           )
