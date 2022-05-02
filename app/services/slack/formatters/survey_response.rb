@@ -49,7 +49,11 @@ module Slack
         survey_response.results.flat_map do |q|
           [
             { 'type': 'mrkdwn', 'text': "*#{q['prompt']}*" },
-            { 'type': 'plain_text', 'text': q['answer'], 'emoji': true }
+            {
+              'type': 'plain_text',
+              'text': q['answer'] || '_No response_',
+              'emoji': true
+            }
           ]
         end
       end
