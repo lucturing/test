@@ -32,11 +32,9 @@ module Transfers
           )
         else
           if response.status == 202
-            SlackNotifier.send(
-              "[ZJC] Transfer ##{
-                transfer.id
-              } processing returned idempotency check. Please notify Kevin to reconcile.",
-              eng: true
+            Canary::Escalations::Sre.notify(
+              'Transfer received duplicate idempotency in processing. Please reconcile.',
+              { transfer_id: transfer.id }
             )
           elsif response.status == 500
             ErrorLog.create(
