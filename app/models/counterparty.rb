@@ -243,10 +243,6 @@ class Counterparty < ApplicationRecord
     all_transfers.select { |t| !t.processed_at }.map(&:enqueue)
   end
 
-  def is_plaid?
-    plaid_account_id.present?
-  end
-
   def flag_unlinked
     return unless linked?
 

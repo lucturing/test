@@ -7,7 +7,7 @@ module Transfers
         DEFAULT_CANCEL_MESSAGE =
           'Counterparty not enrolled for transfer processing'
 
-        delegate :is_plaid?, :plaid_verification_status, to: :counterparty
+        delegate :plaid?, :plaid_verification_status, to: :counterparty
 
         def validate_counterparty_balance
           return unless transfer.from_type == 'Counterparty'
@@ -27,7 +27,7 @@ module Transfers
         def validate_counterparty
           return if counterparty && counterparty_token.present?
 
-          if is_plaid?
+          if plaid?
             process_plaid_verification
           else
             cancel!(msg: DEFAULT_CANCEL_MESSAGE, will_retry: false)
