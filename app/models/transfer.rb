@@ -388,9 +388,17 @@ class Transfer < ApplicationRecord
       amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
       prediction_items.map do |pi|
         to_update =
-          if status.in?(%w[error returned canceled]) ||
-               (transaction_appeared_at && account_direction == 'debit')
-            { expired_at: Time.now.utc }
+          if (transaction_appeared_at && account_direction == 'debit')
+            { expired_at: Time.current }
+          elsif status.in?(%w[error returned])
+            { expired_at: Time.current }
+          elsif status == 'canceled'
+            if cancelation_code.present? && !by_user && provider == ACH_KEY &&
+                 !retry_on_cancel
+              { expire_on: process_on + 3.days }
+            else
+              { expired_at: Time.current }
+            end
           else
             {
               amount_in_cents:

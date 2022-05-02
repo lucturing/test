@@ -6,6 +6,7 @@
 #  amount_in_cents    :integer          not null
 #  description        :string
 #  display_date       :date             not null
+#  expire_on          :date
 #  expired_at         :datetime
 #  name               :string           not null
 #  occurred_at        :date             not null
@@ -23,16 +24,17 @@
 #
 # Indexes
 #
-#  index_possible_trans_on_account_id          (account_id)
-#  index_possible_trans_on_bill_payment_id     (bill_payment_id)
-#  index_possible_trans_on_category_id         (category_id)
-#  index_possible_trans_on_check_deposit_id    (check_deposit_id)
-#  index_possible_trans_on_display_date        (display_date)
-#  index_possible_trans_on_expired_at          (expired_at)
-#  index_possible_trans_on_goal_id             (goal_id)
-#  index_possible_trans_on_occurred_at         (occurred_at)
-#  index_possible_trans_on_prediction_item_id  (prediction_item_id)
-#  index_possible_trans_on_transfer_id         (transfer_id)
+#  index_possible_trans_on_account_id                (account_id)
+#  index_possible_trans_on_bill_payment_id           (bill_payment_id)
+#  index_possible_trans_on_category_id               (category_id)
+#  index_possible_trans_on_check_deposit_id          (check_deposit_id)
+#  index_possible_trans_on_display_date              (display_date)
+#  index_possible_trans_on_expire_on_and_expired_at  (expire_on,expired_at)
+#  index_possible_trans_on_expired_at                (expired_at)
+#  index_possible_trans_on_goal_id                   (goal_id)
+#  index_possible_trans_on_occurred_at               (occurred_at)
+#  index_possible_trans_on_prediction_item_id        (prediction_item_id)
+#  index_possible_trans_on_transfer_id               (transfer_id)
 #
 class PossibleTran < ApplicationRecord
   belongs_to :account
@@ -51,10 +53,6 @@ class PossibleTran < ApplicationRecord
   after_commit :instrument_upsert
 
   scope :not_expired, -> { where(expired_at: nil) }
-
-  def self.expired_predictions
-    where(expired_at: nil).where('display_date <= ?', Date.current)
-  end
 
   def instrument_upsert
     account.user_ids.map do |user_id|

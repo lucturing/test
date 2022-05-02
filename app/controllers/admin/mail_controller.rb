@@ -232,11 +232,12 @@ class Admin::MailController < AdminController
           transfer:
             OpenStruct.new(
               id: 1,
-              to: Counterparty.new(name: 'Bob the Builder'),
+              from: Counterparty.new(name: 'Bob the Builder'),
               creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
               process_on: Date.current,
               frequency: 'onetime',
-              amount_in_cents: 12_345
+              amount_in_cents: 12_345,
+              cancelation_code: params[:code]
             ),
           admin_preview: true
         )

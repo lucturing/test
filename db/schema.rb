@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_05_02_200617) do
+ActiveRecord::Schema.define(version: 2022_05_02_221906) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1543,11 +1543,13 @@ ActiveRecord::Schema.define(version: 2022_05_02_200617) do
     t.date "display_date", null: false
     t.integer "owner_id"
     t.boolean "zeta_ownership", default: false
+    t.date "expire_on"
     t.index ["account_id"], name: "index_possible_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_possible_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_possible_trans_on_check_deposit_id"
     t.index ["display_date"], name: "index_possible_trans_on_display_date"
+    t.index ["expire_on", "expired_at"], name: "index_possible_trans_on_expire_on_and_expired_at"
     t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
     t.index ["goal_id"], name: "index_possible_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"

@@ -84,8 +84,13 @@ class TransferMailer < ApplicationMailer
     return false unless transfer.creator == user || admin_preview
 
     @reason =
-      if transfer.error_category == 'counterparty'
-        'your linked account was pending verification'
+      if @transfer.cancelation_code == Transfer::PLAID_AUTO_VERIF_FAILED_CODE
+        'we need more time to verify your linked account'
+      elsif @transfer.cancelation_code ==
+            Transfer::PLAID_MANUAL_VERIF_FAILED_CODE
+        'you need to verify your linked account'
+      elsif @transfer.cancelation_code == Transfer::NSF_FAILED_CODE
+        'there were not enough funds in your linked account'
       elsif transfer.error_category == 'funds'
         'there was not enough funds in the account'
       else

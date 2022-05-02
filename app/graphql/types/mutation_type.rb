@@ -64,6 +64,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
   field :edit_user, mutation: Mutations::EditUser
+  field :expire_possible_tran, mutation: Mutations::ExpirePossibleTran
   field :generate_presigned_url, mutation: Mutations::GeneratePresignedUrl
   field :initiate_pass_phone, mutation: Mutations::InitiatePassPhone
   field :join_waitlist, mutation: Mutations::JoinWaitlist

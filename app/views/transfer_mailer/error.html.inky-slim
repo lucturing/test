@@ -7,7 +7,15 @@ container{style="background-color: #F8F8F8;"}
         ' Hi #{@user.first_name},
         br
         br
-        ' Your #{@transfer.frequency.humanize.downcase} transfer on #{@transfer.process_on.strftime('%b %d, %Y')} was canceled because #{@reason}. Click below for more information or to resubmit your transfer. If you have any questions, or need assistance, send us a message.
+        ' Your #{@transfer.frequency.humanize.downcase} transfer on #{@transfer.process_on.strftime('%b %d, %Y')} was canceled because #{@reason}. 
+        - if @transfer.cancelation_code == Transfer::PLAID_AUTO_VERIF_FAILED_CODE
+          ' Don't worry, we'll try again and your #{cents_to_dollars_string(@transfer.amount_in_cents)} transfer will process tomorrow.
+        - elsif @transfer.cancelation_code == Transfer::PLAID_MANUAL_VERIF_FAILED_CODE
+          ' Don't let your microdeposits expire. Click below to verify your account now and start sharing Zeta.
+        - elsif @transfer.cancelation_code == Transfer::NSF_FAILED_CODE
+          ' Don't worry, we'll try again tomorrow. If you'd like to change your transfer, click below.
+        - else
+          ' Click below for more information or to resubmit your transfer. If you have any questions, or need assistance, send us a message.
       spacer{size="16"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Transfer"}
       spacer{size="16"}
