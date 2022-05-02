@@ -36,7 +36,7 @@ module Transfers
           root_adjustment: transfer.root_adjustment,
           original_transfer: transfer
         )
-      @new_transfer.process_on =
+      new_transfer.process_on =
         BankingDaysFrom.new(from: transfer.process_on, days_to_add: 1).calculate
       new_transfer.save
 
