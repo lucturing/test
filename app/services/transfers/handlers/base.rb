@@ -3,14 +3,10 @@ module Transfers
     class Base
       attr_reader :transfer
 
-      delegate :from, :to, :amount_in_cents, :service, to: :transfer
+      delegate :from, :to, :amount_in_cents, :service, :account, to: :transfer
 
       def initialize(transfer:)
         @transfer = transfer
-      end
-
-      def account
-        @account ||= transfer.account
       end
 
       def amount_in_dollars
