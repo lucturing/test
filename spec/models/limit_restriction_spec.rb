@@ -43,6 +43,34 @@ RSpec.describe LimitRestriction, type: :model do
     )
   end
 
+  context 'when amount in cents changes' do
+    include ActiveJob::TestHelper
+
+    let(:limit_restriction) do
+      build :limit_restriction, period: :day, amount_in_cents: 100_00
+    end
+
+    it 'enqueues a sync job' do
+      expect { limit_restriction.save }.to have_enqueued_job(::Limits::SyncJob)
+        .with(limit_restriction_id: a_kind_of(Integer))
+
+      expect {
+        limit_restriction.update(period: 'week')
+      }.to_not have_enqueued_job
+
+      expect { limit_restriction.update(amount_in_cents: 99_99) }.to(
+        have_enqueued_job(::Limits::SyncJob).with(
+          limit_restriction_id: limit_restriction.id
+        )
+      )
+    end
+
+    after do
+      clear_enqueued_jobs
+      clear_performed_jobs
+    end
+  end
+
   describe '.limited_limit_type?' do
     it 'returns true if the type is in the limited limit types' do
       expect(
