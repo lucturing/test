@@ -49,12 +49,16 @@ module Slack
         survey_response.results.flat_map do |q|
           [
             { 'type': 'mrkdwn', 'text': "*#{q['prompt']}*" },
-            {
-              'type': 'plain_text',
-              'text': q['answer'] || '_No response_',
-              'emoji': true
-            }
+            { 'type': 'mrkdwn', 'text': formatted_answer(q['answer']) }
           ]
+        end
+      end
+
+      def formatted_answer(user_input)
+        if user_input.in?([true, false])
+          user_input ? ':yes:' : ':no:'
+        else
+          user_input.presence || '_No response_'
         end
       end
     end

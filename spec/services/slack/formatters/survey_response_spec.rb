@@ -24,38 +24,22 @@ RSpec.describe Slack::Formatters::SurveyResponse do
                 'type': 'mrkdwn',
                 'text': "*#{response.results.first['prompt']}*"
               },
-              {
-                'type': 'plain_text',
-                'text': response.results.first['answer'],
-                'emoji': true
-              },
+              { 'type': 'mrkdwn', 'text': response.results.first['answer'] },
               {
                 'type': 'mrkdwn',
                 'text': "*#{response.results.second['prompt']}*"
               },
-              {
-                'type': 'plain_text',
-                'text': response.results.second['answer'],
-                'emoji': true
-              },
+              { 'type': 'mrkdwn', 'text': response.results.second['answer'] },
               {
                 'type': 'mrkdwn',
                 'text': "*#{response.results.third['prompt']}*"
               },
-              {
-                'type': 'plain_text',
-                'text': response.results.third['answer'],
-                'emoji': true
-              },
+              { 'type': 'mrkdwn', 'text': response.results.third['answer'] },
               {
                 'type': 'mrkdwn',
                 'text': "*#{response.results.fourth['prompt']}*"
               },
-              {
-                'type': 'plain_text',
-                'text': response.results.fourth['answer'],
-                'emoji': true
-              }
+              { 'type': 'mrkdwn', 'text': response.results.fourth['answer'] }
             ]
           },
           {
