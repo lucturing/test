@@ -44,7 +44,27 @@ require 'rails_helper'
 
 RSpec.describe Card, type: :model do
   let(:account) { create(:account) }
-  let(:card) { create(:card, account: account, bank_client: 'fbo') }
+  let(:card) do
+    create(:card, status: 'unactivated', account: account, bank_client: 'fbo')
+  end
+
+  context 'after_save' do
+    include ActiveJob::TestHelper
+
+    it 'syncs limit restrictions when status changes' do
+      card.generate_limit_restriction
+      card.reload
+
+      expect { card.update!(status: 'activated') }.to have_enqueued_job(
+        ::Limits::SyncJob
+      ).with(limit_restriction_id: card.limit_restrictions.first.id)
+    end
+
+    after do
+      clear_enqueued_jobs
+      clear_performed_jobs
+    end
+  end
 
   describe '#generate_limit_restriction' do
     let(:card) { build(:card, :physical, account: account, bank_client: 'fbo') }

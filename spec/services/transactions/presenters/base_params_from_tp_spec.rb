@@ -54,7 +54,8 @@ RSpec.describe Transactions::Presenters::BaseParamsFromTp do
           extended_timestamp: nil,
           bank_timestamp: nil,
           external_trace_id: nil,
-          related_transfer_ids: []
+          related_transfer_ids: [],
+          temp_card_id: nil
         }
       )
     end

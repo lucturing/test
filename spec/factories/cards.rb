@@ -73,6 +73,7 @@ FactoryBot.define do
           period: :day,
           amount_in_cents: e.daily_limit
         )
+        c.reload
       end
     end
   end

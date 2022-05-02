@@ -147,9 +147,6 @@ module Cards
         )
       if card.persisted?
         card_issue_record.update(card_id: card.id)
-        card.limit_restrictions.each do |lr|
-          Limits::SyncJob.perform_later(limit_restriction_id: lr.id)
-        end
 
         Canary::Feeder.trigger(
           'cards.limit_sync_checker',
