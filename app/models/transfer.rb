@@ -189,7 +189,7 @@ class Transfer < ApplicationRecord
 
   def set_is_account_funding_transfer
     self.is_account_funding_transfer =
-      if from_type != 'Counterparty' || account.initially_funded_at.present?
+      if from_type != 'Counterparty' || account.initially_funded_at?
         false
       else
         Transfer
