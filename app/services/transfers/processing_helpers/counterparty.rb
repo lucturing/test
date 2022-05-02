@@ -15,11 +15,7 @@ module Transfers
             msg =
               "#{from.nickname} has insufficient funds to transfer into Zeta"
 
-            cancel!(
-              msg:
-                "#{from.nickname} has insufficient funds to transfer into Zeta",
-              cancelation_code: Transfer::NSF_FAILED_CODE
-            )
+            cancel!(msg: msg, cancelation_code: Transfer::NSF_FAILED_CODE)
             raise Transfers::ProcessingError.new(msg)
           end
         end
