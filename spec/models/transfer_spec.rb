@@ -6,6 +6,7 @@
 #  amount_in_cents                 :integer          not null
 #  bypass_account_locked           :boolean          default(FALSE)
 #  bypass_ach_limit                :boolean          default(FALSE), not null
+#  cancelation_code                :string
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  check_number                    :string
@@ -20,6 +21,7 @@
 #  from_balance_in_cents_at_create :integer
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
+#  is_account_funding_transfer     :boolean          default(FALSE), not null
 #  limit_type                      :string
 #  memo                            :string
 #  notes                           :text
@@ -28,6 +30,7 @@
 #  processed_at                    :datetime
 #  provider                        :string           not null
 #  require_balance_check           :boolean          default(FALSE), not null
+#  retry_on_cancel                 :boolean          default(FALSE), not null
 #  service                         :string           not null
 #  source_ownership_overrider_type :string
 #  source_type                     :string
@@ -43,6 +46,7 @@
 #  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
+#  original_transfer_id            :integer
 #  recurring_transfer_id           :integer
 #  root_adjustment_id              :integer
 #  source_id                       :integer
@@ -61,6 +65,7 @@
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
 #  index_transfers_on_limit_type                   (limit_type)
+#  index_transfers_on_original_transfer_id         (original_transfer_id) UNIQUE
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)
@@ -112,6 +117,74 @@ RSpec.describe Transfer, type: :model do
     'a payment_digestable model',
     paysomeone_context: PaySomeone::Query::CONTEXT
   )
+
+  describe '#set_is_account_funding_transfer' do
+    it 'sets the value to true if its the first transfer for the account from a counterparty' do
+      xfer =
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: user,
+          amount_in_cents: 100
+        )
+      expect(xfer.is_account_funding_transfer).to eq true
+    end
+
+    it 'sets the value to true if its not the first transfer for the account but first from a counterparty' do
+      expect(subject.persisted?).to eq true
+      expect(subject.is_account_funding_transfer).to eq false
+      xfer =
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: user,
+          amount_in_cents: 100
+        )
+      expect(xfer.is_account_funding_transfer).to eq true
+    end
+
+    it 'sets the value to false if its not the first transfer from a counterparty' do
+      xfer =
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: user,
+          amount_in_cents: 100
+        )
+      expect(xfer.is_account_funding_transfer).to eq true
+      xfer2 =
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: user,
+          amount_in_cents: 100
+        )
+      expect(xfer2.is_account_funding_transfer).to eq false
+    end
+  end
+
+  describe '#set_retry_on_cancel' do
+    it 'is false for non initial funding transfers' do
+      expect(subject.retry_on_cancel).to eq false
+    end
+
+    it 'is true for initial funding transfers' do
+      xfer =
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: user,
+          amount_in_cents: 100
+        )
+      expect(xfer.is_account_funding_transfer).to eq true
+      expect(xfer.retry_on_cancel).to eq true
+    end
+  end
 
   describe '#cancel!' do
     let(:subject) do
@@ -209,6 +282,30 @@ RSpec.describe Transfer, type: :model do
                 .count
             end
           )
+        end
+      end
+
+      context 'retrying cancelation that was by the system' do
+        it 'doesnt call the retrier if the transfer doesnt want it' do
+          subject.retry_on_cancel = false
+          expect(Transfers::CanceledRetrier).to_not receive(:new)
+          subject.cancel!(by_user: false)
+        end
+
+        it 'doesnt call the retrier if the transfer wants it but a user does the cancelation' do
+          subject.retry_on_cancel = true
+          expect(Transfers::CanceledRetrier).to_not receive(:new)
+          subject.cancel!(by_user: true)
+        end
+
+        it 'calls the retrier if the transfer wants to be retried' do
+          subject.update(retry_on_cancel: true)
+          cr = Transfers::CanceledRetrier.new(transfer: subject)
+          expect(cr).to receive(:process)
+          expect(Transfers::CanceledRetrier).to receive(:new).with(
+            transfer: subject
+          ).and_return cr
+          subject.cancel!(by_user: false)
         end
       end
     end

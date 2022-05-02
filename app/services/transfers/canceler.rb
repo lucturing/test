@@ -1,6 +1,6 @@
 module Transfers
   class Canceler
-    attr_reader :transfer, :by_user, :reason
+    attr_reader :transfer, :by_user, :reason, :cancelation_code
 
     delegate :status,
              :tp_id,
@@ -9,10 +9,11 @@ module Transfers
              :fee_adjustments,
              to: :transfer
 
-    def initialize(transfer:, by_user: true, reason: nil)
+    def initialize(transfer:, by_user: true, reason: nil, cancelation_code: nil)
       @transfer = transfer
       @by_user = by_user
       @reason = reason
+      @cancelation_code = cancelation_code
     end
 
     def process
@@ -64,7 +65,8 @@ module Transfers
         status: 'canceled',
         canceled_at: Time.current,
         canceled_by_user: by_user,
-        error_message: reason
+        error_message: reason,
+        cancelation_code: cancelation_code
       }
     end
 

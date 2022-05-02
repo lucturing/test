@@ -28,7 +28,7 @@ module Transfers
       (t - HOURS_BEFORE_TP_BATCH.hours).in_time_zone('UTC')
     end
 
-    def validate_transfer
+    def validate_metadata
       unless from.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
         transfer.cancel!(error_message: 'invalid from_type', by_user: false)
         notify_user_of_cancellation
@@ -53,13 +53,6 @@ module Transfers
         raise Transfers::ProcessingError.new(
                 "'to' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
               )
-      end
-
-      if Transfers::BalanceChecker.new(transfer: transfer).should_cancel?
-        msg = "#{from.nickname} has insufficient funds to transfer into Zeta"
-
-        transfer.cancel!(error_message: msg, by_user: false)
-        raise Transfers::ProcessingError.new(msg)
       end
     end
 
@@ -89,14 +82,8 @@ module Transfers
           Transfers::Handlers::Check
         elsif transfer.wire?
           Transfers::Handlers::Wire
-        elsif from.is_a?(Counterparty) && to.is_a?(Account)
-          Transfers::Handlers::AccountAndCounterparty
-        elsif from.is_a?(Account) && to.is_a?(Counterparty)
-          Transfers::Handlers::AccountAndCounterparty
-        elsif from.is_a?(Counterparty) && to.is_a?(Subaccount)
-          Transfers::Handlers::GoalAndCounterparty
-        elsif from.is_a?(Subaccount) && to.is_a?(Counterparty)
-          Transfers::Handlers::GoalAndCounterparty
+        elsif [from.class, to.class].include?(Counterparty)
+          Transfers::Handlers::Ach
         else
           nil
         end
@@ -134,7 +121,7 @@ module Transfers
         return false
       end
 
-      validate_transfer
+      validate_metadata
       transfer.update(status: 'submitting')
       begin
         unless handler

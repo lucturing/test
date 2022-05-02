@@ -12,12 +12,10 @@ module HiddenTemple
     end
 
     def params
-      if transfer.from.is_a?(Subaccount) || transfer.to.is_a?(Subaccount)
-        Transfers::Handlers::GoalAndCounterparty
-      elsif transfer.internal_ach?
+      if transfer.internal_ach?
         Transfers::Handlers::InternalAch
       else
-        Transfers::Handlers::AccountAndCounterparty
+        Transfers::Handlers::Ach
       end.new(transfer: transfer).create_params
     end
 

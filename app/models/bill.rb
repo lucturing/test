@@ -111,7 +111,7 @@ class Bill < ApplicationRecord
         source.minimum_payment_amount_in_cents
       elsif amount_basis == 'statement'
         source.last_statement_balance_in_cents
-      elsif amount_basis == 'other'
+      elsif amount_basis == 'oth  er'
         amount_in_cents
       end.to_i
     amt < 0 ? 0 : amt

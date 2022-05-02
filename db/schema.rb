@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_04_28_185126) do
+ActiveRecord::Schema.define(version: 2022_05_02_200617) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2183,6 +2183,10 @@ ActiveRecord::Schema.define(version: 2022_04_28_185126) do
     t.integer "from_balance_in_cents_at_create"
     t.string "memo"
     t.boolean "bypass_account_locked", default: false
+    t.string "cancelation_code"
+    t.boolean "is_account_funding_transfer", default: false, null: false
+    t.boolean "retry_on_cancel", default: false, null: false
+    t.integer "original_transfer_id"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -2192,6 +2196,7 @@ ActiveRecord::Schema.define(version: 2022_04_28_185126) do
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
     t.index ["idempotency_key"], name: "index_transfers_on_idempotency_key", unique: true
     t.index ["limit_type"], name: "index_transfers_on_limit_type"
+    t.index ["original_transfer_id"], name: "index_transfers_on_original_transfer_id", unique: true
     t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["provider"], name: "index_transfers_on_provider"
