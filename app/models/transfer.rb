@@ -188,16 +188,15 @@ class Transfer < ApplicationRecord
   end
 
   def set_is_account_funding_transfer
-    if from_type != 'Counterparty' || account.initially_funded_at.present?
-      self.is_account_funding_transfer = false
-    elsif Transfer
+    self.is_account_funding_transfer =
+      if from_type != 'Counterparty' || account.initially_funded_at.present?
+        false
+      else
+        Transfer
           .where(account: account, is_account_funding_transfer: true)
           .not_canceled
           .empty?
-      self.is_account_funding_transfer = true
-    else
-      self.is_account_funding_transfer = false
-    end
+      end
   end
 
   def set_retry_on_cancel
