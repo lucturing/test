@@ -13,7 +13,8 @@ module Mutations
       if current_user.blank?
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be signed in')]
+            ok: false,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -28,16 +29,18 @@ module Mutations
 
       # If user has already taken the survey, do not prompt them again
       unless dismissed
-        Alert.where(user: current_user, event: 'pmf_survey_triggered').each(
-          &:dismiss!
-        )
+        Alert
+          .where(user: current_user, event: 'pmf_survey_triggered')
+          .each(&:dismiss!)
       else
-        Alert.where(user: current_user, event: 'pmf_survey_triggered').each(
-          &:action!
-        )
+        Alert
+          .where(user: current_user, event: 'pmf_survey_triggered')
+          .each(&:action!)
       end
 
       if survey_response.save
+        SlackNotifier.send("test: SR ##{survey_response.id}", channel: :survey)
+
         OpenStruct.new(ok: true, errors: [])
       else
         OpenStruct.new(ok: false, errors: model_errors(survey_response))
