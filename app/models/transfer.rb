@@ -162,7 +162,6 @@ class Transfer < ApplicationRecord
   scope :from_recurring, -> { where.not(recurring_transfer_id: nil) }
 
   before_create :set_metadata
-  before_save :set_idempotency_key
   before_save :disallow_bypass_ach_limit, unless: :internal_ach?
   before_save :remove_smart_quotes
   before_commit :set_wire_service
