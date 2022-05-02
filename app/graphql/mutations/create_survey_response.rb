@@ -39,7 +39,14 @@ module Mutations
       end
 
       if survey_response.save
-        SlackNotifier.send("test: SR ##{survey_response.id}", channel: :survey)
+        SlackNotifier.send(
+          '',
+          blocks:
+            Slack::Formatters::SurveyResponse.new(survey_response)
+              .to_slack_blocks_format,
+          user_activity: true,
+          channel: :survey
+        )
 
         OpenStruct.new(ok: true, errors: [])
       else
