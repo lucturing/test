@@ -87,13 +87,13 @@ class LimitRestriction < ApplicationRecord
     end
   end
 
+  def enqueue_tp_sync
+    ::Limits::SyncJob.perform_later(limit_restriction_id: id)
+  end
+
   private
 
   def set_amount_updated_at
     self.assign_attributes(amount_updated_at: Time.current)
-  end
-
-  def enqueue_tp_sync
-    ::Limits::SyncJob.perform_later(limit_restriction_id: id)
   end
 end
