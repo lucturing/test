@@ -4,23 +4,19 @@ class SlackNotifier
       ENV.fetch('ENABLE_SLACK', 'false') == 'true'
     end
 
-    def send(message, channel: nil, eng: false, user_activity: false)
+    def send(
+      message,
+      channel: nil,
+      eng: false,
+      user_activity: false,
+      blocks: []
+    )
       return true unless enabled?
-      begin
-        connection(eng: eng, user_activity: user_activity, channel: nil).post(
-          '',
-          {
-            text:
-              prepared_message(message: message, prepend_env: !user_activity)
-          }.to_json
-        )
-      rescue Exception => e # never let this block things
-        true
-      end
-    end
-
-    def prepared_message(message:, prepend_env: true)
-      prepend_env ? "#{message} - *#{ENV['SERVER_ENV'].capitalize}*" : message
+      connection(eng: eng, user_activity: user_activity, channel: channel).send(
+        message: message,
+        prepend_env: !user_activity,
+        blocks: blocks
+      )
     end
 
     def connection(eng: false, user_activity: false, channel: nil)
@@ -32,6 +28,8 @@ class SlackNotifier
           return user_activity_connection
         when :cx
           return cx_connection
+        when :survey
+          return survey_response_connection
         end
       else
         return engineering_connection if eng
@@ -43,21 +41,19 @@ class SlackNotifier
     private
 
     def user_activity_connection
-      Faraday.new(url: ENV.fetch('SLACK_USER_WEBHOOK_URL', '')) do |conn|
-        conn.adapter Faraday.default_adapter
-      end
+      Slack::Channel.new(url: ENV.fetch('SLACK_USER_WEBHOOK_URL', ''))
     end
 
     def cx_connection
-      Faraday.new(url: ENV.fetch('SLACK_BOT_WEBHOOK_URL', '')) do |conn|
-        conn.adapter Faraday.default_adapter
-      end
+      Slack::Channel.new(url: ENV.fetch('SLACK_BOT_WEBHOOK_URL', ''))
     end
 
     def engineering_connection
-      Faraday.new(url: ENV.fetch('SLACK_ENG_WEBHOOK_URL', '')) do |conn|
-        conn.adapter Faraday.default_adapter
-      end
+      Slack::Channel.new(url: ENV.fetch('SLACK_ENG_WEBHOOK_URL', ''))
+    end
+
+    def survey_response_connection
+      Slack::Channel.new(url: ENV.fetch('SLACK_SURVEY_WEBHOOK_URL', ''))
     end
   end
 end
