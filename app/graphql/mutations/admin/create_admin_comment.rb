@@ -1,14 +1,28 @@
 module Mutations
   module Admin
     class CreateAdminComment < BaseMutation
-      argument :convo_id, ID, required: true
-      argument :body, String, required: true
-      argument :link_target, String, required: false
+      argument :convo_id,
+               ID,
+               required: true,
+               description:
+                 'The ID of the conversation the new comment belongs to'
+      argument :body,
+               String,
+               required: true,
+               description: 'The comment that should be saved'
+      argument :link_target,
+               String,
+               required: false,
+               description: 'URL for an optional link appended to this comment'
+      argument :asset,
+               Types::Input::AssetInputType,
+               required: false,
+               description: 'An image to attach to this comment'
 
       field :conversation, Types::AdminConversationType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(convo_id:, body:, link_target: nil)
+      def resolve(convo_id:, body:, link_target: nil, asset: OpenStruct.new)
         unless current_admin
           return(
             OpenStruct.new(
@@ -32,7 +46,9 @@ module Mutations
           conversation.comments.create(
             creator: current_admin,
             body: body,
-            link_target: link_target
+            link_target: link_target,
+            asset_key: asset&.key,
+            asset_type: asset&.type
           )
         conversation.user_conversations.update_all(deleted_at: nil)
 
