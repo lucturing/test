@@ -99,7 +99,8 @@ module Resolvers
                   source: nil,
                   counterparty: nil,
                   upcoming_or_uncashed_bill_payments: [bp],
-                  schedule: nil
+                  schedule: nil,
+                  transfer: nil
                 )
               )
           end

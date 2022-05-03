@@ -50,6 +50,7 @@ class Card < ApplicationRecord
 
   USER_EDITABLE_STATUS_CODES = %w[active suspended terminated]
   STATUS_CODES = %w[unactivated active suspended terminated]
+  DEACTIVATED_STATUS_CODES = %w[suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen other]
   DEFAULT_MODALITY = 'physical'
 
@@ -63,6 +64,7 @@ class Card < ApplicationRecord
 
   after_create :generate_limit_restriction
   after_save :instrument_account_update
+  after_save :sync_limit_restrictions, if: :saved_change_to_status?
 
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
 
@@ -89,6 +91,10 @@ class Card < ApplicationRecord
 
   def activated?
     status == 'active'
+  end
+
+  def deactivated?
+    status.in?(DEACTIVATED_STATUS_CODES)
   end
 
   def instrument_update
@@ -130,5 +136,9 @@ class Card < ApplicationRecord
 
   def utilization
     @utilization ||= Cards::UtilizationQuery.new(card: self).result
+  end
+
+  def sync_limit_restrictions
+    limit_restrictions.map(&:enqueue_tp_sync)
   end
 end

@@ -76,11 +76,12 @@ describe Resolvers::BillsWithInfo do
               name: 'Rent/Mortgage',
               next_bill_payment: bp,
               source: nil,
+              schedule: nil,
               transfer: nil,
               upcoming_or_uncashed_bill_payments: [bp]
             )
           )
-        expect(subject.resolve.to_a).to match_array [bill, pseudo_bill]
+        expect(subject.resolve.to_a).to(match_array [bill, pseudo_bill])
       end
 
       it 'doesnt return bills with payments outside the bill reserve range for upcoming' do

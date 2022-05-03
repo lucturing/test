@@ -8,7 +8,7 @@ module Accounts
       end
 
       def qualified?
-        account.users.first&.team_member? || false
+        account.bank.has_feature?(:billpay_auto)
       end
     end
   end
