@@ -156,6 +156,7 @@ class Account < ApplicationRecord
   after_save :convert_referrals,
              if: :saved_change_to_qualified_for_referral_full_conversion_at?
   after_commit :update_user_trackers
+  after_save :trigger_card_sync, if: :locked_or_closed_status_changed?
 
   ################
   #### SCOPES ####
@@ -359,6 +360,11 @@ class Account < ApplicationRecord
 
   def should_notify_team?
     saved_change_to_status? || saved_change_to_tp_locked?
+  end
+
+  def locked_or_closed_status_changed?
+    saved_change_to_closed_at? || saved_change_to_status? ||
+      saved_change_to_tp_locked?
   end
 
   def features
@@ -596,6 +602,10 @@ class Account < ApplicationRecord
     # only ReferralLogs w/"first_direct_deposit" as payout or conversion trigger, and
     # use correct method (convert vs convert_full)
     Referrals::Conversion.new(user: primary_user).convert_full
+  end
+
+  def trigger_card_sync
+    card_ids.each { |c_id| Cards::UpdateJob.perform_later(id: c_id) }
   end
 
   def trigger_initially_funded
