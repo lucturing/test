@@ -25,9 +25,9 @@ to_send_to.map do |user|
   begin
     PushNotifications::Creator.new(
       user: user,
-      title: "Earn $25 on us 💵",
+      title: "We wanna give you the green 🤑",
       body:
-        "Just make your first deposit + spend $500 by 5/21 to claim your Zeta bonus (Terms apply: zeta.life/$25bonus)",
+        "Get 5% cash back on the first $500 spent* from your shiny new Zeta account (*by 5/31, terms apply: zeta.life/$25bonus)",
       event: 'funding',
       no_rollup: true,
       meta: {
