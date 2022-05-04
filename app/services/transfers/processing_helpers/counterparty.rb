@@ -38,6 +38,9 @@ module Transfers
                 msg: DEFAULT_CANCEL_MESSAGE,
                 cancelation_code: Transfer::PLAID_AUTO_VERIF_FAILED_CODE
               )
+              raise Transfers::ProcessingError.new(
+                      Transfer::PLAID_AUTO_VERIF_FAILED_CODE
+                    )
             end
           elsif plaid_verification_status == 'pending_manual_verification'
             cancel!(
@@ -45,12 +48,18 @@ module Transfers
                 'You must manually verify the microdeposits to your linked account before funds can be transferred.',
               cancelation_code: Transfer::PLAID_MANUAL_VERIF_FAILED_CODE
             )
+            raise Transfers::ProcessingError.new(
+                    Transfer::PLAID_MANUAL_VERIF_FAILED_CODE
+                  )
           elsif plaid_verification_status == 'manually_verified'
             unless inline_enrollment
               cancel!(
                 msg: DEFAULT_CANCEL_MESSAGE,
                 cancelation_code: Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE
               )
+              raise Transfers::ProcessingError.new(
+                      Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE
+                    )
             end
           elsif plaid_verification_status == 'verified'
             unless inline_enrollment
@@ -58,12 +67,18 @@ module Transfers
                 msg: DEFAULT_CANCEL_MESSAGE,
                 cancelation_code: Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE
               )
+              raise Transfers::ProcessingError.new(
+                      Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE
+                    )
             end
           else
             cancel!(
               msg: DEFAULT_CANCEL_MESSAGE,
               cancelation_code: Transfer::PLAID_VERIF_UNKNOWN_FAILED
             )
+            raise Transfers::ProcessingError.new(
+                    Transfer::PLAID_VERIF_UNKNOWN_FAILED
+                  )
           end
         end
 
