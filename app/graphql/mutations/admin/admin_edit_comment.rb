@@ -5,11 +5,15 @@ module Mutations
 
       argument :id, ID, required: true
       argument :asset_type, String, required: false
+      argument :asset,
+               Types::Input::AssetInputType,
+               required: false,
+               description: 'An asset to attach to this comment'
 
       field :comment, Types::AdminCommentType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, asset_type: nil)
+      def resolve(id:, asset_type: nil, asset: OpenStruct.new)
         return OpenStruct.new(comment: nil, errors: []) unless current_admin
 
         comment = Comment.find_by(id: id)
@@ -21,6 +25,12 @@ module Mutations
               errors: [error_response('comment', 'could not be found')]
             )
           )
+        end
+
+        if asset.present?
+          comment.update(asset_key: asset.key, asset_type: asset.type)
+
+          return OpenStruct.new(comment: comment.reload, errors: [])
         end
 
         if asset_type.present? && asset_type == 'deleted'
