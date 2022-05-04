@@ -113,7 +113,7 @@ RSpec.describe TransferMailer, type: :mailer do
       it 'renders the copy' do
         expected = <<~BODY.chomp
           Hi #{user.first_name},
-          This is a reminder that your scheduled recurring payments will be sent to the recipient tomorrow.
+          This is a reminder that your scheduled recurring payments will be sent to the recipients tomorrow.
           #{details[transfer]}
           #{details[other_transfer]}
           To view or cancel your payment, log in to the app.
