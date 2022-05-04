@@ -86,7 +86,7 @@ module Mutations
       context: 'transfer',
       notes: nil,
       memo: nil,
-      possible_transfer_id: nil
+      original_transfer_id: nil
     )
       unless current_user
         return(
