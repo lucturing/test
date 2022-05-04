@@ -131,6 +131,7 @@ module Maintenance
 
       BillPayments::ProcessorJob.perform_later
       BillPayments::CullJob.perform_later
+      PaySomeone::ReminderJob.perform_later
 
       Conversations::StatusReminderJob.perform_later
 
