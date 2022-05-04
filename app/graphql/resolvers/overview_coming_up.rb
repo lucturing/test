@@ -26,16 +26,6 @@ module Resolvers
           current_user.main_account
         end
 
-      xfers =
-        ::Transfer
-          .where(
-            creator_id: [current_user.id, current_user.partner&.id].compact
-          )
-          .not_completed
-          .order(:process_on)
-
-      xfers = xfers.limit(limit) if limit
-
       range =
         if days_of_lookout
           Date.current..days_of_lookout.days.from_now.end_of_day
@@ -55,11 +45,7 @@ module Resolvers
         end
       ptxs = ptxs.limit(limit) if limit
 
-      OpenStruct.new(
-        transfers: xfers.to_a,
-        possible_transactions: ptxs,
-        errors: []
-      )
+      OpenStruct.new(transfers: [], possible_transactions: ptxs, errors: [])
     end
   end
 end
