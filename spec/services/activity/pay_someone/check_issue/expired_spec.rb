@@ -69,6 +69,23 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Expired do
         expect(mailer_double).to receive(:deliver)
         subject.process
       end
+
+      context 'user has already been alerted' do
+        let!(:alert) do
+          create :alert,
+                 user: user,
+                 event: described_class::EVENT,
+                 meta: {
+                   id: transfer.id
+                 }
+        end
+
+        it 'only sends once' do
+          expect(PushNotifications::Creator).to_not receive(:new)
+          expect(TransferMailer).to_not receive(:refunded)
+          expect { subject.process }.to_not change { Alert.count }
+        end
+      end
     end
   end
 end

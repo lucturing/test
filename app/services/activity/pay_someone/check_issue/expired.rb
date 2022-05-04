@@ -7,6 +7,7 @@ module Activity
 
         def process
           return unless payment_type == 'check' && for_pay_someone?
+          return if previously_alerted?
 
           title = '⚠️  Alert: check expired'
           alert_body =
@@ -37,6 +38,15 @@ module Activity
             priority: 'high'
           ).create
           TransferMailer.refunded(transfer: payment, user: user).deliver
+        end
+
+        private
+
+        def previously_alerted?
+          Alert
+            .where(user: user, event: EVENT)
+            .where("meta->>'id' = ?", payment.id.to_s)
+            .exists?
         end
       end
     end
