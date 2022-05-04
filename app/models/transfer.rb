@@ -392,8 +392,8 @@ class Transfer < ApplicationRecord
           elsif status.in?(%w[error returned])
             { expired_at: Time.current }
           elsif status == 'canceled'
-            if cancelation_code.present? && !by_user && provider == ACH_KEY &&
-                 !retry_on_cancel
+            if cancelation_code.present? && !canceled_by_user &&
+                 provider == ACH_KEY && !retry_on_cancel
               { expire_on: process_on + 3.days }
             else
               { expired_at: Time.current }
