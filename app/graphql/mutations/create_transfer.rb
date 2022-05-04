@@ -63,11 +63,11 @@ module Mutations
              String,
              required: false,
              description: 'A memo for the transfer, e.g. for check issuing'
-    argument :possible_tran_id,
+    argument :original_transfer_id,
              ID,
              required: false,
              description:
-               'The ID of a PossibleTran that instigated the user to retry the transfer'
+               'The ID of a Transfer that instigated the user to retry the transfer'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -86,7 +86,7 @@ module Mutations
       context: 'transfer',
       notes: nil,
       memo: nil,
-      possible_tran_id: nil
+      possible_transfer_id: nil
     )
       unless current_user
         return(
@@ -125,12 +125,9 @@ module Mutations
       xfer = creator.transfer
 
       if xfer.persisted? && creator.errors.empty?
+        xfer.update(original_transfer_id: original_transfer_id)
         PossibleTran
-          .where(
-            id: possible_tran_id,
-            account: current_user.accounts,
-            expired_at: nil
-          )
+          .where(transfer_id: original_transfer_id, expired_at: nil)
           .update_all(expired_at: Time.current)
 
         log_event(
