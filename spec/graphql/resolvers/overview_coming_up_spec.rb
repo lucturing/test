@@ -56,7 +56,7 @@ describe Resolvers::OverviewComingUp do
           response = subject.resolve
           expected =
             OpenStruct.new(
-              transfers: [xfer, book_xfer],
+              transfers: [],
               possible_transactions: [
                 xfer.prediction_items.first.possible_trans.first,
                 book_xfer.prediction_items.first.possible_trans.first
@@ -76,7 +76,7 @@ describe Resolvers::OverviewComingUp do
           response = subject.resolve
           expected =
             OpenStruct.new(
-              transfers: [xfer, book_xfer],
+              transfers: [],
               possible_transactions: [
                 xfer.prediction_items.first.possible_trans.first,
                 book_xfer.prediction_items.first.possible_trans.first
