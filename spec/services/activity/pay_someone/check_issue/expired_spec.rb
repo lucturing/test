@@ -43,6 +43,24 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Expired do
         let(:team) { user_team }
       end
 
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { '⚠️  Alert: check expired' }
+        let(:body) do
+          'The check you sent Fisherie Inc expired; funds have been deposited back into your account.'
+        end
+        let(:meta) do
+          event.meta.merge(
+            grouping: 'transfers',
+            alert_id: alert.id,
+            team_id: team.id
+          )
+        end
+        let(:source) { transfer }
+        let(:team) { user_team }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
+
       it 'sends an email' do
         mailer_double = double('TransferMailer', deliver: true)
         expect(TransferMailer).to receive(:refunded)
