@@ -213,6 +213,24 @@ class Profile < ApplicationRecord
     )
   end
 
+  def release_ssn
+    TokenId::Ssn.delete_idempotency(
+      token: ssn_token,
+      idempotency_key: user.universal_id
+    )
+    SystemLog.create(
+      object: self,
+      context: 'info',
+      event: 'ssn_released',
+      message:
+        'Released SSN idempotency restriction due to Profile#release_ssn',
+      data: {
+        automatic: true,
+        old_token: ssn_token_before_last_save
+      }
+    )
+  end
+
   def run_account_feature_enabler
     user.accounts.map do |a|
       Accounts::FeatureGate::Updater.new(account: a).process
