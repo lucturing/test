@@ -46,9 +46,10 @@ class PossibleTran < ApplicationRecord
   belongs_to :category, optional: true
   belongs_to :owner, class_name: 'User', optional: true
 
-  before_create :set_display_date
+  before_save :set_display_date
   before_create :ensure_category
   before_save :ensure_category
+  before_commit :set_display_date, if: :will_save_change_to_occurred_at?
 
   after_commit :instrument_upsert
 
