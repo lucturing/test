@@ -57,6 +57,7 @@ module Bills
           from: from.presence,
           autopay_enabled_at: data.autopay ? Time.current : nil,
           counterparty: Counterparty.find_by(id: data.counterparty_id),
+          starts_on: schedule_changing ? Date.current : nil,
           split_data:
             data.split_data.present? ? JSON.parse(data.split_data) : nil
         }.compact
