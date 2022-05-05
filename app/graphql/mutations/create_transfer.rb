@@ -118,18 +118,14 @@ module Mutations
         context: context,
         notes: notes,
         memo: memo,
-        require_balance_check: meta_deriver.require_balance_check
+        require_balance_check: meta_deriver.require_balance_check,
+        original_transfer_id: original_transfer_id
       }
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create
       xfer = creator.transfer
 
       if xfer.persisted? && creator.errors.empty?
-        xfer.update(original_transfer_id: original_transfer_id)
-        PossibleTran
-          .where(transfer_id: original_transfer_id, expired_at: nil)
-          .update_all(expired_at: Time.current)
-
         log_event(
           name: 'transfer-created',
           source: 'Mutations::CreateTransfer',

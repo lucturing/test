@@ -21,7 +21,8 @@ describe Mutations::CreateTransfer do
       disbursements: [],
       context: 'transfer',
       notes: 'Hello darkness my old friend',
-      memo: 'imagine that'
+      memo: 'imagine that',
+      original_transfer_id: nil
     }
   end
 

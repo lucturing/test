@@ -5,7 +5,7 @@ module Transfers
 
       included do
         DEFAULT_CANCEL_MESSAGE =
-          'Counterparty not enrolled for transfer processing'
+          'The linked accounts is not yet enrolled for transfers. Please try again after verification.'
 
         delegate :plaid?, :plaid_verification_status, to: :counterparty
 
