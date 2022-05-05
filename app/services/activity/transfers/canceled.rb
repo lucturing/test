@@ -27,11 +27,42 @@ module Activity
             )
           end
 
+        title =
+          if transfer.cancelation_code == Transfer::PLAID_AUTO_VERIF_FAILED_CODE
+            '⚠️ Alert: Transfer Delayed'
+          elsif transfer.cancelation_code ==
+                Transfer::PLAID_MANUAL_VERIF_FAILED_CODE
+            '⚠️ Alert: Verification needed'
+          elsif transfer.cancelation_code == Transfer::NSF_FAILED_CODE
+            '⚠️ Alert: Your transfer was canceled'
+          else
+            '⚠️ Alert: Transfer canceled'
+          end
+
+        cp =
+          if transfer.from.is_a?(Counterparty)
+            transfer.from
+          elsif transfer.to.is_a?(Counterparty)
+            transfer.to
+          end
+
+        message =
+          if transfer.cancelation_code == Transfer::PLAID_AUTO_VERIF_FAILED_CODE
+            "We need more time to verify your #{cp.name || 'linked'} account. Your #{cents_to_dollars_string(transfer.amount_in_cents)} transfer will process tomorrow."
+          elsif transfer.cancelation_code ==
+                Transfer::PLAID_MANUAL_VERIF_FAILED_CODE
+            "Don't let your micro deposits expire. Verify your #{cp.name || 'linked'} account now, and start sharing Zeta."
+          elsif transfer.cancelation_code == Transfer::NSF_FAILED_CODE
+            "Your #{cp.name || 'linked'} account balance was less than your #{cents_to_dollars_string(transfer.amount_in_cents)} transfer. Don't worry, we'll try again tomorrow. Tap here if you need to edit your transfer."
+          else
+            'Your transfer was canceled.'
+          end
+
         alert =
           Alert.create(
             user: user,
-            title: '⚠️ Alert: Transfer canceled',
-            subtitle: 'Your transfer was canceled.',
+            title: title,
+            subtitle: message,
             event: event,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
@@ -39,8 +70,8 @@ module Activity
           )
         PushNotifications::Creator.new(
           user: user,
-          title: '⚠️ Alert: Transfer canceled',
-          body: 'Tap for more details',
+          title: title,
+          body: message,
           event: EVENT,
           meta:
             meta.merge(
