@@ -151,7 +151,7 @@ module Transactions
         Limits::UpdateVirtualCardLimitJob.perform_later(account_id: account.id)
       elsif transactions.not_microdeposit.exists?
         Limits::UpdateVirtualCardLimitJob
-          .set(wait: 24.hours)
+          .set(wait: 12.hours)
           .perform_later(account_id: account.id)
       end
     end
