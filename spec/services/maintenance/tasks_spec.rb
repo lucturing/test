@@ -277,6 +277,7 @@ RSpec.describe Maintenance::Tasks do
       expect(ExternalAccounts::UpdateJob).to receive(:perform_later)
       expect(BillPayments::ProcessorJob).to receive(:perform_later)
       expect(BillPayments::CullJob).to receive(:perform_later)
+      expect(PaySomeone::ReminderJob).to receive(:perform_later)
       expect(PendingDisbursements::ApplyJob).to receive(:perform_later)
       expect(Users::BirthdayJob).to receive(:perform_later)
       expect(Counterparties::PlaidBalanceUpdaterJob).to receive(:perform_later)

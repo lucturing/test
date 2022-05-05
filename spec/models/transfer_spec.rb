@@ -29,6 +29,7 @@
 #  process_on                      :date
 #  processed_at                    :datetime
 #  provider                        :string           not null
+#  reminder_sent_at                :datetime
 #  require_balance_check           :boolean          default(FALSE), not null
 #  retry_on_cancel                 :boolean          default(FALSE), not null
 #  service                         :string           not null

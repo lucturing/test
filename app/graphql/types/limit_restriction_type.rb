@@ -8,5 +8,13 @@ module Types
     field :period, String, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :amount_updated_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          description: 'When the amount was last updated'
+    field :last_synced_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          description: 'When the limit was last synced with banking network'
   end
 end

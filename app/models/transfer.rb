@@ -29,6 +29,7 @@
 #  process_on                      :date
 #  processed_at                    :datetime
 #  provider                        :string           not null
+#  reminder_sent_at                :datetime
 #  require_balance_check           :boolean          default(FALSE), not null
 #  retry_on_cancel                 :boolean          default(FALSE), not null
 #  service                         :string           not null
@@ -160,6 +161,8 @@ class Transfer < ApplicationRecord
   scope :sameday, -> { where(service: SAMEDAY_SERVICE) }
   scope :canceled, -> { where(status: CANCELED_STATUS) }
   scope :from_recurring, -> { where.not(recurring_transfer_id: nil) }
+  scope :from_bill_payment, -> { where(source_type: BillPayment.name) }
+  scope :paysomeone, -> { where(context: PaySomeone::Query::CONTEXT) }
 
   before_create :set_metadata
   before_save :disallow_bypass_ach_limit, unless: :internal_ach?

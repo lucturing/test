@@ -56,19 +56,26 @@ RSpec.describe PossibleTran, type: :model do
     end
 
     it 'instruments an event for each user in the conversation' do
-      # message_recipient = double(:message_recipient, do_stuff_with: nil)
-      # subscriber =
-      #   Notifications::Event.subscribe(
-      #     Notifications::Event::POSSIBLE_TRAN_MODIFIED
-      #   ) { |payload| message_recipient.do_stuff_with(payload) }
-      # subject.save!
-      # expect(message_recipient).to have_received(:do_stuff_with).with(
-      #   id: subject.id, user_id: account.users.first.id
-      # ).once
-      # expect(message_recipient).to have_received(:do_stuff_with).with(
-      #   id: subject.id, user_id: account.users.last.id
-      # ).once
-      # Notifications::Event.unsubscribe(subscriber)
+      expect(subject.account).to receive(:user_ids)
+        .at_least(1)
+        .times
+        .and_return([subject.account.user_ids.first])
+      message_recipient = double(:message_recipient, do_stuff_with: nil)
+      subscriber =
+        Notifications::Event.subscribe(
+          Notifications::Event::POSSIBLE_TRAN_MODIFIED
+        ) { |payload| message_recipient.do_stuff_with(payload) }
+      subject.save!
+      expect(message_recipient).to have_received(:do_stuff_with)
+        .with(
+          OpenStruct.new(
+            id: subject.id,
+            user_id: subject.account.user_ids.first,
+            account_id: subject.account_id
+          )
+        )
+        .once
+      Notifications::Event.unsubscribe(subscriber)
     end
   end
 end

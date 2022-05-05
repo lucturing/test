@@ -29,6 +29,7 @@
 #  process_on                      :date
 #  processed_at                    :datetime
 #  provider                        :string           not null
+#  reminder_sent_at                :datetime
 #  require_balance_check           :boolean          default(FALSE), not null
 #  retry_on_cancel                 :boolean          default(FALSE), not null
 #  service                         :string           not null
@@ -150,6 +151,23 @@ FactoryBot.define do
       from { ia.from }
       root_adjustment_id { ia.id }
       source { ia }
+    end
+
+    trait :bill_payment do
+      check
+      paysomeone
+      source do
+        create(
+          :bill_payment,
+          bill:
+            create(
+              :bill,
+              :autopay,
+              :skip_payment_creation,
+              frequency: 'monthly'
+            )
+        )
+      end
     end
   end
 end

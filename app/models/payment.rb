@@ -12,7 +12,8 @@ class Payment
       type: type,
       memo: memo,
       send_date: send_date,
-      est_arrival_date: estimated_arrival_dates.to_h
+      est_arrival_date: estimated_arrival_dates.to_h,
+      frequency: frequency
     }
   end
 
@@ -39,6 +40,14 @@ class Payment
 
   def estimated_arrival_dates
     OpenStruct.new(from: estimator.from, to: estimator.to)
+  end
+
+  def frequency
+    if payment.respond_to?(:from_bill_payment?) && payment.from_bill_payment?
+      return payment.source.frequency.presence || 'onetime'
+    else
+      payment.frequency
+    end
   end
 
   private

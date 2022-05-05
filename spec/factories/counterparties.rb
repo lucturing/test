@@ -76,6 +76,7 @@ FactoryBot.define do
   factory :counterparty do
     transient { bank_client { Vault::Client::TP_FBO_KEY } }
     name_on_account { 'Fake Name' }
+    name { Faker::Company.name }
     account_type { 'checking' }
     mask { '1234' }
     creator { create(:user) }

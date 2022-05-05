@@ -10,7 +10,7 @@ User.where(id: user_ids).map do |user|
   a = user.accounts.open.not_pending_closure.not_closed.last
   
   # only sends to people who didnt spend $500.00
-  if a && a.initially_funded_at.present? && a.trans.debit.sum(:amount_in_cents) >= 500_00
+  if a && a.initially_funded_at.present? && a.trans.debit.sum(:amount_in_cents).abs >= 500_00
     next
   end
   

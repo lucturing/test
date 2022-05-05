@@ -10,6 +10,7 @@ module Activity
       end
 
       def process
+        return unless transfer.creator.is_a?(User)
         return unless transfer&.creator_id == user.id
 
         transfer

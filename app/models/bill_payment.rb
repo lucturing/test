@@ -124,7 +124,7 @@ class BillPayment < ApplicationRecord
   end
 
   def run_predictions
-    return false if transfer.present? || payable?
+    return false if transfer.present? || payable? || transaction_appeared_at?
     PredictionItem.create(
       source: self,
       amount_in_cents: amount_in_cents,

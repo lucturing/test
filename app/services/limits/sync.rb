@@ -40,8 +40,15 @@ module Limits
           }
         )
       if response.success?
-        limit_restriction.update(last_synced_at: Time.current)
+        limit_restriction.last_synced_at = Time.current
+        limit_restriction.save(touch: false) # dont change updated_at timestamp.
       else
+        ErrorLog.create(
+          data: response.to_h,
+          location: 'Limits::Sync#handle_card_update',
+          message: 'Syncing a limit failed',
+          source: limit_restriction
+        )
         raise(
           SyncError,
           "Unable to sync limit restriction #{limit_restriction.id} to TP"

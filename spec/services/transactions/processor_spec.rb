@@ -468,7 +468,7 @@ RSpec.describe Transactions::Processor do
                 Limits::UpdateVirtualCardLimitJob
               )
               .with(account_id: account.id)
-              .at(24.hours.from_now)
+              .at(12.hours.from_now)
           end
         end
       end
