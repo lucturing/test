@@ -16,15 +16,6 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
   end
 
   describe '#perform' do
-    it 'calls to deliver the mailers' do
-      obj = described_class.new
-      expect(obj).to receive(:send_five_day)
-      expect(obj).to receive(:send_two_day)
-      obj.perform
-    end
-  end
-
-  describe '#send_five_day' do
     let!(:completed_user) do
       create(
         :user,
@@ -48,56 +39,124 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
       )
     end
 
-    it 'sends a reminder to each user who has not completed from 5 days ago' do
-      mail_obj =
-        Mailchimp::Journeys.new(
-          user: incomplete_user,
-          journey_name: 'finish_application_reminder_pt_2'
-        )
-      expect(mail_obj).to receive(:process)
-      expect(Mailchimp::Journeys).to receive(:new).with(
-        user: incomplete_user,
-        journey_name: 'finish_application_reminder_pt_2'
-      ).and_return mail_obj
-      described_class.new.send_five_day
-    end
-  end
-
-  describe '#send_two_day' do
-    let!(:completed_user) do
-      create(
-        :user,
-        created_at: (2.days + 2.hours).ago,
-        onboarding_status: 'pending_partner'
-      )
-    end
-    let!(:incomplete_user) { create(:user, created_at: (2.days + 2.hours).ago) }
-    let!(:denied_user) do
-      create(
-        :user,
-        created_at: (2.days + 2.hours).ago,
-        onboarding_status: 'completed'
-      )
-    end
-    let!(:denied_app) do
-      create(
-        :account_application,
-        user_ids: [denied_user.id],
-        response: 'denied'
-      )
-    end
     it 'sends a reminder to each user who has not completed from 2 days ago' do
-      mail_obj =
-        Mailchimp::Journeys.new(
-          user: incomplete_user,
-          journey_name: 'finish_application_reminder_pt_1'
-        )
-      expect(mail_obj).to receive(:process)
-      expect(Mailchimp::Journeys).to receive(:new).with(
-        user: incomplete_user,
-        journey_name: 'finish_application_reminder_pt_1'
-      ).and_return mail_obj
-      described_class.new.send_two_day
+      job = described_class.new
+      expect(job).to receive(:cases).and_return(
+        {
+          'finish_application_reminder_pt_1' =>
+            2.days.ago.beginning_of_day..2.days.ago.end_of_day
+        }
+      )
+      expect(job).to receive(:send_journey).with(
+        journey: 'finish_application_reminder_pt_1',
+        range: 2.days.ago.beginning_of_day..2.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'sends a reminder to each user who has not completed from 5 days ago' do
+      job = described_class.new
+      expect(job).to receive(:cases).and_return(
+        {
+          'finish_application_reminder_pt_2' =>
+            5.days.ago.beginning_of_day..5.days.ago.end_of_day
+        }
+      )
+      expect(job).to receive(:send_journey).with(
+        journey: 'finish_application_reminder_pt_2',
+        range: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'sends a reminder to each user who has not completed from 10 days ago' do
+      job = described_class.new
+      expect(job).to receive(:cases).and_return(
+        {
+          'finish_application_reminder_pt_3' =>
+            10.days.ago.beginning_of_day..10.days.ago.end_of_day
+        }
+      )
+      expect(job).to receive(:send_journey).with(
+        journey: 'finish_application_reminder_pt_3',
+        range: 10.days.ago.beginning_of_day..10.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'sends a reminder to each user who has not completed from 20 days ago' do
+      job = described_class.new
+      expect(job).to receive(:cases).and_return(
+        {
+          'finish_application_reminder_pt_4' =>
+            20.days.ago.beginning_of_day..20.days.ago.end_of_day
+        }
+      )
+      expect(job).to receive(:send_journey).with(
+        journey: 'finish_application_reminder_pt_4',
+        range: 20.days.ago.beginning_of_day..20.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'sends a reminder to each user who has not completed from 30 days ago' do
+      job = described_class.new
+      expect(job).to receive(:cases).and_return(
+        {
+          'finish_application_reminder_pt_5' =>
+            30.days.ago.beginning_of_day..30.days.ago.end_of_day
+        }
+      )
+      expect(job).to receive(:send_journey).with(
+        journey: 'finish_application_reminder_pt_5',
+        range: 30.days.ago.beginning_of_day..30.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'sends a reminder to each user who has not completed from 60 days ago' do
+      job = described_class.new
+      expect(job).to receive(:cases).and_return(
+        {
+          'finish_application_reminder_pt_6' =>
+            60.days.ago.beginning_of_day..60.days.ago.end_of_day
+        }
+      )
+      expect(job).to receive(:send_journey).with(
+        journey: 'finish_application_reminder_pt_6',
+        range: 60.days.ago.beginning_of_day..60.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'sends a reminder to each user who has not completed from 90 days ago' do
+      job = described_class.new
+      expect(job).to receive(:cases).and_return(
+        {
+          'finish_application_reminder_pt_7' =>
+            90.days.ago.beginning_of_day..90.days.ago.end_of_day
+        }
+      )
+      expect(job).to receive(:send_journey).with(
+        journey: 'finish_application_reminder_pt_7',
+        range: 90.days.ago.beginning_of_day..90.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'sends a reminder to each user who has not completed from 120 days ago' do
+      job = described_class.new
+      expect(job).to receive(:cases).and_return(
+        {
+          'finish_application_reminder_pt_8' =>
+            90.days.ago.beginning_of_day..90.days.ago.end_of_day
+        }
+      )
+      expect(job).to receive(:send_journey).with(
+        journey: 'finish_application_reminder_pt_8',
+        range: 90.days.ago.beginning_of_day..90.days.ago.end_of_day
+      )
+      job.perform
     end
   end
 

@@ -67,6 +67,36 @@ module Mailchimp
         id: 155,
         step: 1199,
         server: 'us15'
+      },
+      'finish_application_reminder_pt_3' => {
+        id: 175,
+        step: 1319,
+        server: 'us15'
+      },
+      'finish_application_reminder_pt_4' => {
+        id: 183,
+        step: 1331,
+        server: 'us15'
+      },
+      'finish_application_reminder_pt_5' => {
+        id: 187,
+        step: 1343,
+        server: 'us15'
+      },
+      'finish_application_reminder_pt_6' => {
+        id: 191,
+        step: 1355,
+        server: 'us15'
+      },
+      'finish_application_reminder_pt_7' => {
+        id: 195,
+        step: 1367,
+        server: 'us15'
+      },
+      'finish_application_reminder_pt_8' => {
+        id: 199,
+        step: 1379,
+        server: 'us15'
       }
     }
 

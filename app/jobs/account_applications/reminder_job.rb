@@ -2,36 +2,45 @@ module AccountApplications
   class ReminderJob < ActiveJob::Base
     queue_as :low
 
+    def cases
+      {
+        'finish_application_reminder_pt_8' =>
+          120.days.ago.beginning_of_day..120.days.ago.end_of_day,
+        'finish_application_reminder_pt_7' =>
+          90.days.ago.beginning_of_day..90.days.ago.end_of_day,
+        'finish_application_reminder_pt_6' =>
+          60.days.ago.beginning_of_day..60.days.ago.end_of_day,
+        'finish_application_reminder_pt_5' =>
+          30.days.ago.beginning_of_day..30.days.ago.end_of_day,
+        'finish_application_reminder_pt_4' =>
+          20.days.ago.beginning_of_day..20.days.ago.end_of_day,
+        'finish_application_reminder_pt_3' =>
+          10.days.ago.beginning_of_day..10.days.ago.end_of_day,
+        'finish_application_reminder_pt_2' =>
+          5.days.ago.beginning_of_day..5.days.ago.end_of_day,
+        'finish_application_reminder_pt_1' =>
+          2.days.ago.beginning_of_day..2.days.ago.end_of_day
+      }
+    end
+
     def perform
-      send_five_day
-      send_two_day
+      cases.map do |journey, range|
+        send_journey(journey: journey, range: range)
+      end
     end
 
-    def send_five_day
+    def send_journey(journey:, range:)
       User
-        .where(created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day)
+        .where(created_at: range)
         .map do |user|
           next if user.onboarding_status.in? User::ONBOARDING_STATUSES.values
           next if user.account_applications.present? # just in case
 
-          Mailchimp::Journeys.new(
-            user: user,
-            journey_name: 'finish_application_reminder_pt_2'
-          ).process
-        end
-    end
-
-    def send_two_day
-      User
-        .where(created_at: 2.days.ago.beginning_of_day..2.days.ago.end_of_day)
-        .map do |user|
-          next if user.onboarding_status.in? User::ONBOARDING_STATUSES.values
-          next if user.account_applications.present? # just in case
-
-          Mailchimp::Journeys.new(
-            user: user,
-            journey_name: 'finish_application_reminder_pt_1'
-          ).process
+          begin
+            Mailchimp::Journeys.new(user: user, journey_name: journey).process
+          rescue StandardError => e
+            Raven.capture_message(e)
+          end
         end
     end
   end
