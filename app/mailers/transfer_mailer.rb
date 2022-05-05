@@ -1,6 +1,29 @@
 class TransferMailer < ApplicationMailer
   helper Helpers::TransferHelper
 
+  def reminder(transfers:, user:)
+    @transfers = transfers.map { |t| Payment.new(payment: t) }
+    @user = user
+    @cta_url = move_money_url
+
+    if @user.is_a?(User) && @user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @user.delivery_email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    headers['X-MC-Tags'] = 'recurring-payment-reminder'
+    mail(
+      to: @user.delivery_email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject:
+        "Reminder: Your scheduled #{'payment'.pluralize(@transfers.count)} will process tomorrow"
+    )
+  end
+
   def returned(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer

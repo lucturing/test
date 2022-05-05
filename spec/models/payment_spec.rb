@@ -30,6 +30,7 @@ RSpec.describe Payment do
             type: 'ACH',
             memo: 'hemlo',
             send_date: a_monday,
+            frequency: 'onetime',
             est_arrival_date: {
               from: a_monday + 2.days,
               to: a_monday + 3.days
@@ -62,6 +63,7 @@ RSpec.describe Payment do
             type: 'Check',
             memo: 'hemlo',
             send_date: a_monday,
+            frequency: 'onetime',
             est_arrival_date: {
               from: a_monday + 7.days, # 5 banking days + 1 weekend
               to: a_monday + 21.days # 15 banking days + 3 weekends
@@ -98,6 +100,7 @@ RSpec.describe Payment do
             from_name: 'Available to Spend',
             type: 'Wire',
             memo: 'hoii',
+            frequency: 'onetime',
             send_date: a_monday,
             est_arrival_date: {
               from: a_monday,
