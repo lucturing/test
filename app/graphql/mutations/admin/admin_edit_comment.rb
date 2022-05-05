@@ -40,7 +40,7 @@ module Mutations
                asset_deleted_by_id: current_admin.id,
                asset_deleted_at: Time.current
              )
-            OpenStruct.new(comment: comment, errors: [])
+            OpenStruct.new(comment: comment.reload, errors: [])
           else
             OpenStruct.new(comment: comment, errors: model_errors(comment))
           end
