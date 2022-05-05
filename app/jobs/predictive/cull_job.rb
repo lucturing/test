@@ -3,7 +3,9 @@ module Predictive
     queue_as :urgent
 
     def perform
-      PossibleTran.expired_predictions.update_all(expired_at: Time.now.utc)
+      PossibleTran
+        .where('expired_at IS NULL and expire_on < ?', Date.today)
+        .update_all(expired_at: Time.current)
     end
   end
 end

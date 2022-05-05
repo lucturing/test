@@ -63,6 +63,11 @@ module Mutations
              String,
              required: false,
              description: 'A memo for the transfer, e.g. for check issuing'
+    argument :original_transfer_id,
+             ID,
+             required: false,
+             description:
+               'The ID of a Transfer that instigated the user to retry the transfer'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -80,7 +85,8 @@ module Mutations
       disbursements: [],
       context: 'transfer',
       notes: nil,
-      memo: nil
+      memo: nil,
+      original_transfer_id: nil
     )
       unless current_user
         return(
@@ -112,7 +118,8 @@ module Mutations
         context: context,
         notes: notes,
         memo: memo,
-        require_balance_check: meta_deriver.require_balance_check
+        require_balance_check: meta_deriver.require_balance_check,
+        original_transfer_id: original_transfer_id
       }
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create

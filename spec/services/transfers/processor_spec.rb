@@ -40,14 +40,14 @@ RSpec.describe Transfers::Processor do
     end
   end
 
-  describe '#validate_transfer' do
+  describe '#validate_metadata' do
     it 'doesnt raise any errors if the transfer is valid' do
-      expect { subject.validate_transfer }.to_not raise_error
+      expect { subject.validate_metadata }.to_not raise_error
     end
 
     it 'raises if the from is not a valid object' do
       xfer.from = create(:user)
-      expect { subject.validate_transfer }.to raise_error(
+      expect { subject.validate_metadata }.to raise_error(
         Transfers::ProcessingError,
         "'from' must be an Subaccount, Goal, Counterparty, Account, InternalAccount"
       )
@@ -58,30 +58,11 @@ RSpec.describe Transfers::Processor do
 
     it 'raises if the to is not a valid object' do
       xfer.to = create(:user)
-      expect { subject.validate_transfer }.to raise_error(
+      expect { subject.validate_metadata }.to raise_error(
         Transfers::ProcessingError,
         "'to' must be an Subaccount, Goal, Counterparty, Account, InternalAccount"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
-      expect(xfer.canceled_at).to_not eq nil
-      expect(xfer.canceled_by_user).to eq false
-    end
-
-    it 'raises if a balance check is needed and the check fails' do
-      xfer.from = cp
-      xfer.require_balance_check = true
-      checker =
-        Transfers::BalanceChecker.new(transfer: xfer, use_cached_balance: true)
-      expect(checker).to receive(:should_cancel?).and_return true
-      expect(Transfers::BalanceChecker).to receive(:new).with(
-        transfer: xfer
-      ).and_return checker
-      msg = 'My Counterparty has insufficient funds to transfer into Zeta'
-      expect { subject.validate_transfer }.to raise_error(
-        Transfers::ProcessingError,
-        msg
-      )
-      expect(xfer.reload.error_message).to eq msg
       expect(xfer.canceled_at).to_not eq nil
       expect(xfer.canceled_by_user).to eq false
     end
@@ -162,7 +143,7 @@ RSpec.describe Transfers::Processor do
               amount_in_cents: 10_000
             )
         ).handler
-      ).to eq Transfers::Handlers::AccountAndCounterparty
+      ).to eq Transfers::Handlers::Ach
     end
 
     it 'returns the correct handler for a counterparty to an account transfer' do
@@ -177,7 +158,7 @@ RSpec.describe Transfers::Processor do
               amount_in_cents: 10_000
             )
         ).handler
-      ).to eq Transfers::Handlers::AccountAndCounterparty
+      ).to eq Transfers::Handlers::Ach
     end
 
     it 'returns the correct handler for a counterparty to a goal transfer' do
@@ -192,7 +173,7 @@ RSpec.describe Transfers::Processor do
               amount_in_cents: 10_000
             )
         ).handler
-      ).to eq Transfers::Handlers::GoalAndCounterparty
+      ).to eq Transfers::Handlers::Ach
     end
 
     it 'returns the correct handler for a goal to a counteparty transfer' do
@@ -207,7 +188,7 @@ RSpec.describe Transfers::Processor do
               amount_in_cents: 10_000
             )
         ).handler
-      ).to eq Transfers::Handlers::GoalAndCounterparty
+      ).to eq Transfers::Handlers::Ach
     end
 
     it 'returns the correct handler for a wire transfer' do
@@ -281,8 +262,8 @@ RSpec.describe Transfers::Processor do
       expect(xfer.error_message).to eq 'account is closed'
     end
 
-    it 'validates the transfer' do
-      expect(subject).to receive(:validate_transfer)
+    it 'validates the transfer meta' do
+      expect(subject).to receive(:validate_metadata)
       subject.process
     end
 

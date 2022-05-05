@@ -1,22 +1,34 @@
 require 'rails_helper'
 
-RSpec.describe Transfers::Handlers::GoalAndCounterparty do
-  let(:account) { create(:account, tp_id: '321cba') }
+RSpec.describe Transfers::Handlers::Ach do
+  let(:account) { create(:account, tp_id: '321cba', bank_client: 'fbo') }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, account: account, creator: user) }
-  let(:cp) { create(:counterparty, creator: user) }
+  let(:cp) do
+    create(
+      :counterparty,
+      creator: user,
+      account: account,
+      name: 'My Counterparty'
+    )
+  end
 
   let!(:xfer) do
     Transfer.create(
-      from: goal,
+      from: account,
       to: cp,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_on: Date.current,
+      process_on: 2.hours.from_now.iso8601,
       creator: user,
       idempotency_key: '123',
       account: account
     )
+  end
+
+  before do
+    allow_any_instance_of(HiddenTemple::Ach).to receive(
+      :online?
+    ).and_return false
   end
 
   let(:subject) { described_class.new(transfer: xfer) }
@@ -37,7 +49,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.update(processed_at: Time.now.utc)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "Transfer #{xfer.id} has already been processed"
+        'Transfer has already been processed'
       )
     end
 
@@ -45,15 +57,22 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.from = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be a Goal, Subaccount or a Counterparty"
+        "Field 'from' cannot be nil"
       )
     end
 
-    it 'raises an error if the "from" is a account' do
-      xfer.from = account
+    it 'raises an error if the "from" is a goal' do
+      xfer.from =
+        create(
+          :goal,
+          account: account,
+          user_ids: account.user_ids,
+          creator: user
+        )
+      xfer.to = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be a Goal, Subaccount or a Counterparty"
+        "Invalid 'from' type"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -61,28 +80,45 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     it 'raises an error if the "to" is nil' do
-      xfer.ensure_provider_and_limit # instantiate first to avoid errors in provider deriver
       xfer.to = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be a Goal, Subaccount or a Counterparty"
+        "Field 'to' cannot be nil"
       )
     end
 
-    it 'raises an error if the "to" is a account' do
-      xfer.to = account
+    it 'raises an error if the "to" is a goal' do
+      xfer.to =
+        create(
+          :goal,
+          account: account,
+          user_ids: account.user_ids,
+          creator: user
+        )
+      xfer.from = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be a Goal, Subaccount or a Counterparty"
+        "Invalid 'from' type"
       )
-      expect(xfer.reload.error_message).to eq 'invalid to_type'
+      expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
       expect(xfer.canceled_by_user).to eq false
     end
   end
 
+  describe '#amount_in_dollars' do
+    it 'returns the expected string amount in dollars for 10_000' do
+      expect(subject.amount_in_dollars).to eq '100.00'
+    end
+
+    it 'returns the expected string amount in dollars for 12345' do
+      xfer.amount_in_cents = 12_345
+      expect(subject.amount_in_dollars).to eq '123.45'
+    end
+  end
+
   describe '#create_params' do
-    it 'returns the expected hash for a credit transfer' do
+    it 'returns the expected hash for a debit of the account transfer' do
       expect(subject.create_params).to eq(
         {
           account_id: '321cba',
@@ -96,8 +132,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       )
     end
 
-    it 'returns the expected hash for a debit transfer' do
-      xfer.update(from: cp, to: goal)
+    it 'returns the expected hash for a credit to the account transfer' do
+      xfer.update(from: cp, to: account)
       expect(subject.create_params).to eq(
         {
           account_id: '321cba',
@@ -113,12 +149,6 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
   end
 
   describe '#process' do
-    before do
-      allow_any_instance_of(HiddenTemple::Ach).to receive(
-        :online?
-      ).and_return false
-    end
-
     let(:good_mock_response) do
       Vault::Responses::TreasuryPrime.new(
         OpenStruct.new(
@@ -140,11 +170,6 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       subject.process
     end
 
-    it 'ensures the counterparty is validated first' do
-      expect(subject).to receive(:validate_counterparty)
-      subject.process
-    end
-
     it 'puts the transfer into a submitting state' do
       expect(subject).to receive(:handle_response).and_return true
       subject.process
@@ -156,7 +181,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       expect(r.id).to eq xfer.id
     end
 
-    it 'makes a call to Hidden Temple to register the ACH' do
+    it 'makes a call to Hidden Temple to register the ACH if HT is online' do
       ht = HiddenTemple::Ach.new(transfer: xfer)
       expect(ht).to receive(:online?).and_return true
       expect(ht).to receive(:create)
@@ -165,19 +190,22 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       ).and_return ht
       subject.process
     end
-  end
 
-  describe 'validate_counterparty' do
-    it 'cancels the transfer if the counterparty isnt registed in tp' do
-      cp.external_keys.destroy_all
-      expect {
-        subject.validate_counterparty
-      }.to raise_error Transfers::ProcessingError
-      expect(xfer.reload.status).to eq 'canceled'
-      expect(xfer.processed_at).to eq nil
-      expect(xfer.canceled_by_user).to eq false
+    it 'raises if a balance check is needed and the check fails' do
+      xfer.from = cp
+      xfer.to = account
+      xfer.require_balance_check = true
+      checker =
+        Transfers::BalanceChecker.new(transfer: xfer, use_cached_balance: true)
+      expect(checker).to receive(:should_cancel?).and_return true
+      expect(Transfers::BalanceChecker).to receive(:new).with(
+        transfer: xfer
+      ).and_return checker
+      msg = 'My Counterparty has insufficient funds to transfer into Zeta'
+      expect { subject.process }.to raise_error(Transfers::ProcessingError, msg)
+      expect(xfer.reload.error_message).to eq msg
       expect(xfer.canceled_at).to_not eq nil
-      expect(xfer.error_message).to eq 'counterparty not registered with TP'
+      expect(xfer.canceled_by_user).to eq false
     end
   end
 
@@ -203,6 +231,18 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       )
     end
 
+    let(:matching_from_and_to_response) do
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(
+          status: 403,
+          body: {
+            error:
+              "The account originating the ACH matches the counterparty's account number and routing number."
+          }.to_json
+        )
+      )
+    end
+
     it 'expects the response as an argument' do
       expect { subject.handle_response }.to raise_error ArgumentError
     end
@@ -212,6 +252,15 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         Transfers::ProcessingError,
         'ACH could not be submitted - {:status=>500, :data=>#<OpenStruct>}'
       )
+    end
+
+    it 'canceles and raises an error if the response a dupe from and to' do
+      expect {
+        subject.handle_response(matching_from_and_to_response)
+      }.to raise_error(Transfers::ProcessingError, 'ACH could not be submitted')
+      expect(
+        xfer.reload.error_message
+      ).to eq "Transfers can't be from and to the same account"
     end
 
     it 'raises a retry error if the response times out' do

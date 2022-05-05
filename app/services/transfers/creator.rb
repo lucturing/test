@@ -94,6 +94,7 @@ module Transfers
         obj.save if obj.valid?
 
         if obj.persisted?
+          link_to_original_transfer
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
           handle_processing if (obj.internal_book? || obj.check?) && process_now
@@ -116,6 +117,13 @@ module Transfers
         end
       end
       obj
+    end
+
+    def link_to_original_transfer
+      return unless obj.original_transfer
+      PossibleTran
+        .where(transfer: obj.original_transfer, expired_at: nil)
+        .update_all(expired_at: Time.current)
     end
 
     def send_wire_notifications

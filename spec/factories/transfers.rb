@@ -6,6 +6,7 @@
 #  amount_in_cents                 :integer          not null
 #  bypass_account_locked           :boolean          default(FALSE)
 #  bypass_ach_limit                :boolean          default(FALSE), not null
+#  cancelation_code                :string
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  check_number                    :string
@@ -20,6 +21,7 @@
 #  from_balance_in_cents_at_create :integer
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
+#  is_account_funding_transfer     :boolean          default(FALSE), not null
 #  limit_type                      :string
 #  memo                            :string
 #  notes                           :text
@@ -29,6 +31,7 @@
 #  provider                        :string           not null
 #  reminder_sent_at                :datetime
 #  require_balance_check           :boolean          default(FALSE), not null
+#  retry_on_cancel                 :boolean          default(FALSE), not null
 #  service                         :string           not null
 #  source_ownership_overrider_type :string
 #  source_type                     :string
@@ -44,6 +47,7 @@
 #  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
+#  original_transfer_id            :integer
 #  recurring_transfer_id           :integer
 #  root_adjustment_id              :integer
 #  source_id                       :integer
@@ -62,6 +66,7 @@
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
 #  index_transfers_on_limit_type                   (limit_type)
+#  index_transfers_on_original_transfer_id         (original_transfer_id) UNIQUE
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)

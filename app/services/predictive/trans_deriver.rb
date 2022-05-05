@@ -41,7 +41,8 @@ module Predictive
         check_deposit_id: source.id,
         prediction_item: item,
         amount_in_cents: amount_in_cents,
-        owner_id: source.creator_id
+        owner_id: source.creator_id,
+        expire_on: source.completion_estimate || 1.day.from_now
       )
     end
 
@@ -65,6 +66,7 @@ module Predictive
       PossibleTran.create(
         account: account,
         occurred_at: source.process_on,
+        expire_on: source.process_on,
         transfer_id: source.id,
         goal_id: goal&.id,
         prediction_item: item,
@@ -90,6 +92,7 @@ module Predictive
       PossibleTran.create(
         account: account,
         occurred_at: source.due_date,
+        expire_on: source.due_date,
         name: namer.predictive_name,
         description: namer.description,
         bill_payment_id: source.id,
@@ -104,6 +107,7 @@ module Predictive
         PossibleTran.create(
           account: account,
           occurred_at: source.occurred_at + 1.month,
+          expire_on: source.occurred_at + 1.month,
           name: source.name,
           description: source.description,
           prediction_item: item,

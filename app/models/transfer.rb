@@ -6,6 +6,7 @@
 #  amount_in_cents                 :integer          not null
 #  bypass_account_locked           :boolean          default(FALSE)
 #  bypass_ach_limit                :boolean          default(FALSE), not null
+#  cancelation_code                :string
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  check_number                    :string
@@ -20,6 +21,7 @@
 #  from_balance_in_cents_at_create :integer
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
+#  is_account_funding_transfer     :boolean          default(FALSE), not null
 #  limit_type                      :string
 #  memo                            :string
 #  notes                           :text
@@ -29,6 +31,7 @@
 #  provider                        :string           not null
 #  reminder_sent_at                :datetime
 #  require_balance_check           :boolean          default(FALSE), not null
+#  retry_on_cancel                 :boolean          default(FALSE), not null
 #  service                         :string           not null
 #  source_ownership_overrider_type :string
 #  source_type                     :string
@@ -44,6 +47,7 @@
 #  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
+#  original_transfer_id            :integer
 #  recurring_transfer_id           :integer
 #  root_adjustment_id              :integer
 #  source_id                       :integer
@@ -62,6 +66,7 @@
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
 #  index_transfers_on_limit_type                   (limit_type)
+#  index_transfers_on_original_transfer_id         (original_transfer_id) UNIQUE
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)
@@ -105,6 +110,13 @@ class Transfer < ApplicationRecord
   COMPLETED_STATUSES = ACH_AND_WIRE_COMPLETED_STATUS | CHECK_COMPLETED_STATUSES
   FAILED_STATUSES = %w[canceled dishonored error expired returned stop_payment]
 
+  # Cancelation Codes
+  PLAID_AUTO_VERIF_FAILED_CODE = 'plaid_auto_verif_canceled'
+  PLAID_MANUAL_VERIF_FAILED_CODE = 'plaid_manual_verif_canceled'
+  PLAID_VERIFIED_BUT_CANCELED_CODE = 'plaid_verified_but_enroll_canceled'
+  PLAID_VERIF_UNKNOWN_FAILED = 'plaid_unknown_canceled'
+  NSF_FAILED_CODE = 'nsf_canceled'
+
   attr_accessor :skip_notifications
 
   belongs_to :recurring_transfer, optional: true
@@ -117,6 +129,7 @@ class Transfer < ApplicationRecord
              optional: true,
              foreign_key: :approved_by_id,
              class_name: 'Admin'
+  belongs_to :original_transfer, optional: true, class_name: 'Transfer'
 
   has_many :trans
   has_many :risk_datum, as: :source
@@ -151,8 +164,7 @@ class Transfer < ApplicationRecord
   scope :from_bill_payment, -> { where(source_type: BillPayment.name) }
   scope :paysomeone, -> { where(context: PaySomeone::Query::CONTEXT) }
 
-  before_create :estimate_completion
-  before_save :set_idempotency_key
+  before_create :set_metadata
   before_save :disallow_bypass_ach_limit, unless: :internal_ach?
   before_save :remove_smart_quotes
   before_commit :set_wire_service
@@ -170,8 +182,35 @@ class Transfer < ApplicationRecord
       .where('completion_estimate > ?', Date.current)
   end
 
+  def set_metadata
+    estimate_completion
+    set_is_account_funding_transfer
+    set_retry_on_cancel
+    set_idempotency_key
+  end
+
+  def set_is_account_funding_transfer
+    self.is_account_funding_transfer =
+      if from_type != 'Counterparty' || account.initially_funded_at?
+        false
+      else
+        Transfer
+          .where(account: account, is_account_funding_transfer: true)
+          .not_canceled
+          .empty?
+      end
+  end
+
+  def set_retry_on_cancel
+    self.retry_on_cancel = is_account_funding_transfer
+  end
+
   def set_wire_service
     self.service = ON_DEMAND_SERVICE if wire?
+  end
+
+  def set_idempotency_key
+    self.idempotency_key = SecureRandom.hex unless idempotency_key.present?
   end
 
   def from_internal_adjustment?
@@ -184,10 +223,6 @@ class Transfer < ApplicationRecord
 
   def valid_provider?
     provider.in?(PROVIDERS)
-  end
-
-  def set_idempotency_key
-    self.idempotency_key = SecureRandom.hex unless idempotency_key.present?
   end
 
   def should_update_prediction_data?
@@ -275,19 +310,23 @@ class Transfer < ApplicationRecord
     account.vault_client
   end
 
-  def cancel!(by_user: true, error_message: nil)
+  def cancel!(by_user: true, error_message: nil, cancelation_code: nil)
     return false if status == CANCELED_STATUS
 
     Transfers::Canceler.new(
       transfer: self,
       by_user: by_user,
-      reason: error_message
+      reason: error_message,
+      cancelation_code: cancelation_code
     ).process
 
     if !by_user && source.is_a?(BillPayment)
       source.mark_errored(reason: error_message)
     end
     handle_funding_cancellation if for_account_fund?
+    if !by_user && retry_on_cancel
+      Transfers::CanceledRetrier.new(transfer: self).process
+    end
   end
 
   def ensure_disbursements
@@ -351,9 +390,21 @@ class Transfer < ApplicationRecord
       amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
       prediction_items.map do |pi|
         to_update =
-          if status.in?(%w[error returned canceled]) ||
-               (transaction_appeared_at && account_direction == 'debit')
-            { expired_at: Time.now.utc }
+          if (transaction_appeared_at && account_direction == 'debit')
+            { expired_at: Time.current }
+          elsif status.in?(%w[error returned])
+            { expired_at: Time.current }
+          elsif status == 'canceled'
+            if cancelation_code.present? && !canceled_by_user &&
+                 provider == ACH_KEY && !retry_on_cancel
+              {
+                occurred_at: process_on,
+                display_date: process_on,
+                expire_on: process_on + 3.days
+              }
+            else
+              { expired_at: Time.current }
+            end
           else
             {
               amount_in_cents:

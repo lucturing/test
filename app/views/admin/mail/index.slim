@@ -66,6 +66,14 @@
     br
     = link_to 'Transfer Error', '/admin/mail-preview?t=transfer_error', class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to 'Transfer Canceled (Plaid AutoMicro Failed)', '/admin/mail-preview?t=transfer_error&code=plaid_auto_verif_canceled', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to 'Transfer Canceled (Plaid ManualMicro Failed)', '/admin/mail-preview?t=transfer_error&code=plaid_manual_verif_canceled', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to 'Transfer Canceled (Plaid Verif unknown)', '/admin/mail-preview?t=transfer_error&code=plaid_unknown_canceled', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to 'Transfer Canceled (NSF Failed)', '/admin/mail-preview?t=transfer_error&code=nsf_canceled', class: 'btn btn-primary mb-2', target: "_blank"
+    br
     = link_to 'Transfer Returned', '/admin/mail-preview?t=transfer_returned', class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to 'Check Transfer Dishonored/Expired', '/admin/mail-preview?t=transfer_refunded', class: 'btn btn-primary mb-2', target: "_blank"

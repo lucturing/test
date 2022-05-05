@@ -3,7 +3,7 @@ module Transfers
     class Base
       attr_reader :transfer
 
-      delegate :from, :to, :amount_in_cents, :service, to: :transfer
+      delegate :from, :to, :amount_in_cents, :service, :account, to: :transfer
 
       def initialize(transfer:)
         @transfer = transfer
@@ -13,8 +13,13 @@ module Transfers
         '%.2f' % (amount_in_cents.to_f / 100)
       end
 
-      def cancel!(msg: '', nsf: false)
-        transfer.cancel!(error_message: msg, by_user: false)
+      def cancel!(msg: '', nsf: false, cancelation_code: nil)
+        transfer.cancel!(
+          error_message: msg,
+          by_user: false,
+          cancelation_code: cancelation_code
+        )
+
         if transfer.creator.is_a?(User) && !transfer.skip_notifications
           ActivityEvent.create(
             user: transfer.creator,
