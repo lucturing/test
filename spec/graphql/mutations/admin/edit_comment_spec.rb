@@ -46,8 +46,19 @@ describe Mutations::Admin::AdminEditComment do
 
     it 'updates the asset type with valid args provided' do
       res = subject.resolve(args)
-      expect(res.comment.asset_type).to_not eq comment.asset_type
       expect(res.comment.asset_type).to eq 'deleted'
+    end
+
+    it 'appends the asset type and key' do
+      comment.update(asset_type: 'upload_in_progress')
+      subject.resolve(
+        id: comment.id,
+        asset: OpenStruct.new(key: 'abcsoeasyas123', type: 'image')
+      )
+
+      c = comment.reload
+      expect(c.asset_key).to eq 'abcsoeasyas123'
+      expect(c.asset_type).to eq 'image'
     end
   end
 

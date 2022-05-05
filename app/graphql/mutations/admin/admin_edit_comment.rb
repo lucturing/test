@@ -5,6 +5,7 @@ module Mutations
 
       argument :id, ID, required: true
       argument :asset_type, String, required: false
+
       argument :asset,
                Types::Input::AssetInputType,
                required: false,
@@ -27,7 +28,7 @@ module Mutations
           )
         end
 
-        if asset.present?
+        if asset.present? && asset_type == nil
           comment.update(asset_key: asset.key, asset_type: asset.type)
 
           return OpenStruct.new(comment: comment.reload, errors: [])
