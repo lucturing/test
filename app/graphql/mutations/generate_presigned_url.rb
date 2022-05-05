@@ -24,7 +24,7 @@ module Mutations
     field :errors, [Types::ErrorType], null: false
 
     def resolve(extension:, context: 'user')
-      unless current_user
+      unless current_user || current_admin
         return(
           OpenStruct.new(
             url: nil,
@@ -35,7 +35,9 @@ module Mutations
       end
 
       if context == 'user'
-        filename = "#{current_user.id}_#{Time.current.to_i}.#{extension}"
+        owner = current_admin || current_user
+        filename =
+          "#{owner.class}_#{owner.id}_#{Time.current.to_i}.#{extension}"
 
         return(
           OpenStruct.new(
