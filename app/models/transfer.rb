@@ -409,7 +409,8 @@ class Transfer < ApplicationRecord
             {
               amount_in_cents:
                 amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
-              display_date: completion_estimate
+              display_date: completion_estimate,
+              expire_on: completion_estimate
             }
           end
         if to_update.keys.present?
