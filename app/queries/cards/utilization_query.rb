@@ -8,12 +8,18 @@ module Cards
       @card = card
     end
 
+    def limit_restriction
+      @limit_restriction ||=
+        card.limit_restrictions.find_by(period: LimitRestriction::PERIOD_DAY)
+    end
+
+    def real_limit
+      limit_restriction&.amount_in_cents
+    end
+
     def card_limit
       if ENV.fetch('CARD_LIMIT_RESTRICTIONS', false)
-        card
-          .limit_restrictions
-          .find_by(period: LimitRestriction::PERIOD_DAY)
-          &.amount_in_cents || DEFAULT_CARD_LIMIT_IN_CENTS
+        real_limit || DEFAULT_CARD_LIMIT_IN_CENTS
       else
         DEFAULT_CARD_LIMIT_IN_CENTS
       end
@@ -24,7 +30,8 @@ module Cards
         limit_amount_in_cents: card_limit,
         velocity: velocity,
         utilization: utilization,
-        remaining_velocity: remaining_velocity
+        remaining_velocity: remaining_velocity,
+        actual_limit_amount_in_cents: real_limit
       )
     end
 
