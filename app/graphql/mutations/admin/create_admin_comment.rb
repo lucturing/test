@@ -22,7 +22,7 @@ module Mutations
       field :conversation, Types::AdminConversationType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(convo_id:, body:, link_target: nil, asset: OpenStruct.new)
+      def resolve(convo_id:, body:, link_target: nil, asset: nil)
         unless current_admin
           return(
             OpenStruct.new(

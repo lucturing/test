@@ -35,8 +35,9 @@ module Mutations
       end
 
       if context == 'user'
+        owner = current_admin || current_user
         filename =
-          "#{current_admin.present? ? current_admin.id : current_user.id}_#{Time.current.to_i}.#{extension}"
+          "#{owner.class}_#{owner.id}_#{Time.current.to_i}.#{extension}"
 
         return(
           OpenStruct.new(

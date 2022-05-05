@@ -14,7 +14,7 @@ module Mutations
       field :comment, Types::AdminCommentType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, asset_type: nil, asset: OpenStruct.new)
+      def resolve(id:, asset_type: nil, asset: nil)
         return OpenStruct.new(comment: nil, errors: []) unless current_admin
 
         comment = Comment.find_by(id: id)
