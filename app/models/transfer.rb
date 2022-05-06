@@ -360,10 +360,15 @@ class Transfer < ApplicationRecord
     evt if evt.save
   end
 
-  def run_predictions
+  def eligible_for_predictive?
     return false if from_internal_adjustment?
     return false unless completion_estimate
     return false if internal_book? && process_now
+    true
+  end
+
+  def run_predictions
+    return false unless eligible_for_predictive?
     amount_type =
       if internal_book?
         'credit'
@@ -383,6 +388,7 @@ class Transfer < ApplicationRecord
   end
 
   def update_prediction_data
+    return false unless eligible_for_predictive?
     if prediction_items.empty? && completion_estimate
       run_predictions
     else
