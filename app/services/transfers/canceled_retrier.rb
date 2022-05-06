@@ -35,7 +35,8 @@ module Transfers
           source: transfer.source,
           recurring_transfer: transfer.recurring_transfer,
           root_adjustment: transfer.root_adjustment,
-          original_transfer: transfer
+          original_transfer: transfer,
+          retry_on_cancel: false
         )
       new_transfer.process_on =
         BankingDaysFrom.new(from: transfer.process_on, days_to_add: 1).calculate
