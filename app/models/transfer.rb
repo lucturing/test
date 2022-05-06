@@ -394,10 +394,7 @@ class Transfer < ApplicationRecord
     else
       prediction_items.update(amount_in_cents: amount_in_cents)
       prediction_items.map do |pi|
-        to_update = prediction_update_params
-        if to_update.keys.present?
-          pi.possible_trans.update_all(to_update.reject { |k, v| !v })
-        end
+        pi.possible_trans.update_all(prediction_update_params)
       end
     end
   end
