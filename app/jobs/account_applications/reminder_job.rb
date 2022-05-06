@@ -4,18 +4,18 @@ module AccountApplications
 
     def cases
       {
-        # 'finish_application_reminder_pt_8' =>
-        #   120.days.ago.beginning_of_day..120.days.ago.end_of_day,
-        # 'finish_application_reminder_pt_7' =>
-        #   90.days.ago.beginning_of_day..90.days.ago.end_of_day,
-        # 'finish_application_reminder_pt_6' =>
-        #   60.days.ago.beginning_of_day..60.days.ago.end_of_day,
-        # 'finish_application_reminder_pt_5' =>
-        #   30.days.ago.beginning_of_day..30.days.ago.end_of_day,
-        # 'finish_application_reminder_pt_4' =>
-        #   20.days.ago.beginning_of_day..20.days.ago.end_of_day,
-        # 'finish_application_reminder_pt_3' =>
-        #   10.days.ago.beginning_of_day..10.days.ago.end_of_day,
+        'finish_application_reminder_pt_8' =>
+          120.days.ago.beginning_of_day..120.days.ago.end_of_day,
+        'finish_application_reminder_pt_7' =>
+          90.days.ago.beginning_of_day..90.days.ago.end_of_day,
+        'finish_application_reminder_pt_6' =>
+          60.days.ago.beginning_of_day..60.days.ago.end_of_day,
+        'finish_application_reminder_pt_5' =>
+          30.days.ago.beginning_of_day..30.days.ago.end_of_day,
+        'finish_application_reminder_pt_4' =>
+          20.days.ago.beginning_of_day..20.days.ago.end_of_day,
+        'finish_application_reminder_pt_3' =>
+          10.days.ago.beginning_of_day..10.days.ago.end_of_day,
         'finish_application_reminder_pt_2' =>
           5.days.ago.beginning_of_day..5.days.ago.end_of_day,
         'finish_application_reminder_pt_1' =>
