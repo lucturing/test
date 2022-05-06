@@ -420,9 +420,7 @@ class Transfer < ApplicationRecord
             h
           end
         if to_update.keys.present?
-          pi.possible_trans.not_expired.update_all(
-            to_update.reject { |k, v| !v }
-          )
+          pi.possible_trans.update_all(to_update.reject { |k, v| !v })
         end
       end
     end
