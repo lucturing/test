@@ -393,36 +393,39 @@ class Transfer < ApplicationRecord
       run_predictions
     else
       prediction_items.update(amount_in_cents: amount_in_cents)
-      amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
       prediction_items.map do |pi|
-        to_update =
-          if transaction_appeared_at? || status.in?(%w[error returned])
-            { expired_at: Time.current }
-          elsif status == 'canceled'
-            if cancelation_code.present? && !canceled_by_user &&
-                 provider == ACH_KEY && !retry_on_cancel
-              {
-                occurred_at: process_on,
-                display_date: process_on,
-                expire_on: process_on + 3.days
-              }
-            else
-              { expired_at: Time.current }
-            end
-          else
-            h = {
-              amount_in_cents:
-                amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
-              display_date: completion_estimate,
-              expire_on: completion_estimate
-            }
-            h[:expired_at] = nil if completion_estimate >= Date.today
-            h
-          end
+        to_update = prediction_update_params
         if to_update.keys.present?
           pi.possible_trans.update_all(to_update.reject { |k, v| !v })
         end
       end
+    end
+  end
+
+  def prediction_update_params
+    amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
+    if transaction_appeared_at? || status.in?(%w[error returned])
+      { expired_at: Time.current }
+    elsif status == 'canceled'
+      if cancelation_code.present? && !canceled_by_user &&
+           provider == ACH_KEY && !retry_on_cancel
+        {
+          occurred_at: process_on,
+          display_date: process_on,
+          expire_on: process_on + 3.days
+        }
+      else
+        { expired_at: Time.current }
+      end
+    else
+      h = {
+        amount_in_cents:
+          amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
+        display_date: completion_estimate,
+        expire_on: completion_estimate
+      }
+      h[:expired_at] = nil if completion_estimate >= Date.today
+      h
     end
   end
 
