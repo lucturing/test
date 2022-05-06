@@ -2,7 +2,8 @@ module Transfers
   class CanceledRetrier
     RETRY_CODES = [
       Transfer::PLAID_AUTO_VERIF_FAILED_CODE,
-      Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE
+      Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE,
+      Transfer::NSF_FAILED_CODE
     ]
 
     attr_reader :transfer, :new_transfer, :errors
