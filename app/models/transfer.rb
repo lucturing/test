@@ -390,9 +390,7 @@ class Transfer < ApplicationRecord
       amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
       prediction_items.map do |pi|
         to_update =
-          if (transaction_appeared_at && account_direction == 'debit')
-            { expired_at: Time.current }
-          elsif status.in?(%w[error returned])
+          if transaction_appeared_at? || status.in?(%w[error returned])
             { expired_at: Time.current }
           elsif status == 'canceled'
             if cancelation_code.present? && !canceled_by_user &&
@@ -406,12 +404,14 @@ class Transfer < ApplicationRecord
               { expired_at: Time.current }
             end
           else
-            {
+            h = {
               amount_in_cents:
                 amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
               display_date: completion_estimate,
               expire_on: completion_estimate
             }
+            h[:expired_at] = nil if completion_estimate >= Date.today
+            h
           end
         if to_update.keys.present?
           pi.possible_trans.not_expired.update_all(
