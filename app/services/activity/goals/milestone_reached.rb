@@ -10,6 +10,7 @@ module Activity
 
       def process
         return unless goal && triggered_by_deposit?
+        return if goal.skip_milestone_notifications
         title =
           "You and #{
             user.partner&.first_name || 'your partner'

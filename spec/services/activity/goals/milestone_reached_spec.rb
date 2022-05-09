@@ -130,6 +130,15 @@ RSpec.describe Activity::Goals::MilestoneReached do
         let(:team) { user_team }
       end
     end
+
+    context 'with skip_milestone_notifications set to true' do
+      it 'does not send a push notification and alert' do
+        goal.update(skip_milestone_notifications: true)
+        expect { subject.process }.to_not(
+          change { [Alert.count, PushEvent.count, PushRollup.count] }
+        )
+      end
+    end
   end
 
   describe '#process_async' do
