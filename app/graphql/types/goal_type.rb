@@ -10,6 +10,7 @@ module Types
       @object.archived_at&.iso8601
     end
     field :archiver, Types::UserType, null: true
+    field :autosave_after_completion, Boolean, null: true
     field :goal_type, String, null: true
     field :completed, Boolean, null: true
     def completed

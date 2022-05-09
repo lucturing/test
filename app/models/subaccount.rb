@@ -55,6 +55,7 @@ class Subaccount < ApplicationRecord
   scope :soft_archived, -> { where.not(soft_archived_at: nil) }
 
   after_save :update_funding_options
+  after_create :update_autosave_after_completed
 
   delegate :bank_client, :external_id, to: :account
 
@@ -164,5 +165,11 @@ class Subaccount < ApplicationRecord
       .order(created_at: :desc)
       .first
       &.ending_balance_in_cents || 0
+  end
+
+  def update_autosave_after_completed
+    if target_date.blank? && target_amount_in_cents.blank?
+      update(autosave_after_completed: true)
+    end
   end
 end
