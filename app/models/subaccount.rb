@@ -2,28 +2,29 @@
 #
 # Table name: subaccounts
 #
-#  id                        :bigint           not null, primary key
-#  archived_at               :datetime
-#  autosave_after_completed  :boolean          default(FALSE)
-#  balance_in_cents          :integer          default(0)
-#  balance_in_cents_at_close :integer
-#  completed_at              :datetime
-#  emoji                     :string
-#  funded_full_at            :datetime
-#  funded_half_at            :datetime
-#  funded_quarter_at         :datetime
-#  funded_three_quarters_at  :datetime
-#  nickname                  :string           not null
-#  purpose                   :string           not null
-#  soft_archived_at          :datetime
-#  target_amount_in_cents    :integer
-#  target_date               :date
-#  type                      :string
-#  created_at                :datetime         not null
-#  updated_at                :datetime         not null
-#  account_id                :integer          not null
-#  archiver_id               :integer
-#  creator_id                :integer          not null
+#  id                           :bigint           not null, primary key
+#  archived_at                  :datetime
+#  autosave_after_completed     :boolean          default(FALSE)
+#  balance_in_cents             :integer          default(0)
+#  balance_in_cents_at_close    :integer
+#  completed_at                 :datetime
+#  emoji                        :string
+#  funded_full_at               :datetime
+#  funded_half_at               :datetime
+#  funded_quarter_at            :datetime
+#  funded_three_quarters_at     :datetime
+#  nickname                     :string           not null
+#  purpose                      :string           not null
+#  skip_milestone_notifications :boolean          default(FALSE)
+#  soft_archived_at             :datetime
+#  target_amount_in_cents       :integer
+#  target_date                  :date
+#  type                         :string
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  account_id                   :integer          not null
+#  archiver_id                  :integer
+#  creator_id                   :integer          not null
 #
 # Indexes
 #
