@@ -1,11 +1,17 @@
 module Goals
   class Archiver
-    attr_reader :goal, :user, :xfer, :skip_notifications
+    attr_reader :goal, :user, :xfer, :skip_notifications, :archive_type
 
-    def initialize(goal:, user:, skip_notifications: false)
+    def initialize(
+      goal:,
+      user:,
+      skip_notifications: false,
+      archive_type: 'hard'
+    )
       @goal = goal
       @user = user
       @skip_notifications = skip_notifications
+      @archive_type = archive_type
     end
 
     def process
@@ -18,7 +24,11 @@ module Goals
       cancel_recurring_transfers
       transfer_funds_to_checking
 
-      goal.update(archiver: user, archived_at: Time.now.utc)
+      if archive_type == 'hard'
+        goal.update(archiver: user, archived_at: Time.now.utc)
+      elsif archive_type == 'soft'
+        goal.update(archiver: user, soft_archived_at: Time.now.utc)
+      end
     end
 
     def primary_account

@@ -4,16 +4,23 @@ module Mutations
 
     argument :id,
              ID,
-             required: true, description: 'The ID of the goal being edited'
+             required: true,
+             description: 'The ID of the goal being edited'
+
+    argument :archive_type,
+             String,
+             required: false,
+             description: 'The type of archive, e.g. hard or soft'
 
     field :ok, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:)
+    def resolve(id:, archive_type: 'hard')
       unless current_user
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be signed in')]
+            ok: false,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -23,16 +30,22 @@ module Mutations
       unless goal
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('id', 'could not be found')]
+            ok: false,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
 
-      if Goals::Archiver.new(goal: goal, user: current_user).process
+      if Goals::Archiver.new(
+           goal: goal,
+           user: current_user,
+           archive_type: archive_type
+         ).process
         OpenStruct.new(ok: true, errors: [])
       else
         OpenStruct.new(
-          ok: false, errors: [error_response('id', 'could not be destroyed')]
+          ok: false,
+          errors: [error_response('id', 'could not be destroyed')]
         )
       end
     end

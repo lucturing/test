@@ -13,8 +13,8 @@
 #  funded_quarter_at         :datetime
 #  funded_three_quarters_at  :datetime
 #  nickname                  :string           not null
-#  positions                 :jsonb            not null
 #  purpose                   :string           not null
+#  soft_archived_at          :datetime
 #  target_amount_in_cents    :integer
 #  target_date               :date
 #  type                      :string
@@ -29,6 +29,7 @@
 #  index_subaccounts_on_account_id    (account_id)
 #  index_subaccounts_on_completed_at  (completed_at)
 #  index_subaccounts_on_target_date   (target_date)
+#
 
 class Subaccount < ApplicationRecord
   include Migratable
@@ -48,8 +49,9 @@ class Subaccount < ApplicationRecord
   validates_presence_of :purpose, :nickname, :creator_id
 
   scope :goal, -> { where(type: 'Goal') }
-  scope :active, -> { where(archived_at: nil) }
+  scope :active, -> { where(archived_at: nil, soft_archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
+  scope :soft_archived, -> { where.not(soft_archived_at: nil) }
 
   after_save :update_funding_options
 
@@ -64,11 +66,15 @@ class Subaccount < ApplicationRecord
   end
 
   def active?
-    archived_at.nil?
+    archived_at.nil? && soft_archived_at.nil?
   end
 
   def archived?
-    !active?
+    !archived_at.nil?
+  end
+
+  def soft_archived?
+    !soft_archived_at.nil?
   end
 
   def can_transfer_to?(obj)

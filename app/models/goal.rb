@@ -37,6 +37,8 @@ class Goal < Subaccount
   alias_attribute :goal_type, :purpose
   has_many :user_goals
 
+  FILTER_TYPES = %w[all hard soft]
+
   def update_feature_adoption_level?
     saved_change_to_id?
   end

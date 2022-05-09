@@ -1,20 +1,25 @@
 module Resolvers
   class Goals < BaseResolver
     argument :account_ids, [ID], required: false
+    argument :filter, Types::Enum::GoalFilterType, required: false
+
     type [Types::GoalType], null: true
-
-    argument :include_archived, Boolean, required: false
-
-    def resolve(include_archived: false, account_ids: nil)
+    def resolve(filter: 'active', account_ids: nil)
       return ::Goal.none unless current_user
       account_ids_to_query = {
         account_id: account_ids.presence || current_user.account_ids
       }
 
-      if include_archived
-        current_user.goals.where(account_ids_to_query)
+      goals = current_user.goals.where(account_ids_to_query)
+
+      if filter == 'active'
+        goals.active
+      elsif filter == 'hard'
+        goals.archived
+      elsif filter == 'soft'
+        goals.soft_archived
       else
-        current_user.goals.where(account_ids_to_query).active
+        goals
       end
     end
   end

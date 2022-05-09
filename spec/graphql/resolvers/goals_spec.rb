@@ -7,6 +7,27 @@ describe Resolvers::Goals do
   let!(:goal) do
     create(:goal, emoji: '🌺', account: user.main_account, creator: user)
   end
+
+  let!(:soft_archived_goal) do
+    create(
+      :goal,
+      soft_archived_at: 1.hours.ago,
+      emoji: '🥐',
+      account: user.main_account,
+      creator: user
+    )
+  end
+
+  let!(:archived_goal) do
+    create(
+      :goal,
+      archived_at: 1.hours.ago,
+      emoji: '🤷‍♀️',
+      account: user.main_account,
+      creator: user
+    )
+  end
+
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -22,18 +43,33 @@ describe Resolvers::Goals do
     end
 
     context 'with an authenticated user' do
-      it 'returns accounts a user has' do
-        expect(subject.resolve.to_a).to eq [goal]
+      it 'returns all goals a user has' do
+        expect(subject.resolve(filter: 'all')).to eq [
+             goal,
+             soft_archived_goal,
+             archived_goal
+           ]
+      end
+
+      it 'returns soft archived goals' do
+        expect(subject.resolve(filter: 'soft')).to eq [soft_archived_goal]
+      end
+
+      it 'returns hard archived goals' do
+        expect(subject.resolve(filter: 'hard')).to eq [archived_goal]
+      end
+
+      it 'defaults to active goals' do
+        expect(subject.resolve).to eq [goal]
       end
     end
   end
 
   describe 'integration' do
     let(:query_type) { 'currentUser' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query goals {
-          goals(includeArchived: true) {
+          goals {
             id
             archivedAt
             archiver {
@@ -50,7 +86,6 @@ describe Resolvers::Goals do
           }
         }
       GRAPHQL
-    end
 
     context 'goal type' do
       let(:response) { query(query_string, variables: {}, context: context) }
@@ -58,18 +93,15 @@ describe Resolvers::Goals do
       it 'should return the expected response' do
         t = Time.now.utc
         goal.update(
-          archived_at: t,
-          archiver: user,
           purpose: 'savings',
           nickname: 'my goal',
           target_amount_in_cents: 123,
           target_date: t,
           creator: user
         )
+
         g = OpenStruct.new(response.data['goals'][0])
         expect(g.id).to eq goal.id.to_s
-        expect(g.archivedAt.to_time.to_i).to eq t.to_i
-        expect(g.archiver['id']).to eq user.id.to_s
         expect(g.goalType).to eq 'savings'
         expect(g.emoji).to eq '🌺'
         expect(g.nickname).to eq 'my goal'
