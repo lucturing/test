@@ -11,13 +11,17 @@ module Goals
            !goal.funded_full_at
         goal.mark_complete
         arch = Goals::Archiver.new(goal: goal, user: goal.creator)
-        arch.cancel_pending_transfers
-        arch.cancel_recurring_transfers
+        if goal.autosave_after_completed == false
+          arch.cancel_pending_transfers
+          arch.cancel_recurring_transfers
+        end
         goal.users.map do |user|
           ActivityEvent.create(
             event: Activity::Goals::TargetReached::EVENT,
             user: user,
-            meta: { id: goal.id }
+            meta: {
+              id: goal.id
+            }
           )
         end
         goal.update(
@@ -32,7 +36,9 @@ module Goals
           ActivityEvent.create(
             event: Activity::Goals::MilestoneReached::EVENT,
             user: user,
-            meta: { id: goal.id }
+            meta: {
+              id: goal.id
+            }
           )
         end
         goal.update(
@@ -45,7 +51,9 @@ module Goals
           ActivityEvent.create(
             event: Activity::Goals::MilestoneReached::EVENT,
             user: user,
-            meta: { id: goal.id }
+            meta: {
+              id: goal.id
+            }
           )
         end
         goal.update(
@@ -57,7 +65,9 @@ module Goals
           ActivityEvent.create(
             event: Activity::Goals::MilestoneReached::EVENT,
             user: user,
-            meta: { id: goal.id }
+            meta: {
+              id: goal.id
+            }
           )
         end
         goal.update(funded_quarter_at: Time.now.utc)
