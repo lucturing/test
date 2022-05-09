@@ -131,12 +131,14 @@ module Transfers
         end
         handler.new(transfer: transfer).process
       rescue FailedTransferError, ProcessingError => e
-        ErrorLog.create(
-          location: "#{handler&.name || self.class.name}#process",
-          message: e.message,
-          source: transfer,
-          no_notify: true
-        )
+        unless transfer.cancelation_code == Transfer::NSF_FAILED_CODE
+          ErrorLog.create(
+            location: "#{handler&.name || self.class.name}#process",
+            message: e.message,
+            source: transfer,
+            no_notify: true
+          )
+        end
         raise e if raise_errors
       rescue InsufficientGoalFundsError => e
         raise e if raise_errors
