@@ -4,6 +4,7 @@
 #
 #  id                        :bigint           not null, primary key
 #  archived_at               :datetime
+#  autosave_after_completed  :boolean          default(FALSE)
 #  balance_in_cents          :integer          default(0)
 #  balance_in_cents_at_close :integer
 #  completed_at              :datetime
