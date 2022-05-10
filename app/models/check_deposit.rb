@@ -149,12 +149,20 @@ class CheckDeposit < ApplicationRecord
     prediction_items.update(amount_in_cents: amount_in_cents)
 
     prediction_items.map do |pi|
-      to_update =
-        if tp_status.in?(%w[error returned canceled])
-          { expired_at: Time.now.utc }
-        else
-          completion_estimate ? { display_date: completion_estimate } : {}
-        end
+      if tp_status.in?(%w[error returned canceled])
+        to_update = { expired_at: Time.current }
+      else
+        to_update =
+          if completion_estimate
+            {
+              display_date: completion_estimate,
+              expire_on: completion_estimate
+            }
+          else
+            {}
+          end
+        to_update[:expired_at] = nil if completion_estimate > Date.today
+      end
       if to_update.keys.present?
         pi.possible_trans.not_expired.update_all(to_update)
       end
