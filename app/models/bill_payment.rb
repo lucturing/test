@@ -152,7 +152,7 @@ class BillPayment < ApplicationRecord
     return true unless prediction_items.present?
     prediction_items.update(amount_in_cents: amount_in_cents)
     prediction_items.map do |pi|
-      if to_update.keys.present?
+      if prediction_update_params.keys.present?
         pi.possible_trans.not_expired.update_all(prediction_update_params)
       end
     end
