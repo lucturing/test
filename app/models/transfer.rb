@@ -421,7 +421,7 @@ class Transfer < ApplicationRecord
         display_date: completion_estimate,
         expire_on: completion_estimate
       }
-      h[:expired_at] = nil if completion_estimate >= Date.today
+      h[:expired_at] = nil if completion_estimate > Date.today
       h
     end
   end
