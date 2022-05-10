@@ -1,7 +1,28 @@
-module TranEvents
-  class UpserterError < StandardError
-  end
+# There are several types of transaction workflows:
+# single message and double message
+# you can have a hold -> hold_release -> clearance for normal card swipes
+# but then if that tx gets refunded, youll have a new trace_id but only the clearance stage.
+# This is the single vs double message. Single is just "auth and clear" or just "clear" all at once
+#
+# Additionally, some never go to clearance, you can see a hold -> hold_release and thats the end.
+# Hulu does this for checking your account has money in it before letting you save that payment method.
+#
+# Permutations:
+# hold -50.00, release 50.00, hold -159.95. hold expires and release 159.95
+# hold -50.00, release 50.00, hold -159.95. later release 159.95 and clear -159.95
+# hold -50.00, hold expires to release 50.00
+# clear -50.00, no holds or releases
+# hold_release should never exist solo. should always have holds before it (cant release what isnt held)
+# clear +225.00, clear +5250.00, clear +1000.00 (e.g. check deposit)
+# clear +225.00, clear -225.00 (returned check or transfer or something)
 
+# TL;DR facts:
+# the amount can change between hold and clearance - e.g. leaving a tip at a restaurant
+# you can have a hold and hold release only w/ no money processed
+# you can have a full hold, hold_release, and clearing event chain.
+# you can have a single clearing event chain.
+# trace ID indicates its card transaction related, but doesnt necessarily have a card event
+module TranEvents
   class Upserter
     attr_reader :account, :data, :tx
 
@@ -14,34 +35,7 @@ module TranEvents
       @tran_event ||= TranEvent.find_or_initialize_by(external_id: data.id)
     end
 
-    # There are several types of transaction workflows:
-    # single message and double message
-    # you can have a hold -> hold_release -> clearance for normal card swipes
-    # but then if that tx gets refunded, youll have a new trace_id but only the clearance stage.
-    # This is the single vs double message. Single is just "auth and clear" or just "clear" all at once
-    #
-    # Additionally, some never go to clearance, you can see a hold -> hold_release and thats the end.
-    # Hulu does this for checking your account has money in it before letting you save that payment method.
-    #
-    # Permutations:
-    # hold -50.00, release 50.00, hold -159.95. hold expires and release 159.95
-    # hold -50.00, release 50.00, hold -159.95. later release 159.95 and clear -159.95
-    # hold -50.00, hold expires to release 50.00
-    # clear -50.00, no holds or releases
-    # hold_release should never exist solo. should always have holds before it (cant release what isnt held)
-    # clear +225.00, clear +5250.00, clear +1000.00 (e.g. check deposit)
-    # clear +225.00, clear -225.00 (returned check or transfer or something)
-
-    # TL;DR facts:
-    # the amount can change between hold and clearance - e.g. leaving a tip at a restaurant
-    # you can have a hold and hold release only w/ no money processed
-    # you can have a full hold, hold_release, and clearing event chain.
-    # you can have a single clearing event chain.
-    # trace ID indicates its card transaction related, but doesnt necessarily have a card event
-    def process
-      # no need to do an update on it, data should be immutable on tran events
-      return tran_event.tran if tran_event.persisted? && tran_event.tran
-
+    def update_tran_event
       # Record the data against the initialized TranEvent object
       begin
         tran_event.update(
@@ -68,9 +62,16 @@ module TranEvents
         # if race condition, stop - dont continue, the other thread is working on it
         return nil
       end
+    end
+
+    def process
+      # no need to do an update on it, data should be immutable on tran events
+      return tran_event.tran if tran_event.persisted? && tran_event.tran
+
+      update_tran_event
+      return nil unless tran_event.persisted?
 
       @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
-
       is_new_tx = false
 
       unless tx
@@ -83,13 +84,10 @@ module TranEvents
           is_new_tx = true
         rescue ActiveRecord::RecordNotUnique
           @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
-          if tx
-            handle_update
-          else
-            return nil
-          end
         end
       end
+
+      return nil unless tx.persisted?
 
       # updates for ALL tran event types
       tran_event.tran = tx
@@ -102,6 +100,8 @@ module TranEvents
 
       # Should it be pending as of right now?
       tx.pending = in_pending_state?
+
+      # Should it be archived as of right now?
       if in_archived_state?
         tx.archived_at = Time.current
         tx.archived_reason = 'hold released'
@@ -116,24 +116,24 @@ module TranEvents
       tx.tp_type = most_recent_event.external_type
       tx.account_balance_in_cents = most_recent_event.account_balance_in_cents
 
-      # handle name and description
-      tx_create_params =
-        Transactions::Presenters::BaseParamsFromTp.new.format(
-          data: data,
-          bank_client: tx.account.bank_client
-        )
-      unless tx.name_editor_id || tx.vendor_matcher_id
-        tx.name = tx_create_params[:name]
+      # handle name and description for updates
+      unless is_new_tx
+        tx_create_params =
+          Transactions::Presenters::BaseParamsFromTp.new.format(
+            data: data,
+            bank_client: tx.account.bank_client
+          )
+        unless tx.name_editor_id || tx.vendor_matcher_id
+          tx.name = tx_create_params[:name]
+        end
+        tx.description = tx_create_params[:description]
       end
 
-      tx.description = tx_create_params[:description]
+      # record clearance time
+      tx.clearance_processed_at = Time.current if this_event_clears? &&
+        !tx.clearance_processed_at
 
-      # do clearance things
-      if this_event_clears?
-        tx.clearance_processed_at = Time.current unless tx
-          .clearance_processed_at
-      end
-
+      # save it! raise errors if it cant save
       tran_event.save!
       tx.save!
 
@@ -168,12 +168,15 @@ module TranEvents
       tx # always return the transaction object
     end
 
+    private
+
     def events_for_trace_id
-      TranEvent.where(trace_id: tran_event.trace_id)
+      @events_for_trace_id ||= TranEvent.where(trace_id: tran_event.trace_id)
     end
 
     def sum_of_amounts_for_trace_id_in_cents
-      events_for_trace_id.sum(:amount_in_cents)
+      @sum_of_amounts_for_trace_id_in_cents ||=
+        events_for_trace_id.sum(:amount_in_cents)
     end
 
     def a_clearance_exists?
