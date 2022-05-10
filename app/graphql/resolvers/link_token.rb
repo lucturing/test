@@ -11,7 +11,6 @@ module Resolvers
       counterparty_id: nil,
       obj_id: nil,
       obj_type: 'Counterparty',
-      isMobile: false,
       oauth_redirect_uri: nil
     )
       return nil unless current_user
