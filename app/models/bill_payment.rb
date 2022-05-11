@@ -143,7 +143,7 @@ class BillPayment < ApplicationRecord
       {
         amount_in_cents: -amount_in_cents,
         display_date: due_date,
-        expires_on: due_date
+        expire_on: due_date
       }
     end
   end
