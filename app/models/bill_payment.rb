@@ -140,11 +140,13 @@ class BillPayment < ApplicationRecord
     if transaction_appeared_at || canceled_at || payable?
       { expired_at: canceled_at || Time.current }
     else
-      {
+      h = {
         amount_in_cents: -amount_in_cents,
         display_date: due_date,
         expire_on: due_date
       }
+      h[:expired_at] = canceled_at if canceled_at
+      h
     end
   end
 
