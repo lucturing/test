@@ -202,7 +202,16 @@ class Transfer < ApplicationRecord
   end
 
   def set_retry_on_cancel
-    self.retry_on_cancel = is_account_funding_transfer
+    self.retry_on_cancel =
+      if Transfer
+           .where(account: account, is_account_funding_transfer: true)
+           .canceled
+           .exists?
+        # dont keep retrying over and over and over
+        false
+      else
+        is_account_funding_transfer
+      end
   end
 
   def set_wire_service
