@@ -46,7 +46,7 @@ module Transfers
         Raven.capture_message(
           "Transfer ##{transfer.id} could not be canceled",
           extra: {
-            response: response.data.to_h
+            response: upstream_cancelation_response.data.to_h
           }
         )
         return false
