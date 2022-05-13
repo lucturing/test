@@ -48,16 +48,17 @@ RSpec.describe InternalAdjustment, type: :model do
 
   describe '::LIST' do
     it 'contains the expected values' do
-      expect(InternalAdjustment::LIST).to eq %w[
-           wire_fee
-           wire_return
-           atm_return
-           other
-           account_close_charge_off
-           interest_disbursement
-           referral_conversion_referrer
-           referral_conversion_referred
-         ]
+      expect(InternalAdjustment::LIST).to match_array %w[
+                    wire_fee
+                    wire_return
+                    atm_return
+                    other
+                    account_close_charge_off
+                    interest_disbursement
+                    referral_conversion_referrer
+                    referral_conversion_referred
+                    marketing_promo
+                  ]
     end
   end
 

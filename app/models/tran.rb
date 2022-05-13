@@ -36,6 +36,7 @@
 #  tp_type                      :string           default("purchase"), not null
 #  type_source                  :string
 #  wire                         :string
+#  zeta_ownership               :boolean          default(FALSE), not null
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
 #  account_id                   :integer          not null
@@ -337,8 +338,8 @@ class Tran < ApplicationRecord
     interest
   end
 
-  def zeta_ownership
-    interest
+  def is_zeta_ownership?
+    interest || zeta_ownership
   end
 
   def update_status_timeline

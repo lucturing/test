@@ -36,6 +36,7 @@
 #  tp_type                      :string           default("purchase"), not null
 #  type_source                  :string
 #  wire                         :string
+#  zeta_ownership               :boolean          default(FALSE), not null
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
 #  account_id                   :integer          not null
