@@ -164,4 +164,8 @@ class PossibleTran < ApplicationRecord
   def owner_avatar_url
     owner ? owner.profile&.avatar&.url(width: 60, height: 60) : nil
   end
+
+  def is_zeta_ownership?
+    zeta_ownership
+  end
 end

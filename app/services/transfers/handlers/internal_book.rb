@@ -108,7 +108,8 @@ module Transfers
       end
 
       def create_trans
-        name = Namers::Transfer.new(source: transfer).name
+        namer = Namers::Transfer.new(source: transfer)
+        name = namer.name
 
         from_args = {
           occurred_at: Time.current,
@@ -121,7 +122,9 @@ module Transfers
           account: from.is_a?(Account) ? from : to,
           amount_in_cents: amount_in_cents * -1,
           original_category: 'transfer',
-          category: transfer.creator.categories.find_by(name: 'transfer')
+          category: transfer.creator.categories.find_by(name: 'transfer'),
+          recurring_transfer_frequency: namer.recurring_transfer_frequency,
+          zeta_ownership: transfer.recurring_transfer_id.present? # if zeta did it from recurring, we own it
         }
         to_args = from_args.merge(amount_in_cents: amount_in_cents)
 

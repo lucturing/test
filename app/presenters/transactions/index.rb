@@ -70,7 +70,7 @@ module Transactions
             support_conversation: t.support_conversation,
             transaction_type: t.transaction_type,
             status_timeline: t.status_timeline,
-            zeta_ownership: t.zeta_ownership || false
+            zeta_ownership: t.is_zeta_ownership?
           )
         end
     end
