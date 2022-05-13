@@ -14,6 +14,7 @@
 #  funded_quarter_at            :datetime
 #  funded_three_quarters_at     :datetime
 #  nickname                     :string           not null
+#  positions                    :jsonb            not null
 #  purpose                      :string           not null
 #  skip_milestone_notifications :boolean          default(FALSE)
 #  soft_archived_at             :datetime

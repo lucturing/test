@@ -27,11 +27,15 @@ module Mutations
              Boolean,
              required: false,
              description: 'If the goal is being marked as complete/incomplete'
-    argument :autosave_after_completion,
+    argument :autosave_after_completed,
              Boolean,
              required: false,
              description:
                'Whether funds should continue to be moved into the goal after completion'
+    argument :skip_milestone_notifications,
+             Boolean,
+             required: false,
+             description: 'Whether we should notify at milestone points or not'
 
     field :goal, Types::GoalType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -53,20 +57,18 @@ module Mutations
         goal_type
         target_amount_in_cents
         target_date
-      ].map { |attr| goal.send("#{attr}=", args[attr]) if args[attr].present? }
+        autosave_after_completed
+        skip_milestone_notifications
+      ].map do |attr|
+        # guard against nil and empty string. allows boolean true/false through, integer and strings
+        next unless args[attr] != nil && args[attr] != ''
+        goal.send("#{attr}=", args[attr])
+      end
 
       if args[:completed] == true
         goal.mark_complete
       elsif args[:completed] == false
         goal.mark_incomplete
-      end
-
-      if args[:autosave_after_completion].present?
-        unless goal.autosave_after_completed == args[:autosave_after_completion]
-          goal.update(
-            autosave_after_completed: args[:autosave_after_completion]
-          )
-        end
       end
 
       goal.save

@@ -118,13 +118,20 @@ describe Mutations::EditGoal do
           expect_any_instance_of(Goal).to_not receive(:mark_incomplete)
           subject.resolve(id: goal.id)
         end
+        it 'doesnt change the autosave after completed status if not passed' do
+          expect(goal.autosave_after_completed).to eq false
+          subject.resolve(id: goal.id)
+          expect(goal.reload.autosave_after_completed).to eq false
+        end
       end
 
-      describe 'toggling autosave after completion' do
+      describe 'autosave_after_completed' do
         it 'toggles autosave_after_completed' do
           expect(goal.autosave_after_completed).to eq false
-          subject.resolve(id: goal.id, autosave_after_completion: true)
+          subject.resolve(id: goal.id, autosave_after_completed: true)
           expect(goal.reload.autosave_after_completed).to eq true
+          subject.resolve(id: goal.id, autosave_after_completed: false)
+          expect(goal.reload.autosave_after_completed).to eq false
         end
       end
     end
