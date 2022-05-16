@@ -21,6 +21,7 @@ module Types
 
     field :creator, Types::UserType, null: true
     field :balance_in_cents, Integer, null: true
+    field :balance_in_cents_at_close, Integer, null: true
 
     field :ledger_items, [Types::LedgerItemType], null: true
 
