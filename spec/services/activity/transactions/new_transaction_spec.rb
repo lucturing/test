@@ -89,9 +89,18 @@ RSpec.describe Activity::Transactions::NewTransaction do
   end
 
   describe '#process_async' do
-    it 'calls process' do
-      expect(subject).to receive(:process)
-      subject.process_async
+    it 'enqueues the job' do
+      Timecop.freeze do
+        wait_until = 10.seconds.from_now
+        doer = Activity::AsyncProcessJob.set(wait_until: wait_until)
+        expect(doer).to receive(:perform_later).with(
+          activity_event_id: event.id
+        )
+        expect(Activity::AsyncProcessJob).to receive(:set).with(
+          wait_until: wait_until
+        ).and_return doer
+        subject.process_async
+      end
     end
   end
 

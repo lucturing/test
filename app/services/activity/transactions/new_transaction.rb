@@ -36,17 +36,17 @@ module Activity
       end
 
       def process_async
-        if transaction.credit? &&
-             transaction.transfer&.completion_estimate.present?
-          Activity::AsyncProcessJob
-            .set(
-              wait_until:
-                transaction.transfer.completion_estimate.beginning_of_day
-            )
-            .perform_later(activity_event_id: id)
-        else
-          process
-        end
+        wait_until =
+          if transaction.credit? &&
+               transaction.transfer&.completion_estimate.present?
+            transaction.transfer.completion_estimate.beginning_of_day
+          else
+            10.seconds.from_now
+          end
+
+        Activity::AsyncProcessJob
+          .set(wait_until: wait_until)
+          .perform_later(activity_event_id: id)
       end
 
       def title
