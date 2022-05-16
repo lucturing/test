@@ -104,13 +104,6 @@ RSpec.describe TranEvents::Upserter do
     context 'hold' do
       let(:te) { build(:tran_event, :hold) }
 
-      it 'triggers the hold processor' do
-        ph = TranEvents::Processors::Hold.new(tran_event: te, data: data)
-        expect(ph).to receive(:process).and_call_original
-        expect(TranEvents::Processors::Hold).to receive(:new).and_return ph
-        expect(subject.process).to be_a(Tran)
-      end
-
       # it 'sets Tran timestamps as expected' do
       #   expect(subject.process).to have_attributes(
       #     class: Tran,
@@ -138,7 +131,7 @@ RSpec.describe TranEvents::Upserter do
           {
             'check_id' => nil,
             'type_source' => nil,
-            'amount' => '-28.21',
+            'amount' => '28.21',
             'date' => '2021-09-01',
             'wire_id' => nil,
             'desc' => 'SPRI NG 000445264804995 - AUTHORIZATION REQUEST',
@@ -157,15 +150,6 @@ RSpec.describe TranEvents::Upserter do
             'check_number' => nil,
             'related_transfer_ids' => []
           }
-        end
-
-        it 'triggers the hold release processor' do
-          expect(@existing_tran.pending).to eq true
-          expect_any_instance_of(
-            TranEvents::Processors::HoldRelease
-          ).to receive(:process).and_call_original
-          expect(subject.process).to eq @existing_tran
-          expect(@existing_tran.reload.pending).to eq false
         end
 
         it 'schedules a Fraud::SubmitCardTransactionJob' do
@@ -209,19 +193,115 @@ RSpec.describe TranEvents::Upserter do
           }
         end
 
-        it 'triggers the hold release processor' do
-          expect(@existing_tran.pending).to eq true
-          expect_any_instance_of(TranEvents::Processors::Clearance).to receive(
-            :process
-          ).and_call_original
-          expect(subject.process).to eq @existing_tran
-          expect(@existing_tran.reload.pending).to eq false
-        end
         it 'schedules a Fraud::SubmitCardTransactionJob' do
           expect(Fraud::SubmitCardTransactionJob).to receive(:perform_later)
             .with(tx_id: @existing_tran.id)
           subject.process
         end
+      end
+    end
+
+    context 'integration for an incremental hold increase that eventually clears' do
+      let(:base) do
+        {
+          'date' => '2021-09-01',
+          'desc' => 'HOlIDAY INN 000445264804995 - AUTHORIZATION REQUEST',
+          'type' => 'withdrawal',
+          'balance' => '250.00',
+          'id' => 'ttx_11gjz4x2d4gcj2',
+          'trace_id' => 'one-two-three-for-five-once-i-caught-a-fish-alive',
+          'extended_timestamp' => '2021-09-01T14:52:18Z',
+          'fingerprint' => 'ttx_11gjz4x2d4gcj2'
+        }
+      end
+
+      let(:hold_1) do
+        h = base
+        h['type'] = 'hold'
+        h['amount'] = '-50.00'
+        h['id'] = h['id'] + '-1'
+        h
+      end
+
+      let(:hold_2) do
+        h = base
+        h['type'] = 'hold'
+        h['amount'] = '-159.95'
+        h['id'] = h['id'] + '-2'
+        h
+      end
+
+      let(:partial_hold_release) do
+        h = base
+        h['type'] = 'hold_release'
+        h['amount'] = '50.00'
+        h['id'] = h['id'] + '-3'
+        h
+      end
+
+      let(:remaining_hold_release) do
+        h = base
+        h['type'] = 'hold_release'
+        h['amount'] = '159.95'
+        h['id'] = h['id'] + '-4'
+        h
+      end
+
+      let(:clearance) do
+        h = base
+        h['type'] = 'withdrawal'
+        h['amount'] = '-159.95'
+        h['id'] = h['id'] + '-5'
+        h
+      end
+
+      it 'follows the correct integration of data' do
+        processor = described_class.new(data: hold_1, account: account)
+        processor.process
+        tx = processor.tx
+        expect(processor.tran_event.persisted?).to eq true
+        expect(processor.tran_event.tran_id).to eq tx.id
+        expect(tx.pending).to eq true
+        expect(tx.amount_in_cents).to eq -5000
+        expect(tx.archived_at).to eq nil
+
+        processor2 = described_class.new(data: hold_2, account: account)
+        processor2.process
+        expect(tx.id).to eq processor2.tx.id
+        expect(processor2.tran_event.persisted?).to eq true
+        expect(processor2.tran_event.tran_id).to eq tx.id
+        expect(tx.reload.pending).to eq true
+        expect(tx.amount_in_cents).to eq -209_95
+        expect(tx.archived_at).to eq nil
+
+        processor3 =
+          described_class.new(data: partial_hold_release, account: account)
+        processor3.process
+        expect(tx.id).to eq processor3.tx.id
+        expect(processor3.tran_event.persisted?).to eq true
+        expect(processor3.tran_event.tran_id).to eq tx.id
+        expect(tx.reload.pending).to eq true
+        expect(tx.amount_in_cents).to eq -159_95
+        expect(tx.archived_at).to eq nil
+
+        processor4 =
+          described_class.new(data: remaining_hold_release, account: account)
+        processor4.process
+        expect(tx.id).to eq processor4.tx.id
+        expect(processor4.tran_event.persisted?).to eq true
+        expect(processor4.tran_event.tran_id).to eq tx.id
+        expect(tx.reload.pending).to eq false
+        expect(tx.amount_in_cents).to eq 0
+        expect(tx.archived_at).to_not eq nil
+
+        processor5 = described_class.new(data: clearance, account: account)
+        processor5.process
+        expect(tx.id).to eq processor5.tx.id
+        expect(processor5.tran_event.persisted?).to eq true
+        expect(processor5.tran_event.tran_id).to eq tx.id
+        expect(tx.reload.pending).to eq false
+        expect(tx.amount_in_cents).to eq -159_95
+        expect(tx.archived_at).to eq nil
       end
     end
   end
