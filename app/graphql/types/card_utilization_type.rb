@@ -28,5 +28,9 @@ module Types
           Int,
           null: true,
           description: 'How much is left the card can spend'
+    field :actual_limit_amount_in_cents,
+          Int,
+          null: true,
+          description: 'the underlying, unmutated limit amount'
   end
 end

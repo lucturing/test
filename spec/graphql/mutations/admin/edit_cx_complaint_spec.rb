@@ -36,7 +36,6 @@ describe Mutations::Admin::EditCxComplaint do
       :cx_complaint,
       creator: admin,
       conversation_id: params.conversation_id,
-      conversation_id: params.conversation_id,
       date_of_complaint: params.date_of_complaint,
       description: params.description,
       resolution: params.resolution,

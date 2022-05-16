@@ -202,7 +202,18 @@ class Transfer < ApplicationRecord
   end
 
   def set_retry_on_cancel
-    self.retry_on_cancel = is_account_funding_transfer
+    self.retry_on_cancel =
+      if original_transfer_id.present?
+        false # dont retry a retry
+      elsif Transfer
+            .where(account: account, is_account_funding_transfer: true)
+            .canceled
+            .exists?
+        # dont keep retrying over and over and over
+        false
+      else
+        is_account_funding_transfer
+      end
   end
 
   def set_wire_service
@@ -360,10 +371,15 @@ class Transfer < ApplicationRecord
     evt if evt.save
   end
 
-  def run_predictions
+  def eligible_for_predictive?
     return false if from_internal_adjustment?
     return false unless completion_estimate
     return false if internal_book? && process_now
+    true
+  end
+
+  def run_predictions
+    return false unless eligible_for_predictive?
     amount_type =
       if internal_book?
         'credit'
@@ -383,42 +399,41 @@ class Transfer < ApplicationRecord
   end
 
   def update_prediction_data
+    return false unless eligible_for_predictive?
     if prediction_items.empty? && completion_estimate
       run_predictions
     else
       prediction_items.update(amount_in_cents: amount_in_cents)
-      amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
       prediction_items.map do |pi|
-        to_update =
-          if (transaction_appeared_at && account_direction == 'debit')
-            { expired_at: Time.current }
-          elsif status.in?(%w[error returned])
-            { expired_at: Time.current }
-          elsif status == 'canceled'
-            if cancelation_code.present? && !canceled_by_user &&
-                 provider == ACH_KEY && !retry_on_cancel
-              {
-                occurred_at: process_on,
-                display_date: process_on,
-                expire_on: process_on + 3.days
-              }
-            else
-              { expired_at: Time.current }
-            end
-          else
-            {
-              amount_in_cents:
-                amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
-              display_date: completion_estimate,
-              expire_on: completion_estimate
-            }
-          end
-        if to_update.keys.present?
-          pi.possible_trans.not_expired.update_all(
-            to_update.reject { |k, v| !v }
-          )
-        end
+        pi.possible_trans.update_all(prediction_update_params)
       end
+    end
+  end
+
+  def prediction_update_params
+    amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
+    if transaction_appeared_at? || status.in?(%w[error returned])
+      { expired_at: Time.current }
+    elsif status == 'canceled'
+      if cancelation_code.present? && !canceled_by_user &&
+           provider == ACH_KEY && !retry_on_cancel
+        {
+          occurred_at: process_on,
+          display_date: process_on,
+          expire_on: process_on + 3.days
+        }
+      else
+        { expired_at: Time.current }
+      end
+    else
+      h = {
+        amount_in_cents:
+          amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
+        display_date: completion_estimate,
+        expire_on: completion_estimate
+      }
+      h[:expired_at] = nil if completion_estimate > Date.today
+      h
     end
   end
 

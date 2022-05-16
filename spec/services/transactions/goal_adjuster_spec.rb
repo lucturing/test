@@ -118,18 +118,18 @@ RSpec.describe Transactions::GoalAdjuster do
       end
     end
 
-    context 'for a credit' do
+    context 'for a credit when not allowed' do
       before do
         tx.update(amount_in_cents: 500, goal_id: goal.id)
         goal.ledger_items.create(
-          source: user,
+          source: tx,
           credit_amount_in_cents: 1000,
           ending_balance_in_cents: 1000
         )
         described_class.new(tx: tx, goal: goal).apply
       end
 
-      it 'doesnt reverse the adjustment and returns an error' do
+      it 'doesnt reverse the adjustment if not explicit and returns an error' do
         goal.ledger_items.last.update(ending_balance_in_cents: 10)
         expect(subject.revert).to eq false
         expect(goal.reload.balance_in_cents).to eq 10
@@ -139,6 +139,49 @@ RSpec.describe Transactions::GoalAdjuster do
                  "Credit transactions can't be applied to goals. Please transfer funds instead"
              }
            ]
+      end
+    end
+
+    context 'for a credit when allowing credit reverting' do
+      it 'reverses the adjustment' do
+        tx.update(amount_in_cents: 500, goal_id: goal.id)
+        goal.ledger_items.create(
+          source: tx,
+          credit_amount_in_cents: 1000,
+          ending_balance_in_cents: 1000
+        )
+        described_class.new(tx: tx, goal: goal).apply(allow_credit: true)
+        goal.ledger_items.last.update(ending_balance_in_cents: 10)
+        expect(subject.revert(allow_credit: true)).to_not eq false
+        expect(goal.reload.balance_in_cents).to eq 0
+        expect(subject.errors).to eq []
+      end
+
+      context 'when the tx amount doesnt match the LI amount thats being reverted' do
+        before do
+          tx.update(amount_in_cents: 500, goal_id: nil)
+
+          # set an initial amount
+          goal.ledger_items.create(
+            source: user,
+            credit_amount_in_cents: 3000,
+            ending_balance_in_cents: 3000
+          )
+
+          # now apply the new tx credit
+          applier = described_class.new(tx: tx, goal: goal)
+          applier.apply(allow_credit: true)
+          expect(goal.reload.balance_in_cents).to eq 3500
+
+          @to_revert = goal.ledger_items.where(source: tx).last
+          expect(@to_revert.credit_amount_in_cents).to eq 500
+        end
+
+        it 'reverses the proper amount' do
+          tx.update(amount_in_cents: 22_500)
+          described_class.new(tx: tx, goal: goal).revert(allow_credit: true)
+          expect(goal.reload.balance_in_cents).to eq 3000
+        end
       end
     end
   end

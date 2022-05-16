@@ -39,7 +39,7 @@ module CheckDeposits
           source: check_deposit,
           process_on: Date.today # if the tx is here in fbo land, process it now
         )
-      pd.process if pd.process_on <= Date.today
+      pd.process if pd.process_on
     end
   end
 end

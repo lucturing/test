@@ -2,7 +2,8 @@ module Transfers
   class CanceledRetrier
     RETRY_CODES = [
       Transfer::PLAID_AUTO_VERIF_FAILED_CODE,
-      Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE
+      Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE,
+      Transfer::NSF_FAILED_CODE
     ]
 
     attr_reader :transfer, :new_transfer, :errors
@@ -34,7 +35,8 @@ module Transfers
           source: transfer.source,
           recurring_transfer: transfer.recurring_transfer,
           root_adjustment: transfer.root_adjustment,
-          original_transfer: transfer
+          original_transfer: transfer,
+          retry_on_cancel: false
         )
       new_transfer.process_on =
         BankingDaysFrom.new(from: transfer.process_on, days_to_add: 1).calculate

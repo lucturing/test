@@ -27,7 +27,14 @@ module SecureFiles
         encoded_url =
           Base64.urlsafe_encode64(url).gsub('=', '').scan(/.{1,16}/).join('/')
 
-        extension = 'png'
+        allowed_extensions = %w[png jpg jpeg gif]
+        derived_ext = file_key.split('.').last
+        extension =
+          if derived_ext && derived_ext.in?(allowed_extensions)
+            derived_ext
+          else
+            'png'
+          end
         path = no_resize ? '' : "/resize:fit:#{width}:#{height}"
         path += "/strip_metadata:true/#{encoded_url}.#{extension}"
         signed_path = "/#{signature(path)}#{path}"

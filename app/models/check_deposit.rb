@@ -144,19 +144,29 @@ class CheckDeposit < ApplicationRecord
     )
   end
 
+  def prediction_update_params
+    if transaction_appeared_at? || tp_status.in?(%w[error returned canceled])
+      { expired_at: Time.current }
+    else
+      h =
+        if completion_estimate
+          { display_date: completion_estimate, expire_on: completion_estimate }
+        else
+          {}
+        end
+      h[:expired_at] = nil if completion_estimate &&
+        completion_estimate > Date.today
+      h
+    end
+  end
+
   def update_prediction_data
     return true unless prediction_items.present?
     prediction_items.update(amount_in_cents: amount_in_cents)
 
     prediction_items.map do |pi|
-      to_update =
-        if tp_status.in?(%w[error returned canceled])
-          { expired_at: Time.now.utc }
-        else
-          completion_estimate ? { display_date: completion_estimate } : {}
-        end
-      if to_update.keys.present?
-        pi.possible_trans.not_expired.update_all(to_update)
+      if prediction_update_params.keys.present?
+        pi.possible_trans.not_expired.update_all(prediction_update_params)
       end
     end
   end

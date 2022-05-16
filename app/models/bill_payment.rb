@@ -136,18 +136,26 @@ class BillPayment < ApplicationRecord
     )
   end
 
+  def prediction_update_params
+    if transaction_appeared_at || canceled_at || payable?
+      { expired_at: canceled_at || Time.current }
+    else
+      h = {
+        amount_in_cents: -amount_in_cents,
+        display_date: due_date,
+        expire_on: due_date
+      }
+      h[:expired_at] = canceled_at if canceled_at
+      h
+    end
+  end
+
   def update_prediction_data
     return true unless prediction_items.present?
     prediction_items.update(amount_in_cents: amount_in_cents)
     prediction_items.map do |pi|
-      to_update =
-        if transaction_appeared_at || canceled_at || payable?
-          { expired_at: canceled_at || Time.now.utc }
-        else
-          { amount_in_cents: -amount_in_cents, display_date: due_date }
-        end
-      if to_update.keys.present?
-        pi.possible_trans.not_expired.update_all(to_update)
+      if prediction_update_params.keys.present?
+        pi.possible_trans.not_expired.update_all(prediction_update_params)
       end
     end
   end

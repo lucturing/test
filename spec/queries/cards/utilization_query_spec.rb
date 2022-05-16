@@ -36,7 +36,8 @@ RSpec.describe Cards::UtilizationQuery do
           limit_amount_in_cents: 0,
           velocity: 0,
           utilization: 0.0,
-          remaining_velocity: 0
+          remaining_velocity: 0,
+          actual_limit_amount_in_cents: 0
         )
       end
     end

@@ -64,6 +64,9 @@ module Transactions
       return false
     end
 
+    # when reverting, dont trust the amount on the transaction, it mutates
+    # cuz of check deposit release schedules. so revert amount originally applied for the tx
+    # not what the tx currently says its amount is
     def revert(allow_credit: false)
       RedisMutex.with_lock("GoalAdjuster.revert.#{goal.id}") do
         unless tx.goal_id
@@ -73,8 +76,26 @@ module Transactions
 
         if tx.credit?
           if allow_credit
-            remainder = goal.balance_in_cents - amount_in_cents.abs
-            apply_debit
+            # find the last LI for this tx
+            li_to_revert =
+              LedgerItem
+                .where(subaccount: goal, source: tx)
+                .order(:created_at)
+                .last
+
+            # if theres no existing LI to revert, dont do anything
+            return false unless li_to_revert
+
+            # get the amount we had credited to debit that same amount back out
+            amount_to_revert = li_to_revert.credit_amount_in_cents
+
+            remainder = goal.balance_in_cents - amount_to_revert.abs
+            goal.ledger_items.create!(
+              source: tx,
+              credit_amount_in_cents: 0,
+              debit_amount_in_cents: amount_to_revert.abs,
+              ending_balance_in_cents: remainder < 0 ? 0 : remainder # balance cant go to less than 0
+            )
           else
             @errors << {
               tx:

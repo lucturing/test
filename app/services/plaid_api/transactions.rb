@@ -30,6 +30,8 @@ module PlaidApi
           'not_ready'
         when 'PRODUCTS_NOT_SUPPORTED'
           'offline'
+        when 'NO_ACCOUNTS'
+          'offline'
         else
           'unknown'
         end

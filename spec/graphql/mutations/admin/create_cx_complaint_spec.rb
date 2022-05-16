@@ -50,7 +50,6 @@ describe Mutations::Admin::CreateCxComplaint do
   let(:complaint) do
     build(
       :cx_complaint,
-      conversation_id: params.conversation_id,
       creator: admin,
       requester_id: params.requester_id,
       conversation_id: params.conversation_id,
