@@ -5,10 +5,8 @@ module Types
     field :account_id, ID, null: true
     field :account, Types::AccountType, null: true
 
-    field :archived_at, String, null: true
-    def archived_at
-      @object.archived_at&.iso8601
-    end
+    field :archived_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :soft_archived_at, GraphQL::Types::ISO8601DateTime, null: true
     field :archiver, Types::UserType, null: true
     field :autosave_after_completion, Boolean, null: true
     field :goal_type, String, null: true
@@ -19,10 +17,7 @@ module Types
     field :nickname, String, null: true
     field :emoji, String, null: true
     field :target_amount_in_cents, Integer, null: true
-    field :target_date, String, null: true
-    def target_date
-      @object.target_date&.iso8601
-    end
+    field :target_date, GraphQL::Types::ISO8601Date, null: true
 
     field :creator, Types::UserType, null: true
     field :balance_in_cents, Integer, null: true
@@ -37,29 +32,12 @@ module Types
       'Goal'
     end
 
-    field :completed_at, String, null: true
-    def completed_at
-      @object.completed_at&.iso8601
-    end
+    field :skip_milestone_notifications, Boolean, null: true
 
-    field :funded_full_at, String, null: true
-    def funded_full_at
-      @object.funded_full_at&.iso8601
-    end
-
-    field :funded_half_at, String, null: true
-    def funded_half_at
-      @object.funded_half_at&.iso8601
-    end
-
-    field :funded_three_quarters_at, String, null: true
-    def funded_three_quarters_at
-      @object.funded_three_quarters_at&.iso8601
-    end
-
-    field :created_at, String, null: true
-    def created_at
-      @object.created_at&.iso8601
-    end
+    field :completed_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :funded_full_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :funded_half_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :funded_three_quarters_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
   end
 end
