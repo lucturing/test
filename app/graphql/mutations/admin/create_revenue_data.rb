@@ -32,7 +32,7 @@ module Mutations
           end
         revenue_data =
           ::RevenueData
-            .find_or_initialize_by(reporting_month: m)
+            .find_or_initialize_by(reporting_month: m&.beginning_of_month)
             .tap { |record| record&.update(args) }
 
         if revenue_data.persisted?
