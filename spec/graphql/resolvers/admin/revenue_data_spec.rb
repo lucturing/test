@@ -22,16 +22,18 @@ describe Resolvers::Admin::RevenueData do
         expect(subject.resolve).to contain_exactly(rev_data, other_rev_data)
       end
 
-      it 'can be filtered by ID' do
-        expect(subject.resolve(id: rev_data.id)).to eq [rev_data]
+      it 'can be filtered by reporting month' do
+        expect(
+          subject.resolve(reporting_month: rev_data.reporting_month)
+        ).to eq [rev_data]
       end
     end
   end
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-        query adminRevenueData($id: ID) {
-          adminRevenueData(id: $id) {
+        query adminRevenueData($reportingMonth: ISO8601Date) {
+          adminRevenueData(reportingMonth: $reportingMonth) {
             id
           }
         }
