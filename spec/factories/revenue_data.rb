@@ -21,13 +21,14 @@
 #
 FactoryBot.define do
   factory :revenue_data do
-    processing_volume_in_cents { 1 }
-    gross_interchange_in_cents { 1 }
-    net_interchange_in_cents { 1 }
-    zeta_interchange_in_cents { 1 }
-    interest_in_cents { 1 }
-    offers_affiliate_revenue_in_cents { 1 }
-    offers_conversion_count { 1 }
-    offers_payout_price_in_cents { 1 }
+    reporting_month { Date.current.beginning_of_month }
+    processing_volume_in_cents { rand(100_00..10_000_00) }
+    gross_interchange_in_cents { rand(100_00..10_000_00) }
+    net_interchange_in_cents { rand(100_00..10_000_00) }
+    zeta_interchange_in_cents { rand(100_00..10_000_00) }
+    interest_in_cents { rand(100_00..10_000_00) }
+    offers_affiliate_revenue_in_cents { rand(100_00..10_000_00) }
+    offers_conversion_count { rand(10..100) }
+    offers_payout_price_in_cents { rand(100_00..10_000_00) }
   end
 end

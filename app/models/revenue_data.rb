@@ -20,4 +20,13 @@
 #  index_revenue_data_on_reporting_month  (reporting_month)
 #
 class RevenueData < ApplicationRecord
+  validates_presence_of :reporting_month
+  validates_uniqueness_of :reporting_month
+  before_validation :truncate_to_month
+
+  private
+
+  def truncate_to_month
+    self.reporting_month = reporting_month&.beginning_of_month
+  end
 end
