@@ -5,7 +5,7 @@ module Resolvers
       type Types::AdminGoalsPaginationType, null: true
       argument :account_id, ID, required: true
       argument :page, Integer, required: false
-      argument :filter, String, required: false
+      argument :filter, Types::Enum::GoalFilterType, required: false
 
       def resolve(account_id:, page: 1, filter: 'all')
         unless current_admin
@@ -30,9 +30,9 @@ module Resolvers
         goals =
           if filter == 'active'
             all_goals.active
-          elsif filter == 'archived'
+          elsif filter == 'hard'
             all_goals.archived
-          elsif filter == 'soft_archived'
+          elsif filter == 'soft'
             all_goals.soft_archived
           else
             all_goals
