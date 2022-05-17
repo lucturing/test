@@ -70,7 +70,8 @@ module Transactions
 
     def handle_notifications
       RedisMutex.with_lock(account) do
-        unprocessed_txs = transactions.unprocessed.not_hold
+        unprocessed_txs =
+          transactions.unprocessed.not_hold.where(archived_at: nil)
         new_deposit_txs = unprocessed_txs.for_deposit_transfers
         new_withdrawal_txs = unprocessed_txs.for_withdrawal_transfers
         wire_txs = unprocessed_txs.from_wire
@@ -90,19 +91,17 @@ module Transactions
           if user.push_new_charges
             @activity_events +=
               ActivityEvent.create(
-                other_new_txs
-                  .where(archived_at: nil)
-                  .map do |t|
-                    {
-                      event: Activity::Transactions::NewTransaction::EVENT,
-                      user: user,
-                      meta: {
-                        id: t.id,
-                        account_id: account.id,
-                        async: true
-                      }
+                other_new_txs.map do |t|
+                  {
+                    event: Activity::Transactions::NewTransaction::EVENT,
+                    user: user,
+                    meta: {
+                      id: t.id,
+                      account_id: account.id,
+                      async: true
                     }
-                  end
+                  }
+                end
               )
 
             @activity_events +=
