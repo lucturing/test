@@ -8,7 +8,7 @@ module Types
     field :archived_at, GraphQL::Types::ISO8601DateTime, null: true
     field :soft_archived_at, GraphQL::Types::ISO8601DateTime, null: true
     field :archiver, Types::UserType, null: true
-    field :autosave_after_completion, Boolean, null: true
+    field :autosave_after_completed, Boolean, null: true
     field :goal_type, String, null: true
     field :completed, Boolean, null: true
     def completed
