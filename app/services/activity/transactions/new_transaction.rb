@@ -10,6 +10,7 @@ module Activity
       end
 
       def process
+        return unless transaction && transaction.amount_in_cents != 0
         if user.push_new_charges
           PushNotifications::Creator.new(
             user: user,
