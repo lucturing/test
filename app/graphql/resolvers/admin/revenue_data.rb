@@ -15,7 +15,11 @@ module Resolvers
             reporting_month.present? ? Date.parse(reporting_month) : nil
           end
 
-        m.present? ? ::RevenueData.where(reporting_month: m) : ::RevenueData.all
+        if m.present?
+          ::RevenueData.where(reporting_month: m.beginning_of_month)
+        else
+          ::RevenueData.all
+        end
       end
     end
   end
