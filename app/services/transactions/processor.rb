@@ -90,17 +90,19 @@ module Transactions
           if user.push_new_charges
             @activity_events +=
               ActivityEvent.create(
-                other_new_txs.map do |t|
-                  {
-                    event: Activity::Transactions::NewTransaction::EVENT,
-                    user: user,
-                    meta: {
-                      id: t.id,
-                      account_id: account.id,
-                      async: true
+                other_new_txs
+                  .where(archived_at: nil)
+                  .map do |t|
+                    {
+                      event: Activity::Transactions::NewTransaction::EVENT,
+                      user: user,
+                      meta: {
+                        id: t.id,
+                        account_id: account.id,
+                        async: true
+                      }
                     }
-                  }
-                end
+                  end
               )
 
             @activity_events +=
