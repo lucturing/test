@@ -91,6 +91,7 @@ class Types::MutationType < Types::BaseObject
   field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :track_referral, mutation: Mutations::Referrals::TrackReferral
+  field :unarchive_goal, mutation: Mutations::UnarchiveGoal
   field :undelete_conversation, mutation: Mutations::UndeleteConversation
   field :undelete_rule, mutation: Mutations::UndeleteRule
   field :validate_limit, mutation: Mutations::ValidateLimit
