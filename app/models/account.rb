@@ -88,6 +88,8 @@ class Account < ApplicationRecord
   include ProductTestable
   include FeatureAdoptionLevelable
 
+  DEFAULT_INTEREST_RATE = 0.002
+
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
     transactions_being_investigated_ACH
@@ -157,6 +159,7 @@ class Account < ApplicationRecord
              if: :saved_change_to_qualified_for_referral_full_conversion_at?
   after_commit :update_user_trackers
   after_save :trigger_card_sync, if: :locked_or_closed_status_changed?
+  before_create :set_default_interest_rate
 
   ################
   #### SCOPES ####
@@ -188,23 +191,8 @@ class Account < ApplicationRecord
 
   attr_accessor :skip_environment_setup
 
-  def notify_branch_of_dir_dep
-    return unless primary_user&.global_id
-    Analytics::Branch.track_custom(
-      global_id: primary_user.global_id,
-      event: 'First_DD',
-      ip:
-        primary_user
-          .analytics_events
-          .where.not(ip_address: nil)
-          .last
-          &.ip_address
-    )
-    Analytics::Facebook.new.log_event(
-      event_name: 'First_DD',
-      user: primary_user
-    )
-    Analytics::Ga.new.log_event(event_name: 'First_DD', user: primary_user)
+  def set_default_interest_rate
+    self.interest_rate = DEFAULT_INTEREST_RATE
   end
 
   #############
@@ -374,6 +362,10 @@ class Account < ApplicationRecord
   def locked_or_closed_status_changed?
     saved_change_to_closed_at? || saved_change_to_status? ||
       saved_change_to_tp_locked?
+  end
+
+  def override_virtual_card_limits?
+    Limits::Overrides::VirtualCard.new(account: self).applicable?
   end
 
   def features
@@ -694,7 +686,22 @@ class Account < ApplicationRecord
     end
   end
 
-  def override_virtual_card_limits?
-    Limits::Overrides::VirtualCard.new(account: self).applicable?
+  def notify_branch_of_dir_dep
+    return unless primary_user&.global_id
+    Analytics::Branch.track_custom(
+      global_id: primary_user.global_id,
+      event: 'First_DD',
+      ip:
+        primary_user
+          .analytics_events
+          .where.not(ip_address: nil)
+          .last
+          &.ip_address
+    )
+    Analytics::Facebook.new.log_event(
+      event_name: 'First_DD',
+      user: primary_user
+    )
+    Analytics::Ga.new.log_event(event_name: 'First_DD', user: primary_user)
   end
 end
