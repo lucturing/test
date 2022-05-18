@@ -69,12 +69,12 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     ).and_return 0
     expect(Accounts::BalanceNotificationJob).to receive(:set).with(
       wait_until:
-        DateTime.parse("#{Date.current} 8:00:00 (GMT-06:00) Saskatchewan")
+        DateTime.parse("#{Date.current} 8:30:00 (GMT-06:00) Saskatchewan")
     ).and_return job_double
     expect(Accounts::BalanceNotificationJob).to receive(:set).with(
       wait_until:
         DateTime.parse(
-          "#{Date.current} 8:00:00 (GMT-04:00) Atlantic Standard Time"
+          "#{Date.current} 8:30:00 (GMT-04:00) Atlantic Standard Time"
         )
     ).and_return job_double
     described_class.new.perform
@@ -90,7 +90,7 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     expect(Accounts::BalanceNotificationJob).to receive(:set)
       .with(
         wait_until:
-          DateTime.parse("#{Date.current} 8:00:00 Pacific Time (US & Canada)")
+          DateTime.parse("#{Date.current} 8:30:00 Pacific Time (US & Canada)")
       )
       .twice.and_return job_double
     described_class.new.perform

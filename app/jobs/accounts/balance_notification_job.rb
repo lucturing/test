@@ -19,7 +19,7 @@ module Accounts
                 .set(
                   wait_until:
                     DateTime.parse(
-                      "#{Date.current} 8:00:00 #{
+                      "#{Date.current} 8:30:00 #{
                         user.formatted_timezone || 'Pacific Time (US & Canada)'
                       }"
                     )
