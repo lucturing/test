@@ -88,7 +88,7 @@ class Account < ApplicationRecord
   include ProductTestable
   include FeatureAdoptionLevelable
 
-  DEFAULT_INTEREST_RATE = 0.002
+  DEFAULT_INTEREST_RATE = 0.002 # 0.20%
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
