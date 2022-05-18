@@ -76,7 +76,7 @@ module Transactions
           Tran.where(account_id: user.partner.accounts.pluck(:id))
         else
           Tran.none
-        end.not_hold.not_archived
+        end.not_archived
     end
   end
 end
