@@ -79,6 +79,8 @@ class Admin::MailController < AdminController
           user: User.first,
           possible_close_date: Date.current
         )
+      elsif params[:t] == 'interest_rate_change'
+        AccountMailer.interest_rate_change(user: User.first)
       elsif params[:t] == 'partner_manual_review'
         DocumentationRequestMailer.partner_manual_review(user: User.first)
       elsif params[:t] == 'converted'

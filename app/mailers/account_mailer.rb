@@ -162,4 +162,21 @@ class AccountMailer < ApplicationMailer
       subject: 'Your account balance is below $0'
     )
   end
+
+  def interest_rate_change(user:)
+    @user = user
+
+    headers['X-MC-Tags'] = 'interest-rate-change'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'interest_rate_change'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta  <hello@askzeta.com>',
+      subject: 'Your Zeta APY has increased to .20%'
+    )
+  end
 end
