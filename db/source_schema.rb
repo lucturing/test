@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_05_13_203745) do
+ActiveRecord::Schema.define(version: 2022_05_18_124817) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1830,6 +1830,21 @@ ActiveRecord::Schema.define(version: 2022_05_13_203745) do
     t.index ["generation_date"], name: "index_reports_on_generation_date"
   end
 
+  create_table "revenue_data", force: :cascade do |t|
+    t.date "reporting_month", null: false
+    t.integer "processing_volume_in_cents"
+    t.integer "gross_interchange_in_cents"
+    t.integer "net_interchange_in_cents"
+    t.integer "zeta_interchange_in_cents"
+    t.integer "interest_in_cents"
+    t.integer "offers_affiliate_revenue_in_cents"
+    t.integer "offers_conversion_count"
+    t.integer "offers_payout_price_in_cents"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["reporting_month"], name: "index_revenue_data_on_reporting_month"
+  end
+
   create_table "risk_data", force: :cascade do |t|
     t.integer "source_id", null: false
     t.string "source_type", null: false
@@ -1937,7 +1952,9 @@ ActiveRecord::Schema.define(version: 2022_05_13_203745) do
     t.boolean "autosave_after_completed", default: false
     t.boolean "skip_milestone_notifications", default: false
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
+    t.index ["archived_at"], name: "index_subaccounts_on_archived_at"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
+    t.index ["soft_archived_at"], name: "index_subaccounts_on_soft_archived_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
   end
 

@@ -29,9 +29,11 @@
 #
 # Indexes
 #
-#  index_subaccounts_on_account_id    (account_id)
-#  index_subaccounts_on_completed_at  (completed_at)
-#  index_subaccounts_on_target_date   (target_date)
+#  index_subaccounts_on_account_id        (account_id)
+#  index_subaccounts_on_archived_at       (archived_at)
+#  index_subaccounts_on_completed_at      (completed_at)
+#  index_subaccounts_on_soft_archived_at  (soft_archived_at)
+#  index_subaccounts_on_target_date       (target_date)
 #
 
 class Goal < Subaccount
