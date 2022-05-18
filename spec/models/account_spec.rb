@@ -101,6 +101,20 @@ RSpec.describe Account, type: :model do
     subject { create :account }
   end
 
+  describe '#set_default_interest_rate' do
+    let(:account) { build(:account, interest_rate: nil) }
+
+    it 'is called on before_create' do
+      expect(account).to receive(:set_default_interest_rate)
+      account.save
+    end
+    it 'sets the default appropriately' do
+      expect(account.interest_rate).to eq nil
+      account.save
+      expect(account.interest_rate).to eq Account::DEFAULT_INTEREST_RATE
+    end
+  end
+
   describe '#features' do
     it 'defaults to an empty array' do
       expect(build(:account, :without_features).features).to eq []
