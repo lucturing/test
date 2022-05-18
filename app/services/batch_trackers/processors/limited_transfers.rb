@@ -31,7 +31,7 @@ module BatchTrackers
           .each_with_index do |xfer_id, idx|
             # need to introduce a little space b/c TP has load issues
             Transfers::SubmittalJob
-              .set(wait_until: (idx + 1).seconds.from_now)
+              .set(wait_until: (idx + 5).seconds.from_now)
               .perform_later(transfer_id: xfer_id)
           end
         SystemLog.create(
