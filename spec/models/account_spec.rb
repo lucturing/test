@@ -480,4 +480,20 @@ RSpec.describe Account, type: :model do
       end
     end
   end
+
+  describe '#apy' do
+    let(:account) { create :account, interest_rate: 0.002 }
+
+    it 'returns the % number version of the interest rate' do
+      expect(account.apy).to eq 0.2
+    end
+  end
+
+  describe '#apy_string' do
+    let(:account) { create :account, interest_rate: 0.002 }
+
+    it 'returns the stringified % with 2 decimal places of the apy' do
+      expect(account.apy_string).to eq '0.20'
+    end
+  end
 end

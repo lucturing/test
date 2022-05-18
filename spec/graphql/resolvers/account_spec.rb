@@ -43,6 +43,7 @@ describe Resolvers::Account do
         query account($id: ID!) {
           account(id: $id) {
             id
+            apy
             mask
             balances {
               totalBalance
@@ -79,6 +80,7 @@ describe Resolvers::Account do
       it 'should return the expected response' do
         expect(response.data['account']).to eq(
           'id' => account.id.to_s,
+          'apy' => '0.10',
           'mask' => account.mask,
           'balances' => {
             'totalBalance' => 0,

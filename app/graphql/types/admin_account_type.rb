@@ -1,10 +1,5 @@
 class Types::AdminAccountType < Types::BaseObject
-  field :apy, String, null: true
-
-  def apy
-    '0.10'
-  end
-
+  field :apy, String, null: true, method: :apy_string
   field :abilities,
         [String],
         null: true,

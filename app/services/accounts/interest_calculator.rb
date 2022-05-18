@@ -1,7 +1,5 @@
 module Accounts
   class InterestCalculator
-    INTEREST_RATE = 0.001 # 0.1%
-
     attr_reader :account, :month, :year
 
     def initialize(account:, month: 1.month.ago.month, year: 1.month.ago.year)
@@ -29,7 +27,8 @@ module Accounts
     end
 
     def daily_interest
-      @daily_interest ||= daily_balances.map { |bal| bal * INTEREST_RATE / 365 }
+      @daily_interest ||=
+        daily_balances.map { |bal| bal * account.interest_rate / 365 }
     end
 
     def daily_balances

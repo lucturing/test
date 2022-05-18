@@ -312,6 +312,15 @@ class Account < ApplicationRecord
     realtime ? raw_balance_data&.current_balance : last_available_balance
   end
 
+  # interest rate as a percentage, should still be a float/decimal
+  def apy
+    (interest_rate * 100)
+  end
+
+  def apy_string
+    '%.2f' % apy
+  end
+
   ## Status ##
 
   def attempted_funding?
