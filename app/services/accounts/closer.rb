@@ -94,6 +94,11 @@ module Accounts
           event_name: 'Closed_Account',
           user: initial_user
         )
+        AsyncClientEvent.create(
+          user: initial_user,
+          name: 'Closed_Account',
+          target: 'firebase'
+        )
       end
     end
 

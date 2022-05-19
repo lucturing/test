@@ -70,6 +70,7 @@ class Types::MutationType < Types::BaseObject
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_alerts_read, mutation: Mutations::MarkAlertsRead
+  field :mark_async_client_events, mutation: Mutations::MarkAsyncClientEvents
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
   field :relink_plaid_item, mutation: Mutations::RelinkPlaidItem

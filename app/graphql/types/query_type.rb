@@ -6,6 +6,7 @@ class Types::QueryType < Types::BaseObject
   field :account_application, resolver: Resolvers::AccountApplication
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
+  field :async_client_events, resolver: Resolvers::AsyncClientEvents
   field :bill, resolver: Resolvers::Bill
   field :bills, resolver: Resolvers::Bills
   field :bill_search, resolver: Resolvers::BillSearch

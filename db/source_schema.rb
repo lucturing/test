@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_05_18_124817) do
+ActiveRecord::Schema.define(version: 2022_05_19_190619) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -339,6 +339,17 @@ ActiveRecord::Schema.define(version: 2022_05_18_124817) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "note"
     t.string "cdn_short_url"
+  end
+
+  create_table "async_client_events", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.datetime "processed_at"
+    t.string "name", null: false
+    t.jsonb "data", default: {}, null: false
+    t.string "target", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "processed_at"], name: "index_async_client_events_on_user_id_and_processed_at"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|

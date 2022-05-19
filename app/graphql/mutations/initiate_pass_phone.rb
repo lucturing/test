@@ -196,6 +196,11 @@ module Mutations
           event_name: 'P2_Claimed',
           user: current_user
         )
+        AsyncClientEvent.create(
+          user: current_user,
+          name: 'P2_Claimed',
+          target: 'firebase'
+        )
 
         OpenStruct.new(
           errors: [],
