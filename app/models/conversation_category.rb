@@ -13,15 +13,21 @@ class ConversationCategory < ApplicationRecord
            through: :conversation_category_conversations
 
   LIST = [
+    'Card Decline',
     'Close account',
     'Fraud lock',
     'Debit card',
     'Transfer in/out',
     'Dispute',
+    'Direct deposit',
     'Feature request',
+    'Gentle Nudge',
+    'Log in',
     'Profile',
+    'Plaid',
     'Teams',
     'Transactions',
+    'Travel Notification',
     'Balances',
     'Wires',
     'Check writing',
@@ -37,6 +43,7 @@ class ConversationCategory < ApplicationRecord
     'Mobile check deposit',
     'Companion cards',
     'Notifications',
+    '3rd party money movement',
     'Other'
   ]
 end

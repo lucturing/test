@@ -62,11 +62,19 @@ RSpec.describe BatchTrackers::Processors::LimitedTransfers do
     end
 
     describe '#send_batch' do
-      it 'enqueues the submission of the transfers' do
-        expect(Transfers::SubmittalJob).to receive(:perform_later).with(
-          transfer_id: xfer.id
-        )
-        subject.send_batch
+      context 'job enqueuing' do
+        include ActiveJob::TestHelper
+
+        it 'enqueues the submission of the transfers' do
+          expect { subject.send_batch }.to have_enqueued_job(
+            Transfers::SubmittalJob
+          ).with(transfer_id: xfer.id)
+        end
+
+        after do
+          clear_enqueued_jobs
+          clear_performed_jobs
+        end
       end
 
       it 'records a system log' do

@@ -9,7 +9,8 @@ module Fraud
     def eligible?
       # TX has a hold from an attempted card purchase
       # Card ID is required for Sardine submission
-      tran_event&.hold? && tx&.external_trace_id.present? && card_id.present?
+      tran_event&.hold? && tx&.external_trace_id.present? &&
+        tx.card_id.present? && !tx.amount_in_cents.zero?
     end
 
     def process
@@ -44,7 +45,7 @@ module Fraud
           params: {
             session_key: SecureRandom.uuid,
             user_id: (tx.owner_id || tx.account.primary_user.id),
-            card_id: card_id,
+            card_id: tx.card_id,
             transaction_id: tx.external_trace_id,
             amount: tx.amount_in_cents / 100.0,
             merchant_id: merchant&.external_id,
@@ -61,10 +62,6 @@ module Fraud
         else
           CardEvent.where(trace_id: tx.external_trace_id)
         end
-    end
-
-    def card_id
-      @card_id ||= card_events.pluck(:external_card_id).compact.first
     end
 
     def merchant

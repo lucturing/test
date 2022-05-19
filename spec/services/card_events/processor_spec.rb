@@ -79,12 +79,6 @@ RSpec.describe CardEvents::Processor do
         .to([nil, tx_1, tx_1, tx_2])
     end
 
-    it 'assigns tran_events to all card events if possible' do
-      expect { subject.process }.to change { card_events.map(&:tran_event) }
-        .from([nil, nil, nil, nil])
-        .to([nil, tran_event_1, tran_event_3, nil])
-    end
-
     it 'updates the matched transactions location' do
       expect { subject.process }.to change { tx_1.reload.merchant_location }
     end
