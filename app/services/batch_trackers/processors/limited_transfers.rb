@@ -28,8 +28,11 @@ module BatchTrackers
       def send_batch
         to_process
           .pluck(:id)
-          .map do |xfer_id|
-            Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
+          .each_with_index do |xfer_id, idx|
+            # need to introduce a little space b/c TP has load issues
+            Transfers::SubmittalJob
+              .set(wait_until: (idx + 5).seconds.from_now)
+              .perform_later(transfer_id: xfer_id)
           end
         SystemLog.create(
           context: 'info',

@@ -70,7 +70,8 @@ module Transactions
 
     def handle_notifications
       RedisMutex.with_lock(account) do
-        unprocessed_txs = transactions.unprocessed.not_hold
+        unprocessed_txs =
+          transactions.unprocessed.not_hold.where(archived_at: nil)
         new_deposit_txs = unprocessed_txs.for_deposit_transfers
         new_withdrawal_txs = unprocessed_txs.for_withdrawal_transfers
         wire_txs = unprocessed_txs.from_wire

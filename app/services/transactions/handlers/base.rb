@@ -9,11 +9,6 @@ module Transactions
         )
       end
 
-      def matched_card_event
-        return nil unless data.trace_id
-        @matched_card_event ||= CardEvent.find_by(trace_id: data.trace_id)
-      end
-
       def matched_transfer
         @matched_transfer ||=
           if data.ach_id
@@ -35,11 +30,16 @@ module Transactions
           data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
       end
 
+      def matched_card
+        return nil unless data.card_id
+        @matched_card ||= Card.find_by(tp_id: data.card_id)
+      end
+
       def owner_id
         if matched_transfer.present? && matched_transfer.creator.is_a?(User)
           matched_transfer.creator_id
-        elsif matched_card_event.present?
-          matched_card_event.user&.id
+        elsif matched_card.present?
+          matched_card.user&.id
         elsif matched_check.present?
           matched_check.creator_id
         end

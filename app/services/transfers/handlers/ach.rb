@@ -37,15 +37,27 @@ module Transfers
               { transfer_id: transfer.id }
             )
           elsif response.status == 500
-            ErrorLog.create(
-              location: 'Transfers::Handlers::Ach#handle_response',
-              message: 'ACH could not be submitted',
-              data: response,
-              source: transfer
-            )
-            raise Transfers::ProcessingError.new(
-                    "ACH could not be submitted - #{response.to_h}"
-                  )
+            if response.data&.error&.downcase&.include?('internal error')
+              # in this case, TP is having troubles keeping up with load. retry
+              # until it completes.
+              ErrorLog.create(
+                location: 'Transfers::Handlers::Ach#handle_response',
+                message: 'ACH could not be submitted - retrying',
+                data: response,
+                source: transfer
+              )
+              raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+            else
+              ErrorLog.create(
+                location: 'Transfers::Handlers::Ach#handle_response',
+                message: 'ACH could not be submitted',
+                data: response,
+                source: transfer
+              )
+              raise Transfers::ProcessingError.new(
+                      "ACH could not be submitted - #{response.to_h}"
+                    )
+            end
           elsif response.status == 403 &&
                 response.data&.error&.downcase&.include?(
                   'ach matches the counterparty'

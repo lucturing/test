@@ -1,7 +1,28 @@
-module TranEvents
-  class UpserterError < StandardError
-  end
+# There are several types of transaction workflows:
+# single message and double message
+# you can have a hold -> hold_release -> clearance for normal card swipes
+# but then if that tx gets refunded, youll have a new trace_id but only the clearance stage.
+# This is the single vs double message. Single is just "auth and clear" or just "clear" all at once
+#
+# Additionally, some never go to clearance, you can see a hold -> hold_release and thats the end.
+# Hulu does this for checking your account has money in it before letting you save that payment method.
+#
+# Permutations:
+# hold -50.00, release 50.00, hold -159.95. hold expires and release 159.95
+# hold -50.00, release 50.00, hold -159.95. later release 159.95 and clear -159.95
+# hold -50.00, hold expires to release 50.00
+# clear -50.00, no holds or releases
+# hold_release should never exist solo. should always have holds before it (cant release what isnt held)
+# clear +225.00, clear +5250.00, clear +1000.00 (e.g. check deposit)
+# clear +225.00, clear -225.00 (returned check or transfer or something)
 
+# TL;DR facts:
+# the amount can change between hold and clearance - e.g. leaving a tip at a restaurant
+# you can have a hold and hold release only w/ no money processed
+# you can have a full hold, hold_release, and clearing event chain.
+# you can have a single clearing event chain.
+# trace ID indicates its card transaction related, but doesnt necessarily have a card event
+module TranEvents
   class Upserter
     attr_reader :account, :data, :tx
 
@@ -14,10 +35,8 @@ module TranEvents
       @tran_event ||= TranEvent.find_or_initialize_by(external_id: data.id)
     end
 
-    def process
-      # no need to do an update on it, data should be immutable
-      return tran_event.tran if tran_event.persisted? && tran_event.tran
-
+    def update_tran_event
+      # Record the data against the initialized TranEvent object
       begin
         tran_event.update(
           account: account,
@@ -40,60 +59,165 @@ module TranEvents
           related_transfer_ids: data.related_transfer_ids || []
         )
       rescue ActiveRecord::RecordNotUnique
-        @tran_event = TranEvent.find_by(external_id: data.id)
-        return tran_event.tran
+        # if race condition, stop - dont continue, the other thread is working on it
+        return nil
       end
-
-      # By design, because we have a unique index required on
-      # external_id, we should _only_ get to this phase if this is the
-      # new creation of this tran event.
-      #
-      # There are several types of transaction workflows:
-      # single message and double message
-      # you can have a hold -> hold_release -> clearance for normal card swipes
-      # but then if that tx gets refunded, youll have a new trace_id but only the cleance stage.
-      # This is the single vs double message. Single is just "auth and clear" or just "clear" all at once
-      #
-      # Additionally, some never go to clearance, you can see a hold -> hold_release and thats the end.
-      # Hulu does this for checking your account has money in it before letting you save that payment method.
-      # the Hold processor creates a pending transaction
-      # the hold release unflags pending on the transaction
-      # clearance updates the final amounts & details
-      # clearance is also intelligent about knowing that if the tx doesnt exist (b/c its the only event in the series)
-      # to attempt a transaction create, but if that fails b/c of unique validations, stop there. If the
-      # create succeeds, its not pending, but the final form.
-      # The hold processor does _not_ do data updates so as to not overwrite data.
-      #
-      # TL;DR facts:
-      # the amount can change between hold and clearance - e.g. leaving a tip at a restaurant
-      # you can have a hold and hold release only w/ no money processed
-      # you can have a full hold, hold_release, and clearing event chain.
-      # you can have a single clearing event chain.
-      # trace ID indicates its card transaction related, but doesnt necessarily have a card event
-
-      # the type processor should always return the transaction result
-      type_processor
-        .new(tran_event: tran_event, data: data)
-        .process
-        .tap do |tx|
-          # If the newly-created transaction has card trace data, submit hold/clearance data to our fraud partner
-          if tx&.external_trace_id.present?
-            Fraud::SubmitCardTransactionJob.perform_later(tx_id: tx.id)
-          end
-        end
     end
 
-    def type_processor
-      if tran_event.external_type == TranEvent::HOLD_KEY
-        # Funds are currently under hold. Generate a pending transaction
-        Processors::Hold
-      elsif tran_event.external_type == TranEvent::RELEASE_KEY
-        # Funds are being released. just connect the tran event to the existing transaction
-        Processors::HoldRelease
-      else
-        # this is for release state. typical type is 'withdrawal' but it potentially could be others
-        Processors::Clearance
+    def process
+      # no need to do an update on it, data should be immutable on tran events
+      return tran_event.tran if tran_event.persisted? && tran_event.tran
+
+      update_tran_event
+      return nil unless tran_event.persisted?
+
+      @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
+      is_new_tx = false
+
+      unless tx
+        begin
+          @tx =
+            Transactions::Handlers::Creator.new(
+              data: data,
+              account: tran_event.account
+            ).process
+          is_new_tx = true
+        rescue ActiveRecord::RecordNotUnique
+          @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
+        end
       end
+
+      return nil unless tx.persisted?
+
+      # updates for ALL tran event types
+      tran_event.tran = tx
+      tran_event.processed_at = Time.current unless tran_event.processed_at
+
+      # Record the updated amount and track if theres a change.
+      amount_is_changing =
+        tx.amount_in_cents != sum_of_amounts_for_trace_id_in_cents
+      tx.amount_in_cents = sum_of_amounts_for_trace_id_in_cents
+
+      # Should it be pending as of right now?
+      tx.pending = in_pending_state?
+
+      # Should it be archived as of right now?
+      if in_archived_state?
+        tx.archived_at = Time.current
+        tx.archived_reason = 'hold released'
+      else
+        tx.archived_at = nil
+        tx.archived_reason = nil
+      end
+
+      # Update metadata to the most recent events data
+      most_recent_event = events_for_trace_id.order(:extended_timestamp).last
+      tx.tp_id = most_recent_event.external_id
+      tx.tp_type = most_recent_event.external_type
+      tx.account_balance_in_cents = most_recent_event.account_balance_in_cents
+
+      # handle name and description for updates
+      unless is_new_tx
+        tx_create_params =
+          Transactions::Presenters::BaseParamsFromTp.new.format(
+            data: data,
+            bank_client: tx.account.bank_client
+          )
+        unless tx.name_editor_id || tx.vendor_matcher_id
+          tx.name = tx_create_params[:name]
+        end
+        tx.description = tx_create_params[:description]
+      end
+
+      # record clearance time
+      tx.clearance_processed_at = Time.current if this_event_clears? &&
+        !tx.clearance_processed_at
+
+      # save it! raise errors if it cant save
+      tran_event.save!
+      tx.save!
+
+      # only handle amount changing affecting associated ledgers in the case
+      # that this is a clearance event spawning a new TX or is a clearance event
+      # where the amount of the tx is being updated from a new clearance event.
+      # You can have multiple clearances...
+      if this_event_clears?
+        if is_new_tx || amount_is_changing
+          if tx.goal && tx.goal.active?
+            # the tx has been applied to a goal, and the goal is still active
+            # we need to make the ledger whole for the amount difference
+            # Goal reverting is intelligent about using the previously adjusted amount
+            # and not the current tx amount
+            adjuster = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
+            adjuster.revert(allow_credit: true)
+
+            adjuster.apply(allow_credit: true)
+          elsif tx.bill_payment
+            # the tx has been applied to a bill payment
+            # Right now this doesnt need to do anything, but in future
+            # states where reserve is a subaccount, this will need to
+            # do a subaccount adjustment like we do for goals
+          end
+        end
+      end
+
+      if tx.external_trace_id.present?
+        Fraud::SubmitCardTransactionJob.perform_later(tx_id: tx.id)
+      end
+
+      tx # always return the transaction object
+    end
+
+    private
+
+    def events_for_trace_id
+      @events_for_trace_id ||= TranEvent.where(trace_id: tran_event.trace_id)
+    end
+
+    def sum_of_amounts_for_trace_id_in_cents
+      @sum_of_amounts_for_trace_id_in_cents ||=
+        events_for_trace_id.sum(:amount_in_cents)
+    end
+
+    def a_clearance_exists?
+      tx.clearance_processed_at ||
+        events_for_trace_id
+          .where.not(
+            external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
+          )
+          .present?
+    end
+
+    def only_holds_exist?
+      events_for_trace_id.pluck(:external_type).uniq == [TranEvent::HOLD_KEY]
+    end
+
+    def in_pending_state?
+      # if it previously cleared, or is now clearing, its not pending
+      return false if a_clearance_exists?
+
+      # if there are only holds, its pending
+      return true if only_holds_exist?
+
+      # if there are holds and hold releases (should not EVER be a hold release solo)
+      # if the amount sum is 0 - all holds have been released and things are zeroed.
+      # if amount sum is not 0, theres still outstanding funds to release, so its pending
+      sum_of_amounts_for_trace_id_in_cents != 0
+    end
+
+    def in_archived_state?
+      # if its cleared, its never archived
+      return false if a_clearance_exists?
+      return false if only_holds_exist?
+
+      # if theres oustanding funds, it cant be archived.
+      # if the net sum is zeroed, its in neutral state, so archive
+      sum_of_amounts_for_trace_id_in_cents == 0
+    end
+
+    def this_event_clears?
+      tran_event.external_type != TranEvent::HOLD_KEY &&
+        tran_event.external_type != TranEvent::RELEASE_KEY
     end
   end
 end
