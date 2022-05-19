@@ -29,9 +29,11 @@
 #
 # Indexes
 #
-#  index_subaccounts_on_account_id    (account_id)
-#  index_subaccounts_on_completed_at  (completed_at)
-#  index_subaccounts_on_target_date   (target_date)
+#  index_subaccounts_on_account_id        (account_id)
+#  index_subaccounts_on_archived_at       (archived_at)
+#  index_subaccounts_on_completed_at      (completed_at)
+#  index_subaccounts_on_soft_archived_at  (soft_archived_at)
+#  index_subaccounts_on_target_date       (target_date)
 #
 
 class Goal < Subaccount
@@ -39,6 +41,8 @@ class Goal < Subaccount
 
   alias_attribute :goal_type, :purpose
   has_many :user_goals
+
+  FILTER_TYPES = %w[all active hard soft]
 
   def update_feature_adoption_level?
     saved_change_to_id?

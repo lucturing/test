@@ -36,7 +36,10 @@ RSpec.describe Goals::Archiver do
         xfer =
           create(
             :transfer,
-            from: goal, to: account, amount_in_cents: 100, creator: user
+            from: goal,
+            to: account,
+            amount_in_cents: 100,
+            creator: user
           )
         expect(xfer.canceled_at).to eq nil
         subject.process
@@ -47,7 +50,10 @@ RSpec.describe Goals::Archiver do
         xfer =
           create(
             :transfer,
-            to: goal, from: counterparty, amount_in_cents: 100, creator: user
+            to: goal,
+            from: counterparty,
+            amount_in_cents: 100,
+            creator: user
           )
         expect(xfer.canceled_at).to eq nil
         subject.process

@@ -118,6 +118,21 @@ describe Mutations::EditGoal do
           expect_any_instance_of(Goal).to_not receive(:mark_incomplete)
           subject.resolve(id: goal.id)
         end
+        it 'doesnt change the autosave after completed status if not passed' do
+          expect(goal.autosave_after_completed).to eq false
+          subject.resolve(id: goal.id)
+          expect(goal.reload.autosave_after_completed).to eq false
+        end
+      end
+
+      describe 'autosave_after_completed' do
+        it 'toggles autosave_after_completed' do
+          expect(goal.autosave_after_completed).to eq false
+          subject.resolve(id: goal.id, autosave_after_completed: true)
+          expect(goal.reload.autosave_after_completed).to eq true
+          subject.resolve(id: goal.id, autosave_after_completed: false)
+          expect(goal.reload.autosave_after_completed).to eq false
+        end
       end
     end
   end
@@ -133,8 +148,7 @@ describe Mutations::EditGoal do
         nickname: 'play money'
       )
     end
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation editGoal($input: EditGoalInput!) {
         editGoal(input: $input) {
           goal {
@@ -149,7 +163,6 @@ describe Mutations::EditGoal do
         }
       }
       GRAPHQL
-    end
     let(:goal_data) do
       { id: goal.id, nickname: 'Wedding', goal_type: 'wedding' }
     end

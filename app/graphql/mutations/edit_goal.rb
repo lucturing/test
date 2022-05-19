@@ -4,17 +4,21 @@ module Mutations
 
     argument :id,
              ID,
-             required: true, description: 'The ID of the goal being edited'
+             required: true,
+             description: 'The ID of the goal being edited'
     argument :nickname,
              String,
-             required: false, description: "The goal's nickname"
+             required: false,
+             description: "The goal's nickname"
     argument :emoji, String, required: false, description: "The goal's emoji"
     argument :goal_type,
              Types::Enum::GoalType,
-             required: false, description: "The goal's type"
+             required: false,
+             description: "The goal's type"
     argument :target_amount_in_cents,
              Integer,
-             required: false, description: 'The target amount of the goal'
+             required: false,
+             description: 'The target amount of the goal'
     argument :target_date,
              String,
              required: false,
@@ -23,6 +27,15 @@ module Mutations
              Boolean,
              required: false,
              description: 'If the goal is being marked as complete/incomplete'
+    argument :autosave_after_completed,
+             Boolean,
+             required: false,
+             description:
+               'Whether funds should continue to be moved into the goal after completion'
+    argument :skip_milestone_notifications,
+             Boolean,
+             required: false,
+             description: 'Whether we should notify at milestone points or not'
 
     field :goal, Types::GoalType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -31,7 +44,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            goal: nil, errors: [error_response('user', 'must be signed in')]
+            goal: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -43,7 +57,13 @@ module Mutations
         goal_type
         target_amount_in_cents
         target_date
-      ].map { |attr| goal.send("#{attr}=", args[attr]) if args[attr].present? }
+        autosave_after_completed
+        skip_milestone_notifications
+      ].map do |attr|
+        # guard against nil and empty string. allows boolean true/false through, integer and strings
+        next unless args[attr] != nil && args[attr] != ''
+        goal.send("#{attr}=", args[attr])
+      end
 
       if args[:completed] == true
         goal.mark_complete

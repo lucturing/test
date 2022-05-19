@@ -15,9 +15,9 @@ describe Mutations::DeleteGoal do
 
     it 'returns an error if there is no logged in user' do
       expect(
-        described_class.new(object: nil, context: {}, field: nil).resolve(
-          id: goal.id
-        )
+        described_class
+          .new(object: nil, context: {}, field: nil)
+          .resolve(id: goal.id)
       ).to eq OpenStruct.new(
            ok: false,
            errors: [{ path: %w[attributes user], message: 'must be signed in' }]
@@ -32,15 +32,33 @@ describe Mutations::DeleteGoal do
          )
     end
 
-    it 'processes the archiver' do
-      arch = Goals::Archiver.new(goal: goal, user: user)
-      expect(arch).to receive(:process).and_call_original
-      expect(Goals::Archiver).to receive(:new).with(
-        goal: goal, user: user
-      ).and_return arch
-      expect(subject.resolve(id: goal.id)).to eq OpenStruct.new(
-           ok: true, errors: []
-         )
+    context 'processes the archiver' do
+      it 'defaults to archive_type of hard' do
+        arch = Goals::Archiver.new(goal: goal, user: user)
+        expect(arch).to receive(:process).and_call_original
+        expect(Goals::Archiver).to receive(:new).with(
+          goal: goal,
+          user: user,
+          archive_type: 'hard'
+        ).and_return arch
+        expect(subject.resolve(id: goal.id)).to eq OpenStruct.new(
+             ok: true,
+             errors: []
+           )
+      end
+
+      it 'soft archives' do
+        arch = Goals::Archiver.new(goal: goal, user: user, archive_type: 'soft')
+        expect(arch).to receive(:process).and_call_original
+        expect(Goals::Archiver).to receive(:new).with(
+          goal: goal,
+          user: user,
+          archive_type: 'soft'
+        ).and_return arch
+        expect(
+          subject.resolve(id: goal.id, archive_type: 'soft')
+        ).to eq OpenStruct.new(ok: true, errors: [])
+      end
     end
 
     it 'returns a generic error if archiving failed' do

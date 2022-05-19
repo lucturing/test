@@ -7,6 +7,10 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
+# Indexes
+#
+#  index_conversation_categories_on_name  (name)
+#
 class ConversationCategory < ApplicationRecord
   has_many :conversation_category_conversations
   has_many :conversation_categories,

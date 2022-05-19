@@ -29,9 +29,11 @@
 #
 # Indexes
 #
-#  index_subaccounts_on_account_id    (account_id)
-#  index_subaccounts_on_completed_at  (completed_at)
-#  index_subaccounts_on_target_date   (target_date)
+#  index_subaccounts_on_account_id        (account_id)
+#  index_subaccounts_on_archived_at       (archived_at)
+#  index_subaccounts_on_completed_at      (completed_at)
+#  index_subaccounts_on_soft_archived_at  (soft_archived_at)
+#  index_subaccounts_on_target_date       (target_date)
 #
 
 class Subaccount < ApplicationRecord
@@ -52,10 +54,12 @@ class Subaccount < ApplicationRecord
   validates_presence_of :purpose, :nickname, :creator_id
 
   scope :goal, -> { where(type: 'Goal') }
-  scope :active, -> { where(archived_at: nil) }
+  scope :active, -> { where(archived_at: nil, soft_archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
+  scope :soft_archived, -> { where.not(soft_archived_at: nil) }
 
   after_save :update_funding_options
+  after_create :update_autosave_after_completed
 
   delegate :bank_client, :external_id, to: :account
 
@@ -68,11 +72,15 @@ class Subaccount < ApplicationRecord
   end
 
   def active?
-    archived_at.nil?
+    archived_at.nil? && soft_archived_at.nil?
   end
 
   def archived?
-    !active?
+    !archived_at.nil?
+  end
+
+  def soft_archived?
+    !soft_archived_at.nil?
   end
 
   def can_transfer_to?(obj)
@@ -161,5 +169,11 @@ class Subaccount < ApplicationRecord
       .order(created_at: :desc)
       .first
       &.ending_balance_in_cents || 0
+  end
+
+  def update_autosave_after_completed
+    if target_date.blank? && target_amount_in_cents.blank?
+      update(autosave_after_completed: true)
+    end
   end
 end
