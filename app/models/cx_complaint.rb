@@ -24,6 +24,11 @@ class CxComplaint < ApplicationRecord
   has_many :users, through: :user_complaints
   has_many :user_complaints
 
+  scope :resolved, -> { where(status: 'resolved') }
+  scope :unresolved, -> { where.not(status: 'resolved') }
+
+  FILTERS = %w[all resolved unresolved]
+
   def requester
     User.find_by(id: requester_id)
   end

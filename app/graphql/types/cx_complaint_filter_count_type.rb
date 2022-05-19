@@ -1,5 +1,5 @@
 module Types
-  class CxComplaintFilterType < BaseObject
+  class CxComplaintFilterCountType < BaseObject
     description 'The counts resolved and unresolved complaints'
 
     field :title, String, null: true
