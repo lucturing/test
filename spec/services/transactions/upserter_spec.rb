@@ -22,6 +22,7 @@ RSpec.describe Transactions::Upserter do
       tp_issued_check_id: 'chk_123'
     }
   end
+  let(:card) { create(:card, user: account.users.first) }
 
   let(:subject) { described_class.new(data: data, account: account) }
 
@@ -281,16 +282,13 @@ RSpec.describe Transactions::Upserter do
           id: 'mtx_113333abcd',
           summary: 'ACME CORP VENDOR PMT',
           type: 'charge',
-          type_source: 'ach'
+          type_source: 'ach',
+          card_id: card.tp_id
         }
       end
 
       let!(:card_event) do
-        create(
-          :card_event,
-          card: create(:card, user: account.users.first),
-          trace_id: 'trace-id'
-        )
+        create(:card_event, card: card, trace_id: 'trace-id')
       end
 
       it 'stores the card owner as owner' do

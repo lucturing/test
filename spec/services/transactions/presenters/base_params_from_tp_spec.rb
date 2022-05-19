@@ -18,6 +18,7 @@ RSpec.describe Transactions::Presenters::BaseParamsFromTp do
       type: 'charge',
       wire: 'standard',
       wire_id: 'wr-123',
+      card_id: 'cd-123',
       billpay_payment_id: 'bp-123',
       type_source: 'ach'
     }
@@ -44,6 +45,7 @@ RSpec.describe Transactions::Presenters::BaseParamsFromTp do
           tp_type: 'charge',
           wire: 'standard',
           tp_ach_id: 'ach_1234567',
+          tp_card_id: 'cd-123',
           tp_check_id: 'ck-123',
           tp_issued_check_id: 'chk-123',
           tp_wire_id: 'wr-123',
@@ -54,8 +56,7 @@ RSpec.describe Transactions::Presenters::BaseParamsFromTp do
           extended_timestamp: nil,
           bank_timestamp: nil,
           external_trace_id: nil,
-          related_transfer_ids: [],
-          temp_card_id: nil
+          related_transfer_ids: []
         }
       )
     end

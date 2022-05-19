@@ -41,7 +41,7 @@ module Transactions
           extended_timestamp: d.extended_timestamp,
           bank_timestamp: bank_timestamp,
           related_transfer_ids: d.related_transfer_ids || [],
-          temp_card_id: d.card_id
+          tp_card_id: d.card_id
         }
       end
     end
