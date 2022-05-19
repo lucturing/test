@@ -52,10 +52,10 @@
 #  owner_id                     :bigint
 #  parent_id                    :integer
 #  spend_from_editor_id         :integer
-#  temp_card_id                 :string
 #  tp_ach_id                    :string
 #  tp_billpay_payment_id        :string
 #  tp_book_id                   :string
+#  tp_card_id                   :string
 #  tp_check_id                  :string
 #  tp_id                        :string
 #  tp_issued_check_id           :string
@@ -116,13 +116,8 @@ FactoryBot.define do
       pending { true }
       hold_released_at { nil }
       external_trace_id { SecureRandom.hex }
-      card_events do
-        create_list(
-          :card_event,
-          1,
-          card: card || create(:card, account: account)
-        )
-      end
+      card { create(:card, account: account) }
+      card_events { create_list(:card_event, 1, card: card) }
       tran_events do
         create_list(:tran_event, 1, :hold, trace_id: external_trace_id)
       end

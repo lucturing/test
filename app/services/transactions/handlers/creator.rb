@@ -18,6 +18,7 @@ module Transactions
               transfer_id: matched_transfer&.id,
               goal_id: goal&.id,
               check_deposit_id: matched_check&.id,
+              card_id: matched_card&.id,
               owner_id: owner_id
             )
       end

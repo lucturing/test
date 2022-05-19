@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_05_17_160441) do
+ActiveRecord::Schema.define(version: 2022_05_17_143408) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2104,7 +2104,7 @@ ActiveRecord::Schema.define(version: 2022_05_17_160441) do
     t.string "merchant_location"
     t.bigint "card_id"
     t.jsonb "status_timeline", default: [], null: false
-    t.string "temp_card_id"
+    t.string "tp_card_id"
     t.boolean "zeta_ownership", default: false, null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"

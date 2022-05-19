@@ -52,10 +52,10 @@
 #  owner_id                     :bigint
 #  parent_id                    :integer
 #  spend_from_editor_id         :integer
-#  temp_card_id                 :string
 #  tp_ach_id                    :string
 #  tp_billpay_payment_id        :string
 #  tp_book_id                   :string
+#  tp_card_id                   :string
 #  tp_check_id                  :string
 #  tp_id                        :string
 #  tp_issued_check_id           :string

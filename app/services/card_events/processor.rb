@@ -13,25 +13,10 @@ module CardEvents
 
         tx = matched_tx(card_event.trace_id)
         if tx.present?
-          card_event
-            .update!(
-              tran: tx,
-              tran_event:
-                CardEvents::TranEventMatcher.new(card_event).matched_tran_event
-            )
-            .tap do
-              update_params =
-                {
-                  card: card_event.card,
-                  merchant_location: card_event.merchant_location
-                }.merge(
-                  {
-                    card: tx.card,
-                    merchant_location: tx.merchant_location
-                  }.compact
-                )
-              tx.update(update_params)
-            end
+          card_event.update!(tran: tx)
+          if tx.merchant_location.blank?
+            tx.update(merchant_location: card_event.merchant_location)
+          end
         elsif tx.blank? && !card_event.denied? && retry_async
           process_async(card_event.id)
           next

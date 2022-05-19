@@ -52,10 +52,10 @@
 #  owner_id                     :bigint
 #  parent_id                    :integer
 #  spend_from_editor_id         :integer
-#  temp_card_id                 :string
 #  tp_ach_id                    :string
 #  tp_billpay_payment_id        :string
 #  tp_book_id                   :string
+#  tp_card_id                   :string
 #  tp_check_id                  :string
 #  tp_id                        :string
 #  tp_issued_check_id           :string
@@ -106,6 +106,9 @@ class Tran < ApplicationRecord
   FEE_TYPE = 'fee'
 
   attr_accessor :editor
+
+  # remove after successful deploy to prod
+  alias_attribute :temp_card_id, :tp_card_id
 
   belongs_to :account
   belongs_to :transfer, optional: true
@@ -160,7 +163,8 @@ class Tran < ApplicationRecord
         -> { where(tp_type: 'hold').where.not('name ilike ?', '%ck lo%') }
   scope :real, -> { where.not(tp_id: nil) }
   scope :direct_deposit, -> { where(direct_deposit: true) }
-  scope :from_card, -> { where(type_source: 'card') }
+  scope :from_card,
+        -> { where('type_source = ? OR card_id IS NOT NULL', 'card') }
   scope :unprocessed, -> { where(processed_notifications_at: nil) }
   scope :not_microdeposit,
         -> { where('amount_in_cents > ?', MICRODEPOSIT_THRESHOLD) }
