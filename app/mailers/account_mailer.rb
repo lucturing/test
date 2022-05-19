@@ -165,6 +165,7 @@ class AccountMailer < ApplicationMailer
 
   def interest_rate_change(user:)
     @user = user
+    @cta_url = overview_url
 
     headers['X-MC-Tags'] = 'interest-rate-change'
     EmailLog.create(

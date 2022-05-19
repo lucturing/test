@@ -6,7 +6,7 @@ container{style="background-color: #F8F8F8;"}
         | Hi #{@user.first_name},
         spacer{size="16"}
       p
-        ' A random bit of good news — as of May 1, 2022 you’ll be earning 0.20% APY<sup>1</sup> 
+        ' A random bit of good news — as of May 1, 2022 you'll be earning 0.20% APY<sup>1</sup> 
         ' with your Zeta Joint Account (3x the national average of 0.07%<sup>2</sup>)!
 
       p 
@@ -29,12 +29,14 @@ container{style="background-color: #F8F8F8;"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Head to your Zeta Joint Account"}
       br
 
-          
-      p  
-        ' <sub>1<sub>
-        a<>[href="https://www.askzeta.com/zeta-piermont-account-agreement"] Zeta-Piermont Account and Cardholder Agreement
+      p 
+        ' <sup>1</sup> 
+        a[href="https://www.askzeta.com/zeta-piermont-account-agreement"] Zeta-Piermont Account and Cardholder Agreement
 
-        ' <sub>2<sub>
-        a<>[href="https://fdic.gov"] FDIC.gov
+        br
+        ' <sup>2</sup>
+        a[href="https://fdic.gov"] FDIC.gov
+
+
 
   
