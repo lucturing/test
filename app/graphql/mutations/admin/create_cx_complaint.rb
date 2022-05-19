@@ -11,7 +11,7 @@ module Mutations
       argument :requester_id, ID, required: true
       argument :status, String, required: true
       argument :tag, String, required: true
-      argument :sub_tag, String, required: true
+      argument :sub_tag, String, required: false
       argument :user_ids, [ID], required: true
       argument :raised_to_compliance, Boolean, required: false
 
@@ -27,7 +27,7 @@ module Mutations
         resolution: nil,
         raised_to_compliance: false,
         tag:,
-        sub_tag:,
+        sub_tag: nil,
         status:,
         cx_lead: nil
       )
