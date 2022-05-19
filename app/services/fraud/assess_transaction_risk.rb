@@ -9,7 +9,8 @@ module Fraud
     def eligible?
       # TX has a hold from an attempted card purchase
       # Card ID is required for Sardine submission
-      tran_event&.hold? && tx&.external_trace_id.present? && tx.card_id.present?
+      tran_event&.hold? && tx&.external_trace_id.present? &&
+        tx.card_id.present? && !tx.amount_in_cents.zero?
     end
 
     def process
