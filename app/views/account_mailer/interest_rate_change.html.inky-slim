@@ -1,0 +1,39 @@
+container{style="background-color: #F8F8F8;"}
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_circle.png"}
+      spacer{size="16"}
+      p
+        | Hi #{@user.first_name},
+        spacer{size="16"}
+      p
+        ' Good news - as of June 1, 2022 you'll start earning 0.20% APY<sup>1</sup> 
+        ' with your Zeta Joint Account (3x the national average of 0.07%<sup>2</sup>)!
+
+      p 
+        strong Why is your rate increasing?
+        '  The Federal Reserve just raised the federal funds rate, which impacts what interest banks are able to pay their depositors (that's you!). So now, we're able to give you more back in interest!
+        br
+        br
+        ' Here's to hoping a higher APY helps you save more!
+
+      p
+        ' Love,
+        br
+        ' Team Zeta
+
+      spacer{size="32"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Head to your Zeta Joint Account"}
+      br
+
+      p 
+        ' <sup>1</sup> 
+        a[href="https://www.askzeta.com/zeta-piermont-account-agreement"] Zeta-Piermont Account and Cardholder Agreement
+
+        br
+        ' <sup>2</sup>
+        a[href="https://fdic.gov"] FDIC.gov
+
+
+
+  
