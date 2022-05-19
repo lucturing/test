@@ -50,6 +50,7 @@ class LedgerItem < ApplicationRecord
 
   def trigger_parent_balance_update
     subaccount.update_balance
+    trigger_funding_level_check
   end
 
   def instrument_save
