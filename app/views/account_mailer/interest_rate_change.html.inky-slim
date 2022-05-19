@@ -7,20 +7,16 @@ container{style="background-color: #F8F8F8;"}
         | Hi #{@user.first_name},
         spacer{size="16"}
       p
-        ' A random bit of good news — as of June 1, 2022 you'll be earning 0.20% APY<sup>1</sup> 
+        ' Good news - as of June 1, 2022 you'll start earning 0.20% APY<sup>1</sup> 
         ' with your Zeta Joint Account (3x the national average of 0.07%<sup>2</sup>)!
 
       p 
-        ' Wondering why your rate has increased? The Federal Reserve recently raised the 
-        ' federal funds rate, which is the rate at which banks can loan money 
-        ' to each other and the number that generally influences the overall interest rate 
-        ' landscape. As a result, our partner bank is paying us more for deposits — and we want to pass that 💰 back to you!
+        strong Why is your rate increasing?
+        '  The Federal Reserve just raised the federal funds rate, which impacts what interest banks are able to pay their depositors (that's you!). So now, we're able to give you more back in interest!
         br
         br
+        ' Here's to hoping a higher APY helps you save more!
 
-      p Thanks for being part of the Zeta community!
-
-      br
       p
         ' Love,
         br

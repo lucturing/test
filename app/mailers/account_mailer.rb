@@ -177,7 +177,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Team Zeta  <hello@askzeta.com>',
-      subject: 'Your Zeta APY has increased to .20%'
+      subject: 'Your Zeta APY has increased to 0.20%'
     )
   end
 end
