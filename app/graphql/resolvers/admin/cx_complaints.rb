@@ -32,7 +32,17 @@ module Resolvers
           )
         end
 
-        complaints = ::CxComplaint.none
+        complaints = ::CxComplaint.all
+
+        complaints =
+          if filter == 'resolved'
+            complaints.resolved
+          elsif filter == 'unresolved'
+            complaints.unresolved
+          else
+            complaints
+          end
+
         if search.present?
           search_param = "%#{search}%"
           pfm_user_ids =
@@ -64,8 +74,6 @@ module Resolvers
           end
 
           complaints = ::CxComplaint.where(requester_id: users.map { |u| u.id })
-        else
-          complaints = ::CxComplaint.all
         end
 
         OpenStruct.new(

@@ -25,7 +25,7 @@ class CxComplaint < ApplicationRecord
   has_many :user_complaints
 
   scope :resolved, -> { where(status: 'resolved') }
-  scope :unresolved, -> { where.not(status: 'resolved') }
+  scope :unresolved, -> { where(status: 'pending') }
 
   FILTERS = %w[all resolved unresolved]
 
