@@ -166,6 +166,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::ReverseAccountClosure
 
   field :admin_release_ssn, mutation: Mutations::Admin::RevokeSsnIdempotency
+  field :admin_create_revenue_data,
+        mutation: Mutations::Admin::CreateRevenueData
 
   field :admin_send_notification, mutation: Mutations::Admin::SendNotification
   field :admin_resubmit_account_application,

@@ -131,6 +131,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_recurring_transfer_schedule,
         resolver: Resolvers::Admin::RecurringTransferSchedule
   field :admin_referral_links, resolver: Resolvers::Admin::ReferralLinks
+  field :admin_revenue_data, resolver: Resolvers::Admin::RevenueData
   field :admin_system_logs, resolver: Resolvers::Admin::SystemLogs
   field :admin_wires, resolver: Resolvers::Admin::Wires
 end
