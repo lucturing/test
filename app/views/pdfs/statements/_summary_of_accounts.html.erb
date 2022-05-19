@@ -12,9 +12,13 @@
     <tr>
       <td>
         <p>
-          <strong>Ending Balance on <%= @end_date.strftime("%B %d, %Y") %>:</strong>
+          <% if @midmonth %>
+            <strong>Balance as of <%= Date.current.strftime("%B %d, %Y") %>:</strong>
+          <% else %>
+            <strong>Ending Balance on <%= @end_date.strftime("%B %d, %Y") %>:</strong>
+          <% end %>
           <br />
-          <span><%= cents_to_dollars_string balance_calc.ending_current_balance_in_cents %></span>
+          <span><%= cents_to_dollars_string(@midmonth ? @account.last_current_balance : balance_calc.ending_current_balance_in_cents)%></span>
         </p>
       </td>
     </tr>

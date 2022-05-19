@@ -1,11 +1,18 @@
 module Statements
   class Upserter
-    attr_reader :account, :month, :year, :skip_notifications
+    attr_reader :account, :month, :year, :skip_notifications, :midmonth
 
-    def initialize(account:, month:, year:, skip_notifications: false)
+    def initialize(
+      account:,
+      month:,
+      year:,
+      skip_notifications: false,
+      midmonth: false
+    )
       @account = account
       @month = month
       @year = year
+      @midmonth = midmonth
       @skip_notifications = skip_notifications
     end
 
@@ -64,7 +71,8 @@ module Statements
         Generator.new(
           account: account,
           start_date: statement_date.beginning_of_month,
-          end_date: statement_date.end_of_month
+          end_date: statement_date.end_of_month,
+          midmonth: midmonth
         ).html_data
     end
 

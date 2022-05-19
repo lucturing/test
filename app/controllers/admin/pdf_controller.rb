@@ -61,7 +61,8 @@ class Admin::PdfController < AdminController
       Statements::Upserter.new(
         account: account,
         month: params[:month] || Date.current.month,
-        year: params[:year] || Date.current.year
+        year: params[:year] || Date.current.year,
+        midmonth: params[:midmonth].present?
       )
     if params[:raw]
       render html: upserter.html_data.html_safe

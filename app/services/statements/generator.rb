@@ -1,12 +1,13 @@
 module Statements
   class Generator
     include ApplicationHelper
-    attr_reader :account, :start_date, :end_date
+    attr_reader :account, :start_date, :end_date, :midmonth
 
-    def initialize(account:, start_date:, end_date:)
+    def initialize(account:, start_date:, end_date:, midmonth: false)
       @account = account
       @start_date = start_date
       @end_date = end_date
+      @midmonth = midmonth
       preload_tp_data
     end
 
