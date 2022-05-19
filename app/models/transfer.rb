@@ -166,7 +166,7 @@ class Transfer < ApplicationRecord
 
   before_create :set_metadata
   before_save :disallow_bypass_ach_limit, unless: :internal_ach?
-  before_save :remove_smart_quotes
+  before_save :remove_invalid_notes_characters
   before_commit :set_wire_service
   after_create :ensure_disbursements
   after_create :notify_creator_partner
@@ -506,9 +506,16 @@ class Transfer < ApplicationRecord
     )
   end
 
-  def remove_smart_quotes
+  def remove_invalid_notes_characters
     return if notes.blank?
 
     notes&.remove_smart_quotes!
+
+    # Incoming & internal transfers are unaffected
+    return unless paysomeone?
+
+    # ACH transfers don't need to have chars stripped
+    return if ach?
+    notes&.convert_to_ascii!
   end
 end

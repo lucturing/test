@@ -809,6 +809,53 @@ RSpec.describe Transfer, type: :model do
     end
   end
 
+  describe 'non-ascii characters' do
+    let(:apocalyptic_string) { <<~MSG.strip }
+        💸 → 我的爱人 （1 Café de “Кафе Выбор Вкуса”）❤️❤️❤️
+      MSG
+
+    context 'internal transfer' do
+      let!(:transfer) { create :transfer, notes: apocalyptic_string }
+      it 'leaves them as-is on save' do
+        expect(transfer.notes).to eq(
+          '💸 → 我的爱人 （1 Café de "Кафе Выбор Вкуса"）❤️❤️❤️'
+        )
+      end
+    end
+
+    context 'paysomeone ach' do
+      let!(:transfer) do
+        create :transfer,
+               :ach_credit,
+               :paysomeone,
+               creator: user,
+               notes: apocalyptic_string
+      end
+
+      it 'leaves them as-is on save' do
+        expect(transfer.notes).to eq(
+          '💸 → 我的爱人 （1 Café de "Кафе Выбор Вкуса"）❤️❤️❤️'
+        )
+      end
+    end
+
+    context 'paysomeone checks' do
+      let!(:transfer) do
+        create :transfer,
+               :check,
+               :paysomeone,
+               creator: user,
+               notes: apocalyptic_string
+      end
+
+      it 'removes them from notes on save' do
+        expect(transfer.notes).to eq(
+          '? ? ???? ?1 Caf? de "???? ????? ?????"???????'
+        )
+      end
+    end
+  end
+
   describe '#update_prediction_data' do
     let!(:xfer) do
       create(
