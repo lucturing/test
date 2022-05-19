@@ -510,6 +510,12 @@ class Transfer < ApplicationRecord
     return if notes.blank?
 
     notes&.remove_smart_quotes!
+
+    # Incoming & internal transfers are unaffected
+    return unless paysomeone?
+
+    # ACH transfers don't need to have chars stripped
+    return if ach?
     notes&.convert_to_ascii!
   end
 end
