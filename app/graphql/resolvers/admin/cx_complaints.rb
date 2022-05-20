@@ -73,7 +73,7 @@ module Resolvers
             return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
           end
 
-          complaints = ::CxComplaint.where(requester_id: users.map { |u| u.id })
+          complaints = complaints.where(requester_id: users.map { |u| u.id })
         end
 
         OpenStruct.new(

@@ -5,7 +5,10 @@ module Mutations
 
       argument :cx_lead, String, required: false
       argument :conversation_id, ID, required: false
-      argument :date_of_complaint, GraphQL::Types::ISO8601Date, required: true
+      argument :date_of_complaint,
+               GraphQL::Types::ISO8601Date,
+               required: true,
+               description: 'The date of which the user reported the complaint'
       argument :description, String, required: true
       argument :resolution, String, required: false
       argument :requester_id, ID, required: true
@@ -14,6 +17,7 @@ module Mutations
       argument :sub_tag, String, required: false
       argument :user_ids, [ID], required: true
       argument :raised_to_compliance, Boolean, required: false
+      argument :transaction_id, String, required: false
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -29,7 +33,8 @@ module Mutations
         tag:,
         sub_tag: nil,
         status:,
-        cx_lead: nil
+        cx_lead: nil,
+        transaction_id: nil
       )
         unless current_admin
           return(
