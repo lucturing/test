@@ -60,7 +60,7 @@ module Mutations
         end
 
         if transaction_ids.present?
-          to_update[:trans] = Tran.where(id: transactions_ids)
+          to_update[:trans] = Tran.where(id: transaction_ids)
         end
 
         complaint.update(to_update) if to_update.keys.size > 0
