@@ -17,7 +17,7 @@ module Mutations
       argument :sub_tag, String, required: false
       argument :user_ids, [ID], required: true
       argument :raised_to_compliance, Boolean, required: false
-      argument :transaction_id, String, required: false
+      argument :transaction_ids, [String], required: false
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -34,7 +34,7 @@ module Mutations
         sub_tag: nil,
         status:,
         cx_lead: nil,
-        transaction_id: nil
+        transaction_ids: nil
       )
         unless current_admin
           return(
@@ -80,7 +80,8 @@ module Mutations
             tag: tag,
             sub_tag: sub_tag,
             status: status,
-            cx_lead: cx_lead
+            cx_lead: cx_lead,
+            trans: Tran.where(id: transaction_ids)
           )
 
         unless complaint
