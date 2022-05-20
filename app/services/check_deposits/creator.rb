@@ -54,8 +54,10 @@ module CheckDeposits
           os_version: os_version,
           account: depository_account,
           front_image_file_name: front_image_file_name,
-          back_image_file_name: back_image_file_name
+          back_image_file_name: back_image_file_name,
+          submitted_at: Time.current
         )
+      @obj.completion_estimate = @obj.derived_completion_estimate
     end
 
     def validate_to_obj
