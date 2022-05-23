@@ -1,7 +1,7 @@
 module Mutations
   module Admin
     class EditEnabledBankFeatures < BaseMutation
-      description 'Edit an existing cx complaint'
+      description 'Toggle on and off bank features'
 
       argument :account_id, ID, required: true
       argument :feature, Types::Enum::BankFeaturesType, required: true
