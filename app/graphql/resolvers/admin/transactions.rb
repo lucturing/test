@@ -55,7 +55,9 @@ module Resolvers
 
         account = ::Account.find_by(id: args[:account_id])
 
-        return Tran.none unless account
+        unless account
+          return OpenStruct.new(transactions: ::Tran.none, page_count: 0)
+        end
 
         AdminLog.create(
           action: 'Resolvers::Admin::Transactions',
@@ -84,12 +86,14 @@ module Resolvers
             return OpenStruct.new(transactions: ::Tran.none, page_count: 1)
           end
 
-          OpenStruct.new(
-            transactions:
-              trans
-                .order(display_date: :desc)
-                .paginate(page: args[:page] || 1, per_page: PER_PAGE),
-            page_count: (trans.count.to_f / PER_PAGE).ceil
+          return(
+            OpenStruct.new(
+              transactions:
+                trans
+                  .order(display_date: :desc)
+                  .paginate(page: args[:page] || 1, per_page: PER_PAGE),
+              page_count: (trans.count.to_f / PER_PAGE).ceil
+            )
           )
         end
 

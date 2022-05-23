@@ -48,7 +48,10 @@ describe Resolvers::Admin::Transactions do
       end
 
       it 'returns an empty collection if the account doesnt exist' do
-        expect(subject.resolve(account_id: 1337)).to eq ::Tran.none
+        expect(subject.resolve(account_id: 1337)).to eq OpenStruct.new(
+             transactions: ::Tran.none,
+             page_count: 0
+           )
       end
 
       context 'search' do

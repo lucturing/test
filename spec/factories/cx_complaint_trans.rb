@@ -1,5 +1,5 @@
 FactoryBot.define do
   factory :cx_complaint_tran do
-    transaction_id { 1 }
+    transaction { create(:tran) }
   end
 end
