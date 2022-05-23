@@ -65,10 +65,11 @@ module Counterparties
       end
 
       if cp.plaid_verification_status == Counterparty::MANUAL_VERIFICATION_KEY
-        send_time =
-          BankingDaysFrom.new(from: Time.current, days_to_add: 1).calculate
         Counterparties::ManualVerificationReminderJob
-          .set(wait_until: send_time)
+          .set(
+            wait_until:
+              BankingDaysFrom.new(from: Time.current, days_to_add: 1).calculate
+          )
           .perform_later(id: cp.id)
       end
 
