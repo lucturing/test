@@ -53,7 +53,10 @@ module Resolvers
             nil
           end
 
-        account = ::Account.find(args[:account_id])
+        account = ::Account.find_by(id: args[:account_id])
+
+        return Tran.none unless account
+
         AdminLog.create(
           action: 'Resolvers::Admin::Transactions',
           params: args,
@@ -76,6 +79,11 @@ module Resolvers
 
         if args[:transaction_ids].present?
           trans = trans.where(id: args[:transaction_ids])
+
+          unless trans
+            return OpenStruct.new(transactions: ::Tran.none, page_count: 1)
+          end
+
           OpenStruct.new(
             transactions:
               trans
