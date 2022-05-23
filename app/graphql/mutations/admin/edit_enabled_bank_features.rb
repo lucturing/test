@@ -6,10 +6,10 @@ module Mutations
       argument :account_id, ID, required: true
       argument :feature, Types::Enum::BankFeaturesType, required: true
 
-      field :ok,
-            Boolean,
+      field :account,
+            Types::AdminAccountType,
             null: true,
-            description: 'Whether it completed successfully'
+            description: 'The account being updated'
       field :errors,
             [Types::ErrorType],
             null: true,
@@ -20,7 +20,7 @@ module Mutations
         unless current_admin
           return(
             OpenStruct.new(
-              ok: false,
+              account: ::Account.none,
               errors: [error_response('admin', 'must be signed in')]
             )
           )
@@ -31,35 +31,45 @@ module Mutations
         unless account.present?
           return(
             OpenStruct.new(
-              ok: false,
+              account: ::Account.none,
               errors: [error_response('account', 'could not be found')]
             )
           )
         end
 
-        AdminLog.create(
-          action: 'Mutations::Admin::EditEnabledBankFeatures',
-          params: {
-            account_id: account.id
-          },
-          admin: current_admin,
-          ip_address: context.dig(:log_params, :ip_address),
-          browser: context.dig(:log_params, :browser)
-        )
-
         features = account.enabled_bank_features
 
         if features.include?(feature)
           features.delete_if { |e| e == feature }
+          SystemLog.create(
+            context: 'info',
+            event: 'feature_gate_disabled',
+            object: account,
+            message: "Feature '#{feature}' removed from account",
+            data: {
+              account_id: account.id,
+              feature: feature
+            }
+          )
         else
           features.append(feature)
+          SystemLog.create(
+            context: 'info',
+            event: 'feature_gate_enabled',
+            object: account,
+            message: "Feature '#{feature}' added to account",
+            data: {
+              account_id: account.id,
+              feature: feature
+            }
+          )
         end
 
-        if account.update(enabled_bank_features: features)
-          OpenStruct.new(ok: true, errors: [])
+        if account.update(enabled_bank_features: features.uniq.compact)
+          OpenStruct.new(account: account.reload, errors: [])
         else
           OpenStruct.new(
-            ok: false,
+            account: ::Account.none,
             errors: [error_response('feature', 'could not be updated')]
           )
         end

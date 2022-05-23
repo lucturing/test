@@ -22,7 +22,7 @@ describe Mutations::Admin::EditEnabledBankFeatures do
         expect(
           subject.resolve(account_id: account.id, feature: 'mrdc')
         ).to eq OpenStruct.new(
-             ok: false,
+             account: ::Account.none,
              errors: [path: %w[attributes admin], message: 'must be signed in']
            )
       end
@@ -32,7 +32,7 @@ describe Mutations::Admin::EditEnabledBankFeatures do
       it 'removes the banking feature if the feature is currently enabled' do
         expect(
           subject.resolve(account_id: account.id, feature: 'mrdc')
-        ).to eq OpenStruct.new(ok: true, errors: [])
+        ).to eq OpenStruct.new(account: account, errors: [])
         expect(account.reload.enabled_bank_features).to eq %w[
              billpay_ach
              check_issue
@@ -44,7 +44,7 @@ describe Mutations::Admin::EditEnabledBankFeatures do
         account.update(enabled_bank_features: %w[billpay_ach check_issue wires])
         expect(
           subject.resolve(account_id: account.id, feature: 'mrdc')
-        ).to eq OpenStruct.new(ok: true, errors: [])
+        ).to eq OpenStruct.new(account: account, errors: [])
         expect(account.reload.enabled_bank_features).to eq %w[
              billpay_ach
              check_issue
@@ -59,7 +59,9 @@ describe Mutations::Admin::EditEnabledBankFeatures do
     let(:query_string) { <<-GRAPHQL }
         mutation adminEditEnabledBankFeatures($input: EditEnabledBankFeaturesInput!) {
           adminEditEnabledBankFeatures(input: $input) {
-            ok
+            account { 
+              enabledBankFeatures
+            }
             errors {
               path
               message
@@ -85,13 +87,9 @@ describe Mutations::Admin::EditEnabledBankFeatures do
 
     it 'should return the expected response' do
       r = response.data['adminEditEnabledBankFeatures']
-      expect(r['ok']).to eq true
+      expect(r['account']['enabledBankFeatures']).to eq account.reload
+           .enabled_bank_features
       expect(r['errors']).to eq []
-      expect(account.reload.enabled_bank_features).to eq %w[
-           billpay_ach
-           check_issue
-           wires
-         ]
     end
   end
 end
