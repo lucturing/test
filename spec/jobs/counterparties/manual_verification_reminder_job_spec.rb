@@ -17,16 +17,8 @@ RSpec.describe Counterparties::ManualVerificationReminderJob, type: :job do
     )
   end
 
-  let!(:counterparty_tres) do
-    create(
-      :counterparty,
-      creator: user,
-      plaid_verification_status: Counterparty::MANUAL_VERIFICATION_KEY
-    )
-  end
-
   it 'enqueues the job' do
-    expect { described_class.perform_later }.to change(
+    expect { described_class.perform_later(id: counterparty.id) }.to change(
       ActiveJob::Base.queue_adapter.enqueued_jobs,
       :size
     ).by(1)
@@ -36,16 +28,28 @@ RSpec.describe Counterparties::ManualVerificationReminderJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  let(:perform) { described_class.new.perform }
+  it 'creates an activity event for the expected counterparty if needing verification' do
+    expect(ActivityEvent).to receive(:create)
+      .with(
+        user: counterparty_dos.creator,
+        event: Activity::Counterparties::VerificationReminder::EVENT,
+        meta: {
+          id: counterparty_dos.id
+        }
+      )
+      .and_call_original
 
-  it 'creates an activity event for the expected counterparty' do
-    expect(ActivityEvent).to receive(:create).with(
-      user: counterparty_dos.creator,
-      event: Activity::Counterparties::VerificationReminder::EVENT,
-      meta: { id: counterparty_dos.id }
-    ).and_call_original
+    expect { described_class.new.perform(id: counterparty_dos.id) }.to change(
+      ActivityEvent,
+      :count
+    ).by(1)
+  end
 
-    expect { perform }.to change(ActivityEvent, :count).by(1)
+  it 'doesnt create an activity event if the counterparty doesnt have a valid status' do
+    expect { described_class.new.perform(id: counterparty.id) }.to_not change(
+                    ActivityEvent,
+                    :count
+                  )
   end
 
   after do
