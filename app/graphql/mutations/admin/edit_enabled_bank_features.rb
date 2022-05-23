@@ -3,8 +3,14 @@ module Mutations
     class EditEnabledBankFeatures < BaseMutation
       description 'Toggle on and off bank features'
 
-      argument :account_id, ID, required: true
-      argument :feature, Types::Enum::BankFeaturesType, required: true
+      argument :account_id,
+               ID,
+               required: true,
+               description: 'The account ID to update'
+      argument :feature,
+               Types::Enum::BankFeaturesType,
+               required: true,
+               description: 'The bank feature to toggle on or off'
 
       field :account,
             Types::AdminAccountType,
