@@ -119,7 +119,7 @@ module Reports
           end
 
         amount_to_show =
-          if tx.transfer.internal_book?
+          if tx.transfer&.internal_book?
             ''
           else
             cents_to_dollars_string(tx.amount_in_cents)
