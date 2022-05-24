@@ -160,6 +160,9 @@ class FcmAdapter
     elsif response[:status_code] == 503
       # sometimes FCM raises this with service unavailable. cant do much then.
       return
+    elsif response[:status_code] == 500
+      # FCM is having issues atm
+      return
     else
       # raise to sentry cuz i dunno
       Raven.capture_message(
