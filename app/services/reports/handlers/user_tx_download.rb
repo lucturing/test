@@ -98,7 +98,7 @@ module Reports
           end
 
         via =
-          if tx.transfer
+          if tx.transfer && tx.transfer.creator.is_a?(User)
             if tx.transfer.recurring_transfer
               'Zeta recurring transfer'
             elsif tx.transfer.source.is_a?(BillPayment)
