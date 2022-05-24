@@ -12,12 +12,7 @@ module Resolvers
 
         return ::Account.none unless account
 
-        if force_refresh
-          refresh = account.eligible_for_user_refresh? ? force_refresh : false
-          ::Accounts::Updater
-            .new(account: account)
-            .process(force_refresh: refresh)
-        end
+        account.update_from_tp if force_refresh
         account
       end
     end
