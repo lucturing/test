@@ -2,7 +2,7 @@ require 'aws-sdk-s3'
 
 module SecureFiles
   class UserCsvUploader
-    EXPIRY_LIMIT = 60 * 60 * 24 * 7 # 7 days
+    EXPIRY_LIMIT = 60 * 60 * 12 # 12 hours
     attr_reader :file, :report
 
     def self.client

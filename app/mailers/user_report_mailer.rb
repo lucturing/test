@@ -3,9 +3,10 @@ class UserReportMailer < ApplicationMailer
     @report = report
     headers['X-MC-Tags'] = 'user-tx-download'
     mail(
-      to: @requester.email,
-      from: 'Jarvis <support@askzeta.com>',
-      subject: "#{report.name.humanize} is ready to download"
+      to: @report.requester.email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject:
+        "#{report.start_date.strftime('%b %d, %Y')} to #{report.end_date.strftime('%b %d, %Y')} Transaction History"
     )
   end
 end
