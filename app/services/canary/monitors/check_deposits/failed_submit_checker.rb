@@ -7,6 +7,7 @@ module Canary
             CheckDeposit
               .where(created_at: 1.month.ago.beginning_of_day..1.minute.ago)
               .where(tp_id: nil, tp_error: nil)
+              .where.not(tp_status: 'canceled')
               .where.not(id: CanaryIgnore.check_deposits.pluck(:object_id))
         end
 
