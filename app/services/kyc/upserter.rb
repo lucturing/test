@@ -42,11 +42,12 @@ module Kyc
           data.alloy_full.dig('data', 'outcome').presence
       outcome =
         raw_outcome == 'Waiting for Docs' ? 'Manual Review' : raw_outcome
+      outcome_reasons = data.alloy_full.dig('summary', 'outcome_reasons')
 
       params = {
         external_id: data.id,
         outcome: outcome,
-        outcome_reasons: data.alloy_full.dig('summary', 'outcome_reasons'),
+        outcome_reasons: outcome_reasons,
         alloy: data.alloy,
         alloy_full: deep_redact(data.alloy_full),
         apply_true: data.apply_true,
