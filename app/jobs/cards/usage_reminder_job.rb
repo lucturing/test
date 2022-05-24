@@ -13,7 +13,10 @@ module Cards
         )
         .physical
         .map do |card|
-          next if card.card_events.present?
+          if card.card_events.present? || card.account.closed? ||
+               card.account.pending_close?
+            next
+          end
           ActivityEvent.create(
             user: card.user,
             event: 'use_card_reminder',
