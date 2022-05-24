@@ -940,6 +940,15 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.index ["cx_email_id"], name: "index_cx_attachments_on_cx_email_id"
   end
 
+  create_table "cx_complaint_trans", force: :cascade do |t|
+    t.integer "tran_id", null: false
+    t.integer "cx_complaint_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
+    t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
+  end
+
   create_table "cx_complaints", force: :cascade do |t|
     t.string "cx_lead"
     t.string "creator_type", null: false
@@ -952,7 +961,7 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.boolean "raised_to_compliance", default: false, null: false
     t.string "status", null: false
     t.string "tag", null: false
-    t.string "sub_tag", null: false
+    t.string "sub_tag"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
   end

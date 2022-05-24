@@ -7,7 +7,8 @@ module Transfers
       'one' => 'ins_129417',
       'varo' => 'ins_129229',
       'jelli' => 'ins_130259',
-      'goldman' => 'ins_52'
+      'goldman' => 'ins_52',
+      'aspiration' => 'ins_117321'
     }
 
     attr_reader :transfer, :use_cached_balance, :logging_enabled

@@ -145,6 +145,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
   field :admin_edit_cx_complaint, mutation: Mutations::Admin::EditCxComplaint
   field :admin_edit_cx_email, mutation: Mutations::Admin::EditCxEmail
+  field :admin_edit_enabled_bank_features,
+        mutation: Mutations::Admin::EditEnabledBankFeatures
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer
