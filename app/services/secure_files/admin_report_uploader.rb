@@ -13,15 +13,18 @@ module SecureFiles
     end
 
     def self.get_object_for(key)
-      client.bucket(ENV['S3_CX_BUCKET']).objects.select do |item|
-        item.key == key
-      end.first
+      client
+        .bucket(ENV['S3_CX_BUCKET'])
+        .objects
+        .select { |item| item.key == key }
+        .first
     end
 
-    def self.get_url_for(key)
+    def self.get_url_for(key, expires_in: EXPIRY_LIMIT)
       get_object_for(key)&.presigned_url(
         :get,
-        expires_in: EXPIRY_LIMIT, response_content_type: 'text/csv'
+        expires_in: expires_in,
+        response_content_type: 'text/csv'
       )
     end
 

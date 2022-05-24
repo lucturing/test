@@ -41,4 +41,45 @@ class Report < ApplicationRecord
   def internal_facing?
     !user_facing?
   end
+
+  def secure_url(expires_in: nil)
+    uploader.get_url_for(output_url, expires_in: expires_in)
+  end
+
+  def uploader
+    @uploader ||=
+      case name
+      when 'user_tx_download'
+        SecureFiles::UserCsvUploader
+      else
+        SecureFiles::AdminReportUploader
+      end
+  end
+
+  def handler
+    @handler ||=
+      case name
+      when 'pmf_survey_csv'
+        Reports::Handlers::PmfSurveyCsv.new(report: self)
+      when 'user_index_csv'
+        Reports::Handlers::UserIndexCsv.new(report: self)
+      when 'topline_health_check_csv'
+        Reports::Handlers::ToplineHealthCheckCsv.new(report: self)
+      when 'fees_csv'
+        Reports::Handlers::FeesCsv.new(report: self)
+      when 'fraud_research'
+        Reports::Handlers::FraudResearch.new(report: self)
+      when 'user_tx_download'
+        Reports::Handlers::UserTxDownload.new(report: self)
+      end
+  end
+
+  def notifier
+    case name
+    when 'user_index_csv'
+      AdminReportMailer.user_csv_report(report: self)
+    when 'user_tx_download'
+      UserReportMailer.user_tx_download(report: self)
+    end
+  end
 end

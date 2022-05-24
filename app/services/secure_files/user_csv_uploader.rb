@@ -6,7 +6,7 @@ module SecureFiles
     attr_reader :file, :report
 
     def self.client
-      Aws::S3::Client.new(
+      Aws::S3::Resource.new(
         region: ENV['S3_USER_REGION'],
         credentials:
           Aws::Credentials.new(ENV['S3_USER_KEY'], ENV['S3_USER_SECRET'])
@@ -21,10 +21,10 @@ module SecureFiles
         .first
     end
 
-    def self.get_url_for(key)
+    def self.get_url_for(key, expires_in: EXPIRY_LIMIT)
       get_object_for(key)&.presigned_url(
         :get,
-        expires_in: EXPIRY_LIMIT,
+        expires_in: expires_in,
         response_content_type: 'text/csv'
       )
     end

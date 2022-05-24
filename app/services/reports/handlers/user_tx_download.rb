@@ -16,7 +16,8 @@ module Reports
       end
 
       def account
-        @account ||= requester.accounts.find_by(id: params[:account_id])
+        @account ||=
+          requester.accounts.find_by(id: OpenStruct.new(params).account_id)
       end
 
       def process
@@ -27,13 +28,25 @@ module Reports
           report.update(processed_at: Time.current)
         else
           Raven.capture_message(
-              "report ##{report.id} could not finish processing"
-            )
+            'Report could not finish processing',
+            { id: report.id }
+          )
         end
       end
-  
+
+      def generate_csv_file
+        File.open(file_path, 'wb') do |f|
+          csv_data.map { |line| f << line.to_csv }
+        end
+      end
+
       def upload_file
-  
+        SecureFiles::UserCsvUploader.new(
+          file: File.open(file_path),
+          report: report
+        ).process
+      end
+
       def trans
         @trans ||=
           account
@@ -43,7 +56,7 @@ module Reports
             .where.not(amount_in_cents: 0)
             .order(:occurred_at, :created_at)
       end
-  
+
       def headers
         [
           'Date',
@@ -56,13 +69,14 @@ module Reports
           'Via'
         ]
       end
-  
+
       def csv_data
         return @csv_data if @csv_data
         @csv_data = [headers]
         trans.find_each { |tx| @csv_data << trans_csv_row(tx) }
+        @csv_data
       end
-  
+
       def trans_csv_row(tx)
         spent_from =
           if tx.goal
@@ -72,14 +86,14 @@ module Reports
           else
             tx.account.nickname
           end
-  
+
         via =
           if tx.card
             "#{tx.card.user.first_name.possessive} #{tx.card.modality} card"
           else
             ''
           end
-  
+
         [
           tx.display_date,
           tx.name,
@@ -90,6 +104,14 @@ module Reports
           cents_to_dollars_string(tx.amount_in_cents),
           via
         ]
+      end
+
+      def file_name
+        @file_name ||= "#{report.name}-#{report.id}-#{Time.current.to_i}"
+      end
+
+      def file_path
+        @file_path ||= "#{Rails.root}/tmp/#{file_name}.csv"
       end
     end
   end

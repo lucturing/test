@@ -1,0 +1,13 @@
+container{style="background-color: #F8F8F8;"}
+  row
+    columns
+      p
+        ' Hi #{@report.requester.first_name},
+        br
+        br
+        ' This link will expire in 12 hours. #{link_to 'Download report here', @report.secure_url}
+      p
+       ' Cheers,
+       br
+       ' Jarvis
+      
