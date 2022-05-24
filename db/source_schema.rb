@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_05_18_170834) do
+ActiveRecord::Schema.define(version: 2022_05_24_133916) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -141,9 +141,9 @@ ActiveRecord::Schema.define(version: 2022_05_18_170834) do
     t.string "account_number_archive"
     t.string "routing_number_archive"
     t.integer "consecutive_overdraft_days", default: 0, null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
-    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.002", null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -339,6 +339,17 @@ ActiveRecord::Schema.define(version: 2022_05_18_170834) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "note"
     t.string "cdn_short_url"
+  end
+
+  create_table "async_client_events", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.datetime "processed_at"
+    t.string "name", null: false
+    t.jsonb "data", default: {}, null: false
+    t.string "target", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "processed_at"], name: "index_async_client_events_on_user_id_and_processed_at"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
@@ -929,6 +940,15 @@ ActiveRecord::Schema.define(version: 2022_05_18_170834) do
     t.index ["cx_email_id"], name: "index_cx_attachments_on_cx_email_id"
   end
 
+  create_table "cx_complaint_trans", force: :cascade do |t|
+    t.integer "tran_id", null: false
+    t.integer "cx_complaint_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
+    t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
+  end
+
   create_table "cx_complaints", force: :cascade do |t|
     t.string "cx_lead"
     t.string "creator_type", null: false
@@ -941,7 +961,7 @@ ActiveRecord::Schema.define(version: 2022_05_18_170834) do
     t.boolean "raised_to_compliance", default: false, null: false
     t.string "status", null: false
     t.string "tag", null: false
-    t.string "sub_tag", null: false
+    t.string "sub_tag"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
   end
@@ -1828,7 +1848,13 @@ ActiveRecord::Schema.define(version: 2022_05_18_170834) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "generation_date"
+    t.date "start_date"
+    t.date "end_date"
+    t.jsonb "params", default: {}, null: false
+    t.boolean "notify_requester", default: true
     t.index ["generation_date"], name: "index_reports_on_generation_date"
+    t.index ["name"], name: "index_reports_on_name"
+    t.index ["requester_type", "requester_id"], name: "index_reports_on_requester_type_and_requester_id"
   end
 
   create_table "revenue_data", force: :cascade do |t|
@@ -2432,7 +2458,7 @@ ActiveRecord::Schema.define(version: 2022_05_18_170834) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2494,7 +2520,7 @@ ActiveRecord::Schema.define(version: 2022_05_18_170834) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

@@ -24,6 +24,7 @@ class Types::MutationType < Types::BaseObject
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
   field :create_rule, mutation: Mutations::CreateRule
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
+  field :create_tx_report, mutation: Mutations::CreateTxReport
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_virtual_card, mutation: Mutations::CreateVirtualCard
   field :create_user, mutation: Mutations::CreateUser
