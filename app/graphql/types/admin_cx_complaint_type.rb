@@ -18,5 +18,6 @@ module Types
     field :creator_type, String, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :transactions, [Types::TransactionType], null: true, method: :trans
   end
 end

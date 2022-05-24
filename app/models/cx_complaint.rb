@@ -10,7 +10,7 @@
 #  raised_to_compliance :boolean          default(FALSE), not null
 #  resolution           :text
 #  status               :string           not null
-#  sub_tag              :string           not null
+#  sub_tag              :string
 #  tag                  :string           not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
@@ -23,6 +23,13 @@ class CxComplaint < ApplicationRecord
   belongs_to :conversation, optional: true
   has_many :users, through: :user_complaints
   has_many :user_complaints
+  has_many :cx_complaint_trans
+  has_many :trans, through: :cx_complaint_trans
+
+  scope :resolved, -> { where(status: 'resolved') }
+  scope :unresolved, -> { where(status: 'pending') }
+
+  FILTERS = %w[all resolved unresolved]
 
   def requester
     User.find_by(id: requester_id)

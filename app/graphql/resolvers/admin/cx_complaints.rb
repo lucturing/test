@@ -5,10 +5,11 @@ module Resolvers
       argument :search, String, required: false
       argument :page, Integer, required: false
       argument :user_id, ID, required: false
+      argument :filter, Types::Enum::CxComplaintFilterType, required: false
 
       type Types::AdminCxComplaintPaginationType, null: true
 
-      def resolve(search: nil, page: 1, user_id: nil)
+      def resolve(search: nil, page: 1, user_id: nil, filter: 'all')
         unless current_admin
           return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
         end
@@ -31,7 +32,17 @@ module Resolvers
           )
         end
 
-        complaints = ::CxComplaint.none
+        complaints = ::CxComplaint.all
+
+        complaints =
+          if filter == 'resolved'
+            complaints.resolved
+          elsif filter == 'unresolved'
+            complaints.unresolved
+          else
+            complaints
+          end
+
         if search.present?
           search_param = "%#{search}%"
           pfm_user_ids =
@@ -62,9 +73,7 @@ module Resolvers
             return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
           end
 
-          complaints = ::CxComplaint.where(requester_id: users.map { |u| u.id })
-        else
-          complaints = ::CxComplaint.all
+          complaints = complaints.where(requester_id: users.map { |u| u.id })
         end
 
         OpenStruct.new(
