@@ -69,7 +69,7 @@ module Kyc
           source: person_application,
           requested_documents:
             Kyc::ManualReview::OutcomeMapper.new(
-              person_application.kyc_datum.outcome_reasons
+              person_application.kyc_datum.outcome_reasons.presence || []
             ).human_readable,
           internal_note:
             "Automatically triggered by manual review for PersonApplication #{person_application.id}"

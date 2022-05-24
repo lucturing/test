@@ -81,5 +81,25 @@ RSpec.describe Kyc::ManualReview::Notifier do
         expect { subject.process }.to_not(change { DocumentationRequest.count })
       end
     end
+
+    context 'nil outcome reasons' do
+      let(:datum) { create :kyc_datum, :manual_review, outcome_reasons: nil }
+
+      it 'creates a documentation request w/default requested docs' do
+        expect { subject.process }.to(
+          change { DocumentationRequest.count }.by(1)
+        )
+
+        expect(
+          DocumentationRequest.find_by(source: person_app)
+        ).to have_attributes(
+          user: person_app.user,
+          file_request_link: 'https://app.box.com/a link!',
+          requested_documents: [Kyc::ManualReview::OutcomeMapper::GOVT_ID_COPY],
+          internal_note:
+            "Automatically triggered by manual review for PersonApplication #{person_app.id}"
+        )
+      end
+    end
   end
 end
