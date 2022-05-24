@@ -57,6 +57,14 @@ class Admin::PdfController < AdminController
         Account.fbo.sample(1).first
       end
 
+    unless account
+      return(
+        render html:
+                 "<html><body><img src='https://c.tenor.com/hYVsWvkpdrMAAAAC/you-didnt-say-the-magic-word-ah-ah.gif' /><br /><p>Your account id is wrong. Try again.</p></body></html>"
+                   .html_safe
+      )
+    end
+
     upserter =
       Statements::Upserter.new(
         account: account,
