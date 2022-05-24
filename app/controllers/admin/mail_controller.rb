@@ -16,6 +16,20 @@ class Admin::MailController < AdminController
           Invitation.new(sender: user),
           email: 'test@test.com'
         )
+      elsif params[:t] == 'user_tx_download'
+        UserReportMailer.user_tx_download(
+          report:
+            OpenStruct.new(
+              requester:
+                OpenStruct.new(
+                  first_name: 'Bocephus',
+                  email: 'bocephus@askzeta.com'
+                ),
+              start_date: Time.current.beginning_of_month,
+              end_date: Time.current.end_of_month,
+              secure_url: 'https://askzeta.com'
+            )
+        )
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(user)
       elsif params[:t] == 'approved'

@@ -10,7 +10,7 @@
 #  raised_to_compliance :boolean          default(FALSE), not null
 #  resolution           :text
 #  status               :string           not null
-#  sub_tag              :string           not null
+#  sub_tag              :string
 #  tag                  :string           not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null

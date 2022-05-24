@@ -37,10 +37,17 @@ module Kyc
 
     def upsert(data, person_application_id:)
       kd = KycDatum.find_or_initialize_by(external_id: data.id)
+      raw_outcome =
+        data.alloy_full.dig('summary', 'outcome').presence ||
+          data.alloy_full.dig('data', 'outcome').presence
+      outcome =
+        raw_outcome == 'Waiting for Docs' ? 'Manual Review' : raw_outcome
+      outcome_reasons = data.alloy_full.dig('summary', 'outcome_reasons')
+
       params = {
         external_id: data.id,
-        outcome: data.alloy_full.dig('summary', 'outcome'),
-        outcome_reasons: data.alloy_full.dig('summary', 'outcome_reasons'),
+        outcome: outcome,
+        outcome_reasons: outcome_reasons,
         alloy: data.alloy,
         alloy_full: deep_redact(data.alloy_full),
         apply_true: data.apply_true,
@@ -55,6 +62,13 @@ module Kyc
         person_app =
           PersonApplication.find_by(external_id: person_application_id)
         params.merge!(person_application: person_app)
+      else
+        # preserve initial payload response because the subsequent ones are garbage
+        params.merge(
+          outcome: kd.outcome.presence || outcome,
+          outcome_reasons: kd.outcome_reasons.presence || outcome_reasons,
+          alloy_full: kd.alloy_full || deep_redact(data.alloy_full)
+        )
       end
 
       Kyc::ProcessorJob.perform_later(id: kd.id) if kd.update(params)

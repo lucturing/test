@@ -66,9 +66,9 @@ module Statements
         account
           .trans
           .real
-          .not_hold
           .not_archived
           .where(occurred_at: balance_calc.range_start..balance_calc.range_end)
+          .where.not(amount_in_cents: 0)
           .order(:occurred_at, :created_at) # order by a time so we have a timeseries rather than just by date
     end
 

@@ -119,6 +119,9 @@ class Tran < ApplicationRecord
   belongs_to :parent, optional: true, class_name: 'Tran'
 
   has_many :card_events
+  has_many :cx_complaint_trans
+  has_many :cx_complaints, through: :cx_complaint_trans
+
   belongs_to :card, optional: true
   belongs_to :owner, optional: true, class_name: 'User', foreign_key: :owner_id
 

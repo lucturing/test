@@ -41,4 +41,8 @@ class Types::AdminConversationType < Types::BaseObject
   field :reminder_date, GraphQL::Types::ISO8601Date, null: true
 
   field :cx_emails, [Types::AdminCxEmailType], null: true
+  field :complaints,
+        [Types::AdminCxComplaintType],
+        null: true,
+        method: :cx_complaints
 end

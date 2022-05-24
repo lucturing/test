@@ -1,6 +1,13 @@
 module Transactions
   class FilteredQuery
-    attr_reader :user, :transactions, :from, :to, :status, :ownership, :search
+    attr_reader :user,
+                :transactions,
+                :from,
+                :to,
+                :status,
+                :ownership,
+                :search,
+                :context
 
     STATUSES = %i[posted pending all]
 
@@ -10,7 +17,8 @@ module Transactions
       to: nil,
       status: nil,
       ownership: nil,
-      search: nil
+      search: nil,
+      context: nil
     )
       @user = user
       @from = from || 10.years.ago.beginning_of_day
@@ -18,6 +26,7 @@ module Transactions
       @status = status.present? ? status.to_sym : :all
       @ownership = ownership.present? ? ownership.to_sym : :all
       @search = search
+      @context = context
 
       unless @status.in? STATUSES
         raise Exception.new(
@@ -59,6 +68,17 @@ module Transactions
               "%#{search}%"
             )
           end
+      end
+
+      if context == 'checking'
+        # Dont include book transactions from ATS to a goal
+        # Dont include subaccount disbursements
+        non_checking_trans_ids =
+          query.where(code: 'book').where.not(goal_id: nil).pluck(:id)
+        query =
+          query
+            .where.not(id: non_checking_trans_ids)
+            .where.not(code: 'subaccount_disbursement')
       end
       query
     end
