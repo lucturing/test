@@ -8,8 +8,8 @@ module Reports
 
     def process
       handler.process
-      if report.processed_at.present?
-        AdminReportMailer.user_csv_report(report: report).deliver
+      if report.processed_at.present? && report.notify_requester && notifier
+        notifier.deliver
       end
     end
 
@@ -25,6 +25,17 @@ module Reports
         Reports::Handlers::FeesCsv.new(report: report)
       when 'fraud_research'
         Reports::Handlers::FraudResearch.new(report: report)
+      when 'user_tx_download'
+        Reports::Handlers::UserTxDownload.new(report: report)
+      end
+    end
+
+    def notifier
+      case report.name
+      when 'user_index_csv'
+        AdminReportMailer.user_csv_report(report: report)
+      when 'user_tx_download'
+        UserReportMailer.user_tx_download(report: report)
       end
     end
   end
