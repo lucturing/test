@@ -10,22 +10,26 @@ module Transfers
       def process
         case xfer.context
         when PaySomeone::Query::CONTEXT
-          ActivityEvent.create(
-            user: xfer.creator,
-            event: Activity::PaySomeone::Error::EVENT,
-            meta: {
-              id: xfer.id,
-              source_type: 'transfer'
-            }
-          )
+          if xfer.creator.is_a?(User)
+            ActivityEvent.create(
+              user: xfer.creator,
+              event: Activity::PaySomeone::Error::EVENT,
+              meta: {
+                id: xfer.id,
+                source_type: 'transfer'
+              }
+            )
+          end
         else
-          ActivityEvent.create(
-            user: xfer.creator,
-            event: Activity::Transfers::Errored::EVENT,
-            meta: {
-              id: xfer.id
-            }
-          )
+          if xfer.creator.is_a?(User)
+            ActivityEvent.create(
+              user: xfer.creator,
+              event: Activity::Transfers::Errored::EVENT,
+              meta: {
+                id: xfer.id
+              }
+            )
+          end
         end
         AccountLockChecker.new(xfer: xfer).process
         xfer
