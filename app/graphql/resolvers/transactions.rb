@@ -72,6 +72,11 @@ module Resolvers
           return Tran.none
         end
 
+      filter = args[:filter] || 'checking'
+      if args[:goal_id] && current_user.goals.where(id: args[:goal_id]).exists?
+        filter = 'goal'
+      end
+
       trans =
         ::Transactions::FilteredQuery.new(
           user: current_user,
@@ -79,30 +84,13 @@ module Resolvers
           to: t,
           status: (args[:status] || :all),
           ownership: (args[:ownership] || :all),
-          search: args[:search]
+          search: args[:search],
+          context: filter == 'checking' ? filter : nil
         ).transactions
 
       trans = trans.where(account: account) if account.present?
 
-      filter = args[:filter] || 'checking'
-      if args[:goal_id] && current_user.goals.where(id: args[:goal_id]).exists?
-        filter = 'goal'
-      end
-
-      if filter == 'goal'
-        trans = trans.where(goal_id: args[:goal_id])
-      elsif filter == 'checking'
-        # Dont include book transactions from ATS to a goal
-        # Dont include subaccount disbursements
-        non_checking_trans_ids =
-          trans.where(code: 'book').where.not(goal_id: nil).pluck(:id)
-        trans =
-          trans
-            .where.not(id: non_checking_trans_ids)
-            .where.not(code: 'subaccount_disbursement')
-      else
-        trans
-      end
+      trans = trans.where(goal_id: args[:goal_id]) if filter == 'goal'
 
       if args.key? :per_page
         id = args.fetch(:starting_after_id, nil)

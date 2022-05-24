@@ -47,13 +47,23 @@ module Reports
         ).process
       end
 
+      def user
+        @user ||= requester.is_a?(User) ? requester : account.users.first
+      end
+
       def trans
         @trans ||=
-          account
-            .trans
-            .not_archived
-            .where(display_date: start_date..end_date)
+          Transactions::FilteredQuery
+            .new(
+              user: user,
+              from: start_date,
+              to: end_date,
+              context: 'checking',
+              ownership: :all
+            )
+            .transactions
             .where.not(amount_in_cents: 0)
+            .includes(:category, :transfer, :goal)
             .order(:occurred_at, :created_at)
       end
 
