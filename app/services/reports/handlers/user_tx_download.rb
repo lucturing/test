@@ -63,7 +63,7 @@ module Reports
             )
             .transactions
             .where.not(amount_in_cents: 0)
-            .includes(:category, :transfer, :goal)
+            .includes(:category, :transfer, :goal, :card)
             .order(:occurred_at, :created_at)
       end
 
@@ -98,10 +98,31 @@ module Reports
           end
 
         via =
-          if tx.card
+          if tx.transfer
+            if tx.transfer.recurring_transfer
+              'Zeta recurring transfer'
+            elsif tx.transfer.source.is_a?(BillPayment)
+              if tx.transfer.source.bill
+                'Zeta recurring payment'
+              else
+                "#{tx.transfer.creator.first_name.possessive} one-time payment"
+              end
+            else
+              "#{tx.transfer.creator.first_name.possessive} one-time transfer"
+            end
+          elsif tx.check_deposit
+            'Check'
+          elsif tx.card
             "#{tx.card.user.first_name.possessive} #{tx.card.modality} card"
           else
             ''
+          end
+
+        amount_to_show =
+          if tx.transfer.internal_book?
+            ''
+          else
+            cents_to_dollars_string(tx.amount_in_cents)
           end
 
         [
@@ -111,7 +132,7 @@ module Reports
           tx.description,
           tx.category&.name || tx.original_category,
           spent_from,
-          cents_to_dollars_string(tx.amount_in_cents),
+          amount_to_show,
           via
         ]
       end
