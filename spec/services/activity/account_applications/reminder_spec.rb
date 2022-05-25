@@ -139,7 +139,7 @@ RSpec.describe Activity::AccountApplications::Reminder do
     it 'returns the expected datetime for no timezone' do
       expect(user.formatted_timezone).to eq nil
       expected =
-        DateTime.parse("#{Date.today} 08:00:00 Pacific Time (US & Canada)")
+        DateTime.parse("#{Date.today} 09:00:00 Pacific Time (US & Canada)")
       expect(subject.delivery_time).to eq expected
     end
 
