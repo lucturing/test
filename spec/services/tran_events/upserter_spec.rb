@@ -209,7 +209,8 @@ RSpec.describe TranEvents::Upserter do
           to: goal,
           account: account,
           amount_in_cents: 22_500,
-          tp_id: 'abc123'
+          tp_id: 'abc123',
+          creator: account.users.first
         )
       end
       let(:base) do
