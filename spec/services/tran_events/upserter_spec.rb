@@ -201,7 +201,7 @@ RSpec.describe TranEvents::Upserter do
       end
     end
 
-    context 'when the goal adjuster is triggered', :focus do
+    context 'when the goal adjuster is triggered' do
       let(:goal) { create(:goal, account: account) }
       let!(:check_deposit) do
         create(
