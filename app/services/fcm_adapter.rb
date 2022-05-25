@@ -70,7 +70,16 @@ class FcmAdapter
         body: body,
         obj_id: data[:id]
       )
-    formatted_data.map { |k, v| formatted_data[k] = v.to_s }
+    formatted_data.map do |k, v|
+      formatted_data[k] =
+        if v.is_a?(Array)
+          v.join(',')
+        elsif v.respond_to?(:keys)
+          v.to_json
+        else
+          v.to_s
+        end
+    end
     formatted_data
   end
 
