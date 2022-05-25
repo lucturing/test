@@ -15,7 +15,10 @@ module Fraud
 
     def process
       # No need to retry if we're intentionally skipping
-      return true unless eligible?
+      if !eligible?
+        tran_event.update(sardine_synced_at: Time.current)
+        return true
+      end
 
       if response.success?
         tran_event.update!(sardine_synced_at: Time.current)
