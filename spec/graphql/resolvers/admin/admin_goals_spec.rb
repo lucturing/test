@@ -69,14 +69,13 @@ describe Resolvers::Admin::Goals do
 
       context 'with filtering' do
         it 'returns goals that are soft archived' do
-          expect(
-            subject.resolve(account_id: account.id, filter: 'soft_archived')
-          ).to have_attributes(goals: [soft_archived_goal])
+          response = subject.resolve(account_id: account.id, filter: 'soft')
+          expect(response).to have_attributes(goals: [soft_archived_goal])
         end
 
         it 'returns goals that are archived' do
           expect(
-            subject.resolve(account_id: account.id, filter: 'archived')
+            subject.resolve(account_id: account.id, filter: 'hard')
           ).to have_attributes(goals: [archived_goal])
         end
 
@@ -92,7 +91,7 @@ describe Resolvers::Admin::Goals do
   describe 'integration' do
     let(:query_type) { 'currentAdmin' }
     let(:query_string) { <<-GRAPHQL }
-          query adminGoals($accountId: ID!, $filter: String) {
+          query adminGoals($accountId: ID!, $filter: GoalFilterType) {
             adminGoals(accountId: $accountId, filter: $filter ) {
               id
               pageCount
