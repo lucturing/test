@@ -18,10 +18,9 @@ RSpec.describe Counterparties::ManualVerificationReminderJob, type: :job do
   end
 
   it 'enqueues the job' do
-    expect { described_class.perform_later(id: counterparty.id) }.to change(
-      ActiveJob::Base.queue_adapter.enqueued_jobs,
-      :size
-    ).by(1)
+    expect {
+      described_class.perform_later(id: counterparty.id)
+    }.to have_enqueued_job(described_class).once.on_queue(:low)
   end
 
   it 'is in low queue' do
