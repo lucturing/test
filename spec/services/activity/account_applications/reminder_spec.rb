@@ -147,7 +147,7 @@ RSpec.describe Activity::AccountApplications::Reminder do
       Timecop.freeze('2022-05-25 14:00:00') do
         user.update(timezone: 'America/New_York')
         expect(user.formatted_timezone).to eq 'EDT'
-        expected = DateTime.parse("#{Date.today} 08:00:00 EDT")
+        expected = DateTime.parse("#{Date.today} 09:00:00 EDT")
         expect(subject.delivery_time).to eq expected
       end
     end

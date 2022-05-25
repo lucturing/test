@@ -55,7 +55,7 @@ module Activity
 
       def delivery_time
         DateTime.parse(
-          "#{Date.current} 8:00:00 #{user.formatted_timezone || 'Pacific Time (US & Canada)'}"
+          "#{Date.current} 09:00:00 #{user.formatted_timezone || 'Pacific Time (US & Canada)'}"
         )
       end
     end
