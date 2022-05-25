@@ -116,7 +116,6 @@ module Maintenance
       Accounts::FundAccountJob.perform_later
       Accounts::RiskUpdaterJob.perform_later
 
-      Counterparties::ManualVerificationReminderJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
 
       Conversations::StatusUpdaterJob.perform_later
