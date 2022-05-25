@@ -69,6 +69,15 @@ module PlaidApi
       }
     rescue Faraday::TimeoutError, Faraday::ConnectionFailed
       { response: nil, retry: true, success: false }
+    rescue Faraday::SSLError
+      Raven.capture_message(
+        'Plaid SSLError in Balances',
+        extra: {
+          counterparty_id: counterparty.id,
+          error_msg: error.message
+        }
+      )
+      { response: nil, retry: true, success: false }
     rescue *PlaidApi::Base::RESCUABLE => e
       error = PlaidApi::ApiError.new(error: e)
 
