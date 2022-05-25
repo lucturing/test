@@ -3,13 +3,13 @@
 # Table name: async_client_events
 #
 #  id           :bigint           not null, primary key
-#  data         :jsonb
-#  name         :string
+#  data         :jsonb            not null
+#  name         :string           not null
 #  processed_at :datetime
-#  target       :string
+#  target       :string           not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
-#  user_id      :integer
+#  user_id      :integer          not null
 #
 # Indexes
 #

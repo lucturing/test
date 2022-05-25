@@ -72,6 +72,7 @@ class Types::QueryType < Types::BaseObject
 
   # Admin
   field :admin_accounts, resolver: Resolvers::Admin::Accounts
+  field :admin_account, resolver: Resolvers::Admin::Account
   field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
   field :admin_payments, resolver: Resolvers::Admin::Payments
@@ -97,6 +98,8 @@ class Types::QueryType < Types::BaseObject
         resolver: Resolvers::Admin::ConversationFilterCounts
   field :admin_cx_complaint, resolver: Resolvers::Admin::CxComplaint
   field :admin_cx_complaints, resolver: Resolvers::Admin::CxComplaints
+  field :admin_cx_complaint_filter_counts,
+        resolver: Resolvers::Admin::CxComplaintFilterCounts
   field :admin_cx_email, resolver: Resolvers::Admin::CxEmail
   field :admin_cx_emails, resolver: Resolvers::Admin::CxEmails
   field :admin_email_logs, resolver: Resolvers::Admin::AdminEmailLogs

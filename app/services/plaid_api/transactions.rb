@@ -120,6 +120,15 @@ module PlaidApi
       { data: transactions_api.get(*params), retry: false, success: true }
     rescue *RESCUABLE => e
       ErrorLog.new
+    rescue Faraday::SSLError => e
+      Raven.capture_message(
+        'Plaid SSLError in Transactions',
+        extra: {
+          params: params,
+          error_msg: e.message
+        }
+      )
+      { data: [], retry: true, success: false }
     rescue ::JSON::ParserError, ::Faraday::ConnectionFailed, ::Faraday::SSLError
       { data: [], retry: true, success: false }
     end

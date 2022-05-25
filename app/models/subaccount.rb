@@ -56,7 +56,8 @@ class Subaccount < ApplicationRecord
   scope :goal, -> { where(type: 'Goal') }
   scope :active, -> { where(archived_at: nil, soft_archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
-  scope :soft_archived, -> { where.not(soft_archived_at: nil) }
+  scope :soft_archived,
+        -> { where(archived_at: nil).where.not(soft_archived_at: nil) }
 
   after_save :update_funding_options
   after_create :update_autosave_after_completed

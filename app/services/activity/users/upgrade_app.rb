@@ -16,7 +16,7 @@ module Activity
           event: EVENT,
           no_rollup: true,
           priority: 'high',
-          meta: meta.merge(grouping: 'alerts', alert_id: alert.id)
+          meta: meta.merge(grouping: 'upgrade_app', alert_id: alert.id)
         ).create
       end
 

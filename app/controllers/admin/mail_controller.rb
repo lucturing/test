@@ -16,6 +16,20 @@ class Admin::MailController < AdminController
           Invitation.new(sender: user),
           email: 'test@test.com'
         )
+      elsif params[:t] == 'user_tx_download'
+        UserReportMailer.user_tx_download(
+          report:
+            OpenStruct.new(
+              requester:
+                OpenStruct.new(
+                  first_name: 'Bocephus',
+                  email: 'bocephus@askzeta.com'
+                ),
+              start_date: Time.current.beginning_of_month,
+              end_date: Time.current.end_of_month,
+              secure_url: 'https://askzeta.com'
+            )
+        )
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(user)
       elsif params[:t] == 'approved'
@@ -79,6 +93,8 @@ class Admin::MailController < AdminController
           user: User.first,
           possible_close_date: Date.current
         )
+      elsif params[:t] == 'interest_rate_change'
+        AccountMailer.interest_rate_change(user: User.first)
       elsif params[:t] == 'partner_manual_review'
         DocumentationRequestMailer.partner_manual_review(user: User.first)
       elsif params[:t] == 'converted'

@@ -3,11 +3,7 @@ module Types
     description 'An account record'
     implements Types::Interface::Model
 
-    field :apy, String, null: true
-
-    def apy
-      '0.10'
-    end
+    field :apy, String, null: true, method: :apy_string
 
     field :features,
           [String],

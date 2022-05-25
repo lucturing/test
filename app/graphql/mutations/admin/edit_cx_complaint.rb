@@ -11,6 +11,7 @@ module Mutations
       argument :sub_tag, String, required: false
       argument :cx_lead, String, required: false
       argument :raised_to_compliance, Boolean, required: false
+      argument :transaction_ids, [String], required: false
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -23,7 +24,8 @@ module Mutations
         tag: nil,
         sub_tag: nil,
         cx_lead: nil,
-        raised_to_compliance: nil
+        raised_to_compliance: nil,
+        transaction_ids: nil
       )
         unless current_admin
           return(
@@ -55,6 +57,10 @@ module Mutations
         to_update[:cx_lead] = cx_lead if cx_lead.present?
         if raised_to_compliance.present?
           to_update[:raised_to_compliance] = raised_to_compliance
+        end
+
+        if transaction_ids.present?
+          to_update[:trans] = Tran.where(id: transaction_ids)
         end
 
         complaint.update(to_update) if to_update.keys.size > 0

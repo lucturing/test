@@ -201,6 +201,183 @@ RSpec.describe TranEvents::Upserter do
       end
     end
 
+    context 'when the goal adjuster is triggered', :focus do
+      let(:goal) { create(:goal, account: account) }
+      let!(:check_deposit) do
+        create(
+          :check_deposit,
+          to: goal,
+          account: account,
+          amount_in_cents: 22_500,
+          tp_id: 'abc123'
+        )
+      end
+      let(:base) do
+        {
+          'date' => '2021-09-01',
+          'desc' => 'Deposit to account',
+          'type' => 'deposit',
+          'balance' => '250.00',
+          'check_id' => 'abc123',
+          'id' => 'ttx_11gjz4x2d4gcj2',
+          'trace_id' => 'one-two-three-for-five-once-i-caught-a-fish-alive',
+          'extended_timestamp' => '2021-09-01T14:52:18Z',
+          'fingerprint' => 'ttx_11gjz4x2d4gcj2'
+        }
+      end
+
+      let(:deposit) do
+        h = base
+        h['type'] = 'deposit'
+        h['amount'] = '225.00'
+        h['id'] = h['id'] + '-1'
+        h
+      end
+
+      it 'follows the correct integration of data' do
+        processor = described_class.new(data: deposit, account: account)
+        processor.process
+        tx = processor.tx
+        expect(processor.tran_event.persisted?).to eq true
+        expect(processor.tran_event.tran_id).to eq tx.id
+        expect(tx.pending).to eq false
+
+        # expect(tx.goal_id).to eq goal.id
+        expect(tx.amount_in_cents).to eq 22_500
+        expect(tx.archived_at).to eq nil
+        expect(tx.display_date).to eq Date.parse('2021-09-01')
+      end
+    end
+
+    context 'integration for an immediate clear event that reverses' do
+      let(:base) do
+        {
+          'date' => '2021-09-01',
+          'desc' => 'Deposit to account',
+          'type' => 'deposit',
+          'balance' => '250.00',
+          'id' => 'ttx_11gjz4x2d4gcj2',
+          'trace_id' => 'one-two-three-for-five-once-i-caught-a-fish-alive',
+          'extended_timestamp' => '2021-09-01T14:52:18Z',
+          'fingerprint' => 'ttx_11gjz4x2d4gcj2'
+        }
+      end
+
+      let(:deposit) do
+        h = base
+        h['type'] = 'deposit'
+        h['amount'] = '225.00'
+        h['id'] = h['id'] + '-1'
+        h
+      end
+
+      let(:reversal) do
+        h = base
+        h['type'] = 'deposit'
+        h['amount'] = '-225.00'
+        h['id'] = h['id'] + '-1'
+        h['extended_timestamp'] = '2021-09-02T14:52:18Z'
+        h
+      end
+
+      # ideally this shouldnt happen, because reverses should have a separate
+      # trace id
+      it 'follows the correct integration of data' do
+        processor = described_class.new(data: deposit, account: account)
+        processor.process
+        tx = processor.tx
+        expect(processor.tran_event.persisted?).to eq true
+        expect(processor.tran_event.tran_id).to eq tx.id
+        expect(tx.pending).to eq false
+        expect(tx.amount_in_cents).to eq 22_500
+        expect(tx.archived_at).to eq nil
+        expect(tx.display_date).to eq Date.parse('2021-09-01')
+
+        processor2 = described_class.new(data: reversal, account: account)
+        processor2.process
+        expect(tx.id).to eq processor2.tx.id
+        expect(processor2.tran_event.persisted?).to eq true
+        expect(processor2.tran_event.tran_id).to eq tx.id
+        expect(tx.reload.pending).to eq false
+        expect(tx.amount_in_cents).to eq 0
+        expect(tx.archived_at).to eq nil
+        expect(tx.display_date).to eq Date.parse('2021-09-01')
+      end
+    end
+
+    context 'integration for an immediate clear event with a trace id' do
+      let(:base) do
+        {
+          'date' => '2021-09-01',
+          'desc' => 'Deposit to account',
+          'type' => 'deposit',
+          'balance' => '250.00',
+          'id' => 'ttx_11gjz4x2d4gcj2',
+          'trace_id' => 'one-two-three-for-five-once-i-caught-a-fish-alive',
+          'extended_timestamp' => '2021-09-01T14:52:18Z',
+          'fingerprint' => 'ttx_11gjz4x2d4gcj2'
+        }
+      end
+
+      let(:deposit_1) do
+        h = base
+        h['type'] = 'deposit'
+        h['amount'] = '225.00'
+        h['id'] = h['id'] + '-1'
+        h
+      end
+
+      let(:deposit_2) do
+        h = base
+        h['type'] = 'deposit'
+        h['amount'] = '5000.00'
+        h['id'] = h['id'] + '-1'
+        h['extended_timestamp'] = '2021-09-02T14:52:18Z'
+        h
+      end
+
+      let(:deposit_3) do
+        h = base
+        h['type'] = 'deposit'
+        h['amount'] = '100.00'
+        h['id'] = h['id'] + '-1'
+        h['extended_timestamp'] = '2021-09-05T14:52:18Z'
+        h
+      end
+
+      it 'follows the correct integration of data' do
+        processor = described_class.new(data: deposit_1, account: account)
+        processor.process
+        tx = processor.tx
+        expect(processor.tran_event.persisted?).to eq true
+        expect(processor.tran_event.tran_id).to eq tx.id
+        expect(tx.pending).to eq false
+        expect(tx.amount_in_cents).to eq 22_500
+        expect(tx.archived_at).to eq nil
+        expect(tx.display_date).to eq Date.parse('2021-09-01')
+
+        processor2 = described_class.new(data: deposit_2, account: account)
+        processor2.process
+        expect(tx.id).to eq processor2.tx.id
+        expect(processor2.tran_event.persisted?).to eq true
+        expect(processor2.tran_event.tran_id).to eq tx.id
+        expect(tx.reload.pending).to eq false
+        expect(tx.amount_in_cents).to eq 522_500
+        expect(tx.archived_at).to eq nil
+        expect(tx.display_date).to eq Date.parse('2021-09-01')
+
+        processor3 = described_class.new(data: deposit_3, account: account)
+        processor3.process
+        expect(tx.id).to eq processor3.tx.id
+        expect(processor3.tran_event.persisted?).to eq true
+        expect(processor3.tran_event.tran_id).to eq tx.id
+        expect(tx.reload.pending).to eq false
+        expect(tx.amount_in_cents).to eq 532_500
+        expect(tx.archived_at).to eq nil
+        expect(tx.display_date).to eq Date.parse('2021-09-01')
+      end
+    end
+
     context 'integration for an incremental hold increase that eventually clears' do
       let(:base) do
         {

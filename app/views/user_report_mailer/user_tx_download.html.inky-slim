@@ -1,0 +1,18 @@
+container{style="background-color: #F8F8F8;"}
+  row
+    columns
+      img{style="width: 72px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/movemoney.png"}
+      spacer{size="16"}
+      p
+        ' Hi #{@report.requester.first_name},
+        br
+        br
+        ' We've got your transaction data for #{@report.start_date.strftime("%B %d, %Y")} through #{@report.end_date.strftime("%B %d, %Y")} ready for download. This link will expire in 7 days.
+      spacer{size="32"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @report.secure_url, text: "Download Transactions"}
+      spacer{size="32"}
+      p
+       ' Cheers,
+       br
+       ' Team Zeta
+      

@@ -103,11 +103,12 @@ class CheckDeposit < ApplicationRecord
     if trans.first.present?
       update(completion_estimate: trans.first.occurred_at)
     else
-      update(
-        completion_estimate:
-          BankingDaysFrom.new(from: submitted_at, days_to_add: 2).calculate
-      )
+      update(completion_estimate: derived_completion_estimate)
     end
+  end
+
+  def derived_completion_estimate
+    BankingDaysFrom.new(from: submitted_at, days_to_add: 2).calculate
   end
 
   def update_from_tp

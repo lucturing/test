@@ -148,6 +148,33 @@ describe Resolvers::Admin::CxComplaints do
           expect(r.page_count).to eq 1
         end
       end
+
+      context 'with filtering' do
+        it 'returns only complaints where the status is resolved' do
+          brian_complaint.update(status: 'resolved')
+          expect(subject.resolve(filter: 'resolved')).to eq OpenStruct.new(
+               complaints: [brian_complaint],
+               page_count: 1
+             )
+        end
+
+        it 'returns only complaints where the status is unresolved' do
+          brick_complaint.update(status: 'pending')
+          expect(subject.resolve(filter: 'unresolved')).to eq OpenStruct.new(
+               complaints: [brick_complaint],
+               page_count: 1
+             )
+        end
+
+        it 'returns only complaints where the status is unresolved' do
+          brian_complaint.update(status: 'resolved')
+          brick_complaint.update(status: 'pending')
+          expect(subject.resolve(filter: 'all')).to eq OpenStruct.new(
+               complaints: [brick_complaint, brian_complaint, linus_complaint],
+               page_count: 1
+             )
+        end
+      end
     end
   end
 end

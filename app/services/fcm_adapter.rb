@@ -70,7 +70,16 @@ class FcmAdapter
         body: body,
         obj_id: data[:id]
       )
-    formatted_data.map { |k, v| formatted_data[k] = v.to_s }
+    formatted_data.map do |k, v|
+      formatted_data[k] =
+        if v.is_a?(Array)
+          v.join(',')
+        elsif v.respond_to?(:keys)
+          v.to_json
+        else
+          v.to_s
+        end
+    end
     formatted_data
   end
 
@@ -159,6 +168,9 @@ class FcmAdapter
       DeviceToken.find_by(token: token)&.deactivate!
     elsif response[:status_code] == 503
       # sometimes FCM raises this with service unavailable. cant do much then.
+      return
+    elsif response[:status_code] == 500
+      # FCM is having issues atm
       return
     else
       # raise to sentry cuz i dunno

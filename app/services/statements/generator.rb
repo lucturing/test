@@ -1,12 +1,13 @@
 module Statements
   class Generator
     include ApplicationHelper
-    attr_reader :account, :start_date, :end_date
+    attr_reader :account, :start_date, :end_date, :midmonth
 
-    def initialize(account:, start_date:, end_date:)
+    def initialize(account:, start_date:, end_date:, midmonth: false)
       @account = account
       @start_date = start_date
       @end_date = end_date
+      @midmonth = midmonth
       preload_tp_data
     end
 
@@ -65,9 +66,9 @@ module Statements
         account
           .trans
           .real
-          .not_hold
           .not_archived
           .where(occurred_at: balance_calc.range_start..balance_calc.range_end)
+          .where.not(amount_in_cents: 0)
           .order(:occurred_at, :created_at) # order by a time so we have a timeseries rather than just by date
     end
 
