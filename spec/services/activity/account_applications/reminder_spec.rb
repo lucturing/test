@@ -120,10 +120,36 @@ RSpec.describe Activity::AccountApplications::Reminder do
 
   describe '#process_async' do
     it 'calls process' do
-      expect(Activity::AsyncProcessJob).to receive(:perform_later)
-        .with(activity_event_id: event.id)
-        .and_call_original
-      subject.process_async
+      Timecop.freeze(DateTime.parse('2022-05-25 05:00:00')) do
+        j = Activity::AsyncProcessJob.set(wait_until: Time.current)
+
+        expect(Activity::AsyncProcessJob).to receive(:set).with(
+          wait_until: subject.delivery_time
+        ).and_return j
+
+        expect(j).to receive(:perform_later)
+          .with(activity_event_id: event.id)
+          .and_call_original
+        subject.process_async
+      end
+    end
+  end
+
+  describe '#delivery_time' do
+    it 'returns the expected datetime for no timezone' do
+      expect(user.formatted_timezone).to eq nil
+      expected =
+        DateTime.parse("#{Date.today} 08:00:00 Pacific Time (US & Canada)")
+      expect(subject.delivery_time).to eq expected
+    end
+
+    it 'returns the expected datetime for an east coast tz' do
+      Timecop.freeze('2022-05-25 14:00:00') do
+        user.update(timezone: 'America/New_York')
+        expect(user.formatted_timezone).to eq 'EDT'
+        expected = DateTime.parse("#{Date.today} 08:00:00 EDT")
+        expect(subject.delivery_time).to eq expected
+      end
     end
   end
 end

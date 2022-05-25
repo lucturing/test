@@ -48,7 +48,15 @@ module Activity
       end
 
       def process_async
-        Activity::AsyncProcessJob.perform_later(activity_event_id: id)
+        Activity::AsyncProcessJob
+          .set(wait_until: delivery_time)
+          .perform_later(activity_event_id: id)
+      end
+
+      def delivery_time
+        DateTime.parse(
+          "#{Date.current} 8:00:00 #{user.formatted_timezone || 'Pacific Time (US & Canada)'}"
+        )
       end
     end
   end
