@@ -719,7 +719,7 @@ class Account < ApplicationRecord
     )
     Analytics::Ga.new.log_event(event_name: 'First_DD', user: primary_user)
     AsyncClientEvent.create(
-      user: current_user,
+      user: primary_user,
       name: 'First_DD',
       target: 'firebase'
     )
