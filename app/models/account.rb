@@ -489,6 +489,11 @@ class Account < ApplicationRecord
           .last
           &.ip_address
     )
+    AsyncClientEvent.create(
+      user: initial_user,
+      name: 'Funding_Initiated',
+      target: 'firebase'
+    )
 
     if created_at >= 24.hours.ago
       Analytics::Branch.track_custom(
@@ -508,6 +513,11 @@ class Account < ApplicationRecord
       Analytics::Ga.new.log_event(
         event_name: 'Funding_24_hours',
         user: initial_user
+      )
+      AsyncClientEvent.create(
+        user: initial_user,
+        name: 'Funding_24_hours',
+        target: 'firebase'
       )
     end
   end
@@ -630,6 +640,11 @@ class Account < ApplicationRecord
       event_name: 'First_Time_Funding',
       user: initial_user
     )
+    AsyncClientEvent.create(
+      user: initial_user,
+      name: 'First_Time_Funding',
+      target: 'firebase'
+    )
   end
 
   def eligible_for_adjustment?
@@ -703,5 +718,10 @@ class Account < ApplicationRecord
       user: primary_user
     )
     Analytics::Ga.new.log_event(event_name: 'First_DD', user: primary_user)
+    AsyncClientEvent.create(
+      user: current_user,
+      name: 'First_DD',
+      target: 'firebase'
+    )
   end
 end

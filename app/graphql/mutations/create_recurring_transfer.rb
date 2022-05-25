@@ -108,6 +108,11 @@ module Mutations
             event_name: 'Auto_Transfer_Created',
             user: initial_user
           )
+          AsyncClientEvent.create(
+            user: initial_user,
+            name: 'Auto_Transfer_Created',
+            target: 'firebase'
+          )
         end
         OpenStruct.new(
           recurring_transfer: rt,
