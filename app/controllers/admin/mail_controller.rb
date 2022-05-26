@@ -88,6 +88,31 @@ class Admin::MailController < AdminController
               ]
             )
         )
+      elsif params[:t] == 'doc_request_manual'
+        DocumentationRequestMailer.manually_sent_reminder(
+          user:
+            OpenStruct.new(
+              delivery_email: 'test@askzeta.com',
+              first_name: 'Jebbery',
+              partner: OpenStruct.new(first_name: 'Booplet')
+            ),
+          doc_req:
+            DocumentationRequest.new(
+              file_request_link: 'https://placekitten.com/',
+              requested_documents: [
+                Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
+              ]
+            )
+        )
+      elsif params[:t] == 'manually_sent_partner_reminder'
+        DocumentationRequestMailer.manually_sent_partner_reminder(
+          user:
+            OpenStruct.new(
+              delivery_email: 'test@askzeta.com',
+              first_name: 'Daddy Warbucks',
+              partner: OpenStruct.new(first_name: 'Annie')
+            )
+        )
       elsif params[:t] == 'charge_off'
         AccountMailer.charge_off(
           user: User.first,
