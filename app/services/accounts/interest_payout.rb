@@ -1,4 +1,6 @@
 module Accounts
+  class InterestPayoutError < StandardError
+  end
   class InterestPayout
     TYPE_CODE = 'interest_disbursement'
 
@@ -24,7 +26,21 @@ module Accounts
 
     def process
       validate
-      return nil if errors.present?
+      if errors.present?
+        message = 'Interest could not be paid out'
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          message: message,
+          escalation: ErrorLog::SRE_ESCALATION,
+          data: {
+            errors: errors,
+            account_id: account.id,
+            month: month,
+            year: year
+          }
+        )
+        raise InterestPayoutError.new(message)
+      end
 
       unless ia.save && ia.persisted?
         ia
