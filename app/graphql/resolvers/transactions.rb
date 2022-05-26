@@ -34,6 +34,11 @@ module Resolvers
              String,
              required: false,
              description: 'Filter for checking, goal, or all'
+    argument :pending_inclusion,
+             Types::Enum::PendingInclusionType,
+             required: false,
+             description:
+               'Should this include pendings only? All except pending? or normal'
 
     type [Types::TransactionType], null: true
 
@@ -91,6 +96,15 @@ module Resolvers
       trans = trans.where(account: account) if account.present?
 
       trans = trans.where(goal_id: args[:goal_id]) if filter == 'goal'
+
+      if args[:pending_inclusion]
+        trans =
+          if args[:pending_inclusion] == 'only'
+            trans.pending
+          elsif args[:pending_inclusion] == 'except'
+            trans.not_pending
+          end
+      end
 
       if args.key? :per_page
         id = args.fetch(:starting_after_id, nil)
