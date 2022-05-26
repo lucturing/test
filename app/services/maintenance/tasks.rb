@@ -16,7 +16,7 @@ module Maintenance
     PAY_SOMEONE_NOTIF_HOUR = 5
     DOC_REQ_REMINDER_HOUR = 8 # 8a PT, 11a ET
     FEE_REPORT_DAY = 1
-    STATEMENTS_DAY = 5
+    STATEMENTS_DAY = 3
 
     DAY_ROLLOVER_HOUR = 21 # 9p PT, 12a ET
 

@@ -334,12 +334,12 @@ RSpec.describe Maintenance::Tasks do
     end
 
     it 'enqueues the statements job on the 5th' do
-      Timecop.freeze(Time.current.beginning_of_month + 4.days + 12.hours) do
+      Timecop.freeze(Time.current.beginning_of_month + 2.days + 12.hours) do
         expect(Statements::GenerateJob).to receive(:perform_later)
         subject.run_daily
       end
 
-      Timecop.freeze(Time.now.utc.beginning_of_year + 2.day) do
+      Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
         expect(Statements::GenerateJob).to_not receive(:perform_later)
         subject.run_daily
       end
