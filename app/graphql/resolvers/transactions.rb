@@ -129,22 +129,6 @@ module Resolvers
           trans
         end.order(display_date: :desc, created_at: :desc)
 
-      # trans =
-      #   if args[:include_all_pendings].in?([nil, true]) &&
-      #        args[:status] != 'posted'
-      #     pendings =
-      #       Tran
-      #         .where(account: account || current_user.accounts)
-      #         .not_archived
-      #         .pending
-      #     pendings = pendings.where('display_date >= ?', f) if f
-      #     pendings = pendings.where('display_date <= ?', t) if t
-
-      #     Tran.where(id: trans.pluck(:id) + pendings.pluck(:id))
-      #   else
-      #     trans
-      #   end.order(display_date: :desc, created_at: :desc)
-
       ::Transactions::Index.new(user: current_user).present(base_query: trans)
     end
   end
