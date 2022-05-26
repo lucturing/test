@@ -67,9 +67,9 @@ module AccountApplications
           ActivityEvent.create(
             user: user,
             event: Activity::AccountApplications::Reminder::EVENT,
-            async: true,
             meta: {
-              push_part: push_part
+              push_part: push_part,
+              async: true
             }
           )
         end

@@ -48,9 +48,8 @@ RSpec.describe Transfers::Disburser do
     end
 
     it 'updates the transaction appeared at on the transfer source if its a billpayment' do
-      transfer.update(
-        source: create(:bill_payment, bill: create(:bill, creator: user))
-      )
+      bill = create(:bill, creator: user)
+      transfer.update(source: bill.bill_payments.first)
       expect(transfer.transaction_appeared_at).to eq nil
       subject.process
       expect(transfer.reload.transaction_appeared_at).to_not eq nil

@@ -313,7 +313,15 @@ RSpec.describe Transfers::Processor do
     end
 
     context 'for a bill payment' do
-      let(:bp) { create(:bill_payment, bill: create(:bill, :autopay)) }
+      let(:bill) do
+        create(
+          :bill,
+          autopay: true,
+          counterparty: create(:counterparty, creator: user),
+          from: account
+        )
+      end
+      let(:bp) { bill.bill_payments.first }
       let(:xfer) do
         create(
           :transfer,
@@ -328,9 +336,11 @@ RSpec.describe Transfers::Processor do
 
       context 'error' do
         it 'sets the bill payment to error' do
+          # @anna the bill is already in error at this point, i dont know why.
           account.update(tp_locked: true)
-
-          expect { subject.process }.to(change { bp.status }.to('error'))
+          expect(bp.status).to_not eq 'error'
+          subject.process
+          expect(bp.reload.status).to eq 'error'
         end
       end
     end
