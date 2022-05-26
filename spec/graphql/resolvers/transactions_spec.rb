@@ -169,6 +169,32 @@ describe Resolvers::Transactions do
         ).to eq([older_txs[1].id])
       end
     end
+
+    context 'with include_all_pendings' do
+      # located b/c brett on 5/26 has pendings from 5/21 but there are 32
+      # transactions between, causing the rest of the pendings to be on page 2
+      # in the UI which is problematic
+      it 'includes all pendings and posteds' do
+        pending = create(:pending_tran, account: account)
+        pending2 = create(:pending_tran, account: account)
+        pending3 =
+          create(:pending_tran, account: account, display_date: 1.month.ago)
+        pending4 =
+          create(:pending_tran, account: account, display_date: 3.weeks.ago)
+        got = subject.resolve(per_page: 5, include_all_pendings: true)
+        expected = [
+          pending2.id,
+          pending.id,
+          todays_txs.first.id,
+          todays_txs.second.id,
+          todays_txs.third.id,
+          pending4.id,
+          pending3.id
+        ]
+
+        expect(got.map(&:id)).to eq(expected)
+      end
+    end
   end
 
   describe 'integration' do

@@ -34,11 +34,10 @@ module Resolvers
              String,
              required: false,
              description: 'Filter for checking, goal, or all'
-    argument :pending_inclusion,
-             Types::Enum::PendingInclusionType,
+    argument :include_all_pendings,
+             Boolean,
              required: false,
-             description:
-               'Should this include pendings only? All except pending? or normal'
+             description: 'Should this include all pendings as priority?'
 
     type [Types::TransactionType], null: true
 
@@ -97,15 +96,6 @@ module Resolvers
 
       trans = trans.where(goal_id: args[:goal_id]) if filter == 'goal'
 
-      if args[:pending_inclusion]
-        trans =
-          if args[:pending_inclusion] == 'only'
-            trans.pending
-          elsif args[:pending_inclusion] == 'except'
-            trans.not_pending
-          end
-      end
-
       if args.key? :per_page
         id = args.fetch(:starting_after_id, nil)
         last_tx = Tran.select(:display_date, :created_at).find_by(id: id)
@@ -135,6 +125,22 @@ module Resolvers
           trans.credit
         elsif args[:amount_type] == 'debit'
           trans.debit
+        else
+          trans
+        end.order(display_date: :desc, created_at: :desc)
+
+      trans =
+        if args[:include_all_pendings].in?([nil, true]) &&
+             args[:status] != 'posted'
+          pendings =
+            Tran
+              .where(account: account || current_user.accounts)
+              .not_archived
+              .pending
+          pendings = pendings.where('display_date >= ?', f) if f
+          pendings = pendings.where('display_date <= ?', t) if t
+
+          Tran.where(id: trans.pluck(:id) + pendings.pluck(:id))
         else
           trans
         end.order(display_date: :desc, created_at: :desc)
