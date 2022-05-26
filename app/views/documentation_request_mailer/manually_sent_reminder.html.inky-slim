@@ -1,0 +1,46 @@
+container{style="background-color: #F8F8F8;"}
+  row
+    columns
+      p Hi #{@user.first_name},
+      br
+      p 
+        | This is a reminder that you and #{@partner_name} are just steps away 
+        | from managing your money as a team with a Zeta Joint Account. 
+        | You've already done the hard part. We have your submitted 
+        | application — yay! We just need some additional documentation 
+        | so we can finish processing your account and get you and 
+        | #{@partner_name} started!
+
+      p 
+        | Here's what to do: Please send us the below documents to review. 
+        | To protect your information, please do not email us these documents! 
+        | Instead, use 
+        a<>[href="#{@doc_req.file_request_link}"] this secure link 
+        | to upload your documents. That way, your information will stay 
+        | safe and sound.
+ 
+      == @doc_req.rendered_docs
+
+      p 
+        | Once you submit this documentation, we'll process your application 
+        | within 1 business day.
+      
+      p 
+        | Thanks again for choosing Zeta. We can't wait to welcome you to the 
+        | Zeta community and help your relationship thrive! 💚
+
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @doc_req.file_request_link, text: "Upload documentation"}
+      spacer{size="16"}
+
+      p 
+        | Warmly,
+        br
+        | The Zeta Concierge Team
+
+      p P.S. As a reminder, with Zeta you’ll get:
+      ul
+        li 💳 💳 A joint account with two cards and zero monthly fees
+        li 🤝 Flexibility to either replace or use alongside your existing accounts
+        li 🛠 Tools built for couples — set aside money automatically for shared bills, specific goals and spending cash
+        li 🔒 FDIC insurance up to $500,000 and free access to 55,000+ ATMs
