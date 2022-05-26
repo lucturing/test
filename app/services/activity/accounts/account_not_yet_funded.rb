@@ -112,19 +112,11 @@ module Activity
       def body
         case days_since_open
         when 2
-          if in_instant_issue_test?
-            'Fund your Zeta account to use your Joint Cards.'
-          else
-            'Fund your Zeta account to get your Joint Cards.'
-          end
+          'Fund your Zeta account to get your Joint Cards.'
         when 5
           'Tap to fund your Zeta Joint account'
         when 12
-          if in_instant_issue_test?
-            'Fund your account and use your new Zeta Joint Cards'
-          else
-            'Tap for more info'
-          end
+          'Tap for more info'
         when 15
           'Fund your Zeta Joint Account and start making progress towards your goals'
         when 22
@@ -134,22 +126,10 @@ module Activity
         when 45
           'Tap to fund your Zeta Joint Account'
         when 60
-          if in_instant_issue_test?
-            'Wondering where your virtual cards are? Tap for next steps'
-          else
-            'Wondering where your Zeta Joint Cards are? Tap for next steps'
-          end
+          'Wondering where your Zeta Joint Cards are? Tap for next steps'
         else
           'Tap here to get started funding your Zeta account'
         end
-      end
-
-      def in_instant_issue_test?
-        @in_instant_issue_test ||=
-          account.product_test_participant?(
-            test_name: ProductTests::Name::FUNDING_FLOW_V5_5,
-            variant: 'test_b'
-          )
       end
     end
   end

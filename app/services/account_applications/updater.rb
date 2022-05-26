@@ -267,6 +267,7 @@ module AccountApplications
     end
 
     def should_instant_issue_cards?
+      # TODO: Once Funding Flow v6 is live, FUNDING_FLOW_V5_5 check can be removed within a day
       account_application.automatically_issue_cards? ||
         account.reload.product_test_participant?(
           test_name: ProductTests::Name::FUNDING_FLOW_V5_5,

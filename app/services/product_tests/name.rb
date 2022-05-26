@@ -6,5 +6,6 @@ module ProductTests
     FUNDING_FLOW_V4 = 'funding_flow_v4'
     FUNDING_FLOW_V5 = 'funding_flow_v5'
     FUNDING_FLOW_V5_5 = 'funding_flow_v5.5'
+    FUNDING_FLOW_V6 = 'funding_flow_v6'
   end
 end
