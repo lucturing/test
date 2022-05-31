@@ -17,5 +17,20 @@ module Types
           String,
           null: true,
           description: 'US zip code, eg: 90210'
+
+    # Needed for AddressType usage in GooglePayTokenType
+    field :country,
+          String,
+          null: true,
+          description: 'Abbreviation of what country (typically US)'
+    field :phone,
+          String,
+          null: true,
+          description:
+            'The phone number associated with this address (rarely used, e.g. google pay provisioning'
+    field :name,
+          String,
+          null: true,
+          description: 'The name of the person at this address'
   end
 end
