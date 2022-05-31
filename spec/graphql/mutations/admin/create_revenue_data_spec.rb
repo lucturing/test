@@ -19,6 +19,7 @@ describe Mutations::Admin::CreateRevenueData do
       offers_affiliate_revenue_in_cents: 400,
       offers_conversion_count: 50,
       offers_payout_price_in_cents: 600,
+      paid_ad_spend_in_cents: 650,
       processing_volume_in_cents: 700,
       zeta_interchange_in_cents: 800
     }
@@ -63,6 +64,7 @@ describe Mutations::Admin::CreateRevenueData do
                 offers_affiliate_revenue_in_cents: 400,
                 offers_conversion_count: 50,
                 offers_payout_price_in_cents: 600,
+                paid_ad_spend_in_cents: 650,
                 processing_volume_in_cents: 700,
                 zeta_interchange_in_cents: 800
               )
@@ -96,6 +98,7 @@ describe Mutations::Admin::CreateRevenueData do
                 offers_affiliate_revenue_in_cents: 400,
                 offers_conversion_count: 50,
                 offers_payout_price_in_cents: 600,
+                paid_ad_spend_in_cents: 650,
                 processing_volume_in_cents: 700,
                 zeta_interchange_in_cents: 800
               )
@@ -131,6 +134,7 @@ describe Mutations::Admin::CreateRevenueData do
             offersAffiliateRevenueInCents
             offersConversionCount
             offersPayoutPriceInCents
+            paidAdSpendInCents
             processingVolumeInCents
             zetaInterchangeInCents
           }
@@ -162,6 +166,7 @@ describe Mutations::Admin::CreateRevenueData do
             'offersAffiliateRevenueInCents' => 400,
             'offersConversionCount' => 50,
             'offersPayoutPriceInCents' => 600,
+            'paidAdSpendInCents' => 650,
             'processingVolumeInCents' => 700,
             'zetaInterchangeInCents' => 800
           }
