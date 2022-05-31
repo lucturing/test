@@ -28,7 +28,7 @@ RSpec.describe Payments::CompletionEstimator do
           expect(subject.to_hash).to eq(
             adjusted_send_on: Date.parse('2020-06-02'),
             from: Date.parse('2020-06-09'),
-            to: Date.parse('2020-06-23')
+            to: Date.parse('2020-06-16')
           )
         end
       end
@@ -41,7 +41,7 @@ RSpec.describe Payments::CompletionEstimator do
           expect(subject.to_hash).to eq(
             adjusted_send_on: Date.parse('2020-06-01'),
             from: Date.parse('2020-06-08'),
-            to: Date.parse('2020-06-22')
+            to: Date.parse('2020-06-15')
           )
         end
       end
@@ -54,7 +54,7 @@ RSpec.describe Payments::CompletionEstimator do
           expect(subject.to_hash).to eq(
             adjusted_send_on: Date.parse('2020-06-04'),
             from: Date.parse('2020-06-11'),
-            to: Date.parse('2020-06-25')
+            to: Date.parse('2020-06-18')
           )
         end
       end
@@ -67,7 +67,7 @@ RSpec.describe Payments::CompletionEstimator do
           expect(subject.to_hash).to eq(
             adjusted_send_on: Date.parse('2020-07-06'),
             from: Date.parse('2020-07-13'),
-            to: Date.parse('2020-07-27')
+            to: Date.parse('2020-07-20')
           )
         end
       end
@@ -256,7 +256,7 @@ RSpec.describe Payments::CompletionEstimator do
             expect(subject.to_hash).to eq(
               adjusted_send_on: Date.parse('2020-06-02'),
               from: Date.parse('2020-06-09'),
-              to: Date.parse('2020-06-23')
+              to: Date.parse('2020-06-16')
             )
           end
         end
@@ -268,7 +268,7 @@ RSpec.describe Payments::CompletionEstimator do
             expect(subject.to_hash).to eq(
               adjusted_send_on: Date.parse('2020-06-01'),
               from: Date.parse('2020-06-09'),
-              to: Date.parse('2020-06-23')
+              to: Date.parse('2020-06-16')
             )
           end
         end
@@ -282,7 +282,7 @@ RSpec.describe Payments::CompletionEstimator do
           expect(subject.to_hash).to eq(
             adjusted_send_on: Date.parse('2020-06-01'),
             from: Date.parse('2020-06-08'),
-            to: Date.parse('2020-06-22')
+            to: Date.parse('2020-06-15')
           )
         end
       end
@@ -295,7 +295,7 @@ RSpec.describe Payments::CompletionEstimator do
           expect(subject.to_hash).to eq(
             adjusted_send_on: Date.parse('2020-06-04'),
             from: Date.parse('2020-06-11'),
-            to: Date.parse('2020-06-25')
+            to: Date.parse('2020-06-18')
           )
         end
       end
@@ -309,7 +309,7 @@ RSpec.describe Payments::CompletionEstimator do
             expect(subject.to_hash).to eq(
               adjusted_send_on: Date.parse('2019-07-05'),
               from: Date.parse('2019-07-12'),
-              to: Date.parse('2019-07-26')
+              to: Date.parse('2019-07-19')
             )
           end
         end
@@ -321,7 +321,7 @@ RSpec.describe Payments::CompletionEstimator do
             expect(subject.to_hash).to eq(
               adjusted_send_on: Date.parse('2019-07-04'),
               from: Date.parse('2019-07-12'),
-              to: Date.parse('2019-07-26')
+              to: Date.parse('2019-07-19')
             )
           end
         end
