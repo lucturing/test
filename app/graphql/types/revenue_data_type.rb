@@ -7,6 +7,7 @@ module Types
     field :offers_affiliate_revenue_in_cents, Integer, null: true
     field :offers_conversion_count, Integer, null: true
     field :offers_payout_price_in_cents, Integer, null: true
+    field :paid_ad_spend_in_cents, Integer, null: true
     field :processing_volume_in_cents, Integer, null: true
     field :reporting_month, GraphQL::Types::ISO8601Date, null: true
     field :zeta_interchange_in_cents, Integer, null: true

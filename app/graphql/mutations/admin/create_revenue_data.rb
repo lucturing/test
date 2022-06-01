@@ -9,6 +9,7 @@ module Mutations
       argument :offers_conversion_count, Integer, required: false
       argument :offers_payout_price_in_cents, Integer, required: false
       argument :processing_volume_in_cents, Integer, required: false
+      argument :paid_ad_spend_in_cents, Integer, required: false
       argument :zeta_interchange_in_cents, Integer, required: false
 
       field :revenue_data, Types::RevenueDataType, null: true

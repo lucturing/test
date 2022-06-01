@@ -9,6 +9,7 @@
 #  offers_affiliate_revenue_in_cents :integer
 #  offers_conversion_count           :integer
 #  offers_payout_price_in_cents      :integer
+#  paid_ad_spend_in_cents            :integer
 #  processing_volume_in_cents        :integer
 #  reporting_month                   :date             not null
 #  zeta_interchange_in_cents         :integer
