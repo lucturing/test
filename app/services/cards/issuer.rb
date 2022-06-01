@@ -129,6 +129,12 @@ module Cards
       return existing if existing
 
       modality = card_product&.modality || Card::DEFAULT_MODALITY
+      existing_card_count =
+        if modality == 'physical'
+          user.cards.physical
+        else
+          user.cards.virtual
+        end.not_canceled.count
 
       card =
         Card.create(
@@ -143,7 +149,7 @@ module Cards
           card_product: card_product,
           modality: modality,
           name:
-            "#{possessive(user.first_name)} #{modality} card #{user.cards.virtual.not_canceled.count + 1}"
+            "#{possessive(user.first_name)} #{modality} card #{existing_card_count + 1}"
         )
       if card.persisted?
         card_issue_record.update(card_id: card.id)
