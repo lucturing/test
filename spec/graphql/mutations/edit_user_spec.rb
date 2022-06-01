@@ -5,6 +5,8 @@ describe Mutations::EditUser do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
+  let(:another_user) { create(:user) }
+
   describe '#resolve' do
     context 'without an authenticated user' do
       let(:ctx) { {} }
@@ -110,6 +112,20 @@ describe Mutations::EditUser do
                  path: %w[attributes firstName],
                  message:
                    'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+               }
+             ]
+           )
+      end
+
+      it 'raises an error if the phone number is already in use' do
+        another_user.pfm_user.update(phone_number: '(917) 232-6781')
+        expect(subject.resolve(phone_number: '9172326781')).to eq OpenStruct
+             .new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes phoneNumber],
+                 message: 'That phone number is already in-use.'
                }
              ]
            )
