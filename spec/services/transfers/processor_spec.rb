@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Processor do
-  let(:account) { create(:account, bank_client: 'fbo') }
+  let(:account) { create(:account, :with_limits, bank_client: 'fbo') }
   let(:account_2) { create(:account, bank_client: 'fbo') }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
@@ -209,12 +209,14 @@ RSpec.describe Transfers::Processor do
 
   describe '#process' do
     before do
-      LedgerItem.create!(
-        goal: xfer.from,
-        credit_amount_in_cents: 500_000,
-        ending_balance_in_cents: 500_000,
-        source: account
-      )
+      if xfer
+        LedgerItem.create!(
+          goal: xfer.from,
+          credit_amount_in_cents: 500_000,
+          ending_balance_in_cents: 500_000,
+          source: account
+        )
+      end
     end
 
     it 'raises if the transfer has already been processed' do
@@ -317,26 +319,18 @@ RSpec.describe Transfers::Processor do
         create(
           :bill,
           autopay: true,
-          counterparty: create(:counterparty, creator: user),
-          from: account
+          counterparty:
+            create(:counterparty, creator: user, context: 'paysomeone'),
+          from: account,
+          creator: user
         )
       end
-      let(:bp) { bill.bill_payments.first }
-      let(:xfer) do
-        create(
-          :transfer,
-          account: account,
-          from: goal,
-          to: account,
-          creator: user,
-          amount_in_cents: 10_000,
-          source: bp
-        )
-      end
+      let!(:bp) { bill.bill_payments.first }
+
+      let(:xfer) { bp.reload.transfer }
 
       context 'error' do
         it 'sets the bill payment to error' do
-          # @anna the bill is already in error at this point, i dont know why.
           account.update(tp_locked: true)
           expect(bp.status).to_not eq 'error'
           subject.process
@@ -406,7 +400,7 @@ RSpec.describe Transfers::Processor do
       subject.process
     end
 
-    it 'notifies the recipient if needed' do
+    it 'notifies the recipient if sent for paysomeone' do
       xfer.update(context: PaySomeone::Query::CONTEXT)
       expect(PaySomeone::NotifyRecipientsJob).to receive(:perform_later).with(
         obj_type: 'Transfer',
