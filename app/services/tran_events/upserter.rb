@@ -151,7 +151,7 @@ module TranEvents
             adjuster = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
             adjuster.revert(allow_credit: true)
 
-            adjuster.apply(allow_credit: true)
+            adjuster.apply(allow_credit: true, bypass_association_check: true)
           elsif tx.bill_payment
             # the tx has been applied to a bill payment
             # Right now this doesnt need to do anything, but in future

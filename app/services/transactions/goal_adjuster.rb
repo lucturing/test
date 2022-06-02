@@ -14,16 +14,18 @@ module Transactions
       tx.account_id == goal.account_id
     end
 
-    def apply(allow_credit: false)
+    def apply(allow_credit: false, bypass_association_check: false)
       RedisMutex.with_lock("GoalAdjuster.apply.#{goal.id}") do
         unless valid?
           @errors << { goal: 'Does not have access to that account' }
           return false
         end
 
-        if tx.goal_id
-          @errors << { tx: 'already belongs to a goal' }
-          return false
+        unless bypass_association_check
+          if tx.goal_id
+            @errors << { tx: 'already belongs to a goal' }
+            return false
+          end
         end
 
         if !allow_credit && tx.credit?
