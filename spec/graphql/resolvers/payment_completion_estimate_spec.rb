@@ -85,7 +85,7 @@ describe Resolvers::PaymentCompletionEstimate do
           expect(subject.resolve(params)).to have_attributes(
             adjusted_send_on: Date.current,
             start_date: 7.days.from_now.to_date,
-            end_date: 21.days.from_now.to_date,
+            end_date: 14.days.from_now.to_date,
             payment_method: 'check_issue',
             service: 'sameday',
             errors: []
