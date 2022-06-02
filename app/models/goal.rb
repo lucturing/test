@@ -57,8 +57,4 @@ class Goal < Subaccount
       event: Activity::Goals::CreateFirstGoal::EVENT
     ).dismiss!
   end
-
-  def account
-    account = Account.find(account_id)
-  end
 end
