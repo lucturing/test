@@ -16,8 +16,8 @@ module CardEvents
         @card_events << ce if ce.persisted?
       end
 
-      if card_events.present?
-        Processor.new(card_events: card_events, account: account).process
+      card_events.map do |ce|
+        Processor.new(card_event: ce, account: account).process
       end
     end
 

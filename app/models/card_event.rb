@@ -50,6 +50,14 @@ class CardEvent < ApplicationRecord
   REFUND_AUTH_REVERSAL = 'refund-auth-reversal'
   FORCE_CAPTURE = 'force-capture' # undocumented; refers to a withdrawal
 
+  STATUS_CODES = {
+    denied: 'denied',
+    approved: 'approved',
+    received: 'received',
+    timeout: 'timeout',
+    pending: 'pending'
+  }
+
   # Events we don't expect to see a corresponding tran for
   STANDALONE_EVENTS = [ACCOUNT_VERIFICATION, BALANCE_INQUIRY]
 
@@ -59,8 +67,10 @@ class CardEvent < ApplicationRecord
   belongs_to :card, optional: true
   has_one :user, through: :card
 
-  def denied?
-    status == 'denied'
+  STATUS_CODES.map do |code, key|
+    define_method "#{code}?" do
+      status == key
+    end
   end
 
   def merchant_location

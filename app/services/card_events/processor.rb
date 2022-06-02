@@ -1,39 +1,47 @@
 module CardEvents
   class Processor
-    attr_reader :account, :card_events
+    attr_reader :account, :card_event
 
-    def initialize(account:, card_events:)
+    delegate :trace_id, :id, :merchant_location, :denied?, to: :card_event
+
+    def initialize(account:, card_event:)
       @account = account
-      @card_events = card_events
+      @card_event = card_event
     end
 
     def process(retry_async: true)
-      card_events.each do |card_event|
-        next if card_event.message_type.in? CardEvent::STANDALONE_EVENTS
+      if denied?
+        Handlers::Decline.new(card_event: card_event).process
+        return false
+      end
 
-        tx = matched_tx(card_event.trace_id)
-        if tx.present?
-          card_event.update!(tran: tx)
-          if tx.merchant_location.blank?
-            tx.update(merchant_location: card_event.merchant_location)
-          end
-        elsif tx.blank? && !card_event.denied? && retry_async
-          process_async(card_event.id)
-          next
-        end
+      return false unless eligible?
+
+      update
+
+      if !matched_tx && retry_async
+        CardEvents::ProcessorJob
+          .set(wait: 10.minutes)
+          .perform_later(account_id: account.id, card_event_id: id)
       end
     end
 
     private
 
-    def matched_tx(trace_id)
-      account.trans.find_by(external_trace_id: trace_id)
+    def eligible?
+      !card_event.message_type.in?(CardEvent::STANDALONE_EVENTS)
     end
 
-    def process_async(id)
-      CardEvents::ProcessorJob
-        .set(wait: 10.minutes)
-        .perform_later(account_id: account.id, card_event_id: id)
+    def update
+      return false unless matched_tx
+      card_event.update!(tran: matched_tx)
+      if matched_tx.merchant_location.blank?
+        matched_tx.update(merchant_location: merchant_location)
+      end
+    end
+
+    def matched_tx
+      @matched_tx ||= account.trans.find_by(external_trace_id: trace_id)
     end
   end
 end
