@@ -42,9 +42,23 @@ class Goal < Subaccount
   alias_attribute :goal_type, :purpose
   has_many :user_goals
 
+  after_create :dismiss_better_together_alert
+
   FILTER_TYPES = %w[all active hard soft]
 
   def update_feature_adoption_level?
     saved_change_to_id?
+  end
+
+  def dismiss_better_together_alert
+    return if account.goals.count > 1
+    Alert.where(
+      user: account.user_ids,
+      event: Activity::Goals::CreateFirstGoal::EVENT
+    ).dismiss!
+  end
+
+  def account
+    account = Account.find(account_id)
   end
 end
