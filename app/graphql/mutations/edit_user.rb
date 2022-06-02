@@ -161,13 +161,13 @@ module Mutations
               )
             )
           else
-            if Invitation.unclaimed.where(email: args[:email]).exists?
+            if Invitation.unclaimed.where(phone_number: clean_number).exists?
               return(
                 OpenStruct.new(
                   user: nil,
                   errors: [
                     error_response(
-                      'email',
+                      'phone_number',
                       'That phone number has an unclaimed invitation.'
                     )
                   ]
