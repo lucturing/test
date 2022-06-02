@@ -319,9 +319,10 @@ RSpec.describe Transactions::Processor do
         partner.update(push_new_charges: false)
         account.reload # needed to update cached users
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
-          .by(4)
+          .by(5)
 
         expect(subject.activity_events.map(&:event)).to eq %w[
+             new_transaction
              new_transaction
              first_ach_deposit_posted
              deposit_posted
@@ -337,9 +338,10 @@ RSpec.describe Transactions::Processor do
         account.users.reload # needed to update cached users
 
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
-          .by(4)
+          .by(5)
 
         expect(subject.activity_events.map(&:event)).to eq %w[
+             new_transaction
              new_transaction
              deposit_posted
              deposit_posted
