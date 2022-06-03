@@ -29,14 +29,7 @@ module Webhooks
         elsif event == 'billpay_rule.update'
           # nothing atm
         elsif event == 'card_event.create'
-          tp_card_id =
-            Vault::Client
-              .new(context: 'fbo')
-              .card_event_api
-              .find(id: obj_id)
-              &.data
-              &.card_id
-          Card.find_by(tp_id: tp_card_id).account if tp_card_id
+          Card.find_by(tp_id: obj_id).account
         elsif event == 'check_deposit.update'
           CheckDeposit.find_by(tp_id: obj_id)
         elsif event == 'counterparty.update'
