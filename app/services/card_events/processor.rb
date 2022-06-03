@@ -2,7 +2,12 @@ module CardEvents
   class Processor
     attr_reader :account, :card_event
 
-    delegate :trace_id, :id, :merchant_location, :denied?, to: :card_event
+    delegate :trace_id,
+             :id,
+             :merchant_location,
+             :denied?,
+             :owner_notified_at,
+             to: :card_event
 
     def initialize(account:, card_event:)
       @account = account
