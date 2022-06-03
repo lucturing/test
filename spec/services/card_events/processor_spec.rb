@@ -4,22 +4,21 @@ RSpec.describe CardEvents::Processor do
   include ActiveJob::TestHelper
 
   let(:account) { create :account }
-  let(:card) { create :card, account: account }
+  let(:card) { create :card, account: account, user: account.users.last }
   let!(:tx_1) do
     create :tran,
            account: account,
            amount_in_cents: -30_00,
            external_trace_id: '123abc'
   end
+  let(:subject) do
+    described_class.new(account: account, card_event: card_event)
+  end
 
   describe '#process' do
     context 'for a balance inquiry event' do
       let(:card_event) do
         create(:card_event, :balance_inquiry, card: card, trace_id: '123abc')
-      end
-
-      let(:subject) do
-        described_class.new(account: account, card_event: card_event)
       end
 
       it 'doesnt assign a matching transaction because it should be standalone' do
@@ -37,7 +36,7 @@ RSpec.describe CardEvents::Processor do
     end
 
     context 'for an approved auth request' do
-      let(:auth) do
+      let(:card_event) do
         create(
           :card_event,
           :auth_request,
@@ -47,17 +46,53 @@ RSpec.describe CardEvents::Processor do
           merchant: create(:merchant)
         )
       end
+
+      it 'matches the transaction to the card event' do
+        expect { subject.process }.to change(card_event, :tran)
+        expect(card_event.tran).to eq tx_1
+      end
     end
 
-    context 'for a capture'
-    let(:capture) do
-      create(
-        :card_event,
-        :auth_capture,
-        card: card,
-        amount_in_cents: -30_00,
-        trace_id: '123abc'
-      )
+    context 'for a capture' do
+      let(:card_event) do
+        create(
+          :card_event,
+          :auth_capture,
+          card: card,
+          amount_in_cents: -30_00,
+          trace_id: '123abc'
+        )
+      end
+
+      it 'matches the transaction to the card event' do
+        expect { subject.process }.to change(card_event, :tran)
+        expect(card_event.tran).to eq tx_1
+      end
+    end
+
+    context 'for a decline' do
+      let(:card_event) do
+        create(
+          :card_event,
+          :decline,
+          card: card,
+          amount_in_cents: -30_00,
+          trace_id: '123abc'
+        )
+      end
+
+      it 'triggers the decline activity' do
+        expect(ActivityEvent).to receive(:create)
+          .with(
+            user: account.users.last,
+            event: 'card_declined',
+            meta: {
+              id: card_event.id
+            }
+          )
+          .and_call_original
+        expect { subject.process }.to change(ActivityEvent, :count).by(1)
+      end
     end
   end
 

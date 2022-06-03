@@ -1,17 +1,19 @@
 module Transactions
   class Bureau
-    def enrich(trans:)
-      data =
-        trans.map do |t|
+    def enrich(data:)
+      d =
+        data.map do |t|
           {
-            id: t.id, name: t.original_name, amount_in_cents: t.amount_in_cents
+            id: t.id,
+            name: t.original_name,
+            amount_in_cents: t.amount_in_cents
           }
         end
       response =
         connection.get do |req|
           req.url '/enrich'
           req.headers['Content-Type'] = 'application/json'
-          req.body = { data: data.to_json }.to_json
+          req.body = { data: d.to_json }.to_json
         end
       parsed_data =
         begin

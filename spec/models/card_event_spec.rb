@@ -6,6 +6,7 @@
 #  amount_in_cents          :integer          not null
 #  atm_network              :string
 #  atm_network_fee_in_cents :integer
+#  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
 #  external_created_at      :datetime

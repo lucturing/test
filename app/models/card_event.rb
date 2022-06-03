@@ -6,6 +6,7 @@
 #  amount_in_cents          :integer          not null
 #  atm_network              :string
 #  atm_network_fee_in_cents :integer
+#  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
 #  external_created_at      :datetime
@@ -66,6 +67,8 @@ class CardEvent < ApplicationRecord
   belongs_to :merchant, optional: true
   belongs_to :card, optional: true
   has_one :user, through: :card
+
+  alias_attribute :original_name, :clean_name
 
   STATUS_CODES.map do |code, key|
     define_method "#{code}?" do

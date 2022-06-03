@@ -16,6 +16,19 @@ module CardEvents
         @card_events << ce if ce.persisted?
       end
 
+      enrichment = Bureau.new.enrich(card_events: card_events)
+      if enrichment.status == 200
+        enrichment.data.map do |ce_data|
+          next unless ce_data && ce_data.id
+          selected =
+            card_events.select { |ce| ce.id.to_i == ce_data.id.to_i }.first
+          selected
+            &.update(name: ce_data.vendor_name || ce_data.clean_name.split(' '))
+            .map(&:capitalize)
+            .join(' ')
+        end
+      end
+
       card_events.map do |ce|
         Processor.new(card_event: ce, account: account).process
       end

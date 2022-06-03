@@ -11,7 +11,13 @@ module CardEvents
 
     def process(retry_async: true)
       if denied?
-        Handlers::Decline.new(card_event: card_event).process
+        ActivityEvent.create(
+          user: card_event.card.user,
+          event: Activity::CardEvents::Decline::EVENT,
+          meta: {
+            id: card_event.id
+          }
+        )
         return false
       end
 

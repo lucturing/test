@@ -25,6 +25,8 @@ module CardEvents
         network_created_at
       ].map { |k| card_event.send("#{k}=", data.send(k)) }
 
+      card_event.clean_name = merchant_data.name
+
       %w[created_at updated_at card_id bank_id org_id].map do |k|
         card_event.send("external_#{k}=", data.send(k))
       end
@@ -53,15 +55,17 @@ module CardEvents
       data.atm
     end
 
+    def merchant_data
+      @merchant_data ||= OpenStruct.new(data.merchant)
+
     def merchant
-      mdata = OpenStruct.new(data.merchant)
-      return nil unless mdata['name']
+      return nil unless merchant_data.name
       @merchant ||=
         Merchants::Upserter.new(
-          name: mdata['name'],
-          external_id: mdata['mid'],
-          mcc: mdata['mcc'],
-          address: mdata['address']
+          name: merchant_data.name,
+          external_id: merchant_data.mid,
+          mcc: merchant_data.mcc,
+          address: merchant_data.address
         ).process
     end
   end
