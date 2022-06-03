@@ -122,7 +122,7 @@ module Transactions
 
     def enrich_from_bureau
       enrichment =
-        Bureau.new.enrich(trans: transactions.select(&:eligible_for_enrichment))
+        Bureau.new.enrich(data: transactions.select(&:eligible_for_enrichment))
       return unless enrichment.status == 200
 
       enrichment.data.map do |t_data|
