@@ -22,12 +22,11 @@ module CardEvents
           next unless ce_data && ce_data.id
           selected =
             card_events.select { |ce| ce.id.to_i == ce_data.id.to_i }.first
-          selected
-            &.update(
-              clean_name: ce_data.vendor_name || ce_data.clean_name.split(' ')
-            )
-            .map(&:capitalize)
-            .join(' ')
+          selected&.update(
+            clean_name:
+              ce_data.vendor_name ||
+                ce_data.clean_name.split(' ').map(&:capitalize).join(' ')
+          )
         end
       end
 
