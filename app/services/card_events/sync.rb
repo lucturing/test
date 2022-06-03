@@ -16,7 +16,7 @@ module CardEvents
         @card_events << ce if ce.persisted?
       end
 
-      enrichment = Bureau.new.enrich(card_events: card_events)
+      enrichment = Transactions::Bureau.new.enrich(card_events: card_events)
       if enrichment.status == 200
         enrichment.data.map do |ce_data|
           next unless ce_data && ce_data.id
