@@ -14,7 +14,7 @@ module HiddenTemple
             data: {
               card_id: id,
               from: from.strftime('%Y-%m-%d'),
-              to: to&.strftime('%Y-%m-%d') || Time.now.utc
+              to: to&.strftime('%Y-%m-%d')
             }
           ).body
         )
