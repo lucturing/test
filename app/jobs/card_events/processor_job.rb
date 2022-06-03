@@ -8,7 +8,7 @@ module CardEvents
 
       if account.present? && card_event.present? && !card_event.denied?
         CardEvents::Processor
-          .new(account: account, card_events: [card_event])
+          .new(account: account, card_event: card_event)
           .process(retry_async: false)
       else
         raise SafeJobRetryError.new
