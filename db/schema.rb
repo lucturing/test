@@ -564,6 +564,7 @@ ActiveRecord::Schema.define(version: 2022_06_06_215737) do
     t.bigint "counterparty_id"
     t.string "from_type"
     t.bigint "from_id"
+    t.string "reserve_mode", default: "smart", null: false
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
