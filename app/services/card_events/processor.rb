@@ -18,6 +18,7 @@ module CardEvents
             id: card_event.id
           }
         )
+        card_event.update(owner_notified_at: Time.current)
         return false
       end
 

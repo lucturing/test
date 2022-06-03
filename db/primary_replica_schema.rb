@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_03_135525) do
+ActiveRecord::Schema.define(version: 2022_06_03_192724) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -609,6 +609,7 @@ ActiveRecord::Schema.define(version: 2022_06_03_135525) do
     t.string "decline_reason"
     t.datetime "network_created_at"
     t.string "clean_name"
+    t.datetime "owner_notified_at"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"

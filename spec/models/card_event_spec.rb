@@ -14,6 +14,7 @@
 #  message_type             :string           not null
 #  network                  :string
 #  network_created_at       :datetime
+#  owner_notified_at        :datetime
 #  processor                :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
