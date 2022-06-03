@@ -57,6 +57,7 @@ module CardEvents
 
     def merchant_data
       @merchant_data ||= OpenStruct.new(data.merchant)
+    end
 
     def merchant
       return nil unless merchant_data.name
