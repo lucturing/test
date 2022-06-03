@@ -10,7 +10,7 @@ module CardEvents
     end
 
     def process(retry_async: true)
-      if denied?
+      if denied? && !owner_notified_at.present?
         ActivityEvent.create(
           user: card_event.card.user,
           event: Activity::CardEvents::Decline::EVENT,
