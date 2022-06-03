@@ -1984,8 +1984,10 @@ ActiveRecord::Schema.define(version: 2022_06_06_215737) do
     t.datetime "soft_archived_at"
     t.boolean "autosave_after_completed", default: false
     t.boolean "skip_milestone_notifications", default: false
+    t.bigint "bill_id"
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["archived_at"], name: "index_subaccounts_on_archived_at"
+    t.index ["bill_id"], name: "index_subaccounts_on_bill_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["soft_archived_at"], name: "index_subaccounts_on_soft_archived_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"

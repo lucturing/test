@@ -25,17 +25,20 @@
 #  updated_at                   :datetime         not null
 #  account_id                   :integer          not null
 #  archiver_id                  :integer
+#  bill_id                      :bigint
 #  creator_id                   :integer          not null
 #
 # Indexes
 #
 #  index_subaccounts_on_account_id        (account_id)
 #  index_subaccounts_on_archived_at       (archived_at)
+#  index_subaccounts_on_bill_id           (bill_id)
 #  index_subaccounts_on_completed_at      (completed_at)
 #  index_subaccounts_on_soft_archived_at  (soft_archived_at)
 #  index_subaccounts_on_target_date       (target_date)
 #
 
 class BillReserve < Subaccount
+  PURPOSE = 'bill_reserve'
   belongs_to :bill
 end
