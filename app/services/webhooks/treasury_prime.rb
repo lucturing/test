@@ -62,6 +62,8 @@ module Webhooks
       elsif updatable_object.respond_to?(:update_from_source)
         updatable_object.update_from_source
       end
+
+      record.update(processed_at: Time.current)
     end
   end
 end
