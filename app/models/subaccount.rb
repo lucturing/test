@@ -47,8 +47,6 @@ class Subaccount < ApplicationRecord
   has_many :users, through: :account
   belongs_to :auto_source, class_name: 'Account', optional: true
   has_many :ledger_items
-  has_one :conversation, as: :source
-  has_many :comments, through: :conversation
   has_many :incoming_recurring_transfers,
            class_name: 'RecurringTransfer',
            as: :to
@@ -56,13 +54,11 @@ class Subaccount < ApplicationRecord
   validates_presence_of :purpose, :nickname, :creator_id
 
   scope :goal, -> { where(type: 'Goal') }
+  scope :bill_reserve, -> { where(type: 'BillReserve') }
   scope :active, -> { where(archived_at: nil, soft_archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
   scope :soft_archived,
         -> { where(archived_at: nil).where.not(soft_archived_at: nil) }
-
-  after_save :update_funding_options
-  after_create :update_autosave_after_completed
 
   delegate :bank_client, :external_id, to: :account
 
@@ -87,74 +83,9 @@ class Subaccount < ApplicationRecord
   end
 
   def can_transfer_to?(obj)
-    goal_user_ids = user_ids.map(&:to_s)
+    user_ids = user_ids.map(&:to_s)
     obj_user_ids = obj.user_ids.map(&:to_s)
-    goal_user_ids.to_set == obj_user_ids.to_set
-  end
-
-  def can_be_commented_on_by?(user)
-    user_ids.map(&:to_s).include?(user.id.to_s)
-  end
-
-  def convo_title
-    nickname
-  end
-
-  def completed?
-    completed_at.present?
-  end
-
-  def mark_complete
-    update(completed_at: Time.now.utc)
-  end
-
-  def mark_incomplete
-    update(completed_at: nil)
-  end
-
-  def notify_owners_of_target_reached
-    unless persisted? && target_amount_in_cents.to_i > 0 && funded_perc >= 100
-      return false
-    end
-    user_ids.map do |u_id|
-      ActivityEvent.create(
-        user_id: u_id.to_i,
-        event: Activity::Goals::TargetReached::EVENT,
-        meta: {
-          id: id
-        }
-      )
-    end
-  end
-
-  def funded_perc
-    return 100 if target_amount_in_cents.to_i == 0
-    ((balance_in_cents.to_f / target_amount_in_cents) * 100).to_i
-  end
-
-  def trigger_funding_level_check
-    return false if target_amount_in_cents.to_i == 0
-    if funded_perc >= 100
-      # inline
-      Goals::FundingNotifierJob.new.perform(id: id)
-    elsif funded_perc >= 25
-      # async
-      Goals::FundingNotifierJob.perform_later(id: id)
-    end
-  end
-
-  def update_funding_options
-    attr_names = %i[purpose emoji nickname balance_in_cents archived_at]
-    if attr_names.any? { |attr| saved_change_to_attribute?(attr) }
-      account.users.map do |user|
-        Notifications::Event.instrument(
-          Notifications::Event::FUNDING_OPTIONS_UPDATED,
-          account_id: account_id,
-          user_id: user.id,
-          async?: true
-        )
-      end
-    end
+    user_ids.to_set == obj_user_ids.to_set
   end
 
   def update_balance
@@ -172,11 +103,5 @@ class Subaccount < ApplicationRecord
       .order(created_at: :desc)
       .first
       &.ending_balance_in_cents || 0
-  end
-
-  def update_autosave_after_completed
-    if target_date.blank? && target_amount_in_cents.blank?
-      update(autosave_after_completed: true)
-    end
   end
 end
