@@ -77,7 +77,8 @@ RSpec.describe CardEvents::Processor do
           :decline,
           card: card,
           amount_in_cents: -30_00,
-          trace_id: '123abc'
+          trace_id: '123abc',
+          decline_reason: 'Invalid CVV'
         )
       end
 

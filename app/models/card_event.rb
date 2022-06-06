@@ -60,6 +60,17 @@ class CardEvent < ApplicationRecord
     pending: 'pending'
   }
 
+  NOTIFIABLE_DECLINE_REASONS = [
+    'Invalid CVV',
+    'Incorrect PIN',
+    'AVS Decline',
+    'Card Expiration Mismatch',
+    'Denied by Card Controls: Usage Limit Reached',
+    'Card Suspended',
+    'NSF',
+    'Card Not Active'
+  ]
+
   # Events we don't expect to see a corresponding tran for
   STANDALONE_EVENTS = [ACCOUNT_VERIFICATION, BALANCE_INQUIRY]
 
@@ -81,5 +92,9 @@ class CardEvent < ApplicationRecord
     return unless merchant.present?
 
     "#{merchant.city&.split(' ')&.map(&:capitalize)&.join(' ')}, #{merchant.state} #{merchant.postal_code} #{merchant.country}"
+  end
+
+  def notifiable?
+    decline_reason.in?(NOTIFIABLE_DECLINE_REASONS)
   end
 end

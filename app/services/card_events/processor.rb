@@ -7,6 +7,7 @@ module CardEvents
              :merchant_location,
              :denied?,
              :owner_notified_at,
+             :notifiable?,
              to: :card_event
 
     def initialize(account:, card_event:)
@@ -15,7 +16,7 @@ module CardEvents
     end
 
     def process(retry_async: true)
-      if denied? && owner_notified_at.nil?
+      if denied? && notifiable? && owner_notified_at.nil?
         ActivityEvent.create(
           user: card_event.card.user,
           event: Activity::CardEvents::Decline::EVENT,
