@@ -7,11 +7,9 @@ module CardEvents
       account = Account.find_by(id: account_id)
 
       if account.present? && card_event.present?
-        unless card_event.denied?
-          CardEvents::Processor
-            .new(account: account, card_event: card_event)
-            .process(retry_async: false)
-        end
+        CardEvents::Processor
+          .new(account: account, card_event: card_event)
+          .process(retry_async: false)
       else
         raise SafeJobRetryError.new
       end
