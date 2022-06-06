@@ -42,7 +42,6 @@ class Goal < Subaccount
   include FeatureAdoptionLevelable
 
   alias_attribute :goal_type, :purpose
-  has_many :user_goals
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
 

@@ -83,9 +83,9 @@ class Subaccount < ApplicationRecord
   end
 
   def can_transfer_to?(obj)
-    user_ids = user_ids.map(&:to_s)
+    owner_user_ids = user_ids.map(&:to_s)
     obj_user_ids = obj.user_ids.map(&:to_s)
-    user_ids.to_set == obj_user_ids.to_set
+    owner_user_ids.to_set == obj_user_ids.to_set
   end
 
   def update_balance
