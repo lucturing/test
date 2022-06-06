@@ -35,7 +35,7 @@ RSpec.describe Transfers::MetaDeriver do
       end
 
       it 'returns false if the account is ach trusted' do
-        expect(account).to receive(:ach_trusted?).and_return true
+        expect(account).to receive(:ach_trusted_at?).and_return true
         expect(subject.require_balance_check).to eq false
       end
     end

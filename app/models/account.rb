@@ -440,10 +440,6 @@ class Account < ApplicationRecord
     last_active_balance_date + 90.days
   end
 
-  def ach_trusted?
-    ach_trusted_at.present?
-  end
-
   #################
   #### ACTIONS ####
   #################

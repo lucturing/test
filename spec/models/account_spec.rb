@@ -512,17 +512,6 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  describe '#ach_trusted?' do
-    it 'returns false if timestamp isnt set' do
-      expect(account.ach_trusted?).to eq false
-    end
-
-    it 'returns true if set' do
-      account.update(ach_trusted_at: Time.current)
-      expect(account.ach_trusted?).to eq true
-    end
-  end
-
   describe '#update_trust_level' do
     it 'invokes the trust checker' do
       checker = Accounts::TrustChecker.new(account: account)

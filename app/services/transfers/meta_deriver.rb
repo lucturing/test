@@ -23,7 +23,7 @@ module Transfers
     end
 
     def require_balance_check
-      return false if account.ach_trusted?
+      return false if account.ach_trusted_at?
       return false unless from_type == 'Counterparty'
 
       Transfer

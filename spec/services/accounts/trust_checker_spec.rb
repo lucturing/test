@@ -32,7 +32,7 @@ RSpec.describe Accounts::TrustChecker do
           )
         end
       expect { subject.process }.to change(account, :ach_trusted_at).from(nil)
-      expect(account.ach_trusted?).to eq true
+      expect(account.ach_trusted_at?).to eq true
     end
   end
 end

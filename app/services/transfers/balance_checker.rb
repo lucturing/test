@@ -52,7 +52,7 @@ module Transfers
         # if in denylist, return true to cancel, if not, false to continue
 
         # This gets enabled eventually when we want to drop the hammer
-        # !transfer.account.ach_trusted?
+        # !transfer.account.ach_trusted_at?
         in_denylist?
       else
         # do not cancel
