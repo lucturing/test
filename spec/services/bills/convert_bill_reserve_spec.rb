@@ -44,6 +44,7 @@ RSpec.describe Bills::ConvertBillReserve do
 
       context 'bill has an archived bill reserve subaccount' do
         before { bill.bill_reserve.update(archived_at: Time.current) }
+
         it 'activates the existing bill reserve subaccount' do
           expect { subject.process }.to(
             change { bill.bill_reserve.reload.archived? }.from(true).to(false)
@@ -52,21 +53,62 @@ RSpec.describe Bills::ConvertBillReserve do
       end
 
       context 'bill has an active bill reserve subaccount' do
-        it 'does not create or modify any bill reserve subaccount'
+        it 'does not create or modify any bill reserve subaccount' do
+          expect { subject.process }.to_not(
+            change { BillReserve.all.reload.map(&:attributes) }
+          )
+        end
       end
     end
 
     context 'Bill is in manual reserve mode' do
+      let(:reserve_mode) { 'manual' }
+
       context 'bill does not have a bill reserve subaccount associated' do
-        it 'does not create or modify any bill reserve subaccount'
+        it 'does not create or modify any bill reserve subaccount' do
+          expect { subject.process }.to_not(
+            change { BillReserve.count }.from(0)
+          )
+        end
       end
 
       context 'bill has an archived bill reserve subaccount' do
-        it 'does not create or modify any bill reserve subaccount'
+        let!(:existing) do
+          create :bill_reserve, bill: bill, archived_at: Time.current
+        end
+
+        it 'does not create or modify any bill reserve subaccount' do
+          expect { subject.process }.to_not(
+            change { BillReserve.all.reload.map(&:attributes) }
+          )
+        end
       end
 
       context 'bill has an active bill reserve subaccount' do
-        it 'archives the existing bill reserve subaccount'
+        let!(:existing) do
+          create :bill_reserve,
+                 account: account,
+                 bill: bill,
+                 balance_in_cents: 200_00
+        end
+
+        it 'archives the existing bill reserve subaccount' do
+          expect { subject.process }.to(
+            change { bill.bill_reserve.reload.archived? }.from(false).to(true)
+          )
+        end
+
+        it 'moves $ back into ATS if necessary' do
+          expect { subject.process }.to(
+            change do
+              Transfer.where(
+                to: account,
+                from: bill.bill_reserve,
+                amount_in_cents: bill.bill_reserve.balance_in_cents
+              ).count
+            end.by(1)
+          )
+        end
       end
     end
   end

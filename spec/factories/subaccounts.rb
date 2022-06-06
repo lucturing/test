@@ -68,5 +68,9 @@ FactoryBot.define do
         end
       end
     end
+
+    factory :bill_reserve, class: 'BillReserve' do
+      nickname { 'A Bill' }
+    end
   end
 end

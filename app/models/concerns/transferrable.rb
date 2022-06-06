@@ -8,6 +8,7 @@ module Transferrable
       Counterparty
       Account
       InternalAccount
+      BillReserve
     ] unless defined?(PROCESSABLE_TYPES)
     ACH_KEY = 'ach' unless defined?(ACH_KEY)
     BOOK_KEY = LimitRestriction::BOOK_KEY unless defined?(BOOK_KEY)
