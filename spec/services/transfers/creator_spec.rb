@@ -343,12 +343,12 @@ RSpec.describe Transfers::Creator do
             process_on: Date.today.iso8601,
             process_now: true,
             notes: 'This is for my conscience',
-            include_bill_reserve: include_bill_reserve
+            include_smart_reserve_balance: include_smart_reserve_balance
           }
         end
 
-        context 'include_bill_reserve is false' do
-          let(:include_bill_reserve) { false }
+        context 'include_smart_reserve_balance is false' do
+          let(:include_smart_reserve_balance) { false }
 
           it 'does not create the transfer' do
             expect { subject.create }.to_not(change { Transfer.count })
@@ -367,8 +367,8 @@ RSpec.describe Transfers::Creator do
           end
         end
 
-        context 'include_bill_reserve is true' do
-          let(:include_bill_reserve) { true }
+        context 'include_smart_reserve_balance is true' do
+          let(:include_smart_reserve_balance) { true }
 
           it 'creates the transfer' do
             expect { subject.create }.to(change { Transfer.count }.by(1))

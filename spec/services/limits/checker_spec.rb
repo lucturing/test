@@ -196,7 +196,7 @@ RSpec.describe Limits::Checker do
                 to: to,
                 amount_in_cents: 14_00,
                 limit_type: limit_type,
-                include_bill_reserve: true,
+                include_smart_reserve_balance: true,
                 process_now: true
               )
             end
@@ -222,7 +222,7 @@ RSpec.describe Limits::Checker do
                 to: to,
                 amount_in_cents: 4_00,
                 limit_type: limit_type,
-                include_bill_reserve: true,
+                include_smart_reserve_balance: true,
                 process_now: true
               )
             end

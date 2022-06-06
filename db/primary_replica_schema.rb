@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_06_174654) do
+ActiveRecord::Schema.define(version: 2022_06_06_215737) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2243,7 +2243,7 @@ ActiveRecord::Schema.define(version: 2022_06_06_174654) do
     t.boolean "retry_on_cancel", default: false, null: false
     t.integer "original_transfer_id"
     t.datetime "reminder_sent_at"
-    t.boolean "include_bill_reserve"
+    t.boolean "include_smart_reserve_balance"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

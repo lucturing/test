@@ -133,7 +133,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
 
       it 'raises an error if the account + bill reserve has insufficient checking funds' do
         expect(account).to receive(:available_balance).and_return 0
-        a_to_g.update(include_bill_reserve: true)
+        a_to_g.update(include_smart_reserve_balance: true)
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
           'Available to Spend + your Bill Reserve balance is $0.00, and not enough for this transfer.'
