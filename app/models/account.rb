@@ -4,6 +4,7 @@
 #
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
+#  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
 #  bill_reserve_window_days                  :integer          default(14), not null
@@ -439,6 +440,10 @@ class Account < ApplicationRecord
     last_active_balance_date + 90.days
   end
 
+  def ach_trusted?
+    ach_trusted_at.present?
+  end
+
   #################
   #### ACTIONS ####
   #################
@@ -723,5 +728,9 @@ class Account < ApplicationRecord
       name: 'First_DD',
       target: 'firebase'
     )
+  end
+
+  def update_trust_level
+    Accounts::TrustChecker.new(account: self).process
   end
 end

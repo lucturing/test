@@ -1,9 +1,10 @@
 module Transfers
   class MetaDeriver
     ONE_INS_ID = 'ins_129417'
-    attr_reader :from_type, :from_id, :user, :requested_service
+    attr_reader :account, :from_type, :from_id, :user, :requested_service
 
     def initialize(
+      account:,
       from_type:,
       from_id:,
       user:,
@@ -13,6 +14,7 @@ module Transfers
       @from_id = from_id
       @user = user
       @requested_service = requested_service
+      @account = account
     end
 
     def derived_service
@@ -21,15 +23,17 @@ module Transfers
     end
 
     def require_balance_check
-      from_type == 'Counterparty' &&
-        Transfer
-          .where(
-            creator_id: [user.id, user.partner&.id].compact,
-            from_type: 'Counterparty',
-            service: derived_service
-          )
-          .not_canceled
-          .empty?
+      return false if account.ach_trusted?
+      return false unless from_type == 'Counterparty'
+
+      Transfer
+        .where(
+          creator_id: [user.id, user.partner&.id].compact,
+          from_type: 'Counterparty',
+          service: derived_service
+        )
+        .where(status: 'sent')
+        .empty?
     end
 
     private

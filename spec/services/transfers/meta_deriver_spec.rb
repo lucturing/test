@@ -2,9 +2,10 @@ require 'rails_helper'
 
 RSpec.describe Transfers::MetaDeriver do
   describe '#derive' do
+    let(:account) { create(:account) }
     let(:from_type) { Counterparty.name }
     let(:from_id) { cp.id }
-    let(:user) { create :user, :with_account }
+    let(:user) { account.users.first }
     let(:cp) { create :counterparty, creator: user }
     let(:requested_service) { Transfer::DEFAULT_SERVICE }
 
@@ -13,7 +14,8 @@ RSpec.describe Transfers::MetaDeriver do
         from_type: from_type,
         from_id: from_id,
         user: user,
-        requested_service: requested_service
+        requested_service: requested_service,
+        account: account
       )
     end
 
@@ -26,8 +28,14 @@ RSpec.describe Transfers::MetaDeriver do
         create :transfer,
                creator: user,
                from: cp,
-               to: user.accounts.last,
-               service: Transfer::DEFAULT_SERVICE
+               to: account,
+               service: Transfer::DEFAULT_SERVICE,
+               status: 'sent'
+        expect(subject.require_balance_check).to eq false
+      end
+
+      it 'returns false if the account is ach trusted' do
+        expect(account).to receive(:ach_trusted?).and_return true
         expect(subject.require_balance_check).to eq false
       end
     end
@@ -66,7 +74,7 @@ RSpec.describe Transfers::MetaDeriver do
 
         context 'incoming transfer(s) already exist' do
           let!(:preexisting) do
-            create :transfer, creator: user, from: cp, to: user.accounts.last
+            create :transfer, creator: user, from: cp, to: account
           end
 
           it 'returns standard service' do

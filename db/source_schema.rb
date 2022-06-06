@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_06_142104) do
+ActiveRecord::Schema.define(version: 2022_06_06_144909) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -144,6 +144,7 @@ ActiveRecord::Schema.define(version: 2022_06_06_142104) do
     t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
+    t.datetime "ach_trusted_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
