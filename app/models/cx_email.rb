@@ -74,7 +74,8 @@ class CxEmail < ApplicationRecord
         to: delivery_email,
         subject: subject,
         content: content,
-        attachments: cx_attachments
+        attachments: cx_attachments,
+        message_id: reply_token
       )
     update(
       status_code: response.code,
@@ -83,7 +84,6 @@ class CxEmail < ApplicationRecord
   end
 
   def delivery_email
-    return reply_token if reply_token
     ENV['SERVER_ENV'] == 'production' ? to : 'test+cxpreprod@askzeta.com'
   end
 
