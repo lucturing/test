@@ -18,6 +18,7 @@ module Activity
       card_activated: Activity::Cards::Activated,
       card_awaiting_activation: Activity::Cards::RemindToActivate,
       card_damaged: Activity::Cards::Damaged,
+      card_declined: Activity::CardEvents::Decline,
       card_frozen: Activity::Cards::Frozen,
       card_lost: Activity::Cards::Lost,
       card_unfrozen: Activity::Cards::Unfrozen,

@@ -321,7 +321,7 @@ RSpec.describe Transfers::Processor do
           autopay: true,
           counterparty:
             create(:counterparty, creator: user, context: 'paysomeone'),
-          from: account,
+          from: goal,
           creator: user
         )
       end
@@ -360,9 +360,6 @@ RSpec.describe Transfers::Processor do
             { id: rt.id, async: true }
           )
           .and_call_original
-        expect(Canary::Feeder).to receive(:trigger)
-          .with('recurring_transfers.next_instance_checker', { id: rt.id })
-          .and_call_original
         subject.process
       end
     end
@@ -376,12 +373,10 @@ RSpec.describe Transfers::Processor do
           amount_in_cents: 10_000,
           frequency: 'monthly',
           day_one: Date.current.day,
-          deleted_at: Time.now.utc
+          deleted_at: Time.current
         )
       xfer.update(recurring_transfer: rt)
-      expect(Canary::Feeder).to receive(:trigger)
-        .with('recurring_transfers.next_instance_checker', { id: rt.id })
-        .once
+      expect(Canary::Feeder).to_not receive(:trigger)
       subject.process
     end
 

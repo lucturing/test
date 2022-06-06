@@ -6,13 +6,16 @@
 #  amount_in_cents          :integer          not null
 #  atm_network              :string
 #  atm_network_fee_in_cents :integer
+#  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
+#  enriched_at              :datetime
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
 #  message_type             :string           not null
 #  network                  :string
 #  network_created_at       :datetime
+#  owner_notified_at        :datetime
 #  processor                :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
@@ -50,6 +53,25 @@ class CardEvent < ApplicationRecord
   REFUND_AUTH_REVERSAL = 'refund-auth-reversal'
   FORCE_CAPTURE = 'force-capture' # undocumented; refers to a withdrawal
 
+  STATUS_CODES = {
+    denied: 'denied',
+    approved: 'approved',
+    received: 'received',
+    timeout: 'timeout',
+    pending: 'pending'
+  }
+
+  NOTIFIABLE_DECLINE_REASONS = [
+    'Invalid CVV',
+    'Incorrect PIN',
+    'AVS Decline',
+    'Card Expiration Mismatch',
+    'Denied by Card Controls: Usage Limit Reached',
+    'Card Suspended',
+    'NSF',
+    'Card Not Active'
+  ]
+
   # Events we don't expect to see a corresponding tran for
   STANDALONE_EVENTS = [ACCOUNT_VERIFICATION, BALANCE_INQUIRY]
 
@@ -59,13 +81,21 @@ class CardEvent < ApplicationRecord
   belongs_to :card, optional: true
   has_one :user, through: :card
 
-  def denied?
-    status == 'denied'
+  alias_attribute :original_name, :clean_name
+
+  STATUS_CODES.map do |code, key|
+    define_method "#{code}?" do
+      status == key
+    end
   end
 
   def merchant_location
     return unless merchant.present?
 
     "#{merchant.city&.split(' ')&.map(&:capitalize)&.join(' ')}, #{merchant.state} #{merchant.postal_code} #{merchant.country}"
+  end
+
+  def notifiable?
+    decline_reason.in?(NOTIFIABLE_DECLINE_REASONS)
   end
 end
