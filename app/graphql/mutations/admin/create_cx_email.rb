@@ -75,7 +75,13 @@ module Mutations
             .first
 
         last_reply_token =
-          conversation.cx_emails.order(:created_at).last&.reply_token
+          conversation
+            .cx_emails
+            .where(context: zeta_context)
+            .order(:created_at)
+            .last
+            &.reply_token
+
         email =
           CxEmail.create(
             to: to,
