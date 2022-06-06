@@ -19,14 +19,20 @@ RSpec.describe Transfers::Creator do
       notes: 'This is for my conscience'
     }
   end
-  let(:account_balance) { 100_000 }
+  let(:account_balance) { 1000_00 }
+  let(:bill_reserve_balance) { 100_00 }
   let(:subject) { described_class.new(user: user, data: data) }
 
   before do
     Limits::Upserter.new(limited_object: account).process
     allow(Accounts::BalancePresenter).to receive(:new)
       .with(account: account)
-      .and_return(OpenStruct.new(available_checking_balance: account_balance))
+      .and_return(
+        OpenStruct.new(
+          checking_balance: account_balance + bill_reserve_balance,
+          available_checking_balance: account_balance
+        )
+      )
   end
 
   describe '#new' do
@@ -125,7 +131,7 @@ RSpec.describe Transfers::Creator do
           from_type: counterparty.class.to_s,
           to_id: to.id,
           to_type: to.class.to_s,
-          service: 'standard',
+          service: 'sameday',
           amount_in_cents: 10_000,
           process_on: Date.today.iso8601,
           notes: 'This is for my conscience'
@@ -138,7 +144,7 @@ RSpec.describe Transfers::Creator do
 
       it 'moves the process on if todays batch is already run' do
         BatchTracker.create!(
-          batch_type: 'standard_transfers',
+          batch_type: 'sameday_transfers',
           schedule_date: Date.today
         )
         expect(subject.transfer.process_on).to eq Date.parse(
@@ -148,7 +154,7 @@ RSpec.describe Transfers::Creator do
 
       it 'doesnt move the process on if a different batch has already run today' do
         BatchTracker.create!(
-          batch_type: 'sameday_transfers',
+          batch_type: 'standard_transfers',
           schedule_date: Date.today
         )
         expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
@@ -323,6 +329,52 @@ RSpec.describe Transfers::Creator do
              { field: 'creator_id', error: "can't be blank" },
              { field: 'creator_type', error: "can't be blank" }
            ]
+      end
+
+      context 'when ATS is insufficient but ATS + Bill Reserve is sufficient' do
+        let(:data) do
+          {
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: to.id,
+            to_type: 'Goal',
+            service: 'standard',
+            amount_in_cents: 1005_00,
+            process_on: Date.today.iso8601,
+            process_now: true,
+            notes: 'This is for my conscience',
+            include_bill_reserve: include_bill_reserve
+          }
+        end
+
+        context 'include_bill_reserve is false' do
+          let(:include_bill_reserve) { false }
+
+          it 'does not create the transfer' do
+            expect { subject.create }.to_not(change { Transfer.count })
+            expect(subject.transfer).to_not be_persisted
+          end
+
+          it 'populates validation errors' do
+            subject.create
+            expect(subject.errors).to eq [
+                 {
+                   error:
+                     'Available to Spend balance is $1,000.00, and not enough for this transfer.',
+                   field: 'amount_in_cents'
+                 }
+               ]
+          end
+        end
+
+        context 'include_bill_reserve is true' do
+          let(:include_bill_reserve) { true }
+
+          it 'creates the transfer' do
+            expect { subject.create }.to(change { Transfer.count }.by(1))
+            expect(subject.transfer).to be_persisted
+          end
+        end
       end
 
       context 'with disbursements' do

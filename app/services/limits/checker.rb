@@ -9,6 +9,7 @@ module Limits
                 :amount_in_cents,
                 :errors,
                 :process_now,
+                :include_bill_reserve,
                 :obj_id_being_edited
 
     def initialize(
@@ -18,6 +19,7 @@ module Limits
       date: Date.current,
       amount_in_cents:,
       process_now:,
+      include_bill_reserve: false,
       obj_id_being_edited: nil
     )
       @from = from
@@ -26,6 +28,7 @@ module Limits
       @amount_in_cents = amount_in_cents
       @date = date
       @process_now = process_now
+      @include_bill_reserve = include_bill_reserve
       @obj_id_being_edited = obj_id_being_edited
       @errors = []
       validate
@@ -59,7 +62,8 @@ module Limits
         account: fake.account,
         from: from,
         process_now: process_now,
-        ignored_object_ids: [obj_id_being_edited]
+        ignored_object_ids: [obj_id_being_edited],
+        include_bill_reserve: include_bill_reserve
       )
     end
 
@@ -140,7 +144,7 @@ module Limits
     private
 
     def nsf_copy
-      "#{from.nickname} balance is #{
+      "#{from.nickname}#{include_bill_reserve ? ' + your Bill Reserve' : ''} balance is #{
         cents_to_dollars_string(available_from_balance)
       }, and not enough to send this #{payment_method} today."
     end
@@ -188,8 +192,12 @@ module Limits
     def available_from_balance
       @available_from_balance ||=
         if from.is_a?(Account)
-          Accounts::BalancePresenter.new(account: from)
-            .available_checking_balance
+          bal_presenter = Accounts::BalancePresenter.new(account: from)
+          if include_bill_reserve
+            bal_presenter.checking_balance
+          else
+            bal_presenter.available_checking_balance
+          end
         elsif from.is_a?(Subaccount)
           from.balance_in_cents
         else

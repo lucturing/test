@@ -131,6 +131,15 @@ RSpec.describe Transfers::Handlers::InternalBook do
         )
       end
 
+      it 'raises an error if the account + bill reserve has insufficient checking funds' do
+        expect(account).to receive(:available_balance).and_return 0
+        a_to_g.update(include_bill_reserve: true)
+        expect { subject.validate_transfer }.to raise_error(
+          InsufficientGoalFundsError,
+          'Available to Spend + your Bill Reserve balance is $0.00, and not enough for this transfer.'
+        )
+      end
+
       it 'doesnt raise an error if the account has enough checking funds and is eligible to transfer to the target' do
         expect_any_instance_of(Accounts::Balance).to receive(
           :fetch

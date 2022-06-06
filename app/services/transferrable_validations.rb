@@ -168,7 +168,12 @@ module TransferrableValidations
   def from_balance_in_cents
     @from_balance_in_cents ||=
       if from.is_a?(Account)
-        Accounts::BalancePresenter.new(account: from).available_checking_balance
+        bal_presenter = Accounts::BalancePresenter.new(account: from)
+        if include_bill_reserve
+          bal_presenter.checking_balance
+        else
+          bal_presenter.available_checking_balance
+        end
       elsif from.is_a?(Subaccount)
         from.balance_in_cents
       else

@@ -15,6 +15,7 @@ module Transfers
              :service,
              :process_on,
              :process_now,
+             :include_bill_reserve,
              to: :data
 
     alias transfer obj

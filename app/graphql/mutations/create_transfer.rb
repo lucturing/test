@@ -68,6 +68,14 @@ module Mutations
              required: false,
              description:
                'The ID of a Transfer that instigated the user to retry the transfer'
+    argument :include_bill_reserve,
+             Boolean,
+             required: false,
+             description: <<~DESC.squish
+               Applies only to transfers from Available to Spend. Whether or 
+               not to include funds in the Bill Reserve in the reckoning when 
+               validating & processing this transfer.'
+             DESC
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -86,7 +94,8 @@ module Mutations
       context: 'transfer',
       notes: nil,
       memo: nil,
-      original_transfer_id: nil
+      original_transfer_id: nil,
+      include_bill_reserve: false
     )
       unless current_user
         return(
@@ -110,7 +119,8 @@ module Mutations
         notes: notes,
         memo: memo,
         service: service,
-        original_transfer_id: original_transfer_id
+        original_transfer_id: original_transfer_id,
+        include_bill_reserve: include_bill_reserve
       }
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create

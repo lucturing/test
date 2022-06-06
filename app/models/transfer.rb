@@ -21,6 +21,7 @@
 #  from_balance_in_cents_at_create :integer
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
+#  include_bill_reserve            :boolean
 #  is_account_funding_transfer     :boolean          default(FALSE), not null
 #  limit_type                      :string
 #  memo                            :string
