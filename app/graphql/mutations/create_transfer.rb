@@ -97,14 +97,6 @@ module Mutations
         )
       end
 
-      meta_deriver =
-        ::Transfers::MetaDeriver.new(
-          from_type: from_type,
-          from_id: from_id,
-          user: current_user,
-          requested_service: service
-        )
-
       data = {
         amount_in_cents: amount_in_cents,
         from_type: from_type,
@@ -113,12 +105,11 @@ module Mutations
         to_id: to_id,
         process_on: process_on.presence || process_at,
         process_now: process_now,
-        service: meta_deriver.derived_service,
         disbursements: disbursements,
         context: context,
         notes: notes,
         memo: memo,
-        require_balance_check: meta_deriver.require_balance_check,
+        service: service,
         original_transfer_id: original_transfer_id
       }
       creator = Transfers::Creator.new(data: data, user: current_user)

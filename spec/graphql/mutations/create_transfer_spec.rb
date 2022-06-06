@@ -86,7 +86,7 @@ describe Mutations::CreateTransfer do
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
           user: user,
-          data: args.merge(service: 'sameday', require_balance_check: true)
+          data: args
         ).and_return creator
         subject.resolve(args)
       end
@@ -99,7 +99,7 @@ describe Mutations::CreateTransfer do
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
           user: user,
-          data: args.merge(require_balance_check: true)
+          data: args
         ).and_return creator
         subject.resolve(args)
       end

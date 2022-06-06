@@ -1,5 +1,7 @@
 module Transfers
   class CanceledRetrier
+    AUTO_RETRY_LIMIT = 2 # 3 total instances: orig, child1, child2. if child2 fails, thats it
+
     RETRY_CODES = [
       Transfer::PLAID_AUTO_VERIF_FAILED_CODE,
       Transfer::PLAID_VERIFIED_BUT_CANCELED_CODE,
@@ -16,6 +18,10 @@ module Transfers
     def process
       validate_retry_ability
       return false if errors.present?
+      unless should_retry?
+        @errors << 'This transfer exhausted its retry limit.'
+        return false
+      end
 
       @new_transfer =
         Transfer.new(
@@ -36,7 +42,7 @@ module Transfers
           recurring_transfer: transfer.recurring_transfer,
           root_adjustment: transfer.root_adjustment,
           original_transfer: transfer,
-          retry_on_cancel: false
+          retry_on_cancel: true
         )
       new_transfer.process_on =
         BankingDaysFrom.new(from: transfer.process_on, days_to_add: 1).calculate
@@ -58,6 +64,21 @@ module Transfers
       end
     end
 
+    def should_retry?
+      # get all the transfers up the retry hierarchy
+      # then check the count of those transfers against the limit
+      chain = [transfer.original_transfer]
+      to_walk = chain.last
+      check_limit = AUTO_RETRY_LIMIT + 1
+      while to_walk && check_limit <= check_limit
+        chain << to_walk&.original_transfer
+        to_walk = chain.last
+        check_limit += 1
+      end
+
+      chain.compact.count <= AUTO_RETRY_LIMIT
+    end
+
     def validate_retry_ability
       unless transfer.retry_on_cancel
         @errors << 'Transfer must be flagged for retry to be retried.'
@@ -74,7 +95,7 @@ module Transfers
 
       @errors << 'Cannot retry a wire transfer' if transfer.provider == 'wire'
 
-      if transfer.provider == 'on-demand'
+      if transfer.service == 'on-demand'
         @errors <<
           'Cannot retry an on-demand transfer. Handle the existing instead.'
       end

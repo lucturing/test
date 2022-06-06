@@ -4,6 +4,7 @@
 #
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
+#  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
 #  bill_reserve_window_days                  :integer          default(14), not null

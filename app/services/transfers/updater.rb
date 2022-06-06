@@ -100,6 +100,8 @@ module Transfers
       elsif transfer.status.in?(%w[expired stop_payment dishonored])
         handle_check_refund
       end
+
+      transfer.account.update_trust_level
     end
 
     def handle_sent

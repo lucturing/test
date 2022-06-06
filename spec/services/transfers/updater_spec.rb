@@ -237,6 +237,13 @@ RSpec.describe Transfers::Updater do
         subject.process
       end
 
+      it 'triggers an account trust update' do
+        allow(subject).to receive(:treasury_data).and_return success_response
+        expect(transfer.account).to receive(:update_trust_level)
+          .and_call_original
+        subject.process
+      end
+
       it 'triggers the error responder when moving from sent to error' do
         transfer.update(status: 'sent')
         allow(subject).to receive(:treasury_data).and_return OpenStruct.new(

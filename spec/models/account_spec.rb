@@ -4,6 +4,7 @@
 #
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
+#  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
 #  bill_reserve_window_days                  :integer          default(14), not null
@@ -508,6 +509,17 @@ RSpec.describe Account, type: :model do
 
     it 'returns the stringified % with 2 decimal places of the apy' do
       expect(account.apy_string).to eq '0.20'
+    end
+  end
+
+  describe '#update_trust_level' do
+    it 'invokes the trust checker' do
+      checker = Accounts::TrustChecker.new(account: account)
+      expect(checker).to receive(:process)
+      expect(Accounts::TrustChecker).to receive(:new).with(
+        account: account
+      ).and_return checker
+      account.update_trust_level
     end
   end
 end
