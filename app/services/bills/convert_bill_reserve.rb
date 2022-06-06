@@ -8,12 +8,19 @@ module Bills
       @errors = []
     end
 
-    def process
-      if bill.smart_reserve?
-        disable_bill_reserve_subaccount
-      elsif bill.manual_reserve?
-        enable_bill_reserve_subaccount
+    def process(count: 0)
+      RedisMutex.with_lock("#{self.class.name}.process.#{bill.id}") do
+        if bill.reload.smart_reserve?
+          disable_bill_reserve_subaccount
+        elsif bill.manual_reserve?
+          enable_bill_reserve_subaccount
+        end
       end
+    rescue RedisMutex::LockError => err
+      # Try up to 3 times; if this fails something is causing serious race conditions
+      raise err if count >= 3
+
+      process(count: count + 1)
     end
 
     private

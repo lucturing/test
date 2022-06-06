@@ -47,7 +47,7 @@ module Subaccounts
           creator: archiver,
           from: subaccount,
           to: primary_account,
-          service: 'standard',
+          service: ::Transfer::ON_DEMAND_SERVICE,
           skip_notifications: skip_notifications
         )
       Transfers::Processor.new(transfer: xfer).process
