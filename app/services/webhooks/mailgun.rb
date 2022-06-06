@@ -20,7 +20,7 @@ module Webhooks
     end
 
     def reply_token
-      data['Message-Id']
+      data['In-Reply-To']
     end
 
     def context
