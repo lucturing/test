@@ -9,6 +9,7 @@
 #  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
+#  enriched_at              :datetime
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
 #  message_type             :string           not null

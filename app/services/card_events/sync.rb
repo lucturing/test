@@ -16,7 +16,10 @@ module CardEvents
         @card_events << ce if ce.persisted?
       end
 
-      enrichment = Transactions::Bureau.new.enrich(data: card_events)
+      enrichment =
+        Transactions::Bureau.new.enrich(
+          data: card_events.select { |ce| !ce.enriched_at }
+        )
       if enrichment.status == 200
         enrichment.data.map do |ce_data|
           next unless ce_data && ce_data.id
@@ -25,7 +28,8 @@ module CardEvents
           selected&.update(
             clean_name:
               ce_data.vendor_name ||
-                ce_data.clean_name.split(' ').map(&:capitalize).join(' ')
+                ce_data.clean_name.split(' ').map(&:capitalize).join(' '),
+            enriched_at: Time.current
           )
         end
       end
