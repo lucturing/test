@@ -73,6 +73,8 @@ class Types::MutationType < Types::BaseObject
   field :mark_alerts_read, mutation: Mutations::MarkAlertsRead
   field :mark_async_client_events, mutation: Mutations::MarkAsyncClientEvents
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
+  field :record_apple_pay_token, mutation: Mutations::RecordApplePayToken
+  field :record_google_pay_token, mutation: Mutations::RecordGooglePayToken
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
   field :relink_plaid_item, mutation: Mutations::RelinkPlaidItem
   field :remove_asset, mutation: Mutations::RemoveAsset

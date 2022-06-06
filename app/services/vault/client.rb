@@ -14,8 +14,10 @@ module Vault
       health_check_api.online?
     end
 
-    # rename to tp_adapter? Move sardine out?
-    def adapter
+    #################
+    #    Adapters   #
+    #################
+    def treasury_adapter
       @adapter ||=
         (context == TP_FBO_KEY ? Adapters::Fbo.new : Adapters::Miser.new)
           .adapter
@@ -23,6 +25,40 @@ module Vault
 
     def box_adapter
       @box_adapter ||= Adapters::Box.adapter
+    end
+
+    def sardine_adapter
+      @sardine_adapter ||= Adapters::SardineApi.adapter
+    end
+
+    #################
+    #     APIs      #
+    #################
+    def account_api
+      @account_api ||=
+        Interfaces::Treasury::Account.new(client: treasury_adapter)
+    end
+
+    def ach_api
+      @ach_api ||= Interfaces::Treasury::Ach.new(client: treasury_adapter)
+    end
+
+    def apply_api
+      @apply_api ||= Interfaces::Treasury::Apply.new(client: treasury_adapter)
+    end
+
+    def bill_counterparty_api
+      @bill_counterparty_api ||=
+        Interfaces::Treasury::BillCounterparty.new(client: treasury_adapter)
+    end
+
+    def bill_payment_api
+      @bill_payment_api ||=
+        Interfaces::Treasury::BillPayment.new(client: treasury_adapter)
+    end
+
+    def book_api
+      @book_api ||= Interfaces::Treasury::Book.new(client: treasury_adapter)
     end
 
     def box_folder_api
@@ -34,8 +70,70 @@ module Vault
         Interfaces::Box::FileRequest.new(client: box_adapter)
     end
 
-    def sardine_adapter
-      @sardine_adapter ||= Adapters::SardineApi.adapter
+    def digital_wallet_api
+      @digitial_wallet_api ||=
+        Interfaces::Treasury::DigitalWallet.new(client: treasury_adapter)
+    end
+
+    def card_api
+      @card_api ||= Interfaces::Treasury::Card.new(client: treasury_adapter)
+    end
+
+    def card_event_api
+      @card_api ||=
+        Interfaces::Treasury::CardEvent.new(client: treasury_adapter)
+    end
+
+    def card_product_api
+      @card_product_api ||=
+        Interfaces::Treasury::CardProduct.new(client: treasury_adapter)
+    end
+
+    def check_api
+      @check_api ||= Interfaces::Treasury::Check.new(client: treasury_adapter)
+    end
+
+    def check_deposit_api
+      @check_deposit_api ||=
+        Interfaces::Treasury::CheckDeposit.new(client: treasury_adapter)
+    end
+
+    def counterparty_api
+      @counterparty_api ||=
+        Interfaces::Treasury::Counterparty.new(client: treasury_adapter)
+    end
+
+    def file_api
+      @file_api ||= Interfaces::Treasury::File.new(client: treasury_adapter)
+    end
+
+    def health_check_api
+      @uptime_api ||=
+        Vault::Interfaces::Treasury::HealthCheck.new(client: treasury_adapter)
+    end
+
+    def kyc_api
+      @kyc_api ||=
+        Vault::Interfaces::Treasury::Kyc.new(client: treasury_adapter)
+    end
+
+    def merchant_api
+      @merchant_api ||=
+        Interfaces::Treasury::Merchant.new(client: treasury_adapter)
+    end
+
+    def merchant_hold_api
+      @merchant_hold_api ||=
+        Interfaces::Treasury::MerchantHold.new(client: treasury_adapter)
+    end
+
+    def person_application_api
+      @person_application_api ||=
+        Interfaces::Treasury::PersonApplication.new(client: treasury_adapter)
+    end
+
+    def person_api
+      @person_api ||= Interfaces::Treasury::Person.new(client: treasury_adapter)
     end
 
     def sardine_bank_api
@@ -63,101 +161,18 @@ module Vault
         Interfaces::Sardine::Sanctions.new(client: sardine_adapter)
     end
 
-    def account_api
-      @account_api ||= Interfaces::Treasury::Account.new(client: adapter)
-    end
-
-    def ach_api
-      @ach_api ||= Interfaces::Treasury::Ach.new(client: adapter)
-    end
-
-    def apply_api
-      @apply_api ||= Interfaces::Treasury::Apply.new(client: adapter)
-    end
-
-    def bill_counterparty_api
-      @bill_counterparty_api ||=
-        Interfaces::Treasury::BillCounterparty.new(client: adapter)
-    end
-
-    def bill_payment_api
-      @bill_payment_api ||=
-        Interfaces::Treasury::BillPayment.new(client: adapter)
-    end
-
-    def book_api
-      @book_api ||= Interfaces::Treasury::Book.new(client: adapter)
-    end
-
-    def card_api
-      @card_api ||= Interfaces::Treasury::Card.new(client: adapter)
-    end
-
-    def card_event_api
-      @card_api ||= Interfaces::Treasury::CardEvent.new(client: adapter)
-    end
-
-    def card_product_api
-      @card_product_api ||=
-        Interfaces::Treasury::CardProduct.new(client: adapter)
-    end
-
-    def check_api
-      @check_api ||= Interfaces::Treasury::Check.new(client: adapter)
-    end
-
-    def check_deposit_api
-      @check_deposit_api ||=
-        Interfaces::Treasury::CheckDeposit.new(client: adapter)
-    end
-
-    def counterparty_api
-      @counterparty_api ||=
-        Interfaces::Treasury::Counterparty.new(client: adapter)
-    end
-
-    def file_api
-      @file_api ||= Interfaces::Treasury::File.new(client: adapter)
-    end
-
-    def health_check_api
-      @uptime_api ||=
-        Vault::Interfaces::Treasury::HealthCheck.new(client: adapter)
-    end
-
-    def kyc_api
-      @kyc_api ||= Vault::Interfaces::Treasury::Kyc.new(client: adapter)
-    end
-
-    def merchant_api
-      @merchant_api ||= Interfaces::Treasury::Merchant.new(client: adapter)
-    end
-
-    def merchant_hold_api
-      @merchant_hold_api ||=
-        Interfaces::Treasury::MerchantHold.new(client: adapter)
-    end
-
-    def person_application_api
-      @person_application_api ||=
-        Interfaces::Treasury::PersonApplication.new(client: adapter)
-    end
-
-    def person_api
-      @person_api ||= Interfaces::Treasury::Person.new(client: adapter)
-    end
-
     def statement_api
-      @statement_api ||= Interfaces::Treasury::Statement.new(client: adapter)
+      @statement_api ||=
+        Interfaces::Treasury::Statement.new(client: treasury_adapter)
     end
 
     def transaction_api
       @transaction_api ||=
-        Interfaces::Treasury::Transaction.new(client: adapter)
+        Interfaces::Treasury::Transaction.new(client: treasury_adapter)
     end
 
     def wire_api
-      @wire_api ||= Interfaces::Treasury::Wire.new(client: adapter)
+      @wire_api ||= Interfaces::Treasury::Wire.new(client: treasury_adapter)
     end
   end
 end
