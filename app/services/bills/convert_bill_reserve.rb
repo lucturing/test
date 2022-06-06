@@ -10,9 +10,9 @@ module Bills
 
     def process
       if bill.smart_reserve?
-        enable_bill_reserve_subaccount
-      elsif bill.manual_reserve?
         disable_bill_reserve_subaccount
+      elsif bill.manual_reserve?
+        enable_bill_reserve_subaccount
       end
     end
 

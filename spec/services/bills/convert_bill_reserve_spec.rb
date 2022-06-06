@@ -21,8 +21,8 @@ RSpec.describe Bills::ConvertBillReserve do
   let(:subject) { described_class.new(bill: bill) }
 
   describe '#process' do
-    context 'Bill is in smart reserve mode' do
-      let(:reserve_mode) { 'smart' }
+    context 'Bill is in manual reserve mode' do
+      let(:reserve_mode) { 'manual' }
 
       context 'bill does not have a bill reserve subaccount associated' do
         before { bill.bill_reserve.destroy! }
@@ -61,8 +61,8 @@ RSpec.describe Bills::ConvertBillReserve do
       end
     end
 
-    context 'Bill is in manual reserve mode' do
-      let(:reserve_mode) { 'manual' }
+    context 'Bill is in smart reserve mode' do
+      let(:reserve_mode) { 'smart' }
 
       context 'bill does not have a bill reserve subaccount associated' do
         it 'does not create or modify any bill reserve subaccount' do
