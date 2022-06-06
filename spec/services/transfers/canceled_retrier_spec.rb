@@ -4,7 +4,7 @@ RSpec.describe Transfers::CanceledRetrier do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:cp) { create(:counterparty, account: account, creator: user) }
-  let(:xfer) do
+  let!(:xfer) do
     create :transfer,
            creator: user,
            account: account,
@@ -16,6 +16,62 @@ RSpec.describe Transfers::CanceledRetrier do
   end
 
   subject { described_class.new(transfer: xfer) }
+
+  describe '#process' do
+    it 'checks the ability of the transfer to retry' do
+      expect(subject).to receive(:validate_retry_ability)
+      subject.process
+    end
+
+    it 'halts execution if the retry ability has an error' do
+      xfer.update(cancelation_code: 'unknown')
+      expect { subject.process }.to_not change(Transfer, :count)
+    end
+
+    it 'halts execution if the transfer series has exhausted its retry count' do
+      expect(subject).to receive(:should_retry?).and_return false
+      expect { subject.process }.to_not change(Transfer, :count)
+      expect(subject.errors).to be_present
+    end
+
+    it 'creates a new transfer mimicing the original but for the next business day' do
+      d = Date.parse('2022-06-03')
+      xfer.update(process_on: d)
+      Timecop.freeze(d) do
+        expect { subject.process }.to change(Transfer, :count).by(1)
+      end
+
+      new_attrs =
+        subject.new_transfer.attributes.except(
+          'created_at',
+          'updated_at',
+          'id',
+          'processed_at',
+          'status',
+          'cancelation_code',
+          'completion_estimate',
+          'idempotency_key'
+        )
+      old_attrs =
+        xfer.attributes.except(
+          'created_at',
+          'updated_at',
+          'id',
+          'processed_at',
+          'status',
+          'cancelation_code',
+          'completion_estimate',
+          'idempotency_key'
+        )
+      expected =
+        old_attrs.merge(
+          'process_on' => Date.parse('2022-06-06'),
+          'retry_on_cancel' => true,
+          'original_transfer_id' => xfer.id
+        )
+      expect(new_attrs).to eq expected
+    end
+  end
 
   describe '#validate_retry_ability' do
     it 'doesnt record errors if valid' do
