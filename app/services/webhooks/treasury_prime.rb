@@ -29,7 +29,18 @@ module Webhooks
         elsif event == 'billpay_rule.update'
           # nothing atm
         elsif event == 'card_event.create'
-          Card.find_by(tp_id: obj_id).account
+          if HiddenTemple::Client.online?
+            Card.find_by(tp_id: obj_id).account
+          else
+            tp_card_id =
+              Vault::Client
+                .new(context: 'fbo')
+                .card_event_api
+                .find(id: obj_id)
+                &.data
+                &.card_id
+            Card.find_by(tp_id: tp_card_id).account if tp_card_id
+          end
         elsif event == 'check_deposit.update'
           CheckDeposit.find_by(tp_id: obj_id)
         elsif event == 'counterparty.update'
@@ -62,8 +73,6 @@ module Webhooks
       elsif updatable_object.respond_to?(:update_from_source)
         updatable_object.update_from_source
       end
-
-      record.update(processed_at: Time.current)
     end
   end
 end
