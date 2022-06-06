@@ -9,6 +9,7 @@
 #  delivered_at    :datetime
 #  direction       :string           not null
 #  from            :string           not null
+#  reply_token     :string
 #  sender_type     :string
 #  status_code     :integer
 #  subject         :string           not null
@@ -82,6 +83,7 @@ class CxEmail < ApplicationRecord
   end
 
   def delivery_email
+    return reply_token if reply_token
     ENV['SERVER_ENV'] == 'production' ? to : 'test+cxpreprod@askzeta.com'
   end
 

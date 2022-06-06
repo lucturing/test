@@ -9,6 +9,7 @@
 #  delivered_at    :datetime
 #  direction       :string           not null
 #  from            :string           not null
+#  reply_token     :string
 #  sender_type     :string
 #  status_code     :integer
 #  subject         :string           not null
