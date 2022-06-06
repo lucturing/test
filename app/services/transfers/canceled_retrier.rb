@@ -69,9 +69,11 @@ module Transfers
       # then check the count of those transfers against the limit
       chain = [transfer.original_transfer]
       to_walk = chain.last
-      while to_walk
+      check_limit = AUTO_RETRY_LIMIT + 1
+      while to_walk && check_limit <= check_limit
         chain << to_walk&.original_transfer
         to_walk = chain.last
+        check_limit += 1
       end
 
       chain.compact.count <= AUTO_RETRY_LIMIT
