@@ -74,6 +74,13 @@ module Mutations
             .order(:created_at)
             .first
 
+        last_reply_token =
+          conversation
+            .cx_emails
+            .where(context: zeta_context)
+            .order(:created_at)
+            .last
+            &.reply_token
         email =
           CxEmail.create(
             to: to,
@@ -84,7 +91,8 @@ module Mutations
             conversation_id: conversation&.id,
             sender: current_admin,
             direction: 'outbound',
-            root_email_id: root_email_id ? root_email_id : root_email
+            root_email_id: root_email_id ? root_email_id : root_email,
+            reply_token: last_reply_token
           )
 
         if email.persisted?
