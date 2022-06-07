@@ -32,7 +32,7 @@ module Resolvers
                 starts_on: Date.parse(starts_on)
               )
           )
-          .list
+          .list(limit: stops_on ? Date.parse(stops_on) : nil)
           .sort
 
       set = set.reject { |d| d >= Date.parse(stops_on) }.sort if stops_on

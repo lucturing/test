@@ -124,19 +124,21 @@ class RecurringSchedule
     end
   end
 
-  def list(limit: 1.year.from_now)
+  def list(limit: nil)
     full_list(limit: limit).reject { |d| d < Date.current }.sort
   end
 
-  def full_list(limit: 1.year.from_now)
+  def full_list(limit: nil)
     dates = []
     adjusted_limit =
-      if frequency == 'semi_yearly'
+      if limit
+        limit
+      elsif frequency == 'semi_yearly'
         2.years.from_now
       elsif frequency == 'yearly'
         10.years.from_now
       else
-        limit
+        1.year.from_now
       end
 
     if frequency.in? %w[semi_monthly semi_yearly]

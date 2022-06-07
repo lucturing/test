@@ -18,6 +18,17 @@ describe Resolvers::RecurringSchedule do
         ).to eq %w[2022-06-07 2022-07-07 2022-08-07]
       end
     end
+
+    it 'exceeds the nominal schedule range for a far out stopsOn date' do
+      Timecop.freeze(Date.parse('2022-06-07 00:00:00')) do
+        expect(
+          subject
+            .resolve(day_one: 7, frequency: 'monthly', stops_on: '2065-09-20')
+            .last
+            .strftime('%Y-%m-%d')
+        ).to eq '2065-09-07'
+      end
+    end
   end
 
   describe 'integration' do
