@@ -7,19 +7,22 @@ module Limits
                   :velocities,
                   :from,
                   :process_now,
-                  :ignored_object_ids
+                  :ignored_object_ids,
+                  :include_smart_reserve_balance
 
       def initialize(
         account:,
         process_now: false,
         from: nil,
-        ignored_object_ids: []
+        ignored_object_ids: [],
+        include_smart_reserve_balance: false
       )
         @account = account
         @process_now = process_now
         @from = from || account
         @errors = []
         @ignored_object_ids = ignored_object_ids
+        @include_smart_reserve_balance = include_smart_reserve_balance
         @velocities = {}
       end
 
@@ -83,8 +86,12 @@ module Limits
       def from_balance_in_cents
         @from_balance_in_cents ||=
           if process_now && from.is_a?(Account)
-            Accounts::BalancePresenter.new(account: account)
-              .available_checking_balance
+            bal_presenter = Accounts::BalancePresenter.new(account: account)
+            if include_smart_reserve_balance
+              bal_presenter.checking_balance
+            else
+              bal_presenter.available_checking_balance
+            end
           elsif from.is_a?(Account)
             Accounts::BalancePresenter.new(account: account).balance
           elsif process_now && from.is_a?(Subaccount)

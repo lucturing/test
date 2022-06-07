@@ -22,7 +22,8 @@ describe Mutations::CreateTransfer do
       context: 'transfer',
       notes: 'Hello darkness my old friend',
       memo: 'imagine that',
-      original_transfer_id: nil
+      original_transfer_id: nil,
+      include_smart_reserve_balance: true
     }
   end
 
@@ -52,6 +53,20 @@ describe Mutations::CreateTransfer do
       it 'returns the expected recurring transfer if valid and persisted' do
         resp = subject.resolve(args)
         expect(resp.transfer).to_not be_nil
+        expect(resp.transfer).to have_attributes(
+          amount_in_cents: 10_000,
+          from_id: from.id,
+          from_type: from.class.to_s,
+          to_id: to.id,
+          to_type: to.class.to_s,
+          process_now: false,
+          disbursements: [],
+          context: 'transfer',
+          notes: 'Hello darkness my old friend',
+          memo: 'imagine that',
+          original_transfer_id: nil,
+          include_smart_reserve_balance: true
+        )
         expect(resp.errors).to be_empty
       end
 
@@ -232,6 +247,7 @@ describe Mutations::CreateTransfer do
             service
             processAt
             processOn
+            includeSmartReserveBalance
             status
             notes
             from {
@@ -332,6 +348,7 @@ describe Mutations::CreateTransfer do
         expect(xfer).to be_present
         expect(xfer['id']).to_not eq nil
         expect(xfer['amountInCents']).to eq 10_000
+        expect(xfer['includeSmartReserveBalance']).to be false
         expect(xfer['service']).to eq 'sameday'
         expect(xfer['processAt']).to eq Date.current&.iso8601
         expect(xfer['processOn']).to eq Date.current&.iso8601
