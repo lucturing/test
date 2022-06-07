@@ -16,6 +16,7 @@
 #  month_two                       :integer
 #  name                            :string           not null
 #  notes                           :text
+#  reserve_mode                    :string           default("smart"), not null
 #  source_type                     :string
 #  split_data                      :jsonb            not null
 #  starts_on                       :date             not null
@@ -69,6 +70,7 @@ class Bill < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments
+  has_one :bill_reserve
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
 
@@ -83,6 +85,7 @@ class Bill < ApplicationRecord
   validates_presence_of :counterparty, :from, if: :autopay?
 
   after_create :create_upcoming_payments
+  after_save :update_bill_reserve if :saved_change_to_reserve_mode?
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :active, -> { where(deleted_at: nil) }
@@ -91,6 +94,18 @@ class Bill < ApplicationRecord
 
   def active?
     deleted_at.nil?
+  end
+
+  def smart_reserve?
+    reserve_mode == 'smart'
+  end
+
+  def manual_reserve?
+    reserve_mode == 'manual'
+  end
+
+  def update_bill_reserve
+    Bills::ConvertBillReserve.new(bill: self).process
   end
 
   def unsynced_payment_fallback_amount_in_cents

@@ -20,55 +20,19 @@ module Goals
                 "#{user.id} doesnt have permission to archive Goal ##{goal.id}"
               )
       end
-      cancel_pending_transfers
-      cancel_recurring_transfers
-      transfer_funds_to_checking
-
-      if archive_type == 'hard'
-        goal.update(archiver: user, archived_at: Time.now.utc)
-      elsif archive_type == 'soft'
-        goal.update(archiver: user, soft_archived_at: Time.now.utc)
-      end
+      archiver.process.tap { @xfer = archiver.xfer }
     end
 
-    def primary_account
-      @primary_account ||= goal.account
-    end
+    private
 
-    def cancel_pending_transfers
-      Transfer
-        .where(from: goal)
-        .or(Transfer.where(to: goal))
-        .unprocessed
-        .map do |xfer|
-          xfer.skip_notifications = skip_notifications
-          xfer.cancel!(by_user: user)
-        end
-    end
-
-    def cancel_recurring_transfers
-      RecurringTransfer
-        .where(from: goal)
-        .or(RecurringTransfer.where(to: goal))
-        .active
-        .map do |rt|
-          RecurringTransfers::Destroyer.new(recurring_transfer: rt, user: user)
-            .process
-        end
-    end
-
-    def transfer_funds_to_checking
-      return true if goal.balance_in_cents == 0
-      @xfer =
-        Transfer.create(
-          amount_in_cents: goal.balance_in_cents,
-          creator: user,
-          from: goal,
-          to: primary_account,
-          service: 'standard',
-          skip_notifications: skip_notifications
+    def archiver
+      @archiver ||=
+        Subaccounts::Archiver.new(
+          subaccount: goal,
+          archiver: user,
+          skip_notifications: skip_notifications,
+          archive_type: archive_type
         )
-      Transfers::Processor.new(transfer: xfer).process
     end
   end
 end
