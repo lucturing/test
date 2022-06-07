@@ -16,6 +16,7 @@
 #  month_two                       :integer
 #  name                            :string           not null
 #  notes                           :text
+#  reserve_mode                    :string           default("smart"), not null
 #  source_type                     :string
 #  split_data                      :jsonb            not null
 #  starts_on                       :date             not null

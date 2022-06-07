@@ -7,7 +7,7 @@ module Bills
     delegate :next_payment_due_date, to: :external_account
 
     def initialize(bill:)
-      @bill = bill
+      @bill = bill.reload
       @external_account = bill.source if bill.source_type == 'ExternalAccount'
     end
 

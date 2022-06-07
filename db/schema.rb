@@ -564,6 +564,7 @@ ActiveRecord::Schema.define(version: 2022_06_06_215737) do
     t.bigint "counterparty_id"
     t.string "from_type"
     t.bigint "from_id"
+    t.string "reserve_mode", default: "smart", null: false
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
@@ -987,6 +988,7 @@ ActiveRecord::Schema.define(version: 2022_06_06_215737) do
     t.datetime "archived_at"
     t.integer "root_email_id"
     t.string "context", null: false
+    t.string "reply_token"
     t.index ["archived_at"], name: "index_cx_emails_on_archived_at"
     t.index ["conversation_id"], name: "index_cx_emails_on_conversation_id"
     t.index ["from"], name: "index_cx_emails_on_from"
@@ -1983,8 +1985,10 @@ ActiveRecord::Schema.define(version: 2022_06_06_215737) do
     t.datetime "soft_archived_at"
     t.boolean "autosave_after_completed", default: false
     t.boolean "skip_milestone_notifications", default: false
+    t.bigint "bill_id"
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["archived_at"], name: "index_subaccounts_on_archived_at"
+    t.index ["bill_id"], name: "index_subaccounts_on_bill_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["soft_archived_at"], name: "index_subaccounts_on_soft_archived_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
