@@ -988,6 +988,7 @@ ActiveRecord::Schema.define(version: 2022_06_06_215737) do
     t.datetime "archived_at"
     t.integer "root_email_id"
     t.string "context", null: false
+    t.string "reply_token"
     t.index ["archived_at"], name: "index_cx_emails_on_archived_at"
     t.index ["conversation_id"], name: "index_cx_emails_on_conversation_id"
     t.index ["from"], name: "index_cx_emails_on_from"
