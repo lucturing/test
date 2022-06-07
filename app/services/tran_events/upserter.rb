@@ -148,7 +148,8 @@ module TranEvents
             # we need to make the ledger whole for the amount difference
             # Goal reverting is intelligent about using the previously adjusted amount
             # and not the current tx amount
-            adjuster = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
+            adjuster =
+              Transactions::SubaccountAdjuster.new(tx: tx, goal: tx.goal)
             adjuster.revert(allow_credit: true)
 
             adjuster.apply(allow_credit: true, bypass_association_check: true)

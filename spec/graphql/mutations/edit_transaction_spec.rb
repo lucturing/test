@@ -315,9 +315,9 @@ describe Mutations::EditTransaction do
       before { tx.update(amount_in_cents: -500) }
 
       it 'runs the goal adjuster apply if associating to a valid goal' do
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:apply).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
           goal: goal
         ).and_return ga
@@ -328,7 +328,7 @@ describe Mutations::EditTransaction do
 
       it 'returns an error if the goal doesnt belong to the users the account is associated with' do
         goal.update(account: create(:account))
-        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
@@ -341,7 +341,7 @@ describe Mutations::EditTransaction do
 
       it 'returns an error if the transaction is a credit' do
         tx.update(amount_in_cents: 500)
-        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
@@ -355,9 +355,9 @@ describe Mutations::EditTransaction do
 
       it 'unassociates a transaction with a goal' do
         tx.update(goal_id: goal.id)
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:revert).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
           goal: goal
         ).and_return ga
@@ -372,9 +372,9 @@ describe Mutations::EditTransaction do
           Rules::Creator.new(tx: tx, rule_type: 'spend_from_goal', user: user)
             .create
         tx.update(applied_rule_ids: [rule.id])
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:revert).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
           goal: goal
         ).and_return ga
@@ -387,9 +387,9 @@ describe Mutations::EditTransaction do
 
       it 'will swap from a goal to a payment' do
         tx.update(goal_id: goal.id)
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:revert).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
           goal: goal
         ).and_return ga
@@ -406,9 +406,9 @@ describe Mutations::EditTransaction do
           Rules::Creator.new(tx: tx, rule_type: 'spend_from_goal', user: user)
             .create
         tx.update(applied_rule_ids: [rule.id])
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:revert).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
           goal: goal
         ).and_return ga
@@ -424,9 +424,9 @@ describe Mutations::EditTransaction do
       it 'will swap from a payment to a goal' do
         tx.update(bill_payment_id: bp.id)
         bp.update(transaction_appeared_at: Time.current)
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:apply).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
           goal: goal
         ).and_return ga
@@ -445,9 +445,9 @@ describe Mutations::EditTransaction do
           Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
             .create
         tx.update(applied_rule_ids: [rule.id])
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:apply).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
           goal: goal
         ).and_return ga
@@ -463,7 +463,7 @@ describe Mutations::EditTransaction do
 
       it 'doesnt unassociate a transaction from a goal thats from a transfer' do
         tx.update(goal_id: goal.id, transfer_id: 123)
-        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.id).to eq tx.id
         expect(r.transaction.goal_id).to eq goal.id

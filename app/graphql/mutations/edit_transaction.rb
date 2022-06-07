@@ -4,10 +4,12 @@ module Mutations
 
     argument :id,
              ID,
-             required: true, description: 'The id of the transaction to edit'
+             required: true,
+             description: 'The id of the transaction to edit'
     argument :name,
              String,
-             required: false, description: 'The updated name of the transaction'
+             required: false,
+             description: 'The updated name of the transaction'
     argument :category_id,
              ID,
              required: false,
@@ -26,13 +28,24 @@ module Mutations
     argument :goal_id,
              ID,
              required: false,
-             description: 'The ID of a goal that this transaction should adjust'
+             description:
+               '[DEPRECATED] The ID of a goal that this transaction should adjust'
     argument :clear_goal,
              Boolean,
              required: false,
              description:
-               'Should we un-associate the transaction from the attached goal and reverse the ledger?'
+               '[DEPRECATED] Should we un-associate the transaction from the attached goal and reverse the ledger?'
     argument :ikey, ID, required: false, description: 'Idempotency key'
+    argument :subaccount_id,
+             ID,
+             required: false,
+             description:
+               'The ID of a subaccount that this transaction should adjust'
+    argument :clear_goal,
+             Boolean,
+             required: false,
+             description:
+               'Should we un-associate the transaction from the attached subaccount and reverse the ledger?'
 
     field :transaction, Types::TransactionType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -44,7 +57,9 @@ module Mutations
       bill_payment_id: nil,
       clear_bill_payment: nil,
       goal_id: nil,
+      subaccount_id: nil,
       clear_goal: nil,
+      clear_subaccount: nil,
       ikey: nil
     )
       unless current_user
@@ -57,13 +72,16 @@ module Mutations
       end
 
       tx =
-        Transactions::FilteredQuery.new(user: current_user).transactions
+        Transactions::FilteredQuery
+          .new(user: current_user)
+          .transactions
           .find_by(id: id)
 
       unless tx
         return(
           OpenStruct.new(
-            transaction: nil, errors: [error_response('id', 'does not exist')]
+            transaction: nil,
+            errors: [error_response('id', 'does not exist')]
           )
         )
       end
@@ -71,7 +89,9 @@ module Mutations
         ikey =
           begin
             IdempotencyKey.create(
-              key: ikey, location: self.class.name, user_id: current_user.id
+              key: ikey,
+              location: self.class.name,
+              user_id: current_user.id
             )
           rescue ActiveRecord::RecordNotUnique
             nil
@@ -89,13 +109,14 @@ module Mutations
             category_id: category_id,
             bill_payment_id: bill_payment_id,
             clear_bill_payment: clear_bill_payment,
-            goal_id: goal_id,
-            clear_goal: clear_goal
+            subaccount_id: subaccount_id || goal_id,
+            clear_subaccount: clear_subaccount || clear_goal
           },
           editor: current_user
         )
 
       editor.process
+
       # need to totally re-instantiate to make sure the memoized rule data is reloaded
       # normal tx.reload doesnt reload it
       tx = Tran.find_by(id: tx.id)
@@ -105,9 +126,10 @@ module Mutations
         OpenStruct.new(
           transaction: tx,
           errors:
-            editor.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end
+            editor
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
         )
       end
     end

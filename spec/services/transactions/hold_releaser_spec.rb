@@ -62,10 +62,10 @@ RSpec.describe Transactions::HoldReleaser do
 
   describe '#adjuster' do
     it 'instantiates the goal adjuster' do
-      expect(Transactions::GoalAdjuster).to receive(:new)
+      expect(Transactions::SubaccountAdjuster).to receive(:new)
         .with(tx: tx, goal: goal)
         .and_call_original
-      expect(subject.adjuster).to be_a Transactions::GoalAdjuster
+      expect(subject.adjuster).to be_a Transactions::SubaccountAdjuster
     end
   end
 

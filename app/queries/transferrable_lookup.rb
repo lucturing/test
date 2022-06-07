@@ -9,7 +9,7 @@ module TransferrableLookup
         end
       elsif type == 'Account'
         user.accounts
-      elsif type == 'Subaccount'
+      elsif type.in? %w[Subaccount BillReserve]
         user.subaccounts
       elsif type == 'Goal'
         user.goals

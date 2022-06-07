@@ -19,7 +19,7 @@ module Transfers
         disbursed_trans.map do |tx|
           next unless tx.goal && tx.goal.active? && !tx.archived?
           if tx.hold_released_at
-            Transactions::GoalAdjuster
+            Transactions::SubaccountAdjuster
               .new(tx: tx, goal: tx.goal)
               .revert(allow_credit: true)
           end

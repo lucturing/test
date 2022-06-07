@@ -13,8 +13,10 @@ module Transactions
       update_name if params.name&.present?
       update_category if params.category_id
       clear_bill_payment if params.clear_bill_payment
-      clear_goal if params.clear_goal
-      handle_spent_from if params.bill_payment_id || params.goal_id
+      clear_subaccount if params.clear_subaccount
+      if params.bill_payment_id || params.subaccount_id || params.subaccount_id
+        handle_spent_from
+      end
     end
 
     def update_name
@@ -31,7 +33,7 @@ module Transactions
       end
     end
 
-    def clear_goal
+    def clear_subaccount
       if revert_from_goal(goal: tx.goal)
         tx.update(spend_from_editor: editor)
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
@@ -57,29 +59,31 @@ module Transactions
     end
 
     def handle_spent_from
-      goal_swap = tx.goal_id && params.goal_id && tx.goal_id != params.goal_id
+      subaccount_swap =
+        tx.subaccount_id && params.subaccount_id &&
+          tx.subaccount_id != params.subaccount_id
       payment_swap =
         tx.bill_payment_id && params.bill_payment_id &&
           tx.bill_payment_id != params.bill_payment_id
 
-      goal_to_payment = tx.goal_id && params.bill_payment_id
-      payment_to_goal = tx.bill_payment_id && params.goal_id
+      goal_to_payment = tx.subaccount_id && params.bill_payment_id
+      payment_to_goal = tx.bill_payment_id && params.subaccount_id
 
-      too_much_spend_from = params.bill_payment_id && params.goal_id
+      too_much_spend_from = params.bill_payment_id && params.subaccount_id
       if too_much_spend_from
         @errors << {
           field: 'bill_payment_id',
           error: "A transaction can't belong to both a goal and a bill payment"
         }
-      elsif goal_swap
-        handle_goal_swap
+      elsif subaccount_swap
+        handle_subaccount_swap
       elsif payment_swap
         handle_payment_swap
       elsif goal_to_payment
         handle_goal_to_payment_swap
       elsif payment_to_goal
-        handle_payment_to_goal_swap
-      elsif !tx.goal_id && params.goal_id
+        handle_payment_to_subaccount_swap
+      elsif !tx.subaccount_id && params.subaccount_id
         handle_new_goal_assignment
       elsif !tx.bill_payment_id && params.bill_payment_id
         handle_new_payment_assignment
@@ -110,7 +114,7 @@ module Transactions
       apply_to_goal(goal: new_goal)
     end
 
-    def handle_goal_swap
+    def handle_subaccount_swap
       validate_new_goal
       return false if @errors.present?
 
@@ -136,7 +140,7 @@ module Transactions
         }
         return false
       end
-      reverter = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
+      reverter = Transactions::SubaccountAdjuster.new(tx: tx, goal: tx.goal)
       reverter.revert
 
       if reverter.errors.present?
@@ -148,7 +152,7 @@ module Transactions
     end
 
     def apply_to_goal(goal:)
-      applier = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+      applier = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
       applier.apply
       if applier.errors.present?
         @errors << applier.errors
@@ -159,8 +163,8 @@ module Transactions
     end
 
     def new_goal
-      return nil unless params.goal_id
-      @goal ||= editor.goals.find_by(id: params.goal_id)
+      return nil unless params.subaccount_id
+      @goal ||= editor.goals.find_by(id: params.subaccount_id)
     end
 
     def new_payment
@@ -244,7 +248,7 @@ module Transactions
       tx.remove_rule(applied_rule) if applied_rule
     end
 
-    def handle_payment_to_goal_swap
+    def handle_payment_to_subaccount_swap
       validate_new_goal
       return false if @errors.present?
 
