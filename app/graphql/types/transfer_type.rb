@@ -43,6 +43,7 @@ module Types
     end
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true
+    field :include_smart_reserve_balance, Boolean, null: true
     field :limit_type, String, null: true
     field :memo, String, null: true
     field :notes, String, null: true

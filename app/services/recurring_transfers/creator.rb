@@ -7,7 +7,13 @@ module RecurringTransfers
 
     attr_reader :data, :user, :obj, :errors, :no_notify, :bill_info_notification
 
-    delegate :from_id, :from_type, :to_id, :to_type, :amount_in_cents, to: :data
+    delegate :from_id,
+             :from_type,
+             :to_id,
+             :to_type,
+             :amount_in_cents,
+             :include_smart_reserve_balance,
+             to: :data
 
     alias recurring_transfer obj
 

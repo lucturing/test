@@ -3,12 +3,13 @@ module Transfers
     class InternalBook < Base
       include ApplicationHelper
       attr_reader :from_tx, :to_tx
+      delegate :include_smart_reserve_balance?, to: :transfer
 
       def validate_transfer
         unless from_has_funds
           cancel!(msg: 'insufficient funds', nsf: true)
           raise InsufficientGoalFundsError.new(
-                  "#{from.nickname} balance is #{
+                  "#{from.nickname}#{include_smart_reserve_balance? ? ' + your Bill Reserve' : ''} balance is #{
                     cents_to_dollars_string(from_balance_in_cents)
                   }, and not enough for this transfer."
                 )
@@ -55,8 +56,12 @@ module Transfers
       def from_balance_in_cents
         @from_balance_in_cents ||=
           if from.is_a?(Account)
-            Accounts::BalancePresenter.new(account: from)
-              .available_checking_balance
+            bal_presenter = Accounts::BalancePresenter.new(account: from)
+            if include_smart_reserve_balance?
+              bal_presenter.checking_balance
+            else
+              bal_presenter.available_checking_balance
+            end
           elsif from.is_a?(Subaccount)
             from.balance_in_cents
           else
