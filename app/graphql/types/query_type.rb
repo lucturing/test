@@ -46,6 +46,7 @@ class Types::QueryType < Types::BaseObject
         resolver: Resolvers::PaymentCompletionEstimate,
         null: true
   field :partner_offers, resolver: Resolvers::PartnerOffers, null: true
+  field :recurring_schedule, resolver: Resolvers::RecurringSchedule, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :transfer, resolver: Resolvers::Transfer, null: true

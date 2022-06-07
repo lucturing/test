@@ -1,7 +1,13 @@
 class RecurringSchedule
   attr_reader :obj
 
-  delegate :frequency, :day_one, :day_two, :month_one, :month_two, to: :obj
+  delegate :frequency,
+           :day_one,
+           :day_two,
+           :month_one,
+           :month_two,
+           :starts_on,
+           to: :obj
 
   def initialize(obj:)
     @obj = obj
@@ -34,12 +40,12 @@ class RecurringSchedule
   def starts_on_base
     if frequency == 'onetime'
       begin
-        return Date.parse("#{obj.starts_on.year}-#{month_one}-#{day_one}")
+        return Date.parse("#{starts_on.year}-#{month_one}-#{day_one}")
       rescue ArgumentError
-        obj.starts_on
+        starts_on
       end
     end
-    obj.starts_on
+    starts_on
   end
 
   # This isnt relevant to today, its the first occurrence date from the starts_at
