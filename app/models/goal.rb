@@ -58,10 +58,12 @@ class Goal < Subaccount
 
   def dismiss_better_together_alert
     return if account.goals.count > 1
-    Alert.where(
-      user: account.user_ids,
-      event: Activity::Goals::CreateFirstGoal::EVENT
-    ).dismiss!
+    Alert
+      .where(
+        user: account.user_ids,
+        event: Activity::Goals::CreateFirstGoal::EVENT
+      )
+      .map(&:dismiss!)
   end
 
   def can_be_commented_on_by?(user)
