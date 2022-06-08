@@ -6,13 +6,16 @@
 #  amount_in_cents          :integer          not null
 #  atm_network              :string
 #  atm_network_fee_in_cents :integer
+#  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
+#  enriched_at              :datetime
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
 #  message_type             :string           not null
 #  network                  :string
 #  network_created_at       :datetime
+#  owner_notified_at        :datetime
 #  processor                :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
@@ -76,6 +79,10 @@ FactoryBot.define do
     end
     trait :refund_auth_reversal do
       message_type { CardEvent::REFUND_AUTH_REVERSAL }
+    end
+
+    trait :decline do
+      status { CardEvent::STATUS_CODES[:denied] }
     end
   end
 end

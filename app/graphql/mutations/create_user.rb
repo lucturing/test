@@ -86,7 +86,7 @@ module Mutations
       end
 
       if pfm_user.save
-        user = User.create(pfm_user_id: pfm_user.id)
+        user = User.create(pfm_user_id: pfm_user.id, temp_email: pfm_user.email)
         identity = PfmIdentity.find_by(global_id: global_id)
         if duuid.present?
           user.device_registrations.find_or_create_by(duuid: duuid)

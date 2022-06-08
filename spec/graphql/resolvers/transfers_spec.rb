@@ -8,6 +8,7 @@ describe Resolvers::Transfers do
   let(:goal) do
     create(:goal, account: account, user_ids: account.user_ids, creator: user)
   end
+  let(:bill) { create(:bill, frequency: 'monthly') }
   let!(:xfer) do
     create(
       :transfer,
@@ -15,7 +16,7 @@ describe Resolvers::Transfers do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      source: create(:bill_payment, bill: create(:bill, frequency: 'monthly'))
+      source: bill.bill_payments.first
     )
   end
   let!(:book_xfer) do

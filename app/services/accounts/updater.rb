@@ -34,6 +34,7 @@ module Accounts
         account.update(last_updated_at: Time.now.utc)
 
         unless balance_only
+          update_cards_status
           update_card_events
           update_trans_data
         end
@@ -77,6 +78,13 @@ module Accounts
       CardEvents::Sync
         .new(account: account)
         .process(from: trans_sync_range_start)
+    end
+
+    def update_cards_status
+      account
+        .cards
+        .not_canceled
+        .map { |card| Cards::UpdateJob.perform_later(id: card.id) }
     end
 
     def check_close_status

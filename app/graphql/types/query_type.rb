@@ -6,6 +6,7 @@ class Types::QueryType < Types::BaseObject
   field :account_application, resolver: Resolvers::AccountApplication
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
+  field :async_client_events, resolver: Resolvers::AsyncClientEvents
   field :bill, resolver: Resolvers::Bill
   field :bills, resolver: Resolvers::Bills
   field :bill_search, resolver: Resolvers::BillSearch
@@ -45,6 +46,7 @@ class Types::QueryType < Types::BaseObject
         resolver: Resolvers::PaymentCompletionEstimate,
         null: true
   field :partner_offers, resolver: Resolvers::PartnerOffers, null: true
+  field :recurring_schedule, resolver: Resolvers::RecurringSchedule, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :transfer, resolver: Resolvers::Transfer, null: true

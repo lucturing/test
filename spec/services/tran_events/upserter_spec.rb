@@ -201,7 +201,7 @@ RSpec.describe TranEvents::Upserter do
       end
     end
 
-    context 'when the goal adjuster is triggered', :focus do
+    context 'when the goal adjuster is triggered' do
       let(:goal) { create(:goal, account: account) }
       let!(:check_deposit) do
         create(
@@ -209,7 +209,8 @@ RSpec.describe TranEvents::Upserter do
           to: goal,
           account: account,
           amount_in_cents: 22_500,
-          tp_id: 'abc123'
+          tp_id: 'abc123',
+          creator: account.users.first
         )
       end
       let(:base) do

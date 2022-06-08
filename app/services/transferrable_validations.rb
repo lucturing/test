@@ -93,6 +93,27 @@ module TransferrableValidations
     type.in? ::RecurringTransfer::VALID_RELATIONSHIP_CLASSES
   end
 
+  def limit_checker
+    @limit_checker ||=
+      Limits::Checker.new(
+        from: @obj.from,
+        to: @obj.to,
+        limit_type: @obj.limit_type,
+        amount_in_cents: @obj.amount_in_cents,
+        date: limit_check_date,
+        process_now: @obj.respond_to?(:process_now) ? @obj.process_now : false
+      )
+  end
+
+  def limit_check_date
+    @limit_check_date ||=
+      if @obj.respond_to?(:process_on)
+        @obj.process_on
+      else
+        @obj.schedule_calc.list.first
+      end
+  end
+
   def validate_amount
     if amount_in_cents.nil?
       @errors << { field: 'amount_in_cents', error: "can't be nil" }
@@ -104,28 +125,12 @@ module TransferrableValidations
         error: 'must be a positive integer'
       }
     elsif subject_to_transfer_limit?
-      checkable_date =
-        if @obj.respond_to?(:process_on)
-          @obj.process_on
-        else
-          @obj.schedule_calc.list.first
-        end
-      limit_results =
-        Limits::Checker.new(
-          from: @obj.from,
-          to: @obj.to,
-          limit_type: @obj.limit_type,
-          amount_in_cents: @obj.amount_in_cents,
-          date: checkable_date,
-          process_now: @obj.respond_to?(:process_now) ? @obj.process_now : false
-        )
-
       # NSF is handled below, ignoring here
-      if !limit_results.insufficient_funds? && limit_results.errors.present?
+      if !limit_checker.insufficient_funds? && limit_checker.errors.present?
         @errors << {
           field: 'amount_in_cents',
           error:
-            "This transfer will exceed your limit on #{checkable_date.strftime('%B %e')}. Either edit the amount or move it to another day."
+            "This transfer will exceed your limit on #{limit_check_date.strftime('%B %e')}. Either edit the amount or move it to another day."
         }
       end
     end
@@ -163,7 +168,12 @@ module TransferrableValidations
   def from_balance_in_cents
     @from_balance_in_cents ||=
       if from.is_a?(Account)
-        Accounts::BalancePresenter.new(account: from).available_checking_balance
+        bal_presenter = Accounts::BalancePresenter.new(account: from)
+        if include_smart_reserve_balance
+          bal_presenter.checking_balance
+        else
+          bal_presenter.available_checking_balance
+        end
       elsif from.is_a?(Subaccount)
         from.balance_in_cents
       else

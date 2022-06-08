@@ -16,6 +16,7 @@ module Maintenance
     PAY_SOMEONE_NOTIF_HOUR = 5
     DOC_REQ_REMINDER_HOUR = 8 # 8a PT, 11a ET
     FEE_REPORT_DAY = 1
+    STATEMENTS_DAY = 3
 
     DAY_ROLLOVER_HOUR = 21 # 9p PT, 12a ET
 
@@ -116,7 +117,6 @@ module Maintenance
       Accounts::FundAccountJob.perform_later
       Accounts::RiskUpdaterJob.perform_later
 
-      Counterparties::ManualVerificationReminderJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
 
       Conversations::StatusUpdaterJob.perform_later
@@ -143,6 +143,7 @@ module Maintenance
 
       # Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
+      Statements::GenerateJob.perform_later if p_time.day == STATEMENTS_DAY
 
       if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
         Fraud::CounterpartySyncJob.perform_later

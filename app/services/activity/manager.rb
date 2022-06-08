@@ -3,8 +3,9 @@ module Activity
     PROCESSORS = {
       account_approved: Activity::Accounts::Approved,
       account_denied: Activity::Accounts::Denied,
-      account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
+      account_application_reminder: Activity::AccountApplications::Reminder,
       account_card_on_its_way: Activity::Accounts::CardOnItsWay,
+      account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
       balance_update: Activity::Accounts::BalanceUpdate,
@@ -17,6 +18,7 @@ module Activity
       card_activated: Activity::Cards::Activated,
       card_awaiting_activation: Activity::Cards::RemindToActivate,
       card_damaged: Activity::Cards::Damaged,
+      card_declined: Activity::CardEvents::Decline,
       card_frozen: Activity::Cards::Frozen,
       card_lost: Activity::Cards::Lost,
       card_unfrozen: Activity::Cards::Unfrozen,

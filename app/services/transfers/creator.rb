@@ -15,6 +15,7 @@ module Transfers
              :service,
              :process_on,
              :process_now,
+             :include_smart_reserve_balance,
              to: :data
 
     alias transfer obj
@@ -43,6 +44,20 @@ module Transfers
             )
         )
 
+      @obj.account = @obj.account || @obj.involved_account
+
+      meta_deriver =
+        ::Transfers::MetaDeriver.new(
+          from_type: from_type,
+          from_id: from_id,
+          user: obj.creator,
+          requested_service: obj.service,
+          account: obj.account
+        )
+
+      @obj.service = meta_deriver.derived_service
+      @obj.require_balance_check = meta_deriver.require_balance_check
+
       @obj.ensure_provider_and_limit
 
       if @obj.zeta_ach?
@@ -57,8 +72,6 @@ module Transfers
       end
 
       adjust_process_on
-
-      @obj.account = @obj.account || @obj.involved_account
     end
 
     def adjust_process_on

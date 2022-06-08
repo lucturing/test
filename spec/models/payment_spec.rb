@@ -66,7 +66,7 @@ RSpec.describe Payment do
             frequency: 'onetime',
             est_arrival_date: {
               from: a_monday + 7.days, # 5 banking days + 1 weekend
-              to: a_monday + 21.days # 15 banking days + 3 weekends
+              to: a_monday + 14.days # 10 banking days + 2 weekends
             }
           )
         end

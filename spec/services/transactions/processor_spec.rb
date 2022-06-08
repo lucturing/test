@@ -62,6 +62,36 @@ RSpec.describe Transactions::Processor do
       subject.process
     end
 
+    context 'for users in ProductTest v6, variant test_a' do
+      let!(:product_test) do
+        create :product_test,
+               :active,
+               scope: :account,
+               name: ProductTests::Name::FUNDING_FLOW_V6
+      end
+      let!(:assignment) do
+        create :product_test_assignment,
+               participant: account,
+               product_test: product_test,
+               variant: 'test_a'
+      end
+      it 'sets the funding FTE seen' do
+        expect { subject.process }.to change {
+            account.users.map { |u| u.reload.seen_ftes }
+          }
+          .from([[], []])
+          .to([['funding'], ['funding']])
+      end
+
+      it 'does not set FTE seen for non-test_a accounts' do
+        assignment.update!(variant: 'control')
+
+        expect { subject.process }.to_not(
+          change { account.users.map { |u| u.reload.seen_ftes } }.from([[], []])
+        )
+      end
+    end
+
     context 'for bill payments & check deposits with a memo' do
       let(:transactions) { [t3, t4] }
 
@@ -289,9 +319,10 @@ RSpec.describe Transactions::Processor do
         partner.update(push_new_charges: false)
         account.reload # needed to update cached users
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
-          .by(4)
+          .by(5)
 
         expect(subject.activity_events.map(&:event)).to eq %w[
+             new_transaction
              new_transaction
              first_ach_deposit_posted
              deposit_posted
@@ -307,9 +338,10 @@ RSpec.describe Transactions::Processor do
         account.users.reload # needed to update cached users
 
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
-          .by(4)
+          .by(5)
 
         expect(subject.activity_events.map(&:event)).to eq %w[
+             new_transaction
              new_transaction
              deposit_posted
              deposit_posted

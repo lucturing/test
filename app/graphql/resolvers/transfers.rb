@@ -33,7 +33,7 @@ module Resolvers
             )
         else
           ::Transfer.where(creator_id: user_ids)
-        end.not_canceled
+        end.where(creator_type: 'User').not_canceled
 
       if account_id.present?
         account = current_user.accounts.find_by(id: account_id)

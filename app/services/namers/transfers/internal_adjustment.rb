@@ -36,7 +36,7 @@ module Namers
         elsif code == 'wire_return'
           'Zeta Wire Fee Return'
         elsif code == 'marketing_promo'
-          'Zeta account boost'
+          'Zeta Promo Bonus'
         elsif to_type == 'Account'
           'Zeta Deposit'
         else

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_05_24_133916) do
+ActiveRecord::Schema.define(version: 2022_06_06_215737) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -144,6 +144,7 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
+    t.datetime "ach_trusted_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -563,6 +564,7 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.bigint "counterparty_id"
     t.string "from_type"
     t.bigint "from_id"
+    t.string "reserve_mode", default: "smart", null: false
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
@@ -608,6 +610,9 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.bigint "tran_id"
     t.string "decline_reason"
     t.datetime "network_created_at"
+    t.string "clean_name"
+    t.datetime "owner_notified_at"
+    t.datetime "enriched_at"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
@@ -983,6 +988,7 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.datetime "archived_at"
     t.integer "root_email_id"
     t.string "context", null: false
+    t.string "reply_token"
     t.index ["archived_at"], name: "index_cx_emails_on_archived_at"
     t.index ["conversation_id"], name: "index_cx_emails_on_conversation_id"
     t.index ["from"], name: "index_cx_emails_on_from"
@@ -1869,6 +1875,7 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.integer "offers_payout_price_in_cents"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "paid_ad_spend_in_cents"
     t.index ["reporting_month"], name: "index_revenue_data_on_reporting_month"
   end
 
@@ -1978,8 +1985,10 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.datetime "soft_archived_at"
     t.boolean "autosave_after_completed", default: false
     t.boolean "skip_milestone_notifications", default: false
+    t.bigint "bill_id"
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["archived_at"], name: "index_subaccounts_on_archived_at"
+    t.index ["bill_id"], name: "index_subaccounts_on_bill_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["soft_archived_at"], name: "index_subaccounts_on_soft_archived_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
@@ -2238,6 +2247,7 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
     t.boolean "retry_on_cancel", default: false, null: false
     t.integer "original_transfer_id"
     t.datetime "reminder_sent_at"
+    t.boolean "include_smart_reserve_balance"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -2458,7 +2468,7 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2520,7 +2530,7 @@ ActiveRecord::Schema.define(version: 2022_05_24_133916) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

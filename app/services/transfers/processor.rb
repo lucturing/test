@@ -162,7 +162,7 @@ module Transfers
         return true
       end
 
-      transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
+      transfer.update(processed_at: Time.current) unless transfer.processed_at
 
       if transfer.external_deposit? && transfer.status.in?(%w[pending sent]) &&
            transfer.tp_id.present? &&
@@ -184,7 +184,6 @@ module Transfers
       end
 
       DigestAssigner.new(transfer: transfer).process
-
       if transfer.context == PaySomeone::Query::CONTEXT &&
            transfer.status.in?(%w[pending sent]) && transfer.creator.is_a?(User)
         ActivityEvent.create(
@@ -203,9 +202,7 @@ module Transfers
       end
 
       if transfer.source.is_a?(BillPayment)
-        bill_payment = transfer.source
-
-        bill_payment.error! if transfer.status == Transfer::ERRORED_STATUS
+        transfer.source.error! if transfer.status == Transfer::ERRORED_STATUS
       end
     end
   end

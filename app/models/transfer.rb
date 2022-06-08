@@ -21,6 +21,7 @@
 #  from_balance_in_cents_at_create :integer
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
+#  include_smart_reserve_balance   :boolean
 #  is_account_funding_transfer     :boolean          default(FALSE), not null
 #  limit_type                      :string
 #  memo                            :string
@@ -202,18 +203,7 @@ class Transfer < ApplicationRecord
   end
 
   def set_retry_on_cancel
-    self.retry_on_cancel =
-      if original_transfer_id.present?
-        false # dont retry a retry
-      elsif Transfer
-            .where(account: account, is_account_funding_transfer: true)
-            .canceled
-            .exists?
-        # dont keep retrying over and over and over
-        false
-      else
-        is_account_funding_transfer
-      end
+    self.retry_on_cancel = true if is_account_funding_transfer
   end
 
   def set_wire_service

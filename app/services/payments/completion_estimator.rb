@@ -63,7 +63,7 @@ module Payments
       when ACH
         service == 'standard' ? 3 : 2
       when CHECK, CHECK_ISSUE
-        15
+        10
       when WIRE
         1
       else

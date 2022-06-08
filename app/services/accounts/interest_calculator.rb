@@ -1,15 +1,17 @@
 module Accounts
   class InterestCalculator
-    attr_reader :account, :month, :year
+    attr_reader :account, :month, :year, :start_date, :end_date
 
     def initialize(account:, month: 1.month.ago.month, year: 1.month.ago.year)
       @account = account
       @month = month
       @year = year
+      @start_date = Date.parse("#{year}-#{month}-01").beginning_of_month
+      @end_date = start_date.end_of_month
     end
 
-    def monthly_snapshot
-      @monthly_snapshot ||=
+    def snapshot
+      @snapshot ||=
         MonthlyAccountSnapshot.find_by(
           account: account,
           month: month,
@@ -18,7 +20,7 @@ module Accounts
     end
 
     def save
-      monthly_snapshot&.update(interest_amount_in_cents: earned_amount_in_cents)
+      snapshot&.update(interest_amount_in_cents: earned_amount_in_cents)
     end
 
     def earned_amount_in_cents
@@ -42,33 +44,13 @@ module Accounts
             obj: account,
             recorded_at: d.beginning_of_month..d.end_of_month
           )
-        last_tx =
-          Tran
-            .where(
-              account: account,
-              occurred_at: d.beginning_of_day..d.end_of_day
-            )
-            .where.not(account_balance_in_cents: nil)
-            .where.not(tp_id: nil)
-            .order(account_balance_in_cents: :desc)
-            .first
 
-        amt =
-          day_snap&.eod_source_balance_in_cents || day_snap&.current_balance ||
-            last_tx&.account_balance_in_cents || 0
+        db << day_snap&.eod_source_balance_in_cents ||
+          day_snap&.current_balance || 0
 
-        db << amt
-        d += 1
+        d += 1.day
       end
       @daily_balances = db
-    end
-
-    def start_date
-      @start_date ||= Date.parse("#{year}-#{month}-01").beginning_of_month
-    end
-
-    def end_date
-      @end_date ||= start_date.end_of_month
     end
   end
 end

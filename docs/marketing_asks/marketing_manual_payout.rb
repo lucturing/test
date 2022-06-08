@@ -56,10 +56,10 @@ eligible_for_payout.map do |a|
     creator: Admin.system_account,
     from: InternalAccount.fees_account,
     to: a,
-    code: 'other',
+    code: 'marketing_promo',
     amount_in_cents: 2500,
     source: a,
-    idempotency_key: "new-account-bonus-#{a.id}-3-14-2021"
+    idempotency_key: "marketing-may-2022-spend-promo-#{a.id}"
   )
   if ia.persisted?
     ia.process

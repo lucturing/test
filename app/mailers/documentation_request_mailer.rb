@@ -47,4 +47,47 @@ class DocumentationRequestMailer < ApplicationMailer
       subject: subject
     )
   end
+
+  def manually_sent_reminder(user:, doc_req:)
+    @user = user
+    @doc_req = doc_req
+    @partner_name = user.partner&.first_name || 'your partner'
+    if user.is_a?(User) && user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+    headers['X-MC-Tags'] = 'MANUAL-documentation-request-reminder'
+    subject = '🚨 Action Required: Account Status Pending'
+
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: subject
+    )
+  end
+
+  def manually_sent_partner_reminder(user:)
+    @user = user
+    @partner_name = user.partner&.first_name || 'your partner'
+    if user.is_a?(User) && user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+    headers['X-MC-Tags'] = 'MANUAL-documentation-request-partner-reminder'
+    subject = '🚨 Reminder: Account Status Pending'
+
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: subject
+    )
+  end
 end

@@ -145,7 +145,8 @@ class RecurringTransfer < ApplicationRecord
       Transfers::MetaDeriver.new(
         from_type: from_type,
         from_id: from_id,
-        user: creator
+        user: creator,
+        account: account
       )
 
     xfer =

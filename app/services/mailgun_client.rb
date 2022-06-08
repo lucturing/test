@@ -4,7 +4,8 @@ class MailgunClient
     to:,
     subject:,
     content:,
-    attachments: []
+    attachments: [],
+    message_id: nil
   )
     mb = Mailgun::MessageBuilder.new
     mb.from(from)
@@ -15,6 +16,7 @@ class MailgunClient
     mb.subject(subject)
     mb.body_text(content)
     mb.body_html("<html><body>#{content.gsub("\n", '<br />')}</body></html>")
+    mb.message_id(message_id) if message_id
 
     attachments.map { |att| mb.add_attachment(att.tempfile, att.file_name) }
 

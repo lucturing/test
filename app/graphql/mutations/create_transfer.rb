@@ -68,6 +68,14 @@ module Mutations
              required: false,
              description:
                'The ID of a Transfer that instigated the user to retry the transfer'
+    argument :include_smart_reserve_balance,
+             Boolean,
+             required: false,
+             description: <<~DESC.squish
+               Applies only to transfers from Available to Spend. Whether or 
+               not to include funds in the Bill Reserve in the reckoning when 
+               validating & processing this transfer.'
+             DESC
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -86,7 +94,8 @@ module Mutations
       context: 'transfer',
       notes: nil,
       memo: nil,
-      original_transfer_id: nil
+      original_transfer_id: nil,
+      include_smart_reserve_balance: false
     )
       unless current_user
         return(
@@ -97,14 +106,6 @@ module Mutations
         )
       end
 
-      meta_deriver =
-        ::Transfers::MetaDeriver.new(
-          from_type: from_type,
-          from_id: from_id,
-          user: current_user,
-          requested_service: service
-        )
-
       data = {
         amount_in_cents: amount_in_cents,
         from_type: from_type,
@@ -113,13 +114,13 @@ module Mutations
         to_id: to_id,
         process_on: process_on.presence || process_at,
         process_now: process_now,
-        service: meta_deriver.derived_service,
         disbursements: disbursements,
         context: context,
         notes: notes,
         memo: memo,
-        require_balance_check: meta_deriver.require_balance_check,
-        original_transfer_id: original_transfer_id
+        service: service,
+        original_transfer_id: original_transfer_id,
+        include_smart_reserve_balance: include_smart_reserve_balance
       }
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create

@@ -139,39 +139,43 @@ module Mutations
           end
         end
       end
-      if args[:phone_number].present? &&
-           args[:phone_number] != current_user.phone_number
-        if PfmUser
-             .where(phone_number: args[:phone_number])
-             .where.not(id: current_user.pfm_user.id)
-             .map(&:user)
-             .present?
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'phone_number',
-                  'That phone number is already in-use.'
-                )
-              ]
-            )
-          )
-        else
-          if Invitation.unclaimed.where(email: args[:email]).exists?
+
+      if args[:phone_number].present?
+        clean_number = args[:phone_number].gsub(/\D+/, '')
+
+        if clean_number != current_user.phone_number
+          if PfmUser
+               .where(phone_number: clean_number)
+               .where.not(id: current_user.pfm_user.id)
+               .map(&:user)
+               .present?
             return(
               OpenStruct.new(
                 user: nil,
                 errors: [
                   error_response(
-                    'email',
-                    'That phone number has an unclaimed invitation.'
+                    'phone_number',
+                    'That phone number is already in-use.'
                   )
                 ]
               )
             )
           else
-            to_update[:phone_number] = args[:phone_number]
+            if Invitation.unclaimed.where(phone_number: clean_number).exists?
+              return(
+                OpenStruct.new(
+                  user: nil,
+                  errors: [
+                    error_response(
+                      'phone_number',
+                      'That phone number has an unclaimed invitation.'
+                    )
+                  ]
+                )
+              )
+            else
+              to_update[:phone_number] = clean_number
+            end
           end
         end
       end

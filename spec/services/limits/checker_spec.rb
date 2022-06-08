@@ -35,12 +35,16 @@ RSpec.describe Limits::Checker do
   end
 
   let(:account_balance) { 3000 }
+  let(:bill_reserve_balance) { 1000 }
   let(:process_now) { false }
 
   before do
     allow_any_instance_of(Accounts::BalancePresenter).to receive(
       :available_checking_balance
     ).and_return(account_balance)
+    allow_any_instance_of(Accounts::BalancePresenter).to receive(
+      :checking_balance
+    ).and_return(account_balance + bill_reserve_balance)
     allow_any_instance_of(Accounts::BalancePresenter).to receive(:balance)
       .and_return(account_balance)
   end
@@ -181,6 +185,51 @@ RSpec.describe Limits::Checker do
                 }
               ]
             )
+          end
+
+          context 'bill reserve is included & bill reserve does not cover it' do
+            let(:account_balance) { 3_00 }
+
+            let(:subject) do
+              described_class.new(
+                from: account,
+                to: to,
+                amount_in_cents: 14_00,
+                limit_type: limit_type,
+                include_smart_reserve_balance: true,
+                process_now: true
+              )
+            end
+
+            it 'returns errors' do
+              expect(subject.errors).to eq(
+                [
+                  {
+                    amount_in_cents:
+                      'Available to Spend + your Bill Reserve balance is $13.00, and not enough to send this check today.'
+                  }
+                ]
+              )
+            end
+          end
+
+          context 'bill reserve is included & bill reserve covers it' do
+            let(:account_balance) { 3_00 }
+
+            let(:subject) do
+              described_class.new(
+                from: account,
+                to: to,
+                amount_in_cents: 4_00,
+                limit_type: limit_type,
+                include_smart_reserve_balance: true,
+                process_now: true
+              )
+            end
+
+            it 'does not return errors' do
+              expect(subject.errors).to be_empty
+            end
           end
         end
 

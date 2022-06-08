@@ -34,6 +34,10 @@ module Resolvers
              String,
              required: false,
              description: 'Filter for checking, goal, or all'
+    argument :include_all_pendings,
+             Boolean,
+             required: false,
+             description: 'Should this include all pendings as priority?'
 
     type [Types::TransactionType], null: true
 

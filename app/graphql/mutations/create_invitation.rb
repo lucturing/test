@@ -339,6 +339,11 @@ module Mutations
           event_name: 'P2_Invited',
           user: current_user
         )
+        AsyncClientEvent.create(
+          user: current_user,
+          name: 'P2_Invited',
+          target: 'firebase'
+        )
         OpenStruct.new(
           invitation: invitation,
           errors: [],

@@ -5,6 +5,17 @@ describe Mutations::EditUser do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
+  let(:existing_user) { create(:user) }
+  let!(:existing_invitation) do
+    create(
+      :invitation,
+      sender: existing_user,
+      email: 'pastafoccachio@gmail.com',
+      phone_number: '6461353872',
+      claimed_at: nil
+    )
+  end
+
   describe '#resolve' do
     context 'without an authenticated user' do
       let(:ctx) { {} }
@@ -110,6 +121,33 @@ describe Mutations::EditUser do
                  path: %w[attributes firstName],
                  message:
                    'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+               }
+             ]
+           )
+      end
+
+      it 'raises an error if the phone number is already in use by an existing user' do
+        existing_user.pfm_user.update(phone_number: '(917) 232-6781')
+        expect(subject.resolve(phone_number: '9172326781')).to eq OpenStruct
+             .new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes phoneNumber],
+                 message: 'That phone number is already in-use.'
+               }
+             ]
+           )
+      end
+
+      it 'raises an error if the phone number is already in use by an existing invitation' do
+        expect(subject.resolve(phone_number: '6461353872')).to eq OpenStruct
+             .new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes phoneNumber],
+                 message: 'That phone number has an unclaimed invitation.'
                }
              ]
            )

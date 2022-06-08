@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Processor do
-  let(:account) { create(:account, bank_client: 'fbo') }
+  let(:account) { create(:account, :with_limits, bank_client: 'fbo') }
   let(:account_2) { create(:account, bank_client: 'fbo') }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
@@ -49,7 +49,7 @@ RSpec.describe Transfers::Processor do
       xfer.from = create(:user)
       expect { subject.validate_metadata }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Subaccount, Goal, Counterparty, Account, InternalAccount"
+        "'from' must be an Subaccount, Goal, Counterparty, Account, InternalAccount, BillReserve"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -60,7 +60,7 @@ RSpec.describe Transfers::Processor do
       xfer.to = create(:user)
       expect { subject.validate_metadata }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Subaccount, Goal, Counterparty, Account, InternalAccount"
+        "'to' must be an Subaccount, Goal, Counterparty, Account, InternalAccount, BillReserve"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -209,12 +209,14 @@ RSpec.describe Transfers::Processor do
 
   describe '#process' do
     before do
-      LedgerItem.create!(
-        goal: xfer.from,
-        credit_amount_in_cents: 500_000,
-        ending_balance_in_cents: 500_000,
-        source: account
-      )
+      if xfer
+        LedgerItem.create!(
+          goal: xfer.from,
+          credit_amount_in_cents: 500_000,
+          ending_balance_in_cents: 500_000,
+          source: account
+        )
+      end
     end
 
     it 'raises if the transfer has already been processed' do
@@ -313,24 +315,26 @@ RSpec.describe Transfers::Processor do
     end
 
     context 'for a bill payment' do
-      let(:bp) { create(:bill_payment, bill: create(:bill, :autopay)) }
-      let(:xfer) do
+      let(:bill) do
         create(
-          :transfer,
-          account: account,
+          :bill,
+          autopay: true,
+          counterparty:
+            create(:counterparty, creator: user, context: 'paysomeone'),
           from: goal,
-          to: account,
-          creator: user,
-          amount_in_cents: 10_000,
-          source: bp
+          creator: user
         )
       end
+      let!(:bp) { bill.bill_payments.first }
+
+      let(:xfer) { bp.reload.transfer }
 
       context 'error' do
         it 'sets the bill payment to error' do
           account.update(tp_locked: true)
-
-          expect { subject.process }.to(change { bp.status }.to('error'))
+          expect(bp.status).to_not eq 'error'
+          subject.process
+          expect(bp.reload.status).to eq 'error'
         end
       end
     end
@@ -356,9 +360,6 @@ RSpec.describe Transfers::Processor do
             { id: rt.id, async: true }
           )
           .and_call_original
-        expect(Canary::Feeder).to receive(:trigger)
-          .with('recurring_transfers.next_instance_checker', { id: rt.id })
-          .and_call_original
         subject.process
       end
     end
@@ -372,12 +373,10 @@ RSpec.describe Transfers::Processor do
           amount_in_cents: 10_000,
           frequency: 'monthly',
           day_one: Date.current.day,
-          deleted_at: Time.now.utc
+          deleted_at: Time.current
         )
       xfer.update(recurring_transfer: rt)
-      expect(Canary::Feeder).to receive(:trigger)
-        .with('recurring_transfers.next_instance_checker', { id: rt.id })
-        .once
+      expect(Canary::Feeder).to_not receive(:trigger)
       subject.process
     end
 
@@ -396,7 +395,7 @@ RSpec.describe Transfers::Processor do
       subject.process
     end
 
-    it 'notifies the recipient if needed' do
+    it 'notifies the recipient if sent for paysomeone' do
       xfer.update(context: PaySomeone::Query::CONTEXT)
       expect(PaySomeone::NotifyRecipientsJob).to receive(:perform_later).with(
         obj_type: 'Transfer',

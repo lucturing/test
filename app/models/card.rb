@@ -135,7 +135,11 @@ class Card < ApplicationRecord
   end
 
   def utilization
-    @utilization ||= Cards::UtilizationQuery.new(card: self).result
+    @utilization ||= utilization_calc.result
+  end
+
+  def utilization_calc
+    @utilization_calc ||= Cards::UtilizationQuery.new(card: self)
   end
 
   def sync_limit_restrictions

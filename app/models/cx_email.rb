@@ -9,6 +9,7 @@
 #  delivered_at    :datetime
 #  direction       :string           not null
 #  from            :string           not null
+#  reply_token     :string
 #  sender_type     :string
 #  status_code     :integer
 #  subject         :string           not null
@@ -73,7 +74,8 @@ class CxEmail < ApplicationRecord
         to: delivery_email,
         subject: subject,
         content: content,
-        attachments: cx_attachments
+        attachments: cx_attachments,
+        message_id: reply_token
       )
     update(
       status_code: response.code,
@@ -82,7 +84,7 @@ class CxEmail < ApplicationRecord
   end
 
   def delivery_email
-    ENV['SERVER_ENV'] == 'production' ? to : 'engineering+preprod@askzeta.com'
+    ENV['SERVER_ENV'] == 'production' ? to : 'test+cxpreprod@askzeta.com'
   end
 
   def inbox_url

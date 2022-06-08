@@ -158,6 +158,54 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
       )
       job.perform
     end
+
+    it 'creates an activity for each user who has not completed from 3 days ago' do
+      job = described_class.new
+      expect(job).to receive(:pushes).and_return(
+        { 'pt_1' => 3.days.ago.beginning_of_day..3.days.ago.end_of_day }
+      )
+      expect(job).to receive(:send_push).with(
+        push_part: 'pt_1',
+        range: 3.days.ago.beginning_of_day..3.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'creates an activity for each user who has not completed from 8 days ago' do
+      job = described_class.new
+      expect(job).to receive(:pushes).and_return(
+        { 'pt_2' => 8.days.ago.beginning_of_day..8.days.ago.end_of_day }
+      )
+      expect(job).to receive(:send_push).with(
+        push_part: 'pt_2',
+        range: 8.days.ago.beginning_of_day..8.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'creates an activity for each user who has not completed from 14 days ago' do
+      job = described_class.new
+      expect(job).to receive(:pushes).and_return(
+        { 'pt_3' => 14.days.ago.beginning_of_day..14.days.ago.end_of_day }
+      )
+      expect(job).to receive(:send_push).with(
+        push_part: 'pt_3',
+        range: 14.days.ago.beginning_of_day..14.days.ago.end_of_day
+      )
+      job.perform
+    end
+
+    it 'creates an activity for each user who has not completed from 45 days ago' do
+      job = described_class.new
+      expect(job).to receive(:pushes).and_return(
+        { 'pt_4' => 45.days.ago.beginning_of_day..45.days.ago.end_of_day }
+      )
+      expect(job).to receive(:send_push).with(
+        push_part: 'pt_4',
+        range: 45.days.ago.beginning_of_day..45.days.ago.end_of_day
+      )
+      job.perform
+    end
   end
 
   after do

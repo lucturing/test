@@ -269,9 +269,6 @@ RSpec.describe Maintenance::Tasks do
       expect(Conversations::StatusReminderJob).to receive(:perform_later)
       expect(AccountApplications::ReminderJob).to receive(:perform_later)
       expect(Accounts::StatementSyncJob).to receive(:perform_later)
-      expect(Counterparties::ManualVerificationReminderJob).to receive(
-        :perform_later
-      )
       expect(Categories::FrequentlyUsedUpdaterJob).to receive(:perform_later)
       expect(System::MetricsNotifierJob).to receive(:perform_later)
       expect(ExternalAccounts::UpdateJob).to receive(:perform_later)
@@ -332,6 +329,18 @@ RSpec.describe Maintenance::Tasks do
 
       Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
         expect(Reports::MonthlyFeeJob).to_not receive(:perform_later)
+        subject.run_daily
+      end
+    end
+
+    it 'enqueues the statements job on the 5th' do
+      Timecop.freeze(Time.current.beginning_of_month + 2.days + 12.hours) do
+        expect(Statements::GenerateJob).to receive(:perform_later)
+        subject.run_daily
+      end
+
+      Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
+        expect(Statements::GenerateJob).to_not receive(:perform_later)
         subject.run_daily
       end
     end

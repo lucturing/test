@@ -5,6 +5,9 @@ module PaySomeone
     def perform
       transfers_by_creator =
         Transfer
+          .not_completed
+          .not_canceled
+          .not_errored
           .from_bill_payment
           .paysomeone
           .where(reminder_sent_at: nil)

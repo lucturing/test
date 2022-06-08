@@ -19,7 +19,9 @@ RSpec.describe Activity::Users::UpgradeApp do
     it_behaves_like 'an activity that creates an alert'
 
     it_behaves_like 'an activity that creates a push notification' do
-      let(:meta) { event.meta.merge(alert_id: alert.id, grouping: 'alerts') }
+      let(:meta) do
+        event.meta.merge(alert_id: alert.id, grouping: 'upgrade_app')
+      end
       let(:priority) { 'high' }
       let(:no_rollup) { true }
     end

@@ -16,8 +16,26 @@ module CardEvents
         @card_events << ce if ce.persisted?
       end
 
-      if card_events.present?
-        Processor.new(card_events: card_events, account: account).process
+      enrichment =
+        Transactions::Bureau.new.enrich(
+          data: card_events.select { |ce| !ce.enriched_at }
+        )
+      if enrichment.status == 200
+        enrichment.data.map do |ce_data|
+          next unless ce_data && ce_data.id
+          selected =
+            card_events.select { |ce| ce.id.to_i == ce_data.id.to_i }.first
+          selected&.update(
+            clean_name:
+              ce_data.vendor_name ||
+                ce_data.clean_name.split(' ').map(&:capitalize).join(' '),
+            enriched_at: Time.current
+          )
+        end
+      end
+
+      card_events.map do |ce|
+        Processor.new(card_event: ce, account: account).process
       end
     end
 

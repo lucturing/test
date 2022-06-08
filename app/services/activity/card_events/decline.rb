@@ -1,0 +1,101 @@
+module Activity
+  module CardEvents
+    class Decline < Activity::Base
+      include ApplicationHelper
+
+      EVENT = 'card_declined'
+
+      delegate :card, :decline_reason, :denied?, :clean_name, to: :card_event
+
+      def card_event
+        @card_event ||= CardEvent.find_by(id: meta['id'])
+      end
+
+      def eligible?
+        denied? && !card.account.closed?
+      end
+
+      def process
+        return unless card_event && user.push_tokens.present?
+
+        return false unless eligible?
+
+        if meta['skip_cache'] != true
+          # only receive 1 push for each decline reason type once a day.
+          return false if cache&.value.present?
+        end
+
+        creator.create
+
+        cache.set(true) #this supports the limiting guard
+      end
+
+      def process_async
+        process
+      end
+
+      def reason
+        @reason ||= decline_reason&.downcase || ''
+      end
+
+      def title
+        if reason == 'nsf'
+          '⚠️ Action Required: Insufficient funds'
+        elsif reason.include?('not active')
+          '⚠️ Action Required: Activate Card'
+        else
+          '⚠️ Card Declined'
+        end
+      end
+
+      def body
+        if reason.include?('usage limit reached')
+          "Your purchase at #{clean_name} will put you over your #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit."
+        elsif reason == 'nsf'
+          "Your account balance is too low for your #{clean_name} purchase. Tap here to make a deposit."
+        elsif reason.include?('not active')
+          "Tap here to activate your card, so you can use it at #{clean_name}."
+        else
+          "Your purchase at #{clean_name} was declined because the information was incorrect. Try again or tap here to message your Concierge."
+        end
+      end
+
+      def grouping
+        if reason == 'nsf'
+          'move_money'
+        elsif reason.include?('not active')
+          card.physical? ? 'physical_cards' : 'virtual_cards'
+        elsif reason.include?('suspended')
+          card.physical? ? 'physical_cards' : 'virtual_cards'
+        else
+          'messages'
+        end
+      end
+
+      private
+
+      def daily_cache_key
+        "card-decline-#{card.id}-#{Date.today}-#{decline_reason}"
+      end
+
+      def cache
+        Caching::SimpleValue.new(daily_cache_key, expire_in: 24.hours)
+      end
+
+      def creator
+        @creator ||=
+          PushNotifications::Creator.new(
+            user: card.user,
+            title: title,
+            body: body,
+            event: EVENT,
+            no_rollup: true,
+            meta: {
+              grouping: grouping
+            },
+            priority: 'high'
+          )
+      end
+    end
+  end
+end

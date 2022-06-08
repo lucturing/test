@@ -26,7 +26,11 @@ class ErrorLog < ApplicationRecord
 
   def notify_admin
     return if no_notify
-    SlackNotifier.send(message, eng: true)
+    if escalation == SRE_ESCALATION
+      Canary::Escalations::Sre.notify(message, data)
+    else
+      SlackNotifier.send(message, eng: true)
+    end
   rescue StandardError
     true
   end

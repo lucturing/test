@@ -17,7 +17,7 @@ RSpec.describe Accounts::InterestPayout do
   describe '#process' do
     it 'doesnt create an adjustment and records an error if the internal account isnt configured' do
       InternalAccount.destroy_all
-      expect { subject.process }.to_not change(InternalAdjustment, :count)
+      expect { subject.process }.to raise_error(Accounts::InterestPayoutError)
       expect(subject.errors).to eq [
            {
              field: 'from',
@@ -28,7 +28,7 @@ RSpec.describe Accounts::InterestPayout do
 
     it 'doesnt create an adjustment and records an error if amount is invalid' do
       subject = described_class.new(account: account, amount_in_cents: -100)
-      expect { subject.process }.to_not change(InternalAdjustment, :count)
+      expect { subject.process }.to raise_error(Accounts::InterestPayoutError)
       expect(subject.errors).to eq [
            { field: 'amount_in_cents', error: 'Amount is invalid' }
          ]
