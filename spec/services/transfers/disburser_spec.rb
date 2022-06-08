@@ -9,16 +9,24 @@ RSpec.describe Transfers::Disburser do
   let(:goal) do
     create(:goal, creator: user, account: account, nickname: 'Mattress Fund')
   end
+  let(:bill_reserve) do
+    create(
+      :bill_reserve,
+      creator: user,
+      account: account,
+      nickname: 'Diaper Subscription'
+    )
+  end
   let(:transfer) do
     create(
       :transfer,
       creator: user,
       from: counterparty,
       to: goal,
-      amount_in_cents: 50_000
+      amount_in_cents: 500_00
     )
   end
-  let(:tx) { create(:tran, amount_in_cents: 50_000, transfer: transfer) }
+  let(:tx) { create(:tran, amount_in_cents: 500_00, transfer: transfer) }
 
   let(:subject) { described_class.new(tx: tx) }
 
@@ -79,16 +87,34 @@ RSpec.describe Transfers::Disburser do
     end
 
     context 'for a transfer with multiple disbursements' do
-      let!(:disbursement) do
+      let!(:disbursement_1) do
         Disbursement.create(
           source: transfer,
           creator: user,
-          effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
+          effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 25_00 }]
+        )
+      end
+      let!(:disbursement_2) do
+        Disbursement.create(
+          source: transfer,
+          creator: user,
+          effects: [
+            {
+              to_id: bill_reserve.id,
+              to_type: 'BillReserve',
+              amount_in_cents: 30_00
+            }
+          ]
         )
       end
 
       it 'handles each disbursement' do
-        expect(subject).to receive(:handle_disbursement).with(disbursement)
+        expect(subject).to receive(:handle_disbursement)
+          .with(disbursement_1)
+          .and_call_original
+        expect(subject).to receive(:handle_disbursement)
+          .with(disbursement_2)
+          .and_call_original
         expect(subject).to_not receive(:handle_direct)
         subject.process
       end
@@ -170,6 +196,65 @@ RSpec.describe Transfers::Disburser do
       end
     end
 
+    context 'for a transfer from bill_reserve to counterparty' do
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: bill_reserve,
+          to: counterparty,
+          amount_in_cents: 10
+        )
+      end
+      let!(:tx) do
+        create(
+          :tran,
+          amount_in_cents: -10,
+          transfer: transfer,
+          account: account
+        )
+      end
+
+      before do
+        bill_reserve.ledger_items.create(
+          credit_amount_in_cents: 100,
+          ending_balance_in_cents: 100,
+          source: Admin.system_account
+        )
+      end
+
+      it 'creates a transaction removing the funds from the goal' do
+        allow_any_instance_of(Transactions::HoldReleaser).to receive(
+          :process
+        ).and_return true
+        expect { subject.handle_direct }.to change(Tran, :count).by(1)
+        child_tx = Tran.find_by(parent: tx)
+        expect(child_tx.name).to eq "sent funds to #{counterparty.nickname}"
+        expect(
+          child_tx.description
+        ).to eq "sent funds to #{counterparty.nickname}"
+        expect(child_tx.amount_in_cents).to eq -10
+        expect(child_tx.subaccount).to eq bill_reserve
+        expect(child_tx.occurred_at).to eq tx.occurred_at
+        expect(child_tx.processed_data_at).to_not eq nil
+        expect(child_tx.code).to eq 'subaccount_disbursement'
+        expect(child_tx.account).to eq account
+        expect(child_tx.original_category).to eq 'transfer'
+        expect(child_tx.category).to eq user.categories.find_by(
+             name: 'transfer'
+           )
+        expect(child_tx.pending).to eq true
+        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+      end
+
+      it 'instantly releases the hold' do
+        hr = Transactions::HoldReleaser.new(tx: build(:tran))
+        expect(hr).to receive(:process)
+        expect(Transactions::HoldReleaser).to receive(:new).and_return hr
+        subject.handle_direct
+      end
+    end
+
     context 'for a transfer from counterparty to goal' do
       let(:transfer) do
         create(
@@ -184,13 +269,54 @@ RSpec.describe Transfers::Disburser do
         create(:tran, amount_in_cents: 10, transfer: transfer, account: account)
       end
 
-      it 'creates a transaction apply the funds from the goal on release' do
+      it 'creates a transaction apply the funds from the bill_reserve on release' do
         expect { subject.handle_direct }.to change(Tran, :count).by(1)
         child_tx = Tran.find_by(parent: tx)
         expect(child_tx.name).to eq "added funds to #{goal.nickname}"
         expect(child_tx.description).to eq "added funds to #{goal.nickname}"
         expect(child_tx.amount_in_cents).to eq 10
         expect(child_tx.goal).to eq goal
+        expect(child_tx.occurred_at).to eq tx.occurred_at
+        expect(child_tx.processed_data_at).to_not eq nil
+        expect(child_tx.code).to eq 'subaccount_disbursement'
+        expect(child_tx.account).to eq account
+        expect(child_tx.original_category).to eq 'transfer'
+        expect(child_tx.category).to eq user.categories.find_by(
+             name: 'transfer'
+           )
+        expect(child_tx.pending).to eq false
+        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+      end
+
+      it 'instantly releases the hold' do
+        expect(Transactions::HoldReleaser).to receive(:new).and_call_original
+        subject.handle_direct
+      end
+    end
+
+    context 'for a transfer from counterparty to bill_reserve' do
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: counterparty,
+          to: bill_reserve,
+          amount_in_cents: 10
+        )
+      end
+      let!(:tx) do
+        create(:tran, amount_in_cents: 10, transfer: transfer, account: account)
+      end
+
+      it 'creates a transaction apply the funds from the bill_reserve on release' do
+        expect { subject.handle_direct }.to change(Tran, :count).by(1)
+        child_tx = Tran.find_by(parent: tx)
+        expect(child_tx.name).to eq "added funds to #{bill_reserve.nickname}"
+        expect(
+          child_tx.description
+        ).to eq "added funds to #{bill_reserve.nickname}"
+        expect(child_tx.amount_in_cents).to eq 10
+        expect(child_tx.subaccount).to eq bill_reserve
         expect(child_tx.occurred_at).to eq tx.occurred_at
         expect(child_tx.processed_data_at).to_not eq nil
         expect(child_tx.code).to eq 'subaccount_disbursement'

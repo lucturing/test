@@ -31,13 +31,22 @@ describe Resolvers::Transactions do
   let!(:other_user) { other_user_account.users.first }
   let!(:other_posted) { create(:posted_tran, account: other_user_account) }
   let(:goal) do
-    obj = create(:goal, creator: user, account: account)
-    obj.ledger_items.create(
-      source: account,
-      credit_amount_in_cents: 10_000,
-      ending_balance_in_cents: 10_000
-    )
-    obj
+    create(:goal, creator: user, account: account).tap do |obj|
+      obj.ledger_items.create(
+        source: account,
+        credit_amount_in_cents: 10_000,
+        ending_balance_in_cents: 10_000
+      )
+    end
+  end
+  let(:bill_reserve) do
+    create(:bill_reserve, creator: user, account: account).tap do |obj|
+      obj.ledger_items.create(
+        source: account,
+        credit_amount_in_cents: 10_000,
+        ending_balance_in_cents: 10_000
+      )
+    end
   end
   let!(:goal_assigned_tx) do
     obj = create(:tran, account: account, amount_in_cents: -500)
@@ -49,124 +58,159 @@ describe Resolvers::Transactions do
     obj
   end
 
+  let!(:bill_reserve_assigned_tx) do
+    obj = create(:tran, account: account, amount_in_cents: -500)
+    adj =
+      Transactions::SubaccountAdjuster.new(tx: obj, subaccount: bill_reserve)
+    adj.apply
+    expect(adj.errors).to eq []
+    obj.reload
+    expect(obj.subaccount_id).to eq bill_reserve.id
+    obj
+  end
+
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end
 
-  describe 'pagination' do
-    let!(:todays_txs) do
-      4.times.map do |n|
-        create :posted_tran,
-               account: account,
-               display_date: Date.current,
-               created_at: n.days.ago
-      end
-    end
-    let!(:yesterdays_txs) do
-      10.times.map do |n|
-        create :posted_tran,
-               account: account,
-               display_date: 1.day.ago,
-               created_at: 10.days.ago - (n + 1).minutes
-      end
-    end
-    let!(:older_txs) do
-      2.times.map do |n|
-        create :posted_tran,
-               account: account,
-               display_date: 2.days.ago,
-               created_at: 2.days.ago - (n + 1).minutes
-      end
-    end
-
-    before { [pending, posted, goal_assigned_tx].map(&:destroy!) }
-
-    context 'filtering by my account ID' do
-      it 'returns only TXes from that account' do
+  describe '#resolve' do
+    describe 'filtered by goal ID' do
+      it 'returns only TXes associated with that goal' do
         expect(
-          subject.resolve(account_id: account.id).map(&:id)
-        ).to contain_exactly(
-          *todays_txs.map(&:id),
-          *yesterdays_txs.map(&:id),
-          *older_txs.map(&:id)
-        )
+          subject.resolve(account_id: account.id, goal_id: goal.id).map(&:id)
+        ).to contain_exactly(goal_assigned_tx.id)
       end
     end
 
-    context 'filtering by someone elses account ID' do
-      it 'returns NUFFIN' do
-        expect(
-          subject.resolve(account_id: other_user_account.id).map(&:id)
-        ).to be_empty
-      end
-    end
-
-    context 'filtering by nonexistent account ID' do
-      it 'returns NUFFIN' do
-        expect(
-          subject.resolve(account_id: ::Account.last.id + 10).map(&:id)
-        ).to be_empty
-      end
-    end
-
-    context 'without per_page' do
-      it 'returns all results' do
-        expect(subject.resolve.map(&:id)).to contain_exactly(
-          *todays_txs.map(&:id),
-          *yesterdays_txs.map(&:id),
-          *older_txs.map(&:id)
-        )
-      end
-    end
-
-    context 'with per_page' do
-      it 'starts at the most recent transaction' do
-        expect(subject.resolve(per_page: 5).map(&:id)).to eq(
-          [
-            todays_txs.first.id,
-            todays_txs.second.id,
-            todays_txs.third.id,
-            todays_txs.fourth.id,
-            yesterdays_txs.first.id
-          ]
-        )
-      end
-
-      it 'starts after the specified transaction if ID provided' do
+    describe 'filtered by subaccount ID' do
+      it 'returns only TXes associated with that subaccount' do
         expect(
           subject
-            .resolve(per_page: 5, starting_after_id: yesterdays_txs.first.id)
+            .resolve(account_id: account.id, subaccount_id: bill_reserve.id)
             .map(&:id)
-        ).to eq(
-          [
-            yesterdays_txs[1].id,
-            yesterdays_txs[2].id,
-            yesterdays_txs[3].id,
-            yesterdays_txs[4].id,
-            yesterdays_txs[5].id
-          ]
-        )
+        ).to contain_exactly(bill_reserve_assigned_tx.id)
+      end
+    end
 
-        expect(
-          subject
-            .resolve(per_page: 5, starting_after_id: yesterdays_txs[5].id)
-            .map(&:id)
-        ).to eq(
-          [
-            yesterdays_txs[6].id,
-            yesterdays_txs[7].id,
-            yesterdays_txs[8].id,
-            yesterdays_txs[9].id,
-            older_txs[0].id
-          ]
-        )
+    describe 'pagination' do
+      let!(:todays_txs) do
+        4.times.map do |n|
+          create :posted_tran,
+                 account: account,
+                 display_date: Date.current,
+                 created_at: n.days.ago
+        end
+      end
+      let!(:yesterdays_txs) do
+        10.times.map do |n|
+          create :posted_tran,
+                 account: account,
+                 display_date: 1.day.ago,
+                 created_at: 10.days.ago - (n + 1).minutes
+        end
+      end
+      let!(:older_txs) do
+        2.times.map do |n|
+          create :posted_tran,
+                 account: account,
+                 display_date: 2.days.ago,
+                 created_at: 2.days.ago - (n + 1).minutes
+        end
+      end
 
-        expect(
-          subject
-            .resolve(per_page: 5, starting_after_id: older_txs[0].id)
-            .map(&:id)
-        ).to eq([older_txs[1].id])
+      before do
+        [pending, posted, goal_assigned_tx, bill_reserve_assigned_tx].map(
+          &:destroy!
+        )
+      end
+
+      context 'filtering by my account ID' do
+        it 'returns only TXes from that account' do
+          expect(
+            subject.resolve(account_id: account.id).map(&:id)
+          ).to contain_exactly(
+            *todays_txs.map(&:id),
+            *yesterdays_txs.map(&:id),
+            *older_txs.map(&:id)
+          )
+        end
+      end
+
+      context 'filtering by someone elses account ID' do
+        it 'returns NUFFIN' do
+          expect(
+            subject.resolve(account_id: other_user_account.id).map(&:id)
+          ).to be_empty
+        end
+      end
+
+      context 'filtering by nonexistent account ID' do
+        it 'returns NUFFIN' do
+          expect(
+            subject.resolve(account_id: ::Account.last.id + 10).map(&:id)
+          ).to be_empty
+        end
+      end
+
+      context 'without per_page' do
+        it 'returns all results' do
+          expect(subject.resolve.map(&:id)).to contain_exactly(
+            *todays_txs.map(&:id),
+            *yesterdays_txs.map(&:id),
+            *older_txs.map(&:id)
+          )
+        end
+      end
+
+      context 'with per_page' do
+        it 'starts at the most recent transaction' do
+          expect(subject.resolve(per_page: 5).map(&:id)).to eq(
+            [
+              todays_txs.first.id,
+              todays_txs.second.id,
+              todays_txs.third.id,
+              todays_txs.fourth.id,
+              yesterdays_txs.first.id
+            ]
+          )
+        end
+
+        it 'starts after the specified transaction if ID provided' do
+          expect(
+            subject
+              .resolve(per_page: 5, starting_after_id: yesterdays_txs.first.id)
+              .map(&:id)
+          ).to eq(
+            [
+              yesterdays_txs[1].id,
+              yesterdays_txs[2].id,
+              yesterdays_txs[3].id,
+              yesterdays_txs[4].id,
+              yesterdays_txs[5].id
+            ]
+          )
+
+          expect(
+            subject
+              .resolve(per_page: 5, starting_after_id: yesterdays_txs[5].id)
+              .map(&:id)
+          ).to eq(
+            [
+              yesterdays_txs[6].id,
+              yesterdays_txs[7].id,
+              yesterdays_txs[8].id,
+              yesterdays_txs[9].id,
+              older_txs[0].id
+            ]
+          )
+
+          expect(
+            subject
+              .resolve(per_page: 5, starting_after_id: older_txs[0].id)
+              .map(&:id)
+          ).to eq([older_txs[1].id])
+        end
       end
     end
   end
@@ -200,6 +244,14 @@ describe Resolvers::Transactions do
             goal {
               id
             }
+            subaccount {
+              ...on Goal {
+                id
+              }
+              ...on BillReserve {
+                id
+              }
+            }
             merchantHoldExpiresAt
             name
             occurredAt
@@ -212,6 +264,7 @@ describe Resolvers::Transactions do
               id
             }
             transferCompletionEstimate
+            recurringTransferFrequency
             checkDepositCompletionEstimate
             sourceId
             sourceType
@@ -237,44 +290,54 @@ describe Resolvers::Transactions do
           OpenStruct.new(
             response.data['transactions'].sort_by { |tx| tx['id'].to_i }.first
           )
-        expect(t.id).to eq posted.id.to_s
-        expect(t.account).to eq({ 'id' => account.id.to_s })
-        expect(t.amountInCents).to eq posted.amount_in_cents
-        expect(t.appliedRules).to eq []
-        expect(t.categoryName).to eq 'other expense'
-        expect(t.category).to eq(
-          {
-            'id' => user.categories.find_by(name: 'other expense').id.to_s,
-            'name' => 'other expense'
-          }
+        expect(t).to have_attributes(
+          id: posted.id.to_s,
+          account: ({ 'id' => account.id.to_s }),
+          amountInCents: posted.amount_in_cents,
+          appliedRules: [],
+          categoryName: 'other expense',
+          category:
+            (
+              {
+                'id' => user.categories.find_by(name: 'other expense').id.to_s,
+                'name' => 'other expense'
+              }
+            ),
+          comments: [],
+          displayDate: posted.display_date&.iso8601,
+          description: posted.description,
+          goal: nil,
+          subaccount: nil,
+          merchantHoldExpiresAt: nil,
+          name: posted.name,
+          occurredAt: posted.occurred_at.to_date.iso8601,
+          merchantLocation: "Your Mom's House",
+          card: {
+            'id' => card.id.to_s
+          },
+          supportConversation: nil,
+          ownership: 'personal',
+          pending: false,
+          transfer: nil,
+          transferCompletionEstimate: nil,
+          checkDepositCompletionEstimate: nil,
+          billPayment: {
+            'id' => bill.next_bill_payment.id.to_s
+          },
+          originatedBills: [{ 'id' => bill.id.to_s }],
+          sourceType: 'BillPayment',
+          sourceId: bill.next_bill_payment.id.to_s,
+          recurringTransferFrequency: nil,
+          owner: {
+            'id' => user.id.to_s
+          },
+          statusTimeline: [
+            {
+              'description' => 'Transaction posted',
+              'timestamp' => posted.occurred_at.iso8601
+            }
+          ]
         )
-        expect(t.comments).to eq []
-        expect(t.displayDate).to eq posted.display_date&.iso8601
-        expect(t.description).to eq posted.description
-        expect(t.goal).to eq nil
-        expect(t.merchantHoldExpiresAt).to eq nil
-        expect(t.name).to eq posted.name
-        expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
-        expect(t.merchantLocation).to eq "Your Mom's House"
-        expect(t.card['id']).to eq card.id.to_s
-        expect(t.supportConversation).to be nil
-        expect(t.ownership).to eq 'personal'
-        expect(t.pending).to eq false
-        expect(t.transfer).to eq nil
-        expect(t.transferCompletionEstimate).to eq nil
-        expect(t.checkDepositCompletionEstimate).to eq nil
-        expect(t.billPayment).to_not eq nil
-        expect(t.originatedBills[0]['id']).to eq bill.id.to_s
-        expect(t.sourceType).to eq 'BillPayment'
-        expect(t.sourceId).to_not eq nil
-        expect(t.recurringTransferFrequency).to eq nil
-        expect(t.owner['id']).to eq user.id.to_s
-        expect(t.statusTimeline).to eq [
-             {
-               'description' => 'Transaction posted',
-               'timestamp' => posted.occurred_at.iso8601
-             }
-           ]
       end
     end
   end
@@ -296,7 +359,8 @@ describe Resolvers::Transactions do
         expect(subject.resolve.map(&:id)).to match_array [
                       posted.id,
                       pending.id,
-                      goal_assigned_tx.id
+                      goal_assigned_tx.id,
+                      bill_reserve_assigned_tx.id
                     ]
       end
 
@@ -307,7 +371,8 @@ describe Resolvers::Transactions do
       it 'returns all posted transactions a user has when specified' do
         expect(subject.resolve(status: 'posted').map(&:id)).to match_array [
                       posted.id,
-                      goal_assigned_tx.id
+                      goal_assigned_tx.id,
+                      bill_reserve_assigned_tx.id
                     ]
       end
 
@@ -330,7 +395,8 @@ describe Resolvers::Transactions do
                         posted.id,
                         @one_week_ago.id,
                         @two_weeks_ago.id,
-                        goal_assigned_tx.id
+                        goal_assigned_tx.id,
+                        bill_reserve_assigned_tx.id
                       ]
         end
 
@@ -341,7 +407,8 @@ describe Resolvers::Transactions do
                         pending.id,
                         posted.id,
                         @one_week_ago.id,
-                        goal_assigned_tx.id
+                        goal_assigned_tx.id,
+                        bill_reserve_assigned_tx.id
                       ]
         end
 

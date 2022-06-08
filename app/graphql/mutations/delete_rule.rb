@@ -4,7 +4,8 @@ module Mutations
 
     argument :id,
              ID,
-             required: true, description: 'The ID of the rule being archived'
+             required: true,
+             description: 'The ID of the rule being archived'
 
     field :ok, Boolean, null: true
     field :rule, Types::RuleType, null: true
@@ -22,9 +23,11 @@ module Mutations
       end
 
       rule =
-        Rule.where(
-          creator_id: [current_user.id, current_user.partner&.id].compact
-        ).find_by(id: id)
+        Rule
+          .where(
+            creator_id: [current_user.id, current_user.partner&.id].compact
+          )
+          .find_by(id: id)
 
       unless rule
         return(

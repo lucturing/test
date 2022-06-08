@@ -16,7 +16,7 @@ container{style="background-color: #F8F8F8;"}
         span< Account *****#{@transfer.account.mask} 
           - if @transfer.from.is_a?(Subaccount)
             br
-            em Goal (#{@transfer.from.nickname})
+            em #{@transfer.from.type.for_user_messaging.titleize} (#{@transfer.from.nickname})
       p
         span{style="font-weight:500;"} To:
         span< #{@transfer.to.nickname}
