@@ -7,6 +7,10 @@ module Transfers
         validate_transfer
         validate_counterparty_balance
         validate_counterparty
+
+        # trigger an ID update async
+        Counterparties::IdentityUpdaterJob.perform_later(id: counterparty.id)
+
         transfer.update(status: 'submitting')
         handle_response(
           transfer.vault_client.ach_api.create(

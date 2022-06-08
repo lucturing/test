@@ -23,9 +23,6 @@ module Transfers
         def validate_counterparty
           return if counterparty && counterparty_token.present?
 
-          # trigger an ID update async
-          Counterparties::IdentityUpdaterJob.perform_later(id: counterparty.id)
-
           if plaid?
             process_plaid_verification
           else
