@@ -29,7 +29,7 @@ module Transactions
     end
 
     def adjuster
-      @adjuster ||= SubaccountAdjuster.new(tx: tx, goal: subaccount)
+      @adjuster ||= SubaccountAdjuster.new(tx: tx, subaccount: subaccount)
     end
 
     def eligible_for_release

@@ -41,7 +41,7 @@ describe Resolvers::Transactions do
   end
   let!(:goal_assigned_tx) do
     obj = create(:tran, account: account, amount_in_cents: -500)
-    adj = Transactions::SubaccountAdjuster.new(tx: obj, goal: goal)
+    adj = Transactions::SubaccountAdjuster.new(tx: obj, subaccount: goal)
     adj.apply
     expect(adj.errors).to eq []
     obj.reload

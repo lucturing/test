@@ -20,7 +20,7 @@ module Transfers
           next unless tx.goal && tx.goal.active? && !tx.archived?
           if tx.hold_released_at
             Transactions::SubaccountAdjuster
-              .new(tx: tx, goal: tx.goal)
+              .new(tx: tx, subaccount: tx.goal)
               .revert(allow_credit: true)
           end
           tx.update(

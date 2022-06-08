@@ -41,7 +41,7 @@ module Mutations
              required: false,
              description:
                'The ID of a subaccount that this transaction should adjust'
-    argument :clear_goal,
+    argument :clear_subaccount,
              Boolean,
              required: false,
              description:
@@ -112,7 +112,8 @@ module Mutations
             subaccount_id: subaccount_id || goal_id,
             clear_subaccount: clear_subaccount || clear_goal
           },
-          editor: current_user
+          editor: current_user,
+          legacy_for_goal: goal_id.present? || clear_goal.present?
         )
 
       editor.process

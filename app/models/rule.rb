@@ -26,7 +26,12 @@
 class Rule < ApplicationRecord
   include Migratable
 
-  RULE_TYPES = %w[category spend_from_bill spend_from_goal]
+  RULE_TYPES = %w[
+    category
+    spend_from_bill
+    spend_from_goal
+    spend_from_bill_reserve
+  ]
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :creator, class_name: 'User'
   has_many :transaction_rules
@@ -49,11 +54,11 @@ class Rule < ApplicationRecord
   def effect_is_valid
     if effect.respond_to?(:keys)
       effect.map do |e, val|
-        if e.to_s.in?(%w[bill_id goal_id]) && !val.is_a?(Integer)
+        if e.to_s.in?(%w[bill_id goal_id subaccount_id]) && !val.is_a?(Integer)
           errors.add(:effect, "#{e} must be an Integer")
         elsif e.to_s == 'category_id' && !val.is_a?(Integer)
           errors.add(:effect, "#{e} must be an Integer")
-        elsif !e.to_s.in?(%w[bill_id goal_id category_id])
+        elsif !e.to_s.in?(%w[bill_id goal_id category_id subaccount_id])
           errors.add(:effect, "#{e} is not a valid effect type")
         end
       end
@@ -75,6 +80,8 @@ class Rule < ApplicationRecord
       Category.find_by(id: id)
     elsif field == 'goal_id'
       Goal.find_by(id: id)
+    elsif field == 'subaccount_id'
+      Subaccount.find_by(id: id)
     else
       nil
     end

@@ -6,9 +6,7 @@ describe Resolvers::Admin::BillSchedule do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:context) { { current_admin: admin } }
-  let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
-  end
+  subject { described_class.new(object: nil, context: context, field: nil) }
 
   let!(:bill) do
     create(
@@ -23,7 +21,7 @@ describe Resolvers::Admin::BillSchedule do
     )
   end
 
-  let!(:schedule) { RecurringSchedule.new(obj: bill) }
+  let!(:schedule) { ::RecurringSchedule.new(obj: bill) }
 
   let!(:expected_response) do
     %w[

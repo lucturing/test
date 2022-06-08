@@ -1,11 +1,12 @@
 module Transactions
   class Editor
-    attr_reader :tx, :params, :errors, :editor
+    attr_reader :tx, :params, :errors, :editor, :legacy_for_goal
 
-    def initialize(tx:, params:, editor:)
+    def initialize(tx:, params:, editor:, legacy_for_goal: false)
       @tx = tx
       @params = OpenStruct.new(params)
       @editor = editor
+      @legacy_for_goal = legacy_for_goal
       @errors = []
     end
 
@@ -14,7 +15,7 @@ module Transactions
       update_category if params.category_id
       clear_bill_payment if params.clear_bill_payment
       clear_subaccount if params.clear_subaccount
-      if params.bill_payment_id || params.subaccount_id || params.subaccount_id
+      if params.bill_payment_id || params.goal_id || params.subaccount_id
         handle_spent_from
       end
     end
@@ -34,9 +35,9 @@ module Transactions
     end
 
     def clear_subaccount
-      if revert_from_goal(goal: tx.goal)
+      if revert_from_subaccount(subaccount: tx.subaccount)
         tx.update(spend_from_editor: editor)
-        applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
+        applied_rule = tx.applied_rules.find_by(rule_type: rule_type)
         tx.remove_rule(applied_rule) if applied_rule
       end
     end
@@ -66,81 +67,93 @@ module Transactions
         tx.bill_payment_id && params.bill_payment_id &&
           tx.bill_payment_id != params.bill_payment_id
 
-      goal_to_payment = tx.subaccount_id && params.bill_payment_id
-      payment_to_goal = tx.bill_payment_id && params.subaccount_id
+      subaccount_to_payment = tx.subaccount_id && params.bill_payment_id
+      payment_to_subaccount = tx.bill_payment_id && params.subaccount_id
 
       too_much_spend_from = params.bill_payment_id && params.subaccount_id
       if too_much_spend_from
         @errors << {
           field: 'bill_payment_id',
-          error: "A transaction can't belong to both a goal and a bill payment"
+          error:
+            "A transaction can't belong to both a #{new_subaccount_type} and a bill payment"
         }
       elsif subaccount_swap
         handle_subaccount_swap
       elsif payment_swap
         handle_payment_swap
-      elsif goal_to_payment
-        handle_goal_to_payment_swap
-      elsif payment_to_goal
+      elsif subaccount_to_payment
+        handle_subaccount_to_payment_swap
+      elsif payment_to_subaccount
         handle_payment_to_subaccount_swap
       elsif !tx.subaccount_id && params.subaccount_id
-        handle_new_goal_assignment
+        handle_new_subaccount_assignment
       elsif !tx.bill_payment_id && params.bill_payment_id
         handle_new_payment_assignment
       end
       tx.update(spend_from_editor: editor)
     end
 
-    def validate_new_goal
+    def validate_new_subaccount
       if tx.credit?
         @errors << {
           field: 'id',
           error:
-            "Credit transactions can't be applied directly to a goal. Please transfer funds instead."
+            "Credit transactions can't be applied directly to a #{new_subaccount_type}. Please transfer funds instead."
         }
       end
-      unless new_goal
-        @errors << { field: 'goal_id', error: 'That goal could not be found' }
+      unless new_subaccount
+        @errors << {
+          field: new_subaccount_id_field,
+          error: "That #{new_subaccount_type} could not be found"
+        }
       end
       return if @errors.present?
-      if !new_goal.active?
-        @errors << { field: 'goal_id', error: 'That goal has been archived' }
+      if !new_subaccount.active?
+        @errors << {
+          field: new_subaccount_id_field,
+          error: "That #{new_subaccount_type} has been archived"
+        }
       end
     end
 
-    def handle_new_goal_assignment
-      validate_new_goal
+    def handle_new_subaccount_assignment
+      validate_new_subaccount
       return false if @errors.present?
-      apply_to_goal(goal: new_goal)
+      apply_to_subaccount(subaccount: new_subaccount)
     end
 
     def handle_subaccount_swap
-      validate_new_goal
+      validate_new_subaccount
       return false if @errors.present?
 
-      if tx.goal.active?
+      if tx.subaccount.active?
         ActiveRecord::Base.transaction do
-          apply_to_goal(goal: new_goal) if revert_from_goal(goal: tx.goal)
+          if revert_from_subaccount(subaccount: tx.subaccount)
+            apply_to_subaccount(subaccount: new_subaccount)
+          end
         end
       else
-        apply_to_goal(goal: new_goal)
+        apply_to_subaccount(subaccount: new_subaccount)
       end
-      applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
-      if applied_rule && applied_rule.result_object&.id != new_goal.id
+
+      applied_rule = tx.applied_rules.find_by(rule_type: rule_type)
+      if applied_rule && applied_rule.result_object&.id != new_subaccount.id
         tx.remove_rule(applied_rule)
       end
     end
 
-    def revert_from_goal(goal:)
+    def revert_from_subaccount(subaccount:)
       if tx.transfer_id || tx.credit?
+        existing_type = tx.subaccount&.type&.for_user_messaging || 'subaccount'
         @errors << {
-          field: 'goal_id',
+          field: new_subaccount_id_field,
           error:
-            "You can't unassociate from that goal. This transaction is from a transfer to that goal."
+            "You can't unassociate from that #{existing_type}. This transaction is from a transfer to that #{existing_type}."
         }
         return false
       end
-      reverter = Transactions::SubaccountAdjuster.new(tx: tx, goal: tx.goal)
+      reverter =
+        Transactions::SubaccountAdjuster.new(tx: tx, subaccount: tx.subaccount)
       reverter.revert
 
       if reverter.errors.present?
@@ -151,8 +164,9 @@ module Transactions
       end
     end
 
-    def apply_to_goal(goal:)
-      applier = Transactions::SubaccountAdjuster.new(tx: tx, goal: goal)
+    def apply_to_subaccount(subaccount:)
+      applier =
+        Transactions::SubaccountAdjuster.new(tx: tx, subaccount: subaccount)
       applier.apply
       if applier.errors.present?
         @errors << applier.errors
@@ -162,9 +176,9 @@ module Transactions
       end
     end
 
-    def new_goal
+    def new_subaccount
       return nil unless params.subaccount_id
-      @goal ||= editor.goals.find_by(id: params.subaccount_id)
+      @subaccount ||= editor.subaccounts.find_by(id: params.subaccount_id)
     end
 
     def new_payment
@@ -237,28 +251,47 @@ module Transactions
       end
     end
 
-    def handle_goal_to_payment_swap
+    def handle_subaccount_to_payment_swap
       validate_new_payment
       return false if @errors.present?
 
       ActiveRecord::Base.transaction do
-        handle_new_payment_assignment if revert_from_goal(goal: tx.goal)
+        if revert_from_subaccount(subaccount: tx.goal)
+          handle_new_payment_assignment
+        end
       end
-      applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
+
+      applied_rule = tx.applied_rules.find_by(rule_type: rule_type)
       tx.remove_rule(applied_rule) if applied_rule
     end
 
     def handle_payment_to_subaccount_swap
-      validate_new_goal
+      validate_new_subaccount
       return false if @errors.present?
 
       ActiveRecord::Base.transaction do
         if tx.bill_payment.update(transaction_appeared_at: nil)
-          apply_to_goal(goal: new_goal) if tx.update(bill_payment_id: nil)
+          if tx.update(bill_payment_id: nil)
+            apply_to_subaccount(subaccount: new_subaccount)
+          end
         end
       end
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
       tx.remove_rule(applied_rule) if applied_rule
+    end
+
+    def new_subaccount_type
+      return 'goal' if legacy_for_goal
+      new_subaccount&.type&.for_user_messaging || 'subaccount'
+    end
+
+    def new_subaccount_id_field
+      return 'goal_id' if legacy_for_goal
+      'subaccount_id'
+    end
+
+    def rule_type
+      tx.subaccount.is_a?(Goal) ? 'spend_from_goal' : 'spend_from_bill_reserve'
     end
   end
 end
