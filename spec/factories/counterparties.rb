@@ -27,7 +27,6 @@
 #  plaid_access_token            :string
 #  plaid_client                  :string
 #  plaid_data_first_load_at      :datetime
-#  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_provided_balance        :boolean          default(FALSE), not null
