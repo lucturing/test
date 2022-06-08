@@ -70,7 +70,7 @@ module Mutations
           context: 'admin_action',
           event: 'admin_edit_cx_complaint',
           message: message,
-          object: account,
+          object: complaint,
           data: {
             id: complaint.id
           }
