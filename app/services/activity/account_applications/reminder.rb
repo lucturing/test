@@ -32,7 +32,7 @@ module Activity
       end
 
       def process
-        return unless user.push_tokens.present? && title && body
+        return unless user&.push_tokens.present? && title && body
 
         PushNotifications::Creator.new(
           user: user,
