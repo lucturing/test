@@ -33,11 +33,15 @@ module Counterparties
       identity_data.owners.map do |owner|
         existing = plaid_identity_owners.find_by(names: owner.names.join(', '))
         if existing
-          existing.update(emails: owner.emails.map { |e| e.data }.join(', '))
+          existing.update(
+            emails: owner.emails.map { |e| e.data }.join(', '),
+            phone_numbers: owner.phone_numbers.map { |e| e.data }.join(', ')
+          )
         else
           plaid_identity_owners.create(
             names: owner.names.join(', '),
-            emails: owner.emails.map { |e| e.data }.join(', ')
+            emails: owner.emails.map { |e| e.data }.join(', '),
+            phone_numbers: owner.phone_numbers.map { |e| e.data }.join(', ')
           )
         end
       end

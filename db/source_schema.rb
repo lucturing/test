@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_08_160326) do
+ActiveRecord::Schema.define(version: 2022_06_08_200921) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1557,6 +1557,7 @@ ActiveRecord::Schema.define(version: 2022_06_08_160326) do
     t.integer "counterparty_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "phone_numbers"
     t.index ["counterparty_id"], name: "index_plaid_identity_owners_on_counterparty_id"
   end
 

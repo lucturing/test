@@ -5,6 +5,7 @@
 #  id              :bigint           not null, primary key
 #  emails          :string
 #  names           :string
+#  phone_numbers   :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  counterparty_id :integer          not null
