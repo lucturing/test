@@ -45,8 +45,8 @@ module Webhooks
 
     def base_create_params
       {
-        from: data.from,
-        to: data.To,
+        from: data.sender,
+        to: data.recipient,
         delivered_at: Time.current,
         subject: data.subject,
         content: content,
