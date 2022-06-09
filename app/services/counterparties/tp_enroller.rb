@@ -9,7 +9,7 @@ module Counterparties
 
     def process
       unless counterparty.name_on_account.present?
-        usable_name = counterparty.creator.full_name
+        usable_name = counterparty.creator.full_name.gsub(/[^0-9a-z ]/i, '')
 
         if !usable_name.present? && ENV['SERVER_ENV'] != 'production'
           usable_name = counterparty.creator.email
