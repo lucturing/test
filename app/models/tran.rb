@@ -289,8 +289,8 @@ class Tran < ApplicationRecord
       'Transfer'
     elsif check_deposit_id
       'CheckDeposit'
-    elsif goal_id
-      'Goal'
+    elsif subaccount.present?
+      subaccount.type
     else
       nil
     end

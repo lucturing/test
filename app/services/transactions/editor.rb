@@ -291,7 +291,7 @@ module Transactions
     end
 
     def rule_type
-      tx.subaccount.is_a?(Goal) ? 'spend_from_goal' : 'spend_from_bill_reserve'
+      tx.subaccount.is_a?(Goal) ? 'spend_from_goal' : 'spend_from_subaccount'
     end
   end
 end

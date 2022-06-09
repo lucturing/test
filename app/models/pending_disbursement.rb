@@ -57,18 +57,18 @@ class PendingDisbursement < ApplicationRecord
     end
   end
 
-  def affects_goal?
-    target_type == 'Goal'
+  def affects_subaccount?
+    target_type.in? %w[Goal BillReserve]
   end
 
   def process
     return false if processed_at
-    apply_to_goal if affects_goal? && !target.archived?
+    apply_to_subaccount if affects_subaccount? && !target.archived?
 
     update(processed_at: Time.now.utc)
   end
 
-  def apply_to_goal
+  def apply_to_subaccount
     # sometimes users beat us to it with "Spend From" in UI
     already_adjusted = target.ledger_items.where(source: tran).present?
     if already_adjusted

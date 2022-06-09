@@ -33,7 +33,7 @@ module Rules
             .for_account(tx.account)
             .find_by(name_criteria: tx.name.downcase, rule_type: rule_type)
         elsif rule_type.in?(
-              %w[spend_from_bill spend_from_goal spend_from_bill_reserve]
+              %w[spend_from_bill spend_from_goal spend_from_subaccount]
             )
           Rule
             .active
@@ -43,7 +43,7 @@ module Rules
               rule_type: %w[
                 spend_from_bill
                 spend_from_goal
-                spend_from_bill_reserve
+                spend_from_subaccount
               ]
             )
         end
@@ -75,7 +75,7 @@ module Rules
         build_bill_effect
       elsif rule_type == 'spend_from_goal'
         build_goal_effect
-      elsif rule_type == 'spend_from_bill_reserve'
+      elsif rule_type == 'spend_from_subaccount'
         build_subaccount_effect
       end
     end

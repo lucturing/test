@@ -1590,7 +1590,7 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.integer "bill_payment_id"
     t.integer "category_id"
     t.integer "check_deposit_id"
-    t.integer "goal_id"
+    t.integer "subaccount_id"
     t.integer "prediction_item_id", null: false
     t.integer "transfer_id"
     t.integer "amount_in_cents", null: false
@@ -1608,9 +1608,9 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.index ["display_date"], name: "index_possible_trans_on_display_date"
     t.index ["expire_on", "expired_at"], name: "index_possible_trans_on_expire_on_and_expired_at"
     t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
-    t.index ["goal_id"], name: "index_possible_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"
     t.index ["prediction_item_id"], name: "index_possible_trans_on_prediction_item_id"
+    t.index ["subaccount_id"], name: "index_possible_trans_on_subaccount_id"
     t.index ["transfer_id"], name: "index_possible_trans_on_transfer_id"
   end
 

@@ -13,7 +13,7 @@ module Rules
       case rule.rule_type
       when 'category'
         apply_category
-      when 'spend_from_bill', 'spend_from_goal'
+      when 'spend_from_bill', 'spend_from_goal', 'spend_from_subaccount'
         apply_spend_from
       else
         nil
@@ -66,14 +66,14 @@ module Rules
       effect.map do |attribute, value|
         if attribute == 'bill_id'
           apply_to_bill(bill_id: value)
-        elsif attribute == 'goal_id'
-          apply_to_goal(goal_id: value)
+        elsif attribute.in? %w[subaccount_id goal_id]
+          apply_to_subaccount(subaccount_id: value)
         end
       end
     end
 
     def apply_to_bill(bill_id:)
-      if tx.bill_payment_id || tx.goal_id || tx.credit? ||
+      if tx.bill_payment_id || tx.subaccount_id || tx.credit? ||
            tx.spend_from_editor_id
         return false
       end
@@ -98,40 +98,43 @@ module Rules
       end
     end
 
-    def apply_to_goal(goal_id:)
-      if tx.goal_id || tx.bill_payment_id || tx.spend_from_editor_id
+    def apply_to_subaccount(subaccount_id:)
+      if tx.subaccount_id || tx.bill_payment_id || tx.spend_from_editor_id
         return false
       end
-      goal = Goal.where(creator_id: tx.account.user_ids).find_by(id: goal_id)
-      return unless goal && goal.active?
+      subaccount =
+        Subaccount
+          .where(creator_id: tx.account.user_ids)
+          .find_by(id: subaccount_id)
+      return unless subaccount && subaccount.active?
       li = nil
 
       ActiveRecord::Base.transaction do
         if tx.amount_in_cents < 0
-          return false if tx.amount_in_cents.abs > goal.balance_in_cents
+          return false if tx.amount_in_cents.abs > subaccount.balance_in_cents
           li =
-            goal.ledger_items.create(
+            subaccount.ledger_items.create(
               source: tx,
               credit_amount_in_cents: 0,
               debit_amount_in_cents: tx.amount_in_cents.abs,
               ending_balance_in_cents:
-                goal.reload.balance_in_cents - tx.amount_in_cents.abs
+                subaccount.reload.balance_in_cents - tx.amount_in_cents.abs
             )
         else
           li =
-            goal.ledger_items.create(
+            subaccount.ledger_items.create(
               source: tx,
               credit_amount_in_cents: tx.amount_in_cents.abs,
               debit_amount_in_cents: 0,
               ending_balance_in_cents:
-                goal.reload.balance_in_cents + tx.amount_in_cents.abs
+                subaccount.reload.balance_in_cents + tx.amount_in_cents.abs
             )
         end
 
         if li.persisted?
           begin
             tx.update(
-              goal_id: goal.id,
+              subaccount_id: subaccount.id,
               applied_rule_ids:
                 (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
             )

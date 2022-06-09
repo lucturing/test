@@ -548,7 +548,7 @@ describe Mutations::EditTransaction do
         rule =
           Rules::Creator.new(
             tx: tx,
-            rule_type: 'spend_from_bill_reserve',
+            rule_type: 'spend_from_subaccount',
             user: user
           ).create
 
@@ -589,7 +589,7 @@ describe Mutations::EditTransaction do
         rule =
           Rules::Creator.new(
             tx: tx,
-            rule_type: 'spend_from_bill_reserve',
+            rule_type: 'spend_from_subaccount',
             user: user
           ).create
         tx.update(applied_rule_ids: [rule.id])

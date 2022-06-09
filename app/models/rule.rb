@@ -30,7 +30,7 @@ class Rule < ApplicationRecord
     category
     spend_from_bill
     spend_from_goal
-    spend_from_bill_reserve
+    spend_from_subaccount
   ]
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :creator, class_name: 'User'

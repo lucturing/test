@@ -1,6 +1,10 @@
 module Accounts
   class BalancePresenter
     attr_reader :account, :force_realtime
+    delegate :total_bill_reserve_target,
+             :smart_reserve_target,
+             to: :bill_reserve_targets
+    alias_method :bill_reserve_target_balance, :total_bill_reserve_target
 
     def initialize(account:, force_realtime: false)
       @account = account
@@ -34,6 +38,16 @@ module Accounts
       @goals ||= account.goals.active.includes(:ledger_items)
     end
 
+    def bill_reserves
+      @bill_reserves ||=
+        account.subaccounts.bill_reserve.active.includes(:ledger_items)
+    end
+
+    def bill_reserve_manual_balance
+      @bill_reserve_manual_balance ||=
+        bill_reserves.sum(&:balance_in_cents) || 0
+    end
+
     def savings_balance
       @savings_balance ||= goals.sum(&:balance_in_cents) || 0
     end
@@ -47,18 +61,19 @@ module Accounts
     end
 
     def bill_reserve_balance
-      return 0 if bill_reserve_target_balance == 0
+      return bill_reserve_manual_balance if total_bill_reserve_target == 0
       return 0 if checking_balance <= 0
-      if checking_balance >= bill_reserve_target_balance
-        bill_reserve_target_balance
-      else
-        checking_balance
-      end
+      smart_balance =
+        if checking_balance >= smart_reserve_target
+          smart_reserve_target
+        else
+          checking_balance
+        end
+      bill_reserve_manual_balance + smart_balance
     end
 
-    def bill_reserve_target_balance
-      bill_payments_in_reserve_window.pluck(:amount_in_cents).sum.abs +
-        bill_info.data.map { |d| d['amountInCents'].to_i }.sum
+    def bill_reserve_targets
+      @bill_reserve_targets ||= Bills::ReserveTargets.new(account: account)
     end
 
     def bill_info

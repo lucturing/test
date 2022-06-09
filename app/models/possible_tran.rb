@@ -17,9 +17,9 @@
 #  bill_payment_id    :integer
 #  category_id        :integer
 #  check_deposit_id   :integer
-#  goal_id            :integer
 #  owner_id           :integer
 #  prediction_item_id :integer          not null
+#  subaccount_id      :integer
 #  transfer_id        :integer
 #
 # Indexes
@@ -31,16 +31,23 @@
 #  index_possible_trans_on_display_date              (display_date)
 #  index_possible_trans_on_expire_on_and_expired_at  (expire_on,expired_at)
 #  index_possible_trans_on_expired_at                (expired_at)
-#  index_possible_trans_on_goal_id                   (goal_id)
 #  index_possible_trans_on_occurred_at               (occurred_at)
 #  index_possible_trans_on_prediction_item_id        (prediction_item_id)
+#  index_possible_trans_on_subaccount_id             (subaccount_id)
 #  index_possible_trans_on_transfer_id               (transfer_id)
 #
 class PossibleTran < ApplicationRecord
+  alias_attribute :goal_id, :subaccount_id
+
   belongs_to :account
   belongs_to :bill_payment, optional: true
   belongs_to :check_deposit, optional: true
-  belongs_to :goal, optional: true
+  belongs_to :goal,
+             -> { where(type: 'Goal') },
+             optional: true,
+             foreign_key: :subaccount_id
+  belongs_to :subaccount, optional: true
+
   belongs_to :prediction_item
   belongs_to :transfer, optional: true
   belongs_to :category, optional: true
@@ -149,8 +156,10 @@ class PossibleTran < ApplicationRecord
       'CheckDeposit'
     elsif bill_payment_id
       'BillPayment'
-    elsif goal_id
+    elsif goal.present?
       'Goal'
+    elsif subaccount.present?
+      subaccount.type
     else
       prediction_item.code == 'paycheck' ? 'DirectDeposit' : 'Transaction'
     end
@@ -158,7 +167,7 @@ class PossibleTran < ApplicationRecord
 
   def source_id
     transfer_id || check_deposit_id || bill_payment_id || goal_id ||
-      prediction_item.source_id
+      subaccount_id || prediction_item.source_id
   end
 
   def owner_avatar_url

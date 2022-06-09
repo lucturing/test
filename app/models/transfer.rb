@@ -432,17 +432,17 @@ class Transfer < ApplicationRecord
   def eligible_for_retry?
     return false unless status.in?(%w[error canceled])
     return false if account.closed?
-    [from, to].map do |involved|
+    [from, to].all? do |involved|
       if involved.is_a?(Counterparty)
         involved.usable?
       elsif involved.is_a?(Account)
         !involved.closed?
-      elsif involved.is_a? Goal
+      elsif involved.is_a?(Subaccount)
         involved.active?
       else
         true
       end
-    end.include?(false) == false
+    end
   end
 
   def disallow_bypass_ach_limit
