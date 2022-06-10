@@ -11,7 +11,7 @@ module Resolvers
         bill = ::Bill.find_by(id: bill_id)
         return nil unless bill
 
-        RecurringSchedule.new(obj: bill).list
+        ::RecurringSchedule.new(obj: bill).list
       end
     end
   end
