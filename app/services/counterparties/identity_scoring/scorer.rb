@@ -65,15 +65,19 @@ module Counterparties
           scores = []
           comparator = Comparators::String
           matchers.map do |matcher|
-            scores << if comparator.mostly_match?(matcher, source)
-              100
-            elsif comparator.partial_match?(matcher, source)
-              50
-            else
-              0
+            begin
+              scores << if comparator.mostly_match?(matcher, source)
+                100
+              elsif comparator.partial_match?(matcher, source)
+                50
+              else
+                0
+              end
             end
+            scores.sort.first # highest score
+          rescue NoMethodError
+            return 0
           end
-          scores.sort.first # highest score
         end
       end
     end
