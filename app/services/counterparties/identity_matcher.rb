@@ -18,7 +18,7 @@ module Counterparties
     end
 
     def process(derive_only: false)
-      unless plaid_identity_owners.present?
+      unless plaid_identity_owners.present? && creator.present?
         unless derive_only
           counterparty.update(zeta_identity_assessment: UNKNOWN_KEY)
         end

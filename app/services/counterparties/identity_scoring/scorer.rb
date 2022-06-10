@@ -34,13 +34,13 @@ module Counterparties
           first_name_score =
             string_in_set_score(
               [
-                user.first_name.downcase.strip,
-                user.profile.legal_first_name.downcase.strip
+                user.first_name.to_s.downcase.strip,
+                user.profile.legal_first_name.to_s.downcase.strip
               ],
               names
             )
           last_name_score =
-            string_in_set_score([user.last_name.downcase.strip], names)
+            string_in_set_score([user.last_name.downcase.to_s.strip], names)
           email_score =
             string_in_set_score(
               [user.email.downcase],
@@ -49,7 +49,7 @@ module Counterparties
           phone_score =
             string_in_set_score(
               [user.phone_number],
-              identity.phone_numbers.to_s.downcase
+              identity.phone_numbers.to_s
             )
 
           {
