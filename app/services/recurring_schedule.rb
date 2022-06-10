@@ -141,7 +141,7 @@ class RecurringSchedule
         1.year.from_now
       end
 
-    if adjusted_limit < starts_on_base
+    if starts_on_base && adjusted_limit < starts_on_base
       adjusted_limit = starts_on_base + 1.year.from_now
     end
 
