@@ -86,7 +86,7 @@ class CxEmail < ApplicationRecord
   end
 
   def delivery_email
-    ENV['SERVER_ENV'] == 'production' ? to : 'test+cxpreprod@askzeta.com'
+    ENV['SERVER_ENV'] == 'production' ? to : 'test@askzeta.com'
   end
 
   def inbox_url
