@@ -6,7 +6,7 @@ module Canary
           return true if maladjusted.empty?
 
           Escalations::Sre.notify(
-            "#{maladjusted.count} eligible cards are have not had $0 limits removed",
+            "#{maladjusted.count} eligible cards have not had $0 limits removed",
             { ids: maladjusted.pluck(:id) }
           )
 
@@ -53,6 +53,9 @@ module Canary
             .activated
             .joins(:account, :limit_restrictions)
             .where(
+              account: {
+                status: 'open'
+              },
               limit_restrictions: {
                 period: LimitRestriction::PERIOD_DAY,
                 amount_in_cents: 0
@@ -65,7 +68,7 @@ module Canary
         end
 
         def range_end
-          (Time.current - 2.days).end_of_day
+          14.hours.ago
         end
       end
     end
