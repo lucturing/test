@@ -17,6 +17,7 @@ module Counterparties
 
         counterparty.update(name_on_account: usable_name)
       end
+      Counterparties::IdentityUpdaterJob.perform_later(id: counterparty.id)
 
       Bank.active.map do |bank|
         if counterparty.external_key_for(
