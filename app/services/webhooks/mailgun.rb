@@ -24,7 +24,8 @@ module Webhooks
     end
 
     def context
-      if data.from.include?('treasuryprime') || data.from == 'test@askzeta.com'
+      if data.from.include?('treasuryprime') ||
+           data.sender == 'test@askzeta.com'
         'tp'
       else
         'lcb'
