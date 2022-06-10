@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_08_200921) do
+ActiveRecord::Schema.define(version: 2022_06_10_220659) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -918,6 +918,7 @@ ActiveRecord::Schema.define(version: 2022_06_08_200921) do
     t.datetime "sardine_initially_synced_at"
     t.boolean "plaid_provided_balance", default: false, null: false
     t.text "plaid_supported_products", default: [], array: true
+    t.string "zeta_identity_assessment", default: "unknown", null: false
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -932,6 +933,7 @@ ActiveRecord::Schema.define(version: 2022_06_08_200921) do
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
     t.index ["sardine_synced_at"], name: "index_counterparties_on_sardine_synced_at"
+    t.index ["zeta_identity_assessment"], name: "index_counterparties_on_zeta_identity_assessment"
   end
 
   create_table "cx_attachments", force: :cascade do |t|
@@ -1558,6 +1560,7 @@ ActiveRecord::Schema.define(version: 2022_06_08_200921) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "phone_numbers"
+    t.jsonb "confidence_scores", default: {}, null: false
     t.index ["counterparty_id"], name: "index_plaid_identity_owners_on_counterparty_id"
   end
 

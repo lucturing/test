@@ -223,6 +223,7 @@ GEM
     inky-rb (1.3.8.0)
       foundation_emails (~> 2)
       nokogiri
+    jaro_winkler (1.5.4)
     jmespath (1.4.0)
     json (2.6.1)
     jwt (2.2.1)
@@ -535,6 +536,7 @@ DEPENDENCIES
   guard-rspec
   holidays
   inky-rb
+  jaro_winkler
   jwt
   listen
   lob
