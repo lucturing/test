@@ -73,11 +73,13 @@ module Counterparties
               else
                 0
               end
+            rescue NoMethodError
+              scores << 0
             end
-            scores.sort.first # highest score
-          rescue NoMethodError
-            return 0
           end
+
+          # return the highest score
+          scores.sort.first
         end
       end
     end
