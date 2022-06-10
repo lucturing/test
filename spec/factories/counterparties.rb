@@ -43,6 +43,7 @@
 #  state                         :string
 #  street_line_1                 :string
 #  street_line_2                 :string
+#  zeta_identity_assessment      :string           default("unknown"), not null
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
 #  account_id                    :integer
@@ -69,6 +70,7 @@
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
 #  index_counterparties_on_sardine_synced_at              (sardine_synced_at)
+#  index_counterparties_on_zeta_identity_assessment       (zeta_identity_assessment)
 #
 
 FactoryBot.define do

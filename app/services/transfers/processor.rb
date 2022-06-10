@@ -183,22 +183,24 @@ module Transfers
         )
       end
 
-      DigestAssigner.new(transfer: transfer).process
-      if transfer.context == PaySomeone::Query::CONTEXT &&
-           transfer.status.in?(%w[pending sent]) && transfer.creator.is_a?(User)
-        ActivityEvent.create(
-          event: Activity::PaySomeone::Sent::EVENT,
-          user: transfer.creator,
-          meta: {
-            id: transfer.id,
-            source_type: 'transfer'
-          }
-        )
+      if transfer.creator.is_a?(User)
+        DigestAssigner.new(transfer: transfer).process
+        if transfer.context == PaySomeone::Query::CONTEXT &&
+             transfer.status.in?(%w[pending sent])
+          ActivityEvent.create(
+            event: Activity::PaySomeone::Sent::EVENT,
+            user: transfer.creator,
+            meta: {
+              id: transfer.id,
+              source_type: 'transfer'
+            }
+          )
 
-        PaySomeone::NotifyRecipientsJob.perform_later(
-          obj_type: 'Transfer',
-          obj_id: transfer.id
-        )
+          PaySomeone::NotifyRecipientsJob.perform_later(
+            obj_type: 'Transfer',
+            obj_id: transfer.id
+          )
+        end
       end
 
       if transfer.source.is_a?(BillPayment)
