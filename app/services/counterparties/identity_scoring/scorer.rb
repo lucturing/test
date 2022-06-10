@@ -61,6 +61,7 @@ module Counterparties
         end
 
         def string_in_set_score(matchers, source)
+          return 0 unless matchers.to_s.length > 0 && source.to_s.length > 0
           scores = []
           comparator = Comparators::String
           matchers.map do |matcher|
