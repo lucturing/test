@@ -24,7 +24,11 @@ module Webhooks
     end
 
     def context
-      data.from.include?('treasuryprime') ? 'tp' : 'lcb'
+      if data.from.include?('treasuryprime') || data.from == 'test@askzeta.com'
+        'tp'
+      else
+        'lcb'
+      end
     end
 
     def process

@@ -68,6 +68,8 @@ class CxEmail < ApplicationRecord
   has_many :cx_attachments
 
   def deliver
+    cx_email.update(to: delivery_email) if ENV['SERVER_ENV'] != 'production'
+
     response =
       MailgunClient.new.send(
         from: from,
