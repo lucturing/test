@@ -12,7 +12,8 @@ module Activity
       end
 
       def eligible?
-        denied? && !card.account.closed?
+        denied? && !card.account.closed? &&
+          card_event.external_created_at > 24.hours.ago
       end
 
       def process

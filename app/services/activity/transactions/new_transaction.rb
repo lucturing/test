@@ -11,7 +11,8 @@ module Activity
 
       def process
         unless transaction && transaction.amount_in_cents != 0 &&
-                 transaction.archived_at.nil?
+                 transaction.archived_at.nil? &&
+                 transaction.occurred_at > 24.hours.ago
           return
         end
         if user.push_new_charges
