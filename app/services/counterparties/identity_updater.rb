@@ -45,6 +45,9 @@ module Counterparties
           )
         end
       end
+      if cp.plaid_identity_owners.present?
+        IdentityMatcher.new(counterparty: counterparty).process
+      end
     end
 
     def plaid_user_names

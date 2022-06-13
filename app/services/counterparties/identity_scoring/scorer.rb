@@ -66,7 +66,9 @@ module Counterparties
           comparator = Comparators::String
           matchers.map do |matcher|
             begin
-              scores << if comparator.mostly_match?(matcher, source)
+              scores << if source.include?(matcher)
+                100
+              elsif comparator.mostly_match?(matcher, source)
                 100
               elsif comparator.partial_match?(matcher, source)
                 50
