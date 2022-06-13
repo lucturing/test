@@ -32,8 +32,13 @@ module Bills
 
     def bill_info_balance
       @bill_info_balance ||=
-        account.users.first.relationships.active&.last&.bill_info ||
-          OpenStruct.new(data: []).data.map { |d| d['amountInCents'].to_i }.sum
+        (
+            account.users.first.relationships.active&.last&.bill_info ||
+              OpenStruct.new(data: [])
+          )
+          .data
+          .map { |d| d['amountInCents'].to_i }
+          .sum
     end
 
     def payments_in_reserve_window
