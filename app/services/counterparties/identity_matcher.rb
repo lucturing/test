@@ -1,6 +1,7 @@
 module Counterparties
   class IdentityMatcher
     VERIFIED_KEY = 'verified'
+    PARTNER_VERIFIED_KEY = 'partner_verified'
     WARNING_KEY = 'warning'
     SUSPECT_KEY = 'suspect'
     RISKY_KEY = 'risky'
@@ -17,6 +18,21 @@ module Counterparties
       @scorer = Counterparties::IdentityScoring::Scorer
     end
 
+    def generate_scores(derive_only: false)
+      plaid_identity_owners.map do |owner|
+        set = {}
+        set[creator.id] = scorer.scores_for(identity: owner, user: creator)
+        creator.partners.map do |other_user|
+          set[other_user.id] =
+            scorer.scores_for(identity: owner, user: other_user)
+        end
+
+        owner.update(confidence_scores: set) unless derive_only
+        @scores << set.values
+        @scores.flatten!
+      end
+    end
+
     def process(derive_only: false)
       unless plaid_identity_owners.present? && creator.present?
         unless derive_only
@@ -25,11 +41,7 @@ module Counterparties
         return false
       end
 
-      plaid_identity_owners.map do |owner|
-        scores = scorer.scores_for(identity: owner, user: creator)
-        owner.update(confidence_scores: scores) unless derive_only
-        @scores << scores
-      end
+      generate_scores(derive_only: derive_only)
 
       decisions = []
 
