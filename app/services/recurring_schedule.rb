@@ -129,6 +129,8 @@ class RecurringSchedule
   end
 
   def full_list(limit: nil)
+    return [date_one] if frequency == 'onetime'
+
     dates = []
     adjusted_limit =
       if limit
