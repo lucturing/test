@@ -23,6 +23,8 @@ module Limits
           else
             create(limit_type, period)
           end
+
+          Fraud::AccountMccRestrictionUpdater.new(account: obj.account).process
         end
       end
     end
