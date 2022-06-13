@@ -1213,44 +1213,6 @@ ActiveRecord::Schema.define(version: 2022_06_08_200921) do
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
-  create_table "galileo_api_logs", force: :cascade do |t|
-    t.integer "source_id"
-    t.string "source_type"
-    t.string "status"
-    t.string "status_code"
-    t.jsonb "response_data"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
-  end
-
-  create_table "goals", force: :cascade do |t|
-    t.string "goal_type", null: false
-    t.string "nickname", null: false
-    t.integer "target_amount_in_cents", default: 0, null: false
-    t.date "target_date", null: false
-    t.integer "creator_id", null: false
-    t.text "user_ids", default: [], null: false, array: true
-    t.datetime "archived_at"
-    t.integer "archiver_id"
-    t.boolean "autosave", default: false, null: false
-    t.integer "auto_amount_in_cents", default: 0, null: false
-    t.string "auto_frequency"
-    t.integer "auto_day_one"
-    t.integer "auto_day_two"
-    t.date "auto_start_date"
-    t.integer "auto_source_id"
-    t.string "auto_source_type"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.integer "auto_month_one"
-    t.integer "auto_month_two"
-    t.index ["auto_start_date"], name: "index_goals_on_auto_start_date"
-    t.index ["autosave", "auto_day_one", "auto_day_two"], name: "index_goals_on_autosave_and_auto_day_one_and_auto_day_two"
-    t.index ["target_date"], name: "index_goals_on_target_date"
-    t.index ["user_ids"], name: "index_goals_on_user_ids", using: :gin
-  end
-
   create_table "idempotency_keys", force: :cascade do |t|
     t.string "key", null: false
     t.string "location"
@@ -1692,14 +1654,6 @@ ActiveRecord::Schema.define(version: 2022_06_08_200921) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "scope", null: false
     t.index ["name"], name: "index_product_tests_on_name", unique: true
-  end
-
-  create_table "products", force: :cascade do |t|
-    t.string "name", null: false
-    t.integer "external_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["external_id"], name: "index_products_on_external_id", unique: true
   end
 
   create_table "profiles", force: :cascade do |t|
@@ -2523,7 +2477,7 @@ ActiveRecord::Schema.define(version: 2022_06_08_200921) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2585,7 +2539,7 @@ ActiveRecord::Schema.define(version: 2022_06_08_200921) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
