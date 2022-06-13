@@ -81,7 +81,7 @@ module Counterparties
           end
 
           # return the highest score
-          scores.sort.first
+          scores.sort.last
         end
       end
     end
