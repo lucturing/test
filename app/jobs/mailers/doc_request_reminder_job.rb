@@ -8,9 +8,9 @@ module Mailers
       if id.present?
         send_reminder
       else
-        remindable_apps.each do |account_app|
-          self.class.perform_later(id: account_app.id)
-        end
+        remindable_apps
+          .or(reminded_one_week_ago_apps)
+          .each { |account_app| self.class.perform_later(id: account_app.id) }
       end
     end
 
@@ -52,6 +52,14 @@ module Mailers
     def remindable_apps
       @remindable_apps ||=
         AccountApplication.where(send_manual_review_reminders_on: Date.current)
+    end
+
+    def reminded_one_week_ago_apps
+      # We want to send reminders at 3 days & 10 days past application
+      # send_manual_review_reminders_on gets set to 3 days;
+      # 7 days after (1 week) we send the next reminder
+      @reminded_one_week_ago_apps ||=
+        AccountApplication.where(send_manual_review_reminders_on: 1.week.ago)
     end
   end
 end
