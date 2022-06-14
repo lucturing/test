@@ -142,7 +142,7 @@ class RecurringSchedule
       end
 
     if starts_on_base && adjusted_limit < starts_on_base
-      adjusted_limit = starts_on_base + 1.year.from_now
+      adjusted_limit = starts_on_base + 1.year
     end
 
     if frequency.in? %w[semi_monthly semi_yearly]

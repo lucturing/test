@@ -49,6 +49,7 @@ FactoryBot.define do
     external_card_id { "card_#{SecureRandom.hex}" }
     external_id { "cnm_#{SecureRandom.hex}" }
     merchant_id { 1 }
+    external_created_at { Time.current }
 
     trait :auth_request do
       message_type { CardEvent::AUTH_REQUEST }
