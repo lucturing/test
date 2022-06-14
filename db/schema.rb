@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_10_220659) do
+ActiveRecord::Schema.define(version: 2022_06_14_173912) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -919,12 +919,18 @@ ActiveRecord::Schema.define(version: 2022_06_10_220659) do
     t.boolean "plaid_provided_balance", default: false, null: false
     t.text "plaid_supported_products", default: [], array: true
     t.string "zeta_identity_assessment", default: "unknown", null: false
+    t.datetime "blacklisted_at"
+    t.string "encrypted_account_number"
+    t.string "encrypted_routing_number"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
+    t.index ["blacklisted_at"], name: "index_counterparties_on_blacklisted_at"
     t.index ["context"], name: "index_counterparties_on_context"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
+    t.index ["encrypted_account_number"], name: "index_counterparties_on_encrypted_account_number"
+    t.index ["encrypted_routing_number"], name: "index_counterparties_on_encrypted_routing_number"
     t.index ["identity_passed"], name: "index_counterparties_on_identity_passed"
     t.index ["last_balance_updates_at"], name: "index_counterparties_on_last_balance_updates_at"
     t.index ["linked"], name: "index_counterparties_on_linked"
@@ -1386,6 +1392,7 @@ ActiveRecord::Schema.define(version: 2022_06_10_220659) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "amount_updated_at"
     t.datetime "last_synced_at"
+    t.text "restricted_mccs", default: [], array: true
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"

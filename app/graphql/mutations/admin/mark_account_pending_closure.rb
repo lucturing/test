@@ -141,6 +141,11 @@ module Mutations
             initiated_by: initiated_by
           )
 
+        if closure_reason == 'Fraud' ||
+             closure_reason == 'Fraud with Charge Off'
+          #  counterparty blacklister
+        end
+
         message = "#{current_admin.first_name} requested account closure"
         SystemLog.create(
           context: 'admin_action',
