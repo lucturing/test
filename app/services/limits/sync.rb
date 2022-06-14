@@ -21,21 +21,33 @@ module Limits
     def handle_card_update
       return if limited_object.deactivated?
 
+      controls =
+        if limit_restriction.restricted_mccs.include?(
+             Fraud::AccountMccRestrictionUpdater::GAS_STATION_CODE
+           )
+          {
+            type: 'spend_limit',
+            version: 1,
+            restriction: 'allow',
+            mccs: [Fraud::AccountMccRestrictionUpdater::GAS_STATION_CODE]
+          }
+        else
+          {
+            type: 'spend_limit',
+            version: 1,
+            amount: amount_in_dollars,
+            interval: 'rolling',
+            window: window_in_hours
+          }
+        end
+
       response =
         limited_object.vault_client.card_api.update(
           id: limited_object.tp_id,
           params: {
             card_controls: {
               name: 'daily_spending_limit',
-              controls: [
-                {
-                  type: 'spend_limit',
-                  version: 1,
-                  amount: amount_in_dollars,
-                  interval: 'rolling',
-                  window: window_in_hours
-                }
-              ]
+              controls: [controls]
             }
           }
         )

@@ -21,7 +21,7 @@ RSpec.describe Fraud::AccountMccRestrictionUpdater do
   end
 
   let(:gas_station_code) do
-    [Fraud::AccountMccRestrictionUpdater::GAS_STATION_CODE.to_s]
+    [Fraud::AccountMccRestrictionUpdater::GAS_STATION_CODE]
   end
 
   describe '#process' do

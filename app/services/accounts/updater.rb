@@ -48,6 +48,9 @@ module Accounts
           end
           account.tp_funded = tp_data.funded if tp_data.funded != nil
           account.tp_locked = tp_data.locked if tp_data.locked != nil
+
+          Fraud::AccountMccRestrictionUpdater.new(account: account).process
+
           account.save
         end
 
