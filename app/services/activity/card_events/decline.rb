@@ -56,6 +56,8 @@ module Activity
           "Your account balance is too low for your #{clean_name} purchase. Tap here to make a deposit."
         elsif reason.include?('not active')
           "Tap here to activate your card, so you can use it at #{clean_name}."
+        elsif reason.include?('blocked merchant')
+          "Your authorization at #{clean_name} was declined because your balance is too low. Tap here to make a deposit."
         else
           "Your purchase at #{clean_name} was declined because the information was incorrect. Try again or tap here to message your Concierge."
         end
@@ -68,6 +70,8 @@ module Activity
           card.physical? ? 'physical_cards' : 'virtual_cards'
         elsif reason.include?('suspended')
           card.physical? ? 'physical_cards' : 'virtual_cards'
+        elsif reason.include?('blocked merchant')
+          'overview'
         else
           'messages'
         end
