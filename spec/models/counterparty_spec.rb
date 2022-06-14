@@ -17,7 +17,6 @@
 #  deleted_at                    :datetime
 #  email                         :string
 #  encrypted_account_number      :string
-#  encrypted_routing_number      :string
 #  identity_passed               :boolean          default(FALSE), not null
 #  last_available_balance        :integer          default(0), not null
 #  last_balance_updates_at       :datetime
@@ -39,6 +38,7 @@
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
+#  routing_number                :string
 #  sardine_initially_synced_at   :datetime
 #  sardine_status                :string
 #  sardine_synced_at             :datetime
@@ -67,7 +67,6 @@
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
 #  index_counterparties_on_encrypted_account_number       (encrypted_account_number)
-#  index_counterparties_on_encrypted_routing_number       (encrypted_routing_number)
 #  index_counterparties_on_identity_passed                (identity_passed)
 #  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
@@ -75,6 +74,7 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
+#  index_counterparties_on_routing_number                 (routing_number)
 #  index_counterparties_on_sardine_synced_at              (sardine_synced_at)
 #  index_counterparties_on_zeta_identity_assessment       (zeta_identity_assessment)
 #
