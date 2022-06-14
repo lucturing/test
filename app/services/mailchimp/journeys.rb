@@ -97,6 +97,16 @@ module Mailchimp
         id: 199,
         step: 1379,
         server: 'us15'
+      },
+      'manual_review_reminder_self' => {
+        id: 203,
+        step: 1395,
+        server: 'us15'
+      },
+      'manual_review_reminder_partner' => {
+        id: 207,
+        step: 1407,
+        server: 'us15'
       }
     }
 

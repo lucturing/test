@@ -40,6 +40,12 @@ class DocumentationRequest < ApplicationRecord
     user.present? && sent_at?
   end
 
+  def can_send_followup_reminder?
+    return false if !reminder_sent_at? || completed? || docs_uploaded?
+
+    user.present? && sent_at?
+  end
+
   def docs_uploaded?
     return true if docs_uploaded_at?
 

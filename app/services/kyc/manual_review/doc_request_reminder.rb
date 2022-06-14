@@ -1,6 +1,9 @@
 module Kyc
   module ManualReview
     class DocRequestReminder
+      NEEDS_DOCS_JOURNEY = 'manual_review_reminder_self'
+      PARTNER_NEEDS_DOCS_JOURNEY = 'manual_review_reminder_partner'
+
       class FatalError < StandardError
       end
       class RetriableError < StandardError
@@ -13,43 +16,71 @@ module Kyc
       end
 
       def process
-        unless account_application
-                 .documentation_requests
-                 .where(reminder_sent_at: nil)
-                 .any?(&:can_send_reminder?)
-          return
-        end
+        return unless documentation_requests.present?
 
-        awaiting_docs =
-          account_application.person_applications.where(
-            awaiting_documentation: true
-          )
-        not_awaiting_docs =
-          account_application.person_applications.where(
-            awaiting_documentation: false
-          )
-
-        awaiting_docs.each do |pa|
-          doc_req = pa.documentation_request
-          next if doc_req.reminder_sent_at?
-
-          DocumentationRequestMailer.application_manual_review(
-            user: pa.user,
-            doc_req: doc_req,
-            reminder: true
-          ).deliver
-
-          doc_req.update(reminder_sent_at: Time.current)
-        end
-
-        not_awaiting_docs.each do |pa|
-          DocumentationRequestMailer.partner_manual_review(user: pa.user)
-            .deliver
-        end
+        send_reminders
+        send_partner_reminders
       rescue DocumentationRequests::Folder::FetchError => e
         raise RetriableError, e
       rescue ArgumentError => e
         raise FatalError, e
+      end
+
+      private
+
+      def send_reminders
+        awaiting_docs.each do |pa|
+          doc_req = pa.documentation_request
+          if doc_req.can_send_followup_reminder?
+            # If they've already received one reminder, trigger the MC journey
+            Mailchimp::Journeys.new(
+              user: pa.user,
+              journey_name: NEEDS_DOCS_JOURNEY
+            ).process
+          else
+            DocumentationRequestMailer.application_manual_review(
+              user: pa.user,
+              doc_req: doc_req,
+              reminder: true
+            ).deliver
+            doc_req.update(reminder_sent_at: Time.current)
+          end
+        end
+      end
+
+      def send_partner_reminders
+        not_awaiting_docs.each do |pa|
+          if documentation_requests.any?(&:can_send_followup_reminder?)
+            Mailchimp::Journeys.new(
+              user: pa.user,
+              journey_name: PARTNER_NEEDS_DOCS_JOURNEY
+            ).process
+          else
+            DocumentationRequestMailer.partner_manual_review(user: pa.user)
+              .deliver
+          end
+        end
+      end
+
+      def documentation_requests
+        @documentation_requests ||=
+          account_application.documentation_requests.select do |dr|
+            dr.can_send_reminder? || dr.can_send_followup_reminder?
+          end
+      end
+
+      def not_awaiting_docs
+        @not_awaiting_docs ||=
+          account_application.person_applications.where(
+            awaiting_documentation: false
+          )
+      end
+
+      def awaiting_docs
+        @awaiting_docs ||=
+          account_application.person_applications.where(
+            awaiting_documentation: true
+          )
       end
     end
   end
