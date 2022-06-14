@@ -224,7 +224,7 @@ GEM
       foundation_emails (~> 2)
       nokogiri
     jaro_winkler (1.5.4)
-    jmespath (1.4.0)
+    jmespath (1.6.1)
     json (2.6.1)
     jwt (2.2.1)
     listen (3.2.1)
