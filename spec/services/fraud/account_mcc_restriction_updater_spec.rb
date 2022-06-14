@@ -46,6 +46,13 @@ RSpec.describe Fraud::AccountMccRestrictionUpdater do
           subject.process
           expect(card.limit_restrictions.first.reload.restricted_mccs).to eq []
         end
+
+        it 'updates the restricted_mccs back to an empty array if the account balance is over 50' do
+          account.update(last_available_balance: 50000.1)
+          card.limit_restrictions.update_all(restricted_mccs: gas_station_code)
+          subject.process
+          expect(card.limit_restrictions.first.reload.restricted_mccs).to eq []
+        end
       end
     end
   end
@@ -54,6 +61,11 @@ RSpec.describe Fraud::AccountMccRestrictionUpdater do
     it 'returns the mcc code' do
       account.update(last_available_balance: 100)
       expect(subject.restricted_mccs).to eq gas_station_code
+    end
+
+    it 'returns an empty array' do
+      account.update(last_available_balance: 50000.1)
+      expect(subject.restricted_mccs).to eq []
     end
   end
 end

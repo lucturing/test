@@ -11,20 +11,18 @@ module Fraud
     def process
       account
         .cards
-        .not_terminated
+        .not_canceled
         .map do |card|
           card.limit_restrictions.update_all(restricted_mccs: restricted_mccs)
         end
     end
 
     def restricted_mccs
-      def restricted_mccs
-        if account.last_available_balance > 5000 ||
-             account.trans.where(direct_deposit: true).exists?
-          []
-        else
-          [GAS_STATION_CODE]
-        end
+      if account.last_available_balance > 5000 ||
+           account.trans.where(direct_deposit: true).exists?
+        []
+      else
+        [GAS_STATION_CODE]
       end
     end
   end
