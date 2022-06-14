@@ -116,6 +116,17 @@ class Conversation < ApplicationRecord
       .join("\n\n")
   end
 
+  def stringified_email_log
+    cx_emails
+      .order(created_at: :desc)
+      .map do |email|
+        "#{
+          email.created_at.in_time_zone(RADIUS_TZ).strftime('%m/%d/%Y %r %z')
+        }\n#{email.from}: #{email.content}"
+      end
+      .join("\n\n")
+  end
+
   def first_email(email: nil)
     @first_email ||=
       if email
