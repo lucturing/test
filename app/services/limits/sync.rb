@@ -12,6 +12,7 @@ module Limits
     def process
       # Only updates virtual cards for now
       if limited_object.is_a?(Card) && limited_object.virtual?
+        return false if limited_object.account.closed?
         handle_card_update
       end
     end

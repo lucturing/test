@@ -75,7 +75,7 @@ class CxEmail < ApplicationRecord
         from: from,
         to: delivery_email,
         subject: subject,
-        content: content,
+        content: conversation.stringified_email_log,
         attachments: cx_attachments,
         message_id: reply_token
       )

@@ -109,6 +109,17 @@ module Mutations
           )
         end
 
+        message = "#{current_admin.first_name} filed a complaint"
+        SystemLog.create(
+          context: 'admin_action',
+          event: 'admin_create_cx_complaint',
+          message: message,
+          object: account,
+          data: {
+            user_ids: user_ids
+          }
+        )
+
         OpenStruct.new(cx_complaint: complaint, errors: [])
       end
     end
