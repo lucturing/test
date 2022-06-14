@@ -9,29 +9,22 @@ module Fraud
     end
 
     def process
-      if account.last_available_balance > 5000
-        if account.cards.map do |card|
-             next unless card.status != 'terminated'
-             if card.limit_restrictions.first.restricted_mccs != []
-               card.limit_restrictions.update_all(restricted_mccs: [])
-             end
-           end
+      account
+        .cards
+        .not_terminated
+        .map do |card|
+          card.limit_restrictions.update_all(restricted_mccs: restricted_mccs)
         end
-      elsif account.last_available_balance < 5000
-        account.cards.map do |card|
-          next unless card.status != 'terminated'
-          card.limit_restrictions.update_all(
-            restricted_mccs: [GAS_STATION_CODE]
-          )
-        end
-      end
     end
 
     def restricted_mccs
-      return false if account.last_available_balance > 5000
-      account.cards.map do |card|
-        next unless card.status != 'terminated'
-        GAS_STATION_CODE.to_s
+      def restricted_mccs
+        if account.last_available_balance > 5000 ||
+             account.trans.where(direct_deposit: true).exists?
+          []
+        else
+          [GAS_STATION_CODE]
+        end
       end
     end
   end

@@ -24,7 +24,11 @@ module Limits
             create(limit_type, period)
           end
 
-          Fraud::AccountMccRestrictionUpdater.new(account: obj.account).process
+          obj.reload.limit_restrictions.update_all(
+            restricted_mccs:
+              Fraud::AccountMccRestrictionUpdater.new(account: obj.account)
+                .restricted_mccs
+          )
         end
       end
     end
