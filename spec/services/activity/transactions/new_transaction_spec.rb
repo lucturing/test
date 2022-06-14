@@ -8,13 +8,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
     Relationship.create_couple(user: user, partner: partner)
   end
   let(:transaction) do
-    create(
-      :tran,
-      account: account,
-      amount_in_cents: -123,
-      name: 'Bojangles',
-      occurred_at: Date.parse('2020-09-23')
-    )
+    create(:tran, account: account, amount_in_cents: -123, name: 'Bojangles')
   end
   let(:category) { transaction.category }
   let(:event) do
@@ -112,12 +106,12 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
   describe '#body' do
     it 'returns the correct body for a debit' do
-      expect(subject.body).to eq "- $1.23\nSep 23"
+      expect(subject.body).to eq "- $1.23\n#{Date.today.strftime('%b %d')}"
     end
 
     it 'returns the correct body for a credit' do
       transaction.update(amount_in_cents: 123)
-      expect(subject.body).to eq "+ $1.23\nSep 23"
+      expect(subject.body).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}"
     end
   end
 end
