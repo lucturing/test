@@ -101,7 +101,8 @@ module Mutations
 
           conversation.update(status: status)
 
-          message = "#{current_admin.first_name} updated conversation status"
+          message =
+            "#{current_admin.first_name} updated the conversation status"
           SystemLog.create(
             context: 'admin_action',
             event: 'admin_edit_conversation',

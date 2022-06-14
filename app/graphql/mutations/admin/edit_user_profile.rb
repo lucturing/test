@@ -66,6 +66,8 @@ module Mutations
           )
         end
 
+        recent_activity = []
+
         if args[:anniversary].present?
           if (
                begin
@@ -75,18 +77,30 @@ module Mutations
                end
              )
             to_update[:anniversary] = args[:anniversary]
+            recent_activity.push('Anniversary')
           end
         end
 
         if args[:street_address_1].present?
           to_update[:street_address_1] = args[:street_address_1].strip
+          recent_activity.push('Street Address 1')
         end
         if args[:street_address_2] != nil
           to_update[:street_address_2] = args[:street_address_2].strip
+          recent_activity.push('Street Address 2')
         end
-        to_update[:city] = args[:city].strip if args[:city].present?
-        to_update[:state] = args[:state].strip if args[:state].present?
-        to_update[:zipcode] = args[:zipcode].strip if args[:zipcode].present?
+        if args[:city].present?
+          to_update[:city] = args[:city].strip
+          recent_activity.push('City')
+        end
+        if args[:state].present?
+          to_update[:state] = args[:state].strip
+          recent_activity.push('State')
+        end
+        if args[:zipcode].present?
+          to_update[:zipcode] = args[:zipcode].strip
+          recent_activity.push('Zipcode')
+        end
 
         if args[:date_of_birth].present?
           if (
@@ -97,27 +111,33 @@ module Mutations
                end
              )
             to_update[:date_of_birth] = args[:date_of_birth]
+            recent_activity.push('Date of Birth')
           end
         end
 
         if args[:mailing_street_address_1].present?
           to_update[:mailing_street_address_1] = args[:mailing_street_address_1]
+          recent_activity.push('Mailing Street Address 1')
         end
         if args[:mailing_street_address_2] != nil
           to_update[:mailing_street_address_2] = args[:mailing_street_address_2]
+          recent_activity.push('Mailing Street Address 2')
         end
         if args[:mailing_city].present? &&
              args[:mailing_city].gsub(/[^0-9A-Za-z\s-]/, '') ==
                args[:mailing_city].strip
           to_update[:mailing_city] = args[:mailing_city].strip
+          recent_activity.push('Mailing City')
         end
         if args[:mailing_state].present? &&
              args[:mailing_state].gsub(/[^0-9A-Za-z\s-]/, '') ==
                args[:mailing_state].strip
           to_update[:mailing_state] = args[:mailing_state].strip
+          recent_activity.push('Mailing State')
         end
         if args[:mailing_zipcode].present?
           to_update[:mailing_zipcode] = args[:mailing_zipcode].strip
+          recent_activity.push('Mailing Zipcode')
         end
 
         if args[:ssn].present?
@@ -125,6 +145,7 @@ module Mutations
           token_id = TokenId::Ssn.tokenize(ssn).id
           to_update[:ssn_token] = token_id
           to_update[:ssn_last_4] = ssn.to_s.last(4)
+          recent_activity.push('SSN')
         end
 
         error = validation_error(args)
@@ -136,16 +157,19 @@ module Mutations
           if args[:legal_first_name].present?
             to_update[:legal_first_name] =
               convert_quotes(args[:legal_first_name].strip)
+            recent_activity.push('Legal First Name')
           end
 
           if args[:first_name].present?
             to_update_pfm_user[:first_name] =
               convert_quotes(args[:first_name].strip)
+            recent_activity.push('Preferred Name')
           end
 
           if args[:last_name].present?
             to_update_pfm_user[:last_name] =
               convert_quotes(args[:last_name].strip)
+            recent_activity.push('Last Name')
           end
 
           if args[:email].present? && user.email != args[:email].strip
@@ -179,6 +203,7 @@ module Mutations
                 )
               else
                 to_update_pfm_user[:email] = args[:email].strip
+                recent_activity.push('Email Address')
               end
             end
           end
@@ -218,6 +243,7 @@ module Mutations
                 )
               else
                 to_update_pfm_user[:phone_number] = args[:phone_number].strip
+                recent_activity.push('Phone Number')
               end
             end
           end
@@ -234,6 +260,9 @@ module Mutations
             end
           end
 
+          recent_activity_msg =
+            "#{current_admin.first_name} updated the follow fields on #{user.first_name}'s profile: #{recent_activity.join(', ')}"
+
           AdminLog.create(
             action: 'Mutations::Admin::EditUserProfile',
             params: args,
@@ -241,6 +270,16 @@ module Mutations
             ip_address: context.dig(:log_params, :ip_address),
             browser: context.dig(:log_params, :browser),
             note: args[:note]
+          )
+
+          SystemLog.create(
+            context: 'admin_action',
+            event: 'admin_edit_user_profile',
+            message: recent_activity_msg,
+            object: user.main_account,
+            data: {
+              **args
+            }
           )
 
           # IF there is a note, we hard return here if all is successful.
@@ -258,12 +297,13 @@ module Mutations
             note: args[:note]
           )
 
-          message =
-            "#{current_admin.first_name} updated #{user.first_name}'s profile"
+          recent_activity_msg =
+            "#{current_admin.first_name} updated the follow fields on #{user.first_name}'s profile: #{recent_activity.join(', ')}"
+
           SystemLog.create(
             context: 'admin_action',
             event: 'admin_edit_user_profile',
-            message: message,
+            message: recent_activity_msg,
             object: user.main_account,
             data: {
               **args

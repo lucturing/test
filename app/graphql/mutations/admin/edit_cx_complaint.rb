@@ -65,6 +65,17 @@ module Mutations
 
         complaint.update(to_update) if to_update.keys.size > 0
 
+        message = "#{current_admin.first_name} edited a complaint"
+        SystemLog.create(
+          context: 'admin_action',
+          event: 'admin_edit_cx_complaint',
+          message: message,
+          object: complaint,
+          data: {
+            id: complaint.id
+          }
+        )
+
         OpenStruct.new(cx_complaint: complaint, errors: [])
       end
     end
