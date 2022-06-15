@@ -283,6 +283,8 @@ RSpec.describe TranEvents::Upserter do
 
       # ideally this shouldnt happen, because reverses should have a separate
       # trace id
+      # ignore above comment. there are cases where a withdrawal happens, then a deposit
+      # and we never touch holds or any of that.
       it 'follows the correct integration of data' do
         processor = described_class.new(data: deposit, account: account)
         processor.process
@@ -301,7 +303,7 @@ RSpec.describe TranEvents::Upserter do
         expect(processor2.tran_event.tran_id).to eq tx.id
         expect(tx.reload.pending).to eq false
         expect(tx.amount_in_cents).to eq 0
-        expect(tx.archived_at).to eq nil
+        expect(tx.archived_at).to_not eq nil
         expect(tx.display_date).to eq Date.parse('2021-09-01')
       end
     end

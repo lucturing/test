@@ -206,12 +206,10 @@ module TranEvents
     end
 
     def in_archived_state?
-      # if its cleared, its never archived
-      return false if a_clearance_exists?
-      return false if only_holds_exist?
-
       # if theres oustanding funds, it cant be archived.
       # if the net sum is zeroed, its in neutral state, so archive
+      # there are situations where there is
+      # a direct withdrawal then a direct deposit that zeroes it out
       sum_of_amounts_for_trace_id_in_cents == 0
     end
 
