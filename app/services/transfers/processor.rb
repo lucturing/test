@@ -121,28 +121,6 @@ module Transfers
         return false
       end
 
-      cp =
-        if from.class.is_a?(Counterparty)
-          from
-        elsif to.class.is_a?(Counterparty)
-          to
-        else
-          nil
-        end
-
-      if cp.present?
-        if cp.blacklisted?
-          transfer.cancel!(
-            by_user: false,
-            error_message: 'counterparty blacklisted',
-            cancelation_code: Transfer::COUNTERPARTY_BLACKLISTED_CODE
-          )
-
-          TransferMailer.error(transfer: transfer, user: transfer.creator)
-            .deliver
-        end
-      end
-
       validate_metadata
       transfer.update(status: 'submitting')
       begin
@@ -176,9 +154,6 @@ module Transfers
     end
 
     def post_process
-      if transfer.cancelation_code == Transfer::COUNTERPARTY_BLACKLISTED_CODE
-        return
-      end
       if will_retry
         transfer.update(status: 'hold')
         Transfers::SubmittalJob

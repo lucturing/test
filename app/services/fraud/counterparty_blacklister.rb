@@ -7,28 +7,24 @@ module Fraud
     end
 
     def counterparties
-      account.counterparties
+      @counterparties ||= Counterparty.where(creator_id: account.user_ids)
     end
 
     def process
-      blacklist
-    end
-
-    def blacklist
       return unless counterparties.count > 0
       counterparties.map do |counterparty|
         next if counterparty.blacklisted?
 
+        encryptor =
+          Fraud::DeterministicHash.new(value: counterparty.account_number.to_s)
+        hashed_value = encryptor.hashed_value
+
         counterparty.update(
-          encrypted_account_number: encrypt(counterparty.account_number.to_s),
-          routing_number: counterparty.routing_number,
+          encrypted_account_number: hashed_value,
+          cached_routing_number: counterparty.routing_number,
           blacklisted_at: Time.current
         )
       end
-    end
-
-    def encrypt(val)
-      BCrypt::Password.create(val.to_s)
     end
   end
 end

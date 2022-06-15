@@ -12,6 +12,7 @@
 #  bank_street_line_1            :string
 #  bank_street_line_2            :string
 #  blacklisted_at                :datetime
+#  cached_routing_number         :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
@@ -38,7 +39,6 @@
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
-#  routing_number                :string
 #  sardine_initially_synced_at   :datetime
 #  sardine_status                :string
 #  sardine_synced_at             :datetime
@@ -63,6 +63,7 @@
 #  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_blacklisted_at                 (blacklisted_at)
+#  index_counterparties_on_cached_routing_number          (cached_routing_number)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
@@ -74,7 +75,6 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
-#  index_counterparties_on_routing_number                 (routing_number)
 #  index_counterparties_on_sardine_synced_at              (sardine_synced_at)
 #  index_counterparties_on_zeta_identity_assessment       (zeta_identity_assessment)
 #

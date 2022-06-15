@@ -5,6 +5,7 @@ module Transfers
 
       def process
         validate_transfer
+        validate_counterparty_blacklist
         validate_counterparty_balance
         validate_counterparty
 
@@ -91,6 +92,19 @@ module Transfers
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: service
         }
+      end
+
+      def validate_counterparty_blacklist
+        if counterparty.blacklisted?
+          transfer.cancel!(
+            by_user: false,
+            error_message: 'counterparty blacklisted',
+            cancelation_code: Transfer::COUNTERPARTY_BLACKLISTED_CODE
+          )
+
+          TransferMailer.error(transfer: transfer, user: transfer.creator)
+            .deliver
+        end
       end
     end
   end
