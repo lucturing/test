@@ -83,11 +83,26 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
         process
       end
 
-      it 'fails if the doc req has already been resent' do
+      it 'sends followup if the doc req reminder has already been sent' do
         doc_req.update(reminder_sent_at: 1.hours.ago)
         expect(
           DocumentationRequestMailer
         ).to_not receive :application_manual_review
+
+        expect(Mailchimp::Journeys).to receive(:new)
+          .with(
+            user: user,
+            journey_name:
+              Kyc::ManualReview::DocRequestReminder::NEEDS_DOCS_JOURNEY
+          )
+          .and_call_original
+        expect(Mailchimp::Journeys).to receive(:new)
+          .with(
+            user: partner,
+            journey_name:
+              Kyc::ManualReview::DocRequestReminder::PARTNER_NEEDS_DOCS_JOURNEY
+          )
+          .and_call_original
         process
       end
 

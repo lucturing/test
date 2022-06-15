@@ -20,7 +20,14 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
              status: Treasury::Utils::MANUAL_REVIEW,
              person_application_ids: [dr.source.id],
              send_manual_review_reminders_on: Date.current
-    end
+    end + [
+      create(
+        :account_application,
+        status: Treasury::Utils::MANUAL_REVIEW,
+        person_application_ids: [reminded_last_week.source.id],
+        send_manual_review_reminders_on: 7.days.ago
+      )
+    ]
   end
   let!(:unsent) do
     create :documentation_request,
@@ -47,6 +54,12 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
            source: create(:person_application, awaiting_documentation: true)
   end
   let!(:sent_last_week) do
+    create :documentation_request,
+           :with_folder_id,
+           sent_at: three_days_ago - 1.week,
+           source: create(:person_application, awaiting_documentation: true)
+  end
+  let!(:reminded_last_week) do
     create :documentation_request,
            :with_folder_id,
            sent_at: three_days_ago - 1.week,
@@ -147,7 +160,7 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
              send_manual_review_reminders_on: 1.day.from_now
     end
 
-    it 'enqueues jobs to resend doc requests w/a reminder date of today' do
+    it 'enqueues jobs to resend doc requests w/a reminder date of today or 7 days in the past' do
       expect { perform[nil] }.to enqueue_job(described_class)
         .with(id: unsent.source.account_application.id)
         .with(id: sent.source.account_application.id)
@@ -155,6 +168,7 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
         .with(id: sent_yesterday.source.account_application.id)
         .with(id: sent_last_week.source.account_application.id)
         .with(id: reminder_sent.source.account_application.id)
+        .with(id: reminded_last_week.source.account_application.id)
         .exactly(:once)
         .on_queue(:low)
     end
