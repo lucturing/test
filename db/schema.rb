@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_10_220659) do
+ActiveRecord::Schema.define(version: 2022_06_15_173544) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1398,6 +1398,16 @@ ActiveRecord::Schema.define(version: 2022_06_10_220659) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["user_id"], name: "index_link_logs_on_user_id"
+  end
+
+  create_table "loss_records", force: :cascade do |t|
+    t.string "category", null: false
+    t.integer "loss_in_cents", null: false
+    t.bigint "account_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_loss_records_on_account_id"
+    t.index ["category"], name: "index_loss_records_on_category"
   end
 
   create_table "merchants", force: :cascade do |t|

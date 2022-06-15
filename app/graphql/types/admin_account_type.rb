@@ -56,4 +56,9 @@ class Types::AdminAccountType < Types::BaseObject
   field :closure_reason, String, null: true
   field :closer, Types::AdminType, null: true
   field :close_requester, Types::AdminType, null: true
+  field :losses,
+        [Types::LossRecordType],
+        null: true,
+        method: :loss_records,
+        description: 'Fraudy losses attributed to this account'
 end

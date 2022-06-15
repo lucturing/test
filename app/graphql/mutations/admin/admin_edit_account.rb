@@ -5,11 +5,12 @@ module Mutations
 
       argument :id, ID, required: true
       argument :closure_reason, String, required: false
+      argument :losses, [Types::Input::LossRecordInputType], required: false
 
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, closure_reason: nil)
+      def resolve(id:, closure_reason: nil, losses: [])
         unless current_admin.present?
           return(
             OpenStruct.new(
@@ -40,6 +41,8 @@ module Mutations
             )
           )
         end
+
+        account.loss_records.create!(losses.map(&:to_h)) if losses.present?
 
         if closure_reason.present?
           account.update(closure_reason: closure_reason)
