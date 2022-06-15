@@ -121,6 +121,24 @@ module Transfers
         return false
       end
 
+      cp =
+        if from.class.is_a?(Counterparty)
+          from
+        elsif to.class.is_a?(Counterparty)
+          to
+        else
+          nil
+        end
+
+      if cp.present?
+        if cp.blacklisted?
+          transfer.cancel!(
+            by_user: false,
+            error_message: 'counterparty blacklisted'
+          )
+        end
+      end
+
       validate_metadata
       transfer.update(status: 'submitting')
       begin
