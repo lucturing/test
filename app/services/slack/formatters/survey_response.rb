@@ -2,7 +2,7 @@ module Slack
   module Formatters
     class SurveyResponse
       attr_reader :survey_response
-      delegate :user_id, to: :survey_response
+      delegate :user_id, :user, to: :survey_response
 
       def initialize(survey_response)
         @survey_response = survey_response
@@ -23,7 +23,7 @@ module Slack
             text: {
               type: 'mrkdwn',
               text:
-                "<#{jarvis_url}/users/show?id=#{user_id}|:bust_in_silhouette: Go to User Profile>"
+                "<#{jarvis_url}/users/show?id=#{user_id}|:speaking_head_in_silhouette: #{user.name}>"
             }
           },
           {
