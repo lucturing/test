@@ -134,8 +134,12 @@ module Transfers
         if cp.blacklisted?
           transfer.cancel!(
             by_user: false,
-            error_message: 'counterparty blacklisted'
+            error_message: 'counterparty blacklisted',
+            cancelation_code: Transfer::COUNTERPARTY_BLACKLISTED_CODE
           )
+
+          TransferMailer.error(transfer: transfer, user: transfer.creator)
+            .deliver
         end
       end
 
@@ -172,6 +176,9 @@ module Transfers
     end
 
     def post_process
+      if transfer.cancelation_code == Transfer::COUNTERPARTY_BLACKLISTED_CODE
+        return
+      end
       if will_retry
         transfer.update(status: 'hold')
         Transfers::SubmittalJob
