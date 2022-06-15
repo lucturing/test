@@ -114,6 +114,8 @@ class TransferMailer < ApplicationMailer
         'you need to verify your linked account'
       elsif @transfer.cancelation_code == Transfer::NSF_FAILED_CODE
         'there were not enough funds in your linked account'
+      elsif @tranfer.cancelation_code == Transfer::COUNTERPARTY_BLACKLISTED_CODE
+        'there was a problem with your linked account'
       elsif transfer.error_category == 'funds'
         'there was not enough funds in the account'
       else

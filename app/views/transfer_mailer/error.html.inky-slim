@@ -15,7 +15,7 @@ container{style="background-color: #F8F8F8;"}
         - elsif @transfer.cancelation_code == Transfer::NSF_FAILED_CODE
           ' Don't worry, we'll try again tomorrow. If you'd like to change your transfer, click below.
         - elsif @transfer.cancelation_code == Transfer::COUNTERPARTY_BLACKLISTED_CODE
-          ' There was a problem with your linked account. If you have any questions, or need assistance, send us a message.
+          ' If you have any questions, or need assistance, send us a message.
         - else
           ' Click below for more information or to resubmit your transfer. If you have any questions, or need assistance, send us a message.
       spacer{size="16"}
