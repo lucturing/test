@@ -9,6 +9,7 @@
 #  limit_type          :string           not null
 #  limited_object_type :string           not null
 #  period              :string           not null
+#  restricted_mccs     :text             default([]), is an Array
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  limited_object_id   :integer          not null
@@ -54,7 +55,7 @@ class LimitRestriction < ApplicationRecord
   belongs_to :limited_object, polymorphic: true
 
   before_save :set_amount_updated_at, if: :will_save_change_to_amount_in_cents?
-  after_save :enqueue_tp_sync, if: :saved_change_to_amount_in_cents?
+  after_save :enqueue_tp_sync, if: :needs_synced?
 
   validates_presence_of :amount_in_cents,
                         :limited_object_type,
@@ -85,6 +86,10 @@ class LimitRestriction < ApplicationRecord
         (Date.current - 30.day).beginning_of_day..Date.current.end_of_day
       end
     end
+  end
+
+  def needs_synced?
+    saved_change_to_amount_in_cents? || saved_change_to_restricted_mccs?
   end
 
   def enqueue_tp_sync

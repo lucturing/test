@@ -63,18 +63,34 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
     end
 
     it 'closes the account successfully' do
-      # expect(Accounts::Closer).to receive(:new).with(
-      #   account: account,
-      #   by: admin,
-      #   cx_admin: admin,
-      #   conversation_id: c.id
-      # )
-      # subject.resolve(args)
+      expect(Accounts::Closer).to receive(:new).with(
+        account: account,
+        by: admin,
+        conversation_id: conversation.id,
+        cx_admin: admin
+      )
+      subject.resolve(args)
       expect(subject.resolve(args)).to eq OpenStruct.new(
            account: account.reload,
            errors: []
          )
       expect(account.pending_close?).to eq true
+    end
+
+    context 'recording losses' do
+      let(:closure_reason) { 'Old Android' }
+      let(:loss_record_params) do
+        [
+          { loss_in_cents: 200_00, category: 'ach' },
+          { loss_in_cents: 150_00, category: 'mrdc' }
+        ]
+      end
+
+      let(:response) { subject.resolve(args.merge(losses: loss_record_params)) }
+
+      it 'creates loss records' do
+        expect { response }.to change { account.loss_records.count }.by(2)
+      end
     end
 
     context 'with a positive last current balance' do

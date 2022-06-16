@@ -23,7 +23,6 @@ describe Mutations::Admin::AdminEditAccount do
     end
 
     context 'with an authenticated admin' do
-      closure_reason = 'Old Android'
       it 'returns an error response if the account cannot be found' do
         expect(subject.resolve(id: nil)).to eq OpenStruct.new(
              account: nil,
@@ -44,27 +43,6 @@ describe Mutations::Admin::AdminEditAccount do
         response = subject.resolve(id: account.id, closure_reason: nil)
         expect(response.account).to eq account
       end
-
-      context 'recording losses' do
-        let(:loss_record_params) do
-          [
-            { loss_in_cents: 200_00, category: 'ach' },
-            { loss_in_cents: 150_00, category: 'mrdc' }
-          ]
-        end
-
-        let(:response) do
-          subject.resolve(
-            id: account.id,
-            closure_reason: closure_reason,
-            losses: loss_record_params
-          )
-        end
-
-        it 'creates loss records' do
-          expect { response }.to change { account.loss_records.count }.by(2)
-        end
-      end
     end
   end
 
@@ -75,10 +53,7 @@ describe Mutations::Admin::AdminEditAccount do
           account {
             id
             closureReason
-            losses {
-              category
-              lossInCents
-            }
+          
           }
         }
       }

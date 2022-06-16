@@ -10,8 +10,7 @@ module Limits
     end
 
     def process
-      # Only updates virtual cards for now
-      if limited_object.is_a?(Card) && limited_object.virtual?
+      if limited_object.is_a?(Card)
         return false if limited_object.account.closed?
         handle_card_update
       end
@@ -22,21 +21,32 @@ module Limits
     def handle_card_update
       return if limited_object.deactivated?
 
+      controls = [
+        {
+          type: 'spend_limit',
+          version: 1,
+          amount: amount_in_dollars,
+          interval: 'rolling',
+          window: window_in_hours
+        }
+      ]
+
+      if limit_restriction.restricted_mccs.present?
+        controls << {
+          type: 'merchant_restriction',
+          version: 1,
+          restriction: 'disallow',
+          mccs: limit_restriction.restricted_mccs
+        }
+      end
+
       response =
         limited_object.vault_client.card_api.update(
           id: limited_object.tp_id,
           params: {
             card_controls: {
               name: 'daily_spending_limit',
-              controls: [
-                {
-                  type: 'spend_limit',
-                  version: 1,
-                  amount: amount_in_dollars,
-                  interval: 'rolling',
-                  window: window_in_hours
-                }
-              ]
+              controls: controls
             }
           }
         )

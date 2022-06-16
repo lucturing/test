@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_16_143047) do
+ActiveRecord::Schema.define(version: 2022_06_13_184452) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1386,6 +1386,7 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "amount_updated_at"
     t.datetime "last_synced_at"
+    t.text "restricted_mccs", default: [], array: true
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"
