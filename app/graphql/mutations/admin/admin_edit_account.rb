@@ -9,7 +9,7 @@ module Mutations
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, closure_reason: nil, losses: [])
+      def resolve(id:, closure_reason: nil)
         unless current_admin.present?
           return(
             OpenStruct.new(
