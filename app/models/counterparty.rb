@@ -239,6 +239,8 @@ class Counterparty < ApplicationRecord
   end
 
   def blacklist(account_num: account_number, routing_num: routing_number)
+    return if blacklisted?
+
     update(
       blacklisted_at: Time.current,
       cached_routing_number: routing_num,

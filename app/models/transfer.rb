@@ -326,7 +326,8 @@ class Transfer < ApplicationRecord
       source.mark_errored(reason: error_message)
     end
     handle_funding_cancellation if for_account_fund?
-    if !by_user && retry_on_cancel
+    if !by_user && retry_on_cancel &&
+         cancelation_code != Transfer::COUNTERPARTY_BLACKLISTED_CODE
       Transfers::CanceledRetrier.new(transfer: self).process
     end
   end

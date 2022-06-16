@@ -96,14 +96,8 @@ module Transfers
 
       def validate_counterparty_blacklist
         if counterparty.blacklisted?
-          transfer.cancel!(
-            by_user: false,
-            error_message: 'counterparty blacklisted',
-            cancelation_code: Transfer::COUNTERPARTY_BLACKLISTED_CODE
-          )
-
-          TransferMailer.error(transfer: transfer, user: transfer.creator)
-            .deliver
+          cancel!(msg: 'There was a problem with your linked account')
+          raise Transfers::ProcessingError.new('Counterparty Blacklisted')
         end
       end
     end
