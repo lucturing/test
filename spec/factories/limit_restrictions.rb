@@ -9,6 +9,7 @@
 #  limit_type          :string           not null
 #  limited_object_type :string           not null
 #  period              :string           not null
+#  restricted_mccs     :text             default([]), is an Array
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  limited_object_id   :integer          not null

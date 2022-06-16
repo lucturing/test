@@ -23,6 +23,12 @@ module Limits
           else
             create(limit_type, period)
           end
+
+          obj.reload.limit_restrictions.update_all(
+            restricted_mccs:
+              Fraud::AccountMccRestrictionUpdater.new(account: obj.account)
+                .restricted_mccs
+          )
         end
       end
     end
