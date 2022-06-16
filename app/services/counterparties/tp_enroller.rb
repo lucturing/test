@@ -27,10 +27,13 @@ module Counterparties
           next
         end
 
-        if is_blacklisted?(
-             account_number: ach_data['account'],
-             routing_number: ach_data['routing']
-           )
+        checker =
+          Fraud::CounterpartyBlacklistChecker.new(
+            account_number: ach_data['account'],
+            routing_number: ach_data['routing']
+          )
+
+        if checker.is_blacklisted?
           counterparty.blacklist(
             account_num: ach_data['account'],
             routing_num: ach_data['routing']
@@ -82,20 +85,6 @@ module Counterparties
       counterparty.update(plaid_verification_status: 'verified')
       counterparty.process_holds
       return true
-    end
-
-    def is_blacklisted?(account_number, routing_number)
-      encryptor = Fraud::DeterministicHash.new(value: account_number.to_s)
-      encrypted_account_number = encryptor.hashed_value
-
-      counterparty_is_blacklisted =
-        Counterparty
-          .where(
-            encrypted_account_number: encrypted_account_number,
-            cached_routing_number: routing_number
-          )
-          .where.not(blacklisted_at: nil)
-          .exists?
     end
   end
 end
