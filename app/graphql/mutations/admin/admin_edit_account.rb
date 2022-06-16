@@ -42,7 +42,15 @@ module Mutations
           )
         end
 
-        account.loss_records.create!(losses.map(&:to_h)) if losses.present?
+        if losses.present?
+          loss_records =
+            losses.map do |params|
+              account
+                .loss_records
+                .find_or_initialize_by(category: params[:category])
+                .update!(loss_in_cents: params[:loss_in_cents])
+            end
+        end
 
         if closure_reason.present?
           account.update(closure_reason: closure_reason)

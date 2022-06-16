@@ -11,8 +11,9 @@
 #
 # Indexes
 #
-#  index_loss_records_on_account_id  (account_id)
-#  index_loss_records_on_category    (category)
+#  index_loss_records_on_account_id               (account_id)
+#  index_loss_records_on_category                 (category)
+#  index_loss_records_on_category_and_account_id  (category,account_id) UNIQUE
 #
 FactoryBot.define do
   factory :loss_record do
