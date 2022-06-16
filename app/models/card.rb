@@ -147,6 +147,6 @@ class Card < ApplicationRecord
   end
 
   def tp_data
-    card.vault_client.card_api.get(id: tp_id)
+    vault_client.card_api.get(id: tp_id)
   end
 end
