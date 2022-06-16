@@ -9,6 +9,7 @@ module Fraud
     end
 
     def process
+      return true
       account
         .cards
         .not_canceled
