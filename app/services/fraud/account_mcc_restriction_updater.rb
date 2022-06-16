@@ -9,7 +9,6 @@ module Fraud
     end
 
     def process
-      return true # for right now, run this in dry mode so i can use the code to query production
       account
         .cards
         .not_canceled
@@ -19,11 +18,11 @@ module Fraud
     end
 
     def restricted_mccs
-      if account.last_available_balance > 5000 ||
-           account.trans.where(direct_deposit: true).exists?
-        []
-      else
+      if account.last_available_balance < 5000 &&
+           account.trans.where(direct_deposit: true).empty?
         [GAS_STATION_CODE]
+      else
+        []
       end
     end
   end
