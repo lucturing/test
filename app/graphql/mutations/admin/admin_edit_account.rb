@@ -5,7 +5,6 @@ module Mutations
 
       argument :id, ID, required: true
       argument :closure_reason, String, required: false
-      argument :losses, [Types::Input::LossRecordInputType], required: false
 
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -40,16 +39,6 @@ module Mutations
               errors: [error_response('id', 'could not be found')]
             )
           )
-        end
-
-        if losses.present?
-          loss_records =
-            losses.map do |params|
-              account
-                .loss_records
-                .find_or_initialize_by(category: params[:category])
-                .update!(loss_in_cents: params[:loss_in_cents])
-            end
         end
 
         if closure_reason.present?
