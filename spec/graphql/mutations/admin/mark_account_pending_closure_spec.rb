@@ -193,8 +193,8 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
           expect(a.closer).to eq nil
           expect(a.closeRequester['id']).to eq account.users.first.id.to_s
           expect(a.losses).to eq [
-               { 'category' => 'debit_card', 'lossInCents' => 4000 },
-               { 'category' => 'other', 'lossInCents' => 1 }
+               { 'category' => 'ach', 'lossInCents' => 20_000 },
+               { 'category' => 'mrdc', 'lossInCents' => 15_000 }
              ]
         end
       end
