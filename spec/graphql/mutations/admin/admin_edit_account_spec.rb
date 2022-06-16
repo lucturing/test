@@ -7,6 +7,7 @@ describe Mutations::Admin::AdminEditAccount do
   let(:account) { create(:account) }
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+  let(:closure_reason) { 'Old Android' }
 
   describe '#resolve' do
     context 'without an authenticated admin' do
@@ -53,7 +54,6 @@ describe Mutations::Admin::AdminEditAccount do
           account {
             id
             closureReason
-          
           }
         }
       }
@@ -65,11 +65,7 @@ describe Mutations::Admin::AdminEditAccount do
         variables: {
           input: {
             id: account.id,
-            closure_reason: 'What a jerk',
-            losses: [
-              { loss_in_cents: 40_00, category: 'debit_card' },
-              { loss_in_cents: 0_01, category: 'other' }
-            ]
+            closure_reason: 'What a jerk'
           }
         },
         context: {
@@ -84,11 +80,7 @@ describe Mutations::Admin::AdminEditAccount do
           'adminEditAccount' => {
             'account' => {
               'closureReason' => 'What a jerk',
-              'id' => account.id.to_s,
-              'losses' => [
-                { 'category' => 'debit_card', 'lossInCents' => 4000 },
-                { 'category' => 'other', 'lossInCents' => 1 }
-              ]
+              'id' => account.id.to_s
             }
           }
         }
