@@ -135,7 +135,6 @@ class Account < ApplicationRecord
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
   has_many :monthly_account_snapshots
-  has_many :counterparties, through: :users
 
   has_one :referral_log,
           foreign_key: :referred_account_id,
