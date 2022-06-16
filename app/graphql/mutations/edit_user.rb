@@ -406,14 +406,14 @@ module Mutations
     end
 
     def validation_error(args)
-      if args[:first_name]
-        unless valid_name?(convert_quotes(args[:first_name]))
+      if args[:legal_first_name].present?
+        unless valid_name?(convert_quotes(args[:legal_first_name]))
           return(
             OpenStruct.new(
               user: nil,
               errors: [
                 error_response(
-                  'first_name',
+                  'legal_first_name',
                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                 )
               ]
@@ -422,14 +422,14 @@ module Mutations
         end
       end
 
-      if args[:legal_first_name]&.present?
-        unless valid_name?(convert_quotes(args[:legal_first_name]))
+      if args[:first_name]
+        unless valid_name?(convert_quotes(args[:first_name]))
           return(
             OpenStruct.new(
               user: nil,
               errors: [
                 error_response(
-                  'legal_first_name',
+                  'first_name',
                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                 )
               ]
