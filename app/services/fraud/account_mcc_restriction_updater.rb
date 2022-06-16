@@ -9,6 +9,7 @@ module Fraud
     end
 
     def process
+      return true # for right now, run this in dry mode so i can use the code to query production
       account
         .cards
         .not_canceled
