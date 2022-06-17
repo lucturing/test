@@ -27,6 +27,10 @@ module Mutations
                Boolean,
                required: false,
                description: 'Whether to run a charge off or not'
+      argument :losses,
+               [Types::Input::LossRecordInputType],
+               required: false,
+               description: 'Records of loss the account has experienced'
 
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -37,7 +41,8 @@ module Mutations
         closure_reason:,
         possible_close_date: nil,
         conversation_id: nil,
-        admin_confirms_balance_adjustment: false
+        admin_confirms_balance_adjustment: false,
+        losses: []
       )
         unless current_admin
           return(
@@ -141,7 +146,17 @@ module Mutations
             initiated_by: initiated_by
           )
 
-        if initiated_by == 'Fraud' || initiated_by == 'Fraud with Charge Off'
+        if losses.present?
+          loss_records =
+            losses.map do |params|
+              account
+                .loss_records
+                .find_or_initialize_by(category: params[:category])
+                .update!(loss_in_cents: params[:loss_in_cents])
+            end
+        end
+
+        if initiated_by == 'fraud' || initiated_by == 'fraud with charge off'
           Fraud::CounterpartyBlacklister.new(account: account).process
         end
 
