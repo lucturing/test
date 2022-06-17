@@ -9,7 +9,6 @@ module Canary
         end
 
         def process
-          return if card&.physical?
           return if card.present? && !card.activated?
 
           if unsynced_limits.present?

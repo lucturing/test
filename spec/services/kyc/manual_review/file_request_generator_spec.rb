@@ -42,6 +42,7 @@ RSpec.describe Kyc::ManualReview::FileRequestGenerator do
         expect { subject.process }.to(change { ErrorLog.count }.by(1))
       end
     end
+
     it 'creates a new folder, named correctly under the correct parent' do
       expect_any_instance_of(Vault::Adapters::Box).to receive(:post)
         .with(
@@ -56,6 +57,25 @@ RSpec.describe Kyc::ManualReview::FileRequestGenerator do
         )
         .and_return(folder_resp)
       subject.process
+    end
+
+    context 'user name contains invalid characters' do
+      before { doc_req.user.pfm_user.update(last_name: 'B/C \\im smart') }
+      it 'creates a new folder, named correctly under the correct parent' do
+        expect_any_instance_of(Vault::Adapters::Box).to receive(:post)
+          .with(
+            resource: '/2.0/folders',
+            data: {
+              name:
+                "#{doc_req.user.first_name} B C im smart - #{Time.current.in_time_zone('EST').strftime('%Y %b %e %H:%m %Z')}",
+              parent: {
+                id: manual_review_folder_id
+              }
+            }
+          )
+          .and_return(folder_resp)
+        subject.process
+      end
     end
 
     it 'creates a new file request based off an existing one' do

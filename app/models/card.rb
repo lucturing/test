@@ -145,4 +145,8 @@ class Card < ApplicationRecord
   def sync_limit_restrictions
     limit_restrictions.map(&:enqueue_tp_sync)
   end
+
+  def tp_data
+    vault_client.card_api.get(id: tp_id)
+  end
 end

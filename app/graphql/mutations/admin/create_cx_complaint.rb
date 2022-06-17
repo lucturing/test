@@ -114,7 +114,7 @@ module Mutations
           context: 'admin_action',
           event: 'admin_create_cx_complaint',
           message: message,
-          object: account,
+          object: complaint,
           data: {
             user_ids: user_ids
           }

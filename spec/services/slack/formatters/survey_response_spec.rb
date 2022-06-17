@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe Slack::Formatters::SurveyResponse do
   let(:response) { create :survey_response, :with_results }
   let(:user_id) { response.user_id }
+  let(:user) { response.user }
   let(:jarvis_url) { ENV.fetch('JARVIS_URL', 'https://jarvis.askzeta.com') }
   subject { described_class.new(response) }
 
@@ -47,7 +48,7 @@ RSpec.describe Slack::Formatters::SurveyResponse do
             text: {
               type: 'mrkdwn',
               text:
-                "<#{jarvis_url}/users/show?id=#{user_id}|:bust_in_silhouette: Go to User Profile>"
+                "<#{jarvis_url}/users/show?id=#{user_id}|:speaking_head_in_silhouette: #{user.name}>"
             }
           },
           {

@@ -67,6 +67,7 @@ class CardEvent < ApplicationRecord
     'AVS Decline',
     'Card Expiration Mismatch',
     'Denied by Card Controls: Usage Limit Reached',
+    'Denied By Card Controls: Blocked Merchant',
     'Card Suspended',
     'NSF',
     'Card Not Active'
