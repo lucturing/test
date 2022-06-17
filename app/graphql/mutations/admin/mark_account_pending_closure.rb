@@ -141,8 +141,7 @@ module Mutations
             initiated_by: initiated_by
           )
 
-        if closure_reason == 'Fraud' ||
-             closure_reason == 'Fraud with Charge Off'
+        if initiated_by == 'Fraud' || initiated_by == 'Fraud with Charge Off'
           Fraud::CounterpartyBlacklister.new(account: account).process
         end
 
