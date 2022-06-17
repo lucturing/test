@@ -1,10 +1,13 @@
 require 'rails_helper'
 
 describe Mutations::Admin::AdminEditAccount do
+  include GraphQL::TestHelpers
+
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+  let(:closure_reason) { 'Old Android' }
 
   describe '#resolve' do
     context 'without an authenticated admin' do
@@ -21,7 +24,6 @@ describe Mutations::Admin::AdminEditAccount do
     end
 
     context 'with an authenticated admin' do
-      closure_reason = 'Old Android'
       it 'returns an error response if the account cannot be found' do
         expect(subject.resolve(id: nil)).to eq OpenStruct.new(
              account: nil,
@@ -42,6 +44,47 @@ describe Mutations::Admin::AdminEditAccount do
         response = subject.resolve(id: account.id, closure_reason: nil)
         expect(response.account).to eq account
       end
+    end
+  end
+
+  describe 'integration' do
+    let(:mutation_string) { <<-GRAPHQL }
+      mutation adminEditAccount($input: AdminEditAccountInput!) {
+        adminEditAccount(input: $input) {
+          account {
+            id
+            closureReason
+          }
+        }
+      }
+      GRAPHQL
+
+    let(:response) do
+      mutation(
+        mutation_string,
+        variables: {
+          input: {
+            id: account.id,
+            closure_reason: 'What a jerk'
+          }
+        },
+        context: {
+          current_admin: admin
+        }
+      )
+    end
+
+    it 'should return the expected response' do
+      expect(response.data).to eq(
+        {
+          'adminEditAccount' => {
+            'account' => {
+              'closureReason' => 'What a jerk',
+              'id' => account.id.to_s
+            }
+          }
+        }
+      )
     end
   end
 end

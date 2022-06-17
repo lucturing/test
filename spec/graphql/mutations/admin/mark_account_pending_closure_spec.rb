@@ -29,6 +29,14 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
     }
   end
 
+  let(:closure_reason) { 'Old Android' }
+  let(:loss_record_params) do
+    [
+      { loss_in_cents: 200_00, category: 'ach' },
+      { loss_in_cents: 150_00, category: 'mrdc' }
+    ]
+  end
+
   before do
     allow_any_instance_of(::MailgunClient).to receive(
       :send
@@ -63,18 +71,20 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
     end
 
     it 'closes the account successfully' do
-      # expect(Accounts::Closer).to receive(:new).with(
-      #   account: account,
-      #   by: admin,
-      #   cx_admin: admin,
-      #   conversation_id: c.id
-      # )
-      # subject.resolve(args)
+      subject.resolve(args)
       expect(subject.resolve(args)).to eq OpenStruct.new(
            account: account.reload,
            errors: []
          )
       expect(account.pending_close?).to eq true
+    end
+
+    context 'recording losses' do
+      let(:response) { subject.resolve(args.merge(losses: loss_record_params)) }
+
+      it 'creates loss records' do
+        expect { response }.to change { account.loss_records.count }.by(2)
+      end
     end
 
     context 'with a positive last current balance' do
@@ -133,11 +143,16 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
               possibleCloseDate
               closedAt
               closureReason
+
               closer {
                 id
               }
               closeRequester {
                 id
+              }
+              losses {
+                category
+                lossInCents
               }
             }
             errors {
@@ -153,7 +168,7 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
         mutation(
           query_string,
           variables: {
-            input: args
+            input: args.merge(losses: loss_record_params)
           },
           context: {
             current_admin: admin
@@ -177,6 +192,10 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
           expect(a.closedAt).to eq nil
           expect(a.closer).to eq nil
           expect(a.closeRequester['id']).to eq account.users.first.id.to_s
+          expect(a.losses).to eq [
+               { 'category' => 'ach', 'lossInCents' => 20_000 },
+               { 'category' => 'mrdc', 'lossInCents' => 15_000 }
+             ]
         end
       end
     end
