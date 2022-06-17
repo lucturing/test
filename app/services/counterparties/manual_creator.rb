@@ -102,14 +102,14 @@ module Counterparties
 
       checker =
         Fraud::CounterpartyBlacklistChecker.new(
-          account_number: counterparty.account_number,
-          routing_number: counterparty.routing_number
+          account_number: params.account_number.to_s,
+          routing_number: params.routing_number.to_s
         )
 
       if checker.is_blacklisted?
         counterparty.blacklist(
-          account_num: counterparty.account_number,
-          routing_num: counterparty.routing_number
+          account_num: params.account_number.to_s,
+          routing_num: params.routing_number.to_s
         )
       end
 
