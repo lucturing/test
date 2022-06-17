@@ -17,9 +17,9 @@
 #  bill_payment_id    :integer
 #  category_id        :integer
 #  check_deposit_id   :integer
-#  goal_id            :integer
 #  owner_id           :integer
 #  prediction_item_id :integer          not null
+#  subaccount_id      :integer
 #  transfer_id        :integer
 #
 # Indexes
@@ -31,9 +31,9 @@
 #  index_possible_trans_on_display_date              (display_date)
 #  index_possible_trans_on_expire_on_and_expired_at  (expire_on,expired_at)
 #  index_possible_trans_on_expired_at                (expired_at)
-#  index_possible_trans_on_goal_id                   (goal_id)
 #  index_possible_trans_on_occurred_at               (occurred_at)
 #  index_possible_trans_on_prediction_item_id        (prediction_item_id)
+#  index_possible_trans_on_subaccount_id             (subaccount_id)
 #  index_possible_trans_on_transfer_id               (transfer_id)
 #
 FactoryBot.define do
