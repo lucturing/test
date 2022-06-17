@@ -240,12 +240,20 @@ class Counterparty < ApplicationRecord
 
   def blacklist(account_num: account_number, routing_num: routing_number)
     return if blacklisted?
-
     update(
       blacklisted_at: Time.current,
       cached_routing_number: routing_num,
       encrypted_account_number:
         Fraud::DeterministicHash.new(value: account_num).hashed_value
+    )
+  end
+
+  def remove_blacklist
+    return unless blacklisted?
+    update(
+      blacklisted_at: nil,
+      cached_routing_number: nil,
+      encrypted_account_number: nil
     )
   end
 
