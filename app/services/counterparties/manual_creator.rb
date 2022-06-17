@@ -100,6 +100,19 @@ module Counterparties
 
       return true if counterparty.check?
 
+      checker =
+        Fraud::CounterpartyBlacklistChecker.new(
+          account_number: counterparty.account_number,
+          routing_number: counterparty.routing_number
+        )
+
+      if checker.is_blacklisted?
+        counterparty.blacklist(
+          account_num: counterparty.account_number,
+          routing_num: counterparty.routing_number
+        )
+      end
+
       Bank.active.map { |bank| create_key_for(bank) }
 
       if counterparty.reload.external_keys.present?
