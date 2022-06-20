@@ -5,6 +5,7 @@ module Transfers
 
       def process
         validate_transfer
+        validate_counterparty_blacklist
         validate_counterparty_balance
         validate_counterparty
 
@@ -91,6 +92,16 @@ module Transfers
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: service
         }
+      end
+
+      def validate_counterparty_blacklist
+        if counterparty.blacklisted?
+          cancel!(
+            msg: 'There was a problem with your linked account',
+            cancelation_code: Transfer::COUNTERPARTY_BLACKLISTED_CODE
+          )
+          raise Transfers::ProcessingError.new('Counterparty Blacklisted')
+        end
       end
     end
   end

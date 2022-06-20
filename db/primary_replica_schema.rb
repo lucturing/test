@@ -919,12 +919,18 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.boolean "plaid_provided_balance", default: false, null: false
     t.text "plaid_supported_products", default: [], array: true
     t.string "zeta_identity_assessment", default: "unknown", null: false
+    t.datetime "blacklisted_at"
+    t.string "encrypted_account_number"
+    t.string "cached_routing_number"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
+    t.index ["blacklisted_at"], name: "index_counterparties_on_blacklisted_at"
+    t.index ["cached_routing_number"], name: "index_counterparties_on_cached_routing_number"
     t.index ["context"], name: "index_counterparties_on_context"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
+    t.index ["encrypted_account_number"], name: "index_counterparties_on_encrypted_account_number"
     t.index ["identity_passed"], name: "index_counterparties_on_identity_passed"
     t.index ["last_balance_updates_at"], name: "index_counterparties_on_last_balance_updates_at"
     t.index ["linked"], name: "index_counterparties_on_linked"

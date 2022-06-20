@@ -156,6 +156,10 @@ module Mutations
             end
         end
 
+        if initiated_by == 'fraud' || initiated_by == 'fraud with charge off'
+          Fraud::CounterpartyBlacklister.new(account: account).process
+        end
+
         message = "#{current_admin.first_name} requested account closure"
         SystemLog.create(
           context: 'admin_action',

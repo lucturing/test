@@ -11,10 +11,13 @@
 #  bank_state                    :string
 #  bank_street_line_1            :string
 #  bank_street_line_2            :string
+#  blacklisted_at                :datetime
+#  cached_routing_number         :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
 #  email                         :string
+#  encrypted_account_number      :string
 #  identity_passed               :boolean          default(FALSE), not null
 #  last_available_balance        :integer          default(0), not null
 #  last_balance_updates_at       :datetime
@@ -59,9 +62,12 @@
 #  index_counterparties_on_account_id                     (account_id)
 #  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
+#  index_counterparties_on_blacklisted_at                 (blacklisted_at)
+#  index_counterparties_on_cached_routing_number          (cached_routing_number)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
+#  index_counterparties_on_encrypted_account_number       (encrypted_account_number)
 #  index_counterparties_on_identity_passed                (identity_passed)
 #  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
@@ -226,6 +232,29 @@ class Counterparty < ApplicationRecord
 
   def active?
     deleted_at.nil?
+  end
+
+  def blacklisted?
+    blacklisted_at?
+  end
+
+  def blacklist(account_num: account_number, routing_num: routing_number)
+    return if blacklisted?
+    update(
+      blacklisted_at: Time.current,
+      cached_routing_number: routing_num,
+      encrypted_account_number:
+        Fraud::DeterministicHash.new(value: account_num).hashed_value
+    )
+  end
+
+  def remove_blacklist
+    return unless blacklisted?
+    update(
+      blacklisted_at: nil,
+      cached_routing_number: nil,
+      encrypted_account_number: nil
+    )
   end
 
   def logo_base64

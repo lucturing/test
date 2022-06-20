@@ -117,6 +117,7 @@ class Transfer < ApplicationRecord
   PLAID_VERIFIED_BUT_CANCELED_CODE = 'plaid_verified_but_enroll_canceled'
   PLAID_VERIF_UNKNOWN_FAILED = 'plaid_unknown_canceled'
   NSF_FAILED_CODE = 'nsf_canceled'
+  COUNTERPARTY_BLACKLISTED_CODE = 'counterparty_blacklisted'
 
   attr_accessor :skip_notifications
 
@@ -325,7 +326,8 @@ class Transfer < ApplicationRecord
       source.mark_errored(reason: error_message)
     end
     handle_funding_cancellation if for_account_fund?
-    if !by_user && retry_on_cancel
+    if !by_user && retry_on_cancel &&
+         cancelation_code != Transfer::COUNTERPARTY_BLACKLISTED_CODE
       Transfers::CanceledRetrier.new(transfer: self).process
     end
   end
