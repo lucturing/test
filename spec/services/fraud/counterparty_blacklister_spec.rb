@@ -17,13 +17,13 @@ RSpec.describe Fraud::CounterpartyBlacklister, :include_vault_client do
       end
 
       it 'black lists the counterparties that belong to any users on the account' do
-        Timecop.freeze do
+        Timecop.freeze(Time.current.beginning_of_minute) do
           expect(counterparty.blacklisted_at).to eq nil
           subject.process
           cp = counterparty.reload
 
           expect(cp).to have_attributes(
-            blacklisted_at: Time.current,
+            blacklisted_at: Time.current.beginning_of_minute,
             cached_routing_number: counterparty.routing_number,
             encrypted_account_number: deterministic_hasher.hashed_value
           )
