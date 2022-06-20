@@ -23,10 +23,10 @@ RSpec.describe Fraud::CounterpartyBlacklister, :include_vault_client do
           cp = counterparty.reload
 
           expect(cp).to have_attributes(
-            blacklisted_at: Time.current,
             cached_routing_number: counterparty.routing_number,
             encrypted_account_number: deterministic_hasher.hashed_value
           )
+          expect(cp.blacklisted_at.to_i).to eq Time.current.to_i
         end
       end
 
