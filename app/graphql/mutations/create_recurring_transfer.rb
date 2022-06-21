@@ -59,6 +59,10 @@ module Mutations
              required: false,
              description:
                'A collection of any disbursements for the transfer aside from the `to` object'
+    argument :idempotency_key,
+             ID,
+             required: false,
+             description: 'Idempotency key'
 
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :first_transfer, Types::TransferType, null: true

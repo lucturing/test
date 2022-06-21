@@ -43,6 +43,9 @@ module Transfers
               from_balance_in_cents_at_create: current_from_balance_in_cents
             )
         )
+    rescue ActiveRecord::RecordNotUnique
+      @errors << { field: idempotency_key, error: 'has already been used' }
+      return false
 
       @obj.account = @obj.account || @obj.involved_account
 

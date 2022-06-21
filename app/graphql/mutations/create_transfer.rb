@@ -76,6 +76,10 @@ module Mutations
                not to include funds in the Bill Reserve in the reckoning when 
                validating & processing this transfer.'
              DESC
+    argument :idempotency_key,
+             ID,
+             required: false,
+             description: 'Idempotency key'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -95,7 +99,8 @@ module Mutations
       notes: nil,
       memo: nil,
       original_transfer_id: nil,
-      include_smart_reserve_balance: false
+      include_smart_reserve_balance: false,
+      idempotency_key: nil
     )
       unless current_user
         return(
