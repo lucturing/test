@@ -137,11 +137,17 @@ module Mutations
             user_id: current_user.id
           )
         rescue ActiveRecord::RecordNotUnique
-          @errors << {
-            field: idempotency_key,
-            error:
-              'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
-          }
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [
+                error_response(
+                  'idempotency_key',
+                  'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+                )
+              ]
+            )
+          )
         end
       end
 
