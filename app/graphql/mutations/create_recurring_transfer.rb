@@ -79,6 +79,22 @@ module Mutations
         )
       end
 
+      if args[:idempotency_key].present?
+        begin
+          IdempotencyKey.create(
+            key: args[:idempotency_key],
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          @errors << {
+            field: args[:idempotency_key],
+            error:
+              'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+          }
+        end
+      end
+
       creator =
         RecurringTransfers::Creator.new(data: args.to_h, user: current_user)
       creator.create

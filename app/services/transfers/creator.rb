@@ -32,52 +32,47 @@ module Transfers
     def build_transfer
       return @obj if @obj
 
-      begin
-        @obj =
-          Transfer.new(
-            data
-              .to_h
-              .except(:disbursements)
-              .merge(
-                process_on: format_date(data[:process_on]),
-                creator: user,
-                source_ownership_overrider: source_ownership_overrider,
-                from_balance_in_cents_at_create: current_from_balance_in_cents
-              )
-          )
+      @obj =
+        Transfer.new(
+          data
+            .to_h
+            .except(:disbursements)
+            .merge(
+              process_on: format_date(data[:process_on]),
+              creator: user,
+              source_ownership_overrider: source_ownership_overrider,
+              from_balance_in_cents_at_create: current_from_balance_in_cents
+            )
+        )
 
-        @obj.account = @obj.account || @obj.involved_account
+      @obj.account = @obj.account || @obj.involved_account
 
-        meta_deriver =
-          ::Transfers::MetaDeriver.new(
-            from_type: from_type,
-            from_id: from_id,
-            user: obj.creator,
-            requested_service: obj.service,
-            account: obj.account
-          )
+      meta_deriver =
+        ::Transfers::MetaDeriver.new(
+          from_type: from_type,
+          from_id: from_id,
+          user: obj.creator,
+          requested_service: obj.service,
+          account: obj.account
+        )
 
-        @obj.service = meta_deriver.derived_service
-        @obj.require_balance_check = meta_deriver.require_balance_check
+      @obj.service = meta_deriver.derived_service
+      @obj.require_balance_check = meta_deriver.require_balance_check
 
-        @obj.ensure_provider_and_limit
+      @obj.ensure_provider_and_limit
 
-        if @obj.zeta_ach?
-          @obj.bypass_ach_limit = true
-          @obj.service = Transfer::SAMEDAY_SERVICE
-        elsif @obj.wire?
-          @obj.service = Transfer::ON_DEMAND_SERVICE
-        elsif @obj.check?
-          @obj.service = Transfer::SAMEDAY_SERVICE
-          @obj.memo = user.name.first(Transfer::MEMO_LIMIT) unless @obj.memo
-          @obj.notes = @obj.notes&.first(Transfer::NOTES_LIMIT)
-        end
-
-        adjust_process_on
-      rescue ActiveRecord::RecordNotUnique
-        @errors << { field: idempotency_key, error: 'has already been used' }
-        return false
+      if @obj.zeta_ach?
+        @obj.bypass_ach_limit = true
+        @obj.service = Transfer::SAMEDAY_SERVICE
+      elsif @obj.wire?
+        @obj.service = Transfer::ON_DEMAND_SERVICE
+      elsif @obj.check?
+        @obj.service = Transfer::SAMEDAY_SERVICE
+        @obj.memo = user.name.first(Transfer::MEMO_LIMIT) unless @obj.memo
+        @obj.notes = @obj.notes&.first(Transfer::NOTES_LIMIT)
       end
+
+      adjust_process_on
     end
 
     def adjust_process_on

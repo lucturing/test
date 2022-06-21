@@ -128,6 +128,23 @@ module Mutations
         include_smart_reserve_balance: include_smart_reserve_balance,
         idempotency_key: idempotency_key
       }
+
+      if idempotency_key.present?
+        begin
+          IdempotencyKey.create(
+            key: idempotency_key,
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          @errors << {
+            field: idempotency_key,
+            error:
+              'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+          }
+        end
+      end
+
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create
       xfer = creator.transfer
