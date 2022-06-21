@@ -125,7 +125,8 @@ module Mutations
         memo: memo,
         service: service,
         original_transfer_id: original_transfer_id,
-        include_smart_reserve_balance: include_smart_reserve_balance
+        include_smart_reserve_balance: include_smart_reserve_balance,
+        idempotency_key: idempotency_key
       }
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create

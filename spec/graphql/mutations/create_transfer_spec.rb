@@ -23,7 +23,8 @@ describe Mutations::CreateTransfer do
       notes: 'Hello darkness my old friend',
       memo: 'imagine that',
       original_transfer_id: nil,
-      include_smart_reserve_balance: true
+      include_smart_reserve_balance: true,
+      idempotency_key: nil
     }
   end
 
