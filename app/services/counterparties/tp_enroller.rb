@@ -27,6 +27,19 @@ module Counterparties
           next
         end
 
+        checker =
+          Fraud::CounterpartyBlacklistChecker.new(
+            account_number: ach_data['account'],
+            routing_number: ach_data['routing']
+          )
+
+        if checker.is_blacklisted?
+          counterparty.blacklist(
+            account_num: ach_data['account'],
+            routing_num: ach_data['routing']
+          )
+        end
+
         response =
           bank
             .vault_client
