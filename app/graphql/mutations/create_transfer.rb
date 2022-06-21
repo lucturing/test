@@ -68,7 +68,7 @@ module Mutations
              required: false,
              description:
                'The ID of a Transfer that instigated the user to retry the transfer'
-    argument :include_smart_reserve_balance,
+    argument :include_full_available_account_balance,
              Boolean,
              required: false,
              description: <<~DESC.squish
@@ -95,7 +95,7 @@ module Mutations
       notes: nil,
       memo: nil,
       original_transfer_id: nil,
-      include_smart_reserve_balance: false
+      include_full_available_account_balance: false
     )
       unless current_user
         return(
@@ -120,7 +120,8 @@ module Mutations
         memo: memo,
         service: service,
         original_transfer_id: original_transfer_id,
-        include_smart_reserve_balance: include_smart_reserve_balance
+        include_full_available_account_balance:
+          include_full_available_account_balance
       }
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create

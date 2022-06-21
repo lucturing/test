@@ -196,7 +196,7 @@ RSpec.describe Limits::Checker do
                 to: to,
                 amount_in_cents: 14_00,
                 limit_type: limit_type,
-                include_smart_reserve_balance: true,
+                include_full_available_account_balance: true,
                 process_now: true
               )
             end
@@ -206,7 +206,7 @@ RSpec.describe Limits::Checker do
                 [
                   {
                     amount_in_cents:
-                      'Available to Spend + your Bill Reserve balance is $13.00, and not enough to send this check today.'
+                      'Your account balance is $13.00, and not enough to send this check today.'
                   }
                 ]
               )
@@ -222,7 +222,7 @@ RSpec.describe Limits::Checker do
                 to: to,
                 amount_in_cents: 4_00,
                 limit_type: limit_type,
-                include_smart_reserve_balance: true,
+                include_full_available_account_balance: true,
                 process_now: true
               )
             end

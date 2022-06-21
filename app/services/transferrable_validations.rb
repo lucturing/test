@@ -169,8 +169,8 @@ module TransferrableValidations
     @from_balance_in_cents ||=
       if from.is_a?(Account)
         bal_presenter = Accounts::BalancePresenter.new(account: from)
-        if include_smart_reserve_balance
-          bal_presenter.checking_balance
+        if include_full_available_account_balance
+          bal_presenter.balance
         else
           bal_presenter.available_checking_balance
         end

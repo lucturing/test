@@ -23,7 +23,7 @@ describe Mutations::CreateTransfer do
       notes: 'Hello darkness my old friend',
       memo: 'imagine that',
       original_transfer_id: nil,
-      include_smart_reserve_balance: true
+      include_full_available_account_balance: true
     }
   end
 
@@ -65,7 +65,7 @@ describe Mutations::CreateTransfer do
           notes: 'Hello darkness my old friend',
           memo: 'imagine that',
           original_transfer_id: nil,
-          include_smart_reserve_balance: true
+          include_full_available_account_balance: true
         )
         expect(resp.errors).to be_empty
       end
@@ -247,7 +247,7 @@ describe Mutations::CreateTransfer do
             service
             processAt
             processOn
-            includeSmartReserveBalance
+            includeFullAvailableAccountBalance
             status
             notes
             from {
@@ -348,7 +348,7 @@ describe Mutations::CreateTransfer do
         expect(xfer).to be_present
         expect(xfer['id']).to_not eq nil
         expect(xfer['amountInCents']).to eq 10_000
-        expect(xfer['includeSmartReserveBalance']).to be false
+        expect(xfer['includeFullAvailableAccountBalance']).to be false
         expect(xfer['service']).to eq 'sameday'
         expect(xfer['processAt']).to eq Date.current&.iso8601
         expect(xfer['processOn']).to eq Date.current&.iso8601
