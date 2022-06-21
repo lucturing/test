@@ -78,7 +78,9 @@ module Transfers
     end
 
     def in_denylist?
-      from.plaid_institution_id.in? DENYLIST.values
+      # all Plaid counterparties are in the denylist when in an NSF condition
+      return true
+      # from.plaid_institution_id.in? DENYLIST.values
     end
 
     def is_nsf?

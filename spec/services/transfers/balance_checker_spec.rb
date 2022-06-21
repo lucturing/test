@@ -76,8 +76,8 @@ RSpec.describe Transfers::BalanceChecker do
         context 'and institution is not in denylist' do
           before { cp.update(plaid_institution_id: 'abc_123') }
 
-          it 'returns false' do
-            expect(subject.should_cancel?).to eq false
+          it 'returns true cuz they all cancel now.' do
+            expect(subject.should_cancel?).to eq true
           end
 
           it 'records a system log' do
