@@ -57,7 +57,7 @@ module Mutations
 
         updater.process
 
-        if updater.errors == []
+        if updater.errors.empty?
           OpenStruct.new(account: account.reload, errors: [])
         else
           OpenStruct.new(account: ::Account.none, errors: updater.errors)
