@@ -23,8 +23,7 @@ describe Mutations::CreateTransfer do
       notes: 'Hello darkness my old friend',
       memo: 'imagine that',
       original_transfer_id: nil,
-      include_smart_reserve_balance: true,
-      idempotency_key: nil
+      include_smart_reserve_balance: true
     }
   end
 
@@ -124,6 +123,35 @@ describe Mutations::CreateTransfer do
         resp = subject.resolve(args)
         expect(resp.transfer).to be_a Transfer
         expect(resp.errors).to be_empty
+      end
+
+      context 'with an optional idempotency key' do
+        it 'calls the transfer creator' do
+          creator = Transfers::Creator.new(data: args, user: user)
+          expect(creator).to receive(:create)
+          expect(Transfers::Creator).to receive(:new).with(
+            user: user,
+            data: args
+          ).and_return creator
+          subject.resolve(args.merge(idempotency_key: 'abc123'))
+        end
+
+        it 'aborts the transfer creation process if a dupe ikey is used' do
+          subject.resolve(args.merge(idempotency_key: 'abc123'))
+
+          expect(
+            subject.resolve(args.merge(idempotency_key: 'abc123'))
+          ).to eq OpenStruct.new(
+               transfer: nil,
+               errors: [
+                 {
+                   path: %w[attributes idempotencyKey],
+                   message:
+                     'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+                 }
+               ]
+             )
+        end
       end
 
       context 'with a counterparty created by your partner' do

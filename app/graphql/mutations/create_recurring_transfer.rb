@@ -103,7 +103,10 @@ module Mutations
       end
 
       creator =
-        RecurringTransfers::Creator.new(data: args.to_h, user: current_user)
+        RecurringTransfers::Creator.new(
+          data: args.to_h.without(:idempotency_key),
+          user: current_user
+        )
       creator.create
       if creator.recurring_transfer.persisted?
         log_event(
