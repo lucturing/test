@@ -55,6 +55,7 @@ describe Mutations::Admin::EditEnabledBankFeatures do
       end
 
       it 'calls the Accounts::FeatureGate::Toggler service' do
+        expect(toggler).to receive(:process)
         expect(Accounts::FeatureGate::Toggler).to receive(:new).with(
           account: account,
           feature: feature
