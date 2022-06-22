@@ -12,6 +12,9 @@ describe Mutations::Admin::EditEnabledBankFeatures do
 
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+  let(:feature) { 'mrdc' }
+
+  let(:resolve) { subject.resolve(account_id: account.id, feature: feature) }
 
   describe '#resolve' do
     context 'without an authenticated admin' do
@@ -19,9 +22,7 @@ describe Mutations::Admin::EditEnabledBankFeatures do
 
       it 'returns an error response' do
         ctx.update(current_admin: nil)
-        expect(
-          subject.resolve(account_id: account.id, feature: 'mrdc')
-        ).to eq OpenStruct.new(
+        expect(resolve).to eq OpenStruct.new(
              account: ::Account.none,
              errors: [path: %w[attributes admin], message: 'must be signed in']
            )
@@ -29,10 +30,12 @@ describe Mutations::Admin::EditEnabledBankFeatures do
     end
 
     context 'with an authenticated admin' do
+      let(:toggler) do
+        Accounts::FeatureGate::Toggler.new(account: account, feature: feature)
+      end
+
       it 'removes the banking feature if the feature is currently enabled' do
-        expect(
-          subject.resolve(account_id: account.id, feature: 'mrdc')
-        ).to eq OpenStruct.new(account: account, errors: [])
+        expect(resolve).to eq OpenStruct.new(account: account, errors: [])
         expect(account.reload.enabled_bank_features).to eq %w[
              billpay_ach
              check_issue
@@ -42,15 +45,21 @@ describe Mutations::Admin::EditEnabledBankFeatures do
 
       it 'adds the banking feature if the feature is not currently enabled' do
         account.update(enabled_bank_features: %w[billpay_ach check_issue wires])
-        expect(
-          subject.resolve(account_id: account.id, feature: 'mrdc')
-        ).to eq OpenStruct.new(account: account, errors: [])
+        expect(resolve).to eq OpenStruct.new(account: account, errors: [])
         expect(account.reload.enabled_bank_features).to eq %w[
              billpay_ach
              check_issue
              wires
              mrdc
            ]
+      end
+
+      it 'calls the Accounts::FeatureGate::Toggler service' do
+        expect(Accounts::FeatureGate::Toggler).to receive(:new).with(
+          account: account,
+          feature: feature
+        ).and_return toggler
+        resolve
       end
     end
   end
@@ -76,7 +85,7 @@ describe Mutations::Admin::EditEnabledBankFeatures do
         variables: {
           input: {
             account_id: account.id,
-            feature: 'mrdc'
+            feature: feature
           }
         },
         context: {

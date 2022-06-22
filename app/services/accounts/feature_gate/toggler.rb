@@ -1,19 +1,16 @@
 module Accounts
   module FeatureGate
-    class AdminUpdater
+    class Toggler
       attr_reader :account, :feature, :errors
 
       def initialize(account:, feature:)
         @account = account
-        @feature = feature&.to_sym
+        @feature = feature
         @errors = []
       end
 
       def process
-        RedisMutex.with_lock(
-          "Accounts::FeatureGate::AdminUpdater.#{account.id}"
-        ) do
-          return false unless account.bank.has_feature?(feature)
+        RedisMutex.with_lock("Accounts::FeatureGate::Toggler.#{account.id}") do
           features = account.enabled_bank_features
 
           if features.include?(feature)
@@ -29,7 +26,6 @@ module Accounts
               }
             )
           else
-            return unless qualified?
             features.append(feature)
             SystemLog.create(
               context: 'info',
@@ -45,25 +41,14 @@ module Accounts
           end
 
           unless account.update(enabled_bank_features: features.uniq.compact)
-            return(
-              @errors << {
-                field: 'account_features',
-                error: 'Failed to update'
-              }
-            )
+            @errors << { field: 'account_features', error: 'failed to update' }
           end
         end
       rescue RedisMutex::LockError
         @errors << {
-          field: 'accountFeatures',
-          error: 'Cannot be updated at this time'
+          field: 'account_features',
+          error: 'cannot be updated at this time'
         }
-      end
-
-      def qualified?
-        Accounts::FeatureGate::Qualifier
-          .new(account: account)
-          .qualified?(feature)
       end
     end
   end
