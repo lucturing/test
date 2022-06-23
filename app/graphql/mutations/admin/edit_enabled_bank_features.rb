@@ -43,41 +43,24 @@ module Mutations
           )
         end
 
-        features = account.enabled_bank_features
-
-        if features.include?(feature)
-          features.delete_if { |e| e == feature }
-          SystemLog.create(
-            context: 'info',
-            event: 'feature_gate_disabled',
-            object: account,
-            message: "Feature '#{feature}' removed from account",
-            data: {
-              account_id: account.id,
-              feature: feature
-            }
-          )
-        else
-          features.append(feature)
-          SystemLog.create(
-            context: 'info',
-            event: 'feature_gate_enabled',
-            object: account,
-            message: "Feature '#{feature}' added to account",
-            data: {
-              account_id: account.id,
-              feature: feature
-            }
+        unless feature.present?
+          return(
+            OpenStruct.new(
+              account: ::Account.none,
+              errors: [error_response('feature', 'no feature was passed in')]
+            )
           )
         end
 
-        if account.update(enabled_bank_features: features.uniq.compact)
+        updater =
+          Accounts::FeatureGate::Toggler.new(account: account, feature: feature)
+
+        updater.process
+
+        if updater.errors.empty?
           OpenStruct.new(account: account.reload, errors: [])
         else
-          OpenStruct.new(
-            account: ::Account.none,
-            errors: [error_response('feature', 'could not be updated')]
-          )
+          OpenStruct.new(account: ::Account.none, errors: updater.errors)
         end
       end
     end
