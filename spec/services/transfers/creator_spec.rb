@@ -30,7 +30,8 @@ RSpec.describe Transfers::Creator do
       .and_return(
         OpenStruct.new(
           checking_balance: account_balance + bill_reserve_balance,
-          available_checking_balance: account_balance
+          available_checking_balance: account_balance,
+          balance: account_balance + bill_reserve_balance
         )
       )
   end

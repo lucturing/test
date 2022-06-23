@@ -34,17 +34,16 @@ RSpec.describe Limits::Checker do
     )
   end
 
-  let(:account_balance) { 3000 }
-  let(:bill_reserve_balance) { 1000 }
+  let(:ats_balance) { 30_00 }
+  let(:bill_reserve_balance) { 10_00 }
+  let(:account_balance) { ats_balance + bill_reserve_balance }
   let(:process_now) { false }
 
   before do
     allow_any_instance_of(Accounts::BalancePresenter).to receive(
       :available_checking_balance
-    ).and_return(account_balance)
-    allow_any_instance_of(Accounts::BalancePresenter).to receive(
-      :checking_balance
-    ).and_return(account_balance + bill_reserve_balance)
+    ).and_return(ats_balance)
+
     allow_any_instance_of(Accounts::BalancePresenter).to receive(:balance)
       .and_return(account_balance)
   end
@@ -119,7 +118,8 @@ RSpec.describe Limits::Checker do
       end
 
       context 'if the amount exceeds the accounts available checking balance and process_on is today' do
-        let(:account_balance) { 100 }
+        let(:account_balance) { 1_00 }
+        let(:ats_balance) { 1_00 }
 
         it 'returns errors' do
           expect(subject.errors).to eq(
@@ -137,7 +137,7 @@ RSpec.describe Limits::Checker do
         create(
           :transfer,
           account: account,
-          amount_in_cents: 1500,
+          amount_in_cents: 15_00,
           to: to,
           from: from,
           process_on: Date.current
@@ -188,7 +188,9 @@ RSpec.describe Limits::Checker do
           end
 
           context 'bill reserve is included & bill reserve does not cover it' do
-            let(:account_balance) { 3_00 }
+            let(:ats_balance) { 3_00 }
+            let(:bill_reserve_balance) { 10_00 }
+            let(:account_balance) { 13_00 }
 
             let(:subject) do
               described_class.new(
@@ -214,7 +216,9 @@ RSpec.describe Limits::Checker do
           end
 
           context 'bill reserve is included & bill reserve covers it' do
-            let(:account_balance) { 3_00 }
+            let(:ats_balance) { 3_00 }
+            let(:bill_reserve_balance) { 1_00 }
+            let(:account_balance) { 4_00 }
 
             let(:subject) do
               described_class.new(
