@@ -61,6 +61,26 @@ describe Mutations::CreateRecurringTransfer do
            ]
       end
 
+      context 'with an optional idempotency key' do
+        it 'aborts the recurring transfer creation process if a dupe ikey is used' do
+          subject.resolve(args.merge(idempotency_key: 'abc123'))
+
+          expect(
+            subject.resolve(args.merge(idempotency_key: 'abc123'))
+          ).to eq OpenStruct.new(
+               recurring_transfer: nil,
+               first_transfer: nil,
+               errors: [
+                 {
+                   path: %w[attributes idempotencyKey],
+                   message:
+                     'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+                 }
+               ]
+             )
+        end
+      end
+
       context 'when another xfer exists for conflict checking' do
         let!(:xfer) do
           create(
