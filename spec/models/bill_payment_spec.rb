@@ -58,7 +58,6 @@ require 'rails_helper'
 RSpec.describe BillPayment, :include_vault_client, type: :model do
   let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
-  let(:bcp) { create(:bill_counterparty, account: account) }
   let(:bill) do
     create(
       :bill,
@@ -284,36 +283,42 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
   end
 
-  describe '#autopay?' do
-    pending
-  end
-
-  describe '#eligible_for_remediation?' do
-    pending
-  end
-
-  describe '#set_bill_idempotency_key' do
-    pending
-  end
-
   describe '#mark_canceled' do
     pending
   end
 
-  describe '#update_from_tp' do
+  describe '#mark_skipped' do
     pending
   end
 
-  describe '#canceled?' do
-    pending
-  end
-
-  describe '#tp_params' do
-    pending
-  end
-
-  describe '#update_amount_and_reissue' do
-    pending
+  describe '#update_payment_information' do
+    # let(:account) do
+    #   create(:account, :with_limits, bill_reserve_window_days: 30)
+    # end
+    # let(:bill) do
+    #   create(
+    #     :bill,
+    #     frequency: 'weekly',
+    #     day_one: 10.days.from_now.day,
+    #     account: account
+    #   )
+    # end
+    # let!(:completed) { bill.bill_payments.first.tap(&:completed!) }
+    # let(:pending) { bill.bill_payments.pending }
+    # context 'amount changed' do
+    #   it 'updates all pending bill payments to the new amount' do
+    #     expect(bill.update)
+    #   end
+    #   context 'autopay is enabled on parent bill' do
+    #     it 'updates the related transfer'
+    #   end
+    # end
+    # context 'autopay enabled on parent bill' do
+    #   it 'creates transfers for all upcoming bill payments'
+    # end
+    # context 'autopay disabled on parent bill' do
+    #   it 'cancels the transfers for all pending bill payments'
+    # end
   end
 
   describe '#run_predictions' do

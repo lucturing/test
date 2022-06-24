@@ -311,31 +311,14 @@ class BillPayment < ApplicationRecord
     )
   end
 
+  def update_payment_information(amount_in_cents:, user_edited_amount: false)
+    check_limits(amount_in_cents: amount_in_cents)
+    update_amount(amount_in_cents: amount_in_cents)
+  end
+
   def update_amount_and_reissue(amount_in_cents:, user_edited: false)
-    return false unless amount_in_cents.to_i > 0
-    if bill&.autopay?
-      checker = limit_checker(amount_in_cents)
-      if checker.insufficient_funds?
-        errors.add(:amount_in_cents, message: <<~MSG.squish)
-        Your current balance is 
-        #{cents_to_dollars_string(account.current_balance)}, 
-        and not enough for this transfer.
-      MSG
-      end
-
-      if checker.errors.present?
-        errors.add(:amount_in_cents, message: <<~MSG.squish)
-        This payment will exceed your limit for 
-        #{due_date.strftime('%B %e')}. Either edit the 
-        amount or move it to another day.
-      MSG
-      end
-    end
-
-    if errors.blank?
-      transfer&.update(amount_in_cents: amount_in_cents)
-      update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
-    end
+    check_limits(amount_in_cents: amount_in_cents)
+    update_amount(amount_in_cents: amount_in_cents) if errors.blank?
   end
 
   def instrument_save
@@ -386,6 +369,30 @@ class BillPayment < ApplicationRecord
       )
   end
 
+  def autopay_transfer_creation_params
+    {
+      user: bill.creator,
+      data: {
+        amount_in_cents: amount_in_cents,
+        from_type: bill.from_type,
+        from_id: bill.from_id,
+        to_type: 'Counterparty',
+        to_id: bill.counterparty_id,
+        process_on: due_date,
+        source: self,
+        memo: bill.creator.name,
+        context: PaySomeone::Query::CONTEXT,
+        notes: bill.notes,
+        service:
+          if bill.counterparty.check?
+            Transfer::ON_DEMAND_SERVICE
+          else
+            Transfer::DEFAULT_SERVICE
+          end
+      }
+    }
+  end
+
   private
 
   def update_transfer_notes
@@ -403,5 +410,57 @@ class BillPayment < ApplicationRecord
     end
 
     transfer.reload.status == Transfer::CANCELED_STATUS
+  end
+
+  def create_related_transfer
+    return false unless bill&.autopay?
+
+    transfer = xfer_creator.create
+    if transfer&.persisted?
+      processed!
+    else
+      mark_errored(reason: 'Please contact your concierge or try again.')
+    end
+  end
+
+  def check_limits(amount_in_cents:)
+    if bill&.autopay?
+      checker = limit_checker(amount_in_cents)
+      if checker.insufficient_funds?
+        errors.add(:amount_in_cents, message: <<~MSG.squish)
+          Your current balance is 
+          #{cents_to_dollars_string(account.current_balance)}, 
+          and not enough for this transfer.
+        MSG
+      end
+
+      if checker.errors.present?
+        errors.add(:amount_in_cents, message: <<~MSG.squish)
+        This payment will exceed your limit for 
+        #{due_date.strftime('%B %e')}. Either edit the 
+        amount or move it to another day.
+      MSG
+      end
+    end
+  end
+
+  def update_amount(amount_in_cents:)
+    return false unless amount_in_cents.to_i > 0
+
+    if transfer.present? && !transfer.editable?
+      errors.add(:amount_in_cents, message: <<~MSG.squish)
+          Your related auto-payment has already been 
+          processed and cannot be edited at this time.
+        MSG
+    end
+
+    return false if errors.present?
+
+    transfer&.update(amount_in_cents: amount_in_cents)
+    update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
+  end
+
+  def xfer_creator
+    @xfer_creator ||= Transfers::Creator.new(**autopay_transfer_creation_params)
   end
 end
