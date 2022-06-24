@@ -279,15 +279,12 @@ RSpec.describe Transfers::Handlers::InternalBook do
       end
 
       it 'returns false if the account has enough funds, but not because of bill reserve' do
-        allow_any_instance_of(Accounts::Balance).to receive(
-          :fetch
-        ).and_return OpenStruct.new(
-                                     current_balance: 200_000,
-                                     available_balance: 200_000
-                                   )
+        allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
+          OpenStruct.new(current_balance: 200_000, available_balance: 200_000)
+        )
         allow_any_instance_of(Accounts::BalancePresenter).to receive(
-          :bill_reserve_target_balance
-        ).and_return 199_999
+          :available_checking_balance
+        ).and_return 1
         expect(subject.from_has_funds).to eq false
       end
     end
