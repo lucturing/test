@@ -10,7 +10,7 @@ describe Mutations::DeleteBillPayment do
       account: account,
       status: 'pending',
       due_date: 1.week.from_now,
-      bill: create(:bill, creator: user)
+      bill: create(:bill, :skip_payment_creation, creator: user)
     )
   end
 
