@@ -381,7 +381,7 @@ class BillPayment < ApplicationRecord
 
   def autopay_transfer_creation_params
     {
-      user: bill.creator,
+      user: bill.reload.creator,
       data: {
         amount_in_cents: amount_in_cents,
         from_type: bill.from_type,
@@ -424,6 +424,7 @@ class BillPayment < ApplicationRecord
 
   def create_related_transfer
     return false unless bill&.autopay?
+    return true if transfer.present?
 
     transfer = xfer_creator.create
     if transfer&.persisted?
@@ -466,6 +467,7 @@ class BillPayment < ApplicationRecord
         MSG
     end
 
+    binding.pry
     return false if errors.present?
 
     transfer_in_sync =

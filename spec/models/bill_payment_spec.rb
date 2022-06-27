@@ -365,7 +365,18 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
 
     context 'autopay disabled on parent bill' do
+      let!(:bill) do
+        create(
+          :bill,
+          :autopay,
+          creator: user,
+          frequency: 'monthly',
+          day_one: 10.days.from_now.day,
+          account: account
+        )
+      end
       before do
+        bp
         bill.update(
           autopay: false,
           from: account,
@@ -373,6 +384,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
             create(:counterparty, :ach, creator: account.users.first)
         )
       end
+
       it 'cancels the transfers for all pending bill payments' do
         expect do
           bp.update_payment_information(
@@ -380,9 +392,9 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
             user_edited: true
           )
         end.to(
-          change { [bp.reload.payable, bp.reload.transfer.present?] }.to(
-            [false, false]
-          )
+          change { [bp.reload.payable, bp.reload.transfer.status] }
+            .from([true, 'hold'])
+            .to([false, 'canceled'])
         )
       end
     end
