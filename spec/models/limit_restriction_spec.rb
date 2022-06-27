@@ -50,6 +50,11 @@ RSpec.describe LimitRestriction, type: :model do
     let(:limit_restriction) do
       build :limit_restriction, period: :day, amount_in_cents: 100_00
     end
+    before do
+      allow(limit_restriction).to receive(
+        :enqueue_backup_tp_sync
+      ).and_return true
+    end
 
     it 'enqueues a sync job' do
       expect { limit_restriction.save }.to have_enqueued_job(::Limits::SyncJob)

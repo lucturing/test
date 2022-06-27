@@ -56,6 +56,7 @@ class LimitRestriction < ApplicationRecord
 
   before_save :set_amount_updated_at, if: :will_save_change_to_amount_in_cents?
   after_save :enqueue_tp_sync, if: :needs_synced?
+  after_save :enqueue_backup_tp_sync, if: :needs_synced?
 
   validates_presence_of :amount_in_cents,
                         :limited_object_type,
@@ -94,6 +95,13 @@ class LimitRestriction < ApplicationRecord
 
   def enqueue_tp_sync
     ::Limits::SyncJob.perform_later(limit_restriction_id: id)
+  end
+
+  # redundancy sync just in case.
+  def enqueue_backup_tp_sync
+    ::Limits::SyncJob
+      .set(wait_until: 10.minutes.from_now)
+      .perform_later(limit_restriction_id: id)
   end
 
   private

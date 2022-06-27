@@ -31,6 +31,7 @@ module Transfers
 
     def build_transfer
       return @obj if @obj
+
       @obj =
         Transfer.new(
           data

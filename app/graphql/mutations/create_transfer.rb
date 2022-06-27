@@ -76,6 +76,10 @@ module Mutations
                not to include funds in the Bill Reserve in the reckoning when 
                validating & processing this transfer.'
              DESC
+    argument :idempotency_key,
+             ID,
+             required: false,
+             description: 'Idempotency key'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -95,7 +99,8 @@ module Mutations
       notes: nil,
       memo: nil,
       original_transfer_id: nil,
-      include_full_available_account_balance: false
+      include_full_available_account_balance: false,
+      idempotency_key: nil
     )
       unless current_user
         return(
@@ -123,6 +128,29 @@ module Mutations
         include_full_available_account_balance:
           include_full_available_account_balance
       }
+
+      if idempotency_key.present?
+        begin
+          IdempotencyKey.create(
+            key: idempotency_key,
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [
+                error_response(
+                  'idempotency_key',
+                  'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+                )
+              ]
+            )
+          )
+        end
+      end
+
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create
       xfer = creator.transfer
