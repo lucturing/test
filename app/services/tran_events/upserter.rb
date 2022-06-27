@@ -143,12 +143,16 @@ module TranEvents
       # You can have multiple clearances...
       if this_event_clears?
         if is_new_tx || amount_is_changing
-          if tx.goal && tx.goal.active?
-            # the tx has been applied to a goal, and the goal is still active
+          if tx.subaccount && tx.subaccount.active?
+            # the tx has been applied to a subaccount, and the subaccount is still active
             # we need to make the ledger whole for the amount difference
             # Goal reverting is intelligent about using the previously adjusted amount
             # and not the current tx amount
-            adjuster = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
+            adjuster =
+              Transactions::SubaccountAdjuster.new(
+                tx: tx,
+                subaccount: tx.subaccount
+              )
             adjuster.revert(allow_credit: true)
 
             adjuster.apply(allow_credit: true, bypass_association_check: true)

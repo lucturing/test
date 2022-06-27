@@ -28,14 +28,24 @@ module Rules
     def existing_rule_to_archive
       @existing_rule_to_archive ||=
         if rule_type == 'category'
-          Rule.active.for_account(tx.account).find_by(
-            name_criteria: tx.name.downcase, rule_type: rule_type
-          )
-        elsif rule_type.in?(%w[spend_from_bill spend_from_goal])
-          Rule.active.for_account(tx.account).find_by(
-            name_criteria: tx.name.downcase,
-            rule_type: %w[spend_from_bill spend_from_goal]
-          )
+          Rule
+            .active
+            .for_account(tx.account)
+            .find_by(name_criteria: tx.name.downcase, rule_type: rule_type)
+        elsif rule_type.in?(
+              %w[spend_from_bill spend_from_goal spend_from_subaccount]
+            )
+          Rule
+            .active
+            .for_account(tx.account)
+            .find_by(
+              name_criteria: tx.name.downcase,
+              rule_type: %w[
+                spend_from_bill
+                spend_from_goal
+                spend_from_subaccount
+              ]
+            )
         end
     end
 
@@ -51,7 +61,7 @@ module Rules
         rule
       else
         rule.errors.map do |error|
-          @errors << { err.attribute.to_s => err.value }
+          @errors << { error.attribute.to_s => error.detail[:value] }
         end
 
         nil
@@ -65,6 +75,8 @@ module Rules
         build_bill_effect
       elsif rule_type == 'spend_from_goal'
         build_goal_effect
+      elsif rule_type == 'spend_from_subaccount'
+        build_subaccount_effect
       end
     end
 
@@ -80,8 +92,9 @@ module Rules
       if tx.bill_payment && tx.bill_payment.bill_id
         @rule.effect = { bill_id: tx.bill_payment.bill_id }
       else
-        @errors <<
-          { bill_payment_id: 'Must belong to a bill payment from a bill' }
+        @errors << {
+          bill_payment_id: 'Must belong to a bill payment from a bill'
+        }
       end
     end
 
@@ -94,6 +107,18 @@ module Rules
         @errors << { goal_id: 'Must be one of your goals' }
       else
         @errors << { goal_id: 'Must be an active goal' }
+      end
+    end
+
+    def build_subaccount_effect
+      subaccount = user.subaccounts.find_by(id: tx.subaccount_id)
+
+      if subaccount&.active?
+        @rule.effect = { subaccount_id: tx.subaccount_id }
+      elsif tx.subaccount && subaccount.blank?
+        @errors << { subaccount_id: 'Must be one of your subaccounts' }
+      else
+        @errors << { subaccount_id: 'Must be an active subaccount' }
       end
     end
   end

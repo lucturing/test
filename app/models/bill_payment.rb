@@ -86,6 +86,10 @@ class BillPayment < ApplicationRecord
   scope :payable, -> { where(payable: true) }
   scope :tracked, -> { where(payable: false) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
+  scope :manual_reserve,
+        -> { joins(:bill).where(bills: { reserve_mode: 'manual' }) }
+  scope :smart_reserve,
+        -> { joins(:bill).where(bills: { reserve_mode: 'smart' }) }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?

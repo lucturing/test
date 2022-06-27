@@ -7,6 +7,7 @@ module Types
       value 'Account'
       value 'Counterparty'
       value 'Goal'
+      value 'BillReserve'
     end
   end
 end

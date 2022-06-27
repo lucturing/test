@@ -86,10 +86,20 @@ RSpec.describe Bills::ConvertBillReserve do
 
       context 'bill has an active bill reserve subaccount' do
         let!(:existing) do
-          create :bill_reserve,
-                 account: account,
-                 bill: bill,
-                 balance_in_cents: 200_00
+          create(
+            :bill_reserve,
+            account: account,
+            bill: bill,
+            balance_in_cents: 200_00
+          ).tap do |br|
+            create(
+              :ledger_item,
+              credit_amount_in_cents: 200_00,
+              ending_balance_in_cents: 200_00,
+              subaccount: br,
+              source: create(:tran)
+            )
+          end
         end
 
         it 'archives the existing bill reserve subaccount' do
@@ -104,7 +114,7 @@ RSpec.describe Bills::ConvertBillReserve do
               Transfer.where(
                 to: account,
                 from: bill.bill_reserve,
-                amount_in_cents: bill.bill_reserve.balance_in_cents
+                amount_in_cents: 200_00
               ).count
             end.by(1)
           )

@@ -47,11 +47,11 @@
 #  category_id                  :integer
 #  check_deposit_id             :integer
 #  external_trace_id            :string
-#  goal_id                      :integer
 #  name_editor_id               :integer
 #  owner_id                     :bigint
 #  parent_id                    :integer
 #  spend_from_editor_id         :integer
+#  subaccount_id                :integer
 #  tp_ach_id                    :string
 #  tp_billpay_payment_id        :string
 #  tp_book_id                   :string
@@ -77,7 +77,6 @@
 #  index_trans_on_display_date                 (display_date)
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
-#  index_trans_on_goal_id                      (goal_id)
 #  index_trans_on_interest                     (interest)
 #  index_trans_on_occurred_at                  (occurred_at)
 #  index_trans_on_owner_id                     (owner_id)
@@ -86,6 +85,7 @@
 #  index_trans_on_processed_data_at            (processed_data_at)
 #  index_trans_on_processed_notifications_at   (processed_notifications_at)
 #  index_trans_on_release_hold_on              (release_hold_on)
+#  index_trans_on_subaccount_id                (subaccount_id)
 #  index_trans_on_tp_book_id                   (tp_book_id)
 #  index_trans_on_tp_id                        (tp_id) UNIQUE
 #  index_trans_on_tp_type                      (tp_type)
@@ -107,12 +107,15 @@ class Tran < ApplicationRecord
 
   attr_accessor :editor
 
-  # remove after successful deploy to prod
-  alias_attribute :temp_card_id, :tp_card_id
+  alias_attribute :goal_id, :subaccount_id
 
   belongs_to :account
   belongs_to :transfer, optional: true
-  belongs_to :goal, optional: true
+  belongs_to :goal,
+             -> { where(type: 'Goal') },
+             optional: true,
+             foreign_key: :subaccount_id
+  belongs_to :subaccount, optional: true
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
@@ -286,8 +289,8 @@ class Tran < ApplicationRecord
       'Transfer'
     elsif check_deposit_id
       'CheckDeposit'
-    elsif goal_id
-      'Goal'
+    elsif subaccount.present?
+      subaccount.type
     else
       nil
     end

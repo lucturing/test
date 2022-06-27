@@ -1,29 +1,35 @@
 module Transactions
-  class GoalAdjuster
-    attr_reader :tx, :goal, :errors
+  class SubaccountAdjuster
+    attr_reader :tx, :subaccount, :errors
 
     delegate :amount_in_cents, :account, to: :tx
 
-    def initialize(tx:, goal:)
+    def initialize(tx:, subaccount:)
       @tx = tx
-      @goal = goal.reload # to make sure we have fresh balance data
+      @subaccount = subaccount.reload # to make sure we have fresh balance data
       @errors = []
     end
 
     def valid?
-      tx.account_id == goal.account_id
+      tx.account_id == subaccount.account_id
     end
 
     def apply(allow_credit: false, bypass_association_check: false)
-      RedisMutex.with_lock("GoalAdjuster.apply.#{goal.id}") do
+      RedisMutex.with_lock("SubaccountAdjuster.apply.#{subaccount.id}") do
         unless valid?
-          @errors << { goal: 'Does not have access to that account' }
+          @errors << {
+            subaccount.type.underscore.to_sym =>
+              'Does not have access to that account'
+          }
           return false
         end
 
         unless bypass_association_check
-          if tx.goal_id
-            @errors << { tx: 'already belongs to a goal' }
+          if tx.subaccount_id
+            @errors << {
+              tx:
+                "already belongs to a #{tx.subaccount.type.for_user_messaging}"
+            }
             return false
           end
         end
@@ -32,26 +38,26 @@ module Transactions
           if tx.credit?
             @errors << {
               tx:
-                "Credit transactions can't be applied to goals. Please transfer funds instead"
+                "Credit transactions can't be applied to #{subaccount_type.pluralize}. Please transfer funds instead"
             }
             return false
           end
         end
 
         if tx.debit?
-          if tx.amount_in_cents.abs > goal.balance_in_cents
+          if tx.amount_in_cents.abs > subaccount.balance_in_cents
             @errors << {
               tx:
-                'Cannot be associated - transaction amount exceeds goal balance'
+                "Cannot be associated - transaction amount exceeds #{subaccount_type} balance"
             }
             return false
           end
 
-          # reload the goal just to make super sure about the balance
-          if (goal.reload.balance_in_cents - amount_in_cents.abs) < 0
+          # reload the subaccount just to make super sure about the balance
+          if (subaccount.reload.balance_in_cents - amount_in_cents.abs) < 0
             @errors << {
               tx:
-                'Cannot be associated - goal balance would be in the negative after applying'
+                "Cannot be associated - #{subaccount_type} balance would be in the negative after applying"
             }
             return false
           end
@@ -61,11 +67,11 @@ module Transactions
           apply_credit
         end
 
-        tx.update(goal_id: goal.id)
+        tx.update(subaccount_id: subaccount.id)
       end
     rescue RedisMutex::LockError
       @errors << {
-        goal:
+        subaccount:
           'Unable to process at this time. Please try again in a few minutes'
       }
       return false
@@ -75,9 +81,9 @@ module Transactions
     # cuz of check deposit release schedules. so revert amount originally applied for the tx
     # not what the tx currently says its amount is
     def revert(allow_credit: false)
-      RedisMutex.with_lock("GoalAdjuster.revert.#{goal.id}") do
-        unless tx.goal_id
-          @errors << { tx: 'doesnt have a goal to unassociate' }
+      RedisMutex.with_lock("SubaccountAdjuster.revert.#{subaccount.id}") do
+        unless tx.subaccount_id
+          @errors << { tx: "doesnt have a #{subaccount_type} to unassociate" }
           return false
         end
 
@@ -86,7 +92,7 @@ module Transactions
             # find the last LI for this tx
             li_to_revert =
               LedgerItem
-                .where(subaccount: goal, source: tx)
+                .where(subaccount: subaccount, source: tx)
                 .order(:created_at)
                 .last
 
@@ -96,8 +102,8 @@ module Transactions
             # get the amount we had credited to debit that same amount back out
             amount_to_revert = li_to_revert.credit_amount_in_cents
 
-            remainder = goal.balance_in_cents - amount_to_revert.abs
-            goal.ledger_items.create!(
+            remainder = subaccount.balance_in_cents - amount_to_revert.abs
+            subaccount.ledger_items.create!(
               source: tx,
               credit_amount_in_cents: 0,
               debit_amount_in_cents: amount_to_revert.abs,
@@ -106,7 +112,7 @@ module Transactions
           else
             @errors << {
               tx:
-                "Credit transactions can't be applied to goals. Please transfer funds instead"
+                "Credit transactions can't be applied to #{subaccount_type.pluralize}. Please transfer funds instead"
             }
             return false
           end
@@ -114,33 +120,38 @@ module Transactions
           apply_credit
         end
 
-        tx.update(goal_id: nil)
+        tx.update(subaccount_id: nil)
       end
     rescue RedisMutex::LockError
       @errors << {
-        goal:
+        subaccount:
           'Unable to process at this time. Please try again in a few minutes'
       }
       return false
     end
 
     def apply_credit
-      goal.ledger_items.create!(
+      subaccount.ledger_items.create!(
         source: tx,
         credit_amount_in_cents: amount_in_cents.abs,
         debit_amount_in_cents: 0,
-        ending_balance_in_cents: goal.balance_in_cents + amount_in_cents.abs
+        ending_balance_in_cents:
+          subaccount.balance_in_cents + amount_in_cents.abs
       )
     end
 
     def apply_debit
-      remainder = goal.balance_in_cents - amount_in_cents.abs
-      goal.ledger_items.create!(
+      remainder = subaccount.balance_in_cents - amount_in_cents.abs
+      subaccount.ledger_items.create!(
         source: tx,
         credit_amount_in_cents: 0,
         debit_amount_in_cents: amount_in_cents.abs,
         ending_balance_in_cents: remainder < 0 ? 0 : remainder
       )
+    end
+
+    def subaccount_type
+      @subaccount_type ||= subaccount.type.for_user_messaging
     end
   end
 end

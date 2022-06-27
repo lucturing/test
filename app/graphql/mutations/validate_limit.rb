@@ -57,8 +57,8 @@ module Mutations
               .find_by(id: from_id)
         elsif from_type == 'Account'
           current_user.accounts.find_by(id: from_id)
-        elsif from_type == 'Goal'
-          current_user.goals.find_by(id: from_id)
+        elsif from_type.in? %w[Goal BillReserve]
+          current_user.subaccounts.find_by(id: from_id)
         end
 
       unless from
@@ -109,8 +109,8 @@ module Mutations
                 .find_by(id: to_id)
           elsif to_type == 'Account'
             current_user.accounts.find_by(id: to_id)
-          elsif to_type == 'Goal'
-            current_user.goals.find_by(id: to_id)
+          elsif to_type.in? %w[Goal BillReserve]
+            current_user.subaccounts.find_by(id: to_id)
           end
 
         unless to

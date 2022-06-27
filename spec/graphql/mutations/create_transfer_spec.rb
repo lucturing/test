@@ -261,6 +261,40 @@ describe Mutations::CreateTransfer do
             expect(resp.transfer.id).to eq nil
           end
         end
+
+        context 'from a bill reserve crossbank to an account' do
+          let(:bill_reserve) { create(:bill_reserve, account: account) }
+          before do
+            bill_reserve.ledger_items.create(
+              credit_amount_in_cents: 1_528_200,
+              debit_amount_in_cents: 0,
+              ending_balance_in_cents: 1_528_200
+            )
+          end
+          it 'returns a safe error' do
+            args2 = {
+              amount_in_cents: 15_000_000,
+              from_id: bill_reserve.id,
+              from_type: bill_reserve.class.to_s,
+              to_id: account2.id,
+              to_type: account2.class.to_s,
+              process_on: Date.current.to_s,
+              service: 'standard',
+              process_now: false
+            }
+
+            resp = subject.resolve(args2)
+            expect(resp.errors).to eq [
+                 {
+                   message:
+                     "You can't transfer from FROM TEAM bill reserves to TO TEAM ATS. Please change the account and try again.",
+                   path: %w[attributes fromId]
+                 }
+               ]
+            expect(resp.transfer).to_not be_nil
+            expect(resp.transfer.id).to eq nil
+          end
+        end
       end
     end
   end

@@ -88,17 +88,15 @@ module Transfers
       valid_to = to && (to.is_a?(Account) || to.is_a?(Subaccount))
       return false unless valid_from && valid_to && from != to
 
-      both_are_accounts = from.is_a?(Account) && to.is_a?(Account)
-      both_are_subaccounts = from.is_a?(Subaccount) && to.is_a?(Subaccount)
-
       from.external_id != to.external_id
     end
 
     # This is a book in our own ledger between account and subaccounts or goals
     def internal_book?
-      from.class.in?([Account, Subaccount, Goal]) &&
-        to.class.in?([Account, Subaccount, Goal]) &&
-        from.external_id == to.external_id
+      from_is_internal = from.is_a?(Account) || from.is_a?(Subaccount)
+      to_is_internal = to.is_a?(Account) || to.is_a?(Subaccount)
+
+      from_is_internal && to_is_internal && from.external_id == to.external_id
     end
   end
 end
