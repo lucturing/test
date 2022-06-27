@@ -1590,7 +1590,7 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.integer "bill_payment_id"
     t.integer "category_id"
     t.integer "check_deposit_id"
-    t.integer "subaccount_id"
+    t.integer "goal_id"
     t.integer "prediction_item_id", null: false
     t.integer "transfer_id"
     t.integer "amount_in_cents", null: false
@@ -1608,9 +1608,9 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.index ["display_date"], name: "index_possible_trans_on_display_date"
     t.index ["expire_on", "expired_at"], name: "index_possible_trans_on_expire_on_and_expired_at"
     t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
+    t.index ["goal_id"], name: "index_possible_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"
     t.index ["prediction_item_id"], name: "index_possible_trans_on_prediction_item_id"
-    t.index ["subaccount_id"], name: "index_possible_trans_on_subaccount_id"
     t.index ["transfer_id"], name: "index_possible_trans_on_transfer_id"
   end
 
@@ -2133,7 +2133,7 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.string "check_number"
     t.string "tp_type", default: "purchase", null: false
     t.string "wire"
-    t.integer "subaccount_id"
+    t.integer "goal_id"
     t.datetime "processed_data_at"
     t.datetime "processed_notifications_at"
     t.string "code", default: "other"
@@ -2186,6 +2186,7 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
+    t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["interest"], name: "index_trans_on_interest"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["owner_id"], name: "index_trans_on_owner_id"
@@ -2194,7 +2195,6 @@ ActiveRecord::Schema.define(version: 2022_06_16_143047) do
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["release_hold_on"], name: "index_trans_on_release_hold_on"
-    t.index ["subaccount_id"], name: "index_trans_on_subaccount_id"
     t.index ["tp_book_id"], name: "index_trans_on_tp_book_id"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
     t.index ["tp_type"], name: "index_trans_on_tp_type"
