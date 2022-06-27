@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_23_162925) do
+ActiveRecord::Schema.define(version: 2022_06_16_143047) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1221,44 +1221,6 @@ ActiveRecord::Schema.define(version: 2022_06_23_162925) do
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
-  create_table "galileo_api_logs", force: :cascade do |t|
-    t.integer "source_id"
-    t.string "source_type"
-    t.string "status"
-    t.string "status_code"
-    t.jsonb "response_data"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
-  end
-
-  create_table "goals", force: :cascade do |t|
-    t.string "goal_type", null: false
-    t.string "nickname", null: false
-    t.integer "target_amount_in_cents", default: 0, null: false
-    t.date "target_date", null: false
-    t.integer "creator_id", null: false
-    t.text "user_ids", default: [], null: false, array: true
-    t.datetime "archived_at"
-    t.integer "archiver_id"
-    t.boolean "autosave", default: false, null: false
-    t.integer "auto_amount_in_cents", default: 0, null: false
-    t.string "auto_frequency"
-    t.integer "auto_day_one"
-    t.integer "auto_day_two"
-    t.date "auto_start_date"
-    t.integer "auto_source_id"
-    t.string "auto_source_type"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.integer "auto_month_one"
-    t.integer "auto_month_two"
-    t.index ["auto_start_date"], name: "index_goals_on_auto_start_date"
-    t.index ["autosave", "auto_day_one", "auto_day_two"], name: "index_goals_on_autosave_and_auto_day_one_and_auto_day_two"
-    t.index ["target_date"], name: "index_goals_on_target_date"
-    t.index ["user_ids"], name: "index_goals_on_user_ids", using: :gin
-  end
-
   create_table "idempotency_keys", force: :cascade do |t|
     t.string "key", null: false
     t.string "location"
@@ -1628,7 +1590,7 @@ ActiveRecord::Schema.define(version: 2022_06_23_162925) do
     t.integer "bill_payment_id"
     t.integer "category_id"
     t.integer "check_deposit_id"
-    t.integer "subaccount_id"
+    t.integer "goal_id"
     t.integer "prediction_item_id", null: false
     t.integer "transfer_id"
     t.integer "amount_in_cents", null: false
@@ -1646,9 +1608,9 @@ ActiveRecord::Schema.define(version: 2022_06_23_162925) do
     t.index ["display_date"], name: "index_possible_trans_on_display_date"
     t.index ["expire_on", "expired_at"], name: "index_possible_trans_on_expire_on_and_expired_at"
     t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
+    t.index ["goal_id"], name: "index_possible_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"
     t.index ["prediction_item_id"], name: "index_possible_trans_on_prediction_item_id"
-    t.index ["subaccount_id"], name: "index_possible_trans_on_subaccount_id"
     t.index ["transfer_id"], name: "index_possible_trans_on_transfer_id"
   end
 
@@ -1713,14 +1675,6 @@ ActiveRecord::Schema.define(version: 2022_06_23_162925) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "scope", null: false
     t.index ["name"], name: "index_product_tests_on_name", unique: true
-  end
-
-  create_table "products", force: :cascade do |t|
-    t.string "name", null: false
-    t.integer "external_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["external_id"], name: "index_products_on_external_id", unique: true
   end
 
   create_table "profiles", force: :cascade do |t|
@@ -2179,7 +2133,7 @@ ActiveRecord::Schema.define(version: 2022_06_23_162925) do
     t.string "check_number"
     t.string "tp_type", default: "purchase", null: false
     t.string "wire"
-    t.integer "subaccount_id"
+    t.integer "goal_id"
     t.datetime "processed_data_at"
     t.datetime "processed_notifications_at"
     t.string "code", default: "other"
@@ -2232,6 +2186,7 @@ ActiveRecord::Schema.define(version: 2022_06_23_162925) do
     t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
+    t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["interest"], name: "index_trans_on_interest"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["owner_id"], name: "index_trans_on_owner_id"
@@ -2240,7 +2195,6 @@ ActiveRecord::Schema.define(version: 2022_06_23_162925) do
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["release_hold_on"], name: "index_trans_on_release_hold_on"
-    t.index ["subaccount_id"], name: "index_trans_on_subaccount_id"
     t.index ["tp_book_id"], name: "index_trans_on_tp_book_id"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
     t.index ["tp_type"], name: "index_trans_on_tp_type"
