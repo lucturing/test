@@ -39,6 +39,7 @@ module Transactions
             description: t.description,
             display_date: t.display_date,
             goal: t.goal,
+            subaccount: t.subaccount,
             interest: t.interest,
             hold_type: t.hold_type,
             hold_release_date: t.hold_release_date,

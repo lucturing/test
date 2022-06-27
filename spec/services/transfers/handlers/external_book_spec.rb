@@ -3,6 +3,9 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::ExternalBook do
   let(:from) { create(:account, name: 'DDA', tp_id: 'acct_1') }
   let(:to) { create(:account, name: 'FBO', tp_id: 'acct_2') }
+  let(:from_bill_reserve) do
+    create(:bill_reserve, account: from, creator: from.users.first)
+  end
   let(:from_goal) { create(:goal, account: from, creator: from.users.first) }
   let(:to_goal) { create(:goal, account: to, creator: to.users.first) }
   let(:user) { from.users.first }
@@ -48,6 +51,31 @@ RSpec.describe Transfers::Handlers::ExternalBook do
         create(
           :transfer,
           from: from_goal,
+          to: to,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_on: Date.current
+        )
+      end
+      it 'raises an error if the user cant transfer between accounts' do
+        ao.destroy!
+        expect { subject.validate_permissions }.to raise_error(
+          Transfers::ProcessingError,
+          'transfer creator does not have permission to transfer between those accounts'
+        )
+        expect(
+          xfer.reload.error_message
+        ).to eq 'transfer creator does not have permission to transfer between those accounts'
+        expect(xfer.canceled_at).to_not eq nil
+        expect(xfer.canceled_by_user).to eq false
+      end
+    end
+
+    context 'a bill_reserve cross account transfer' do
+      let(:xfer) do
+        create(
+          :transfer,
+          from: from_bill_reserve,
           to: to,
           creator: user,
           amount_in_cents: 10_000,

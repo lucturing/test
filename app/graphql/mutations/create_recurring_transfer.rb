@@ -59,6 +59,10 @@ module Mutations
              required: false,
              description:
                'A collection of any disbursements for the transfer aside from the `to` object'
+    argument :idempotency_key,
+             ID,
+             required: false,
+             description: 'Idempotency key'
 
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :first_transfer, Types::TransferType, null: true
@@ -75,8 +79,34 @@ module Mutations
         )
       end
 
+      if args[:idempotency_key].present?
+        begin
+          IdempotencyKey.create(
+            key: args[:idempotency_key],
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          return(
+            OpenStruct.new(
+              recurring_transfer: nil,
+              first_transfer: nil,
+              errors: [
+                error_response(
+                  'idempotency_key',
+                  'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+                )
+              ]
+            )
+          )
+        end
+      end
+
       creator =
-        RecurringTransfers::Creator.new(data: args.to_h, user: current_user)
+        RecurringTransfers::Creator.new(
+          data: args.to_h.without(:idempotency_key),
+          user: current_user
+        )
       creator.create
       if creator.recurring_transfer.persisted?
         log_event(

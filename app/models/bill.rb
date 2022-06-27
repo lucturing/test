@@ -57,6 +57,8 @@ class Bill < ApplicationRecord
     yearly
   ]
 
+  enum reserve_mode: { smart: 'smart', manual: 'manual' }
+
   belongs_to :account
   has_one :team, through: :account
   belongs_to :creator, class_name: 'User'

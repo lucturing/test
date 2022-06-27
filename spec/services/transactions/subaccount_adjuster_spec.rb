@@ -1,12 +1,13 @@
 require 'rails_helper'
 
-RSpec.describe Transactions::GoalAdjuster do
+RSpec.describe Transactions::SubaccountAdjuster do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:tx) { create(:tran, account: account) }
-  let(:goal) { create(:goal, account: account, creator: user) }
+  let!(:goal) { create(:goal, account: account, creator: user) }
+  let!(:bill_reserve) { create(:bill_reserve, account: account, creator: user) }
 
-  let(:subject) { described_class.new(tx: tx, goal: goal) }
+  let(:subject) { described_class.new(tx: tx, subaccount: goal) }
 
   describe '#initialize' do
     it 'expects arguments' do
@@ -24,6 +25,13 @@ RSpec.describe Transactions::GoalAdjuster do
       expect(subject.errors).to eq [{ tx: 'already belongs to a goal' }]
     end
 
+    it 'does nothing if the transaction already has a bill reserve associated' do
+      tx.update(subaccount_id: bill_reserve.id)
+      expect(subject.apply).to eq false
+      expect(tx.reload.subaccount_id).to eq bill_reserve.id
+      expect(subject.errors).to eq [{ tx: 'already belongs to a bill reserve' }]
+    end
+
     it 'does nothing if the goal doesnt have access to the account' do
       goal.update(account: create(:account))
       expect(subject.apply).to eq false
@@ -31,6 +39,17 @@ RSpec.describe Transactions::GoalAdjuster do
       expect(goal.reload.balance_in_cents).to eq 0
       expect(subject.errors).to eq [
            { goal: 'Does not have access to that account' }
+         ]
+    end
+
+    it 'does nothing if the bill reserve doesnt have access to the account' do
+      bill_reserve.update!(account: create(:account))
+      applier = described_class.new(tx: tx, subaccount: bill_reserve)
+      expect(applier.apply).to eq false
+      expect(tx.reload.subaccount_id).to eq nil
+      expect(bill_reserve.reload.balance_in_cents).to eq 0
+      expect(applier.errors).to eq [
+           { bill_reserve: 'Does not have access to that account' }
          ]
     end
 
@@ -105,7 +124,7 @@ RSpec.describe Transactions::GoalAdjuster do
           credit_amount_in_cents: 1000,
           ending_balance_in_cents: 1000
         )
-        described_class.new(tx: tx, goal: goal).apply
+        described_class.new(tx: tx, subaccount: goal).apply
         expect(goal.reload.balance_in_cents).to eq 500
       end
 
@@ -126,7 +145,7 @@ RSpec.describe Transactions::GoalAdjuster do
           credit_amount_in_cents: 1000,
           ending_balance_in_cents: 1000
         )
-        described_class.new(tx: tx, goal: goal).apply
+        described_class.new(tx: tx, subaccount: goal).apply
       end
 
       it 'doesnt reverse the adjustment if not explicit and returns an error' do
@@ -150,7 +169,7 @@ RSpec.describe Transactions::GoalAdjuster do
           credit_amount_in_cents: 1000,
           ending_balance_in_cents: 1000
         )
-        described_class.new(tx: tx, goal: goal).apply(allow_credit: true)
+        described_class.new(tx: tx, subaccount: goal).apply(allow_credit: true)
         goal.ledger_items.last.update(ending_balance_in_cents: 10)
         expect(subject.revert(allow_credit: true)).to_not eq false
         expect(goal.reload.balance_in_cents).to eq 0
@@ -169,7 +188,7 @@ RSpec.describe Transactions::GoalAdjuster do
           )
 
           # now apply the new tx credit
-          applier = described_class.new(tx: tx, goal: goal)
+          applier = described_class.new(tx: tx, subaccount: goal)
           applier.apply(allow_credit: true)
           expect(goal.reload.balance_in_cents).to eq 3500
 
@@ -179,7 +198,9 @@ RSpec.describe Transactions::GoalAdjuster do
 
         it 'reverses the proper amount' do
           tx.update(amount_in_cents: 22_500)
-          described_class.new(tx: tx, goal: goal).revert(allow_credit: true)
+          described_class
+            .new(tx: tx, subaccount: goal)
+            .revert(allow_credit: true)
           expect(goal.reload.balance_in_cents).to eq 3000
         end
       end

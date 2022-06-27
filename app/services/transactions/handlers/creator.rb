@@ -35,7 +35,7 @@ module Transactions
         if tx.transfer_id
           Transfers::Disburser.new(tx: tx).process
         elsif tx.bill_payment_id && tx.goal_id
-          GoalAdjuster.new(tx: tx, goal: tx.goal).apply
+          SubaccountAdjuster.new(tx: tx, goal: tx.goal).apply
         elsif tx.check_deposit_id
           CheckDeposits::Disburser.new(tx: tx).process
         end

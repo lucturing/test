@@ -44,7 +44,13 @@ class RecurringTransfer < ApplicationRecord
 
   validates_presence_of :frequency, :creator_id
 
-  VALID_RELATIONSHIP_CLASSES = %w[Counterparty Account Subaccount Goal]
+  VALID_RELATIONSHIP_CLASSES = %w[
+    Counterparty
+    Account
+    Subaccount
+    Goal
+    BillReserve
+  ]
 
   FREQUENCY_OPTIONS = %w[
     onetime

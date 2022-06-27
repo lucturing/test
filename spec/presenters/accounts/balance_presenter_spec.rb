@@ -2,6 +2,8 @@ require 'rails_helper'
 
 RSpec.describe Accounts::BalancePresenter do
   let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:counterparty) { create :counterparty, :ach, creator: user }
   let(:goal) do
     create(
       :goal,
@@ -25,8 +27,31 @@ RSpec.describe Accounts::BalancePresenter do
       :skip_payment_creation,
       creator: account.users.first,
       from: account,
-      account: account
+      account: account,
+      reserve_mode: 'smart'
     )
+  end
+  let(:manual_bill) do
+    create(
+      :bill,
+      :autopay,
+      :skip_payment_creation,
+      creator: account.users.first,
+      from: counterparty,
+      account: account,
+      reserve_mode: 'manual'
+    )
+  end
+  let!(:bill_reserve) do
+    manual_bill.bill_reserve.tap do |br|
+      create(
+        :ledger_item,
+        credit_amount_in_cents: 20_00,
+        ending_balance_in_cents: 20_00,
+        subaccount: br,
+        source: create(:tran)
+      )
+    end
   end
   let!(:upcoming_bp) do
     create(
@@ -35,6 +60,15 @@ RSpec.describe Accounts::BalancePresenter do
       amount_in_cents: 234,
       due_date: 1.week.from_now,
       bill: bill
+    )
+  end
+  let!(:upcoming_manual_bp) do
+    create(
+      :bill_payment,
+      account: account,
+      amount_in_cents: 766,
+      due_date: 1.week.from_now,
+      bill: manual_bill
     )
   end
   let!(:paid_in_range_bp) do
@@ -61,8 +95,8 @@ RSpec.describe Accounts::BalancePresenter do
   let(:subject) { described_class.new(account: account) }
 
   before do
-    allow(account).to receive(:available_balance).and_return 100_000
-    allow(account).to receive(:current_balance).and_return 120_000
+    allow(account).to receive(:available_balance).and_return 1000_00
+    allow(account).to receive(:current_balance).and_return 1200_00
     goal.ledger_items.create!(
       credit_amount_in_cents: 50_000,
       ending_balance_in_cents: 50_000,
@@ -78,17 +112,22 @@ RSpec.describe Accounts::BalancePresenter do
     )
   end
 
+  let(:upcoming_bill_amt) do
+    [upcoming_bp, upcoming_manual_bp].sum(&:amount_in_cents)
+  end
+
   describe '#present' do
     it 'returns the expected response' do
       expect(subject.present).to eq OpenStruct.new(
            id: account.id,
-           total_current_balance: 120_000,
-           total_balance: 100_000,
-           savings_balance: 85_000,
-           checking_balance: 15_000,
-           available_checking_balance: 14_766,
-           bill_reserve_target_balance: upcoming_bp.amount_in_cents,
-           bill_reserve_balance: upcoming_bp.amount_in_cents,
+           total_current_balance: 1200_00,
+           total_balance: 1000_00,
+           savings_balance: 850_00,
+           checking_balance: 150_00,
+           available_checking_balance: 127_66,
+           bill_reserve_target_balance: upcoming_bill_amt,
+           bill_reserve_balance:
+             upcoming_bp.amount_in_cents + bill_reserve.balance_in_cents,
            last_updated_at: nil
          )
     end
@@ -96,26 +135,41 @@ RSpec.describe Accounts::BalancePresenter do
 
   describe '#balance' do
     it 'returns the available_balance for the account' do
-      expect(subject.balance).to eq 100_000
+      expect(subject.balance).to eq 1000_00
     end
   end
 
   describe '#savings_balance' do
     it 'returns the sum of the goal balances' do
-      expect(subject.savings_balance).to eq 85_000
+      expect(subject.savings_balance).to eq 850_00
     end
   end
 
   describe '#checking_balance' do
     it 'returns the difference between the available balance and the savings balance' do
-      expect(subject.checking_balance).to eq 15_000
+      expect(subject.checking_balance).to eq 150_00
     end
   end
 
   describe '#bill_reserve_balance' do
-    it 'returns 0 if the account doesnt have a bill target' do
-      expect(subject).to receive(:bill_reserve_target_balance).and_return 0
-      expect(subject.bill_reserve_balance).to eq 0
+    context 'if the account doesnt have any bill targets or bill reserves' do
+      before do
+        Bill.destroy_all
+        BillPayment.destroy_all
+        BillReserve.destroy_all
+      end
+
+      it 'returns 0' do
+        expect(subject.bill_reserve_balance).to eq 0
+      end
+    end
+
+    context 'if the account doesnt have any bill targets, only bill reserves' do
+      before { BillPayment.destroy_all }
+
+      it 'returns the amount in bill reserves' do
+        expect(subject.bill_reserve_balance).to eq 20_00
+      end
     end
 
     it 'returns 0 if the checking balance is 0' do
@@ -128,36 +182,39 @@ RSpec.describe Accounts::BalancePresenter do
     it 'returns 0 if the checking balance is in overdraft' do
       expect(subject).to receive(:checking_balance)
         .at_least(1)
-        .times.and_return -100
+        .times.and_return -1_00
       expect(subject.bill_reserve_balance).to eq 0
     end
 
     it 'returns the max target amount if the checking balance is greater than the target' do
-      expect(subject.bill_reserve_balance).to eq upcoming_bp.amount_in_cents
+      expect(subject.bill_reserve_balance).to eq upcoming_bp.amount_in_cents +
+           bill_reserve.balance_in_cents
     end
 
     it 'returns the max target amount if the checking balance is equal to the target' do
-      expect(subject).to receive(:bill_reserve_target_balance)
-        .at_least(1)
-        .times.and_return 50_000
+      allow_any_instance_of(Bills::ReserveTargets).to receive(
+        :smart_reserve_target
+      ).and_return 500_00
       expect(subject).to receive(:checking_balance)
         .at_least(1)
-        .times.and_return 50_000
-      expect(subject.bill_reserve_balance).to eq 50_000
+        .times.and_return 500_00
+      expect(subject.bill_reserve_balance).to eq 500_00 +
+           bill_reserve.balance_in_cents
     end
 
     it 'returns the partial amount of the target of the bill reserve if the checking is less than' do
       expect(subject).to receive(:checking_balance)
         .at_least(1)
-        .times.and_return 100
-      expect(subject.bill_reserve_target_balance).to eq 234
-      expect(subject.bill_reserve_balance).to eq 100
+        .times.and_return 1_00
+      expect(subject.bill_reserve_target_balance).to eq upcoming_bill_amt
+      expect(subject.bill_reserve_balance).to eq 1_00 +
+           bill_reserve.balance_in_cents
     end
   end
 
   describe '#bill_reserve_target_balance' do
     it 'returns the sum of bill payments in the due date range' do
-      expect(subject.bill_reserve_target_balance).to eq 234
+      expect(subject.bill_reserve_target_balance).to eq upcoming_bill_amt
     end
   end
 end

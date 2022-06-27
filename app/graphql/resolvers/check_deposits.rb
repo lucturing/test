@@ -15,15 +15,19 @@ module Resolvers
         end
 
       creator_ids = [current_user.id, current_user&.partner&.id].compact
-      CheckDeposit.where(
-        creator_id: creator_ids, to_type: 'Account', to_id: account_ids_to_query
-      ).or(
-        CheckDeposit.where(
+      CheckDeposit
+        .where(
           creator_id: creator_ids,
-          to_type: 'Goal',
-          to_id: current_user.goals.pluck(:id)
+          to_type: 'Account',
+          to_id: account_ids_to_query
         )
-      )
+        .or(
+          CheckDeposit.where(
+            creator_id: creator_ids,
+            to_type: %w[Goal BillReserve],
+            to_id: current_user.subaccounts.pluck(:id)
+          )
+        )
     end
   end
 end

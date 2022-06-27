@@ -42,11 +42,8 @@ module Mutations
         if account_id
           current_user.accounts.find_by(id: account_id)
         elsif from_type && from_id
-          if from_type == 'Goal'
-            Goal.find_by(
-              creator: [current_user, current_user&.partner].compact,
-              id: from_id
-            )
+          if from_type.in? %w[Goal BillReserve]
+            current_user.subaccounts.find_by(id: from_id)
           elsif from_type == 'Account'
             current_user.accounts.find_by(id: from_id)
           end
@@ -68,7 +65,7 @@ module Mutations
         )
       end
 
-      account = from.is_a?(Account) ? from : from&.main_account
+      account = from.is_a?(Account) ? from : from&.account
       bcp =
         BillCounterparty.find_by(
           id: bill_counterparty_id,

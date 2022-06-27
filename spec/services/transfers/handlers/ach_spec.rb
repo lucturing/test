@@ -62,13 +62,19 @@ RSpec.describe Transfers::Handlers::Ach do
     end
 
     it 'raises an error if the "from" is a goal' do
-      xfer.from =
-        create(
-          :goal,
-          account: account,
-          user_ids: account.user_ids,
-          creator: user
-        )
+      xfer.from = create(:goal, account: account, creator: user)
+      xfer.to = account
+      expect { subject.validate_transfer }.to raise_error(
+        Transfers::ProcessingError,
+        "Invalid 'from' type"
+      )
+      expect(xfer.reload.error_message).to eq 'invalid from_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
+    end
+
+    it 'raises an error if the "from" is a bill_reserve' do
+      xfer.from = create(:bill_reserve, account: account, creator: user)
       xfer.to = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
@@ -88,13 +94,19 @@ RSpec.describe Transfers::Handlers::Ach do
     end
 
     it 'raises an error if the "to" is a goal' do
-      xfer.to =
-        create(
-          :goal,
-          account: account,
-          user_ids: account.user_ids,
-          creator: user
-        )
+      xfer.to = create(:goal, account: account, creator: user)
+      xfer.from = account
+      expect { subject.validate_transfer }.to raise_error(
+        Transfers::ProcessingError,
+        "Invalid 'from' type"
+      )
+      expect(xfer.reload.error_message).to eq 'invalid from_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
+    end
+
+    it 'raises an error if the "to" is a bill_reserve' do
+      xfer.to = create(:bill_reserve, account: account, creator: user)
       xfer.from = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
