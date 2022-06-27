@@ -311,14 +311,24 @@ class BillPayment < ApplicationRecord
     )
   end
 
-  def update_payment_information(amount_in_cents:, user_edited_amount: false)
-    check_limits(amount_in_cents: amount_in_cents)
-    update_amount(amount_in_cents: amount_in_cents)
+  def update_payment_information(amount_in_cents:, user_edited: false)
+    check_limits(amount_in_cents: amount_in_cents) if bill&.autopay?
+    if errors.blank?
+      update_amount(
+        amount_in_cents: amount_in_cents,
+        user_edited_amount: user_edited
+      )
+    end
   end
 
   def update_amount_and_reissue(amount_in_cents:, user_edited: false)
-    check_limits(amount_in_cents: amount_in_cents)
-    update_amount(amount_in_cents: amount_in_cents) if errors.blank?
+    check_limits(amount_in_cents: amount_in_cents) if bill&.autopay?
+    if errors.blank?
+      update_amount(
+        amount_in_cents: amount_in_cents,
+        user_edited_amount: user_edited
+      )
+    end
   end
 
   def instrument_save
@@ -417,9 +427,11 @@ class BillPayment < ApplicationRecord
 
     transfer = xfer_creator.create
     if transfer&.persisted?
+      reload
       processed!
     else
       mark_errored(reason: 'Please contact your concierge or try again.')
+      return false
     end
   end
 
@@ -444,20 +456,34 @@ class BillPayment < ApplicationRecord
     end
   end
 
-  def update_amount(amount_in_cents:)
+  def update_amount(amount_in_cents:, user_edited_amount:)
     return false unless amount_in_cents.to_i > 0
 
     if transfer.present? && !transfer.editable?
       errors.add(:amount_in_cents, message: <<~MSG.squish)
-          Your related auto-payment has already been 
+          Your auto-payment has already been 
           processed and cannot be edited at this time.
         MSG
     end
 
     return false if errors.present?
 
+    transfer_in_sync =
+      if bill.blank?
+        true
+      elsif bill.reload.autopay?
+        create_related_transfer
+      else
+        cancel_related_transfer
+      end
+    return false unless transfer_in_sync
+
     transfer&.update(amount_in_cents: amount_in_cents)
-    update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
+    update(
+      amount_in_cents: amount_in_cents,
+      user_edited_amount: user_edited_amount,
+      payable: bill&.autopay?
+    )
   end
 
   def xfer_creator

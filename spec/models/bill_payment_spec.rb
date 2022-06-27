@@ -305,20 +305,87 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     # end
     # let!(:completed) { bill.bill_payments.first.tap(&:completed!) }
     # let(:pending) { bill.bill_payments.pending }
-    # context 'amount changed' do
-    #   it 'updates all pending bill payments to the new amount' do
-    #     expect(bill.update)
-    #   end
-    #   context 'autopay is enabled on parent bill' do
-    #     it 'updates the related transfer'
-    #   end
-    # end
-    # context 'autopay enabled on parent bill' do
-    #   it 'creates transfers for all upcoming bill payments'
-    # end
-    # context 'autopay disabled on parent bill' do
-    #   it 'cancels the transfers for all pending bill payments'
-    # end
+    context 'amount changed' do
+      it 'bill payments to the new amount' do
+        expect do
+          bp.update_payment_information(
+            amount_in_cents: 9999_00,
+            user_edited: true
+          )
+        end.to(
+          change { bp.reload.values_at(:amount_in_cents, :user_edited_amount) }
+            .to([9999_00, true])
+        )
+      end
+
+      context 'autopay is enabled on parent bill' do
+        let(:bill) do
+          create(
+            :bill,
+            :autopay,
+            creator: user,
+            frequency: 'monthly',
+            day_one: 10.days.from_now.day,
+            account: account
+          )
+        end
+
+        it 'updates the related transfer' do
+          expect do
+            bp.update_payment_information(
+              amount_in_cents: 200_00,
+              user_edited: true
+            )
+          end.to(change { bp.transfer.reload.amount_in_cents })
+        end
+      end
+    end
+
+    context 'autopay enabled on parent bill' do
+      before do
+        bill.update(
+          autopay: true,
+          from: account,
+          counterparty: create(:counterparty, :ach, creator: user)
+        )
+      end
+
+      it 'creates transfers for all upcoming bill payments' do
+        expect do
+          bp.update_payment_information(
+            amount_in_cents: 200_00,
+            user_edited: true
+          )
+        end.to(
+          change { [bp.reload.payable, bp.reload.transfer.present?] }
+            .from([false, false])
+            .to([true, true])
+        )
+      end
+    end
+
+    context 'autopay disabled on parent bill' do
+      before do
+        bill.update(
+          autopay: false,
+          from: account,
+          counterparty:
+            create(:counterparty, :ach, creator: account.users.first)
+        )
+      end
+      it 'cancels the transfers for all pending bill payments' do
+        expect do
+          bp.update_payment_information(
+            amount_in_cents: 200_00,
+            user_edited: true
+          )
+        end.to(
+          change { [bp.reload.payable, bp.reload.transfer.present?] }.to(
+            [false, false]
+          )
+        )
+      end
+    end
   end
 
   describe '#run_predictions' do
