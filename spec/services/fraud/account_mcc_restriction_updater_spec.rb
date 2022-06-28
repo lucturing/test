@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Fraud::AccountMccRestrictionUpdater do
+  include ActiveJob::TestHelper
   let!(:account) do
     create :account, last_available_balance: 50_000, closed_at: nil
   end
@@ -40,6 +41,13 @@ RSpec.describe Fraud::AccountMccRestrictionUpdater do
         ).to eq gas_station_code
       end
 
+      it 'triggers a TP sync for every limit restriction' do
+        account.update(last_available_balance: 100)
+        expect { subject.process }.to enqueue_job(::Limits::SyncJob)
+          .with(limit_restriction_id: card.limit_restrictions.first.id)
+          .twice # one backup, one immediate
+      end
+
       context 'with an account with 50 dollars or more' do
         it 'does not update the card limits' do
           account.update(last_available_balance: 50000.1)
@@ -67,5 +75,10 @@ RSpec.describe Fraud::AccountMccRestrictionUpdater do
       account.update(last_available_balance: 50000.1)
       expect(subject.restricted_mccs).to eq []
     end
+  end
+
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
   end
 end
