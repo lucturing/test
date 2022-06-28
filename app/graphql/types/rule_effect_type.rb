@@ -26,6 +26,7 @@ module Types
           Types::Union::RuleEffectObjectType,
           null: true,
           description: 'The object the result refers to - union type.'
+
     def result_object
       field = @object.keys[0]
       id = @object.values[0]
@@ -36,6 +37,8 @@ module Types
         ::Category.find_by(id: id)
       elsif field == 'goal_id'
         ::Goal.find_by(id: id)
+      elsif field == 'subaccount_id'
+        ::Subaccount.find_by(id: id)
       else
         nil
       end

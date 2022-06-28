@@ -9,7 +9,8 @@ class Types::Union::AlertSource < Types::Union::Base
                  Types::TransferType,
                  Types::CheckDepositType,
                  Types::BillType,
-                 Types::BillPaymentType
+                 Types::BillPaymentType,
+                 Types::BillReserveType
 
   def self.resolve_type(object, context)
     if object.is_a? Account
@@ -32,6 +33,8 @@ class Types::Union::AlertSource < Types::Union::Base
       Types::BillType
     elsif object.is_a? BillPayment
       Types::BillPaymentType
+    elsif object.is_a? BillReserve
+      Types::BillReserveType
     end
   end
 end

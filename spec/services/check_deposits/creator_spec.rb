@@ -6,6 +6,7 @@ RSpec.describe CheckDeposits::Creator do
   let(:goal) do
     create(:goal, account: account, user_ids: [user.id], creator: user)
   end
+  let(:bill_reserve) { create(:bill_reserve, account: account, creator: user) }
   let(:front_image) { { 'key' => 'check_front.jpg', 'type' => 'image/jpeg' } }
   let(:back_image) { { 'key' => 'check_back.jpg', 'type' => 'image/jpeg' } }
   let(:args) do
@@ -47,6 +48,12 @@ RSpec.describe CheckDeposits::Creator do
       args[:to_id] = goal.id
       args[:to_type] = 'Goal'
       expect(creator.to_obj).to eq goal
+    end
+
+    it 'returns the bill reserve if the to_type is a bill reserve' do
+      args[:to_id] = bill_reserve.id
+      args[:to_type] = 'BillReserve'
+      expect(creator.to_obj).to eq bill_reserve
     end
 
     it 'returns nil if the to_type is a goal that the user doesnt have access to' do

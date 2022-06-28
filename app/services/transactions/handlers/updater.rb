@@ -91,7 +91,7 @@ module Transactions
         if run_transfer_disbursements
           Transfers::Disburser.new(tx: tx).process
         elsif run_bill_payment_adjustments
-          GoalAdjuster.new(tx: tx, goal: tx.goal).apply
+          SubaccountAdjuster.new(tx: tx, goal: tx.goal).apply
         elsif run_check_deposit_disbursements
           CheckDeposits::Disburser.new(tx: tx).process
         end

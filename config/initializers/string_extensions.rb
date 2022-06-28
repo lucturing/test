@@ -21,6 +21,10 @@ module StringExtensions
       }
     )
   end
+
+  def for_user_messaging
+    self.underscore.humanize.downcase
+  end
 end
 
 class String

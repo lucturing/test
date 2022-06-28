@@ -107,6 +107,55 @@ RSpec.describe Rules::Applier do
       end
     end
 
+    context 'for a bill reserve rule' do
+      let(:bill_reserve) do
+        create(:bill_reserve, creator: user, account: account)
+      end
+      before do
+        rule.update(
+          effect: {
+            'subaccount_id' => bill_reserve.id
+          },
+          rule_type: 'spend_from_subaccount'
+        )
+      end
+      context 'credit tx' do
+        it 'applies a credit transaction to the goal and adjusts balance' do
+          expect(tx.subaccount_id).to eq nil
+          expect(bill_reserve.balance_in_cents).to eq 0
+          subject.process
+          expect(tx.reload.subaccount_id).to eq bill_reserve.id
+          expect(bill_reserve.reload.balance_in_cents).to eq 1234
+        end
+      end
+
+      context 'debit tx' do
+        before { tx.update(amount_in_cents: -1234) }
+
+        it 'applies a debit transaction to the goal (if enough balance) and adjusts balance' do
+          bill_reserve.ledger_items.create(
+            credit_amount_in_cents: 10_000,
+            debit_amount_in_cents: 0,
+            ending_balance_in_cents: 10_000,
+            source: account
+          )
+          expect(bill_reserve.balance_in_cents).to eq 10_000
+          expect(tx.subaccount_id).to eq nil
+          subject.process
+          expect(tx.reload.subaccount_id).to eq bill_reserve.id
+          expect(bill_reserve.reload.balance_in_cents).to eq (10_000 - 1234)
+        end
+
+        it 'doesnt apply a debit to the goal w/o enough balance' do
+          expect(bill_reserve.balance_in_cents).to eq 0
+          expect(tx.subaccount_id).to eq nil
+          subject.process
+          expect(tx.reload.goal_id).to eq nil
+          expect(bill_reserve.reload.balance_in_cents).to eq 0
+        end
+      end
+    end
+
     context 'for a bill rule' do
       let!(:bcp) do
         create(:bill_counterparty, creator: user, account: account, tp_id: nil)

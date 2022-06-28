@@ -51,40 +51,39 @@ module TransferrableValidations
 
     return if from_type == 'Account' && to_type == 'Account'
     xfer_type =
-      if from_type == 'Account' && to_type.in?(%w[Goal Subaccount])
-        :a_to_g
-      elsif from_type.in?(%w[Goal Subaccount]) && to_type == 'Account'
-        :g_to_a
-      elsif from_type.in?(%w[Goal Subaccount]) &&
-            to_type.in?(%w[Goal Subaccount])
-        :g_to_g
+      if from.is_a?(Account) && to.is_a?(Subaccount)
+        :account_to_subaccount
+      elsif from.is_a?(Subaccount) && to.is_a?(Account)
+        :subaccount_to_account
+      elsif from.is_a?(Subaccount) && to.is_a?(Subaccount)
+        :subaccount_to_subaccount
       end
 
     fallback_name = "that team's"
     from_team = from.team&.name || fallback_name
     to_team = to.team&.name || fallback_name
 
-    if xfer_type == :a_to_g
+    if xfer_type == :account_to_subaccount
       return if from.id == to.account_id # allow account to its goals
       @errors << {
         field: 'from_id',
         error:
-          "You can't transfer from #{from_team} ATS to #{to_team} goals. Please change the account and try again."
+          "You can't transfer from #{from_team} ATS to #{to_team} #{friendly_to_type.pluralize}. Please change the account and try again."
       }
-    elsif xfer_type == :g_to_a
+    elsif xfer_type == :subaccount_to_account
       return if from.account_id == to.id # allow goal to its parent account
       @errors << {
         field: 'from_id',
         error:
-          "You can't transfer from #{from_team} goals to #{to_team} ATS. Please change the account and try again."
+          "You can't transfer from #{from_team} #{friendly_from_type.pluralize} to #{to_team} ATS. Please change the account and try again."
       }
-    elsif xfer_type == :g_to_g
+    elsif xfer_type == :subaccount_to_subaccount
       return if from.account_id == to.account_id # allow goal to goal on same account
       return if from.account.bank_client == to.account.bank_client # allow same-bank
       @errors << {
         field: 'from_id',
         error:
-          "You can't transfer from #{from_team} goals to #{to_team} goals. Please change the account and try again."
+          "You can't transfer from #{from_team} #{friendly_from_type.pluralize} to #{to_team} #{friendly_to_type.pluralize}. Please change the account and try again."
       }
     end
   end
@@ -187,5 +186,15 @@ module TransferrableValidations
 
   def to
     to_type.constantize.find_by(id: to_id)
+  end
+
+  private
+
+  def friendly_from_type
+    @friendly_from_type ||= from_type.for_user_messaging
+  end
+
+  def friendly_to_type
+    @friendly_to_type ||= to_type.for_user_messaging
   end
 end

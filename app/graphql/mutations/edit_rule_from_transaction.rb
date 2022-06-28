@@ -14,7 +14,8 @@ module Mutations
                'The rule type to use for looking up the rule from the provided transaction'
     argument :new_rule_type,
              Types::Enum::RuleType,
-             required: true, description: 'The rule type to update the rule to'
+             required: true,
+             description: 'The rule type to update the rule to'
 
     field :archived_rule, Types::RuleType, null: true
     field :rule, Types::RuleType, null: true
@@ -32,7 +33,8 @@ module Mutations
       end
       tx =
         Tran.find_by(
-          account_id: current_user.accounts.map(&:id), id: transaction_id
+          account_id: current_user.accounts.map(&:id),
+          id: transaction_id
         )
       unless tx
         return(
@@ -53,9 +55,9 @@ module Mutations
       if new_rule_type != current_rule_type
         if new_rule_type == 'category'
           query =
-            Rule.for_account(tx.account).where(
-              name_criteria: tx.name.downcase, rule_type: new_rule_type
-            )
+            Rule
+              .for_account(tx.account)
+              .where(name_criteria: tx.name.downcase, rule_type: new_rule_type)
           query = query.where.not(id: rule.id) if rule
           conflicting_rule = query.exists?
           if conflicting_rule
@@ -76,10 +78,12 @@ module Mutations
           end
         elsif new_rule_type.in?(%w[spend_from_bill spend_from_goal])
           query =
-            Rule.for_account(tx.account).where(
-              name_criteria: tx.name.downcase,
-              rule_type: %w[spend_from_bill spend_from_goal]
-            )
+            Rule
+              .for_account(tx.account)
+              .where(
+                name_criteria: tx.name.downcase,
+                rule_type: %w[spend_from_bill spend_from_goal]
+              )
           query = query.where.not(id: rule.id) if rule
           conflicting_rule = query.exists?
           if conflicting_rule
@@ -125,7 +129,10 @@ module Mutations
         log_event(
           name: 'rule-edited',
           source: 'Mutations::EditRuleFromTransaction',
-          data: { new_id: new_rule.id, old_id: rule.id }
+          data: {
+            new_id: new_rule.id,
+            old_id: rule.id
+          }
         )
         OpenStruct.new(archived_rule: rule, rule: new_rule, errors: [])
       else
@@ -133,7 +140,10 @@ module Mutations
         log_event(
           name: 'rule-edit-failed',
           source: 'Mutations::EditRuleFromTransaction',
-          data: { id: rule.id, errors: creator.errors }
+          data: {
+            id: rule.id,
+            errors: creator.errors
+          }
         )
         OpenStruct.new(
           archived_rule: nil,

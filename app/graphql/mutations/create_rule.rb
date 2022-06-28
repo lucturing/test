@@ -12,7 +12,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            rule: nil, errors: [error_response('user', 'must be signed in')]
+            rule: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -43,14 +44,18 @@ module Mutations
         log_event(
           name: 'rule-created',
           source: 'Mutations::CreateRule',
-          data: { id: rule.id }
+          data: {
+            id: rule.id
+          }
         )
         OpenStruct.new(rule: rule, errors: [])
       else
         log_event(
           name: 'rule-creation-failed',
           source: 'Mutations::CreateRule',
-          data: { errors: creator.errors }
+          data: {
+            errors: creator.errors
+          }
         )
         OpenStruct.new(
           rule: nil,

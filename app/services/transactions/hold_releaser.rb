@@ -22,28 +22,28 @@ module Transactions
 
     attr_reader :tx, :ledger_item
 
-    delegate :goal, :amount_in_cents, to: :tx
+    delegate :subaccount, :amount_in_cents, to: :tx
 
     def initialize(tx:)
       @tx = tx
     end
 
     def adjuster
-      @adjuster ||= GoalAdjuster.new(tx: tx, goal: goal)
+      @adjuster ||= SubaccountAdjuster.new(tx: tx, subaccount: subaccount)
     end
 
     def eligible_for_release
-      if tx.debit? && amount_in_cents.abs > goal.balance_in_cents
+      if tx.debit? && amount_in_cents.abs > subaccount.balance_in_cents
         false
       else
         # Dont adjust if the transaction has already applied, or if the transaction
-        # parent has been applied to the goal.
-        goal.ledger_items.reload.where(source: [tx, tx.parent]).empty?
+        # parent has been applied to the subaccount.
+        subaccount.ledger_items.reload.where(source: [tx, tx.parent]).empty?
       end
     end
 
     def process
-      return if !tx.pending? || tx.hold_released_at || !goal
+      return if !tx.pending? || tx.hold_released_at || !subaccount
 
       unless eligible_for_release
         tx.update(
@@ -54,7 +54,7 @@ module Transactions
       end
 
       unless ledger_item
-        if goal && goal.active?
+        if subaccount && subaccount.active?
           @ledger_item =
             tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
         else
@@ -68,7 +68,7 @@ module Transactions
             location: "#{self.class}#process",
             data: {
               id: tx.id,
-              goal_id: goal.id
+              goal_id: subaccount.id
             },
             message:
               'Subaccount Held transaction due for hold release but goal is nil or inactive'
@@ -84,7 +84,7 @@ module Transactions
           location: "#{self.class}#process",
           data: {
             id: tx.id,
-            goal_id: goal.id
+            goal_id: subaccount.id
           },
           message:
             'Funds release on a debit transaction could not be applied to goal'

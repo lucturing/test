@@ -19,7 +19,11 @@ module Resolvers
     argument :goal_id,
              ID,
              required: false,
-             description: 'Goal ID to filter transactions by'
+             description: '[DEPRECATED] Goal ID to filter transactions by'
+    argument :subaccount_id,
+             ID,
+             required: false,
+             description: 'Subaccount ID to filter transactions by'
     argument :starting_after_id,
              ID,
              required: false,
@@ -33,7 +37,7 @@ module Resolvers
     argument :filter,
              String,
              required: false,
-             description: 'Filter for checking, goal, or all'
+             description: 'Filter for checking, subaccount, or all'
     argument :include_all_pendings,
              Boolean,
              required: false,
@@ -77,8 +81,11 @@ module Resolvers
         end
 
       filter = args[:filter] || 'checking'
-      if args[:goal_id] && current_user.goals.where(id: args[:goal_id]).exists?
-        filter = 'goal'
+
+      subaccount_id = args[:goal_id] || args[:subaccount_id]
+      if subaccount_id &&
+           current_user.subaccounts.where(id: subaccount_id).exists?
+        filter = 'subaccount'
       end
 
       trans =
@@ -94,7 +101,8 @@ module Resolvers
 
       trans = trans.where(account: account) if account.present?
 
-      trans = trans.where(goal_id: args[:goal_id]) if filter == 'goal'
+      trans = trans.where(subaccount_id: subaccount_id) if filter ==
+        'subaccount'
 
       if args.key? :per_page
         id = args.fetch(:starting_after_id, nil)

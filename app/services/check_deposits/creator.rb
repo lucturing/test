@@ -175,7 +175,7 @@ module CheckDeposits
 
     def depository_account
       @depository_account ||=
-        if to_obj.is_a?(Goal) || to_obj.is_a?(Subaccount)
+        if to_obj.is_a?(Subaccount)
           to_obj.account
         elsif to_obj.is_a?(Account)
           to_obj
@@ -188,8 +188,8 @@ module CheckDeposits
           user.accounts.find_by(id: to_id)
         elsif to_type == 'Goal'
           user.goals.find_by(id: to_id)
-        elsif to_type == 'Subaccount'
-          user.subaccounts.find_b(id: to_id)
+        elsif to_type.in?(%w[Subaccount BillReserve])
+          user.subaccounts.find_by(id: to_id)
         else
           nil
         end
