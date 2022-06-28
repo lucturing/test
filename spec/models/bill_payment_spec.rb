@@ -61,6 +61,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
   let(:bill) do
     create(
       :bill,
+      creator: user,
       frequency: 'monthly',
       day_one: 10.days.from_now.day,
       account: account
@@ -342,12 +343,11 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
 
     context 'autopay enabled on parent bill' do
+      let(:counterparty) do
+        create(:counterparty, :ach, account: account, creator: user)
+      end
       before do
-        bill.update(
-          autopay: true,
-          from: account,
-          counterparty: create(:counterparty, :ach, creator: user)
-        )
+        bill.update(autopay: true, from: account, counterparty: counterparty)
       end
 
       it 'creates transfers for all upcoming bill payments' do

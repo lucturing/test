@@ -23,6 +23,7 @@ module BillPayments
     private
 
     def handle_payable
+      return true if bill_payment.skipped?
       validate_bill
       transfer = xfer_creator.create
       if transfer&.persisted?

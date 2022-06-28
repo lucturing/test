@@ -467,7 +467,6 @@ class BillPayment < ApplicationRecord
         MSG
     end
 
-    binding.pry
     return false if errors.present?
 
     transfer_in_sync =

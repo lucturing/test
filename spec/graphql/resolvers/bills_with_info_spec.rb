@@ -1,13 +1,14 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Resolvers::BillsWithInfo do
-  let(:account) { create(:account, bill_reserve_window_days: 30) }
+describe Resolvers::BillsWithInfo, :include_vault_client do
+  let(:account) { create(:account, :with_limits, bill_reserve_window_days: 30) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:bill_info) { account.bill_info }
   let(:bcp) { create :bill_counterparty, creator: user, account: account }
+
   let!(:bill) do
     create(
       :bill,
@@ -19,6 +20,19 @@ describe Resolvers::BillsWithInfo do
       amount_in_cents: 12_345,
       name: 'Verizon',
       deprecated_bill_counterparty_id: bcp.id
+    )
+  end
+  let!(:weekly_autopay_bill) do
+    create(
+      :bill,
+      :autopay,
+      creator: user,
+      account: account,
+      day_one: Date.current.wday,
+      frequency: 'weekly',
+      starts_on: Date.current,
+      amount_in_cents: 345_67,
+      name: 'Schmerizon'
     )
   end
   let(:context) { { current_user: user } }
@@ -81,11 +95,16 @@ describe Resolvers::BillsWithInfo do
               upcoming_or_uncashed_bill_payments: [bp]
             )
           )
-        expect(subject.resolve.to_a).to(match_array [bill, pseudo_bill])
+        expect(subject.resolve.to_a).to(
+          match_array [bill, weekly_autopay_bill, pseudo_bill]
+        )
       end
 
       it 'doesnt return bills with payments outside the bill reserve range for upcoming' do
         bill.bill_payments.first.update(due_date: 31.days.from_now)
+        weekly_autopay_bill.bill_payments.map do |billp|
+          billp.update(due_date: billp.due_date + 31.days)
+        end
         expect(subject.resolve.to_a.map(&:id)).to eq %w[bill-info-Rent/Mortgage]
       end
     end
@@ -182,17 +201,29 @@ describe Resolvers::BillsWithInfo do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
-        expect(response.data['billsWithInfo'][0]['id']).to eq bill.id.to_s
-        expect(response.data['billsWithInfo'][0]['name']).to eq 'Verizon'
-        expect(response.data['billsWithInfo'][0]['amountInCents']).to eq 12_345
         expect(
-          response.data['billsWithInfo'][0]['billCounterparty']['id']
-        ).to eq bcp.id.to_s
-        expect(
-          response.data['billsWithInfo'][1]['id']
-        ).to eq 'bill-info-Rent/Mortgage'
-        expect(response.data['billsWithInfo'][1]['name']).to eq 'Rent/Mortgage'
-        expect(response.data['billsWithInfo'][1]['amountInCents']).to eq 200_000
+          response.data['billsWithInfo'].map { |bwi|
+            bwi.slice('id', 'name', 'amountInCents')
+          }
+        ).to match_array(
+          [
+            {
+              'id' => bill.id.to_s,
+              'name' => 'Verizon',
+              'amountInCents' => 123_45
+            },
+            {
+              'id' => weekly_autopay_bill.id.to_s,
+              'name' => 'Schmerizon',
+              'amountInCents' => 345_67
+            },
+            {
+              'id' => 'bill-info-Rent/Mortgage',
+              'name' => 'Rent/Mortgage',
+              'amountInCents' => 2000_00
+            }
+          ]
+        )
       end
     end
   end
