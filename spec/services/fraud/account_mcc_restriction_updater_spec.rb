@@ -61,6 +61,22 @@ RSpec.describe Fraud::AccountMccRestrictionUpdater do
           subject.process
           expect(card.limit_restrictions.first.reload.restricted_mccs).to eq []
         end
+
+        it 'triggers a TP sync for every changed limit restriction' do
+          account.update(last_available_balance: 50000.1)
+          card.limit_restrictions.update_all(restricted_mccs: gas_station_code)
+
+          expect { subject.process }.to enqueue_job(::Limits::SyncJob)
+            .with(limit_restriction_id: card.limit_restrictions.first.id)
+            .twice # one backup, one immediate
+        end
+
+        it 'does not trigger a TP sync when limit restrictions dont change' do
+          account.update(last_available_balance: 50000.1)
+          card.limit_restrictions.update_all(restricted_mccs: [])
+
+          expect { subject.process }.to_not enqueue_job(::Limits::SyncJob)
+        end
       end
     end
   end
