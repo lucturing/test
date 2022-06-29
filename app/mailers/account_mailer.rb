@@ -193,7 +193,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <conciege@askzeta.com>',
+      from: 'Team Zeta <concierge@askzeta.com>',
       subject: 'Updates to our legal agreements effective {send date +21 days}.'
     )
   end
