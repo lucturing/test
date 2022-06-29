@@ -1707,8 +1707,6 @@ ActiveRecord::Schema.define(version: 2022_06_30_171747) do
     t.datetime "dec_2021_attestation_at"
     t.datetime "rdc_jan_2022_attestation_at"
     t.datetime "address_updated_at"
-    t.datetime "june_2022_attested_at"
-    t.index ["june_2022_attested_at"], name: "index_profiles_on_june_2022_attested_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
