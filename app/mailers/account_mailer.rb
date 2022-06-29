@@ -180,4 +180,21 @@ class AccountMailer < ApplicationMailer
       subject: 'Your Zeta APY has increased to 0.20%'
     )
   end
+
+  def june_2022_attestation(user:)
+    @user = user
+
+    headers['X-MC-Tags'] = 'june_2022_attestation'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'june_2022_attestation'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <conciege@askzeta.com>',
+      subject: 'Updates to our legal agreements effective {send date +21 days}.'
+    )
+  end
 end

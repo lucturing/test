@@ -10,6 +10,7 @@
 #  date_of_birth               :date
 #  dec_2021_attestation_at     :datetime
 #  individual_annual_income    :string
+#  june_2022_attested_at       :datetime
 #  legal_first_name            :string
 #  mailing_city                :string
 #  mailing_state               :string
@@ -35,7 +36,8 @@
 #
 # Indexes
 #
-#  index_profiles_on_user_id  (user_id) UNIQUE
+#  index_profiles_on_june_2022_attested_at  (june_2022_attested_at)
+#  index_profiles_on_user_id                (user_id) UNIQUE
 #
 
 require 'rails_helper'

@@ -54,6 +54,7 @@ module Mutations
                'The name of the special event the user has seen and you dont want them to re-see'
     argument :dec_2021_attested, Boolean, required: false
     argument :rdc_jan_2022_attested, Boolean, required: false
+    argument :june_2022_attested_at, Boolean, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -307,6 +308,12 @@ module Mutations
         profile_args[:rdc_jan_2022_attestation_at] =
           Time.current unless current_user.profile.rdc_jan_2022_attestation_at
       end
+
+      if args[:june_2022_attested_at]
+        profile_args[:june_2022_attested_at] = Time.current unless current_user
+          .profile.june_2022_attested_at
+      end
+
       updater =
         Users::ProfileUpdater.new(user: current_user, params: profile_args)
       updater.update

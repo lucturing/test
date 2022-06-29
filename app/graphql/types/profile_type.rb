@@ -35,5 +35,6 @@ module Types
 
     field :dec_2021_attestation_at, GraphQL::Types::ISO8601Date, null: true
     field :rdc_jan_2022_attestation_at, GraphQL::Types::ISO8601Date, null: true
+    field :june_2022_attested_at, GraphQL::Types::ISO8601Date, null: true
   end
 end
