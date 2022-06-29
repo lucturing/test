@@ -12,7 +12,7 @@ module RecurringTransfers
              :to_id,
              :to_type,
              :amount_in_cents,
-             :include_smart_reserve_balance,
+             :include_full_available_account_balance,
              to: :data
 
     alias recurring_transfer obj

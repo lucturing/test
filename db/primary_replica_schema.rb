@@ -2277,7 +2277,7 @@ ActiveRecord::Schema.define(version: 2022_06_23_162925) do
     t.boolean "retry_on_cancel", default: false, null: false
     t.integer "original_transfer_id"
     t.datetime "reminder_sent_at"
-    t.boolean "include_smart_reserve_balance"
+    t.boolean "include_full_available_account_balance"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
