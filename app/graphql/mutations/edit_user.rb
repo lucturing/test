@@ -311,7 +311,7 @@ module Mutations
 
       if args[:june_2022_attested]
         profile_args[:june_2022_attested_at] = Time.current unless current_user
-          .profile.june_2022_attested_at
+          .profile.june_2022_attested_at?
       end
 
       updater =
