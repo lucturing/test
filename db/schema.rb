@@ -1221,6 +1221,28 @@ ActiveRecord::Schema.define(version: 2022_06_30_171747) do
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
+  create_table "goals", force: :cascade do |t|
+    t.string "goal_type", null: false
+    t.string "nickname", null: false
+    t.integer "target_amount_in_cents"
+    t.date "target_date"
+    t.integer "creator_id", null: false
+    t.text "user_ids", default: [], null: false, array: true
+    t.datetime "archived_at"
+    t.integer "archiver_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "completed_at"
+    t.datetime "funded_quarter_at"
+    t.datetime "funded_half_at"
+    t.datetime "funded_three_quarters_at"
+    t.datetime "funded_full_at"
+    t.string "emoji"
+    t.index ["completed_at"], name: "index_goals_on_completed_at"
+    t.index ["target_date"], name: "index_goals_on_target_date"
+    t.index ["user_ids"], name: "index_goals_on_user_ids", using: :gin
+  end
+
   create_table "idempotency_keys", force: :cascade do |t|
     t.string "key", null: false
     t.string "location"
