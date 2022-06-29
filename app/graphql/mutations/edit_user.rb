@@ -54,7 +54,7 @@ module Mutations
                'The name of the special event the user has seen and you dont want them to re-see'
     argument :dec_2021_attested, Boolean, required: false
     argument :rdc_jan_2022_attested, Boolean, required: false
-    argument :june_2022_attested_at, Boolean, required: false
+    argument :june_2022_attested, Boolean, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
