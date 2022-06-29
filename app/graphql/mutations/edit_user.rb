@@ -309,7 +309,7 @@ module Mutations
           Time.current unless current_user.profile.rdc_jan_2022_attestation_at
       end
 
-      if args[:june_2022_attested_at]
+      if args[:june_2022_attested]
         profile_args[:june_2022_attested_at] = Time.current unless current_user
           .profile.june_2022_attested_at
       end
