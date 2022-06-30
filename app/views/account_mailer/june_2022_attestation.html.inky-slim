@@ -1,7 +1,7 @@
 container
   row
     columns
-      img.text-left{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/legal.png"}
+      img.text-left{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/legal2.png"}
       spacer{size="16"}
       p
         | Hi #{@user.first_name},
