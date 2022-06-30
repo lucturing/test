@@ -15,7 +15,7 @@ module Transfers
              :service,
              :process_on,
              :process_now,
-             :include_smart_reserve_balance,
+             :include_full_available_account_balance,
              to: :data
 
     alias transfer obj
@@ -31,6 +31,7 @@ module Transfers
 
     def build_transfer
       return @obj if @obj
+
       @obj =
         Transfer.new(
           data

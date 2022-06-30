@@ -17,6 +17,11 @@ module Resolvers
                required: false,
                description: 'Goal ID to filter transactions by'
 
+      argument :subaccount_id,
+               ID,
+               required: false,
+               description: 'Subaccount ID to filter transactions by'
+
       argument :card_id,
                ID,
                required: false,
@@ -112,17 +117,18 @@ module Resolvers
         end
 
         filter = 'checking'
-        if args[:goal_id] &&
-             current_user.goals.where(id: args[:goal_id]).exists?
-          filter = 'goal'
+        subaccount_id = args[:goal_id] || args[:subaccount_id]
+        if subaccount_id &&
+             current_user.subaccount.where(id: subaccount_id).exists?
+          filter = 'subaccount'
         end
 
-        if filter == 'goal'
-          trans = trans.where(goal_id: args[:goal_id])
+        if filter == 'subaccount'
+          trans = trans.where(subaccount_id: subaccount_id)
         elsif filter == 'checking'
           # checking only
           non_checking_trans_ids =
-            trans.where(code: 'book').where.not(goal_id: nil).pluck(:id)
+            trans.where(code: 'book').where.not(subaccount_id: nil).pluck(:id)
           trans = trans.where.not(id: non_checking_trans_ids)
         else
           trans

@@ -37,10 +37,17 @@
 #  index_possible_trans_on_transfer_id               (transfer_id)
 #
 class PossibleTran < ApplicationRecord
+  alias_attribute :goal_id, :subaccount_id
+
   belongs_to :account
   belongs_to :bill_payment, optional: true
   belongs_to :check_deposit, optional: true
-  belongs_to :goal, optional: true
+  belongs_to :goal,
+             -> { where(type: 'Goal') },
+             optional: true,
+             foreign_key: :subaccount_id
+  belongs_to :subaccount, optional: true
+
   belongs_to :prediction_item
   belongs_to :transfer, optional: true
   belongs_to :category, optional: true
@@ -149,8 +156,10 @@ class PossibleTran < ApplicationRecord
       'CheckDeposit'
     elsif bill_payment_id
       'BillPayment'
-    elsif goal_id
+    elsif goal.present?
       'Goal'
+    elsif subaccount.present?
+      subaccount.type
     else
       prediction_item.code == 'paycheck' ? 'DirectDeposit' : 'Transaction'
     end
@@ -158,7 +167,7 @@ class PossibleTran < ApplicationRecord
 
   def source_id
     transfer_id || check_deposit_id || bill_payment_id || goal_id ||
-      prediction_item.source_id
+      subaccount_id || prediction_item.source_id
   end
 
   def owner_avatar_url

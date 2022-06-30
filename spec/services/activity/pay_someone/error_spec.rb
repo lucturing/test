@@ -25,6 +25,7 @@ RSpec.describe Activity::PaySomeone::Error do
                bill:
                  create(
                    :bill,
+                   :skip_payment_creation,
                    creator: user,
                    from: account,
                    name: 'Shrimp Shoppe',

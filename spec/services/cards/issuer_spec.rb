@@ -108,7 +108,7 @@ RSpec.describe Cards::Issuer, :include_vault_client do
       it 'queues up limit syncs' do
         expect { subject.create_card(data) }.to have_enqueued_job(
           Limits::SyncJob
-        )
+        ).at_least(:once)
       end
       after do
         clear_enqueued_jobs

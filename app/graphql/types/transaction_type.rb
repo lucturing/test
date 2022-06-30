@@ -87,6 +87,11 @@ module Types
           null: true,
           description: 'A goal associated with this transaction'
 
+    field :subaccount,
+          Types::Union::SubaccountType,
+          null: true,
+          description: 'A subaccount associated with this transaction'
+
     field :merchant_hold_expires_at,
           GraphQL::Types::ISO8601Date,
           null: true,

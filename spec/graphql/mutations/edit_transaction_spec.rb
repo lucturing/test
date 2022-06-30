@@ -315,11 +315,11 @@ describe Mutations::EditTransaction do
       before { tx.update(amount_in_cents: -500) }
 
       it 'runs the goal adjuster apply if associating to a valid goal' do
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
         expect(ga).to receive(:apply).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
-          goal: goal
+          subaccount: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.goal_id).to eq goal.id
@@ -328,7 +328,7 @@ describe Mutations::EditTransaction do
 
       it 'returns an error if the goal doesnt belong to the users the account is associated with' do
         goal.update(account: create(:account))
-        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
@@ -341,7 +341,7 @@ describe Mutations::EditTransaction do
 
       it 'returns an error if the transaction is a credit' do
         tx.update(amount_in_cents: 500)
-        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
@@ -355,11 +355,11 @@ describe Mutations::EditTransaction do
 
       it 'unassociates a transaction with a goal' do
         tx.update(goal_id: goal.id)
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
         expect(ga).to receive(:revert).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
-          goal: goal
+          subaccount: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.goal_id).to eq nil
@@ -372,11 +372,11 @@ describe Mutations::EditTransaction do
           Rules::Creator.new(tx: tx, rule_type: 'spend_from_goal', user: user)
             .create
         tx.update(applied_rule_ids: [rule.id])
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
         expect(ga).to receive(:revert).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
-          goal: goal
+          subaccount: goal
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, clear_goal: true)
@@ -387,11 +387,11 @@ describe Mutations::EditTransaction do
 
       it 'will swap from a goal to a payment' do
         tx.update(goal_id: goal.id)
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
         expect(ga).to receive(:revert).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
-          goal: goal
+          subaccount: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
         expect(r.errors).to eq []
@@ -406,11 +406,11 @@ describe Mutations::EditTransaction do
           Rules::Creator.new(tx: tx, rule_type: 'spend_from_goal', user: user)
             .create
         tx.update(applied_rule_ids: [rule.id])
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
         expect(ga).to receive(:revert).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
-          goal: goal
+          subaccount: goal
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
@@ -424,11 +424,11 @@ describe Mutations::EditTransaction do
       it 'will swap from a payment to a goal' do
         tx.update(bill_payment_id: bp.id)
         bp.update(transaction_appeared_at: Time.current)
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
         expect(ga).to receive(:apply).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
-          goal: goal
+          subaccount: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.errors).to eq []
@@ -445,11 +445,11 @@ describe Mutations::EditTransaction do
           Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
             .create
         tx.update(applied_rule_ids: [rule.id])
-        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
         expect(ga).to receive(:apply).and_call_original
-        expect(Transactions::GoalAdjuster).to receive(:new).with(
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: tx,
-          goal: goal
+          subaccount: goal
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, goal_id: goal.id)
@@ -463,7 +463,7 @@ describe Mutations::EditTransaction do
 
       it 'doesnt unassociate a transaction from a goal thats from a transfer' do
         tx.update(goal_id: goal.id, transfer_id: 123)
-        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.id).to eq tx.id
         expect(r.transaction.goal_id).to eq goal.id
@@ -472,6 +472,196 @@ describe Mutations::EditTransaction do
                path: %w[attributes goalId],
                message:
                  "You can't unassociate from that goal. This transaction is from a transfer to that goal."
+             }
+           ]
+      end
+    end
+
+    describe 'engaging with a bill reserve' do
+      let(:bill_reserve) do
+        create(:bill_reserve, account: account, creator: user).tap do |g|
+          g.ledger_items.create!(
+            source: account,
+            credit_amount_in_cents: 10_000,
+            ending_balance_in_cents: 10_000
+          )
+        end
+      end
+      before { tx.update(amount_in_cents: -500) }
+
+      it 'runs the subaccount adjuster apply if associating to a valid bill reserve' do
+        adjuster =
+          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: bill_reserve)
+        expect(adjuster).to receive(:apply).and_call_original
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
+          tx: tx,
+          subaccount: bill_reserve
+        ).and_return adjuster
+        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        expect(r.transaction.subaccount_id).to eq bill_reserve.id
+        expect(tx.reload.spend_from_editor_id).to eq user.id
+      end
+
+      it 'returns an error if the reserve doesnt belong to the users the account is associated with' do
+        bill_reserve.update(account: create(:account))
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
+        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes subaccountId],
+               message: 'That subaccount could not be found'
+             }
+           ]
+      end
+
+      it 'returns an error if the transaction is a credit' do
+        tx.update(amount_in_cents: 500)
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
+        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes id],
+               message:
+                 "Credit transactions can't be applied directly to a bill reserve. Please transfer funds instead."
+             }
+           ]
+      end
+
+      it 'unassociates a transaction with a bill reserve' do
+        tx.update(subaccount_id: bill_reserve.id)
+        ga =
+          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: bill_reserve)
+        expect(ga).to receive(:revert).and_call_original
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
+          tx: tx,
+          subaccount: bill_reserve
+        ).and_return ga
+        r = subject.resolve(id: tx.id, clear_subaccount: true)
+        expect(r.transaction.subaccount_id).to eq nil
+        expect(tx.reload.spend_from_editor_id).to eq user.id
+      end
+
+      it 'disassociates the bill reserve if specified (by a rule) and clears the rule' do
+        tx.update(subaccount_id: bill_reserve.id)
+        rule =
+          Rules::Creator.new(
+            tx: tx,
+            rule_type: 'spend_from_subaccount',
+            user: user
+          ).create
+
+        tx.update(applied_rule_ids: [rule.id])
+        ga =
+          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: bill_reserve)
+        expect(ga).to receive(:revert).and_call_original
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
+          tx: tx,
+          subaccount: bill_reserve
+        ).and_return ga
+
+        expect(tx.reload.applied_rule_ids).to eq [rule.id]
+        r = subject.resolve(id: tx.id, clear_subaccount: true)
+        expect(r.transaction.subaccount_id).to eq nil
+        expect(tx.reload.applied_rule_ids).to eq []
+        expect(tx.reload.spend_from_editor_id).to eq user.id
+      end
+
+      it 'will swap from a bill_reserve to a payment' do
+        tx.update(subaccount: bill_reserve)
+        ga =
+          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: bill_reserve)
+        expect(ga).to receive(:revert).and_call_original
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
+          tx: tx,
+          subaccount: bill_reserve
+        ).and_return ga
+        r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
+        expect(r.errors).to eq []
+        expect(r.transaction.subaccount_id).to eq nil
+        expect(r.transaction.bill_payment_id).to eq bp.id
+        expect(tx.reload.spend_from_editor_id).to eq user.id
+      end
+
+      it 'will swap from a bill_reserve a rule applied to a payment and clear the rule' do
+        tx.update(subaccount: bill_reserve)
+        rule =
+          Rules::Creator.new(
+            tx: tx,
+            rule_type: 'spend_from_subaccount',
+            user: user
+          ).create
+        tx.update(applied_rule_ids: [rule.id])
+        ga =
+          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: bill_reserve)
+        expect(ga).to receive(:revert).and_call_original
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
+          tx: tx,
+          subaccount: bill_reserve
+        ).and_return ga
+        expect(tx.reload.applied_rule_ids).to eq [rule.id]
+        r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
+        expect(r.errors).to eq []
+        expect(r.transaction.subaccount).to eq nil
+        expect(r.transaction.bill_payment_id).to eq bp.id
+        expect(tx.reload.applied_rule_ids).to eq []
+        expect(tx.reload.spend_from_editor_id).to eq user.id
+      end
+
+      it 'will swap from a payment to a bill_reserve' do
+        tx.update(bill_payment_id: bp.id)
+        bp.update(transaction_appeared_at: Time.current)
+        ga =
+          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: bill_reserve)
+        expect(ga).to receive(:apply).and_call_original
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
+          tx: tx,
+          subaccount: bill_reserve
+        ).and_return ga
+        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        expect(r.errors).to eq []
+        expect(r.transaction.subaccount_id).to eq bill_reserve.id
+        expect(r.transaction.bill_payment_id).to eq nil
+        expect(bp.reload.transaction_appeared_at).to eq nil
+        expect(tx.reload.spend_from_editor_id).to eq user.id
+      end
+
+      it 'will swap from a payment a rule applied to a bill_reserve' do
+        tx.update(bill_payment_id: bp.id)
+        bp.update(transaction_appeared_at: Time.current)
+        rule =
+          Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
+            .create
+        tx.update(applied_rule_ids: [rule.id])
+        ga =
+          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: bill_reserve)
+        expect(ga).to receive(:apply).and_call_original
+        expect(Transactions::SubaccountAdjuster).to receive(:new).with(
+          tx: tx,
+          subaccount: bill_reserve
+        ).and_return ga
+        expect(tx.reload.applied_rule_ids).to eq [rule.id]
+        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        expect(r.errors).to eq []
+        expect(r.transaction.subaccount).to eq bill_reserve
+        expect(r.transaction.bill_payment_id).to eq nil
+        expect(bp.reload.transaction_appeared_at).to eq nil
+        expect(tx.reload.applied_rule_ids).to eq []
+        expect(tx.spend_from_editor_id).to eq user.id
+      end
+
+      it 'doesnt unassociate a transaction from a bill_reserve thats from a transfer' do
+        tx.update(subaccount_id: bill_reserve.id, transfer_id: 123)
+        expect(Transactions::SubaccountAdjuster).to_not receive(:new)
+        r = subject.resolve(id: tx.id, clear_subaccount: true)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.transaction.subaccount_id).to eq bill_reserve.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes subaccountId],
+               message:
+                 "You can't unassociate from that bill reserve. This transaction is from a transfer to that bill reserve."
              }
            ]
       end

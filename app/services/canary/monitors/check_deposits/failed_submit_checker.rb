@@ -39,7 +39,9 @@ module Canary
           ['<br />', '<ul>', '</ul>', '<li>', '</li>'].map do |to_remove|
             msg.gsub!(to_remove, "\n")
           end
+
           Escalations::Slack.notify(msg, channel: :eng)
+          Escalations::Slack.notify(msg, channel: :cx)
 
           ErrorLog.create(
             data: {

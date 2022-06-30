@@ -45,9 +45,10 @@ module Transfers
 
     # For transfers without multiple disbursement locations
     def handle_direct
-      return unless [to_type, from_type].include? 'Goal'
+      return if ([to_type, from_type] & %w[Goal Subaccount BillReserve]).blank?
+
       direction =
-        if from_type == 'Goal'
+        if from_type.in?(%w[Goal Subaccount BillReserve])
           Namers::Transfers::Base::DIRECTIONS[:outgoing]
         else
           Namers::Transfers::Base::DIRECTIONS[:incoming]
@@ -71,7 +72,7 @@ module Transfers
             name: name,
             description: name,
             amount_in_cents: amt,
-            goal: target
+            subaccount: target
           )
         )
 
@@ -88,7 +89,9 @@ module Transfers
       return if disbursement.processed_at
 
       disbursement.effects.map do |effect|
-        next unless effect && effect['to_type'].in?(%w[Goal Subaccount])
+        unless effect && effect['to_type'].in?(%w[Goal BillReserve Subaccount])
+          next
+        end
         subaccount = tx.account.subaccounts.active.find_by(id: effect['to_id'])
         next unless subaccount
 
@@ -108,7 +111,7 @@ module Transfers
               name: name,
               description: name,
               amount_in_cents: effect['amount_in_cents'],
-              goal: subaccount
+              subaccount: subaccount
             )
           )
 

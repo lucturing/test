@@ -27,6 +27,7 @@ RSpec.describe Activity::PaySomeone::Sent do
                bill:
                  create(
                    :bill,
+                   :skip_payment_creation,
                    from: account,
                    creator: user,
                    counterparty: create(:counterparty),

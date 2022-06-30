@@ -107,12 +107,15 @@ class Tran < ApplicationRecord
 
   attr_accessor :editor
 
-  # remove after successful deploy to prod
-  alias_attribute :temp_card_id, :tp_card_id
+  alias_attribute :goal_id, :subaccount_id
 
   belongs_to :account
   belongs_to :transfer, optional: true
-  belongs_to :goal, optional: true
+  belongs_to :goal,
+             -> { where(type: 'Goal') },
+             optional: true,
+             foreign_key: :subaccount_id
+  belongs_to :subaccount, optional: true
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
@@ -286,8 +289,8 @@ class Tran < ApplicationRecord
       'Transfer'
     elsif check_deposit_id
       'CheckDeposit'
-    elsif goal_id
-      'Goal'
+    elsif subaccount.present?
+      subaccount.type
     else
       nil
     end

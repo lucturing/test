@@ -23,7 +23,7 @@ describe Mutations::CreateTransfer do
       notes: 'Hello darkness my old friend',
       memo: 'imagine that',
       original_transfer_id: nil,
-      include_smart_reserve_balance: true
+      include_full_available_account_balance: true
     }
   end
 
@@ -65,7 +65,7 @@ describe Mutations::CreateTransfer do
           notes: 'Hello darkness my old friend',
           memo: 'imagine that',
           original_transfer_id: nil,
-          include_smart_reserve_balance: true
+          include_full_available_account_balance: true
         )
         expect(resp.errors).to be_empty
       end
@@ -123,6 +123,35 @@ describe Mutations::CreateTransfer do
         resp = subject.resolve(args)
         expect(resp.transfer).to be_a Transfer
         expect(resp.errors).to be_empty
+      end
+
+      context 'with an optional idempotency key' do
+        it 'calls the transfer creator' do
+          creator = Transfers::Creator.new(data: args, user: user)
+          expect(creator).to receive(:create)
+          expect(Transfers::Creator).to receive(:new).with(
+            user: user,
+            data: args
+          ).and_return creator
+          subject.resolve(args.merge(idempotency_key: 'abc123'))
+        end
+
+        it 'aborts the transfer creation process if a dupe ikey is used' do
+          subject.resolve(args.merge(idempotency_key: 'abc123'))
+
+          expect(
+            subject.resolve(args.merge(idempotency_key: 'abc123'))
+          ).to eq OpenStruct.new(
+               transfer: nil,
+               errors: [
+                 {
+                   path: %w[attributes idempotencyKey],
+                   message:
+                     'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+                 }
+               ]
+             )
+        end
       end
 
       context 'with a counterparty created by your partner' do
@@ -232,6 +261,40 @@ describe Mutations::CreateTransfer do
             expect(resp.transfer.id).to eq nil
           end
         end
+
+        context 'from a bill reserve crossbank to an account' do
+          let(:bill_reserve) { create(:bill_reserve, account: account) }
+          before do
+            bill_reserve.ledger_items.create(
+              credit_amount_in_cents: 1_528_200,
+              debit_amount_in_cents: 0,
+              ending_balance_in_cents: 1_528_200
+            )
+          end
+          it 'returns a safe error' do
+            args2 = {
+              amount_in_cents: 15_000_000,
+              from_id: bill_reserve.id,
+              from_type: bill_reserve.class.to_s,
+              to_id: account2.id,
+              to_type: account2.class.to_s,
+              process_on: Date.current.to_s,
+              service: 'standard',
+              process_now: false
+            }
+
+            resp = subject.resolve(args2)
+            expect(resp.errors).to eq [
+                 {
+                   message:
+                     "You can't transfer from FROM TEAM bill reserves to TO TEAM ATS. Please change the account and try again.",
+                   path: %w[attributes fromId]
+                 }
+               ]
+            expect(resp.transfer).to_not be_nil
+            expect(resp.transfer.id).to eq nil
+          end
+        end
       end
     end
   end
@@ -247,7 +310,7 @@ describe Mutations::CreateTransfer do
             service
             processAt
             processOn
-            includeSmartReserveBalance
+            includeFullAvailableAccountBalance
             status
             notes
             from {
@@ -348,7 +411,7 @@ describe Mutations::CreateTransfer do
         expect(xfer).to be_present
         expect(xfer['id']).to_not eq nil
         expect(xfer['amountInCents']).to eq 10_000
-        expect(xfer['includeSmartReserveBalance']).to be false
+        expect(xfer['includeFullAvailableAccountBalance']).to be false
         expect(xfer['service']).to eq 'sameday'
         expect(xfer['processAt']).to eq Date.current&.iso8601
         expect(xfer['processOn']).to eq Date.current&.iso8601

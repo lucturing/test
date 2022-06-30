@@ -9,7 +9,7 @@ module Limits
                 :amount_in_cents,
                 :errors,
                 :process_now,
-                :include_smart_reserve_balance,
+                :include_full_available_account_balance,
                 :obj_id_being_edited
 
     def initialize(
@@ -19,7 +19,7 @@ module Limits
       date: Date.current,
       amount_in_cents:,
       process_now:,
-      include_smart_reserve_balance: false,
+      include_full_available_account_balance: false,
       obj_id_being_edited: nil
     )
       @from = from
@@ -28,7 +28,8 @@ module Limits
       @amount_in_cents = amount_in_cents
       @date = date
       @process_now = process_now
-      @include_smart_reserve_balance = include_smart_reserve_balance
+      @include_full_available_account_balance =
+        include_full_available_account_balance
       @obj_id_being_edited = obj_id_being_edited
       @errors = []
       validate
@@ -63,7 +64,8 @@ module Limits
         from: from,
         process_now: process_now,
         ignored_object_ids: [obj_id_being_edited],
-        include_smart_reserve_balance: include_smart_reserve_balance
+        include_full_available_account_balance:
+          include_full_available_account_balance
       )
     end
 
@@ -144,7 +146,7 @@ module Limits
     private
 
     def nsf_copy
-      "#{from.nickname}#{include_smart_reserve_balance ? ' + your Bill Reserve' : ''} balance is #{
+      "#{include_full_available_account_balance ? 'Your account' : from.nickname} balance is #{
         cents_to_dollars_string(available_from_balance)
       }, and not enough to send this #{payment_method} today."
     end
@@ -193,8 +195,8 @@ module Limits
       @available_from_balance ||=
         if from.is_a?(Account)
           bal_presenter = Accounts::BalancePresenter.new(account: from)
-          if include_smart_reserve_balance
-            bal_presenter.checking_balance
+          if include_full_available_account_balance
+            bal_presenter.balance
           else
             bal_presenter.available_checking_balance
           end

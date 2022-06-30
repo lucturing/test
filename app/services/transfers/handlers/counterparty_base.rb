@@ -16,20 +16,20 @@ module Transfers
 
       def eligible_from_types
         if transfer.to_type == 'Counterparty'
-          %w[Account Subaccount Goal]
+          %w[Account Subaccount Goal BillReserve]
         elsif transfer.to_type == 'Account'
           %w[Counterparty]
-        elsif transfer.to_type == 'Goal'
+        elsif transfer.to.is_a?(Subaccount)
           %w[Counterparty]
         end
       end
 
       def eligible_to_types
         if transfer.from_type == 'Counterparty'
-          %w[Account Subaccount Goal]
+          %w[Account Subaccount Goal BillReserve]
         elsif transfer.from_type == 'Account'
           %w[Counterparty]
-        elsif transfer.from_type == 'Goal'
+        elsif transfer.from.is_a?(Subaccount)
           %w[Counterparty]
         end
       end

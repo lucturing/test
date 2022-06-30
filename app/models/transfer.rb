@@ -2,59 +2,59 @@
 #
 # Table name: transfers
 #
-#  id                              :bigint           not null, primary key
-#  amount_in_cents                 :integer          not null
-#  bypass_account_locked           :boolean          default(FALSE)
-#  bypass_ach_limit                :boolean          default(FALSE), not null
-#  cancelation_code                :string
-#  canceled_at                     :datetime
-#  canceled_by_user                :boolean          default(FALSE)
-#  check_number                    :string
-#  cleared_at                      :datetime
-#  completion_estimate             :date
-#  context                         :string           default("transfer"), not null
-#  counterparty_notified_at        :datetime
-#  creator_type                    :string           not null
-#  effective_date                  :date
-#  error_message                   :string
-#  fraud_risk_status               :string
-#  from_balance_in_cents_at_create :integer
-#  from_type                       :string           not null
-#  idempotency_key                 :string           not null
-#  include_smart_reserve_balance   :boolean
-#  is_account_funding_transfer     :boolean          default(FALSE), not null
-#  limit_type                      :string
-#  memo                            :string
-#  notes                           :text
-#  process_now                     :boolean          default(FALSE), not null
-#  process_on                      :date
-#  processed_at                    :datetime
-#  provider                        :string           not null
-#  reminder_sent_at                :datetime
-#  require_balance_check           :boolean          default(FALSE), not null
-#  retry_on_cancel                 :boolean          default(FALSE), not null
-#  service                         :string           not null
-#  source_ownership_overrider_type :string
-#  source_type                     :string
-#  status                          :string           default("hold"), not null
-#  to_type                         :string           not null
-#  tp_error                        :string
-#  transaction_appeared_at         :datetime
-#  wire_approval_reason            :text
-#  created_at                      :datetime         not null
-#  updated_at                      :datetime         not null
-#  account_id                      :integer
-#  approved_by_id                  :integer
-#  batch_tracker_id                :integer
-#  creator_id                      :integer          not null
-#  from_id                         :integer          not null
-#  original_transfer_id            :integer
-#  recurring_transfer_id           :integer
-#  root_adjustment_id              :integer
-#  source_id                       :integer
-#  source_ownership_overrider_id   :integer
-#  to_id                           :integer          not null
-#  tp_id                           :string
+#  id                                     :bigint           not null, primary key
+#  amount_in_cents                        :integer          not null
+#  bypass_account_locked                  :boolean          default(FALSE)
+#  bypass_ach_limit                       :boolean          default(FALSE), not null
+#  cancelation_code                       :string
+#  canceled_at                            :datetime
+#  canceled_by_user                       :boolean          default(FALSE)
+#  check_number                           :string
+#  cleared_at                             :datetime
+#  completion_estimate                    :date
+#  context                                :string           default("transfer"), not null
+#  counterparty_notified_at               :datetime
+#  creator_type                           :string           not null
+#  effective_date                         :date
+#  error_message                          :string
+#  fraud_risk_status                      :string
+#  from_balance_in_cents_at_create        :integer
+#  from_type                              :string           not null
+#  idempotency_key                        :string           not null
+#  include_full_available_account_balance :boolean
+#  is_account_funding_transfer            :boolean          default(FALSE), not null
+#  limit_type                             :string
+#  memo                                   :string
+#  notes                                  :text
+#  process_now                            :boolean          default(FALSE), not null
+#  process_on                             :date
+#  processed_at                           :datetime
+#  provider                               :string           not null
+#  reminder_sent_at                       :datetime
+#  require_balance_check                  :boolean          default(FALSE), not null
+#  retry_on_cancel                        :boolean          default(FALSE), not null
+#  service                                :string           not null
+#  source_ownership_overrider_type        :string
+#  source_type                            :string
+#  status                                 :string           default("hold"), not null
+#  to_type                                :string           not null
+#  tp_error                               :string
+#  transaction_appeared_at                :datetime
+#  wire_approval_reason                   :text
+#  created_at                             :datetime         not null
+#  updated_at                             :datetime         not null
+#  account_id                             :integer
+#  approved_by_id                         :integer
+#  batch_tracker_id                       :integer
+#  creator_id                             :integer          not null
+#  from_id                                :integer          not null
+#  original_transfer_id                   :integer
+#  recurring_transfer_id                  :integer
+#  root_adjustment_id                     :integer
+#  source_id                              :integer
+#  source_ownership_overrider_id          :integer
+#  to_id                                  :integer          not null
+#  tp_id                                  :string
 #
 # Indexes
 #
@@ -432,17 +432,17 @@ class Transfer < ApplicationRecord
   def eligible_for_retry?
     return false unless status.in?(%w[error canceled])
     return false if account.closed?
-    [from, to].map do |involved|
+    [from, to].all? do |involved|
       if involved.is_a?(Counterparty)
         involved.usable?
       elsif involved.is_a?(Account)
         !involved.closed?
-      elsif involved.is_a? Goal
+      elsif involved.is_a?(Subaccount)
         involved.active?
       else
         true
       end
-    end.include?(false) == false
+    end
   end
 
   def disallow_bypass_ach_limit

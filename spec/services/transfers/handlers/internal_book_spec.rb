@@ -131,12 +131,12 @@ RSpec.describe Transfers::Handlers::InternalBook do
         )
       end
 
-      it 'raises an error if the account + bill reserve has insufficient checking funds' do
+      it 'raises an error if include_full_available_account_balance is true and the account has insufficient checking funds' do
         expect(account).to receive(:available_balance).and_return 0
-        a_to_g.update(include_smart_reserve_balance: true)
+        a_to_g.update(include_full_available_account_balance: true)
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
-          'Available to Spend + your Bill Reserve balance is $0.00, and not enough for this transfer.'
+          'Available to Spend balance is $0.00, and not enough for this transfer.'
         )
       end
 
@@ -279,15 +279,12 @@ RSpec.describe Transfers::Handlers::InternalBook do
       end
 
       it 'returns false if the account has enough funds, but not because of bill reserve' do
-        allow_any_instance_of(Accounts::Balance).to receive(
-          :fetch
-        ).and_return OpenStruct.new(
-                                     current_balance: 200_000,
-                                     available_balance: 200_000
-                                   )
+        allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
+          OpenStruct.new(current_balance: 200_000, available_balance: 200_000)
+        )
         allow_any_instance_of(Accounts::BalancePresenter).to receive(
-          :bill_reserve_target_balance
-        ).and_return 199_999
+          :available_checking_balance
+        ).and_return 1
         expect(subject.from_has_funds).to eq false
       end
     end

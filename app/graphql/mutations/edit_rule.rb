@@ -4,7 +4,8 @@ module Mutations
 
     argument :id,
              ID,
-             required: true, description: 'The ID of the rule being edited'
+             required: true,
+             description: 'The ID of the rule being edited'
 
     argument :new_result,
              ID,
@@ -13,27 +14,32 @@ module Mutations
 
     field :rule,
           Types::RuleType,
-          null: true, description: 'The new rule that was generated'
+          null: true,
+          description: 'The new rule that was generated'
     field :errors, [Types::ErrorType], null: true
 
     def resolve(id:, new_result:)
       unless current_user
         return(
           OpenStruct.new(
-            rule: nil, errors: [error_response('user', 'must be signed in')]
+            rule: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
       rule =
-        Rule.where(
-          creator_id: [current_user.id, current_user.partner&.id].compact
-        ).find_by(id: id)
+        Rule
+          .where(
+            creator_id: [current_user.id, current_user.partner&.id].compact
+          )
+          .find_by(id: id)
 
       unless rule
         return(
           OpenStruct.new(
-            rule: nil, errors: [error_response('id', 'could not be found')]
+            rule: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end

@@ -39,6 +39,8 @@ module Canary
             message: msg
           )
 
+          Escalations::Slack.notify(msg, channel: :cx)
+
           ErrorLog.create(
             data: {
               ids: stalled.pluck(:id)

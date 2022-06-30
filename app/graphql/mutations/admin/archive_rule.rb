@@ -5,7 +5,8 @@ module Mutations
 
       argument :id,
                ID,
-               required: true, description: 'The ID of the rule being archived'
+               required: true,
+               description: 'The ID of the rule being archived'
 
       field :ok, Boolean, null: true
       field :rule, Types::RuleType, null: true

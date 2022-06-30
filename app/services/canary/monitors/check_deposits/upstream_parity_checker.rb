@@ -43,6 +43,8 @@ module Canary
             severity: :high
           )
 
+          Escalations::Slack.notify(msg, channel: :cx)
+
           ErrorLog.create(
             data: missing_set,
             location: self.class.name,

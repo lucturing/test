@@ -10,6 +10,7 @@ RSpec.describe Transfers::ProviderDeriver do
   let(:goal_2) do
     create(:goal, account: account, user_ids: account.user_ids, creator: user)
   end
+  let(:bill_reserve) { create(:bill_reserve, account: account, creator: user) }
   let(:account_2_goal) do
     create(
       :goal,
@@ -113,6 +114,12 @@ RSpec.describe Transfers::ProviderDeriver do
       expect(subject.determination).to eq 'zeta_book'
     end
 
+    it 'returns zeta_book when an account is the from and bill_reserve as to' do
+      xfer.from = account
+      xfer.to = bill_reserve
+      expect(subject.determination).to eq 'zeta_book'
+    end
+
     it 'returns zeta_book when a account is the to and account is account' do
       xfer.to = account
       xfer.from = goal
@@ -122,6 +129,12 @@ RSpec.describe Transfers::ProviderDeriver do
     it 'returns zeta_book when a goal is the from and goal as to' do
       xfer.from = goal
       xfer.to = goal_2
+      expect(subject.determination).to eq 'zeta_book'
+    end
+
+    it 'returns zeta_book when a bill_reserve is the from and goal as to' do
+      xfer.from = bill_reserve
+      xfer.to = goal
       expect(subject.determination).to eq 'zeta_book'
     end
 
@@ -139,6 +152,12 @@ RSpec.describe Transfers::ProviderDeriver do
 
     it 'returns book when from is a goal on one account and to is a goal on another account' do
       xfer.from = goal
+      xfer.to = account_2_goal
+      expect(subject.determination).to eq 'book'
+    end
+
+    it 'returns book when from is a bill_reserve on one account and to is a goal on another account' do
+      xfer.from = bill_reserve
       xfer.to = account_2_goal
       expect(subject.determination).to eq 'book'
     end

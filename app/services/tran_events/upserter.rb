@@ -137,27 +137,30 @@ module TranEvents
       tran_event.save!
       tx.save!
 
-      # only handle amount changing affecting associated ledgers in the case
-      # that this is a clearance event spawning a new TX or is a clearance event
-      # where the amount of the tx is being updated from a new clearance event.
-      # You can have multiple clearances...
-      if this_event_clears?
-        if is_new_tx || amount_is_changing
-          if tx.goal && tx.goal.active?
-            # the tx has been applied to a goal, and the goal is still active
-            # we need to make the ledger whole for the amount difference
-            # Goal reverting is intelligent about using the previously adjusted amount
-            # and not the current tx amount
-            adjuster = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
-            adjuster.revert(allow_credit: true)
+      # only handle amount changing affecting associated ledgers in
+      # the case that this is an event spawning a new TX or is an event
+      # where the amount of the tx is being updated from a new clearance,
+      # hold, or hold release event. You can have multiple of these...
 
-            adjuster.apply(allow_credit: true, bypass_association_check: true)
-          elsif tx.bill_payment
-            # the tx has been applied to a bill payment
-            # Right now this doesnt need to do anything, but in future
-            # states where reserve is a subaccount, this will need to
-            # do a subaccount adjustment like we do for goals
-          end
+      if is_new_tx || amount_is_changing
+        if tx.subaccount && tx.subaccount.active?
+          # the tx has been applied to a subaccount, and the subaccount is still active
+          # we need to make the ledger whole for the amount difference
+          # Goal reverting is intelligent about using the previously adjusted amount
+          # and not the current tx amount
+          adjuster =
+            Transactions::SubaccountAdjuster.new(
+              tx: tx,
+              subaccount: tx.subaccount
+            )
+          adjuster.revert(allow_credit: true)
+
+          adjuster.apply(allow_credit: true, bypass_association_check: true)
+        elsif tx.bill_payment
+          # the tx has been applied to a bill payment
+          # Right now this doesnt need to do anything, but in future
+          # states where reserve is a subaccount, this will need to
+          # do a subaccount adjustment like we do for goals
         end
       end
 

@@ -13,7 +13,11 @@ module Fraud
         .cards
         .not_canceled
         .map do |card|
-          card.limit_restrictions.update_all(restricted_mccs: restricted_mccs)
+          card.limit_restrictions.map do |lr|
+            # NOTE: mapping & updating as we rely on model callbacks
+            #   for TP syncing - #update_all skips callbacks
+            lr.update(restricted_mccs: restricted_mccs)
+          end
         end
     end
 

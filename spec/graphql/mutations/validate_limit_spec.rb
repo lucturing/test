@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::ValidateLimit do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
 
   let(:context) { { current_user: user } }
@@ -73,17 +73,21 @@ describe Mutations::ValidateLimit do
             from_id: account.id,
             from_type: 'Account',
             limit_type: 'wire',
-            amount_in_cents: 10_000
+            amount_in_cents: 100_00
           }
         },
         context: context
       )
     end
 
+    before do
+      allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
+        OpenStruct.new(available_balance: 1000_00)
+      )
+    end
+
     it 'should return the expected response' do
-      # result = response.data.dig('validateLimit', 'errors')[0]
-      # expect(result['path']).to eq []
-      # expect(result['message']).to eq []
+      expect(response.data).to eq('validateLimit' => { 'errors' => [] })
     end
   end
 end
