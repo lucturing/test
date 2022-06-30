@@ -184,7 +184,7 @@ class AccountMailer < ApplicationMailer
   def june_2022_attestation(user:)
     @user = user
 
-    @effective_date = 'Thursday, July 21st 2022'
+    @effective_date = 'July 21st 2022'
 
     headers['X-MC-Tags'] = 'june_2022_attestation'
     EmailLog.create(
