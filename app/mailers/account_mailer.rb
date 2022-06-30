@@ -183,8 +183,8 @@ class AccountMailer < ApplicationMailer
 
   def june_2022_attestation(user:)
     @user = user
-    send_date = Date.strptime('2022-06-30', '%Y-%m-%d')
-    @effective_date = send_date + 21
+
+    @effective_date = 'Thursday, July 21st 2022'
 
     headers['X-MC-Tags'] = 'june_2022_attestation'
     EmailLog.create(
