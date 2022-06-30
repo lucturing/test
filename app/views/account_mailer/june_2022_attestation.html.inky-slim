@@ -7,7 +7,7 @@ container{style="background-color: #F8F8F8;"}
         | Hi #{@user.first_name},
         spacer{size="16"}
       p
-        ' We're making some changes to our legal agreements and fee schedule effective {send date +21 days}.
+        ' We're making some changes to our legal agreements and fee schedule effective #{@effective_date}.
 
       p 
         ' There is no action needed from you today and you will still continue to enjoy 

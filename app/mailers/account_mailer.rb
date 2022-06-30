@@ -183,6 +183,8 @@ class AccountMailer < ApplicationMailer
 
   def june_2022_attestation(user:)
     @user = user
+    send_date = Date.strptime('2022-06-30', '%Y-%m-%d')
+    @effective_date = send_date + 21
 
     headers['X-MC-Tags'] = 'june_2022_attestation'
     EmailLog.create(
@@ -194,7 +196,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <concierge@askzeta.com>',
-      subject: 'Updates to our legal agreements effective {send date +21 days}.'
+      subject: "Updates to our legal agreements effective #{@effective_date}."
     )
   end
 end
