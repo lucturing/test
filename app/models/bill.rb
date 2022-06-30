@@ -194,6 +194,7 @@ class Bill < ApplicationRecord
   def next_bill_payment
     bill_payments
       .not_canceled
+      .not_skipped
       .where('due_date >= ?', Date.current)
       .order(:due_date)
       .first
@@ -202,6 +203,7 @@ class Bill < ApplicationRecord
   def next_autopay_bill_payment
     bill_payments
       .not_canceled
+      .not_skipped
       .payable
       .unpaid
       .where('due_date >= ?', Date.current)

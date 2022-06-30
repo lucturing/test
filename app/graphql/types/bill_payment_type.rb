@@ -42,6 +42,11 @@ module Types
     end
     field :canceler, Types::UserType, null: true
     field :canceled_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :skipped_by, Types::UserType, null: true
+    field :skipped_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          method: :user_skipped_at
     field :due_date, GraphQL::Types::ISO8601Date, null: true
     field :deliver_by_date, GraphQL::Types::ISO8601Date, null: true
     def deliver_by_date

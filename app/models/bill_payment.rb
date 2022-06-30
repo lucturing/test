@@ -84,6 +84,7 @@ class BillPayment < ApplicationRecord
   before_create :set_bill_idempotency_key
 
   scope :not_canceled, -> { where(canceled_at: nil) }
+  scope :not_skipped, -> { where(user_skipped_at: nil) }
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
   scope :paid, -> { where.not(transaction_appeared_at: nil) }
   scope :eligible_for_transaction_association,
