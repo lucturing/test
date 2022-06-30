@@ -108,10 +108,11 @@ module PlaidApi
           eng: true
         )
       elsif error.institution_offline?
-        SlackNotifier.send(
-          "Institution Offline - #{counterparty&.pfm_institution&.name}",
-          eng: true
-        )
+        # turn off notifier - not really needed.
+        # SlackNotifier.send(
+        #   "Institution Offline - #{counterparty&.pfm_institution&.name}",
+        #   eng: true
+        # )
       elsif error.item_removed?
         counterparty.flag_unlinked if counterparty.linked?
       else
