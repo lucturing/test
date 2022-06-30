@@ -50,6 +50,7 @@
 #  last_seen_content_update_id         :integer
 #  locked_by_id                        :integer
 #  pfm_user_id                         :integer          not null
+#  temp_global_id                      :string
 #
 # Indexes
 #

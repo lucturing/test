@@ -50,6 +50,7 @@
 #  last_seen_content_update_id         :integer
 #  locked_by_id                        :integer
 #  pfm_user_id                         :integer          not null
+#  temp_global_id                      :string
 #
 # Indexes
 #
@@ -475,6 +476,12 @@ class User < ApplicationRecord
 
   def set_verification_code
     self.verification_code = rand(100_000..999_999)
+  end
+
+  def sync_temp_fields
+    to_update = { temp_email: email }
+    to_update[:temp_global_id] = global_id if global_id
+    update(to_update)
   end
 
   def update_from_tp
