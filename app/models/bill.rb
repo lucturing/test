@@ -153,7 +153,9 @@ class Bill < ApplicationRecord
 
   def not_user_canceled_upcoming_payments
     bill_payments
-      .where(status: BillPayment::CANCELED_STATUS)
+      .where(
+        status: [BillPayment::CANCELED_STATUS, BillPayment::SKIPPED_STATUS]
+      )
       .where(canceler_id: nil)
   end
 

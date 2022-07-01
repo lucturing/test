@@ -13,7 +13,10 @@ module Activity
       end
 
       def process
-        return unless bill_payment&.canceled? && payee&.name.present?
+        unless (bill_payment&.canceled? || bill_payment&.skipped?) &&
+                 payee&.name.present?
+          return
+        end
 
         title = "#{payee.name} bill skipped"
         alert_body =
