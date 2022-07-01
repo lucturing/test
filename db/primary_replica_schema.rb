@@ -1762,6 +1762,8 @@ ActiveRecord::Schema.define(version: 2022_07_01_161549) do
     t.datetime "dec_2021_attestation_at"
     t.datetime "rdc_jan_2022_attestation_at"
     t.datetime "address_updated_at"
+    t.datetime "june_2022_attested_at"
+    t.index ["june_2022_attested_at"], name: "index_profiles_on_june_2022_attested_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -2554,7 +2556,7 @@ ActiveRecord::Schema.define(version: 2022_07_01_161549) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2616,7 +2618,7 @@ ActiveRecord::Schema.define(version: 2022_07_01_161549) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

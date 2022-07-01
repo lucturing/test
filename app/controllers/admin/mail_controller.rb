@@ -120,6 +120,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'interest_rate_change'
         AccountMailer.interest_rate_change(user: User.first)
+      elsif params[:t] == 'june_2022_attestation'
+        AccountMailer.june_2022_attestation(user: User.first)
       elsif params[:t] == 'partner_manual_review'
         DocumentationRequestMailer.partner_manual_review(user: User.first)
       elsif params[:t] == 'converted'

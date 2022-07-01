@@ -1,0 +1,29 @@
+container
+  row
+    columns
+      img.text-left{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/legal2.png"}
+      spacer{size="16"}
+      p
+        | Hi #{@user.first_name},
+        spacer{size="16"}
+      p
+        ' We're making some changes to our legal agreements and fee schedule effective #{@effective_date}.
+
+      p 
+        ' There is no action needed from you today and you will still continue to enjoy 
+        ' your Zeta account with no monthly fees. To learn more, you can find details
+        ' about these changes within our 
+        a[href="https://www.askzeta.com/legal"] Legal Agreements
+        ' . If you have questions about
+        ' these changes or choose not to accept these new terms, please contact us within
+        ' the Zeta app or email us at 
+        a<>[href="mailto:support@askzeta.com"] support@askzeta.com
+        ' within 30 days of this notice and we can help you close your account.
+        br
+        br
+
+      p
+        ' Cheers,
+        br
+        ' The Zeta Team
+        

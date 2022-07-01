@@ -35,8 +35,16 @@ module Mutations
       unless target.person_applications.present?
         begin
           # propagate physical to mailing address
-          Users::ProfileUpdater.new(user: target)
-            .copy_physical_address_to_mailing
+          profile_updater =
+            Users::ProfileUpdater.new(
+              user: target,
+              params: {
+                june_2022_attested_at: Time.current
+              }
+            )
+          profile_updater.copy_physical_address_to_mailing
+
+          profile_updater.update
 
           pa =
             target.person_applications.create(
