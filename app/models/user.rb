@@ -50,7 +50,6 @@
 #  last_seen_content_update_id         :integer
 #  locked_by_id                        :integer
 #  pfm_user_id                         :integer          not null
-#  temp_global_id                      :string
 #
 # Indexes
 #
@@ -479,9 +478,7 @@ class User < ApplicationRecord
   end
 
   def sync_temp_fields
-    to_update = { temp_email: email }
-    to_update[:temp_global_id] = global_id if global_id
-    update(to_update)
+    update(temp_email: email)
   end
 
   def update_from_tp
