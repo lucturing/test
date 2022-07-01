@@ -97,6 +97,24 @@ class BillPayment < ApplicationRecord
   scope :smart_reserve,
         -> { joins(:bill).where(bills: { reserve_mode: 'smart' }) }
 
+  scope :in_reserve_window,
+        -> {
+          joins(:account)
+            .where(
+              canceled_at: nil,
+              status: [
+                ::BillPayment::PENDING_STATUS,
+                ::BillPayment::PROCESSED_STATUS,
+                ::BillPayment::ERROR_STATUS,
+                ::BillPayment::SKIPPED_STATUS
+              ],
+              transaction_appeared_at: nil
+            )
+            .where(<<~SQL)
+              due_date <= CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL 
+            SQL
+        }
+
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
 

@@ -86,6 +86,7 @@ module Accounts
       account
         .bill_payments
         .not_canceled
+        .not_skipped
         .unpaid
         .where(due_date: 1.month.ago.to_date..account.bill_reserve_window_end)
         .where.not(bill_id: nil)

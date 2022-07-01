@@ -28,20 +28,7 @@ module Resolvers
           ::Bill
             .where(account_id: account_ids_to_query)
             .joins(:bill_payments)
-            .where(
-              bill_payments: {
-                canceled_at: nil,
-                status: [
-                  ::BillPayment::PENDING_STATUS,
-                  ::BillPayment::PROCESSED_STATUS,
-                  ::BillPayment::ERROR_STATUS,
-                  ::BillPayment::SKIPPED_STATUS
-                ],
-                transaction_appeared_at: nil,
-                due_date:
-                  1.month.ago.to_date..accounts.last.bill_reserve_window_end
-              }
-            )
+            .merge(::BillPayment.in_reserve_window)
             .distinct(:id)
       end
 

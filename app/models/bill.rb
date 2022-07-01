@@ -159,10 +159,6 @@ class Bill < ApplicationRecord
       .where(canceler_id: nil)
   end
 
-  def upcoming_payments
-    bill_payments.incomplete
-  end
-
   def associatable_bill_payments
     bill_payments.eligible_for_transaction_association
   end
@@ -173,6 +169,10 @@ class Bill < ApplicationRecord
       .where(due_date: 1.month.ago.to_date..account.bill_reserve_window_end)
       .not_canceled
       .unpaid
+  end
+
+  def bill_payments_in_reserve_window
+    bill_payments.in_reserve_window
   end
 
   def cancel_upcoming_payments(user: nil)

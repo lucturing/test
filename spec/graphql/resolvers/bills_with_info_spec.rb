@@ -14,7 +14,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
       :bill,
       creator: user,
       account: account,
-      day_one: 1,
+      day_one: Date.tomorrow.mday,
       frequency: 'monthly',
       starts_on: Date.current,
       amount_in_cents: 12_345,
@@ -28,7 +28,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
       :autopay,
       creator: user,
       account: account,
-      day_one: Date.current.wday,
+      day_one: Date.tomorrow.wday,
       frequency: 'weekly',
       starts_on: Date.current,
       amount_in_cents: 345_67,
@@ -106,6 +106,15 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
           billp.update(due_date: billp.due_date + 31.days)
         end
         expect(subject.resolve.to_a.map(&:id)).to eq %w[bill-info-Rent/Mortgage]
+      end
+
+      it 'returns bills with skipped payments' do
+        weekly_autopay_bill.next_bill_payment.mark_skipped(skipped_by: user)
+        expect(subject.resolve.to_a.map(&:id)).to eq [
+             bill.id,
+             weekly_autopay_bill.id,
+             'bill-info-Rent/Mortgage'
+           ]
       end
     end
   end

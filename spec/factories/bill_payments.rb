@@ -60,7 +60,25 @@ FactoryBot.define do
     association(:account)
     due_date { Date.current + 1.week }
 
-    trait :check do
+    trait :skipped do
+      user_skipped_at { Time.current }
+      skipped_by { bill&.creator || account.users.last }
+      status { BillPayment.statuses[:skipped] }
+    end
+
+    trait :canceled do
+      canceled_at { Time.current }
+      canceler { bill&.creator || account.users.last }
+      status { BillPayment.statuses[:canceled] }
+    end
+
+    trait :paid do
+      transaction_appeared_at { Time.current }
+      status { BillPayment.statuses[:completed] }
+    end
+
+    trait :payable do
+      payable { true }
     end
   end
 end

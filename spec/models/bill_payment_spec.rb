@@ -80,6 +80,62 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
   end
 
+  describe '.in_reserve_window' do
+    let(:bill) do
+      -> do
+        create(
+          :bill,
+          :skip_payment_creation,
+          creator: user,
+          frequency: 'monthly',
+          day_one: 10.days.from_now.day,
+          account: account
+        )
+      end
+    end
+    let!(:bp) {}
+    let!(:unpaid_in_window) do
+      create :bill_payment,
+             due_date: 1.day.from_now,
+             account: account,
+             bill: bill.()
+    end
+    let!(:unpaid_out_of_window) do
+      create :bill_payment,
+             due_date: 40.days.from_now,
+             account: account,
+             bill: bill.()
+    end
+    let!(:paid_in_window) do
+      create :bill_payment,
+             :paid,
+             due_date: 2.days.from_now,
+             account: account,
+             bill: bill.()
+    end
+    let!(:skipped_in_window) do
+      create :bill_payment,
+             :skipped,
+             due_date: 2.days.from_now,
+             account: account,
+             bill: bill.()
+    end
+    let!(:canceled_in_window) do
+      create :bill_payment,
+             :canceled,
+             due_date: 1.day.from_now,
+             account: account,
+             bill: bill.()
+    end
+
+    it 'doesnt return paid, canceled, or due outside the reserve window bill payments' do
+      expect(described_class.in_reserve_window).to contain_exactly(
+        unpaid_in_window,
+        skipped_in_window
+      )
+    end
+  end
+
   describe '#editable?' do
     context 'tracked bill payment' do
       it 'is true' do
