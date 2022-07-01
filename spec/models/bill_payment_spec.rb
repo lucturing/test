@@ -80,7 +80,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
   end
 
-  describe '.in_reserve_window' do
+  describe 'complex scopes' do
     let(:bill) do
       -> do
         create(
@@ -128,11 +128,37 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
              bill: bill.()
     end
 
-    it 'doesnt return paid, canceled, or due outside the reserve window bill payments' do
-      expect(described_class.in_reserve_window).to contain_exactly(
-        unpaid_in_window,
-        skipped_in_window
-      )
+    let!(:errored_in_window) do
+      create :bill_payment,
+             :errored,
+             due_date: 2.days.ago,
+             account: account,
+             bill: bill.()
+    end
+
+    describe '.for_reserve_target' do
+      it 'doesnt return paid, canceled, skipped, or due outside the reserve window bill payments' do
+        expect(described_class.for_reserve_target).to contain_exactly(
+          unpaid_in_window
+        )
+      end
+    end
+
+    describe '.for_reserve_list' do
+      it 'doesnt return paid, canceled, or due outside the reserve window bill payments' do
+        expect(described_class.for_reserve_list).to contain_exactly(
+          unpaid_in_window,
+          skipped_in_window
+        )
+      end
+
+      context 'skipped is excluded' do
+        it 'doesnt return skipped, paid, canceled, or due outside the reserve window bill payments' do
+          expect(
+            described_class.for_reserve_list(include_skipped: false)
+          ).to contain_exactly(unpaid_in_window)
+        end
+      end
     end
   end
 

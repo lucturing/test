@@ -77,6 +77,11 @@ FactoryBot.define do
       status { BillPayment.statuses[:completed] }
     end
 
+    trait :errored do
+      error_message { 'Ruh-roh' }
+      status { BillPayment.statuses[:errored] }
+    end
+
     trait :payable do
       payable { true }
     end

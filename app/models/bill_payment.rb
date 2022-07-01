@@ -97,22 +97,40 @@ class BillPayment < ApplicationRecord
   scope :smart_reserve,
         -> { joins(:bill).where(bills: { reserve_mode: 'smart' }) }
 
-  scope :in_reserve_window,
+  # All Bill payments, regardless of paid/unpaid/errored/canceled
+  #  status in the parent account's bill reserve window.
+  scope :in_reserve_window, -> { joins(:account).where(<<~SQL) }
+      due_date BETWEEN 
+        CURRENT_DATE - '30 days'::INTERVAL 
+        AND CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
+    SQL
+
+  # Bill payments that can be used to calculate a user's
+  #  total $ target to satisfy all unpaid payments in
+  #  their bill reserve window
+  scope :for_reserve_target,
+        -> {
+          in_reserve_window.not_canceled.not_skipped.unpaid.where(
+            status: [
+              ::BillPayment::PENDING_STATUS,
+              ::BillPayment::PROCESSED_STATUS,
+              ::BillPayment::ERROR_STATUS
+            ]
+          )
+        }
+
+  # Bill payments that will be shown to users viewing their
+  #  upcoming bill payments in their Bill Reserve
+  scope :for_reserve_list,
         ->(include_skipped: true) {
-          joins(:account)
-            .where(
-              canceled_at: nil,
-              status: [
-                ::BillPayment::PENDING_STATUS,
-                ::BillPayment::PROCESSED_STATUS,
-                ::BillPayment::ERROR_STATUS,
-                include_skipped ? ::BillPayment::SKIPPED_STATUS : nil
-              ].compact,
-              transaction_appeared_at: nil
-            )
-            .where(<<~SQL)
-              due_date <= CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
-            SQL
+          in_reserve_window.not_canceled.unpaid.where(
+            status: [
+              ::BillPayment::PENDING_STATUS,
+              ::BillPayment::PROCESSED_STATUS,
+              ::BillPayment::ERROR_STATUS,
+              include_skipped ? ::BillPayment::SKIPPED_STATUS : nil
+            ].compact
+          )
         }
 
   after_create :run_predictions
