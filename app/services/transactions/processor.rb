@@ -163,7 +163,9 @@ module Transactions
       return if account.initially_funded_at?
 
       if transactions.direct_deposit.not_microdeposit.exists?
-        Limits::UpdateVirtualCardLimitJob.perform_later(account_id: account.id)
+        Limits::UpdateVirtualCardLimitJob
+          .set(wait_until: 1.minute.from_now)
+          .perform_later(account_id: account.id)
       elsif transactions.not_microdeposit.exists?
         Limits::UpdateVirtualCardLimitJob
           .set(wait: 12.hours)
