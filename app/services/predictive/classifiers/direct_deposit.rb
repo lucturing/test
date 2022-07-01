@@ -17,7 +17,8 @@ module Predictive
       end
 
       def matches?
-        tx.original_category == CATEGORY_KEY
+        tx.original_category == CATEGORY_KEY &&
+          tx.amount_in_cents > Tran::MICRODEPOSIT_THRESHOLD
       end
     end
   end
