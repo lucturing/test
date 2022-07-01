@@ -32,7 +32,7 @@ module Resolvers
             .where(account_id: account_ids_to_query)
             .joins(:bill_payments)
             .merge(
-              ::BillPayment.in_reserve_window(
+              ::BillPayment.for_reserve_list(
                 include_skipped: app_version_supports_skipped_bills?
               )
             )
