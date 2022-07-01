@@ -76,5 +76,6 @@ module Types
       argument :transaction_id, ID, required: false
     end
     field :schedule, [GraphQL::Types::ISO8601Date], null: true
+    field :reserve_mode, String, null: true
   end
 end
