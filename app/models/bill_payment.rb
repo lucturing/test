@@ -98,7 +98,7 @@ class BillPayment < ApplicationRecord
         -> { joins(:bill).where(bills: { reserve_mode: 'smart' }) }
 
   scope :in_reserve_window,
-        -> {
+        ->(include_skipped: true) {
           joins(:account)
             .where(
               canceled_at: nil,
@@ -106,12 +106,12 @@ class BillPayment < ApplicationRecord
                 ::BillPayment::PENDING_STATUS,
                 ::BillPayment::PROCESSED_STATUS,
                 ::BillPayment::ERROR_STATUS,
-                ::BillPayment::SKIPPED_STATUS
-              ],
+                include_skipped ? ::BillPayment::SKIPPED_STATUS : nil
+              ].compact,
               transaction_appeared_at: nil
             )
             .where(<<~SQL)
-              due_date <= CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL 
+              due_date <= CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
             SQL
         }
 
