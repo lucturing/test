@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_06_30_171747) do
+ActiveRecord::Schema.define(version: 2022_07_01_161549) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -287,6 +287,19 @@ ActiveRecord::Schema.define(version: 2022_06_30_171747) do
     t.string "signup_modality"
     t.datetime "invited_partner_at"
     t.datetime "claimed_invitation_at"
+    t.string "branch_3p"
+    t.string "branch_channel"
+    t.string "branch_feature"
+    t.string "branch_campaign"
+    t.string "branch_ad_set_id"
+    t.string "branch_ad_set_name"
+    t.string "branch_campaign_id"
+    t.string "branch_publisher_name"
+    t.string "branch_ad_account_id"
+    t.string "branch_ad_partner_id"
+    t.string "branch_ad_partner_name"
+    t.string "branch_ad_format"
+    t.string "branch_campaign_type"
     t.index ["external_id"], name: "index_analytics_profiles_on_external_id", unique: true
     t.index ["user_id", "sync_target"], name: "index_analytics_profiles_on_user_id_and_sync_target", unique: true
     t.index ["user_id"], name: "index_analytics_profiles_on_user_id"
@@ -572,6 +585,40 @@ ActiveRecord::Schema.define(version: 2022_06_30_171747) do
     t.index ["from_type", "from_id"], name: "index_bills_on_from"
     t.index ["source_id"], name: "index_bills_on_source_id"
     t.index ["source_type", "source_id"], name: "index_bills_on_source_type_and_source_id"
+  end
+
+  create_table "branch_orphaned_attributions", force: :cascade do |t|
+    t.string "jc_user_id"
+    t.string "aaid"
+    t.string "idfa"
+    t.string "android_id"
+    t.string "ip"
+    t.string "branch_3p"
+    t.string "branch_channel"
+    t.string "branch_feature"
+    t.string "branch_campaign"
+    t.string "branch_ad_set_id"
+    t.string "branch_ad_set_name"
+    t.string "branch_campaign_id"
+    t.string "branch_publisher_name"
+    t.string "branch_ad_account_id"
+    t.string "branch_ad_partner_id"
+    t.string "branch_ad_partner_name"
+    t.string "branch_ad_format"
+    t.string "branch_campaign_type"
+    t.string "brand"
+    t.string "build"
+    t.string "model"
+    t.string "browser"
+    t.string "region"
+    t.string "country"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["aaid"], name: "index_branch_orphaned_attributions_on_aaid"
+    t.index ["android_id"], name: "index_branch_orphaned_attributions_on_android_id"
+    t.index ["idfa"], name: "index_branch_orphaned_attributions_on_idfa"
+    t.index ["ip"], name: "index_branch_orphaned_attributions_on_ip"
+    t.index ["jc_user_id"], name: "index_branch_orphaned_attributions_on_jc_user_id"
   end
 
   create_table "canary_ignores", force: :cascade do |t|
@@ -1001,6 +1048,14 @@ ActiveRecord::Schema.define(version: 2022_06_30_171747) do
     t.index ["from"], name: "index_cx_emails_on_from"
     t.index ["root_email_id"], name: "index_cx_emails_on_root_email_id"
     t.index ["sender_type", "sender_id"], name: "index_cx_emails_on_sender_type_and_sender_id"
+  end
+
+  create_table "data_events", force: :cascade do |t|
+    t.string "source", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "processed_at", precision: 6
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "decryption_logs", force: :cascade do |t|
