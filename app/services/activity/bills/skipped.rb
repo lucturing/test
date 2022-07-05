@@ -13,11 +13,14 @@ module Activity
       end
 
       def process
-        return unless bill_payment&.canceled? && payee&.name.present?
+        unless (bill_payment&.canceled? || bill_payment&.skipped?) &&
+                 payee&.name.present?
+          return
+        end
 
         title = "#{payee.name} bill skipped"
         alert_body =
-          "#{bill_payment.canceler.first_name} skipped your #{
+          "#{skipper.first_name} skipped your #{
             payee.name
           } bill due on #{bill_payment.due_date.to_s(:month_and_day)}."
 
@@ -35,6 +38,10 @@ module Activity
 
       def process_async
         process
+      end
+
+      def skipper
+        bill_payment.skipped_by || bill_payment.canceler
       end
     end
   end

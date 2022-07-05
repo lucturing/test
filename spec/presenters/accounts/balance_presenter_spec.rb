@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::BalancePresenter do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, bill_reserve_window_days: 14) }
   let(:user) { account.users.first }
   let(:counterparty) { create :counterparty, :ach, creator: user }
   let(:goal) do
@@ -26,6 +26,7 @@ RSpec.describe Accounts::BalancePresenter do
       :autopay,
       :skip_payment_creation,
       creator: account.users.first,
+      day_one: 1.day.from_now.day,
       from: account,
       account: account,
       reserve_mode: 'smart'
@@ -36,6 +37,7 @@ RSpec.describe Accounts::BalancePresenter do
       :bill,
       :autopay,
       :skip_payment_creation,
+      day_one: 1.days.from_now.day,
       creator: account.users.first,
       from: counterparty,
       account: account,
@@ -74,6 +76,7 @@ RSpec.describe Accounts::BalancePresenter do
   let!(:paid_in_range_bp) do
     create(
       :bill_payment,
+      :paid,
       account: account,
       amount_in_cents: 234,
       due_date: 1.week.ago,

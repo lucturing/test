@@ -1,3 +1,4 @@
+# TO BE DEPRECATED - bills will be skipped rather than canceled going forward
 module Mutations
   class DeleteBillPayment < BaseMutation
     description 'Cancels a bill payment'
@@ -19,7 +20,9 @@ module Mutations
 
       bp =
         BillPayment.find_by(
-          id: id, account_id: current_user.accounts.pluck(:id), canceled_at: nil
+          id: id,
+          account_id: current_user.accounts.pluck(:id),
+          canceled_at: nil
         )
 
       unless bp
@@ -49,22 +52,32 @@ module Mutations
         log_event(
           name: 'bill-payment-deleted',
           source: 'Mutations::DeleteBillPayment',
-          data: { id: bp.id }
+          data: {
+            id: bp.id
+          }
         )
-        bp.account.users.where.not(id: current_user.id).each do |partner|
-          ActivityEvent.create!(
-            event: Activity::Bills::Skipped::EVENT,
-            user: partner,
-            meta: { id: bp.id }
-          )
-        end
+        bp
+          .account
+          .users
+          .where.not(id: current_user.id)
+          .each do |partner|
+            ActivityEvent.create!(
+              event: Activity::Bills::Skipped::EVENT,
+              user: partner,
+              meta: {
+                id: bp.id
+              }
+            )
+          end
 
         OpenStruct.new(bill_payment: bp, errors: [])
       else
         log_event(
           name: 'bill-payment-deletion-failed',
           source: 'Mutations::DeleteBillPayment',
-          data: { id: bp.id }
+          data: {
+            id: bp.id
+          }
         )
         OpenStruct.new(
           bill_payment: bp,
