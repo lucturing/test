@@ -26,6 +26,7 @@
 #  status                            :string           default("pending")
 #  transaction_appeared_at           :date
 #  user_edited_amount                :boolean          default(FALSE)
+#  user_skipped_at                   :datetime
 #  created_at                        :datetime         not null
 #  updated_at                        :datetime         not null
 #  account_id                        :integer          not null
@@ -35,6 +36,7 @@
 #  deprecated_creator_id             :integer
 #  deprecated_from_id                :integer
 #  deprecated_tp_id                  :string
+#  skipped_by_id                     :bigint
 #
 # Indexes
 #
@@ -47,6 +49,7 @@
 #  index_bill_payments_on_counterparty_notified_at  (counterparty_notified_at)
 #  index_bill_payments_on_due_date                  (due_date)
 #  index_bill_payments_on_payable                   (payable)
+#  index_bill_payments_on_skipped_by_id             (skipped_by_id)
 #  index_bill_payments_on_status                    (status)
 #  index_bill_payments_on_transaction_appeared_at   (transaction_appeared_at)
 #
@@ -57,7 +60,30 @@ FactoryBot.define do
     association(:account)
     due_date { Date.current + 1.week }
 
-    trait :check do
+    trait :skipped do
+      user_skipped_at { Time.current }
+      skipped_by { bill&.creator || account.users.last }
+      status { BillPayment.statuses[:skipped] }
+    end
+
+    trait :canceled do
+      canceled_at { Time.current }
+      canceler { bill&.creator || account.users.last }
+      status { BillPayment.statuses[:canceled] }
+    end
+
+    trait :paid do
+      transaction_appeared_at { Time.current }
+      status { BillPayment.statuses[:completed] }
+    end
+
+    trait :errored do
+      error_message { 'Ruh-roh' }
+      status { BillPayment.statuses[:errored] }
+    end
+
+    trait :payable do
+      payable { true }
     end
   end
 end

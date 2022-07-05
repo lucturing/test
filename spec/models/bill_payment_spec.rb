@@ -26,6 +26,7 @@
 #  status                            :string           default("pending")
 #  transaction_appeared_at           :date
 #  user_edited_amount                :boolean          default(FALSE)
+#  user_skipped_at                   :datetime
 #  created_at                        :datetime         not null
 #  updated_at                        :datetime         not null
 #  account_id                        :integer          not null
@@ -35,6 +36,7 @@
 #  deprecated_creator_id             :integer
 #  deprecated_from_id                :integer
 #  deprecated_tp_id                  :string
+#  skipped_by_id                     :bigint
 #
 # Indexes
 #
@@ -47,6 +49,7 @@
 #  index_bill_payments_on_counterparty_notified_at  (counterparty_notified_at)
 #  index_bill_payments_on_due_date                  (due_date)
 #  index_bill_payments_on_payable                   (payable)
+#  index_bill_payments_on_skipped_by_id             (skipped_by_id)
 #  index_bill_payments_on_status                    (status)
 #  index_bill_payments_on_transaction_appeared_at   (transaction_appeared_at)
 #
@@ -55,10 +58,10 @@ require 'rails_helper'
 RSpec.describe BillPayment, :include_vault_client, type: :model do
   let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
-  let(:bcp) { create(:bill_counterparty, account: account) }
   let(:bill) do
     create(
       :bill,
+      creator: user,
       frequency: 'monthly',
       day_one: 10.days.from_now.day,
       account: account
@@ -74,6 +77,88 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         id: bp.id
       )
       described_class.enqueue_eligible_for_processing
+    end
+  end
+
+  describe 'complex scopes' do
+    let(:bill) do
+      -> do
+        create(
+          :bill,
+          :skip_payment_creation,
+          creator: user,
+          frequency: 'monthly',
+          day_one: 10.days.from_now.day,
+          account: account
+        )
+      end
+    end
+    let!(:bp) {}
+    let!(:unpaid_in_window) do
+      create :bill_payment,
+             due_date: 1.day.from_now,
+             account: account,
+             bill: bill.()
+    end
+    let!(:unpaid_out_of_window) do
+      create :bill_payment,
+             due_date: 40.days.from_now,
+             account: account,
+             bill: bill.()
+    end
+    let!(:paid_in_window) do
+      create :bill_payment,
+             :paid,
+             due_date: 2.days.from_now,
+             account: account,
+             bill: bill.()
+    end
+    let!(:skipped_in_window) do
+      create :bill_payment,
+             :skipped,
+             due_date: 2.days.from_now,
+             account: account,
+             bill: bill.()
+    end
+    let!(:canceled_in_window) do
+      create :bill_payment,
+             :canceled,
+             due_date: 1.day.from_now,
+             account: account,
+             bill: bill.()
+    end
+
+    let!(:errored_in_window) do
+      create :bill_payment,
+             :errored,
+             due_date: 2.days.ago,
+             account: account,
+             bill: bill.()
+    end
+
+    describe '.for_reserve_target' do
+      it 'doesnt return paid, canceled, skipped, or due outside the reserve window bill payments' do
+        expect(described_class.for_reserve_target).to contain_exactly(
+          unpaid_in_window
+        )
+      end
+    end
+
+    describe '.for_reserve_list' do
+      it 'doesnt return paid, canceled, or due outside the reserve window bill payments' do
+        expect(described_class.for_reserve_list).to contain_exactly(
+          unpaid_in_window,
+          skipped_in_window
+        )
+      end
+
+      context 'skipped is excluded' do
+        it 'doesnt return skipped, paid, canceled, or due outside the reserve window bill payments' do
+          expect(
+            described_class.for_reserve_list(include_skipped: false)
+          ).to contain_exactly(unpaid_in_window)
+        end
+      end
     end
   end
 
@@ -281,36 +366,120 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
   end
 
-  describe '#autopay?' do
-    pending
-  end
-
-  describe '#eligible_for_remediation?' do
-    pending
-  end
-
-  describe '#set_bill_idempotency_key' do
-    pending
-  end
-
   describe '#mark_canceled' do
     pending
   end
 
-  describe '#update_from_tp' do
+  describe '#mark_skipped' do
     pending
   end
 
-  describe '#canceled?' do
-    pending
-  end
+  describe '#update_payment_information' do
+    # let(:account) do
+    #   create(:account, :with_limits, bill_reserve_window_days: 30)
+    # end
+    # let(:bill) do
+    #   create(
+    #     :bill,
+    #     frequency: 'weekly',
+    #     day_one: 10.days.from_now.day,
+    #     account: account
+    #   )
+    # end
+    # let!(:completed) { bill.bill_payments.first.tap(&:completed!) }
+    # let(:pending) { bill.bill_payments.pending }
+    context 'amount changed' do
+      it 'bill payments to the new amount' do
+        expect do
+          bp.update_payment_information(
+            amount_in_cents: 9999_00,
+            user_edited: true
+          )
+        end.to(
+          change { bp.reload.values_at(:amount_in_cents, :user_edited_amount) }
+            .to([9999_00, true])
+        )
+      end
 
-  describe '#tp_params' do
-    pending
-  end
+      context 'autopay is enabled on parent bill' do
+        let(:bill) do
+          create(
+            :bill,
+            :autopay,
+            creator: user,
+            frequency: 'monthly',
+            day_one: 10.days.from_now.day,
+            account: account
+          )
+        end
 
-  describe '#update_amount_and_reissue' do
-    pending
+        it 'updates the related transfer' do
+          expect do
+            bp.update_payment_information(
+              amount_in_cents: 200_00,
+              user_edited: true
+            )
+          end.to(change { bp.transfer.reload.amount_in_cents })
+        end
+      end
+    end
+
+    context 'autopay enabled on parent bill' do
+      let(:counterparty) do
+        create(:counterparty, :ach, account: account, creator: user)
+      end
+      before do
+        bill.update(autopay: true, from: account, counterparty: counterparty)
+      end
+
+      it 'creates transfers for all upcoming bill payments' do
+        expect do
+          bp.update_payment_information(
+            amount_in_cents: 200_00,
+            user_edited: true
+          )
+        end.to(
+          change { [bp.reload.payable, bp.reload.transfer.present?] }
+            .from([false, false])
+            .to([true, true])
+        )
+      end
+    end
+
+    context 'autopay disabled on parent bill' do
+      let!(:bill) do
+        create(
+          :bill,
+          :autopay,
+          creator: user,
+          frequency: 'monthly',
+          day_one: 10.days.from_now.day,
+          account: account
+        )
+      end
+      before do
+        bp
+        bill.update(
+          autopay: false,
+          from: account,
+          counterparty:
+            create(:counterparty, :ach, creator: account.users.first)
+        )
+      end
+
+      it 'cancels the transfers for all pending bill payments' do
+        expect do
+          bp.update_payment_information(
+            amount_in_cents: 200_00,
+            user_edited: true
+          )
+        end.to(
+          change { [bp.reload.payable, bp.reload.transfer.status] }
+            .from([true, 'hold'])
+            .to([false, 'canceled'])
+        )
+      end
+    end
   end
 
   describe '#run_predictions' do

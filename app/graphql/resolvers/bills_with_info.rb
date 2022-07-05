@@ -10,6 +10,7 @@ module Resolvers
 
     def resolve(filter: 'upcoming', account_ids: [])
       return ::Bill.none unless current_user
+
       user_account_ids = current_user.accounts.pluck(:id)
       account_ids_to_query =
         if account_ids.present?
@@ -28,18 +29,10 @@ module Resolvers
           ::Bill
             .where(account_id: account_ids_to_query)
             .joins(:bill_payments)
-            .where(
-              bill_payments: {
-                canceled_at: nil,
-                status: [
-                  ::BillPayment::PENDING_STATUS,
-                  ::BillPayment::PROCESSED_STATUS,
-                  ::BillPayment::ERROR_STATUS
-                ],
-                transaction_appeared_at: nil,
-                due_date:
-                  1.month.ago.to_date..accounts.last.bill_reserve_window_end
-              }
+            .merge(
+              ::BillPayment.for_reserve_list(
+                include_skipped: app_version_supports_skipped_bills?
+              )
             )
             .distinct(:id)
       end
@@ -107,6 +100,21 @@ module Resolvers
         end
       end
       bills
+    end
+
+    private
+
+    def app_version_supports_skipped_bills?
+      @app_version_supports_skipped_bills ||=
+        Users::AppVersionGate.new(
+          required_version: app_version_with_skip_support,
+          user_version: current_app_version
+        ).access_permitted?
+    end
+
+    def app_version_with_skip_support
+      @app_version_with_skip_support ||=
+        ENV.fetch('APP_VERSION_WITH_SKIP_SUPPORT', nil)
     end
   end
 end

@@ -42,12 +42,7 @@ module Bills
     end
 
     def payments_in_reserve_window
-      account
-        .bill_payments
-        .not_canceled
-        .unpaid
-        .where(due_date: 1.month.ago.to_date..account.bill_reserve_window_end)
-        .where.not(bill_id: nil)
+      account.bill_payments.for_reserve_target.where.not(bill_id: nil)
     end
   end
 end

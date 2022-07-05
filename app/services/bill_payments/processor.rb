@@ -23,6 +23,7 @@ module BillPayments
     private
 
     def handle_payable
+      return true if bill_payment.skipped?
       validate_bill
       transfer = xfer_creator.create
       if transfer&.persisted?
@@ -47,27 +48,7 @@ module BillPayments
 
     def xfer_creator
       @xfer_creator ||=
-        Transfers::Creator.new(
-          user: bill.creator,
-          data: {
-            amount_in_cents: bill_payment.amount_in_cents,
-            from_type: bill.from_type,
-            from_id: bill.from_id,
-            to_type: 'Counterparty',
-            to_id: bill.counterparty_id,
-            process_on: bill_payment.due_date,
-            source: bill_payment,
-            memo: bill.creator.name,
-            context: PaySomeone::Query::CONTEXT,
-            notes: bill.notes,
-            service:
-              if bill.counterparty.check?
-                Transfer::ON_DEMAND_SERVICE
-              else
-                Transfer::DEFAULT_SERVICE
-              end
-          }
-        )
+        Transfers::Creator.new(**bill_payment.autopay_transfer_creation_params)
     end
 
     def log_error(e)

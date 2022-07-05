@@ -1,5 +1,5 @@
 - ct = @digest.comments.count
-container{style="background-color: #F8F8F8;"}
+container
   
 
   row

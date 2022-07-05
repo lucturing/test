@@ -1,5 +1,9 @@
 module Mutations
   class BaseMutation < GraphQL::Schema::RelayClassicMutation
+    def current_app_version
+      @context[:app_version]
+    end
+
     def current_user
       context[:current_user]
     end
