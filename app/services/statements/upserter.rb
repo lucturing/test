@@ -21,6 +21,7 @@ module Statements
     end
 
     def process
+      return false if account.closed?
       if Statement.exists?(
            account: account,
            date: statement_date,
