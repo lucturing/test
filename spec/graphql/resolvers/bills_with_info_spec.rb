@@ -35,7 +35,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
       name: 'Schmerizon'
     )
   end
-  let(:context) { { current_user: user } }
+  let(:context) { { current_user: user, app_version: app_version } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end
@@ -45,8 +45,14 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
       { 'name' => 'bogus', 'amountInCents' => 0 }
     ]
   end
+  let(:app_version) { '4.1.5' }
 
-  before { bill_info.update(data: new_bill_info_state) }
+  before do
+    bill_info.update(data: new_bill_info_state)
+    allow(ENV).to receive(:fetch)
+      .with('APP_VERSION_WITH_SKIP_SUPPORT', nil)
+      .and_return('4.1.5')
+  end
 
   describe '#resolve' do
     context 'without an authenticated user' do
@@ -108,13 +114,56 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
         expect(subject.resolve.to_a.map(&:id)).to eq %w[bill-info-Rent/Mortgage]
       end
 
-      it 'returns bills with skipped payments' do
-        weekly_autopay_bill.next_bill_payment.mark_skipped(skipped_by: user)
-        expect(subject.resolve.to_a.map(&:id)).to eq [
-             bill.id,
-             weekly_autopay_bill.id,
-             'bill-info-Rent/Mortgage'
-           ]
+      context 'users app supports skipped payments' do
+        let(:app_version) { '4.1.5' }
+
+        it 'returns bills with only skipped payments' do
+          weekly_autopay_bill.bill_payments.map do |billp|
+            billp.mark_skipped(skipped_by: user)
+          end
+
+          expect(subject.resolve.to_a.map(&:id)).to eq [
+               bill.id,
+               weekly_autopay_bill.id,
+               'bill-info-Rent/Mortgage'
+             ]
+        end
+      end
+
+      context 'supported app version unset' do
+        let(:app_version) { '4.1.5' }
+
+        before do
+          allow(ENV).to receive(:fetch)
+            .with('APP_VERSION_WITH_SKIP_SUPPORT', nil)
+            .and_return(nil)
+        end
+
+        it 'does not return bills with only skipped payments' do
+          weekly_autopay_bill.bill_payments.map do |billp|
+            billp.mark_skipped(skipped_by: user)
+          end
+
+          expect(subject.resolve.to_a.map(&:id)).to eq [
+               bill.id,
+               'bill-info-Rent/Mortgage'
+             ]
+        end
+      end
+
+      context 'users app does not support skipped payments' do
+        let(:app_version) { '4.1.4' }
+
+        it 'does not return bills with only skipped payments' do
+          weekly_autopay_bill.bill_payments.map do |billp|
+            billp.mark_skipped(skipped_by: user)
+          end
+
+          expect(subject.resolve.to_a.map(&:id)).to eq [
+               bill.id,
+               'bill-info-Rent/Mortgage'
+             ]
+        end
       end
     end
   end

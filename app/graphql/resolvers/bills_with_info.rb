@@ -1,7 +1,5 @@
 module Resolvers
   class BillsWithInfo < BaseResolver
-    APP_VERSION_WITH_SKIP_SUPPORT = '4.1.5'
-
     argument :filter,
              String,
              required: false,
@@ -109,9 +107,14 @@ module Resolvers
     def app_version_supports_skipped_bills?
       @app_version_supports_skipped_bills ||=
         Users::AppVersionGate.new(
-          required_version: APP_VERSION_WITH_SKIP_SUPPORT,
+          required_version: app_version_with_skip_support,
           user_version: current_app_version
         ).access_permitted?
+    end
+
+    def app_version_with_skip_support
+      @app_version_with_skip_support ||=
+        ENV.fetch('APP_VERSION_WITH_SKIP_SUPPORT', nil)
     end
   end
 end
