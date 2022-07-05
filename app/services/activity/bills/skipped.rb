@@ -20,7 +20,7 @@ module Activity
 
         title = "#{payee.name} bill skipped"
         alert_body =
-          "#{bill_payment.canceler.first_name} skipped your #{
+          "#{skipper.first_name} skipped your #{
             payee.name
           } bill due on #{bill_payment.due_date.to_s(:month_and_day)}."
 
@@ -38,6 +38,10 @@ module Activity
 
       def process_async
         process
+      end
+
+      def skipper
+        bill_payment.skipped_by || bill_payment.canceler
       end
     end
   end
