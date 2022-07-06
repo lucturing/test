@@ -39,6 +39,7 @@ module Bills
 
       backdate_source_trans
       process_payments if bill.autopay?
+      update_cached_schedule
       @payments
     end
 
@@ -117,6 +118,10 @@ module Bills
       @payments.each do |payment|
         BillPayments::Processor.new(bill_payment: payment).process
       end
+    end
+
+    def update_cached_schedule
+      bill.update!(cached_schedule: payment_schedule)
     end
   end
 end

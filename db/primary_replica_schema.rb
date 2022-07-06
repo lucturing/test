@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_07_06_141834) do
+ActiveRecord::Schema.define(version: 2022_07_06_170440) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -581,6 +581,8 @@ ActiveRecord::Schema.define(version: 2022_07_06_141834) do
     t.string "from_type"
     t.bigint "from_id"
     t.string "reserve_mode", default: "smart", null: false
+    t.jsonb "cached_schedule", default: []
+    t.string "emoji", default: "🦄", null: false
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"

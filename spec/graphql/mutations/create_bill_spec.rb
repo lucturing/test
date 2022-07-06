@@ -11,6 +11,7 @@ describe Mutations::CreateBill do
 
   let(:args) do
     {
+      emoji: '🌝',
       amount_in_cents: 10_000,
       frequency: 'monthly',
       day_one: 1,
@@ -87,6 +88,7 @@ describe Mutations::CreateBill do
         createBill(input: $input) {
           bill {
             id
+            emoji
             amountInCents
             frequency
             account {
@@ -118,6 +120,7 @@ describe Mutations::CreateBill do
       GRAPHQL
     let(:args) do
       {
+        emoji: '🍁',
         amount_in_cents: 10_000,
         frequency: 'monthly',
         day_one: 1,
@@ -138,27 +141,31 @@ describe Mutations::CreateBill do
 
     it 'should return the expected response' do
       bill = response.data.dig('createBill', 'bill')
-      expect(bill).to be_present
-      expect(bill['id']).to_not eq nil
-      expect(bill['amountInCents']).to eq 10_000
-      expect(bill['frequency']).to eq 'monthly'
-      expect(bill.dig('account', 'id')).to eq account.id.to_s
-      expect(
-        bill['billPayments'].select { |pmt|
-          Date.parse(pmt['dueDate']) > Date.current
-        }.length
-      ).to eq 1
-      expect(bill['splitData']).to eq [
-           { 'userId' => user.id.to_s, 'percentage' => 73 },
-           { 'userId' => partner.id.to_s, 'percentage' => 27 }
-         ]
-      expect(bill['source']['id']).to eq trans.id.to_s
-      expect(response.data['createBill']['sourceTx']['id']).to eq trans.id.to_s
-      expect(
-        response.data['createBill']['sourceTx']['billPaymentId']
-      ).to_not eq nil
-      bp = bill['billPayments'].first
-      expect(bill['associatableBillPayments']).to eq [{ 'id' => bp['id'] }]
+      bill_record = Bill.find(response.data.dig('createBill', 'bill', 'id'))
+      bp = bill_record.bill_payments.first
+      bp2 = bill_record.bill_payments.second
+
+      expect(bill).to eq(
+        'id' => bill_record.id.to_s,
+        'emoji' => '🍁',
+        'frequency' => 'monthly',
+        'amountInCents' => 10_000,
+        'account' => {
+          'id' => account.id.to_s
+        },
+        'billPayments' => [
+          { 'dueDate' => bp.due_date.to_s, 'id' => bp.id.to_s },
+          { 'dueDate' => bp2.due_date.to_s, 'id' => bp2.id.to_s }
+        ],
+        'splitData' => [
+          { 'userId' => user.id.to_s, 'percentage' => 73 },
+          { 'userId' => partner.id.to_s, 'percentage' => 27 }
+        ],
+        'source' => {
+          'id' => trans.id.to_s
+        },
+        'associatableBillPayments' => [{ 'id' => bp.id.to_s }]
+      )
     end
   end
 end

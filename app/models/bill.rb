@@ -7,9 +7,11 @@
 #  amount_in_cents                 :integer          not null
 #  autopay                         :boolean          default(FALSE)
 #  autopay_enabled_at              :datetime
+#  cached_schedule                 :jsonb
 #  day_one                         :integer          not null
 #  day_two                         :integer
 #  deleted_at                      :datetime
+#  emoji                           :string           default("🦄"), not null
 #  frequency                       :string           default("monthly"), not null
 #  from_type                       :string
 #  month_one                       :integer
@@ -148,7 +150,8 @@ class Bill < ApplicationRecord
   end
 
   def schedule
-    Bills::PaymentCreator.new(bill: self).payment_schedule
+    cached_schedule.presence ||
+      Bills::PaymentCreator.new(bill: self).payment_schedule
   end
 
   def not_user_canceled_upcoming_payments

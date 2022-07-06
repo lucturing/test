@@ -10,6 +10,10 @@ module Mutations
     argument :month_two, Integer, required: false
     argument :name, String, required: false
     argument :notes, String, required: false
+    argument :emoji,
+             String,
+             required: false,
+             description: 'An unicode emoji representing the bill'
     argument :split_data,
              String,
              required: false,
