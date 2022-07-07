@@ -44,11 +44,9 @@ describe Resolvers::Goals do
 
     context 'with an authenticated user' do
       it 'returns all goals a user has' do
-        expect(subject.resolve(filter: 'all')).to eq [
-             goal,
-             soft_archived_goal,
-             archived_goal
-           ]
+        expect(subject.resolve(filter: 'all')).to(
+          match_array [goal, soft_archived_goal, archived_goal]
+        )
       end
 
       it 'returns soft archived goals' do
