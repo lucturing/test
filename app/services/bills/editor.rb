@@ -51,6 +51,7 @@ module Bills
           month_one: data.month_one.presence,
           month_two: data.month_two.presence,
           notes: data.notes.presence,
+          emoji: data.emoji.presence,
           amount_basis: data.amount_basis.presence,
           name: data.name&.squish.presence,
           autopay: data.autopay,

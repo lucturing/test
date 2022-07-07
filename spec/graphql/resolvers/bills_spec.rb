@@ -40,6 +40,7 @@ describe Resolvers::Bills do
         query bills($transactionId: ID) {
           bills {
             id
+            emoji
             associatableBillPayments(transactionId: $transactionId) {
               id
             }
@@ -51,7 +52,15 @@ describe Resolvers::Bills do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
-        expect(response.data['bills'][0]['id']).to eq bill.id.to_s
+        expect(response.data['bills']).to contain_exactly(
+          {
+            'id' => bill.id.to_s,
+            'emoji' => bill.emoji,
+            'associatableBillPayments' => [
+              { 'id' => bill.next_bill_payment.id.to_s }
+            ]
+          }
+        )
       end
     end
   end

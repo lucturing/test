@@ -7,9 +7,11 @@
 #  amount_in_cents                 :integer          not null
 #  autopay                         :boolean          default(FALSE)
 #  autopay_enabled_at              :datetime
+#  cached_schedule                 :jsonb
 #  day_one                         :integer          not null
 #  day_two                         :integer
 #  deleted_at                      :datetime
+#  emoji                           :string           default("🦄"), not null
 #  frequency                       :string           default("monthly"), not null
 #  from_type                       :string
 #  month_one                       :integer
@@ -72,6 +74,13 @@ RSpec.describe Bill, type: :model do
   end
 
   describe '#create_upcoming_payments' do
+    before do
+      # support Bill#schedule delegating to PaymentCreator for schedule
+      allow(Bills::PaymentCreator).to receive(:new)
+        .with(bill: bill)
+        .and_call_original
+    end
+
     it 'is called on create' do
       expect(bill).to receive(:create_upcoming_payments)
       bill.save
@@ -84,6 +93,14 @@ RSpec.describe Bill, type: :model do
         bill: bill
       ).and_return creator
       bill.save
+    end
+
+    it 'regenerates a cached schedule on the bill' do
+      expected = bill.schedule.map(&:to_s)
+
+      expect { bill.save }.to(
+        change { bill.cached_schedule }.from([]).to(expected)
+      )
     end
   end
 end

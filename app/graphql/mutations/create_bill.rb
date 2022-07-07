@@ -68,6 +68,10 @@ module Mutations
              String,
              required: false,
              description: 'Any notes about the bill'
+    argument :emoji,
+             String,
+             required: false,
+             description: 'An unicode emoji representing the bill'
     argument :original_bill_id,
              ID,
              required: false,
