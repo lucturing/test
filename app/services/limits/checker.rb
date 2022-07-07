@@ -168,7 +168,7 @@ module Limits
       @fake ||=
         if limit_type == 'mrdc'
           CheckDeposit.new(
-            account: from,
+            account: from.is_a?(Account) ? from : from.account,
             amount_in_cents: amount_in_cents,
             created_at: date
           )

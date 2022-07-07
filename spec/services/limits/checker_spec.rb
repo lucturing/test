@@ -107,6 +107,38 @@ RSpec.describe Limits::Checker do
       end
     end
 
+    context 'for a check deposit' do
+      let(:limit_type) { 'mrdc' }
+
+      # checks use the #from as the source
+      let(:to) { create(:goal, creator: account.users.first, account: account) }
+      let(:from) { to }
+
+      it 'does not return errors if the amount will not exceed limit' do
+        binding.pry
+        expect(subject.errors).to be_empty
+      end
+
+      it 'returns errors if the amount will exceed limit' do
+        create(
+          :check_deposit,
+          account: account,
+          amount_in_cents: 100000_00,
+          to: to,
+          creator: user,
+          status: 'sent'
+        )
+        expect(subject.errors).to eq(
+          [
+            {
+              amount_in_cents:
+                "Sorry, this is over your check deposit limit for #{date}."
+            }
+          ]
+        )
+      end
+    end
+
     context 'for a wire' do
       let(:limit_type) { 'wire' }
       let(:to) { create(:counterparty, :wire, creator: user) }
