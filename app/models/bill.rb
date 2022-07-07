@@ -146,7 +146,7 @@ class Bill < ApplicationRecord
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self).process
-    end
+    end.tap { update!(cached_schedule: schedule) }
   end
 
   def schedule

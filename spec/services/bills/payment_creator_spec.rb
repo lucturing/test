@@ -28,15 +28,6 @@ RSpec.describe Bills::PaymentCreator do
       allow(bill).to receive(:create_upcoming_payments).and_return true
     end
 
-    it 'regenerates a cached schedule on the bill' do
-      bill.save
-      expected = bill.schedule.map(&:to_s)
-
-      expect { described_class.new(bill: bill).process }.to(
-        change { bill.reload.cached_schedule }.from([]).to(expected)
-      )
-    end
-
     context 'with a bill source' do
       let(:tx) { create(:tran, account: account) }
 
