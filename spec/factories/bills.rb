@@ -49,7 +49,7 @@ FactoryBot.define do
     association(:creator, :with_account, factory: :user)
     account { creator.accounts.first }
     starts_on { Date.current }
-    name { 'Bill' }
+    name { Faker::Marketing.buzzwords }
     amount_in_cents { 100 }
     day_one { 1 }
     frequency { 'monthly' }
@@ -59,6 +59,12 @@ FactoryBot.define do
       after(:build) do |bp|
         bp.define_singleton_method(:create_upcoming_payments) { true }
       end
+    end
+
+    trait :weekly do
+      day_one { Date.tomorrow.wday }
+      frequency { 'weekly' }
+      starts_on { Date.current }
     end
 
     trait :autopay do

@@ -2,7 +2,15 @@ module Resolvers
   class BillReserveIndex < BaseResolver
     type Types::BillReserveIndexType, null: true
 
-    def resolve; end
+    argument :account_id, ID, required: true
+
+    def resolve(account_id:)
+      return nil unless current_user
+
+      account = current_user.accounts.find_by(id: account_id)
+
+      BillReservePresenter.new(account: account).to_h
+    end
 
     private
   end

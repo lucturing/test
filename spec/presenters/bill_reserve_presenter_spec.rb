@@ -24,7 +24,7 @@ RSpec.describe BillReservePresenter do
   end
 
   describe '#present' do
-    let(:result) { described_class.new(user: user, account: account).present }
+    let(:result) { described_class.new(account: account).present }
 
     describe 'total reserve & target' do
       it 'delegates to the account' do

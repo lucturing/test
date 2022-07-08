@@ -1,5 +1,5 @@
 class BillReservePresenter
-  attr_accessor :user, :account
+  attr_accessor :account
 
   self::Result =
     Struct.new(
@@ -17,9 +17,15 @@ class BillReservePresenter
       :upcoming_bill_payments
     )
 
-  def initialize(user:, account:)
-    @user = user
+  def initialize(account:)
     @account = account
+  end
+
+  def to_h
+    present.to_h.tap do |result|
+      result[:smart_reserve] = result[:smart_reserve].to_h
+      result[:flex_reserve] = result[:flex_reserve].to_h
+    end
   end
 
   def present
@@ -35,11 +41,11 @@ class BillReservePresenter
   private
 
   def total_reserve_balance_in_cents
-    account.balances.bill_reserve_balance
+    account&.balances&.bill_reserve_balance
   end
 
   def total_reserve_target_in_cents
-    account.balances.bill_reserve_target_balance
+    account&.balances&.bill_reserve_target_balance
   end
 
   def schedule
@@ -51,21 +57,21 @@ class BillReservePresenter
 
   def smart_reserve
     Reserve.new(
-      account.balances.smart_reserve_balance,
-      account.balances.smart_reserve_target,
-      account.bill_payments.smart_reserve.for_reserve_list
+      account&.balances&.smart_reserve_balance,
+      account&.balances&.smart_reserve_target,
+      account&.bill_payments&.smart_reserve&.for_reserve_list
     )
   end
 
   def flex_reserve
     Reserve.new(
-      account.balances.manual_reserve_balance,
-      account.balances.manual_reserve_target,
-      account.bill_payments.manual_reserve.for_reserve_list
+      account&.balances&.manual_reserve_balance,
+      account&.balances&.manual_reserve_target,
+      account&.bill_payments&.manual_reserve&.for_reserve_list
     )
   end
 
   def bills
-    @bills ||= ::Bill.where(account: account).not_deleted
+    @bills ||= account ? ::Bill.where(account: account).not_deleted : []
   end
 end
