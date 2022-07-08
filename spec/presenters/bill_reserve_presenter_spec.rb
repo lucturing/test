@@ -160,7 +160,7 @@ RSpec.describe BillReservePresenter do
                  creator: user,
                  frequency: :monthly,
                  starts_on: 1.day.ago,
-                 day_one: Date.current.mday,
+                 day_one: 1.day.from_now.mday,
                  emoji: '🍐'
         end
 
@@ -169,7 +169,7 @@ RSpec.describe BillReservePresenter do
                  creator: user,
                  frequency: :weekly,
                  starts_on: 1.day.ago,
-                 day_one: 1,
+                 day_one: 1.day.from_now.wday,
                  emoji: '🤖'
         end
 
