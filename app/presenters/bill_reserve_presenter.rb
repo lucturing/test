@@ -14,7 +14,7 @@ class BillReservePresenter
     Struct.new(
       :reserve_balance_in_cents,
       :reserve_target_in_cents,
-      :upcoming_bill_payments
+      :upcoming_bills
     )
 
   def initialize(account:)
@@ -59,7 +59,7 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.smart_reserve_balance,
       account&.balances&.smart_reserve_target,
-      account&.bill_payments&.smart_reserve&.for_reserve_list
+      smart_bills
     )
   end
 
@@ -67,11 +67,24 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.manual_reserve_balance,
       account&.balances&.manual_reserve_target,
-      account&.bill_payments&.manual_reserve&.for_reserve_list
+      bills.manual
     )
   end
 
   def bills
-    @bills ||= account ? ::Bill.where(account: account).not_deleted : []
+    @bills ||=
+      if account
+        ::Bill
+          .joins(:bill_payments)
+          .where(account: account)
+          .not_deleted
+          .distinct
+      else
+        Bill.none
+      end
+  end
+
+  def smart_bills
+    bills.smart.merge(account&.bill_payments&.smart_reserve&.for_reserve_list)
   end
 end

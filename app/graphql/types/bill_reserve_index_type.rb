@@ -10,7 +10,7 @@ module Types
     class BillReserveIndexSubReserveType < BaseObject
       field :reserve_balance_in_cents, Integer, null: true
       field :reserve_target_in_cents, Integer, null: true
-      field :upcoming_bill_payments, [Types::BillPaymentType], null: true
+      field :upcoming_bills, [Types::BillType], null: true
     end
 
     field :total_reserve_balance_in_cents, Integer, null: true

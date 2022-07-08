@@ -41,13 +41,13 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             flex_reserve: {
               reserve_balance_in_cents: 0,
               reserve_target_in_cents: 0,
-              upcoming_bill_payments: []
+              upcoming_bills: []
             },
             schedule: [],
             smart_reserve: {
               reserve_balance_in_cents: 0,
               reserve_target_in_cents: 0,
-              upcoming_bill_payments: []
+              upcoming_bills: []
             },
             total_reserve_balance_in_cents: 0,
             total_reserve_target_in_cents: 0
@@ -94,7 +94,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             flex_reserve: {
               reserve_balance_in_cents: 400,
               reserve_target_in_cents: 1400,
-              upcoming_bill_payments: weekly_bill.bill_payments.for_reserve_list
+              upcoming_bills: [weekly_bill]
             },
             schedule: [
               *weekly_bill.schedule.map do |d|
@@ -107,8 +107,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             smart_reserve: {
               reserve_balance_in_cents: 600,
               reserve_target_in_cents: 600,
-              upcoming_bill_payments:
-                monthly_bill.bill_payments.for_reserve_list
+              upcoming_bills: [monthly_bill]
             },
             total_reserve_balance_in_cents: 1000,
             total_reserve_target_in_cents: 2000
@@ -164,14 +163,14 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             smartReserve {
               reserveBalanceInCents
               reserveTargetInCents
-              upcomingBillPayments {
+              upcomingBills {
                 id
               }
             }
             flexReserve {
               reserveBalanceInCents
               reserveTargetInCents
-              upcomingBillPayments {
+              upcomingBills {
                 id
               }
             }
@@ -196,11 +195,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             'flexReserve' => {
               'reserveBalanceInCents' => 400,
               'reserveTargetInCents' => 1400,
-              'upcomingBillPayments' =>
-                weekly_bill
-                  .bill_payments
-                  .for_reserve_list
-                  .map { |bp| { 'id' => bp.id.to_s } }
+              'upcomingBills' => [{ 'id' => weekly_bill.id.to_s }]
             },
             'schedule' => [
               *weekly_bill.schedule.map do |d|
@@ -213,11 +208,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             'smartReserve' => {
               'reserveBalanceInCents' => 600,
               'reserveTargetInCents' => 600,
-              'upcomingBillPayments' =>
-                monthly_bill
-                  .bill_payments
-                  .for_reserve_list
-                  .map { |bp| { 'id' => bp.id.to_s } }
+              'upcomingBills' => [{ 'id' => monthly_bill.id.to_s }]
             },
             'totalReserveBalanceInCents' => 1000,
             'totalReserveTargetInCents' => 2000

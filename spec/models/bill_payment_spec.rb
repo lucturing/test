@@ -56,7 +56,7 @@
 require 'rails_helper'
 
 RSpec.describe BillPayment, :include_vault_client, type: :model do
-  let(:account) { create(:account, :with_limits) }
+  let(:account) { create(:account, :with_limits, bill_reserve_window_days: 14) }
   let(:user) { account.users.first }
   let(:bill) do
     create(
@@ -77,6 +77,125 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         id: bp.id
       )
       described_class.enqueue_eligible_for_processing
+    end
+  end
+
+  describe '#in_reserve_window?' do
+    context 'payment in account reserve window' do
+      let(:bp) do
+        create :bill_payment,
+               account: account,
+               due_date: Date.current,
+               bill: bill
+      end
+
+      it 'is true' do
+        expect(bp.in_reserve_window?).to be true
+      end
+    end
+
+    context 'payment prior to account reserve window' do
+      let(:bp) do
+        create :bill_payment,
+               account: account,
+               due_date: 31.days.ago,
+               bill: bill
+      end
+
+      it 'is false' do
+        expect(bp.in_reserve_window?).to be false
+      end
+    end
+
+    context 'payment beyond end of account reserve window' do
+      let(:bp) do
+        create :bill_payment,
+               account: account,
+               due_date: 15.days.from_now,
+               bill: bill
+      end
+
+      it 'is false' do
+        expect(bp.in_reserve_window?).to be false
+      end
+    end
+  end
+
+  describe '#reserved_in_cents' do
+    before do
+      allow(Accounts::BalancePresenter).to receive(:new) do
+        instance_double(
+          'Accounts::BalancePresenter',
+          present: OpenStruct.new(checking_balance: checking_balance)
+        )
+      end
+    end
+
+    let(:bill) do
+      create(
+        :bill,
+        :autopay,
+        reserve_mode: :smart,
+        creator: user,
+        frequency: 'monthly',
+        day_one: 10.days.from_now.mday,
+        account: account,
+        amount_in_cents: amount_in_cents
+      )
+    end
+    let!(:bp) { bill.bill_payments.first }
+    let(:checking_balance) { 1000 }
+    let(:amount_in_cents) { 100 }
+
+    context 'smart bill' do
+      context 'payment in reserve window' do
+        let!(:preceding_payment) do
+          create :bill_payment,
+                 account: account,
+                 due_date: Date.current,
+                 amount_in_cents: 200,
+                 bill: create(:bill, :skip_payment_creation)
+        end
+
+        context 'account balance - preceding bill payment amounts is sufficient' do
+          it 'returns the bill payments amount in cents' do
+            expect(bp.reserved_in_cents).to eq(100)
+          end
+        end
+
+        context 'account balance - preceding bill payment amounts is insufficient' do
+          let(:checking_balance) { 225 }
+
+          it 'returns the remainder of checking balance' do
+            expect(bp.reserved_in_cents).to eq(25)
+          end
+
+          context 'due on the same day' do
+            let!(:preceding_payment) do
+              create :bill_payment,
+                     account: account,
+                     due_date: 10.days.from_now,
+                     amount_in_cents: 200,
+                     created_at: 1.day.ago,
+                     bill: create(:bill, :skip_payment_creation)
+            end
+
+            it 'allocates $ to earliest created bill first for due date conflicts' do
+              expect(preceding_payment.due_date).to eq(bp.due_date)
+              expect(preceding_payment.reserved_in_cents).to eq 200
+              expect(bp.reserved_in_cents).to eq 25
+            end
+          end
+        end
+      end
+
+      context 'payment outside of reserve window' do
+        before { bp.update!(due_date: 15.days.from_now) }
+
+        it 'returns 0' do
+          expect(bp.reserved_in_cents).to eq(0)
+        end
+      end
     end
   end
 

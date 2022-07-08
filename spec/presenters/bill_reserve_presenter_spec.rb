@@ -116,7 +116,6 @@ RSpec.describe BillReservePresenter do
             end,
             *weekly_bill.schedule.map { |date| { due_date: date, emoji: '🤖' } }
           ]
-
           expect(result.schedule).to match_array expected
         end
       end
@@ -128,12 +127,12 @@ RSpec.describe BillReservePresenter do
           expect(result.smart_reserve.to_h).to eq(
             reserve_balance_in_cents: 600,
             reserve_target_in_cents: 600,
-            upcoming_bill_payments: []
+            upcoming_bills: []
           )
           expect(result.flex_reserve.to_h).to eq(
             reserve_balance_in_cents: 400,
             reserve_target_in_cents: 1400,
-            upcoming_bill_payments: []
+            upcoming_bills: []
           )
         end
       end
@@ -143,12 +142,12 @@ RSpec.describe BillReservePresenter do
           expect(result.smart_reserve.to_h).to eq(
             reserve_balance_in_cents: 600,
             reserve_target_in_cents: 600,
-            upcoming_bill_payments: []
+            upcoming_bills: []
           )
           expect(result.flex_reserve.to_h).to eq(
             reserve_balance_in_cents: 400,
             reserve_target_in_cents: 1400,
-            upcoming_bill_payments: []
+            upcoming_bills: []
           )
         end
       end
@@ -177,16 +176,12 @@ RSpec.describe BillReservePresenter do
           expect(result.smart_reserve).to have_attributes(
             reserve_balance_in_cents: 600,
             reserve_target_in_cents: 600,
-            upcoming_bill_payments:
-              a_collection_containing_exactly(
-                *weekly_bill.bill_payments.first(3)
-              )
+            upcoming_bills: a_collection_containing_exactly(weekly_bill)
           )
           expect(result.flex_reserve).to have_attributes(
             reserve_balance_in_cents: 400,
             reserve_target_in_cents: 1400,
-            upcoming_bill_payments:
-              a_collection_containing_exactly(monthly_bill.bill_payments.first)
+            upcoming_bills: a_collection_containing_exactly(monthly_bill)
           )
         end
       end

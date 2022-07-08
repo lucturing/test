@@ -440,7 +440,36 @@ class BillPayment < ApplicationRecord
     }
   end
 
+  def reserved_in_cents
+    return 0 unless bill.present?
+
+    if bill.smart_reserve?
+      in_reserve_window? && !skipped? ? available_smart_reserve_balance : 0
+    else
+      bill.bill_reserve&.balance_in_cents || 0
+    end
+  end
+
+  def in_reserve_window?
+    account.bill_reserve_window.cover? due_date
+  end
+
   private
+
+  def available_smart_reserve_balance
+    preceding_payment_amount =
+      account
+        .bill_payments
+        .for_reserve_target
+        .where('due_date <= ?', due_date)
+        .where.not(id: id)
+        .select { |bp| bp.due_date != due_date || bp.created_at < created_at }
+        .sum(&:amount_in_cents)
+    [
+      account.balances.checking_balance - preceding_payment_amount,
+      amount_in_cents
+    ].min
+  end
 
   def update_transfer_notes
     transfer.update(notes: memo) if transfer.present? && transfer.notes != memo
