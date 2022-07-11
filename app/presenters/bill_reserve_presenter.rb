@@ -74,9 +74,10 @@ class BillReservePresenter
   def bills
     @bills ||=
       if account
-        ::Bill
-          .joins(:bill_payments)
-          .where(account: account)
+        account
+          .bills
+          .includes(:next_bill_payment)
+          .joins(:next_bill_payment)
           .not_deleted
           .distinct
       else
@@ -85,6 +86,18 @@ class BillReservePresenter
   end
 
   def smart_bills
-    bills.smart.merge(account&.bill_payments&.smart_reserve&.for_reserve_list)
+    bills
+      .smart
+      .merge(smart_bill_payments_in_reserve_window)
+      .each do |bill|
+        # Pre-populate sibling bills to speed things up
+        bill.next_bill_payment.sibling_payments_in_reserve_window =
+          smart_bill_payments_in_reserve_window
+      end
+  end
+
+  def smart_bill_payments_in_reserve_window
+    @smart_bill_payments_in_reserve_window ||=
+      account&.bill_payments&.smart_reserve&.for_reserve_list
   end
 end

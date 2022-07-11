@@ -165,6 +165,10 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
               reserveTargetInCents
               upcomingBills {
                 id
+                nextBillPayment {
+                  dueDate
+                  reservedInCents
+                }
               }
             }
             flexReserve {
@@ -172,6 +176,10 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
               reserveTargetInCents
               upcomingBills {
                 id
+                nextBillPayment {
+                  dueDate
+                  reservedInCents
+                }
               }
             }
           }
@@ -195,7 +203,16 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             'flexReserve' => {
               'reserveBalanceInCents' => 400,
               'reserveTargetInCents' => 1400,
-              'upcomingBills' => [{ 'id' => weekly_bill.id.to_s }]
+              'upcomingBills' => [
+                {
+                  'id' => weekly_bill.id.to_s,
+                  'nextBillPayment' => {
+                    'dueDate' => weekly_bill.next_bill_payment.due_date.to_s,
+                    'reservedInCents' =>
+                      weekly_bill.next_bill_payment.reserved_in_cents
+                  }
+                }
+              ]
             },
             'schedule' => [
               *weekly_bill.schedule.map do |d|
@@ -208,7 +225,16 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             'smartReserve' => {
               'reserveBalanceInCents' => 600,
               'reserveTargetInCents' => 600,
-              'upcomingBills' => [{ 'id' => monthly_bill.id.to_s }]
+              'upcomingBills' => [
+                {
+                  'id' => monthly_bill.id.to_s,
+                  'nextBillPayment' => {
+                    'dueDate' => monthly_bill.next_bill_payment.due_date.to_s,
+                    'reservedInCents' =>
+                      monthly_bill.next_bill_payment.reserved_in_cents
+                  }
+                }
+              ]
             },
             'totalReserveBalanceInCents' => 1000,
             'totalReserveTargetInCents' => 2000

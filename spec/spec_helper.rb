@@ -65,15 +65,3 @@ RSpec::Matchers.define :be_a_valid_uuid do
 end
 
 RSpec::Matchers.alias_matcher :a_valid_uuid, :be_a_valid_uuid
-
-RSpec::Matchers.define :match_hash do |expected|
-  match { |actual| Hashdiff.best_diff(expected, actual).blank? }
-  failure_message { |actual| <<~MSG }
-      expected that 
-      #{actual} 
-      would match 
-      #{expected}
-      but it has these differences: 
-      #{Hashdiff.best_diff(expected, actual)}
-    MSG
-end
