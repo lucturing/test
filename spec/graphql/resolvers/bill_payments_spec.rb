@@ -91,7 +91,7 @@ describe Resolvers::BillPayments do
             {
               'id' => pmt.id.to_s,
               'amountInCents' => pmt.amount_in_cents,
-              'amountInCents' => 0, # no account balance so no reserve for you
+              'reservedInCents' => 0, # no account balance so no reserve for you
               'sourceSynced' => false,
               'billCounterparty' => {
                 'id' => bcp.id.to_s
