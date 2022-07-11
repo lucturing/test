@@ -125,9 +125,8 @@ class CardEvent < ApplicationRecord
 
   # Dont put this in CardEvents::Processor - it runs multiple times
   def assess_fee
-    if eligible_fee_type != Fee::NONE_KEY && !skip_fees
-      fee = InternalAdjustments::ChargeCreator.new(source: self).process
-      fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
-    end
+    return if eligible_fee_type == Fee::NONE_KEY || skip_fees
+    fee = InternalAdjustments::ChargeCreator.new(source: self).process
+    fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
   end
 end
