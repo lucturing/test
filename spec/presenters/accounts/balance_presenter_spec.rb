@@ -128,6 +128,10 @@ RSpec.describe Accounts::BalancePresenter do
            savings_balance: 850_00,
            checking_balance: 150_00,
            available_checking_balance: 127_66,
+           smart_reserve_balance: 234,
+           smart_reserve_target: 234,
+           manual_reserve_balance: 766,
+           manual_reserve_target: 2000,
            bill_reserve_target_balance: upcoming_bill_amt,
            bill_reserve_balance:
              upcoming_bp.amount_in_cents + bill_reserve.balance_in_cents,
