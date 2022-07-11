@@ -9,7 +9,7 @@
 #  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
-#  eligible_fee_type        :string
+#  eligible_fee_type        :string           default("none"), not null
 #  enriched_at              :datetime
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
@@ -18,6 +18,7 @@
 #  network_created_at       :datetime
 #  owner_notified_at        :datetime
 #  processor                :string
+#  skip_fees                :boolean          default(FALSE), not null
 #  status                   :string           not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -88,17 +89,6 @@ RSpec.describe CardEvent, type: :model do
     end
   end
 
-  describe '#eligible_for_potential_fee?' do
-    it 'returns true if its an out of network atm fee' do
-      subject.update(atm_network_fee_in_cents: 500)
-      expect(subject.eligible_for_potential_fee?).to eq true
-    end
-
-    it 'returns false for normal things' do
-      expect(subject.eligible_for_potential_fee?).to eq false
-    end
-  end
-
   describe '#assess_fee' do
     it 'is called on create' do
       ce = build(:card_event)
@@ -107,7 +97,8 @@ RSpec.describe CardEvent, type: :model do
     end
 
     it 'generates a charge and enqueues the charging when a fee is needed' do
-      expect(subject).to receive(:eligible_for_potential_fee?).and_return true
+      subject.atm_network_fee_in_cents = 500
+      subject.set_fee_type
       fee = build(:internal_adjustment)
       expect(fee).to receive(:process)
       charger = InternalAdjustments::ChargeCreator.new(source: subject)
@@ -118,8 +109,17 @@ RSpec.describe CardEvent, type: :model do
       subject.assess_fee
     end
 
+    it 'skips charging the fee when instructed to skip' do
+      subject.atm_network_fee_in_cents = 500
+      subject.skip_fees = true
+      subject.set_fee_type
+      expect(subject.eligible_fee_type).to_not eq 'none'
+      expect(InternalAdjustments::ChargeCreator).to_not receive(:new)
+      subject.assess_fee
+    end
+
     it 'doesnt do any charging if not eligible' do
-      expect(subject).to receive(:eligible_for_potential_fee?).and_return false
+      subject.eligible_fee_type = 'none'
       expect(InternalAdjustments::ChargeCreator).to_not receive(:new)
       subject.assess_fee
     end

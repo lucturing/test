@@ -476,10 +476,8 @@ RSpec.describe Transactions::Processor do
 
         it 'triggers an upserter job immediately' do
           expect { subject.process }.to have_enqueued_job(
-              Limits::UpdateVirtualCardLimitJob
-            )
-            .with(account_id: account.id)
-            .at(:no_wait)
+            Limits::UpdateVirtualCardLimitJob
+          ).with(account_id: account.id)
         end
       end
 

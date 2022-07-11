@@ -9,7 +9,7 @@
 #  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
-#  eligible_fee_type        :string
+#  eligible_fee_type        :string           default("none"), not null
 #  enriched_at              :datetime
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
@@ -18,6 +18,7 @@
 #  network_created_at       :datetime
 #  owner_notified_at        :datetime
 #  processor                :string
+#  skip_fees                :boolean          default(FALSE), not null
 #  status                   :string           not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -92,12 +93,20 @@ class CardEvent < ApplicationRecord
   scope :out_of_network_atm, -> { where('atm_network_fee_in_cents > 0') }
   scope :in_network_atm, -> { where(atm_network_fee_in_cents: 0) }
 
+  before_create :set_fee_type
   after_create :assess_fee
+
+  delegate :account, to: :card
 
   STATUS_CODES.map do |code, key|
     define_method "#{code}?" do
       status == key
     end
+  end
+
+  def set_fee_type
+    self.eligible_fee_type =
+      is_out_of_network_atm? ? Fee::OUT_OF_NETWORK_ATM_KEY : Fee::NONE_KEY
   end
 
   def merchant_location
@@ -110,22 +119,15 @@ class CardEvent < ApplicationRecord
     decline_reason.in?(NOTIFIABLE_DECLINE_REASONS)
   end
 
-  def eligible_for_potential_fee?
-    is_out_of_network_atm?
-  end
-
   def is_out_of_network_atm?
     atm_network_fee_in_cents.present? && atm_network_fee_in_cents > 0
   end
 
-  def in_network_atm?
-    atm_network_fee_in_cents == 0
-  end
-
   # Dont put this in CardEvents::Processor - it runs multiple times
   def assess_fee
-    return unless eligible_for_potential_fee?
-    fee = InternalAdjustments::ChargeCreator.new(source: self).process
-    fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
+    if eligible_fee_type != Fee::NONE_KEY && !skip_fees
+      fee = InternalAdjustments::ChargeCreator.new(source: self).process
+      fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
+    end
   end
 end

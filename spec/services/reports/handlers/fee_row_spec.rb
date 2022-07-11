@@ -40,7 +40,7 @@ RSpec.describe Reports::Handlers::FeeRow do
           'To ID' => internal_account.id,
           'To Mask' => internal_account.mask,
           'Amount' => '$3.00',
-          'Code' => 'wire_fee',
+          'Code' => Fee::WIRE_KEY,
           'Source Type' => 'Transfer',
           'Processed At' => adj.processing_completed_at.to_date
         }

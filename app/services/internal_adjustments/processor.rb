@@ -103,7 +103,7 @@ module InternalAdjustments
 
     def check_for_initial_errors
       @processing_interruptor =
-        if ia.code == 'out_of_network_atm_fee'
+        if ia.code == Fee::OUT_OF_NETWORK_ATM_KEY
           ProcessingInterruptors::OutOfNetworkAtmFee
         else
           ProcessingInterruptors::General

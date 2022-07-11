@@ -20,13 +20,11 @@ RSpec.describe InternalAdjustments::ChargeCreator do
 
   describe '::FEES' do
     it 'has the proper amount for wires' do
-      expect(InternalAdjustments::ChargeCreator::FEES[:wire_fee]).to eq 20_00
+      expect(Fee::FEES[:wire_fee]).to eq 20_00
     end
 
     it 'has the proper amount for out of network atms' do
-      expect(
-        InternalAdjustments::ChargeCreator::FEES[:out_of_network_atm_fee]
-      ).to eq 2_50
+      expect(Fee::FEES[:out_of_network_atm_fee]).to eq 2_50
     end
   end
 
@@ -66,7 +64,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
         to: internal_account,
         amount_in_cents: 2000,
         creator: Admin.system_account,
-        code: 'wire_fee',
+        code: Fee::WIRE_KEY,
         idempotency_key: "wire_fee-Transfer-#{source.id}"
       )
     end
@@ -74,14 +72,14 @@ RSpec.describe InternalAdjustments::ChargeCreator do
 
   describe '#chargable_amount' do
     it 'returns the correct amount for a wire_fee' do
-      expect(subject).to receive(:type_code).and_return :wire_fee
+      expect(subject).to receive(:type_code).and_return Fee::WIRE_KEY
       expect(subject.chargable_amount).to eq 2000
     end
   end
 
   describe '#type_code' do
     it 'returns wire_fee when appropriate' do
-      expect(subject.type_code).to eq :wire_fee
+      expect(subject.type_code).to eq 'wire_fee'
     end
 
     it 'returns oon ATM when appropriate' do
@@ -89,7 +87,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
         described_class.new(
           source: build(:card_event, atm_network_fee_in_cents: 500)
         )
-      expect(charger.type_code).to eq :out_of_network_atm_fee
+      expect(charger.type_code).to eq 'out_of_network_atm_fee'
     end
   end
 end

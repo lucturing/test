@@ -39,7 +39,7 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
       end
 
       context 'wire fee' do
-        let(:code) { 'wire_fee' }
+        let(:code) { Fee::WIRE_KEY }
 
         it 'returns the correct name' do
           expect(subject.name).to eq 'Zeta Wire Fee'

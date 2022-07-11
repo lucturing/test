@@ -37,18 +37,18 @@ class InternalAdjustment < ApplicationRecord
   CHARGE_OFF_CODE = 'account_close_charge_off'
 
   LIST =
-    %w[
-      wire_fee
-      wire_return
-      atm_return
-      other
-      account_close_charge_off
-      interest_disbursement
-      referral_conversion_referrer
-      referral_conversion_referred
-      marketing_promo
-      out_of_network_atm_fee
-    ].map(&:freeze)
+    (
+      %w[
+        wire_return
+        atm_return
+        other
+        account_close_charge_off
+        interest_disbursement
+        referral_conversion_referrer
+        referral_conversion_referred
+        marketing_promo
+      ] + [Fee::WIRE_KEY, Fee::OUT_OF_NETWORK_ATM_KEY]
+    ).map(&:freeze)
 
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true
