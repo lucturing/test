@@ -37,6 +37,23 @@ RSpec.describe InternalAdjustments::Processor do
       expect(subject.errors).to eq [{ ia: 'Has already been processed' }]
     end
 
+    it 'cancels the IA and stops if there is an interruption' do
+      card_event = create(:card_event, tran: nil)
+      ia.update(source: card_event, code: 'out_of_network_atm_fee')
+      expect(subject.process).to eq nil
+      expect(subject.errors).to eq [
+           {
+             interruption:
+               'CardEvent does not have associated transaction data to fact check charge-ability.'
+           }
+         ]
+      expect(ia.reload.status).to eq 'canceled'
+      expect(ia.canceled_at).to be_present
+      expect(
+        ia.error_message
+      ).to eq 'CardEvent does not have associated transaction data to fact check charge-ability.'
+    end
+
     it 'sets the processing initiated time' do
       allow(Transfers::Processor).to receive_message_chain(:new, :process)
       expect(ia.processing_initiated_at).to eq nil

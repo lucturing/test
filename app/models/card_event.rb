@@ -9,6 +9,7 @@
 #  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
+#  eligible_fee_type        :string
 #  enriched_at              :datetime
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
@@ -32,12 +33,13 @@
 #
 # Indexes
 #
-#  index_card_events_on_card_id        (card_id)
-#  index_card_events_on_external_id    (external_id) UNIQUE
-#  index_card_events_on_merchant_id    (merchant_id)
-#  index_card_events_on_trace_id       (trace_id)
-#  index_card_events_on_tran_event_id  (tran_event_id)
-#  index_card_events_on_tran_id        (tran_id)
+#  index_card_events_on_card_id            (card_id)
+#  index_card_events_on_eligible_fee_type  (eligible_fee_type)
+#  index_card_events_on_external_id        (external_id) UNIQUE
+#  index_card_events_on_merchant_id        (merchant_id)
+#  index_card_events_on_trace_id           (trace_id)
+#  index_card_events_on_tran_event_id      (tran_event_id)
+#  index_card_events_on_tran_id            (tran_id)
 #
 class CardEvent < ApplicationRecord
   # Message types: https://developers.treasuryprime.com/docs/card-event#message-types
@@ -52,6 +54,7 @@ class CardEvent < ApplicationRecord
   REFUND_AUTH = 'refund-auth-request'
   REFUND_AUTH_REVERSAL = 'refund-auth-reversal'
   FORCE_CAPTURE = 'force-capture' # undocumented; refers to a withdrawal
+  MINS_TILL_FEE_CAPTURE = 10
 
   STATUS_CODES = {
     denied: 'denied',
@@ -81,8 +84,15 @@ class CardEvent < ApplicationRecord
   belongs_to :merchant, optional: true
   belongs_to :card, optional: true
   has_one :user, through: :card
+  has_many :internal_adjustments, as: :source
 
   alias_attribute :original_name, :clean_name
+
+  scope :atm, -> { where.not(atm_network_fee_in_cents: nil) }
+  scope :out_of_network_atm, -> { where('atm_network_fee_in_cents > 0') }
+  scope :in_network_atm, -> { where(atm_network_fee_in_cents: 0) }
+
+  after_create :assess_fee
 
   STATUS_CODES.map do |code, key|
     define_method "#{code}?" do
@@ -98,5 +108,24 @@ class CardEvent < ApplicationRecord
 
   def notifiable?
     decline_reason.in?(NOTIFIABLE_DECLINE_REASONS)
+  end
+
+  def eligible_for_potential_fee?
+    is_out_of_network_atm?
+  end
+
+  def is_out_of_network_atm?
+    atm_network_fee_in_cents.present? && atm_network_fee_in_cents > 0
+  end
+
+  def in_network_atm?
+    atm_network_fee_in_cents == 0
+  end
+
+  # Dont put this in CardEvents::Processor - it runs multiple times
+  def assess_fee
+    return unless eligible_for_potential_fee?
+    fee = InternalAdjustments::ChargeCreator.new(source: self).process
+    fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
   end
 end

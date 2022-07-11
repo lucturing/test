@@ -1,11 +1,11 @@
 module InternalAdjustments
   class Processor
-    attr_reader :ia, :errors, :xfer, :book_only
+    attr_reader :ia, :errors, :xfer, :book_only, :processing_interruptor
 
     def initialize(ia:, book_only: true)
       @ia = ia
       @book_only = book_only
-      @errors = []
+      check_for_initial_errors
     end
 
     def xfer
@@ -26,13 +26,11 @@ module InternalAdjustments
     end
 
     def process
-      if ia.in_processing? || ia.completed_processing?
-        @errors << { ia: 'Has already been processed' }
-        return nil
-      end
-
-      if ia.canceled?
-        @errors << { ia: 'Was previously canceled' }
+      # do not continue if there are errors present
+      if @errors.present?
+        if @errors.map(&:keys).flatten.include?(:interruption)
+          ia.cancel(reason: @errors.map(&:values).flatten.join(', '))
+        end
         return nil
       end
 
@@ -99,6 +97,21 @@ module InternalAdjustments
           end
         return nil
       end
+    end
+
+    private
+
+    def check_for_initial_errors
+      @processing_interruptor =
+        if ia.code == 'out_of_network_atm_fee'
+          ProcessingInterruptors::OutOfNetworkAtmFee
+        else
+          ProcessingInterruptors::General
+        end.new(ia: ia)
+
+      # process for things to interrupt, and if errors are present, stop
+      processing_interruptor.process
+      @errors = processing_interruptor.errors
     end
   end
 end

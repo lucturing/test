@@ -58,6 +58,7 @@ RSpec.describe InternalAdjustment, type: :model do
                     referral_conversion_referrer
                     referral_conversion_referred
                     marketing_promo
+                    out_of_network_atm_fee
                   ]
     end
   end

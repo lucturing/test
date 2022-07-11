@@ -18,6 +18,18 @@ RSpec.describe InternalAdjustments::ChargeCreator do
 
   let(:subject) { described_class.new(source: source) }
 
+  describe '::FEES' do
+    it 'has the proper amount for wires' do
+      expect(InternalAdjustments::ChargeCreator::FEES[:wire_fee]).to eq 20_00
+    end
+
+    it 'has the proper amount for out of network atms' do
+      expect(
+        InternalAdjustments::ChargeCreator::FEES[:out_of_network_atm_fee]
+      ).to eq 2_50
+    end
+  end
+
   describe '#new' do
     it 'requires the source but not a creator' do
       expect { described_class.new }.to raise_error ArgumentError
@@ -70,6 +82,14 @@ RSpec.describe InternalAdjustments::ChargeCreator do
   describe '#type_code' do
     it 'returns wire_fee when appropriate' do
       expect(subject.type_code).to eq :wire_fee
+    end
+
+    it 'returns oon ATM when appropriate' do
+      charger =
+        described_class.new(
+          source: build(:card_event, atm_network_fee_in_cents: 500)
+        )
+      expect(charger.type_code).to eq :out_of_network_atm_fee
     end
   end
 end

@@ -1,6 +1,6 @@
 module InternalAdjustments
   class ChargeCreator
-    FEES = { wire_fee: 2000 }
+    FEES = { wire_fee: 2000, out_of_network_atm_fee: 250 }
 
     attr_reader :source, :creator, :ia, :errors
 
@@ -41,7 +41,14 @@ module InternalAdjustments
     end
 
     def type_code
-      @type_code ||= source.is_a?(Transfer) && source.wire? ? :wire_fee : nil
+      @type_code ||=
+        if source.is_a?(Transfer) && source.wire?
+          :wire_fee
+        elsif source.is_a?(CardEvent) && source.is_out_of_network_atm?
+          :out_of_network_atm_fee
+        else
+          nil
+        end
     end
 
     def ia

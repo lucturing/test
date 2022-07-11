@@ -86,6 +86,13 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
           end
         end
 
+        context 'out of network atm fee' do
+          let(:code) { 'out_of_network_atm_fee' }
+          it 'returns the correct name' do
+            expect(subject.name).to eq 'Out-of-network ATM fee'
+          end
+        end
+
         context 'other' do
           let(:code) { 'other' }
 
