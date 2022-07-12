@@ -1,6 +1,11 @@
 module InternalAdjustments
   class Processor
-    attr_reader :ia, :errors, :xfer, :book_only, :processing_interruptor
+    attr_reader :ia,
+                :errors,
+                :xfer,
+                :book_only,
+                :processing_interruptor,
+                :amount_adjuster
 
     def initialize(ia:, book_only: true)
       @ia = ia
@@ -33,6 +38,8 @@ module InternalAdjustments
         end
         return nil
       end
+
+      run_adjustments
 
       ikey =
         begin
@@ -112,6 +119,16 @@ module InternalAdjustments
       # process for things to interrupt, and if errors are present, stop
       processing_interruptor.process
       @errors = processing_interruptor.errors
+    end
+
+    def run_adjustments
+      @amount_adjuster =
+        if ia.code == Fee::OUT_OF_NETWORK_ATM_KEY
+          AmountAdjusters::OutOfNetworkAtmFee
+        else
+          AmountAdjusters::General
+        end.new(ia: ia)
+      amount_adjuster.process
     end
   end
 end
