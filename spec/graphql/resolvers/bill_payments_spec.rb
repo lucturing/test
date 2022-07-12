@@ -52,6 +52,7 @@ describe Resolvers::BillPayments do
           billPayments(context: $context, limit: $limit) {
             id
             amountInCents
+            reservedInCents
             transfer {
               id
               status
@@ -90,6 +91,7 @@ describe Resolvers::BillPayments do
             {
               'id' => pmt.id.to_s,
               'amountInCents' => pmt.amount_in_cents,
+              'reservedInCents' => 0, # no account balance so no reserve for you
               'sourceSynced' => false,
               'billCounterparty' => {
                 'id' => bcp.id.to_s
