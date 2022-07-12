@@ -75,6 +75,14 @@ class Bill < ApplicationRecord
   belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments
   has_one :bill_reserve
+  has_one :next_bill_payment,
+          -> {
+            not_canceled
+              .not_skipped
+              .order(due_date: :asc)
+              .where('due_date >= ?', Date.current)
+          },
+          class_name: BillPayment.name
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
 
@@ -194,15 +202,6 @@ class Bill < ApplicationRecord
     else
       Bills::PaymentCreator.new(bill: self, reissue: true).process
     end
-  end
-
-  def next_bill_payment
-    bill_payments
-      .not_canceled
-      .not_skipped
-      .where('due_date >= ?', Date.current)
-      .order(:due_date)
-      .first
   end
 
   def next_autopay_bill_payment

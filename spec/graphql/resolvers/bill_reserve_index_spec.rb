@@ -1,0 +1,246 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::BillReserveIndex, :include_vault_client do
+  let(:account) { create(:account, :with_limits, bill_reserve_window_days: 30) }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
+
+  let(:bill) do
+    ->(**kwargs) do
+      create(
+        :bill,
+        creator: user,
+        account: account,
+        starts_on: Date.yesterday,
+        **kwargs
+      )
+    end
+  end
+
+  let(:context) { { current_user: user } }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
+
+  describe '#resolve' do
+    context 'without an authenticated user' do
+      it 'returns an empty response' do
+        expect(
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(account_id: account.id)
+        ).to be nil
+      end
+    end
+
+    context 'with an authenticated user' do
+      it 'returns expected response' do
+        expect(subject.resolve(account_id: account.id).to_h).to eq(
+          {
+            flex_reserve: {
+              reserve_balance_in_cents: 0,
+              reserve_target_in_cents: 0,
+              upcoming_bills: []
+            },
+            schedule: [],
+            smart_reserve: {
+              reserve_balance_in_cents: 0,
+              reserve_target_in_cents: 0,
+              upcoming_bills: []
+            },
+            total_reserve_balance_in_cents: 0,
+            total_reserve_target_in_cents: 0
+          }
+        )
+      end
+
+      context 'with bills and balance' do
+        before do
+          allow(Accounts::BalancePresenter).to receive(:new) do
+            instance_double(
+              'Accounts::BalancePresenter',
+              present:
+                OpenStruct.new(
+                  smart_reserve_balance: 600,
+                  smart_reserve_target: 600,
+                  manual_reserve_balance: 400,
+                  manual_reserve_target: 1400,
+                  bill_reserve_balance: 1000,
+                  bill_reserve_target_balance: 2000
+                )
+            )
+          end
+        end
+
+        let!(:weekly_bill) do
+          bill[
+            reserve_mode: 'manual',
+            frequency: 'weekly',
+            day_one: 1.day.from_now.wday
+          ]
+        end
+
+        let!(:monthly_bill) do
+          bill[
+            reserve_mode: 'smart',
+            frequency: 'monthly',
+            day_one: 1.day.from_now.mday
+          ]
+        end
+
+        it 'returns expected response' do
+          expect(subject.resolve(account_id: account.id).to_h).to include(
+            flex_reserve: {
+              reserve_balance_in_cents: 400,
+              reserve_target_in_cents: 1400,
+              upcoming_bills: [weekly_bill]
+            },
+            schedule: [
+              *weekly_bill.schedule.map do |d|
+                { due_date: d, emoji: weekly_bill.emoji }
+              end,
+              *monthly_bill.schedule.map do |d|
+                { due_date: d, emoji: monthly_bill.emoji }
+              end
+            ],
+            smart_reserve: {
+              reserve_balance_in_cents: 600,
+              reserve_target_in_cents: 600,
+              upcoming_bills: [monthly_bill]
+            },
+            total_reserve_balance_in_cents: 1000,
+            total_reserve_target_in_cents: 2000
+          )
+        end
+      end
+    end
+  end
+
+  describe 'integration' do
+    before do
+      allow(Accounts::BalancePresenter).to receive(:new) do
+        instance_double(
+          'Accounts::BalancePresenter',
+          present:
+            OpenStruct.new(
+              smart_reserve_balance: 600,
+              smart_reserve_target: 600,
+              manual_reserve_balance: 400,
+              manual_reserve_target: 1400,
+              bill_reserve_balance: 1000,
+              bill_reserve_target_balance: 2000
+            )
+        )
+      end
+    end
+
+    let!(:weekly_bill) do
+      bill[
+        reserve_mode: 'manual',
+        frequency: 'weekly',
+        day_one: 1.day.from_now.wday
+      ]
+    end
+
+    let!(:monthly_bill) do
+      bill[
+        reserve_mode: 'smart',
+        frequency: 'monthly',
+        day_one: 1.day.from_now.mday
+      ]
+    end
+
+    let(:query_string) { <<-GRAPHQL }
+        query billReserveIndex($accountId: ID!) {
+          billReserveIndex(accountId: $accountId) {
+            totalReserveBalanceInCents
+            totalReserveTargetInCents
+            schedule {
+              dueDate
+              emoji
+            }
+            smartReserve {
+              reserveBalanceInCents
+              reserveTargetInCents
+              upcomingBills {
+                id
+                nextBillPayment {
+                  dueDate
+                  reservedInCents
+                }
+              }
+            }
+            flexReserve {
+              reserveBalanceInCents
+              reserveTargetInCents
+              upcomingBills {
+                id
+                nextBillPayment {
+                  dueDate
+                  reservedInCents
+                }
+              }
+            }
+          }
+        }
+      GRAPHQL
+
+    context 'bills type' do
+      let(:response) do
+        query(
+          query_string,
+          variables: {
+            account_id: account.id
+          },
+          context: context
+        )
+      end
+
+      it 'should return the expected response' do
+        expect(response.data['billReserveIndex']).to eq(
+          {
+            'flexReserve' => {
+              'reserveBalanceInCents' => 400,
+              'reserveTargetInCents' => 1400,
+              'upcomingBills' => [
+                {
+                  'id' => weekly_bill.id.to_s,
+                  'nextBillPayment' => {
+                    'dueDate' => weekly_bill.next_bill_payment.due_date.to_s,
+                    'reservedInCents' =>
+                      weekly_bill.next_bill_payment.reserved_in_cents
+                  }
+                }
+              ]
+            },
+            'schedule' => [
+              *weekly_bill.schedule.map do |d|
+                { 'dueDate' => d, 'emoji' => weekly_bill.emoji }
+              end,
+              *monthly_bill.schedule.map do |d|
+                { 'dueDate' => d, 'emoji' => monthly_bill.emoji }
+              end
+            ],
+            'smartReserve' => {
+              'reserveBalanceInCents' => 600,
+              'reserveTargetInCents' => 600,
+              'upcomingBills' => [
+                {
+                  'id' => monthly_bill.id.to_s,
+                  'nextBillPayment' => {
+                    'dueDate' => monthly_bill.next_bill_payment.due_date.to_s,
+                    'reservedInCents' =>
+                      monthly_bill.next_bill_payment.reserved_in_cents
+                  }
+                }
+              ]
+            },
+            'totalReserveBalanceInCents' => 1000,
+            'totalReserveTargetInCents' => 2000
+          }
+        )
+      end
+    end
+  end
+end

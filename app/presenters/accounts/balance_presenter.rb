@@ -3,6 +3,7 @@ module Accounts
     attr_reader :account, :force_realtime
     delegate :total_bill_reserve_target,
              :smart_reserve_target,
+             :manual_reserve_target,
              to: :bill_reserve_targets
     alias_method :bill_reserve_target_balance, :total_bill_reserve_target
 
@@ -21,6 +22,10 @@ module Accounts
         available_checking_balance: available_checking_balance,
         bill_reserve_target_balance: bill_reserve_target_balance,
         bill_reserve_balance: bill_reserve_balance,
+        smart_reserve_balance: smart_reserve_target,
+        smart_reserve_target: smart_reserve_balance,
+        manual_reserve_balance: manual_reserve_target,
+        manual_reserve_target: manual_reserve_balance,
         last_updated_at: account.last_balance_updates_at
       )
     end
@@ -47,6 +52,7 @@ module Accounts
       @bill_reserve_manual_balance ||=
         bill_reserves.sum(&:balance_in_cents) || 0
     end
+    alias_method :manual_reserve_balance, :bill_reserve_manual_balance
 
     def savings_balance
       @savings_balance ||= goals.sum(&:balance_in_cents) || 0
@@ -63,13 +69,17 @@ module Accounts
     def bill_reserve_balance
       return bill_reserve_manual_balance if total_bill_reserve_target == 0
       return 0 if checking_balance <= 0
-      smart_balance =
+
+      bill_reserve_manual_balance + smart_reserve_balance
+    end
+
+    def smart_reserve_balance
+      @smart_reserve_balance ||=
         if checking_balance >= smart_reserve_target
           smart_reserve_target
         else
           checking_balance
         end
-      bill_reserve_manual_balance + smart_balance
     end
 
     def bill_reserve_targets

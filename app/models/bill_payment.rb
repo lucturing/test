@@ -66,6 +66,7 @@ class BillPayment < ApplicationRecord
   EXPIRED_STATUS = 'expired'
 
   delegate :frequency, to: :bill, allow_nil: true
+  attr_writer :sibling_payments_in_reserve_window
 
   belongs_to :account
   belongs_to :bill, optional: true
@@ -440,7 +441,39 @@ class BillPayment < ApplicationRecord
     }
   end
 
+  def reserved_in_cents
+    return 0 unless bill.present?
+
+    if bill.smart_reserve?
+      in_reserve_window? && !skipped? ? available_smart_reserve_balance : 0
+    else
+      bill.bill_reserve&.balance_in_cents || 0
+    end
+  end
+
+  def in_reserve_window?
+    account.bill_reserve_window.cover? due_date
+  end
+
+  def sibling_payments_in_reserve_window
+    @sibling_payments_in_reserve_window ||=
+      account.bill_payments.for_reserve_target.where('due_date <= ?', due_date)
+  end
+
   private
+
+  def available_smart_reserve_balance
+    preceding_payment_amount =
+      sibling_payments_in_reserve_window
+        .select do |bp|
+          bp.id != id && (bp.due_date != due_date || bp.created_at < created_at)
+        end
+        .sum(&:amount_in_cents)
+    [
+      (account.balances.checking_balance || 0) - preceding_payment_amount,
+      amount_in_cents
+    ].min
+  end
 
   def update_transfer_notes
     transfer.update(notes: memo) if transfer.present? && transfer.notes != memo

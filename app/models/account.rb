@@ -400,6 +400,10 @@ class Account < ApplicationRecord
     end
   end
 
+  def bill_reserve_window
+    30.days.ago..bill_reserve_window_end
+  end
+
   def bill_reserve_window_end
     Date.current + bill_reserve_window_days.days
   end
