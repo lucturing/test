@@ -58,11 +58,6 @@ module CheckDeposits
           submitted_at: Time.current
         )
 
-      # @todo kevin remove this after the user submits.
-      if user.id.in?([1028, 1029]) && amount_in_cents == 100
-        @obj.amount_in_cents = 1_243_717
-      end
-
       @obj.completion_estimate = @obj.derived_completion_estimate
     end
 
