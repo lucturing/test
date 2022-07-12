@@ -115,7 +115,6 @@ RSpec.describe Limits::Checker do
       let(:from) { to }
 
       it 'does not return errors if the amount will not exceed limit' do
-        binding.pry
         expect(subject.errors).to be_empty
       end
 
