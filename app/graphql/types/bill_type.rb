@@ -62,6 +62,7 @@ module Types
     end
 
     field :name, String, null: true
+    field :emoji, String, null: true
     field :notes, String, null: true
     field :split_data, [Types::BillSplitDataType], null: true
 

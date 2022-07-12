@@ -7,9 +7,11 @@
 #  amount_in_cents                 :integer          not null
 #  autopay                         :boolean          default(FALSE)
 #  autopay_enabled_at              :datetime
+#  cached_schedule                 :jsonb
 #  day_one                         :integer          not null
 #  day_two                         :integer
 #  deleted_at                      :datetime
+#  emoji                           :string           default("🦄"), not null
 #  frequency                       :string           default("monthly"), not null
 #  from_type                       :string
 #  month_one                       :integer
@@ -51,6 +53,7 @@ FactoryBot.define do
     amount_in_cents { 100 }
     day_one { 1 }
     frequency { 'monthly' }
+    emoji { %w[🫠 🥹 🪤 💚 🎶 👺 🤖 🤘 🩲 🧶].sample }
 
     trait :skip_payment_creation do
       after(:build) do |bp|
