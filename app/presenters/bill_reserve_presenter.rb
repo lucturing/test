@@ -86,14 +86,7 @@ class BillReservePresenter
   end
 
   def smart_bills
-    bills
-      .smart
-      .merge(smart_bill_payments_in_reserve_window)
-      .each do |bill|
-        # Pre-populate sibling bills to speed things up
-        bill.next_bill_payment.sibling_payments_in_reserve_window =
-          smart_bill_payments_in_reserve_window
-      end
+    bills.smart.merge(smart_bill_payments_in_reserve_window)
   end
 
   def smart_bill_payments_in_reserve_window
