@@ -464,7 +464,7 @@ class BillPayment < ApplicationRecord
         .bill_payments
         .for_reserve_target
         .joins(:bill)
-        .where(bills: { reserve_mode: reserve_mode })
+        .where(bills: { reserve_mode: bill.reserve_mode })
         .where('due_date <= ?', due_date)
   end
 
