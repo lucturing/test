@@ -6,6 +6,8 @@ module Mutations
     argument :verification_code, String, required: true
     argument :duuid, String, required: false
     argument :platform, String, required: false
+    argument :device_name, String, required: false
+    argument :os_platform, String, required: false
 
     field :auth_token, String, null: true
     field :user, Types::UserType, null: true
@@ -16,7 +18,9 @@ module Mutations
       claim_token:,
       verification_code:,
       duuid: nil,
-      platform: 'mobile'
+      platform: 'mobile',
+      device_name: nil,
+      os_platform: nil
     )
       invitation = Invitation.find_by(claim_token: claim_token)
 
@@ -190,8 +194,22 @@ module Mutations
         mailing_state: partner_profile.mailing_state,
         mailing_zipcode: partner_profile.mailing_zipcode
       )
+
       if duuid.present?
-        user.device_registrations.find_or_create_by(duuid: duuid)
+        dr = user.device_registrations.find_or_create_by(duuid: duuid)
+
+        device_registration_updates = {}
+
+        device_registration_updates[:platform] =
+          os_platform.strip if os_platform.present?
+
+        if device_name.present?
+          device_registration_updates[:device_name] = device_name.strip
+        end
+
+        if device_registration_updates.keys.size > 0
+          dr.update(device_registration_updates)
+        end
       end
 
       sender.update(

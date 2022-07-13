@@ -276,18 +276,34 @@ describe Mutations::ClaimInvitation do
       end
 
       context 'device UUID is provided' do
-        let(:resolve) do
-          subject.resolve(
+        let(:args) do
+          {
             claim_token: invitation.claim_token,
             verification_code: invitation.verification_code,
             duuid: 'new_duuid'
-          )
+          }
         end
+        let(:resolve) { subject.resolve(args) }
+
+        let(:params) do
+          { platform: 'android', device_name: "dave's galaxy s9000" }
+        end
+
         it 'stores the users device UUID' do
           expect { resolve }.to(
             change { user.reload.partner&.device_registrations&.last }.to(
               an_object_having_attributes(duuid: 'new_duuid')
             )
+          )
+        end
+
+        it 'stores the device_name and platform' do
+          subject.resolve(args.merge(params))
+          expect(
+            user.partner.reload&.device_registrations.last
+          ).to have_attributes(
+            platform: params[:os_platform],
+            device_name: params[:device_name]
           )
         end
       end

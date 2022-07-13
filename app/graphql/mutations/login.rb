@@ -3,12 +3,15 @@ module Mutations
     description 'Logs in a user'
 
     argument :app_version, String, required: false
+
     # TODO: Make duuid required once we stop supporting old app versions
     argument :duuid, String, required: false
     argument :email, String, required: true
     argument :global_tracking_id, String, required: false
     argument :password, String, required: true
     argument :platform, String, required: false
+    argument :device_name, String, required: false
+    argument :os_platform, String, required: false
 
     field :global_tracking_id, String, null: true
     field :needs_beta_listed, Boolean, null: true
@@ -30,7 +33,9 @@ module Mutations
       password:,
       platform: 'mobile',
       global_tracking_id: nil,
-      duuid: nil
+      duuid: nil,
+      device_name: nil,
+      os_platform: nil
     )
       return unless email.present? && password.present?
       @app_version = app_version
@@ -41,7 +46,8 @@ module Mutations
         user = pfm_user&.user
         if user.present?
           ::ActivityEvent.create(
-            event: Activity::Users::LoginFailed::EVENT, user: user
+            event: Activity::Users::LoginFailed::EVENT,
+            user: user
           )
 
           error =
@@ -166,7 +172,8 @@ module Mutations
         duplicate = PfmIdentity.find_by(global_id: global_tracking_id)
         if duplicate && duplicate.id != user.reportable_identity.id
           Reportable::MergeIdentitiesJob.perform_later(
-            user_id: user.id, to_merge_id: duplicate.id
+            user_id: user.id,
+            to_merge_id: duplicate.id
           )
         end
       end
@@ -194,7 +201,20 @@ module Mutations
           )
         else
           if duuid.present?
-            user.device_registrations.find_or_create_by(duuid: duuid)
+            dr = user.device_registrations.find_or_create_by(duuid: duuid)
+
+            device_registration_updates = {}
+
+            device_registration_updates[:platform] =
+              os_platform.strip if os_platform.present?
+
+            if device_name.present?
+              device_registration_updates[:device_name] = device_name.strip
+            end
+
+            if device_registration_updates.keys.size > 0
+              dr.update(device_registration_updates)
+            end
           end
         end
       end
@@ -202,7 +222,8 @@ module Mutations
       new_location = false
 
       ::ActivityEvent.create(
-        event: Activity::Users::LoginSucceeded::EVENT, user: user
+        event: Activity::Users::LoginSucceeded::EVENT,
+        user: user
       )
 
       {
@@ -231,7 +252,8 @@ module Mutations
       required_app_version = ENV.fetch('2FA_MINIMUM_APP_VERSION', nil)
       @app_version_supports_2fa ||=
         Users::AppVersionGate.new(
-          required_version: required_app_version, user_version: app_version
+          required_version: required_app_version,
+          user_version: app_version
         ).access_permitted?
     end
 
