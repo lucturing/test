@@ -34,10 +34,9 @@ module CheckDeposits
       def handle_pending
         return if notifications_sent_at?
 
-        create_activity_event_once(
-          "check-deposit-pending-#{check_deposit.id}",
-          event_name: Activity::CheckDeposits::Pending::EVENT
-        )
+        CheckDeposits::PendingNotifierJob
+          .set(wait: 5.minutes)
+          .perform_later(check_deposit)
       end
 
       def handle_submitted
