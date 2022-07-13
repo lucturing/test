@@ -42,7 +42,7 @@ RSpec.describe InternalAdjustment, type: :model do
       from: create(:internal_account),
       to: create(:account),
       amount_in_cents: 3000,
-      code: 'wire_fee'
+      code: Fee::WIRE_KEY
     )
   end
 
@@ -58,6 +58,7 @@ RSpec.describe InternalAdjustment, type: :model do
                     referral_conversion_referrer
                     referral_conversion_referred
                     marketing_promo
+                    out_of_network_atm_fee
                   ]
     end
   end

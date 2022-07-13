@@ -55,7 +55,7 @@ module Transactions
             "#{transfer.creator.first_name}'s"
           end
 
-        if ia.code == 'wire_fee'
+        if ia.code == Fee::WIRE_KEY
           return "Wire fee from #{str} wire"
         else
           return ''

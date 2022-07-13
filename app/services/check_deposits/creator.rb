@@ -57,6 +57,7 @@ module CheckDeposits
           back_image_file_name: back_image_file_name,
           submitted_at: Time.current
         )
+
       @obj.completion_estimate = @obj.derived_completion_estimate
     end
 

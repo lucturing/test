@@ -38,7 +38,7 @@ FactoryBot.define do
     creator { Admin.system_account }
     from { InternalAccount.fees_account }
     to { create(:account) }
-    code { 'wire_fee' }
+    code { Fee::WIRE_KEY }
     amount_in_cents { 3000 }
     idempotency_key { SecureRandom.hex }
   end

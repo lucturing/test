@@ -1,7 +1,5 @@
 module InternalAdjustments
   class ChargeCreator
-    FEES = { wire_fee: 2000 }
-
     attr_reader :source, :creator, :ia, :errors
 
     def initialize(source:, creator: nil)
@@ -37,11 +35,18 @@ module InternalAdjustments
     end
 
     def chargable_amount
-      FEES[type_code] || 0
+      Fee::FEES[type_code] || 0
     end
 
     def type_code
-      @type_code ||= source.is_a?(Transfer) && source.wire? ? :wire_fee : nil
+      @type_code ||=
+        if source.is_a?(Transfer) && source.wire?
+          Fee::WIRE_KEY
+        elsif source.is_a?(CardEvent) && source.is_out_of_network_atm?
+          Fee::OUT_OF_NETWORK_ATM_KEY
+        else
+          nil
+        end
     end
 
     def ia

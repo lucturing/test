@@ -2,7 +2,8 @@ class Types::Union::InternalAdjustmentSource < Types::Union::Base
   description 'Objects that are the from or to of internal adjustment objects'
   possible_types Types::AccountType,
                  Types::InternalAccountType,
-                 Types::TransferType
+                 Types::TransferType,
+                 Types::CardEventType
 
   def self.resolve_type(object, context)
     if object.is_a? Account
@@ -11,6 +12,8 @@ class Types::Union::InternalAdjustmentSource < Types::Union::Base
       Types::InternalAccountType
     elsif object.is_a? Transfer
       Types::TransferType
+    elsif object.is_a? CardEvent
+      Types::CardEventType
     end
   end
 end

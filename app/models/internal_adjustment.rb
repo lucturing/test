@@ -37,17 +37,18 @@ class InternalAdjustment < ApplicationRecord
   CHARGE_OFF_CODE = 'account_close_charge_off'
 
   LIST =
-    %w[
-      wire_fee
-      wire_return
-      atm_return
-      other
-      account_close_charge_off
-      interest_disbursement
-      referral_conversion_referrer
-      referral_conversion_referred
-      marketing_promo
-    ].map(&:freeze)
+    (
+      %w[
+        wire_return
+        atm_return
+        other
+        account_close_charge_off
+        interest_disbursement
+        referral_conversion_referrer
+        referral_conversion_referred
+        marketing_promo
+      ] + [Fee::WIRE_KEY, Fee::OUT_OF_NETWORK_ATM_KEY]
+    ).map(&:freeze)
 
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true
@@ -71,9 +72,15 @@ class InternalAdjustment < ApplicationRecord
 
   scope :processable, -> { where(processing_initiated_at: nil) }
 
-  def process
+  def process(delay_until: nil)
     return false if in_processing? || completed_processing?
-    InternalAdjustments::Processor.new(ia: self).process
+    if delay_until
+      InternalAdjustments::ProcessorJob
+        .set(wait_until: delay_until)
+        .perform_later(id: id)
+    else
+      InternalAdjustments::Processor.new(ia: self).process
+    end
   end
 
   def cancel(reason:)
