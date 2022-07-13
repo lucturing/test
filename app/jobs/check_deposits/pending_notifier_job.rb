@@ -2,8 +2,6 @@ module CheckDeposits
   class PendingNotifierJob < ActiveJob::Base
     queue_as :low
 
-    attr_reader :check_deposit
-
     def perform(check_deposit:)
       if check_deposit.tp_status == 'pending'
         create_activity_event_once(
