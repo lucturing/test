@@ -98,6 +98,7 @@ class BillReservePresenter
 
   def smart_bill_payments_in_reserve_window
     @smart_bill_payments_in_reserve_window ||=
-      account&.bill_payments&.smart_reserve&.for_reserve_list
+      account&.bill_payments&.smart_reserve&.for_reserve_list.presence ||
+        BillPayment.none
   end
 end
