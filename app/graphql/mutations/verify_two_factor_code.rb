@@ -76,18 +76,10 @@ module Mutations
         user.reset_login_failures
         dr = user.device_registrations.find_or_create_by(duuid: duuid)
         if dr
-          device_registration_updates = {}
-
-          device_registration_updates[:platform] =
-            os_platform.strip if os_platform.present?
-
-          if device_name.present?
-            device_registration_updates[:device_name] = device_name.strip
-          end
-
-          if device_registration_updates.keys.size > 0
-            dr.update(device_registration_updates)
-          end
+          dr.update(
+            platform: os_platform || dr.platform,
+            device_name: device_name || dr.device_name
+          )
 
           return(
             OpenStruct.new(
