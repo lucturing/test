@@ -469,10 +469,11 @@ class BillPayment < ApplicationRecord
           bp.id != id && (bp.due_date != due_date || bp.created_at < created_at)
         end
         .sum(&:amount_in_cents)
-    [
+    available_to_reserve = [
       (account.balances.checking_balance || 0) - preceding_payment_amount,
-      amount_in_cents
-    ].min
+      0
+    ].max
+    [available_to_reserve, amount_in_cents].min
   end
 
   def update_transfer_notes
