@@ -9,6 +9,7 @@
 #  clean_name               :string
 #  currency                 :string
 #  decline_reason           :string
+#  eligible_fee_type        :string           default("none"), not null
 #  enriched_at              :datetime
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
@@ -17,6 +18,7 @@
 #  network_created_at       :datetime
 #  owner_notified_at        :datetime
 #  processor                :string
+#  skip_fees                :boolean          default(FALSE), not null
 #  status                   :string           not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -32,12 +34,13 @@
 #
 # Indexes
 #
-#  index_card_events_on_card_id        (card_id)
-#  index_card_events_on_external_id    (external_id) UNIQUE
-#  index_card_events_on_merchant_id    (merchant_id)
-#  index_card_events_on_trace_id       (trace_id)
-#  index_card_events_on_tran_event_id  (tran_event_id)
-#  index_card_events_on_tran_id        (tran_id)
+#  index_card_events_on_card_id            (card_id)
+#  index_card_events_on_eligible_fee_type  (eligible_fee_type)
+#  index_card_events_on_external_id        (external_id) UNIQUE
+#  index_card_events_on_merchant_id        (merchant_id)
+#  index_card_events_on_trace_id           (trace_id)
+#  index_card_events_on_tran_event_id      (tran_event_id)
+#  index_card_events_on_tran_id            (tran_id)
 #
 FactoryBot.define do
   factory :card_event do
