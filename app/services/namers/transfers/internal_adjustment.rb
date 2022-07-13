@@ -31,14 +31,16 @@ module Namers
         elsif code == Referrals::Payout::REFERRER_CODE
           referred_name = source&.referred_name
           referred_name ? "Referral bonus: #{referred_name}" : 'Referral bonus'
-        elsif code == Fee::WIRE_KEY
-          'Zeta Wire Fee'
-        elsif code == 'wire_return'
-          'Zeta Wire Fee Return'
         elsif code == 'marketing_promo'
           'Zeta Promo Bonus'
+        elsif code == Fee::WIRE_KEY
+          'Zeta Wire Fee'
+        elsif code == Fee::WIRE_RETURN_KEY
+          'Zeta Wire Fee Return'
         elsif code == Fee::OUT_OF_NETWORK_ATM_KEY
           'Out-of-network ATM fee'
+        elsif code == Fee::OUT_OF_NETWORK_ATM_RETURN_KEY
+          'Out-of-network ATM Fee Return'
         elsif to_type == 'Account'
           'Zeta Deposit'
         else

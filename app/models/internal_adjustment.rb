@@ -39,15 +39,18 @@ class InternalAdjustment < ApplicationRecord
   LIST =
     (
       %w[
-        wire_return
-        atm_return
         other
         account_close_charge_off
         interest_disbursement
         referral_conversion_referrer
         referral_conversion_referred
         marketing_promo
-      ] + [Fee::WIRE_KEY, Fee::OUT_OF_NETWORK_ATM_KEY]
+      ] + [
+        Fee::WIRE_KEY,
+        Fee::WIRE_RETURN_KEY,
+        Fee::OUT_OF_NETWORK_ATM_KEY,
+        Fee::OUT_OF_NETWORK_ATM_RETURN_KEY
+      ]
     ).map(&:freeze)
 
   belongs_to :creator, polymorphic: true
@@ -105,5 +108,19 @@ class InternalAdjustment < ApplicationRecord
     Namers::Transfers::InternalAdjustment.new(
       transfer: Transfer.new(root_adjustment: self)
     ).name
+  end
+
+  def reversal_code
+    if code === Fee::WIRE_KEY
+      Fee::WIRE_RETURN_KEY
+    elsif code === Fee::OUT_OF_NETWORK_ATM_KEY
+      Fee::OUT_OF_NETWORK_ATM_RETURN_KEY
+    else
+      'other'
+    end
+  end
+
+  def reversal_idempotency_key
+    "refund-internal-adjustment-#{id}"
   end
 end

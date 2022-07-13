@@ -78,7 +78,7 @@ module Mutations
           )
         end
 
-        code = ia.code === Fee::WIRE_KEY ? 'wire_return' : 'other'
+        code = ia.reversal_code
 
         refund_ia =
           ::InternalAdjustment.create(
@@ -88,8 +88,7 @@ module Mutations
             reason: reason,
             code: code,
             amount_in_cents: ia.amount_in_cents,
-            idempotency_key:
-              "refund-internal-adjustment-#{ia.from.id}-#{ia.to.id}-#{Time.current.beginning_of_hour.iso8601}"
+            idempotency_key: ia.reversal_idempotency_key
           )
 
         unless refund_ia.persisted?

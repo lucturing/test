@@ -51,7 +51,6 @@ RSpec.describe InternalAdjustment, type: :model do
       expect(InternalAdjustment::LIST).to match_array %w[
                     wire_fee
                     wire_return
-                    atm_return
                     other
                     account_close_charge_off
                     interest_disbursement
@@ -59,6 +58,7 @@ RSpec.describe InternalAdjustment, type: :model do
                     referral_conversion_referred
                     marketing_promo
                     out_of_network_atm_fee
+                    out_of_network_atm_fee_return
                   ]
     end
   end
