@@ -49,7 +49,7 @@ module Accounts
           day_snap&.eod_source_balance_in_cents || day_snap&.current_balance ||
             0
 
-        db << amt > 0 ? amt : 0 # dont put in negative numbers
+        db << (amt > 0 ? amt : 0) # dont put in negative numbers
         d += 1.day
       end
       @daily_balances = db

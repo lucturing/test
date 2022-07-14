@@ -1,6 +1,6 @@
 stop prettier)
 
-account_ids = Account.fbo.not_closed.not_pending_closure.where('created_at <= ?', 1.month.ago.end_of_month).pluck(:id)
+account_ids = [1039]Account.fbo.not_closed.not_pending_closure.where('created_at <= ?', 1.month.ago.end_of_month).pluck(:id)
 
 accounts_owed_in_cents = {}
 account_ids.map do |id|
@@ -15,7 +15,7 @@ account_ids.map do |id|
         recorded_at: d.beginning_of_day..d.end_of_day
       )&.eod_source_balance_in_cents || 0
 
-    daily_amounts << (amt * (0.001 / 365))
+    daily_amounts << (amt * (0.002 / 365))
     d += 1.day
   end
   accrued = (daily_amounts.sum / 100).round(2).to_f
