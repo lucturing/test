@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe BillReservePresenter do
   let(:user) { create :user, :with_account }
   let!(:account) do
-    user.accounts.first.tap { |a| a.update!(bill_reserve_window_days: 14) }
+    user.accounts.first.tap { |a| a.update!(bill_reserve_window_days: 31) }
   end
 
   before do
