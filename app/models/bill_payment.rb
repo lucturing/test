@@ -100,14 +100,11 @@ class BillPayment < ApplicationRecord
 
   # All Bill payments, regardless of paid/unpaid/errored/canceled
   #  status in the parent account's bill reserve window.
-  scope :in_reserve_window,
-        -> {
-          order(due_date: :asc, created_at: :asc).joins(:account).where(<<~SQL)
+  scope :in_reserve_window, -> { joins(:account).where(<<~SQL) }
             due_date BETWEEN 
               CURRENT_DATE - '30 days'::INTERVAL 
               AND CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
           SQL
-        }
 
   # Bill payments that can be used to calculate a user's
   #  total $ target to satisfy all unpaid payments in
