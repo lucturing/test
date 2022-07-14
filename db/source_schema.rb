@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_07_11_180501) do
+ActiveRecord::Schema.define(version: 2022_07_14_222329) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1895,7 +1895,8 @@ ActiveRecord::Schema.define(version: 2022_07_11_180501) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "status"
-    t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+    t.text "gin_user_ids", default: [], array: true
+    t.index ["gin_user_ids"], name: "index_relationships_on_gin_user_ids", using: :gin
   end
 
   create_table "reports", force: :cascade do |t|

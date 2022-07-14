@@ -5,6 +5,7 @@
 #  id              :bigint           not null, primary key
 #  active_at       :datetime
 #  ended_at        :datetime
+#  gin_user_ids    :text             default([]), is an Array
 #  status          :string
 #  user_ids        :text             default([]), is an Array
 #  created_at      :datetime         not null
@@ -13,7 +14,7 @@
 #
 # Indexes
 #
-#  index_relationships_on_user_ids  (user_ids) UNIQUE
+#  index_relationships_on_gin_user_ids  (gin_user_ids) USING gin
 #
 
 require 'rails_helper'
