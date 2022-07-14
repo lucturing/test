@@ -42,12 +42,14 @@ module Accounts
         day_snap =
           BalanceSnapshot.find_by(
             obj: account,
-            recorded_at: d.beginning_of_month..d.end_of_month
+            recorded_at: d.beginning_of_day..d.end_of_day
           )
 
-        db << day_snap&.eod_source_balance_in_cents ||
-          day_snap&.current_balance || 0
+        amt =
+          day_snap&.eod_source_balance_in_cents || day_snap&.current_balance ||
+            0
 
+        db << amt > 0 ? amt : 0 # dont put in negative numbers
         d += 1.day
       end
       @daily_balances = db
