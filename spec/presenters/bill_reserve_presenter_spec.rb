@@ -21,7 +21,12 @@ RSpec.describe BillReservePresenter do
           )
       )
     end
+
+    # weekends mess up all the math
+    Timecop.freeze(Date.current.beginning_of_week)
   end
+
+  after { Timecop.return }
 
   describe '#present' do
     let(:result) { described_class.new(account: account).present }
@@ -169,14 +174,45 @@ RSpec.describe BillReservePresenter do
                  frequency: :weekly,
                  starts_on: 1.day.ago,
                  day_one: 1.day.from_now.wday,
-                 emoji: '🤖'
+                 emoji: '1️⃣'
         end
 
-        it 'presents results for both' do
+        let!(:second_smart_bill) do
+          create :bill,
+                 creator: user,
+                 frequency: :weekly,
+                 starts_on: 1.day.ago,
+                 day_one: 2.days.from_now.wday,
+                 emoji: '2️⃣'
+        end
+
+        let!(:third_smart_bill) do
+          create :bill,
+                 creator: user,
+                 frequency: :weekly,
+                 starts_on: 1.day.ago,
+                 day_one: 3.days.from_now.wday,
+                 emoji: '3️⃣'
+        end
+
+        let!(:fourth_smart_bill) do
+          create :bill,
+                 creator: user,
+                 frequency: :weekly,
+                 starts_on: 1.week.from_now,
+                 day_one: 1.week.from_now.wday,
+                 emoji: '4️⃣'
+        end
+
+        it 'presents results for both', :aggregate_errors do
           expect(result.smart_reserve).to have_attributes(
             reserve_balance_in_cents: 600,
-            reserve_target_in_cents: 600,
-            upcoming_bills: a_collection_containing_exactly(weekly_bill)
+            reserve_target_in_cents: 600
+          )
+          expect(result.smart_reserve.upcoming_bills).to contain_exactly(
+            weekly_bill,
+            second_smart_bill,
+            third_smart_bill
           )
           expect(result.flex_reserve).to have_attributes(
             reserve_balance_in_cents: 400,

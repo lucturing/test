@@ -24,6 +24,10 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
   end
 
   describe '#resolve' do
+    # weekends mess up all the math
+    before { Timecop.freeze(Date.current.beginning_of_week) }
+    after { Timecop.return }
+
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
@@ -89,29 +93,74 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           ]
         end
 
-        it 'returns expected response' do
-          expect(subject.resolve(account_id: account.id).to_h).to include(
-            flex_reserve: {
-              reserve_balance_in_cents: 400,
-              reserve_target_in_cents: 1400,
-              upcoming_bills: [weekly_bill]
-            },
-            schedule: [
-              *weekly_bill.schedule.map do |d|
-                { due_date: d, emoji: weekly_bill.emoji }
-              end,
-              *monthly_bill.schedule.map do |d|
-                { due_date: d, emoji: monthly_bill.emoji }
-              end
-            ],
-            smart_reserve: {
-              reserve_balance_in_cents: 600,
-              reserve_target_in_cents: 600,
-              upcoming_bills: [monthly_bill]
-            },
-            total_reserve_balance_in_cents: 1000,
-            total_reserve_target_in_cents: 2000
+        let!(:other_monthly_bill) do
+          bill[
+            reserve_mode: 'smart',
+            frequency: 'monthly',
+            day_one: 2.days.from_now.mday
+          ]
+        end
+
+        let!(:other_weekly_bill) do
+          bill[
+            reserve_mode: 'smart',
+            frequency: 'weekly',
+            day_one: 1.week.from_now.wday
+          ]
+        end
+
+        let!(:another_weekly_bill) do
+          bill[
+            reserve_mode: 'smart',
+            frequency: 'weekly',
+            day_one: 2.weeks.from_now.wday
+          ]
+        end
+
+        let!(:too_many_weekly_bill) do
+          bill[
+            reserve_mode: 'smart',
+            frequency: 'weekly',
+            day_one: 2.weeks.from_now.wday
+          ]
+        end
+
+        it 'returns expected response', :aggregate_errors do
+          resp = subject.resolve(account_id: account.id)
+
+          expect(resp[:smart_reserve]).to include(
+            reserve_balance_in_cents: 600,
+            reserve_target_in_cents: 600,
+            upcoming_bills:
+              a_collection_containing_exactly(
+                monthly_bill,
+                other_monthly_bill,
+                other_weekly_bill
+              )
           )
+          expect(resp[:flex_reserve]).to eq(
+            reserve_balance_in_cents: 400,
+            reserve_target_in_cents: 1400,
+            upcoming_bills: [weekly_bill]
+          )
+          expect(resp[:schedule]).to match_array(
+            [
+              weekly_bill,
+              monthly_bill,
+              other_monthly_bill,
+              other_weekly_bill,
+              another_weekly_bill,
+              too_many_weekly_bill
+            ].flat_map do |bill|
+              bill.schedule.map do |d|
+                { due_date: d, emoji: weekly_bill.emoji }
+              end
+            end
+          )
+
+          #   total_reserve_balance_in_cents: 1000,
+          #   total_reserve_target_in_cents: 2000
+          # )
         end
       end
     end
@@ -198,7 +247,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
       end
 
       it 'should return the expected response' do
-        expect(response.data['billReserveIndex']).to eq(
+        expect(response.data['billReserveIndex']).to include(
           {
             'flexReserve' => {
               'reserveBalanceInCents' => 400,
@@ -214,14 +263,15 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                 }
               ]
             },
-            'schedule' => [
-              *weekly_bill.schedule.map do |d|
-                { 'dueDate' => d, 'emoji' => weekly_bill.emoji }
-              end,
-              *monthly_bill.schedule.map do |d|
-                { 'dueDate' => d, 'emoji' => monthly_bill.emoji }
-              end
-            ],
+            'schedule' =>
+              [
+                *weekly_bill.schedule.map do |d|
+                  { 'dueDate' => d, 'emoji' => weekly_bill.emoji }
+                end,
+                *monthly_bill.schedule.map do |d|
+                  { 'dueDate' => d, 'emoji' => monthly_bill.emoji }
+                end
+              ].sort_by { |s| s['dueDate'] },
             'smartReserve' => {
               'reserveBalanceInCents' => 600,
               'reserveTargetInCents' => 600,

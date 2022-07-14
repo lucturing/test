@@ -53,7 +53,7 @@ FactoryBot.define do
     amount_in_cents { 100 }
     day_one { 1 }
     frequency { 'monthly' }
-    emoji { %w[🫠 🥹 🪤 💚 🎶 👺 🤖 🤘 🩲 🧶].sample }
+    emoji { %w[💚 🎶 👺 🤖 🤘 🩲 🧶].sample }
 
     trait :skip_payment_creation do
       after(:build) do |bp|
