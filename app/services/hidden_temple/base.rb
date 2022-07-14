@@ -5,7 +5,7 @@ module HiddenTemple
     end
 
     def client
-      @client ||= Client.new
+      @client ||= HiddenTemple::Client.new
     end
   end
 end

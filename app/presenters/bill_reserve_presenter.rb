@@ -91,8 +91,8 @@ class BillReservePresenter
     bills
       .smart
       .merge(smart_bill_payments_in_reserve_window)
-      .order('bill_payments.due_date, bills.created_at')
       .distinct
+      .order('bill_payments.due_date, bills.created_at')
       .limit(3)
   end
 
