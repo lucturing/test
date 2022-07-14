@@ -154,18 +154,42 @@ describe Mutations::CreateUser do
           end
         end
 
-        it 'stores the users device UUID if provided' do
-          expect do
-            subject.resolve(
-              email: email,
-              password: password,
-              duuid: 'new_duuid'
+        context 'device UUID is provided' do
+          let(:args) do
+            { email: email, password: password, duuid: 'spaghetti' }
+          end
+          it 'stores the users device UUID if provided' do
+            expect do
+              subject.resolve(
+                email: email,
+                password: password,
+                duuid: 'new_duuid'
+              )
+            end.to(
+              change do
+                PfmUser.find_by(email: email)&.user&.device_registrations&.last
+              end.to(an_object_having_attributes(duuid: 'new_duuid'))
             )
-          end.to(
-            change do
-              PfmUser.find_by(email: email)&.user&.device_registrations&.last
-            end.to(an_object_having_attributes(duuid: 'new_duuid'))
-          )
+          end
+
+          it 'stores the device_name and platform' do
+            subject.resolve(
+              args.merge(
+                { os_platform: 'android', device_name: "dave's galaxy s9000" }
+              )
+            )
+            expect(
+              PfmUser
+                .find_by(email: email)
+                .user
+                .reload
+                &.device_registrations
+                .last
+            ).to have_attributes(
+              platform: 'android',
+              device_name: "dave's galaxy s9000"
+            )
+          end
         end
       end
     end

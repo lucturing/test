@@ -13,6 +13,8 @@ module Mutations
              required: false,
              description:
                'Unique token that can be used to associate this user to a referral link for attribution'
+    argument :device_name, String, required: false
+    argument :os_platform, String, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -25,7 +27,9 @@ module Mutations
       duuid: nil,
       platform: 'mobile',
       source_location: nil,
-      referrer_token: nil
+      referrer_token: nil,
+      device_name: nil,
+      os_platform: nil
     )
       errors = []
 
@@ -89,7 +93,12 @@ module Mutations
         user = User.create(pfm_user_id: pfm_user.id, temp_email: pfm_user.email)
         identity = PfmIdentity.find_by(global_id: global_id)
         if duuid.present?
-          user.device_registrations.find_or_create_by(duuid: duuid)
+          dr = user.device_registrations.find_or_create_by(duuid: duuid)
+
+          dr.update(
+            platform: os_platform || dr.platform,
+            device_name: device_name || dr.device_name
+          )
         end
 
         if identity && !identity.source_id.present?

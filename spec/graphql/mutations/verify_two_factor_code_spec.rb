@@ -32,7 +32,13 @@ describe Mutations::VerifyTwoFactorCode do
 
   context 'valid code' do
     let(:response) do
-      subject.resolve(user_id: user.id.to_s, duuid: duuid, code: 'valid')
+      subject.resolve(
+        user_id: user.id.to_s,
+        duuid: duuid,
+        code: 'valid',
+        os_platform: 'android',
+        device_name: 'obrien'
+      )
     end
 
     it 'returns valid: true' do
@@ -48,8 +54,12 @@ describe Mutations::VerifyTwoFactorCode do
 
     it 'registers the user device' do
       expect { response }.to change {
-        user.device_registrations.last&.duuid
-      }.from(nil).to(duuid)
+        user.device_registrations.last&.values_at(
+          :duuid,
+          :platform,
+          :device_name
+        )
+      }.to([duuid, 'android', 'obrien'])
     end
   end
 
@@ -138,8 +148,7 @@ describe Mutations::VerifyTwoFactorCode do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation verifyTwoFactorCode($input: VerifyTwoFactorCodeInput!) {
           verifyTwoFactorCode(input: $input) {
             token
@@ -156,15 +165,20 @@ describe Mutations::VerifyTwoFactorCode do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         query_string,
         variables: {
-          input: { user_id: user.id.to_s, code: 'valid', duuid: duuid }
+          input: {
+            user_id: user.id.to_s,
+            code: 'valid',
+            duuid: duuid
+          }
         },
-        context: { current_user: user }
+        context: {
+          current_user: user
+        }
       )
     end
 
@@ -178,7 +192,10 @@ describe Mutations::VerifyTwoFactorCode do
         'loginUnlocksAt' => nil,
         'loginLocked' => false,
         'remainingLoginAttempts' => 5,
-        'user' => { 'id' => user.id.to_s, 'email' => user.email }
+        'user' => {
+          'id' => user.id.to_s,
+          'email' => user.email
+        }
       )
     end
   end

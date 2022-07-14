@@ -31,7 +31,9 @@ describe Mutations::Login do
           it 'requires 2fa login before proceeding' do
             resp =
               subject.resolve(
-                email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
+                email: user.email,
+                password: 'P@ssw0rd',
+                duuid: 'new_duuid'
               )
             expect(resp[:user].id).to eq(user.id)
             expect(resp[:token]).to eq nil
@@ -54,7 +56,9 @@ describe Mutations::Login do
           it 'allows sign-in' do
             resp =
               subject.resolve(
-                email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
+                email: user.email,
+                password: 'P@ssw0rd',
+                duuid: 'new_duuid'
               )
             expect(resp[:token]).to_not eq nil
             verify = AuthToken.verify(resp[:token])
@@ -62,15 +66,21 @@ describe Mutations::Login do
           end
 
           it 'stores the users device UUID' do
-            expect do
+            expect {
               subject.resolve(
-                email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
+                email: user.email,
+                password: 'P@ssw0rd',
+                duuid: 'new_duuid',
+                os_platform: 'android',
+                device_name: 'rennylou reynolds'
               )
-            end.to(
-              change { user.device_registrations.last }.to(
-                an_object_having_attributes(duuid: 'new_duuid')
+            }.to change {
+              user.device_registrations.last&.values_at(
+                :duuid,
+                :platform,
+                :device_name
               )
-            )
+            }.to(['new_duuid', 'android', 'rennylou reynolds'])
           end
         end
 
@@ -87,7 +97,9 @@ describe Mutations::Login do
           it 'allows sign-in' do
             resp =
               subject.resolve(
-                email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
+                email: user.email,
+                password: 'P@ssw0rd',
+                duuid: 'new_duuid'
               )
             expect(resp[:token]).to_not eq nil
             verify = AuthToken.verify(resp[:token])
@@ -300,8 +312,7 @@ describe Mutations::Login do
     let(:pfm_user) { create(:pfm_user, password: 'P@ssw0rd') }
     let!(:user) { create(:user, pfm_user: pfm_user) }
 
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation login($input: LoginInput!) {
         login(input: $input) {
           token
@@ -325,12 +336,16 @@ describe Mutations::Login do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { email: user.email, password: 'P@ssw0rd' } },
+        variables: {
+          input: {
+            email: user.email,
+            password: 'P@ssw0rd'
+          }
+        },
         context: {}
       )
     end
@@ -348,7 +363,9 @@ describe Mutations::Login do
           'requires2fa' => false,
           'token' => pfm_user.auth_token,
           'user' => {
-            'accounts' => [], 'id' => user.id.to_s, 'email' => user.email
+            'accounts' => [],
+            'id' => user.id.to_s,
+            'email' => user.email
           }
         }
       )
@@ -389,7 +406,11 @@ describe Mutations::Login do
             'remainingLoginAttempts' => nil,
             'requires2fa' => true,
             'token' => nil,
-            'user' => { 'accounts' => [], 'id' => user.id.to_s, 'email' => nil }
+            'user' => {
+              'accounts' => [],
+              'id' => user.id.to_s,
+              'email' => nil
+            }
           }
         )
       end
