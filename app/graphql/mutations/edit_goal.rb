@@ -72,12 +72,22 @@ module Mutations
         goal.send("#{attr}=", args[attr])
       end
 
+      if args[:completed] == true
+        goal.mark_complete
+      elsif args[:completed] == false
+        goal.mark_incomplete
+      end
+
+      goal.save
+
       if args[:target_date].present? || args[:target_amount_in_cents].present?
         if !skip_partner_notifications &&
-             curret_user.partner.push_partner_alerts
+             current_user.partner.push_partner_alerts
+          goal.reload
+
           title = "Your #{goal.nickname} goal updated 🏆."
           body =
-            "#{current_user.partner.first_name} updated your goal, amount to $#{cents_to_dollars(args[:target_amount_in_cents])} by #{args[:target_date]}"
+            "#{current_user.partner.first_name} updated your goal, amount to $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%m/%d/%Y')}"
 
           PushNotifications::Creator.new(
             user: current_user.partner,
@@ -92,14 +102,6 @@ module Mutations
           ).create
         end
       end
-
-      if args[:completed] == true
-        goal.mark_complete
-      elsif args[:completed] == false
-        goal.mark_incomplete
-      end
-
-      goal.save
 
       return OpenStruct.new(goal: goal, errors: [])
     end

@@ -1,11 +1,23 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
+include ApplicationHelper
 
 describe Mutations::EditGoal do
-  let!(:user) { create(:user, :with_account) }
+  let!(:user) { create(:user, :with_account, :with_partner) }
+  let!(:partner) { user.partner }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:goal) { create(:goal, account: user.main_account, creator: user) }
+
+  let(:push_notif_creator) do
+    PushNotifications::Creator.new(
+      user: partner,
+      title: '',
+      body: '',
+      event: '',
+      meta: {}
+    )
+  end
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
@@ -87,6 +99,144 @@ describe Mutations::EditGoal do
           expect(resp.goal.id).to eq goal.id
           expect(resp.errors).to be_empty
           expect(goal.reload.target_amount_in_cents).to eq orig
+        end
+      end
+
+      context 'notify the partner of changes to goal target_date or target_amount_in_cents' do
+        let(:title) { "Your #{goal.nickname} goal updated 🏆." }
+        let(:target_date) { 1.months.from_now }
+        let(:target_amount_in_cents) { 1337 }
+
+        context 'update only target_amount_in_cents' do
+          it 'calls the push notifications creator service' do
+            body =
+              "#{partner.first_name} updated your goal, amount to $#{cents_to_dollars(target_amount_in_cents)} by #{goal.target_date.strftime('%m/%d/%Y')}"
+
+            partner.update(push_partner_alerts: true)
+            expect(PushNotifications::Creator).to receive(:new).with(
+              user: partner,
+              title: title,
+              body: body,
+              event: Mutations::EditGoal::EVENT,
+              no_rollup: true,
+              meta: {
+                grouping: 'goals'
+              },
+              priority: 'high'
+            ).and_return push_notif_creator
+            subject.resolve(
+              id: goal.id,
+              target_amount_in_cents: target_amount_in_cents,
+              skip_partner_notifications: false
+            )
+          end
+
+          it 'wont send a push notif without the partners push_parter_alerts set to true' do
+            partner.update(push_partner_alerts: false)
+            expect(PushNotifications::Creator).to_not receive(:new)
+            subject.resolve(
+              id: goal.id,
+              target_amount_in_cents: target_amount_in_cents,
+              skip_partner_notifications: false
+            )
+          end
+
+          it 'wont send a push notif without the params skip_partner_notifications set to false' do
+            partner.update(push_partner_alerts: true)
+            expect(PushNotifications::Creator).to_not receive(:new)
+            subject.resolve(
+              id: goal.id,
+              target_amount_in_cents: target_amount_in_cents
+            )
+          end
+        end
+
+        context 'update only target_date' do
+          it 'calls the push notifications creator service' do
+            body =
+              "#{partner.first_name} updated your goal, amount to $#{cents_to_dollars(goal.target_amount_in_cents)} by #{target_date.strftime('%m/%d/%Y')}"
+
+            partner.update(push_partner_alerts: true)
+            expect(PushNotifications::Creator).to receive(:new).with(
+              user: partner,
+              title: title,
+              body: body,
+              event: Mutations::EditGoal::EVENT,
+              no_rollup: true,
+              meta: {
+                grouping: 'goals'
+              },
+              priority: 'high'
+            ).and_return push_notif_creator
+            subject.resolve(
+              id: goal.id,
+              target_date: target_date,
+              skip_partner_notifications: false
+            )
+          end
+
+          it 'wont send a push notif without the partners push_parter_alerts set to true' do
+            partner.update(push_partner_alerts: false)
+            expect(PushNotifications::Creator).to_not receive(:new)
+            subject.resolve(
+              id: goal.id,
+              target_date: target_date,
+              skip_partner_notifications: false
+            )
+          end
+
+          it 'wont send a push notif without the params skip_partner_notifications set to false' do
+            partner.update(push_partner_alerts: true)
+            expect(PushNotifications::Creator).to_not receive(:new)
+            subject.resolve(id: goal.id, target_date: target_date)
+          end
+        end
+
+        context 'update both target_date and target_amount_in_cents' do
+          it 'calls the push notifications creator service' do
+            body =
+              "#{partner.first_name} updated your goal, amount to $#{cents_to_dollars(target_amount_in_cents)} by #{target_date.strftime('%m/%d/%Y')}"
+
+            partner.update(push_partner_alerts: true)
+            expect(PushNotifications::Creator).to receive(:new).with(
+              user: partner,
+              title: title,
+              body: body,
+              event: Mutations::EditGoal::EVENT,
+              no_rollup: true,
+              meta: {
+                grouping: 'goals'
+              },
+              priority: 'high'
+            ).and_return push_notif_creator
+            subject.resolve(
+              id: goal.id,
+              target_date: target_date,
+              target_amount_in_cents: target_amount_in_cents,
+              skip_partner_notifications: false
+            )
+          end
+
+          it 'wont send a push notif without the partners push_parter_alerts set to true' do
+            partner.update(push_partner_alerts: false)
+            expect(PushNotifications::Creator).to_not receive(:new)
+            subject.resolve(
+              id: goal.id,
+              target_date: target_date,
+              target_amount_in_cents: target_amount_in_cents,
+              skip_partner_notifications: false
+            )
+          end
+
+          it 'wont send a push notif without the params skip_partner_notifications set to false' do
+            partner.update(push_partner_alerts: true)
+            expect(PushNotifications::Creator).to_not receive(:new)
+            subject.resolve(
+              id: goal.id,
+              target_amount_in_cents: target_amount_in_cents,
+              target_date: target_date
+            )
+          end
         end
       end
 
