@@ -2,12 +2,14 @@
 #
 # Table name: device_registrations
 #
-#  id         :bigint           not null, primary key
-#  duuid      :string           not null
-#  name       :string
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :integer          not null
+#  id          :bigint           not null, primary key
+#  device_name :string
+#  duuid       :string           not null
+#  name        :string
+#  platform    :string
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  user_id     :integer          not null
 #
 # Indexes
 #

@@ -5,6 +5,8 @@ module Mutations
     argument :user_id, String, required: true
     argument :code, String, required: true
     argument :duuid, String, required: true
+    argument :device_name, String, required: false
+    argument :os_platform, String, required: false
 
     field :token, String, null: true
     field :valid, Boolean, null: false
@@ -17,7 +19,7 @@ module Mutations
 
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(user_id:, code:, duuid:)
+    def resolve(user_id:, code:, duuid:, device_name: nil, os_platform: nil)
       user = User.find_by(id: user_id)
 
       if user.blank?
@@ -72,7 +74,13 @@ module Mutations
 
       if user.valid_two_factor_code?(code)
         user.reset_login_failures
-        if user.device_registrations.find_or_create_by(duuid: duuid)
+        dr = user.device_registrations.find_or_create_by(duuid: duuid)
+        if dr
+          dr.update(
+            platform: os_platform || dr.platform,
+            device_name: device_name || dr.device_name
+          )
+
           return(
             OpenStruct.new(
               user: user,

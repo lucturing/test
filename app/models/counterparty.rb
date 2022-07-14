@@ -39,6 +39,8 @@
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
+#  risk_score                    :string
+#  risk_updated_at               :datetime
 #  sardine_initially_synced_at   :datetime
 #  sardine_status                :string
 #  sardine_synced_at             :datetime
@@ -56,6 +58,7 @@
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string
+#  risk_overrider_id             :integer
 #
 # Indexes
 #
@@ -75,6 +78,7 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
+#  index_counterparties_on_risk_score                     (risk_score)
 #  index_counterparties_on_sardine_synced_at              (sardine_synced_at)
 #  index_counterparties_on_zeta_identity_assessment       (zeta_identity_assessment)
 #
