@@ -8,6 +8,9 @@ module Counterparties
     DANGER_KEY = 'danger'
     UNKNOWN_KEY = 'unknown'
 
+    LOW_RISK_KEYS = [VERIFIED_KEY, PARTNER_VERIFIED_KEY, WARNING_KEY]
+    HIGH_RISK_KEYS = [SUSPECT_KEY, RISKY_KEY, DANGER_KEY]
+
     attr_reader :counterparty, :scores, :scorer
 
     delegate :plaid_identity_owners, :creator, to: :counterparty

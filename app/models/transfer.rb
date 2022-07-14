@@ -85,19 +85,37 @@ class Transfer < ApplicationRecord
   include Transferrable
   include Migratable
 
+  PENDING_STATUS = 'pending'
+  PROCESSING_STATUS = 'processing'
   CANCELED_STATUS = 'canceled'
   CLEARED_STATUS = 'cleared'
   ERRORED_STATUS = 'error'
-  SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
+  RETURNED_STATUS = 'returned'
+  SENT_STATUS = 'sent'
+  SUBMITTED_STATUSES = [
+    PENDING_STATUS,
+    CANCELED_STATUS,
+    PROCESSING_STATUS,
+    SENT_STATUS,
+    RETURNED_STATUS,
+    ERRORED_STATUS
+  ]
+
   DEFAULT_SERVICE = 'standard'
   SAMEDAY_SERVICE = 'sameday'
   ON_DEMAND_SERVICE = 'on-demand'
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
   MEMO_LIMIT = 40
   NOTES_LIMIT = 400
+  HIGH_RISK_ACH_LIMIT_IN_CENTS = 500_00
 
   DEFAULT_SEC_CODE = 'web'
-  ACH_AND_WIRE_COMPLETED_STATUS = %w[canceled sent returned error]
+  ACH_AND_WIRE_COMPLETED_STATUS = [
+    CANCELED_STATUS,
+    SENT_STATUS,
+    RETURNED_STATUS,
+    ERRORED_STATUS
+  ]
   CHECK_COMPLETED_STATUSES = %w[
     canceled
     cleared

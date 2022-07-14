@@ -23,7 +23,12 @@ module Counterparties
             existing ? update(existing: existing, data: data) : create(data)
           end
           .select(&:persisted?)
-      wr.update(processed_at: Time.now.utc)
+      wr.update(processed_at: Time.current)
+
+      counterparties.map do |cp|
+        Counterparties::IdentityUpdaterJob.perform_later(id: cp.id)
+      end
+
       counterparties
     end
 
@@ -43,7 +48,8 @@ module Counterparties
           plaid_public_token: access_token.present? ? nil : params.public_token,
           plaid_access_token: access_token,
           plaid_account_id: d.id,
-          plaid_client: Counterparty::DEFAULT_PLAID_CLIENT
+          plaid_client: Counterparty::DEFAULT_PLAID_CLIENT,
+          risk_score: Counterparty::DEFAULT_RISK_SCORE
         )
       AccessibleCounterparty.create(
         user: user,

@@ -6,7 +6,7 @@ RSpec.describe Transfers::Creator do
   end
   let(:user) { account.users.first }
   let(:to) { create(:goal, account: account, creator: user) }
-  let(:counterparty) { create(:counterparty, creator: user) }
+  let(:counterparty) { create(:counterparty, creator: user, risk_score: 'low') }
   let(:data) do
     {
       from_id: account.id,
@@ -309,15 +309,16 @@ RSpec.describe Transfers::Creator do
   end
 
   describe '#create' do
-    context 'book transfer' do
-      it 'validates the necessary things' do
-        expect(subject).to receive(:validate_from)
-        expect(subject).to receive(:validate_to)
-        expect(subject).to receive(:validate_process_on)
-        expect(subject).to receive(:validate_amount)
-        subject.create
-      end
+    it 'validates the necessary things' do
+      expect(subject).to receive(:validate_from)
+      expect(subject).to receive(:validate_to)
+      expect(subject).to receive(:validate_process_on)
+      expect(subject).to receive(:validate_amount)
+      expect(subject).to receive(:validate_counterparty_risk_limitations)
+      subject.create
+    end
 
+    context 'book transfer' do
       it 'persists the transfer if there are no errors' do
         subject.create
         expect(subject.transfer.persisted?).to eq true
@@ -527,6 +528,12 @@ RSpec.describe Transfers::Creator do
       end
     end
 
+    context 'ach_credit transfer with high risk counterparty' do
+      let(:counterparty) do
+        create(:counterparty, creator: user, risk_score: 'high')
+      end
+    end
+
     context 'external transfers' do
       let(:data) do
         {
@@ -546,6 +553,7 @@ RSpec.describe Transfers::Creator do
         expect(subject).to receive(:validate_process_on)
         expect(subject).to receive(:validate_amount)
         expect(subject).to receive(:validate_conflicts)
+        expect(subject).to receive(:validate_counterparty_risk_limitations)
         subject.create
       end
 

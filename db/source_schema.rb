@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_07_11_180501) do
+ActiveRecord::Schema.define(version: 2022_07_14_180035) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -943,6 +943,9 @@ ActiveRecord::Schema.define(version: 2022_07_11_180501) do
     t.datetime "blacklisted_at"
     t.string "encrypted_account_number"
     t.string "cached_routing_number"
+    t.string "risk_score"
+    t.integer "risk_overrider_id"
+    t.datetime "risk_updated_at"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -959,6 +962,7 @@ ActiveRecord::Schema.define(version: 2022_07_11_180501) do
     t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
+    t.index ["risk_score"], name: "index_counterparties_on_risk_score"
     t.index ["sardine_synced_at"], name: "index_counterparties_on_sardine_synced_at"
     t.index ["zeta_identity_assessment"], name: "index_counterparties_on_zeta_identity_assessment"
   end

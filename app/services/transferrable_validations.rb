@@ -46,6 +46,59 @@ module TransferrableValidations
     end
   end
 
+  # Only transfers from a counterparty with high risk, ignore internal ach
+  # books, and any ACH to a counterparty (paysomeone)
+  def requires_high_risk_limitations?
+    return false unless subject_to_transfer_limit?
+    from.is_a?(Counterparty) && from.high_risk?
+  end
+
+  def validate_counterparty_risk_limitations
+    return unless requires_high_risk_limitations?
+
+    # if this transfer exceeds the risk level limit (separate from account level limits)
+    # then stop the transfer.
+    if amount_in_cents > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
+      @errors << {
+        field: 'amount_in_cents',
+        error:
+          "This transfer will exceed your limit on #{limit_check_date.strftime('%B %e')}"
+      }
+    end
+
+    # Get the most recent (by process on) transfer that is from the same source
+    last_sibling_transfer = Transfer.where(from: from).order(:process_on).last
+
+    # If there isnt a sibling to this transfer, no need to validate date velocity
+    return unless last_sibling_transfer.present?
+
+    # in order of importance - if its sent & cleared takes priority
+    # if its not cleared, then when the completion estimate is expected
+    # if completion estimate isnt set for some reason, fall back to process on date
+    date_to_factor =
+      last_sibling_transfer.transaction_appeared_at ||
+        last_sibling_transfer.completion_estimate ||
+        last_sibling_transfer.process_on
+
+    # the first day a subsequent transfer can be scheduled
+    next_eligible_date =
+      BankingDaysFrom.new(
+        from: date_to_factor,
+        days_to_add: Counterparties::RiskUpdater::XFER_DAYS_AGO * -1,
+        historical: true
+      ).calculate
+
+    # if this transfers process on date (adjusted to business day) is before the
+    # next eligibility date, raise an error.
+    if limit_check_date < next_eligible_date
+      @errors << {
+        field: 'process_on',
+        error:
+          "Sorry, your linked account cannot be used for another transfer until #{next_eligible_date ? next_eligible_date.strftime('%B %e') : 'a future date'}. Please contact your Concierge for more information."
+      }
+    end
+  end
+
   def validate_crossbank
     return if from_type == 'Counterparty' || to_type == 'Counterparty'
 
