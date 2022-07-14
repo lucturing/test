@@ -40,14 +40,14 @@ module Mutations
              description: 'Whether we should notify at milestone points or not'
     argument :skip_partner_notifications,
              Boolean,
-             required: true,
+             required: false,
              description:
                'Whether we should skip notifying the partner when the target date or amount changes'
 
     field :goal, Types::GoalType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, **args)
+    def resolve(id:, skip_partner_notifications: true, **args)
       unless current_user
         return(
           OpenStruct.new(
