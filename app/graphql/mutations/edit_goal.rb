@@ -79,7 +79,7 @@ module Mutations
       goal.save
 
       if args[:target_date].present? || args[:target_amount_in_cents].present?
-        if !skip_partner_notifications
+        unless skip_partner_notifications
           ActivityEvent.create(
             event: Activity::Goals::GoalUpdated::EVENT,
             user: current_user,

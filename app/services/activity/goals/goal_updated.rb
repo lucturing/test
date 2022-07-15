@@ -15,7 +15,9 @@ module Activity
         title = "Your #{goal.nickname} goal updated 🏆."
 
         body =
-          "#{user.first_name} updated your goal, amount to $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%m/%d/%Y')}"
+          "#{user.first_name} updated your goal, amount to $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%b/%d/%Y')}"
+
+        binding.pry
 
         PushNotifications::Creator.new(
           user: user.partner,
