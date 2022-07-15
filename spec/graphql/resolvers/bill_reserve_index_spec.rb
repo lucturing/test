@@ -24,10 +24,6 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
   end
 
   describe '#resolve' do
-    # weekends mess up all the math
-    before { Timecop.freeze(Date.current.beginning_of_week) }
-    after { Timecop.return }
-
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
@@ -81,7 +77,8 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           bill[
             reserve_mode: 'manual',
             frequency: 'weekly',
-            day_one: 1.day.from_now.wday
+            day_one: 1.day.from_now.wday,
+            emoji: '1️⃣'
           ]
         end
 
@@ -89,7 +86,8 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           bill[
             reserve_mode: 'smart',
             frequency: 'monthly',
-            day_one: 1.day.from_now.mday
+            day_one: 1.day.from_now.mday,
+            emoji: '2️⃣'
           ]
         end
 
@@ -97,7 +95,8 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           bill[
             reserve_mode: 'smart',
             frequency: 'monthly',
-            day_one: 2.days.from_now.mday
+            day_one: 2.days.from_now.mday,
+            emoji: '3️⃣'
           ]
         end
 
@@ -105,7 +104,8 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           bill[
             reserve_mode: 'smart',
             frequency: 'weekly',
-            day_one: 1.week.from_now.wday
+            day_one: 1.week.from_now.wday,
+            emoji: '4️⃣'
           ]
         end
 
@@ -113,15 +113,8 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           bill[
             reserve_mode: 'smart',
             frequency: 'weekly',
-            day_one: 2.weeks.from_now.wday
-          ]
-        end
-
-        let!(:too_many_weekly_bill) do
-          bill[
-            reserve_mode: 'smart',
-            frequency: 'weekly',
-            day_one: 2.weeks.from_now.wday
+            day_one: 2.weeks.from_now.wday,
+            emoji: '5️⃣'
           ]
         end
 
@@ -135,7 +128,8 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
               a_collection_containing_exactly(
                 monthly_bill,
                 other_monthly_bill,
-                other_weekly_bill
+                other_weekly_bill,
+                another_weekly_bill
               )
           )
           expect(resp[:flex_reserve]).to eq(
@@ -143,24 +137,22 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             reserve_target_in_cents: 1400,
             upcoming_bills: [weekly_bill]
           )
-          expect(resp[:schedule]).to match_array(
+          expected_sched =
             [
               weekly_bill,
               monthly_bill,
               other_monthly_bill,
               other_weekly_bill,
-              another_weekly_bill,
-              too_many_weekly_bill
+              another_weekly_bill
             ].flat_map do |bill|
-              bill.schedule.map do |d|
-                { due_date: d, emoji: weekly_bill.emoji }
-              end
-            end
-          )
-
-          #   total_reserve_balance_in_cents: 1000,
-          #   total_reserve_target_in_cents: 2000
-          # )
+              bill
+                .reload
+                .schedule
+                .map { |d| { due_date: d, emoji: bill.emoji } }
+            end.sort_by { |s| s[:due_date] }
+          expect(resp[:schedule]).to match_array(expected_sched)
+          expect(resp[:total_reserve_balance_in_cents]).to eq 1000
+          expect(resp[:total_reserve_target_in_cents]).to eq 2000
         end
       end
     end

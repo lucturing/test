@@ -212,7 +212,8 @@ RSpec.describe BillReservePresenter do
           expect(result.smart_reserve.upcoming_bills).to contain_exactly(
             weekly_bill,
             second_smart_bill,
-            third_smart_bill
+            third_smart_bill,
+            fourth_smart_bill
           )
           expect(result.flex_reserve).to have_attributes(
             reserve_balance_in_cents: 400,

@@ -69,7 +69,7 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.manual_reserve_balance,
       account&.balances&.manual_reserve_target,
-      bills.manual.distinct
+      bills.manual
     )
   end
 
@@ -92,8 +92,6 @@ class BillReservePresenter
       .merge(smart_bill_payments_in_reserve_window)
       .order('bill_payments.due_date, bills.created_at')
       .distinct
-      .to_a
-      .first(3)
   end
 
   def smart_bill_payments_in_reserve_window
