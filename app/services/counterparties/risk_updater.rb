@@ -5,7 +5,7 @@ module Counterparties
 
     attr_reader :counterparty
 
-    delegate :zeta_risk_assessment, :risk_score, to: :counterparty
+    delegate :zeta_identity_assessment, :risk_score, to: :counterparty
 
     def initialize(counterparty:)
       @counterparty = counterparty
