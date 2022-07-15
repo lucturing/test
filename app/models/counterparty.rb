@@ -90,6 +90,7 @@ class Counterparty < ApplicationRecord
   DEFAULT_PLAID_CLIENT = 'zeta'
   HIGH_RISK_SCORE = 'high'
   LOW_RISK_SCORE = 'low'
+  DEFAULT_RISK_SCORE = HIGH_RISK_SCORE
   RISK_SCORES = [HIGH_RISK_SCORE, LOW_RISK_SCORE]
 
   belongs_to :creator, class_name: 'User'
