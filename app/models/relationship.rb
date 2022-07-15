@@ -5,6 +5,7 @@
 #  id              :bigint           not null, primary key
 #  active_at       :datetime
 #  ended_at        :datetime
+#  gin_user_ids    :text             default([]), is an Array
 #  status          :string
 #  user_ids        :text             default([]), is an Array
 #  created_at      :datetime         not null
@@ -13,7 +14,7 @@
 #
 # Indexes
 #
-#  index_relationships_on_user_ids  (user_ids) UNIQUE
+#  index_relationships_on_gin_user_ids  (gin_user_ids) USING gin
 #
 
 class Relationship < ApplicationRecord
@@ -24,6 +25,8 @@ class Relationship < ApplicationRecord
 
   scope :active, -> { where(ended_at: nil) }
 
+  before_create :set_gin_user_ids
+  before_save :set_gin_user_ids
   after_create :generate_categories
   after_commit :hive_subscribe, if: :should_update_hive?
   after_commit :touch_users
@@ -37,6 +40,10 @@ class Relationship < ApplicationRecord
         status: status
       )
     end
+  end
+
+  def set_gin_user_ids
+    self.gin_user_ids = user_ids
   end
 
   def touch_users

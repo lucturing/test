@@ -29,15 +29,32 @@ module CheckDeposits
         end
       end
 
+      def create_activity_event_once(key_name, event_name:)
+        ikey =
+          begin
+            IdempotencyKey.create(key: key_name, location: self.class.name)
+          rescue ActiveRecord::RecordNotUnique
+            nil
+          end
+        if ikey&.persisted?
+          ActivityEvent.find_or_create_by(
+            user: check_deposit.creator,
+            event: event_name,
+            meta: {
+              id: check_deposit.id
+            }
+          )
+        end
+      end
+
       private
 
       def handle_pending
         return if notifications_sent_at?
 
-        create_activity_event_once(
-          "check-deposit-pending-#{check_deposit.id}",
-          event_name: Activity::CheckDeposits::Pending::EVENT
-        )
+        ::CheckDeposits::PendingNotifierJob
+          .set(wait_until: 5.minutes.from_now)
+          .perform_later(check_deposit)
       end
 
       def handle_submitted
@@ -64,24 +81,6 @@ module CheckDeposits
           "check-deposit-returned-#{check_deposit.id}",
           event_name: Activity::CheckDeposits::ReturnedError::EVENT
         )
-      end
-
-      def create_activity_event_once(key_name, event_name:)
-        ikey =
-          begin
-            IdempotencyKey.create(key: key_name, location: self.class.name)
-          rescue ActiveRecord::RecordNotUnique
-            nil
-          end
-        if ikey&.persisted?
-          ActivityEvent.find_or_create_by(
-            user: check_deposit.creator,
-            event: event_name,
-            meta: {
-              id: check_deposit.id
-            }
-          )
-        end
       end
     end
   end
