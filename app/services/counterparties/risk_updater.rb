@@ -5,20 +5,26 @@ module Counterparties
 
     attr_reader :counterparty
 
-    delegate :zeta_identity_assessment, :risk_score, to: :counterparty
+    delegate :zeta_identity_assessment,
+             :risk_score,
+             :risk_overrider,
+             to: :counterparty
 
     def initialize(counterparty:)
       @counterparty = counterparty
     end
 
     def process
+      return if risk_overrider.present?
       return true if risk_score == Counterparty::LOW_RISK_SCORE
-      if should_reduce_risk?
+      if is_low_risk?
         counterparty.update_risk_score(Counterparty::LOW_RISK_SCORE)
+      else
+        counterparty.update_risk_score(Counterparty::HIGH_RISK_SCORE)
       end
     end
 
-    def should_reduce_risk?
+    def is_low_risk?
       if zeta_identity_assessment.in?(
            Counterparties::IdentityMatcher::LOW_RISK_KEYS
          )
