@@ -4,8 +4,7 @@ module Counterparties
 
     def perform(id: nil)
       if id
-        RiskUpdater.new(counterparty: Counterparty.find(counterparty_id))
-          .process
+        RiskUpdater.new(counterparty: Counterparty.find(id)).process
       else
         Counterparty
           .eligible_for_risk_update
