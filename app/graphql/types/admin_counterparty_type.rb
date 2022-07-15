@@ -38,4 +38,9 @@ class Types::AdminCounterpartyType < Types::BaseObject
   def transferrable_type
     'Counterparty'
   end
+
+  field :risk_score, String, null: true
+  field :risk_overrider, Types::AdminType, null: true
+  field :risk_overrider_id, ID, null: true
+  field :risk_updated_at, GraphQL::Types::ISO8601DateTime, null: true
 end

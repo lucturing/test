@@ -90,6 +90,64 @@ module Transfers
             &.token
             .present?
         end
+
+        def validate_high_risk_counterparty
+          return if ENV['DISABLE_CP_RISK_GATE'] == 'true'
+          unless counterparty.high_risk? && transfer.from_type == 'Counterparty'
+            return
+          end
+          if transfer.amount_in_cents > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
+            cancel!(
+              msg: 'This transfer will exceed your limit.',
+              cancelation_code: Transfer::LIMIT_EXCEEDED_CODE
+            )
+            raise Transfers::ProcessingError.new(Transfer::LIMIT_EXCEEDED_CODE)
+          end
+
+          # no transfers can exist in pending, hold, or sent status
+          # between this day of processing back to the 'safety range'
+          no_transfers_after_date =
+            BankingDaysFrom.new(
+              from: Date.today,
+              days_to_add: Counterparties::RiskUpdater::XFER_DAYS_AGO,
+              historical: true
+            ).calculate
+
+          # find any transfers in hold, sent or pending status that are
+          # within the safety exclusion range based on the latest date
+          # that is used to determine the range - tx appeared date followed by
+          # completion estimate, and processed at as a fallback.
+          too_close_xfers =
+            Transfer
+              .where(from: counterparty)
+              .where(process_on: 1.month.ago..Date.today)
+              .where.not(
+                status: [
+                  Transfer::CANCELED_STATUS,
+                  Transfer::ERRORED_STATUS,
+                  Transfer::RETURNED_STATUS
+                ]
+              )
+              .where.not(id: transfer.id)
+              .select do |xfer|
+                d = [
+                  xfer.transaction_appeared_at&.to_date,
+                  xfer.completion_estimate&.to_date,
+                  xfer.processed_at&.to_date
+                ].compact.max
+                d >= no_transfers_after_date
+              end
+          if too_close_xfers.present?
+            cancel!(
+              msg:
+                "Sorry, your linked #{counterparty.nickname || ''} account cannot be used to transfer funds at this time. Please contact your concierge for more information.",
+              cancelation_code: Transfer::HIGH_RISK_RANGE_LIMIT_CODE
+            )
+            raise Transfers::ProcessingError.new(
+                    Transfer::HIGH_RISK_RANGE_LIMIT_CODE
+                  )
+          end
+        end
       end
     end
   end

@@ -85,16 +85,24 @@
 
 class Counterparty < ApplicationRecord
   PAYMENT_METHODS = %w[ach wire check]
+  AUTO_VERIFICATION_KEY = 'pending_automatic_verification'
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   DEFAULT_PLAID_CLIENT = 'zeta'
+  HIGH_RISK_SCORE = 'high'
+  LOW_RISK_SCORE = 'low'
+  DEFAULT_RISK_SCORE = HIGH_RISK_SCORE
+  RISK_SCORES = [HIGH_RISK_SCORE, LOW_RISK_SCORE]
 
   belongs_to :creator, class_name: 'User'
   belongs_to :account, optional: true
+  belongs_to :risk_overrider, class_name: 'Admin', optional: true
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_many :external_keys, as: :source
   has_many :external_transactions, as: :source
   has_many :plaid_identity_owners
+  has_many :from_transfers, as: :from, class_name: 'Transfer'
+  has_many :to_transfers, as: :to, class_name: 'Transfer'
   has_one :pfm_institution,
           primary_key: :plaid_institution_id,
           foreign_key: :plaid_id
@@ -105,6 +113,20 @@ class Counterparty < ApplicationRecord
         -> {
           where(linked: true, plaid_verification_expired_at: nil)
             .where.not(plaid_access_token: nil)
+        }
+  scope :eligible_for_risk_update,
+        -> {
+          joins(:from_transfers)
+            .where(from_transfers: { status: Transfer::SENT_STATUS })
+            .where(
+              'transfers.transaction_appeared_at <= ?',
+              BankingDaysFrom.new(
+                from: Date.current,
+                days_to_add: Counterparties::RiskUpdater::XFER_DAYS_AGO,
+                historical: true
+              ).calculate
+            )
+            .where(risk_score: HIGH_RISK_SCORE, context: 'transfer')
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
 
@@ -165,6 +187,10 @@ class Counterparty < ApplicationRecord
   def routing_number
     return if tp_payment_data.blank?
     tp_payment_data['routing_number']
+  end
+
+  def high_risk?
+    risk_score == HIGH_RISK_SCORE
   end
 
   def tp_data
@@ -300,6 +326,34 @@ class Counterparty < ApplicationRecord
       email
     else
       "test+#{ENV['SERVER_ENV'].downcase}-recipient@askzeta.com"
+    end
+  end
+
+  def update_risk_score(
+    new_score,
+    risk_overrider: nil,
+    bypass_override_lockout: false
+  )
+    return false if risk_overrider_id.present? unless bypass_override_lockout
+
+    return if risk_score == new_score
+    unless new_score.in?(RISK_SCORES)
+      raise Exception.new("#{new_score} is not a valid risk score")
+    end
+    original_score = risk_score
+    if update(
+         risk_score: new_score,
+         risk_overrider: risk_overrider,
+         risk_updated_at: Time.current
+       )
+      SystemLog.create(
+        object: self,
+        context: 'info',
+        event: 'counterparty_risk_score_updated',
+        message:
+          "Risk score changed from #{original_score || 'unknown'} to #{new_score}",
+        creator: Admin.system_account
+      )
     end
   end
 

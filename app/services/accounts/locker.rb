@@ -30,6 +30,13 @@ module Accounts
           lock_causing_object_type: lock_causing_object&.class&.to_s
         }
       )
+      if lock_causing_object.is_a?(Transfer) &&
+           lock_causing_object.from.is_a?(Counterparty)
+        lock_causing_object.from.update_risk_score(
+          Counterparty::HIGH_RISK_SCORE
+        )
+      end
+
       account.users.map do |user|
         next if user.locked?
         user.update(locked_at: Time.current, locked_by: Admin.system_account)

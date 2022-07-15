@@ -29,12 +29,28 @@ class BankingDaysFrom
     t
   end
 
+  def previous_valid_day(t)
+    t -= 1.day while is_day_ineligible?(t)
+    t
+  end
+
+  def is_day_ineligible?(t)
+    t.saturday? || t.sunday? || t.to_date.bank_holiday?
+  end
+
   def banking_days_from(base:, days_to_add:)
     d = next_valid_day(base)
     d2 = days_to_add
-    while d2 > 0
-      d = next_valid_day(d + 1.day)
-      d2 -= 1
+    if d2 > 0
+      while d2 > 0
+        d = next_valid_day(d + 1.day)
+        d2 -= 1
+      end
+    elsif d2 < 0
+      while d2 < 0
+        d = previous_valid_day(d - 1.day)
+        d2 += 1
+      end
     end
     d
   end

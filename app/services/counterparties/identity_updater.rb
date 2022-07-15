@@ -48,6 +48,7 @@ module Counterparties
       if counterparty.plaid_identity_owners.present?
         IdentityMatcher.new(counterparty: counterparty).process
       end
+      Counterparties::RiskUpdater.new(counterparty: counterparty.reload).process
     end
 
     def plaid_user_names

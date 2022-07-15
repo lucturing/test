@@ -90,6 +90,31 @@ RSpec.describe Accounts::Locker do
       end
     end
 
+    context 'lock_causing_object is a transfer' do
+      let(:cp) { create(:counterparty, creator: user) }
+      let!(:xfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: cp,
+          to: account,
+          amount_in_cents: 100_00,
+          process_on: Date.today
+        )
+      end
+
+      it 'updates the counterparty risk score if the transfer is from the counterparty' do
+        expect(cp).to receive(:update_risk_score).with('high')
+        subject.lock(lock_causing_object: xfer)
+      end
+
+      it 'does not update the counterparty risk score if the transfer is to the counterparty' do
+        xfer.update(from: account, to: cp)
+        expect(cp).to_not receive(:update_risk_score)
+        subject.lock(lock_causing_object: xfer)
+      end
+    end
+
     it 'suspends cards when hard locked' do
       expect(subject).to receive(:suspend_cards)
       subject.lock
