@@ -322,6 +322,16 @@ class BillPayment < ApplicationRecord
     true
   end
 
+  def mark_unskipped
+    return false if payable?
+    return true unless skipped?
+
+    update(user_skipped_at: nil, skipped_by: nil, status: PENDING_STATUS)
+
+    bill.create_upcoming_payments if bill && bill&.active?
+    true
+  end
+
   def mark_canceled(canceler: nil)
     return true if canceled?
     return false unless cancel_related_transfer(canceler: canceler)
