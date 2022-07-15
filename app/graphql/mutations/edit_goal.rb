@@ -1,8 +1,6 @@
 module Mutations
   class EditGoal < BaseMutation
     description 'Edits a savings goal for a couple'
-    include ApplicationHelper
-    EVENT = 'goal_target_date_or_target_amount_updated'
 
     argument :id,
              ID,
@@ -81,25 +79,14 @@ module Mutations
       goal.save
 
       if args[:target_date].present? || args[:target_amount_in_cents].present?
-        if !skip_partner_notifications &&
-             current_user.partner.push_partner_alerts
-          goal.reload
-
-          title = "Your #{goal.nickname} goal updated 🏆."
-          body =
-            "#{current_user.partner.first_name} updated your goal, amount to $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%m/%d/%Y')}"
-
-          PushNotifications::Creator.new(
-            user: current_user.partner,
-            title: title,
-            body: body,
-            event: EVENT,
-            no_rollup: true,
+        if !skip_partner_notifications
+          ActivityEvent.create(
+            event: Activity::Goals::GoalUpdated::EVENT,
+            user: current_user,
             meta: {
-              grouping: 'goals'
-            },
-            priority: 'high'
-          ).create
+              id: goal.id
+            }
+          )
         end
       end
 
