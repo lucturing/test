@@ -5,10 +5,10 @@ module Transfers
 
       def process
         validate_transfer
-        validate_high_risk_counterparty
         validate_counterparty_blacklist
         validate_counterparty_balance
         validate_counterparty
+        validate_high_risk_counterparty
 
         # trigger an ID update async
         Counterparties::IdentityUpdaterJob.perform_later(id: counterparty.id)

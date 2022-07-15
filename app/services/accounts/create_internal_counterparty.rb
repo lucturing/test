@@ -6,7 +6,6 @@ module Accounts
     end
 
     def create
-      return if account.id.in?([4, 961]) && ENV['SERVER_ENV'] == 'production'
       return log_blank_error(:account) unless account.persisted?
 
       unless account.primary_user&.persisted?

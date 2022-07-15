@@ -17,6 +17,12 @@ module Counterparties
             else
               nil
             end,
+          risk_score:
+            if params.context == Counterparty.contexts[:internal]
+              Counterparties::LOW_RISK_SCORE
+            else
+              Counterparties::HIGH_RISK_SCORE
+            end,
           payment_method: params.payment_method,
           creator: user,
           name: params.name.strip,
