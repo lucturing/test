@@ -23,9 +23,9 @@ RSpec.describe CheckDeposits::PendingNotifierJob, type: :job do
 
   context 'at least 5 minutes after the tp_status on the check deposit is set to pending' do
     it 'creates a PENDING activity event' do
-      expect { described_class.new.perform(check_deposit: deposit) }.to change {
-        ActivityEvent.count
-      }.by(1)
+      expect {
+        described_class.new.perform(check_deposit_id: deposit.id)
+      }.to change { ActivityEvent.count }.by(1)
 
       expect(
         ActivityEvent

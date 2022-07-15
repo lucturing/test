@@ -2,7 +2,9 @@ module CheckDeposits
   class PendingNotifierJob < ActiveJob::Base
     queue_as :low
 
-    def perform(check_deposit:)
+    def perform(check_deposit_id:)
+      check_deposit = CheckDeposit.find_by(id: check_deposit_id)
+
       if check_deposit.tp_status == 'pending'
         CheckDeposits::Responders::StatusChangeNotifier
           .new(check_deposit: check_deposit)
