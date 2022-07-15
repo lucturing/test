@@ -141,6 +141,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_bank_lock, mutation: Mutations::Admin::EditBankLock
   field :admin_edit_conversation_reminder,
         mutation: Mutations::Admin::EditConversationReminder
+  field :admin_edit_counterparty,
+        mutation: Mutations::Admin::AdminEditCounterparty
   field :admin_edit_card, mutation: Mutations::Admin::AdminEditCard
   field :admin_edit_cohort, mutation: Mutations::Admin::EditCohort
   field :admin_edit_comment, mutation: Mutations::Admin::AdminEditComment

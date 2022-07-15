@@ -94,6 +94,7 @@ class Counterparty < ApplicationRecord
 
   belongs_to :creator, class_name: 'User'
   belongs_to :account, optional: true
+  belongs_to :risk_overrider, class_name: 'Admin', optional: true
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_many :external_keys, as: :source
@@ -327,13 +328,23 @@ class Counterparty < ApplicationRecord
     end
   end
 
-  def update_risk_score(new_score)
+  def update_risk_score(
+    new_score,
+    risk_overrider: nil,
+    bypass_override_lockout: false
+  )
+    return false if risk_overrider_id.present? unless bypass_override_lockout
+
     return if risk_score == new_score
     unless new_score.in?(RISK_SCORES)
       raise Exception.new("#{new_score} is not a valid risk score")
     end
     original_score = risk_score
-    if update(risk_score: new_score)
+    if update(
+         risk_score: new_score,
+         risk_overrider: risk_overrider,
+         risk_updated_at: Time.current
+       )
       SystemLog.create(
         object: self,
         context: 'info',

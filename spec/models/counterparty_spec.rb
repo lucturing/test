@@ -358,6 +358,62 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
+  describe 'update_risk_score', :focus do
+    let(:admin) { create(:admin) }
+
+    it 'raises an error if the risk score is invalid' do
+      expect { cp.update_risk_score('blah') }.to raise_error(
+        Exception,
+        'blah is not a valid risk score'
+      )
+    end
+
+    context 'without admin override' do
+      it 'updates the risk score' do
+        expect { cp.update_risk_score('low') }.to change(cp, :risk_score)
+          .from(nil)
+          .to('low')
+        expect(cp.risk_updated_at).to_not eq nil
+      end
+
+      it 'updates the admin override when provided' do
+        expect { cp.update_risk_score('low', risk_overrider: admin) }.to change(
+            cp,
+            :risk_score
+          )
+          .from(nil)
+          .to('low')
+        expect(cp.risk_overrider).to eq admin
+        expect(cp.risk_updated_at).to_not eq nil
+      end
+    end
+    context 'when admin has overriden' do
+      before { cp.update(risk_score: 'high', risk_overrider: admin) }
+
+      it 'doesnt change the risk score' do
+        expect { cp.update_risk_score('low') }.to_not change(cp, :risk_score)
+      end
+
+      it 'changes the risk score when bypassing override' do
+        expect {
+          cp.update_risk_score('low', bypass_override_lockout: true)
+        }.to change(cp, :risk_score).from('high').to('low')
+        expect(cp.risk_updated_at).to_not eq nil
+      end
+
+      it 'changes the risk overrider when it was overriden by someone else' do
+        admin2 = create(:admin)
+        expect(cp.risk_overrider).to eq admin
+        cp.update_risk_score(
+          'low',
+          risk_overrider: admin2,
+          bypass_override_lockout: true
+        )
+        expect(cp.risk_overrider).to eq admin2
+      end
+    end
+  end
+
   describe '#usable?' do
     it 'returns false if there is no tp_id' do
       cp.external_keys.destroy_all
