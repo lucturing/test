@@ -20,7 +20,7 @@ module Counterparties
 
     def should_reduce_risk?
       if zeta_identity_assessment.in?(
-           Counterprties::IdentityMatcher::LOW_RISK_KEYS
+           Counterparties::IdentityMatcher::LOW_RISK_KEYS
          )
         return true
       end
