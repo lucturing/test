@@ -39,6 +39,7 @@ module Types
     field :upcoming_or_uncashed_bill_payments,
           [Types::BillPaymentType],
           null: true
+    field :bill_payments_for_reserve_list, [Types::BillPaymentType], null: true
     field :day_one, Integer, null: true
     field :day_two, Integer, null: true
     field :frequency, Types::Enum::BillFrequencyType, null: true

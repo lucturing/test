@@ -174,6 +174,7 @@ class Bill < ApplicationRecord
     bill_payments.eligible_for_transaction_association
   end
 
+  # Keep around for the old stuff
   def upcoming_or_uncashed_bill_payments
     bill_payments
       .incomplete
@@ -182,8 +183,8 @@ class Bill < ApplicationRecord
       .unpaid
   end
 
-  def bill_payments_in_reserve_window
-    bill_payments.in_reserve_window
+  def bill_payments_for_reserve_list
+    bill_payments.for_reserve_list
   end
 
   def cancel_upcoming_payments(user: nil)
