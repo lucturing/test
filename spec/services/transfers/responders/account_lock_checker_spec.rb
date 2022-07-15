@@ -80,6 +80,21 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
       end
 
       context 'bank lock' do
+        it 'with code R09' do
+          transfer.update(tp_error: 'R09')
+          expect(vault_client.account_api).to receive(:request_lock)
+            .with({ id: account.tp_id, reason: bank_lock_reason })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  status: 200,
+                  body: { account: account, errors: [] }.to_json
+                )
+              )
+            )
+          subject.process
+        end
+
         it 'with code R10' do
           transfer.update(tp_error: 'R10')
           expect(vault_client.account_api).to receive(:request_lock)

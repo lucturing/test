@@ -328,6 +328,7 @@ class Counterparty < ApplicationRecord
   end
 
   def update_risk_score(new_score)
+    return if risk_score == new_score
     unless new_score.in?(RISK_SCORES)
       raise Exception.new("#{new_score} is not a valid risk score")
     end
@@ -336,7 +337,7 @@ class Counterparty < ApplicationRecord
       SystemLog.create(
         object: self,
         context: 'info',
-        event: 'counterparty_risk_assessment_updated',
+        event: 'counterparty_risk_score_updated',
         message:
           "Risk score changed from #{original_score || 'unknown'} to #{new_score}",
         creator: Admin.system_account
