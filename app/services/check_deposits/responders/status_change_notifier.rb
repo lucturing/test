@@ -54,7 +54,7 @@ module CheckDeposits
 
         ::CheckDeposits::PendingNotifierJob
           .set(wait_until: 5.minutes.from_now)
-          .perform_later(check_deposit)
+          .perform_later(check_deposit_id: check_deposit.id)
       end
 
       def handle_submitted
