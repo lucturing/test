@@ -13,13 +13,12 @@ RSpec.describe CheckDeposits::Responders::StatusChangeNotifier do
     context 'check has been sent, but not procesed by TP' do
       let(:status) { CheckDeposit::PENDING_STATUS }
 
-      it 'creates a PENDING activity event' do
-        expect { subject.process }.to change { ActivityEvent.count }.by(1)
-        expect(
-          ActivityEvent
-            .where(event: Activity::CheckDeposits::Pending::EVENT)
-            .pluck(:user_id)
-        ).to match_array [user.id]
+      it 'enqueues the pending notifier job' do
+        expect(CheckDeposits::PendingNotifierJob).to receive_message_chain(
+          :set,
+          :perform_later
+        ).with(deposit)
+        subject.process
       end
 
       context 'other notifications have already been marked sent' do
