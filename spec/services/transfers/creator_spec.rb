@@ -598,6 +598,7 @@ RSpec.describe Transfers::Creator do
       end
 
       context 'from a counterparty to an account' do
+        let(:amount_in_cents) { 100_00 }
         let(:data) do
           {
             from_id: counterparty.id,
@@ -605,9 +606,72 @@ RSpec.describe Transfers::Creator do
             to_type: account.class.to_s,
             to_id: account.id,
             service: 'standard',
-            amount_in_cents: 10_000,
+            amount_in_cents: amount_in_cents,
             process_on: Transfers::Processor.next_standard_time.iso8601
           }
+        end
+
+        context 'high risk counterparty pulling money in to zeta' do
+          let(:counterparty) do
+            create(:counterparty, creator: user, risk_score: 'high')
+          end
+
+          context 'when the amount is over the limit' do
+            let(:amount_in_cents) { 600_00 }
+
+            it 'returns an error if the amount is over the high risk limitation' do
+              expect { subject.create }.to_not change(Transfer, :count)
+              expect(subject.errors).to eq [
+                   {
+                     field: 'amount_in_cents',
+                     error:
+                       "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %e')}"
+                   }
+                 ]
+            end
+
+            context 'when theres another transfer scheduled too closely' do
+              let(:amount_in_cents) { 50_00 }
+              let!(:existing) do
+                create(
+                  :transfer,
+                  from: counterparty,
+                  to: account,
+                  amount_in_cents: 500_00,
+                  process_on: Date.today,
+                  creator: counterparty.creator
+                )
+              end
+
+              it 'returns an error if there is another transfer in date range' do
+                expect { subject.create }.to_not change(Transfer, :count)
+                expected_future_date =
+                  BankingDaysFrom.new(
+                    from: existing.completion_estimate,
+                    days_to_add: 10
+                  ).calculate
+                expect(subject.errors).to eq [
+                     {
+                       field: 'process_on',
+                       error:
+                         "Sorry, your linked account cannot be used for another transfer until #{expected_future_date.strftime('%B %e')}. Please contact your Concierge for more information."
+                     }
+                   ]
+              end
+
+              it 'does not error if there is another transfer but its out of range' do
+                expected_future_date =
+                  BankingDaysFrom.new(
+                    from: existing.completion_estimate,
+                    days_to_add: 11
+                  ).calculate
+                data[:process_on] = expected_future_date
+
+                expect { subject.create }.to change(Transfer, :count)
+                expect(subject.errors).to eq []
+              end
+            end
+          end
         end
 
         it 'submits transfer information to fraud integration' do
