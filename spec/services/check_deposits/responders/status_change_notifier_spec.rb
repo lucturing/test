@@ -17,7 +17,7 @@ RSpec.describe CheckDeposits::Responders::StatusChangeNotifier do
         expect(CheckDeposits::PendingNotifierJob).to receive_message_chain(
           :set,
           :perform_later
-        ).with(deposit)
+        ).with(check_deposit_id: deposit.id)
         subject.process
       end
 
