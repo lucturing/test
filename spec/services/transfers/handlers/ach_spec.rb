@@ -118,6 +118,88 @@ RSpec.describe Transfers::Handlers::Ach do
     end
   end
 
+  describe '#validate_high_risk_counterparty' do
+    let(:cp) do
+      create(
+        :counterparty,
+        creator: user,
+        account: account,
+        name: 'My Counterparty',
+        risk_score: Counterparty::HIGH_RISK_SCORE
+      )
+    end
+
+    let!(:xfer) do
+      Transfer.create(
+        from: cp,
+        to: account,
+        service: 'standard',
+        amount_in_cents: 10_000,
+        process_on: 2.hours.from_now.iso8601,
+        creator: user,
+        idempotency_key: '123',
+        account: account
+      )
+    end
+
+    context 'based on amount' do
+      it 'cancels the transfer and raises an error if it exceeds the amount limitation' do
+        xfer.update(amount_in_cents: 501_00)
+        expect { subject.validate_high_risk_counterparty }.to raise_error(
+          Transfers::ProcessingError,
+          'limit_exceeded'
+        )
+        expect(
+          xfer.reload.error_message
+        ).to eq 'This transfer will exceed your limit.'
+        expect(xfer.canceled_at).to_not eq nil
+        expect(xfer.canceled_by_user).to eq false
+      end
+
+      it 'does not cancel the transfer if its within the amount limitation' do
+        expect { subject.validate_high_risk_counterparty }.to_not raise_error
+      end
+    end
+
+    context 'based on frequency limitation' do
+      let!(:in_safety_range) do
+        Transfer.create(
+          from: cp,
+          to: account,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_on: 8.days.ago,
+          processed_at: 8.days.ago,
+          status: 'sent',
+          creator: user,
+          idempotency_key: '1234',
+          account: account
+        )
+      end
+
+      it 'does not cancel the transfer if there are none in range' do
+        in_safety_range.update(
+          process_on: 30.days.ago,
+          completion_estimate: 30.days.ago,
+          processed_at: 30.days.ago
+        )
+        expect { subject.validate_high_risk_counterparty }.to_not raise_error
+      end
+
+      it 'raises an error and cancels the transfer if there is one in range' do
+        expect { subject.validate_high_risk_counterparty }.to raise_error(
+          Transfers::ProcessingError,
+          'high_risk_too_frequent'
+        )
+        expect(
+          xfer.reload.error_message
+        ).to eq 'Sorry, your linked My Counterparty account cannot be used to transfer funds at this time. Please contact your concierge for more information.'
+        expect(xfer.canceled_at).to_not eq nil
+        expect(xfer.canceled_by_user).to eq false
+      end
+    end
+  end
+
   describe '#amount_in_dollars' do
     it 'returns the expected string amount in dollars for 10_000' do
       expect(subject.amount_in_dollars).to eq '100.00'

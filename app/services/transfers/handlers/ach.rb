@@ -5,6 +5,7 @@ module Transfers
 
       def process
         validate_transfer
+        validate_high_risk_counterparty
         validate_counterparty_blacklist
         validate_counterparty_balance
         validate_counterparty

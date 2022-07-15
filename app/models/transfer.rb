@@ -135,7 +135,9 @@ class Transfer < ApplicationRecord
   PLAID_VERIFIED_BUT_CANCELED_CODE = 'plaid_verified_but_enroll_canceled'
   PLAID_VERIF_UNKNOWN_FAILED = 'plaid_unknown_canceled'
   NSF_FAILED_CODE = 'nsf_canceled'
+  LIMIT_EXCEEDED_CODE = 'limit_exceeded'
   COUNTERPARTY_BLACKLISTED_CODE = 'counterparty_blacklisted'
+  HIGH_RISK_RANGE_LIMIT_CODE = 'high_risk_too_frequent'
 
   attr_accessor :skip_notifications
 

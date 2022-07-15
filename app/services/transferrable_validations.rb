@@ -67,7 +67,19 @@ module TransferrableValidations
     end
 
     # Get the most recent (by process on) transfer that is from the same source
-    last_sibling_transfer = Transfer.where(from: from).order(:process_on).last
+    # should include any that are hold, pending, or sent. disregard canceled, returned or error
+    last_sibling_transfer =
+      Transfer
+        .where(from: from)
+        .where.not(
+          status: [
+            Transfer::CANCELED_STATUS,
+            Transfer::ERRORED_STATUS,
+            Transfer::RETURNED_STATUS
+          ]
+        )
+        .order(:process_on)
+        .last
 
     # If there isnt a sibling to this transfer, no need to validate date velocity
     return unless last_sibling_transfer.present?
@@ -94,7 +106,7 @@ module TransferrableValidations
       @errors << {
         field: 'process_on',
         error:
-          "Sorry, your linked account cannot be used for another transfer until #{next_eligible_date ? next_eligible_date.strftime('%B %e') : 'a future date'}. Please contact your Concierge for more information."
+          "Sorry, your linked #{from.nickname || ''} account cannot be used for another transfer until #{next_eligible_date ? next_eligible_date.strftime('%B %e') : 'a future date'}. Please contact your Concierge for more information."
       }
     end
   end

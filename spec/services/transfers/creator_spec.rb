@@ -598,7 +598,7 @@ RSpec.describe Transfers::Creator do
       end
 
       context 'from a counterparty to an account' do
-        let(:amount_in_cents) { 100_00 }
+        let(:amount_in_cents) { 800_00 }
         let(:data) do
           {
             from_id: counterparty.id,
@@ -613,7 +613,12 @@ RSpec.describe Transfers::Creator do
 
         context 'high risk counterparty pulling money in to zeta' do
           let(:counterparty) do
-            create(:counterparty, creator: user, risk_score: 'high')
+            create(
+              :counterparty,
+              creator: user,
+              risk_score: 'high',
+              nickname: "Dave's"
+            )
           end
 
           context 'when the amount is over the limit' do
@@ -654,7 +659,7 @@ RSpec.describe Transfers::Creator do
                      {
                        field: 'process_on',
                        error:
-                         "Sorry, your linked account cannot be used for another transfer until #{expected_future_date.strftime('%B %e')}. Please contact your Concierge for more information."
+                         "Sorry, your linked Dave's account cannot be used for another transfer until #{expected_future_date.strftime('%B %e')}. Please contact your Concierge for more information."
                      }
                    ]
               end
