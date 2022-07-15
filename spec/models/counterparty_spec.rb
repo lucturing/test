@@ -358,7 +358,7 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
-  describe 'update_risk_score', :focus do
+  describe 'update_risk_score' do
     let(:admin) { create(:admin) }
 
     it 'raises an error if the risk score is invalid' do
