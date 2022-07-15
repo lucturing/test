@@ -9,16 +9,6 @@ describe Mutations::EditGoal do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:goal) { create(:goal, account: user.main_account, creator: user) }
 
-  let(:push_notif_creator) do
-    PushNotifications::Creator.new(
-      user: partner,
-      title: '',
-      body: '',
-      event: '',
-      meta: {}
-    )
-  end
-
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
 
