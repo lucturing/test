@@ -105,7 +105,7 @@ module TransferrableValidations
     # next eligibility date, raise an error.
     if limit_check_date < next_eligible_date
       @errors << {
-        field: 'process_on',
+        field: 'amount_in_cents',
         error:
           "Sorry, your linked #{from.nickname || ''} account cannot be used for another transfer until #{next_eligible_date ? next_eligible_date.strftime('%B %e') : 'a future date'}. Please contact your Concierge for more information."
       }
