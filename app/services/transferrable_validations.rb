@@ -49,6 +49,7 @@ module TransferrableValidations
   # Only transfers from a counterparty with high risk, ignore internal ach
   # books, and any ACH to a counterparty (paysomeone)
   def requires_high_risk_limitations?
+    return false if ENV['DISABLE_CP_RISK_GATE'] == 'true'
     return false unless subject_to_transfer_limit?
     from.is_a?(Counterparty) && from.high_risk?
   end
