@@ -8,16 +8,33 @@ module Activity
         @goal ||= user.goals.find_by(id: meta['id'])
       end
 
+      def goal_name
+        goal.nickname
+      end
+
+      def title
+        "Your #{goal_name} goal updated 🏆."
+      end
+
+      def body
+        body =
+          if goal.target_amount_in_cents.present?
+            if goal.target_date.present?
+              "#{user.first_name} updated your #{goal_name} goal. Your target amount is now $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%b %d, %Y')}"
+            else
+              "#{user.first_name} updated your #{goal_name} goal. Your target amount is now $#{cents_to_dollars(goal.target_amount_in_cents)}"
+            end
+          elsif goal.target_date.present?
+            "#{user.first_name} updated your #{goal_name} goal. Your target date is #{goal.target_date.strftime('%b %d, %Y')}"
+          else
+            "#{user.first_name} updated your #{goal_name} goal."
+          end
+        body
+      end
+
       def process
         return unless goal
         return unless user.partner.push_partner_alerts
-
-        title = "Your #{goal.nickname} goal updated 🏆."
-
-        body =
-          "#{user.first_name} updated your goal, amount to $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%b/%d/%Y')}"
-
-        binding.pry
 
         PushNotifications::Creator.new(
           user: user.partner,
