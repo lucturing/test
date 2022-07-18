@@ -79,6 +79,7 @@ class Bill < ApplicationRecord
           -> {
             not_canceled
               .not_skipped
+              .unpaid
               .order(due_date: :asc)
               .where('due_date >= ?', Date.current)
           },
