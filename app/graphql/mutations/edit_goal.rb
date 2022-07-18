@@ -36,11 +36,16 @@ module Mutations
              Boolean,
              required: false,
              description: 'Whether we should notify at milestone points or not'
+    argument :skip_partner_notifications,
+             Boolean,
+             required: false,
+             description:
+               'Whether we should skip notifying the partner when the target date or amount changes'
 
     field :goal, Types::GoalType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, **args)
+    def resolve(id:, skip_partner_notifications: true, **args)
       unless current_user
         return(
           OpenStruct.new(
@@ -72,6 +77,16 @@ module Mutations
       end
 
       goal.save
+
+      unless skip_partner_notifications
+        ActivityEvent.create(
+          event: Activity::Goals::GoalUpdated::EVENT,
+          user: current_user,
+          meta: {
+            id: goal.id
+          }
+        )
+      end
 
       return OpenStruct.new(goal: goal, errors: [])
     end
