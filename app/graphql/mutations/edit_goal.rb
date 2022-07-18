@@ -78,16 +78,14 @@ module Mutations
 
       goal.save
 
-      if args[:target_date].present? || args[:target_amount_in_cents].present?
-        unless skip_partner_notifications
-          ActivityEvent.create(
-            event: Activity::Goals::GoalUpdated::EVENT,
-            user: current_user,
-            meta: {
-              id: goal.id
-            }
-          )
-        end
+      unless skip_partner_notifications
+        ActivityEvent.create(
+          event: Activity::Goals::GoalUpdated::EVENT,
+          user: current_user,
+          meta: {
+            id: goal.id
+          }
+        )
       end
 
       return OpenStruct.new(goal: goal, errors: [])
