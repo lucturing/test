@@ -66,6 +66,8 @@ class Bill < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
   belongs_to :counterparty, optional: true
+  has_one :conversation, as: :source
+  has_many :comments, through: :conversation
 
   # @TODO - remove this once 4.0.3 is the dominant version
   belongs_to :bill_counterparty,

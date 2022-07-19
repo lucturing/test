@@ -35,7 +35,15 @@ module Types
       end
     end
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :conversation,
+          Types::ConversationType,
+          null: true,
+          description: 'The root conversation about this bill.'
 
+    field :comments,
+          [Types::CommentType],
+          null: true,
+          description: 'Comments about a bill'
     field :upcoming_or_uncashed_bill_payments,
           [Types::BillPaymentType],
           null: true
