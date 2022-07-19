@@ -62,6 +62,7 @@ class Bill < ApplicationRecord
   enum reserve_mode: { smart: 'smart', manual: 'manual' }
 
   belongs_to :account
+  has_many :users, through: :account
   has_one :team, through: :account
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
@@ -149,6 +150,14 @@ class Bill < ApplicationRecord
 
   def linked_liability?
     source_type == 'ExternalAccount'
+  end
+
+  def can_be_commented_on_by?(user)
+    users.pluck(:id).map(&:to_s).include?(user.id.to_s)
+  end
+
+  def convo_title
+    name
   end
 
   def create_upcoming_payments
