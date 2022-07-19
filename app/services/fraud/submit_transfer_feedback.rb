@@ -20,12 +20,14 @@ module Fraud
         end
 
       unless response.success?
-        ErrorLog.create!(
-          location: "#{self.class}#process",
-          message: 'Unable to submit transfer data to Sardine API.',
-          source: transfer,
-          data: response.to_h
-        )
+        if ENV['SERVER_ENV'] != 'preprod'
+          ErrorLog.create!(
+            location: "#{self.class}#process",
+            message: 'Unable to submit transfer data to Sardine API.',
+            source: transfer,
+            data: response.to_h
+          )
+        end
         return false
       end
 
