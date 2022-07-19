@@ -28,4 +28,9 @@ class WebhooksController < ApplicationController
       id: WebhookRecord.create(source: 'mailgun', params: params).id
     )
   end
+
+  def alloy
+    record = WebhookRecord.create(source: 'alloy', params: params)
+    # Webhooks::AlloyJob.perform_later(id: record.id)
+  end
 end

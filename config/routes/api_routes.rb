@@ -7,6 +7,7 @@ module ApiRoutes
       post '/webhooks/tp', to: 'webhooks#tp'
       post '/webhooks/mandrill', to: 'webhooks#mandrill'
       post '/webhooks/mailgun', to: 'webhooks#mailgun'
+      post '/webhooks/alloy', to: 'webhooks#alloy'
 
       # IVR
       namespace :hal do
