@@ -45,6 +45,8 @@ module Activity
         Activity::Goals::RecurringTransferCreated,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
       goal_target_reached: Activity::Goals::TargetReached,
+      goal_target_date_and_or_target_amount_updated:
+        Activity::Goals::GoalUpdated,
       holiday_new_years_day: Activity::Holidays::NewYearsDay,
       holiday_valentines_day: Activity::Holidays::ValentinesDay,
       holiday_fund_reminder: Activity::Holidays::FundReminder,

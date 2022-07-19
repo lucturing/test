@@ -1,8 +1,10 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
+include ApplicationHelper
 
 describe Mutations::EditGoal do
-  let!(:user) { create(:user, :with_account) }
+  let!(:user) { create(:user, :with_account, :with_partner) }
+  let!(:partner) { user.partner }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:goal) { create(:goal, account: user.main_account, creator: user) }
@@ -87,6 +89,58 @@ describe Mutations::EditGoal do
           expect(resp.goal.id).to eq goal.id
           expect(resp.errors).to be_empty
           expect(goal.reload.target_amount_in_cents).to eq orig
+        end
+      end
+
+      context 'notify the partner of changes to goal target_date or target_amount_in_cents' do
+        it 'creates an activity event when target_amount_in_cents is updated' do
+          expect do
+            subject.resolve(
+              id: goal.id,
+              target_amount_in_cents: 1337,
+              skip_partner_notifications: false
+            )
+          end.to change(ActivityEvent, :count).by(1)
+          expect(
+            ActivityEvent.last.event
+          ).to eq 'goal_target_date_and_or_target_amount_updated'
+        end
+
+        it 'creates an activity event when target_date is updated' do
+          expect do
+            subject.resolve(
+              id: goal.id,
+              target_date: 28.days.from_now,
+              skip_partner_notifications: false
+            )
+          end.to change(ActivityEvent, :count).by(1)
+          expect(
+            ActivityEvent.last.event
+          ).to eq 'goal_target_date_and_or_target_amount_updated'
+        end
+
+        it 'creates an activity event when both target_amount_in_cents and target_date is updated' do
+          expect do
+            subject.resolve(
+              id: goal.id,
+              target_amount_in_cents: 1337,
+              target_date: 28.days.from_now,
+              skip_partner_notifications: false
+            )
+          end.to change(ActivityEvent, :count).by(1)
+          expect(
+            ActivityEvent.last.event
+          ).to eq 'goal_target_date_and_or_target_amount_updated'
+        end
+
+        it 'wont create an activity event without skip_partner_notifications arg set to false' do
+          expect do
+            subject.resolve(
+              id: goal.id,
+              target_amount_in_cents: 1337,
+              target_date: 2.days.from_now
+            )
+          end.to_not change(ActivityEvent, :count)
         end
       end
 
