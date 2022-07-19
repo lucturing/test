@@ -20,6 +20,10 @@ module Fraud
         return true
       end
 
+      # sardine doesnt accept transactions w/o an mcc so retry
+      # as one eventually shows up
+      return false unless merchant&.mcc
+
       if response.success?
         tran_event.update!(sardine_synced_at: Time.current)
         RiskDatum.create(
