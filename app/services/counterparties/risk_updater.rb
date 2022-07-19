@@ -21,7 +21,27 @@ module Counterparties
         counterparty.update_risk_score(Counterparty::LOW_RISK_SCORE)
       else
         counterparty.update_risk_score(Counterparty::HIGH_RISK_SCORE)
+        if should_lock_accounts?
+          counterparty
+            .creator
+            .accounts
+            .map do |a|
+              Accounts::Locker
+                .new(
+                  account: a,
+                  lock_type: 'hard',
+                  reason: 'Investigating ACH Counterparty'
+                )
+                .lock(lock_causing_object: counterparty)
+            end
+        end
       end
+    end
+
+    def should_lock_account?
+      zeta_identity_assessment.in?(
+        Counterparties::IdentityMatcher::ACCOUNT_LOCK_KEYS
+      )
     end
 
     def is_low_risk?
