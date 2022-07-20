@@ -103,7 +103,7 @@ module Transfers
       return if errors.present?
       validate_process_on
       validate_amount
-      validate_conflicts unless obj.internal_book? || obj.bypass_ach_limit?
+      validate_conflicts
 
       if errors.empty?
         obj.save if obj.valid?

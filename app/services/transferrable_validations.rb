@@ -225,9 +225,13 @@ module TransferrableValidations
   end
 
   def subject_to_transfer_limit?
-    return false if obj.bypass_ach_limit? && obj.internal_ach?
-
-    !obj.internal_book?
+    if obj.internal_book? || (obj.bypass_ach_limit? && obj.internal_ach?)
+      return false
+    end
+    if obj.external_book?
+      return false if user.id.in?(from.user_ids) && user.id.in?(to.user_ids)
+    end
+    return true
   end
 
   def from_balance_in_cents
