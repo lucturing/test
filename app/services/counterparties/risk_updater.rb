@@ -38,7 +38,7 @@ module Counterparties
       end
     end
 
-    def should_lock_account?
+    def should_lock_accounts?
       zeta_identity_assessment.in?(
         Counterparties::IdentityMatcher::ACCOUNT_LOCK_KEYS
       )
