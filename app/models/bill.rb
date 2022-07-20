@@ -166,12 +166,23 @@ class Bill < ApplicationRecord
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self).process
-    end.tap { update!(cached_schedule: schedule) }
+    end.tap { update!(cached_schedule: historical_and_upcoming_schedule) }
   end
 
   def schedule
     cached_schedule.presence ||
       Bills::PaymentCreator.new(bill: self).payment_schedule
+  end
+
+  # To be used to show dates to the user in the app.
+  # Does not show dates from before this month.
+  def historical_and_upcoming_schedule
+    @historical_and_upcoming_schedule ||=
+      RecurringSchedule
+        .new(obj: self)
+        .list
+        .select { |d| d >= Date.current.beginning_of_month }
+        .sort
   end
 
   def not_user_canceled_upcoming_payments
