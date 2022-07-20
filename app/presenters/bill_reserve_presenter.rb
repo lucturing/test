@@ -52,7 +52,9 @@ class BillReservePresenter
     @schedule ||=
       bills
         .flat_map do |bill|
-          bill.schedule.map { |date| { due_date: date, emoji: bill.emoji } }
+          bill.schedule.map do |date|
+            { bill_id: bill.id, due_date: date, emoji: bill.emoji }
+          end
         end
         .sort_by { |s| s[:due_date] }
   end

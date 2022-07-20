@@ -77,9 +77,11 @@ RSpec.describe BillReservePresenter do
         it 'presents the schedule for all active bills' do
           expected = [
             *monthly_bill.schedule.map do |date|
-              { due_date: date, emoji: '🍐' }
+              { bill_id: monthly_bill.id, due_date: date, emoji: '🍐' }
             end,
-            *weekly_bill.schedule.map { |date| { due_date: date, emoji: '🤖' } }
+            *weekly_bill.schedule.map do |date|
+              { bill_id: weekly_bill.id, due_date: date, emoji: '🤖' }
+            end
           ]
 
           expect(result.schedule).to match_array expected
@@ -117,9 +119,11 @@ RSpec.describe BillReservePresenter do
         it 'presents the schedule for all active bills' do
           expected = [
             *monthly_bill.schedule.map do |date|
-              { due_date: date, emoji: '🍐' }
+              { bill_id: monthly_bill.id, due_date: date, emoji: '🍐' }
             end,
-            *weekly_bill.schedule.map { |date| { due_date: date, emoji: '🤖' } }
+            *weekly_bill.schedule.map do |date|
+              { bill_id: weekly_bill.id, due_date: date, emoji: '🤖' }
+            end
           ]
           expect(result.schedule).to match_array expected
         end
