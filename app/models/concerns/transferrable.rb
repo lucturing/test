@@ -126,6 +126,8 @@ module Transferrable
         to
       elsif from.is_a?(Account)
         from
+      elsif from.is_a?(Subaccount) && to.is_a?(Subaccount)
+        from.account # this goes first - we always push from account to account
       elsif to.is_a?(Subaccount)
         to.account
       elsif from.is_a?(Subaccount)

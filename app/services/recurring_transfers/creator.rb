@@ -39,7 +39,6 @@ module RecurringTransfers
       validate_from
       validate_to
       validate_schedule
-      validate_crossbank
       return if errors.present?
       validate_amount
 
