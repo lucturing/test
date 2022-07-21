@@ -79,13 +79,7 @@ class Bill < ApplicationRecord
   has_many :bill_payments
   has_one :bill_reserve
   has_one :next_bill_payment,
-          -> {
-            not_canceled
-              .not_skipped
-              .unpaid
-              .order(due_date: :asc)
-              .where('due_date >= ?', Date.current)
-          },
+          -> { for_reserve_target.order(due_date: :asc) },
           class_name: BillPayment.name
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
