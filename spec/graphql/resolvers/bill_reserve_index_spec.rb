@@ -259,22 +259,24 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
               ]
             },
             'schedule' =>
-              [
-                *weekly_bill.schedule.map do |d|
-                  {
-                    'billId' => weekly_bill.id.to_s,
-                    'dueDate' => d,
-                    'emoji' => weekly_bill.emoji
-                  }
-                end,
-                *monthly_bill.schedule.map do |d|
-                  {
-                    'billId' => monthly_bill.id.to_s,
-                    'dueDate' => d,
-                    'emoji' => monthly_bill.emoji
-                  }
-                end
-              ].sort_by { |s| s['dueDate'] },
+              a_collection_containing_exactly(
+                *[
+                  *weekly_bill.schedule.map do |d|
+                    {
+                      'billId' => weekly_bill.id.to_s,
+                      'dueDate' => d,
+                      'emoji' => weekly_bill.emoji
+                    }
+                  end,
+                  *monthly_bill.schedule.map do |d|
+                    {
+                      'billId' => monthly_bill.id.to_s,
+                      'dueDate' => d,
+                      'emoji' => monthly_bill.emoji
+                    }
+                  end
+                ].sort_by { |s| s['dueDate'] }
+              ),
             'smartReserve' => {
               'reserveBalanceInCents' => 600,
               'reserveTargetInCents' => 600,
