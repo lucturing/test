@@ -39,6 +39,7 @@ module Counterparties
     end
 
     def should_lock_accounts?
+      return false if ENV['CP_RISK_ACCT_LOCK_OFF'] == 'true'
       zeta_identity_assessment.in?(
         Counterparties::IdentityMatcher::ACCOUNT_LOCK_KEYS
       )
