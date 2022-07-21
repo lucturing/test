@@ -20,6 +20,10 @@ module Resolvers
              ID,
              required: false,
              description: '[DEPRECATED] Goal ID to filter transactions by'
+    argument :bill_id,
+             ID,
+             required: false,
+             description: 'Bill ID to filter transactions by'
     argument :subaccount_id,
              ID,
              required: false,
@@ -83,9 +87,12 @@ module Resolvers
       filter = args[:filter] || 'checking'
 
       subaccount_id = args[:goal_id] || args[:subaccount_id]
+      bill_id = args[:bill_id]
       if subaccount_id &&
            current_user.subaccounts.where(id: subaccount_id).exists?
         filter = 'subaccount'
+      elsif bill_id && current_user.bills.exists?(id: bill_id)
+        filter = 'bill'
       end
 
       trans =
@@ -103,6 +110,11 @@ module Resolvers
 
       trans = trans.where(subaccount_id: subaccount_id) if filter ==
         'subaccount'
+      trans =
+        trans
+          .joins(:bill)
+          .where(bills: current_user.bills.find_by(id: bill_id)) if filter ==
+        'bill'
 
       if args.key? :per_page
         id = args.fetch(:starting_after_id, nil)

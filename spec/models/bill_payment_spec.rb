@@ -163,6 +163,15 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           end
         end
 
+        context 'account balance - preceding bill payment amounts is too low for even one bill' do
+          let(:checking_balance) { 5 }
+
+          it 'returns the remainder of checking balance' do
+            expect(preceding_payment.reserved_in_cents).to eq(5)
+            expect(bp.reserved_in_cents).to eq(0)
+          end
+        end
+
         context 'account balance - preceding bill payment amounts is insufficient' do
           let(:checking_balance) { 225 }
 

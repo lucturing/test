@@ -3,11 +3,12 @@ module Mutations
     description 'Skips a bill payment'
 
     argument :id, ID, required: true
+    argument :revert, Boolean, required: false
 
     field :bill_payment, Types::BillPaymentType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:)
+    def resolve(id:, revert: false)
       unless current_user
         return(
           OpenStruct.new(
@@ -33,21 +34,32 @@ module Mutations
         )
       end
 
-      unless bp.editable?
+      if bp.payable? && bp.skipped? && revert
         return(
           OpenStruct.new(
             bill_payment: nil,
             errors: [
-              error_response(
-                'id',
-                'This bill payment is no longer editable - it has been sent.'
-              )
+              error_response('id', 'This bill payment cannot be un-skipped.')
             ]
           )
         )
       end
 
-      if bp.mark_skipped(skipped_by: current_user)
+      unless bp.editable?
+        return(
+          OpenStruct.new(
+            bill_payment: nil,
+            errors: [
+              error_response('id', 'This bill payment is no longer editable.')
+            ]
+          )
+        )
+      end
+
+      performed_action =
+        revert ? bp.mark_unskipped : bp.mark_skipped(skipped_by: current_user)
+
+      if performed_action
         log_event(
           name: 'bill-payment-skipped',
           source: self.class.name,
@@ -81,7 +93,10 @@ module Mutations
         OpenStruct.new(
           bill_payment: bp,
           errors: [
-            error_response('id', 'This bill payment could not be skipped')
+            error_response(
+              'id',
+              "This bill payment could not be #{revert ? 'un-' : ''}skipped."
+            )
           ]
         )
       end

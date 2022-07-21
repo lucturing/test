@@ -35,10 +35,19 @@ module Types
       end
     end
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :conversation,
+          Types::ConversationType,
+          null: true,
+          description: 'The root conversation about this bill.'
 
+    field :comments,
+          [Types::CommentType],
+          null: true,
+          description: 'Comments about a bill'
     field :upcoming_or_uncashed_bill_payments,
           [Types::BillPaymentType],
           null: true
+    field :bill_payments_for_reserve_list, [Types::BillPaymentType], null: true
     field :day_one, Integer, null: true
     field :day_two, Integer, null: true
     field :frequency, Types::Enum::BillFrequencyType, null: true

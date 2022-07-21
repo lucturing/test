@@ -50,9 +50,13 @@ class BillReservePresenter
 
   def schedule
     @schedule ||=
-      bills.flat_map do |bill|
-        bill.schedule.map { |date| { due_date: date, emoji: bill.emoji } }
-      end
+      bills
+        .flat_map do |bill|
+          bill.schedule.map do |date|
+            { bill_id: bill.id, due_date: date, emoji: bill.emoji }
+          end
+        end
+        .sort_by { |s| s[:due_date] }
   end
 
   def smart_reserve
@@ -79,7 +83,6 @@ class BillReservePresenter
           .includes(:next_bill_payment)
           .joins(:next_bill_payment)
           .not_deleted
-          .distinct
       else
         Bill.none
       end
@@ -89,15 +92,13 @@ class BillReservePresenter
     bills
       .smart
       .merge(smart_bill_payments_in_reserve_window)
-      .each do |bill|
-        # Pre-populate sibling bills to speed things up
-        bill.next_bill_payment.sibling_payments_in_reserve_window =
-          smart_bill_payments_in_reserve_window
-      end
+      .order('bill_payments.due_date, bills.created_at')
+      .distinct
   end
 
   def smart_bill_payments_in_reserve_window
     @smart_bill_payments_in_reserve_window ||=
-      account&.bill_payments&.smart_reserve&.for_reserve_list
+      account&.bill_payments&.smart_reserve&.for_reserve_list.presence ||
+        BillPayment.none
   end
 end

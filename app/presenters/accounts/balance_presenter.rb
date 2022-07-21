@@ -22,8 +22,8 @@ module Accounts
         available_checking_balance: available_checking_balance,
         bill_reserve_target_balance: bill_reserve_target_balance,
         bill_reserve_balance: bill_reserve_balance,
-        smart_reserve_balance: smart_reserve_target,
-        smart_reserve_target: smart_reserve_balance,
+        smart_reserve_balance: smart_reserve_balance,
+        smart_reserve_target: smart_reserve_target,
         manual_reserve_balance: manual_reserve_target,
         manual_reserve_target: manual_reserve_balance,
         last_updated_at: account.last_balance_updates_at

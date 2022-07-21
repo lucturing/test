@@ -15,6 +15,10 @@ module Types
           Int,
           null: true,
           description: 'The number of days the bill reserve indexes to'
+    field :bill_reserve_window_end,
+          GraphQL::Types::ISO8601Date,
+          null: true,
+          description: 'The last day of the current bill reserve window'
     field :card, Types::CardType, null: true
     def card
       @object

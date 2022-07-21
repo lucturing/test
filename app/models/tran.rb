@@ -118,6 +118,7 @@ class Tran < ApplicationRecord
   belongs_to :subaccount, optional: true
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
+  has_one :bill, through: :bill_payment
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
 
