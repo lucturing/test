@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Resolvers::BillPayments do
+describe Resolvers::BillPayments, :include_vault_client do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:bcp) { create :bill_counterparty, creator: user, account: account }

@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe BillReservePresenter do
   let(:user) { create :user, :with_account }
   let!(:account) do
-    user.accounts.first.tap { |a| a.update!(bill_reserve_window_days: 14) }
+    user.accounts.first.tap { |a| a.update!(bill_reserve_window_days: 31) }
   end
 
   before do
@@ -21,7 +21,12 @@ RSpec.describe BillReservePresenter do
           )
       )
     end
+
+    # weekends mess up all the math
+    Timecop.freeze(Date.current.beginning_of_week)
   end
+
+  after { Timecop.return }
 
   describe '#present' do
     let(:result) { described_class.new(account: account).present }
@@ -72,9 +77,11 @@ RSpec.describe BillReservePresenter do
         it 'presents the schedule for all active bills' do
           expected = [
             *monthly_bill.schedule.map do |date|
-              { due_date: date, emoji: '🍐' }
+              { bill_id: monthly_bill.id, due_date: date, emoji: '🍐' }
             end,
-            *weekly_bill.schedule.map { |date| { due_date: date, emoji: '🤖' } }
+            *weekly_bill.schedule.map do |date|
+              { bill_id: weekly_bill.id, due_date: date, emoji: '🤖' }
+            end
           ]
 
           expect(result.schedule).to match_array expected
@@ -112,9 +119,11 @@ RSpec.describe BillReservePresenter do
         it 'presents the schedule for all active bills' do
           expected = [
             *monthly_bill.schedule.map do |date|
-              { due_date: date, emoji: '🍐' }
+              { bill_id: monthly_bill.id, due_date: date, emoji: '🍐' }
             end,
-            *weekly_bill.schedule.map { |date| { due_date: date, emoji: '🤖' } }
+            *weekly_bill.schedule.map do |date|
+              { bill_id: weekly_bill.id, due_date: date, emoji: '🤖' }
+            end
           ]
           expect(result.schedule).to match_array expected
         end
@@ -169,14 +178,46 @@ RSpec.describe BillReservePresenter do
                  frequency: :weekly,
                  starts_on: 1.day.ago,
                  day_one: 1.day.from_now.wday,
-                 emoji: '🤖'
+                 emoji: '1️⃣'
         end
 
-        it 'presents results for both' do
+        let!(:second_smart_bill) do
+          create :bill,
+                 creator: user,
+                 frequency: :weekly,
+                 starts_on: 1.day.ago,
+                 day_one: 2.days.from_now.wday,
+                 emoji: '2️⃣'
+        end
+
+        let!(:third_smart_bill) do
+          create :bill,
+                 creator: user,
+                 frequency: :weekly,
+                 starts_on: 1.day.ago,
+                 day_one: 3.days.from_now.wday,
+                 emoji: '3️⃣'
+        end
+
+        let!(:fourth_smart_bill) do
+          create :bill,
+                 creator: user,
+                 frequency: :weekly,
+                 starts_on: 1.week.from_now,
+                 day_one: 1.week.from_now.wday,
+                 emoji: '4️⃣'
+        end
+
+        it 'presents results for both', :aggregate_errors do
           expect(result.smart_reserve).to have_attributes(
             reserve_balance_in_cents: 600,
-            reserve_target_in_cents: 600,
-            upcoming_bills: a_collection_containing_exactly(weekly_bill)
+            reserve_target_in_cents: 600
+          )
+          expect(result.smart_reserve.upcoming_bills).to contain_exactly(
+            weekly_bill,
+            second_smart_bill,
+            third_smart_bill,
+            fourth_smart_bill
           )
           expect(result.flex_reserve).to have_attributes(
             reserve_balance_in_cents: 400,

@@ -4,14 +4,16 @@ module Types
     field :id, ID, null: true
     field :total_current_balance,
           Integer,
-          null: true, description: 'True current balance from banking provider'
+          null: true,
+          description: 'True current balance from banking provider'
     field :total_balance,
           Integer,
           null: true,
           description: 'True available balance from banking provider'
     field :savings_balance,
           Integer,
-          null: true, description: 'Total amount of funds allocated to goals'
+          null: true,
+          description: 'Total amount of funds allocated to goals'
     field :checking_balance,
           Integer,
           null: true,
@@ -29,7 +31,26 @@ module Types
             'Total amount user will need to pay upcoming bills in their 14 or 30 day window'
     field :bill_reserve_balance,
           Integer,
-          null: true, description: 'Funds allocated toward bill reserve target'
+          null: true,
+          description: 'Funds allocated toward bill reserve target'
+    field :smart_reserve_target,
+          Integer,
+          null: true,
+          description:
+            'Total amount user will need to pay upcoming "smart" bills in their window'
+    field :smart_reserve_balance,
+          Integer,
+          null: true,
+          description: 'Funds allocated toward "smart" bill reserve target'
+    field :manual_reserve_target,
+          Integer,
+          null: true,
+          description:
+            'Total amount user will need to pay upcoming "flex" bills in their window'
+    field :manual_reserve_balance,
+          Integer,
+          null: true,
+          description: 'Funds allocated toward "flex" bill reserve target'
     field :last_updated_at, String, null: true
 
     def last_updated_at

@@ -101,10 +101,10 @@ class BillPayment < ApplicationRecord
   # All Bill payments, regardless of paid/unpaid/errored/canceled
   #  status in the parent account's bill reserve window.
   scope :in_reserve_window, -> { joins(:account).where(<<~SQL) }
-      due_date BETWEEN 
-        CURRENT_DATE - '30 days'::INTERVAL 
-        AND CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
-    SQL
+            due_date BETWEEN 
+              CURRENT_DATE - '30 days'::INTERVAL 
+              AND CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
+          SQL
 
   # Bill payments that can be used to calculate a user's
   #  total $ target to satisfy all unpaid payments in
@@ -322,6 +322,16 @@ class BillPayment < ApplicationRecord
     true
   end
 
+  def mark_unskipped
+    return false if payable?
+    return true unless skipped?
+
+    update(user_skipped_at: nil, skipped_by: nil, status: PENDING_STATUS)
+
+    bill.create_upcoming_payments if bill && bill&.active?
+    true
+  end
+
   def mark_canceled(canceler: nil)
     return true if canceled?
     return false unless cancel_related_transfer(canceler: canceler)
@@ -457,7 +467,12 @@ class BillPayment < ApplicationRecord
 
   def sibling_payments_in_reserve_window
     @sibling_payments_in_reserve_window ||=
-      account.bill_payments.for_reserve_target.where('due_date <= ?', due_date)
+      account
+        .bill_payments
+        .for_reserve_target
+        .joins(:bill)
+        .where(bills: { reserve_mode: bill.reserve_mode })
+        .where('due_date <= ?', due_date)
   end
 
   private
@@ -469,10 +484,11 @@ class BillPayment < ApplicationRecord
           bp.id != id && (bp.due_date != due_date || bp.created_at < created_at)
         end
         .sum(&:amount_in_cents)
-    [
+    available_to_reserve = [
       (account.balances.checking_balance || 0) - preceding_payment_amount,
-      amount_in_cents
-    ].min
+      0
+    ].max
+    [available_to_reserve, amount_in_cents].min
   end
 
   def update_transfer_notes

@@ -14,6 +14,18 @@ describe Resolvers::Bills do
       starts_on: Date.current
     )
   end
+
+  let!(:flex_bill) do
+    create(
+      :bill,
+      reserve_mode: :manual,
+      creator: user,
+      account: account,
+      day_one: 1,
+      frequency: 'monthly',
+      starts_on: Date.current
+    )
+  end
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -31,6 +43,16 @@ describe Resolvers::Bills do
     context 'with an authenticated user' do
       it 'returns bill info for the users last active relationship' do
         expect(subject.resolve.to_a).to eq [bill]
+      end
+    end
+
+    context 'when filtering by reserve mode' do
+      it 'defautls to smart reserve bills' do
+        expect(subject.resolve.to_a).to eq [bill]
+      end
+
+      it 'can return flex bills too' do
+        expect(subject.resolve(reserve_mode: 'manual').to_a).to eq [flex_bill]
       end
     end
   end

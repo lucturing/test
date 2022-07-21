@@ -27,6 +27,13 @@ module Types
           [Types::RuleType],
           null: true,
           description: 'Any rules that have applied to this transaction'
+    field :bill_id,
+          ID,
+          null: true,
+          description: 'The id of the associated bill payment object'
+    def bill_id
+      @object.bill&.id
+    end
 
     field :bill_payment_id,
           ID,
