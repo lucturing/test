@@ -30,6 +30,13 @@ module Transfers
                 )
         end
 
+        if from_account_id == to_account_id
+          cancel!(msg: 'from and to are from the same account')
+          raise Transfers::ProcessingError.new(
+                  "'to' and 'from' are from the same account"
+                )
+        end
+
         unless [Subaccount, Account, InternalAccount].any? do |zeta_obj|
                  from.is_a?(zeta_obj)
                end
@@ -56,40 +63,37 @@ module Transfers
         end
       end
 
-      def validate_external_book
-        if from_account_id == to_account_id
-          cancel!(msg: 'from and to are from the same account')
-          raise Transfers::ProcessingError.new(
-                  "'to' and 'from' are from the same account"
-                )
-        end
-      end
-
       def validate_permissions
         return if transfer.source_ownership_overrider.is_a?(Admin)
 
-        # for now, we're just going to check that the transfer creator has
-        # access to both accounts. In the future, this will need to support
-        # other permissions checks to allow for cross-owner book transfers
-        user_account_ids = transfer.creator.accounts.map(&:external_id)
-        from_is_allowed =
-          from.is_a?(Account) && user_account_ids.include?(from_account_id)
-        to_is_allowed = user_account_ids.include?(to_account_id)
+        left_a =
+          if transfer.from.is_a?(Account)
+            transfer.from
+          elsif transfer.from.is_a?(Subaccount)
+            transfer.from.account
+          end
+        right_a =
+          if transfer.to.is_a?(Account)
+            transfer.to
+          elsif transfer.to.is_a?(Subaccount)
+            transfer.to.account
+          end
+
+        from_is_allowed = left_a.user_ids.include?(transfer.creator_id)
+
+        # this will need re-evaluated for peer-to-peer transfer payments
+        to_is_allowed = right_a.user_ids.include?(transfer.creator_id)
 
         unless to_is_allowed && from_is_allowed
-          cancel!(
-            msg:
-              'transfer creator does not have permission to transfer between those accounts'
-          )
-          raise Transfers::ProcessingError.new(
-                  'transfer creator does not have permission to transfer between those accounts'
-                )
+          msg =
+            'Transfer creator does not have permission to transfer between those accounts'
+          cancel!(msg: msg)
+          raise Transfers::ProcessingError.new(msg)
         end
       end
 
       def process
         validate_transfer
-        validate_external_book
         validate_permissions
         transfer.update(status: 'submitting')
         handle_response(
@@ -116,26 +120,39 @@ module Transfers
           )
         else
           if response.status == 202
-            SlackNotifier.send(
-              "[ZJC] Transfer ##{
-                transfer.id
-              } processing returned idempotency check. Please notify Kevin to reconcile.",
-              eng: true
+            Canary::Escalations::Sre.notify(
+              'Transfer returned idempotency check - please resolve',
+              { location: "#{self}#handle_response", transfer_id: transfer.id }
             )
+            raise Transfers::ProcessingError.new(
+                    'Book ikey could not be double processed.'
+                  )
           elsif response.status == 500
             ErrorLog.create(
               location: "#{self.class.name}#handle_response",
-              message: 'ACH could not be submitted',
+              message: 'Book could not be processed',
               data: response,
               source: transfer
             )
-            raise Transfers::ProcessingError.new(
-                    "ACH could not be submitted - #{response.to_h}"
-                  )
+            raise Transfers::ProcessingError.new('Book could not be processed')
+          elsif response.status == 403
+            e = response.data.error.to_s.downcase
+            if e.include?('account is closed')
+              msg = 'Closed accounts cannot transfer funds.'
+              cancel!(msg: msg, cancelation_code: Transfer::ACCOUNT_CLOSED_CODE)
+              raise Transfers::ProcessingError.new(msg)
+            else
+              ErrorLog.create(
+                location: "#{self.class.name}#handle_response",
+                message: 'Book could not be processed',
+                data: response,
+                source: transfer
+              )
+            end
           else
             ErrorLog.create(
               location: "#{self.class.name}#handle_response",
-              message: 'ACH could not be submitted - will retry',
+              message: 'Book could not be processed - will retry',
               data: response,
               source: transfer
             )
@@ -148,8 +165,8 @@ module Transfers
 
       def create_params
         {
-          from_account_id: from.external_id,
-          to_account_id: to.external_id,
+          from_account_id: from_account_id,
+          to_account_id: to_account_id,
           amount: amount_in_dollars,
           description: ''
         }

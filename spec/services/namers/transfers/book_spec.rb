@@ -17,8 +17,20 @@ RSpec.describe Namers::Transfers::Book do
   let(:subject) { described_class.new(transfer: xfer) }
 
   describe '#name' do
-    it 'returns the correct name' do
+    it 'returns the correct name when the to is an account' do
       expect(subject.name).to eq 'moved $100.00 to Zeta'
+    end
+
+    it 'returns the correct name when the to is a goal' do
+      goal =
+        create(
+          :goal,
+          nickname: 'Couch',
+          account: account,
+          creator: account.users.first
+        )
+      xfer.update(to: goal)
+      expect(subject.name).to eq 'moved $100.00 to Couch'
     end
   end
 end

@@ -138,6 +138,7 @@ class Transfer < ApplicationRecord
   LIMIT_EXCEEDED_CODE = 'limit_exceeded'
   COUNTERPARTY_BLACKLISTED_CODE = 'counterparty_blacklisted'
   HIGH_RISK_RANGE_LIMIT_CODE = 'high_risk_too_frequent'
+  ACCOUNT_CLOSED_CODE = 'account_closed'
 
   attr_accessor :skip_notifications
 

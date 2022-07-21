@@ -1,142 +1,213 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::ExternalBook do
-  let(:from) { create(:account, name: 'DDA', tp_id: 'acct_1') }
-  let(:to) { create(:account, name: 'FBO', tp_id: 'acct_2') }
-  let(:from_bill_reserve) do
-    create(:bill_reserve, account: from, creator: from.users.first)
+  let(:account) { create(:account, tp_id: 'abc123') }
+  let(:account2) { create(:account, tp_id: '321cba') }
+
+  let(:user) { account.users.first }
+
+  let(:bill_reserve) { create(:bill_reserve, account: account, creator: user) }
+
+  let(:goal) { create(:goal, account: account, creator: user) }
+  let(:goal2) do
+    create(:goal, account: account2, creator: account2.users.first)
   end
-  let(:from_goal) { create(:goal, account: from, creator: from.users.first) }
-  let(:to_goal) { create(:goal, account: to, creator: to.users.first) }
-  let(:user) { from.users.first }
+
   let(:xfer) do
     create(
       :transfer,
-      from: from,
-      to: to,
+      from: account,
+      to: account2,
       creator: user,
-      amount_in_cents: 10_000,
+      amount_in_cents: 1_00,
       process_on: Date.current
     )
   end
-  let!(:ao) { to.account_ownerships.create(user: user, role: 'owner') }
+
+  let(:update_ownership) do
+    account2.account_ownerships.create(user: user, role: 'owner')
+  end
+
+  let(:good_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: { status: 'pending', id: 'book_1' }.to_json
+      )
+    )
+  end
+
+  let(:bad_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 403,
+        body: { error: 'The to account is closed' }.to_json
+      )
+    )
+  end
+
+  let(:ikey_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(status: 202, body: {}.to_json)
+    )
+  end
+
+  let(:server_error_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 500,
+        body: { error: 'Internal Server Error' }.to_json
+      )
+    )
+  end
 
   let(:subject) { described_class.new(transfer: xfer) }
 
   describe 'initialize' do
-    it 'expects a transfer transfer argument' do
+    it 'expects a transfer argument' do
       expect { described_class.new }.to raise_error ArgumentError
       expect { subject }.to_not raise_error
     end
   end
 
   describe '#validate_permissions' do
-    context 'an account to account transfer' do
-      it 'raises an error if the user cant transfer between accounts' do
-        ao.destroy!
-        expect { subject.validate_permissions }.to raise_error(
-          Transfers::ProcessingError,
-          'transfer creator does not have permission to transfer between those accounts'
-        )
-        expect(
-          xfer.reload.error_message
-        ).to eq 'transfer creator does not have permission to transfer between those accounts'
-        expect(xfer.canceled_at).to_not eq nil
-        expect(xfer.canceled_by_user).to eq false
+    context 'when the transfer creator has permissions to both accounts' do
+      before { update_ownership }
+
+      context 'an account to account transfer' do
+        it 'does not raise an error and cancel' do
+          expect { subject.validate_permissions }.to_not raise_error
+          expect(xfer.reload.canceled_at).to eq nil
+        end
+      end
+
+      context 'an account to cross-account bill reserve transfer' do
+        it 'does not raise an error and cancel' do
+          xfer.update(to: bill_reserve)
+          expect { subject.validate_permissions }.to_not raise_error
+          expect(xfer.reload.canceled_at).to eq nil
+        end
+      end
+
+      context 'a goal to cross-account transfer' do
+        before { xfer.update(from: goal) }
+
+        it 'does not raise an error and cancel' do
+          expect { subject.validate_permissions }.to_not raise_error
+          expect(xfer.reload.canceled_at).to eq nil
+        end
+      end
+
+      context 'an account to cross-account goaltransfer' do
+        before { xfer.update(to: goal2) }
+
+        it 'does not raise an error and cancel' do
+          expect { subject.validate_permissions }.to_not raise_error
+          expect(xfer.reload.canceled_at).to eq nil
+        end
+      end
+
+      context 'a goal to cross-account goal transfer' do
+        before { xfer.update(from: goal, to: goal) }
+
+        it 'does not raise an error and cancel' do
+          expect { subject.validate_permissions }.to_not raise_error
+          expect(xfer.reload.canceled_at).to eq nil
+        end
       end
     end
 
-    context 'a goal cross account transfer' do
-      let(:xfer) do
-        create(
-          :transfer,
-          from: from_goal,
-          to: to,
-          creator: user,
-          amount_in_cents: 10_000,
-          process_on: Date.current
-        )
-      end
-      it 'raises an error if the user cant transfer between accounts' do
-        ao.destroy!
+    context 'when the transfer creator does not have permissions to both accounts' do
+      it 'cancels the transfer and raises an error' do
+        msg =
+          'Transfer creator does not have permission to transfer between those accounts'
         expect { subject.validate_permissions }.to raise_error(
           Transfers::ProcessingError,
-          'transfer creator does not have permission to transfer between those accounts'
+          msg
         )
-        expect(
-          xfer.reload.error_message
-        ).to eq 'transfer creator does not have permission to transfer between those accounts'
+        expect(xfer.reload.error_message).to eq msg
         expect(xfer.canceled_at).to_not eq nil
         expect(xfer.canceled_by_user).to eq false
       end
-    end
 
-    context 'a bill_reserve cross account transfer' do
-      let(:xfer) do
-        create(
-          :transfer,
-          from: from_bill_reserve,
-          to: to,
-          creator: user,
-          amount_in_cents: 10_000,
-          process_on: Date.current
-        )
-      end
-      it 'raises an error if the user cant transfer between accounts' do
-        ao.destroy!
-        expect { subject.validate_permissions }.to raise_error(
-          Transfers::ProcessingError,
-          'transfer creator does not have permission to transfer between those accounts'
-        )
-        expect(
-          xfer.reload.error_message
-        ).to eq 'transfer creator does not have permission to transfer between those accounts'
-        expect(xfer.canceled_at).to_not eq nil
-        expect(xfer.canceled_by_user).to eq false
-      end
-    end
-
-    context 'an account to cross-account goal transfer' do
-      let(:xfer) do
-        create(
-          :transfer,
-          from: from,
-          to: to_goal,
-          creator: user,
-          amount_in_cents: 10_000,
-          process_on: Date.current
-        )
-      end
-      it 'raises an error if the user cant transfer between accounts' do
-        ao.destroy!
-        expect { subject.validate_permissions }.to raise_error(
-          Transfers::ProcessingError,
-          'transfer creator does not have permission to transfer between those accounts'
-        )
-        expect(
-          xfer.reload.error_message
-        ).to eq 'transfer creator does not have permission to transfer between those accounts'
-        expect(xfer.canceled_at).to_not eq nil
-        expect(xfer.canceled_by_user).to eq false
+      it 'doesnt raise an error if the source ownership is overriden by an admin' do
+        xfer.update(source_ownership_overrider: create(:admin))
+        expect { subject.validate_permissions }.to_not raise_error
+        expect(xfer.reload.canceled_at).to eq nil
       end
     end
   end
 
+  describe '#from_account_id' do
+    it 'returns the correct account id for an account' do
+      expect(xfer.from).to be_a Account
+      expect(subject.from_account_id).to eq account.tp_id
+    end
+
+    it 'returns the correct account id for an goal' do
+      xfer.update(from: goal)
+      expect(subject.from_account_id).to eq goal.account.tp_id
+    end
+
+    it 'returns the correct account id for a bill reserve' do
+      xfer.update(from: bill_reserve)
+      expect(subject.from_account_id).to eq bill_reserve.account.tp_id
+    end
+  end
+
+  describe '#to_account_id' do
+    it 'returns the correct account id for an account' do
+      expect(xfer.to).to be_a Account
+      expect(subject.to_account_id).to eq account2.tp_id
+    end
+
+    it 'returns the correct account id for an goal' do
+      xfer.update(to: goal2)
+      expect(subject.to_account_id).to eq goal2.account.tp_id
+    end
+
+    it 'returns the correct account id for a bill reserve' do
+      xfer.update(to: bill_reserve)
+      expect(subject.from_account_id).to eq bill_reserve.account.tp_id
+    end
+  end
+
+  describe '#create_params' do
+    it 'returns the expected params' do
+      expect(subject.create_params).to eq (
+           {
+             from_account_id: account.tp_id,
+             to_account_id: account2.tp_id,
+             amount: '1.00',
+             description: ''
+           }
+         )
+    end
+  end
+
   describe '#process' do
-    context 'an account to an account transfer' do
-      let(:good_response) do
-        Vault::Responses::TreasuryPrime.new(
-          OpenStruct.new(
-            status: 200,
-            body: { status: 'pending', id: 'book_1' }.to_json
-          )
-        )
+    context 'for a transfer that fails validations' do
+      it 'does not talk to vault client' do
+        expect(xfer.vault_client).to_not receive(:book_api)
+        expect { subject.process }.to raise_error Transfers::ProcessingError
       end
+    end
+
+    context 'for a good transfer' do
+      before { update_ownership }
+
       it 'validates the transfer' do
         expect(subject).to receive(:validate_transfer)
-        expect(subject).to receive(:validate_external_book)
         expect(subject).to receive(:validate_permissions)
-        allow_any_instance_of(Vault::Interfaces::Treasury::Book).to receive(
+        allow(xfer.vault_client.book_api).to receive(
+          :create
+        ).and_return good_response
+        subject.process
+      end
+
+      it 'handles the response' do
+        expect(subject).to receive(:handle_response).with(good_response)
+        expect(xfer.vault_client.book_api).to receive(
           :create
         ).and_return good_response
         subject.process
@@ -145,16 +216,53 @@ RSpec.describe Transfers::Handlers::ExternalBook do
       it 'creates the book via vault' do
         expect(xfer.vault_client.book_api).to receive(:create).with(
           idempotency_key: xfer.idempotency_key,
-          params: {
-            from_account_id: from.external_id,
-            to_account_id: to.external_id,
-            amount: '100.00',
-            description: ''
-          }
+          params: subject.create_params
         ).and_return good_response
         subject.process
         expect(xfer.reload.status).to eq 'pending'
         expect(xfer.tp_id).to eq 'book_1'
+      end
+    end
+  end
+
+  describe '#handle_response' do
+    context 'for a successful response' do
+      it 'updates the transfer status' do
+        expect { subject.handle_response(good_response) }.to_not raise_error
+        expect(xfer.reload.status).to eq 'pending'
+        expect(xfer.tp_id).to eq 'book_1'
+        expect(xfer.processed_at).to_not eq nil
+      end
+    end
+
+    context 'for a 202 response (idempotency fail)' do
+      it 'notifies SRE and raises' do
+        expect(Canary::Escalations::Sre).to receive(:notify)
+        expect { subject.handle_response(ikey_response) }.to raise_error(
+          Transfers::ProcessingError,
+          'Book ikey could not be double processed.'
+        )
+      end
+    end
+
+    context 'for a 500 response (server error' do
+      it 'records an error log and raises' do
+        expect(ErrorLog).to receive(:create).and_call_original
+        expect {
+          subject.handle_response(server_error_response)
+        }.to raise_error(
+          Transfers::ProcessingError,
+          'Book could not be processed'
+        )
+      end
+    end
+
+    context 'for a bad response' do
+      it 'cancels the transfer if the account is closed' do
+        expect {
+          subject.handle_response(bad_response)
+        }.to raise_error Transfers::ProcessingError
+        expect(xfer.reload.cancelation_code).to eq Transfer::ACCOUNT_CLOSED_CODE
       end
     end
   end
