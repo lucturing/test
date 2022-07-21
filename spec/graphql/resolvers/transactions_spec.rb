@@ -308,11 +308,12 @@ describe Resolvers::Transactions do
       before { pending.destroy }
 
       it 'should return the expected response' do
-        t =
+        tx =
           OpenStruct.new(
-            response.data['transactions'].sort_by { |tx| tx['id'].to_i }.first
+            response.data['transactions'].find { |t| t['id'] == posted.id.to_s }
           )
-        expect(t).to have_attributes(
+
+        expect(tx).to have_attributes(
           id: posted.id.to_s,
           account: ({ 'id' => account.id.to_s }),
           amountInCents: posted.amount_in_cents,
@@ -344,11 +345,11 @@ describe Resolvers::Transactions do
           transferCompletionEstimate: nil,
           checkDepositCompletionEstimate: nil,
           billPayment: {
-            'id' => bill.next_bill_payment.id.to_s
+            'id' => posted.bill_payment.id.to_s
           },
           originatedBills: [{ 'id' => bill.id.to_s }],
           sourceType: 'BillPayment',
-          sourceId: bill.next_bill_payment.id.to_s,
+          sourceId: posted.bill_payment.id.to_s,
           recurringTransferFrequency: nil,
           owner: {
             'id' => user.id.to_s
