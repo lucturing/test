@@ -77,7 +77,8 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           bill[
             reserve_mode: 'manual',
             frequency: 'weekly',
-            day_one: 1.day.from_now.wday
+            day_one: 1.day.from_now.wday,
+            emoji: '1️⃣'
           ]
         end
 
@@ -85,33 +86,75 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           bill[
             reserve_mode: 'smart',
             frequency: 'monthly',
-            day_one: 1.day.from_now.mday
+            day_one: 1.day.from_now.mday,
+            emoji: '2️⃣'
           ]
         end
 
-        it 'returns expected response' do
-          expect(subject.resolve(account_id: account.id).to_h).to include(
-            flex_reserve: {
-              reserve_balance_in_cents: 400,
-              reserve_target_in_cents: 1400,
-              upcoming_bills: [weekly_bill]
-            },
-            schedule: [
-              *weekly_bill.schedule.map do |d|
-                { due_date: d, emoji: weekly_bill.emoji }
-              end,
-              *monthly_bill.schedule.map do |d|
-                { due_date: d, emoji: monthly_bill.emoji }
-              end
-            ],
-            smart_reserve: {
-              reserve_balance_in_cents: 600,
-              reserve_target_in_cents: 600,
-              upcoming_bills: [monthly_bill]
-            },
-            total_reserve_balance_in_cents: 1000,
-            total_reserve_target_in_cents: 2000
+        let!(:other_monthly_bill) do
+          bill[
+            reserve_mode: 'smart',
+            frequency: 'monthly',
+            day_one: 2.days.from_now.mday,
+            emoji: '3️⃣'
+          ]
+        end
+
+        let!(:other_weekly_bill) do
+          bill[
+            reserve_mode: 'smart',
+            frequency: 'weekly',
+            day_one: 1.week.from_now.wday,
+            emoji: '4️⃣'
+          ]
+        end
+
+        let!(:another_weekly_bill) do
+          bill[
+            reserve_mode: 'smart',
+            frequency: 'weekly',
+            day_one: 2.weeks.from_now.wday,
+            emoji: '5️⃣'
+          ]
+        end
+
+        it 'returns expected response', :aggregate_errors do
+          resp = subject.resolve(account_id: account.id)
+
+          expect(resp[:smart_reserve]).to include(
+            reserve_balance_in_cents: 600,
+            reserve_target_in_cents: 600,
+            upcoming_bills:
+              a_collection_containing_exactly(
+                monthly_bill,
+                other_monthly_bill,
+                other_weekly_bill,
+                another_weekly_bill
+              )
           )
+          expect(resp[:flex_reserve]).to eq(
+            reserve_balance_in_cents: 400,
+            reserve_target_in_cents: 1400,
+            upcoming_bills: [weekly_bill]
+          )
+          expected_sched =
+            [
+              weekly_bill,
+              monthly_bill,
+              other_monthly_bill,
+              other_weekly_bill,
+              another_weekly_bill
+            ].flat_map do |bill|
+              bill
+                .reload
+                .schedule
+                .map do |d|
+                  { bill_id: bill.id, due_date: d, emoji: bill.emoji }
+                end
+            end.sort_by { |s| s[:due_date] }
+          expect(resp[:schedule]).to match_array(expected_sched)
+          expect(resp[:total_reserve_balance_in_cents]).to eq 1000
+          expect(resp[:total_reserve_target_in_cents]).to eq 2000
         end
       end
     end
@@ -159,6 +202,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             schedule {
               dueDate
               emoji
+              billId
             }
             smartReserve {
               reserveBalanceInCents
@@ -198,7 +242,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
       end
 
       it 'should return the expected response' do
-        expect(response.data['billReserveIndex']).to eq(
+        expect(response.data['billReserveIndex']).to include(
           {
             'flexReserve' => {
               'reserveBalanceInCents' => 400,
@@ -214,14 +258,25 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                 }
               ]
             },
-            'schedule' => [
-              *weekly_bill.schedule.map do |d|
-                { 'dueDate' => d, 'emoji' => weekly_bill.emoji }
-              end,
-              *monthly_bill.schedule.map do |d|
-                { 'dueDate' => d, 'emoji' => monthly_bill.emoji }
-              end
-            ],
+            'schedule' =>
+              a_collection_containing_exactly(
+                *[
+                  *weekly_bill.schedule.map do |d|
+                    {
+                      'billId' => weekly_bill.id.to_s,
+                      'dueDate' => d,
+                      'emoji' => weekly_bill.emoji
+                    }
+                  end,
+                  *monthly_bill.schedule.map do |d|
+                    {
+                      'billId' => monthly_bill.id.to_s,
+                      'dueDate' => d,
+                      'emoji' => monthly_bill.emoji
+                    }
+                  end
+                ].sort_by { |s| s['dueDate'] }
+              ),
             'smartReserve' => {
               'reserveBalanceInCents' => 600,
               'reserveTargetInCents' => 600,

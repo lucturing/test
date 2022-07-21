@@ -62,10 +62,13 @@ class Bill < ApplicationRecord
   enum reserve_mode: { smart: 'smart', manual: 'manual' }
 
   belongs_to :account
+  has_many :users, through: :account
   has_one :team, through: :account
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
   belongs_to :counterparty, optional: true
+  has_one :conversation, as: :source
+  has_many :comments, through: :conversation
 
   # @TODO - remove this once 4.0.3 is the dominant version
   belongs_to :bill_counterparty,
@@ -79,6 +82,7 @@ class Bill < ApplicationRecord
           -> {
             not_canceled
               .not_skipped
+              .unpaid
               .order(due_date: :asc)
               .where('due_date >= ?', Date.current)
           },
@@ -148,18 +152,37 @@ class Bill < ApplicationRecord
     source_type == 'ExternalAccount'
   end
 
+  def can_be_commented_on_by?(user)
+    users.pluck(:id).map(&:to_s).include?(user.id.to_s)
+  end
+
+  def convo_title
+    name
+  end
+
   def create_upcoming_payments
     return false unless active?
     if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self).process
-    end.tap { update!(cached_schedule: schedule) }
+    end.tap { update!(cached_schedule: historical_and_upcoming_schedule) }
   end
 
   def schedule
     cached_schedule.presence ||
       Bills::PaymentCreator.new(bill: self).payment_schedule
+  end
+
+  # To be used to show dates to the user in the app.
+  # Does not show dates from before this month.
+  def historical_and_upcoming_schedule
+    @historical_and_upcoming_schedule ||=
+      RecurringSchedule
+        .new(obj: self)
+        .list
+        .select { |d| d >= Date.current.beginning_of_month }
+        .sort
   end
 
   def not_user_canceled_upcoming_payments
@@ -174,6 +197,7 @@ class Bill < ApplicationRecord
     bill_payments.eligible_for_transaction_association
   end
 
+  # Keep around for the old stuff
   def upcoming_or_uncashed_bill_payments
     bill_payments
       .incomplete
@@ -182,8 +206,8 @@ class Bill < ApplicationRecord
       .unpaid
   end
 
-  def bill_payments_in_reserve_window
-    bill_payments.in_reserve_window
+  def bill_payments_for_reserve_list
+    bill_payments.for_reserve_list
   end
 
   def cancel_upcoming_payments(user: nil)

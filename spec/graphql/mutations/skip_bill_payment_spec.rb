@@ -54,8 +54,7 @@ describe Mutations::SkipBillPayment do
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq [
            {
-             message:
-               'This bill payment is no longer editable - it has been sent.',
+             message: 'This bill payment is no longer editable.',
              path: %w[attributes id]
            }
          ]
@@ -69,10 +68,48 @@ describe Mutations::SkipBillPayment do
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq [
            {
-             message: 'This bill payment could not be skipped',
+             message: 'This bill payment could not be skipped.',
              path: %w[attributes id]
            }
          ]
+    end
+
+    context 'reversion' do
+      let(:resp) { subject.resolve(id: bp.id, revert: true) }
+
+      it 'un-skips skipped payments' do
+        bp.mark_skipped(skipped_by: user)
+
+        expect { resp }.to change {
+            bp.reload.values_at(:skipped?, :user_skipped_at, :skipped_by_id)
+          }
+          .from([true, a_kind_of(Time), user.id])
+          .to([false, nil, nil])
+      end
+
+      it 'responds as expected' do
+        expect(resp).to have_attributes(bill_payment: bp, errors: [])
+      end
+
+      it 'fails for autopayable bill payments' do
+        bp.update!(payable: true)
+        expect(resp.errors).to eq [
+             {
+               message: 'This bill payment could not be un-skipped.',
+               path: %w[attributes id]
+             }
+           ]
+      end
+
+      it 'returns an issue if the payment isnt editable' do
+        bp.completed!
+        expect(resp.errors).to eq [
+             {
+               message: 'This bill payment is no longer editable.',
+               path: %w[attributes id]
+             }
+           ]
+      end
     end
   end
 

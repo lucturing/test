@@ -58,6 +58,15 @@ describe Resolvers::Transactions do
     obj
   end
 
+  let!(:bill_assigned_tx) do
+    create(
+      :tran,
+      account: account,
+      amount_in_cents: -500,
+      bill_payment: bill.next_bill_payment
+    )
+  end
+
   let!(:bill_reserve_assigned_tx) do
     obj = create(:tran, account: account, amount_in_cents: -500)
     adj =
@@ -80,6 +89,15 @@ describe Resolvers::Transactions do
         expect(
           subject.resolve(account_id: account.id, goal_id: goal.id).map(&:id)
         ).to contain_exactly(goal_assigned_tx.id)
+      end
+    end
+
+    describe 'filtered by a bill ID' do
+      it 'returns only TXes associated with that bills payments' do
+        # source TX and assigned TX
+        expect(
+          subject.resolve(account_id: account.id, bill_id: bill.id).map(&:id)
+        ).to contain_exactly(bill_assigned_tx.id, posted.id)
       end
     end
 
@@ -120,9 +138,13 @@ describe Resolvers::Transactions do
       end
 
       before do
-        [pending, posted, goal_assigned_tx, bill_reserve_assigned_tx].map(
-          &:destroy!
-        )
+        [
+          pending,
+          posted,
+          goal_assigned_tx,
+          bill_reserve_assigned_tx,
+          bill_assigned_tx
+        ].map(&:destroy!)
       end
 
       context 'filtering by my account ID' do
@@ -286,11 +308,12 @@ describe Resolvers::Transactions do
       before { pending.destroy }
 
       it 'should return the expected response' do
-        t =
+        tx =
           OpenStruct.new(
-            response.data['transactions'].sort_by { |tx| tx['id'].to_i }.first
+            response.data['transactions'].find { |t| t['id'] == posted.id.to_s }
           )
-        expect(t).to have_attributes(
+
+        expect(tx).to have_attributes(
           id: posted.id.to_s,
           account: ({ 'id' => account.id.to_s }),
           amountInCents: posted.amount_in_cents,
@@ -322,11 +345,11 @@ describe Resolvers::Transactions do
           transferCompletionEstimate: nil,
           checkDepositCompletionEstimate: nil,
           billPayment: {
-            'id' => bill.next_bill_payment.id.to_s
+            'id' => posted.bill_payment.id.to_s
           },
           originatedBills: [{ 'id' => bill.id.to_s }],
           sourceType: 'BillPayment',
-          sourceId: bill.next_bill_payment.id.to_s,
+          sourceId: posted.bill_payment.id.to_s,
           recurringTransferFrequency: nil,
           owner: {
             'id' => user.id.to_s
@@ -360,7 +383,8 @@ describe Resolvers::Transactions do
                       posted.id,
                       pending.id,
                       goal_assigned_tx.id,
-                      bill_reserve_assigned_tx.id
+                      bill_reserve_assigned_tx.id,
+                      bill_assigned_tx.id
                     ]
       end
 
@@ -372,7 +396,8 @@ describe Resolvers::Transactions do
         expect(subject.resolve(status: 'posted').map(&:id)).to match_array [
                       posted.id,
                       goal_assigned_tx.id,
-                      bill_reserve_assigned_tx.id
+                      bill_reserve_assigned_tx.id,
+                      bill_assigned_tx.id
                     ]
       end
 
@@ -396,7 +421,8 @@ describe Resolvers::Transactions do
                         @one_week_ago.id,
                         @two_weeks_ago.id,
                         goal_assigned_tx.id,
-                        bill_reserve_assigned_tx.id
+                        bill_reserve_assigned_tx.id,
+                        bill_assigned_tx.id
                       ]
         end
 
@@ -408,7 +434,8 @@ describe Resolvers::Transactions do
                         posted.id,
                         @one_week_ago.id,
                         goal_assigned_tx.id,
-                        bill_reserve_assigned_tx.id
+                        bill_reserve_assigned_tx.id,
+                        bill_assigned_tx.id
                       ]
         end
 

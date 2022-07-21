@@ -45,6 +45,7 @@ module Bills
           frequency: 'monthly',
           creator: user,
           account: account,
+          emoji: '💳',
           name: name.to_s.present? ? name : external_account.name,
           source: external_account,
           amount_basis: amount_basis,
