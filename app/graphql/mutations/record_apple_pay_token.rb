@@ -85,7 +85,14 @@ module Mutations
             nonce: nonce,
             nonce_signature: nonce_signature
           )
-
+      SystemLog.create(
+        creator: current_user,
+        context: 'info',
+        event: 'apple_pay_wallet_provisioned',
+        object: card,
+        message: 'apple pay provisioning response',
+        data: response
+      )
       if response.success?
         SystemLog.create(
           creator: current_user,
