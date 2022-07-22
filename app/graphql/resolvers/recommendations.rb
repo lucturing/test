@@ -1,6 +1,6 @@
 module Resolvers
   class Recommendations < BaseResolver
-    argument :team_id, String, required: true
+    argument :team_id, ID, required: true
 
     type [Types::RecommendationType], null: true
 

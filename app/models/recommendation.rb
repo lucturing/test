@@ -1,7 +1,8 @@
 class Recommendation
-  recommendations = []
+  attr_reader :recommendations
+  @recommendations = []
 
-  def need_dd_tier
+  def self.need_dd_tier
     {
       title: 'Get paid 2 days early!',
       body: 'Tap here to add Direct Deposit to Zeta.',
@@ -12,7 +13,7 @@ class Recommendation
     }
   end
 
-  def stay_in_sync
+  def self.stay_in_sync
     {
       title: 'Want to stay in sync?',
       body:
@@ -24,7 +25,7 @@ class Recommendation
     }
   end
 
-  def get_help
+  def self.get_help
     {
       title: 'Need a little help?',
       body: 'Tap here to schedule a 1:1 session with your Concierge',
@@ -35,7 +36,7 @@ class Recommendation
     }
   end
 
-  def savings_challenge
+  def self.savings_challenge
     {
       title: 'Start a savings challenge!',
       body: 'Tap here to schedule a 1:1 session with your Concierge',
@@ -46,20 +47,18 @@ class Recommendation
     }
   end
 
-  def self.all
-    RECOMMENDATIONS
+  def self.print_recommendations
+    @recommendations
   end
 
   def self.populate_default_recommendations
-    recommendations << stay_in_sync
-    recommendations << savings_challenge
+    @recommendations.push(stay_in_sync, savings_challenge)
   end
 
   def self.all_for_team(team:)
-    recommendations << need_dd_tier unless team.has_dd_tier?
-    unless team.scheduled_concierge_session?
-      recommendations << concierge_session
-    end
+    @recommendations.push(need_dd_tier) unless team.has_dd_tier?
+    @recommendations.push(get_help) unless team.has_scheduled_concierge_session?
+
     populate_default_recommendations
   end
 end
