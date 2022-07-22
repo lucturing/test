@@ -78,7 +78,7 @@ module Accounts
         if checking_balance >= smart_reserve_target
           smart_reserve_target
         else
-          checking_balance
+          [0, checking_balance].max
         end
     end
 
