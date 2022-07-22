@@ -1,11 +1,14 @@
 module Resolvers
   class Recommendations < BaseResolver
+    argument :team_id, String, required: true
+
     type [Types::RecommendationType], null: true
 
-    def resolve
+    def resolve(team_id:)
       return nil unless current_user
-
-      ::Recommendation.all
+      team = ::Team.find(id: team_id)
+      return nil unless team
+      ::Recommendation.all_for_team(team: team)
     end
   end
 end
