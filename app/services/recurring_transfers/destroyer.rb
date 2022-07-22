@@ -1,20 +1,32 @@
 module RecurringTransfers
   class Destroyer
-    attr_reader :xfer, :user
+    FAIL_LIMIT = 3
 
-    def initialize(recurring_transfer:, user:)
-      @xfer = recurring_transfer
+    attr_reader :rt, :user
+
+    def initialize(recurring_transfer:, user: nil)
+      @rt = recurring_transfer
       @user = user
     end
 
-    # @todo:
-    # - never delete the object
-    # - deactivate any pending unprocessed transfers
-    # - flag as archived
     def process
-      xfer.update(deleted_at: Time.now.utc, deleted_by_id: user.id)
-      xfer.transfers.unprocessed.map(&:destroy)
+      rt.update(deleted_at: Time.current, deleted_by_id: user&.id)
+      rt.transfers.unprocessed.map(&:destroy)
       true
+    end
+
+    def should_cancel_from_failures?
+      last_statuses =
+        rt
+          .transfers
+          .processed
+          .order(processed_at: :desc)
+          .last(FAIL_LIMIT)
+          .select do |x|
+            x.status.in?([Transfer::ERRORED_STATUS, Transfer::RETURNED_STATUS])
+          end
+          .map(&:status)
+      last_statuses.count == FAIL_LIMIT
     end
   end
 end
