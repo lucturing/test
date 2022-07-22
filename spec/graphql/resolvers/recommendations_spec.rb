@@ -58,7 +58,7 @@ describe Resolvers::Recommendations do
               'title' => 'Need a little help?',
               'body' =>
                 'Tap here to schedule a 1:1 session with your Concierge',
-              'ctaLocation' => 'new_message',
+              'ctaLocation' => 'https://zeta.life/MkSziy',
               'imgUrl' => 'some_cloudfront_link_i_am_a_placeholder_string',
               'backgroundColor' => '#B0E6F2',
               'position' => 3
@@ -71,15 +71,6 @@ describe Resolvers::Recommendations do
               'imgUrl' => 'some_cloudfront_link_i_am_a_placeholder_string',
               'backgroundColor' => '#B0E6F2',
               'position' => 2
-            },
-            {
-              'title' => 'Start a savings challenge!',
-              'body' =>
-                'Tap here to schedule a 1:1 session with your Concierge',
-              'ctaLocation' => 'new_message',
-              'imgUrl' => 'some_cloudfront_link_i_am_a_placeholder_string',
-              'backgroundColor' => '#B0E6F2',
-              'position' => 4
             }
           ]
         )
