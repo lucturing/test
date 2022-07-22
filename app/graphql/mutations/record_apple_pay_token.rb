@@ -59,6 +59,19 @@ module Mutations
           )
         )
       end
+      ErrorLog.create(
+        location: "#{self.class}#resolve",
+        message: 'Apple Pay Called',
+        data: {
+          card_id: card.id,
+          user_id: current_user.id,
+          device_type: device_type,
+          provisioning_app_version: provisioning_app_version,
+          certificates: certificates,
+          nonce: nonce,
+          nonce_signature: nonce_signature
+        }
+      )
 
       response =
         Vault::Client
