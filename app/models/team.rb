@@ -71,4 +71,12 @@ class Team < ApplicationRecord
       end
     end
   end
+
+  def has_dd_tier?
+    true
+  end
+
+  def has_scheduled_concierge_session?
+    false
+  end
 end
