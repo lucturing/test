@@ -15,7 +15,7 @@ module Transfers
           RecurringTransfers::Destroyer.new(
             recurring_transfer: recurring_transfer
           )
-        destroy.process if destroy.should_cancel_from_failures?
+        destroyer.process if destroyer.should_cancel_from_failures?
       end
     end
   end
