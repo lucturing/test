@@ -182,7 +182,7 @@ class BillPayment < ApplicationRecord
 
   def prediction_update_params
     if transaction_appeared_at || canceled_at || skipped? || payable?
-      { expired_at: canceled_at || Time.current }
+      { expired_at: canceled_at || user_skipped_at || Time.current }
     else
       h = {
         amount_in_cents: -amount_in_cents,
@@ -196,9 +196,13 @@ class BillPayment < ApplicationRecord
 
   def update_prediction_data
     return true unless prediction_items.present?
+
     prediction_items.update(amount_in_cents: amount_in_cents)
     prediction_items.map do |pi|
       if prediction_update_params.keys.present?
+        if saved_change_to_user_skipped_at? && !user_skipped_at?
+          pi.possible_trans.update(expired_at: nil)
+        end
         pi.possible_trans.not_expired.update_all(prediction_update_params)
       end
     end
@@ -323,8 +327,8 @@ class BillPayment < ApplicationRecord
     return true unless skipped?
 
     update(user_skipped_at: nil, skipped_by: nil, status: PENDING_STATUS)
-
     bill.create_upcoming_payments if bill && bill&.active?
+
     true
   end
 

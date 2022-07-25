@@ -499,7 +499,39 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
   end
 
   describe '#mark_skipped' do
-    pending
+    it 'expires possible trans' do
+      Timecop.freeze(Time.current.beginning_of_minute) do
+        expect { bp.mark_skipped(skipped_by: user) }.to change {
+            bp
+              .prediction_items
+              .reload
+              .flat_map(&:possible_trans)
+              .pluck(:expired_at)
+          }
+          .from([nil])
+          .to([Time.current])
+      end
+    end
+  end
+
+  describe '#mark_unskipped' do
+    let(:skipped_at) { 1.minute.ago }
+
+    it 'un-expires possible trans' do
+      Timecop.freeze(skipped_at) { bp.mark_skipped(skipped_by: user) }
+
+      Timecop.freeze(Time.current.beginning_of_minute) do
+        expect { bp.mark_unskipped }.to change {
+            bp
+              .reload
+              .prediction_items
+              .flat_map(&:possible_trans)
+              .pluck(:expired_at)
+          }
+          .from([skipped_at])
+          .to([nil])
+      end
+    end
   end
 
   describe '#update_payment_information' do
