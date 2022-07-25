@@ -5,7 +5,7 @@ module Vault
         RESOURCE = '/apply/kyc'
 
         def get(person_application_id:)
-          client.get(resource: "#{RESOURCE}?object_id#{person_application_id}")
+          client.get(resource: "#{RESOURCE}?object_id=#{person_application_id}")
         end
 
         def all(from:, to: nil)
