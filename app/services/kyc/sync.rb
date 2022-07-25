@@ -8,9 +8,8 @@ module Kyc
     end
 
     def process
-      (person_application_id ? individual_data : all_data).map do |kd|
-        Upserter.new(data: kd).process
-      end
+      (person_application_id ? [individual_data].compact : all_data)
+        .map { |kd| Upserter.new(data: kd).process }
     end
 
     def individual_data
