@@ -13,7 +13,7 @@ RSpec.describe PushNotifications::RollupScheduler do
       end
     end
 
-    (5..12).to_a.map do |hour|
+    (6..11).to_a.map do |hour|
       it "returns false for the #{hour} hour UTC" do
         Timecop.freeze(Time.parse("2018-12-20 #{hour}:00:00 UTC")) do
           expect(subject.in_delivery_window?).to eq false
@@ -37,8 +37,8 @@ RSpec.describe PushNotifications::RollupScheduler do
 
     context 'outside the delivery window' do
       it 'returns the next day at 15:00 UTC' do
-        expected = Time.parse('2018-12-20 13:00:00 UTC')
-        Timecop.freeze(Time.parse('2018-12-20 05:00:00 UTC')) do
+        expected = Time.parse('2018-12-20 12:00:00 UTC')
+        Timecop.freeze(Time.parse('2018-12-20 08:00:00 UTC')) do
           expect(subject.next_delivery_time).to eq expected
         end
       end
@@ -59,9 +59,9 @@ RSpec.describe PushNotifications::RollupScheduler do
 
       it 'enqueues a job for immediately if not specified' do
         Timecop.freeze do
-          expect(PushNotifications::RollupDeliveryJob).to receive(:set).with(
-            wait_until: 5.seconds.from_now
-          ).and_call_original
+          expect(PushNotifications::RollupDeliveryJob).to receive(:set)
+            .with(wait_until: 5.seconds.from_now)
+            .and_call_original
 
           subject.enqueue
         end
@@ -69,9 +69,9 @@ RSpec.describe PushNotifications::RollupScheduler do
 
       it 'enqueues a job for the specified time when provided' do
         t = 10.minutes.from_now
-        expect(PushNotifications::RollupDeliveryJob).to receive(:set).with(
-          wait_until: t
-        ).and_call_original
+        expect(PushNotifications::RollupDeliveryJob).to receive(:set)
+          .with(wait_until: t)
+          .and_call_original
         subject.enqueue(deliver_at: t)
       end
     end

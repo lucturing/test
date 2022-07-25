@@ -657,7 +657,7 @@ RSpec.describe Transfers::Creator do
                   ).calculate
                 expect(subject.errors).to eq [
                      {
-                       field: 'process_on',
+                       field: 'amount_in_cents',
                        error:
                          "Sorry, your linked Dave's account cannot be used for another transfer until #{expected_future_date.strftime('%B %e')}. Please contact your Concierge for more information."
                      }
