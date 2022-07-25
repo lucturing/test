@@ -94,7 +94,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
               frequency: 'monthly',
               id: obj_id,
               name: 'Rent/Mortgage',
-              next_bill_payment: bp,
+              next_bill_payment_in_window: bp,
               source: nil,
               schedule: nil,
               transfer: nil,

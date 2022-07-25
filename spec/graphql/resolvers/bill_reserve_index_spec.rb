@@ -251,9 +251,10 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                 {
                   'id' => weekly_bill.id.to_s,
                   'nextBillPayment' => {
-                    'dueDate' => weekly_bill.next_bill_payment.due_date.to_s,
+                    'dueDate' =>
+                      weekly_bill.next_bill_payment_in_window.due_date.to_s,
                     'reservedInCents' =>
-                      weekly_bill.next_bill_payment.reserved_in_cents
+                      weekly_bill.next_bill_payment_in_window.reserved_in_cents
                   }
                 }
               ]
@@ -284,9 +285,10 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                 {
                   'id' => monthly_bill.id.to_s,
                   'nextBillPayment' => {
-                    'dueDate' => monthly_bill.next_bill_payment.due_date.to_s,
+                    'dueDate' =>
+                      monthly_bill.next_bill_payment_in_window.due_date.to_s,
                     'reservedInCents' =>
-                      monthly_bill.next_bill_payment.reserved_in_cents
+                      monthly_bill.next_bill_payment_in_window.reserved_in_cents
                   }
                 }
               ]

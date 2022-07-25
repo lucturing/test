@@ -106,19 +106,14 @@ class BillPayment < ApplicationRecord
               AND CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
           SQL
 
+  # Intended to show the user which payment for their
+  # bill will come due next in the future
+  scope :outstanding, -> { not_canceled.not_skipped.unpaid.incomplete }
+
   # Bill payments that can be used to calculate a user's
   #  total $ target to satisfy all unpaid payments in
   #  their bill reserve window
-  scope :for_reserve_target,
-        -> {
-          in_reserve_window.not_canceled.not_skipped.unpaid.where(
-            status: [
-              ::BillPayment::PENDING_STATUS,
-              ::BillPayment::PROCESSED_STATUS,
-              ::BillPayment::ERROR_STATUS
-            ]
-          )
-        }
+  scope :for_reserve_target, -> { in_reserve_window.outstanding }
 
   # Bill payments that will be shown to users viewing their
   #  upcoming bill payments in their Bill Reserve

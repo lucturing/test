@@ -78,7 +78,7 @@ class Bill < ApplicationRecord
   belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments
   has_one :bill_reserve
-  has_one :next_bill_payment,
+  has_one :next_bill_payment_in_window,
           -> { for_reserve_target.order(due_date: :asc) },
           class_name: BillPayment.name
 
@@ -166,6 +166,13 @@ class Bill < ApplicationRecord
   def schedule
     cached_schedule.presence ||
       Bills::PaymentCreator.new(bill: self).payment_schedule
+  end
+
+  # This date tells the user when they'll need to pay their bill
+  # next, regardless of it being in their reserve window
+  def next_unpaid_due_date
+    next_bill_payment_in_window&.due_date ||
+      bill_payments.outstanding.minimum(:due_date)
   end
 
   # To be used to show dates to the user in the app.

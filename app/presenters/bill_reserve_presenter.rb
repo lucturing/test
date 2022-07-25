@@ -50,7 +50,9 @@ class BillReservePresenter
 
   def schedule
     @schedule ||=
-      bills
+      account
+        .bills
+        .not_deleted
         .flat_map do |bill|
           bill.schedule.map do |date|
             { bill_id: bill.id, due_date: date, emoji: bill.emoji }
@@ -80,8 +82,8 @@ class BillReservePresenter
       if account
         account
           .bills
-          .includes(:next_bill_payment)
-          .joins(:next_bill_payment)
+          .includes(:next_bill_payment_in_window)
+          .joins(:next_bill_payment_in_window)
           .not_deleted
       else
         Bill.none
