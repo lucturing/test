@@ -1,15 +1,10 @@
 module Transfers
   module Responders
-    class Returned
-      attr_reader :xfer
-
-      def initialize(xfer:)
-        @xfer = xfer
-      end
-
+    class Returned < Base
       def process
         record_activity
         reverse_disbursements
+        selectively_cancel_recurring
       end
 
       def reverse_disbursements
