@@ -160,7 +160,10 @@ class Bill < ApplicationRecord
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self).process
-    end.tap { update!(cached_schedule: historical_and_upcoming_schedule) }
+    end.tap do
+      update!(cached_schedule: historical_and_upcoming_schedule)
+      instrument_bill_reserve_update
+    end
   end
 
   def schedule
@@ -247,5 +250,12 @@ class Bill < ApplicationRecord
 
   def recurring_sched
     RecurringSchedule.new(obj: self)
+  end
+
+  def instrument_bill_reserve_update
+    Notifications::Event.instrument(
+      Notifications::Event::BILL_RESERVE_UPDATED,
+      account_id: account_id
+    )
   end
 end

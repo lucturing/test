@@ -54,6 +54,23 @@ module Notifications
       )
     end
 
+    subscribe to: Notifications::Event::BILL_RESERVE_UPDATED do |payload|
+      account = Account.find_by(id: payload.account_id)
+      return if account.blank?
+
+      account.users.each do |user|
+        WasabiSchema.subscriptions.trigger(
+          'overviewComingUp',
+          {
+            limit: Resolvers::OverviewComingUp::OVERVIEW_UI_DEFAULT_LIMIT,
+            account_id: payload.account_id
+          },
+          nil,
+          scope: user.id
+        )
+      end
+    end
+
     subscribe to: Notifications::Event::FUNDING_OPTIONS_UPDATED do |payload|
       if payload.async?
         ::Graphql::SubscriptionUpdaterJob.perform_later(

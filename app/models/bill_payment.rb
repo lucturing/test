@@ -375,6 +375,8 @@ class BillPayment < ApplicationRecord
   end
 
   def instrument_save
+    bill&.instrument_bill_reserve_update
+
     account.users.each do |user|
       Notifications::Event.instrument(
         Notifications::Event::BILL_PAYMENT_SAVED,
