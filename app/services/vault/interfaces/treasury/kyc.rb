@@ -4,8 +4,8 @@ module Vault
       class Kyc < Base
         RESOURCE = '/apply/kyc'
 
-        def get(id:)
-          client.get(resource: "#{RESOURCE}/#{id}")
+        def get(person_application_id:)
+          client.get(resource: "#{RESOURCE}?object_id#{person_application_id}")
         end
 
         def all(from:, to: nil)

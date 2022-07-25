@@ -243,7 +243,7 @@ RSpec.describe Maintenance::Tasks do
     end
 
     it 'runs the KYC sync every call' do
-      expect(Kyc::UpserterJob).to receive(:perform_later).with(
+      expect(Kyc::SyncJob).to receive(:perform_later).with(
         from: 6.hours.ago.beginning_of_hour.to_s
       )
       subject.run_hourly
