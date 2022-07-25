@@ -163,7 +163,8 @@ class BillPayment < ApplicationRecord
 
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
-      saved_change_to_transaction_appeared_at? || saved_change_to_payable?
+      saved_change_to_transaction_appeared_at? || saved_change_to_payable? ||
+      saved_change_to_status?
   end
 
   def run_predictions
@@ -180,7 +181,7 @@ class BillPayment < ApplicationRecord
   end
 
   def prediction_update_params
-    if transaction_appeared_at || canceled_at || payable?
+    if transaction_appeared_at || canceled_at || skipped? || payable?
       { expired_at: canceled_at || Time.current }
     else
       h = {
