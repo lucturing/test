@@ -35,6 +35,11 @@ module Types
       @object.cards.not_canceled
     end
 
+    field :team_id, String, null: true
+    def team_id
+      @object.team&.id
+    end
+
     field :virtual_cards,
           [Types::CardType],
           null: true,
