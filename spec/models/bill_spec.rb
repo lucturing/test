@@ -103,4 +103,52 @@ RSpec.describe Bill, type: :model do
       )
     end
   end
+
+  describe '#next_unpaid_due_date' do
+    let!(:bill) do
+      create(
+        :bill,
+        creator: user,
+        account: account,
+        frequency: 'monthly',
+        day_one: 5,
+        amount_in_cents: 12_345,
+        starts_on: Date.current
+      )
+    end
+
+    let(:bill_payment) { bill.bill_payments.first }
+
+    context 'bill payment is unpaid' do
+      it 'returns the next unpaid bill payments date' do
+        expect(bill.next_unpaid_due_date).to eq(bill_payment.due_date)
+      end
+    end
+
+    context 'bill payment is skipped' do
+      before { bill_payment.mark_skipped(skipped_by: user) }
+
+      it 'returns the next date after the skipped bill' do
+        expect(bill.next_unpaid_due_date).to eq(bill_payment.due_date + 1.month)
+      end
+    end
+
+    context 'bill payment has been marked paid' do
+      before { bill_payment.update(transaction_appeared_at: Time.current) }
+
+      it 'returns the next date after the paid bill' do
+        expect(bill.next_unpaid_due_date).to eq(bill_payment.due_date + 1.month)
+      end
+    end
+
+    context 'no unpaid or skipped bill payments exist' do
+      before do
+        bill.bill_payments.map { |bp| bp.mark_skipped(skipped_by: user) }
+      end
+
+      it 'returns the next date after the paid bill' do
+        expect(bill.next_unpaid_due_date).to eq(bill_payment.due_date + 1.month)
+      end
+    end
+  end
 end
