@@ -29,7 +29,7 @@ RSpec.describe PersonApplications::KycJob, type: :job do
     allow_any_instance_of(Kyc::Sync).to receive(:process).and_return true
     s = PersonApplications::KycJob.set(wait_until: 1.minute.from_now)
     expect(s).to receive(:perform_later)
-      .with(id: pa.id, no_retry: false)
+      .with(id: pa.id, retry_job: true)
       .and_call_original
     expect(PersonApplications::KycJob).to receive(:set).and_return s
     described_class.new.perform(id: pa.id, retry_job: true)
