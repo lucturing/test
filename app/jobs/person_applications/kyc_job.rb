@@ -11,7 +11,7 @@ module PersonApplications
       unless pa.reload.kyc_datum.present?
         KycJob
           .set(wait_until: 30.seconds.from_now)
-          .perform_later(id: id, no_retry: false)
+          .perform_later(id: id, retry_job: true)
       end
     end
   end
