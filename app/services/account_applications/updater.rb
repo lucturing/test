@@ -111,6 +111,9 @@ module AccountApplications
             target: 'system'
           )
         end
+        account_application.person_applications.map do |pa|
+          PersonApplications::KycJob.perform_later(id: pa.id)
+        end
       end
 
       # if this is running "silently" from the user perspective, alert CX
@@ -125,9 +128,6 @@ module AccountApplications
         )
 
         account_application.update(cx_notified_at: Time.current)
-      end
-      account_application.person_applications.map do |pa|
-        PersonApplications::KycJob.perform_later(id: pa.id)
       end
     end
 
