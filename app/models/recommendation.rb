@@ -2,10 +2,11 @@ class Recommendation
   class << self
     def need_dd_tier
       {
-        title: 'Get paid 2 days early!',
-        body: 'Tap here to add Direct Deposit to Zeta.',
+        title: 'Earn 4x more APY on your account',
+        body: 'Tap to add Direct Deposit to Zeta.',
         cta_location: 'direct_deposit',
-        img_url: 'some_cloudfront_link_i_am_a_placeholder_string',
+        img_url:
+          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/zetacoins.png',
         background_color: '#B0E6F2',
         position: 1
       }
@@ -17,7 +18,8 @@ class Recommendation
         body:
           'Tap here to turn on push notifications to stay up-to-date on your account.',
         cta_location: 'settings',
-        img_url: 'some_cloudfront_link_i_am_a_placeholder_string',
+        img_url:
+          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/mobileapp.png',
         background_color: '#B0E6F2',
         position: 2
       }
@@ -25,10 +27,11 @@ class Recommendation
 
     def get_help
       {
-        title: 'Need a little help?',
-        body: 'Tap here to schedule a 1:1 session with your Concierge',
+        title: 'Need some help getting setup?',
+        body: 'Tap to schedule a free 1:1 help session with your Concierge.',
         cta_location: 'https://zeta.life/MkSziy',
-        img_url: 'some_cloudfront_link_i_am_a_placeholder_string',
+        img_url:
+          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/yellowcrane.png',
         background_color: '#B0E6F2',
         position: 3
       }
