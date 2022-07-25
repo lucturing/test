@@ -8,12 +8,14 @@ module Kyc
     end
 
     def process
-      (person_application_id ? [individual_data].compact : all_data)
-        .map { |kd| Upserter.new(data: kd).process }
+      (person_application_id ? individual_data : all_data).map do |kd|
+        Upserter.new(data: kd).process
+      end
     end
 
+    # this always returns an array of objects, typically with length 1 though
     def individual_data
-      kyc_api.get(person_application_id: person_application_id)
+      kyc_api.get(person_application_id: person_application_id)&.data&.data
     end
 
     def all_data
