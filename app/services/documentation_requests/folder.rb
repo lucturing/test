@@ -18,7 +18,7 @@ module DocumentationRequests
           if retry_count >= 5
             raise(
               FetchError,
-              "Box API could not be reached successfully (status #{response.status || 'unknown'})."
+              "Box API could not be reached successfully (status #{response.status || 'unknown'}; response #{response&.data&.to_h})."
             )
           end
 

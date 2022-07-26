@@ -215,7 +215,7 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
       it 'raises an error' do
         expect { process }.to raise_error(
           described_class::RetriableError,
-          'Box API could not be reached successfully (status 500).'
+          'Box API could not be reached successfully (status 500; response {}).'
         )
       end
     end
