@@ -63,7 +63,7 @@ describe Resolvers::Transactions do
       :tran,
       account: account,
       amount_in_cents: -500,
-      bill_payment: bill.next_bill_payment
+      bill_payment: bill.next_bill_payment_in_window
     )
   end
 

@@ -88,7 +88,7 @@ module Resolvers
                   frequency: 'monthly',
                   id: id,
                   name: bi['name'],
-                  next_bill_payment: bp,
+                  next_bill_payment_in_window: bp,
                   source: nil,
                   counterparty: nil,
                   upcoming_or_uncashed_bill_payments: [bp],

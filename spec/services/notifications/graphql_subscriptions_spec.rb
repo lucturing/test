@@ -298,6 +298,9 @@ RSpec.describe Notifications::GraphqlSubscriptions do
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED
         )
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::BILL_RESERVE_UPDATED
+        )
 
         described_class.init
       end

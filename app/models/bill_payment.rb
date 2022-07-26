@@ -106,19 +106,14 @@ class BillPayment < ApplicationRecord
               AND CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
           SQL
 
+  # Intended to show the user which payment for their
+  # bill will come due next in the future
+  scope :outstanding, -> { not_canceled.not_skipped.unpaid.incomplete }
+
   # Bill payments that can be used to calculate a user's
   #  total $ target to satisfy all unpaid payments in
   #  their bill reserve window
-  scope :for_reserve_target,
-        -> {
-          in_reserve_window.not_canceled.not_skipped.unpaid.where(
-            status: [
-              ::BillPayment::PENDING_STATUS,
-              ::BillPayment::PROCESSED_STATUS,
-              ::BillPayment::ERROR_STATUS
-            ]
-          )
-        }
+  scope :for_reserve_target, -> { in_reserve_window.outstanding }
 
   # Bill payments that will be shown to users viewing their
   #  upcoming bill payments in their Bill Reserve
@@ -168,7 +163,8 @@ class BillPayment < ApplicationRecord
 
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
-      saved_change_to_transaction_appeared_at? || saved_change_to_payable?
+      saved_change_to_transaction_appeared_at? || saved_change_to_payable? ||
+      saved_change_to_status?
   end
 
   def run_predictions
@@ -185,8 +181,8 @@ class BillPayment < ApplicationRecord
   end
 
   def prediction_update_params
-    if transaction_appeared_at || canceled_at || payable?
-      { expired_at: canceled_at || Time.current }
+    if transaction_appeared_at || canceled_at || skipped? || payable?
+      { expired_at: canceled_at || user_skipped_at || Time.current }
     else
       h = {
         amount_in_cents: -amount_in_cents,
@@ -200,9 +196,13 @@ class BillPayment < ApplicationRecord
 
   def update_prediction_data
     return true unless prediction_items.present?
+
     prediction_items.update(amount_in_cents: amount_in_cents)
     prediction_items.map do |pi|
       if prediction_update_params.keys.present?
+        if saved_change_to_user_skipped_at? && !user_skipped_at?
+          pi.possible_trans.update(expired_at: nil)
+        end
         pi.possible_trans.not_expired.update_all(prediction_update_params)
       end
     end
@@ -327,8 +327,8 @@ class BillPayment < ApplicationRecord
     return true unless skipped?
 
     update(user_skipped_at: nil, skipped_by: nil, status: PENDING_STATUS)
-
     bill.create_upcoming_payments if bill && bill&.active?
+
     true
   end
 
@@ -380,6 +380,8 @@ class BillPayment < ApplicationRecord
   end
 
   def instrument_save
+    bill&.instrument_bill_reserve_update
+
     account.users.each do |user|
       Notifications::Event.instrument(
         Notifications::Event::BILL_PAYMENT_SAVED,

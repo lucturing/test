@@ -676,4 +676,30 @@ RSpec.describe RecurringSchedule do
       end
     end
   end
+
+  describe '#date_after' do
+    let(:xfer) do
+      create(
+        :recurring_transfer,
+        from: counterparty,
+        to: account,
+        creator: user,
+        frequency: 'monthly',
+        day_one: 1,
+        month_one: 3,
+        starts_at: Date.parse('2020-06-01')
+      )
+    end
+    before { Timecop.freeze(Date.parse('2020-06-02')) }
+    after { Timecop.return }
+
+    it 'defaults to the next date from today' do
+      expect(subject.date_after).to eq Date.parse('2020-07-01')
+    end
+
+    it 'can calculate the next date after a specified date' do
+      after = Date.parse('2020-08-01')
+      expect(subject.date_after(date: after)).to eq Date.parse('2020-09-01')
+    end
+  end
 end

@@ -5,7 +5,11 @@ RSpec.describe BillReservePresenter do
   let!(:account) do
     user.accounts.first.tap { |a| a.update!(bill_reserve_window_days: 31) }
   end
-
+  let(:schedule_status_for) do
+    ->(bill, date) do
+      bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
+    end
+  end
   before do
     allow(Accounts::BalancePresenter).to receive(:new) do
       instance_double(
@@ -77,10 +81,20 @@ RSpec.describe BillReservePresenter do
         it 'presents the schedule for all active bills' do
           expected = [
             *monthly_bill.schedule.map do |date|
-              { bill_id: monthly_bill.id, due_date: date, emoji: '🍐' }
+              {
+                bill_id: monthly_bill.id,
+                due_date: date,
+                emoji: '🍐',
+                status: schedule_status_for[monthly_bill, date]
+              }
             end,
             *weekly_bill.schedule.map do |date|
-              { bill_id: weekly_bill.id, due_date: date, emoji: '🤖' }
+              {
+                bill_id: weekly_bill.id,
+                due_date: date,
+                emoji: '🤖',
+                status: schedule_status_for[weekly_bill, date]
+              }
             end
           ]
 
@@ -119,10 +133,20 @@ RSpec.describe BillReservePresenter do
         it 'presents the schedule for all active bills' do
           expected = [
             *monthly_bill.schedule.map do |date|
-              { bill_id: monthly_bill.id, due_date: date, emoji: '🍐' }
+              {
+                bill_id: monthly_bill.id,
+                due_date: date,
+                emoji: '🍐',
+                status: schedule_status_for[monthly_bill, date]
+              }
             end,
             *weekly_bill.schedule.map do |date|
-              { bill_id: weekly_bill.id, due_date: date, emoji: '🤖' }
+              {
+                bill_id: weekly_bill.id,
+                due_date: date,
+                emoji: '🤖',
+                status: schedule_status_for[weekly_bill, date]
+              }
             end
           ]
           expect(result.schedule).to match_array expected
