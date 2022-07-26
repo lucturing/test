@@ -8,7 +8,7 @@ module Resolvers
       return nil unless current_user
       team = current_user.teams.find_by(id: team_id)
       return nil unless team
-      ::Recommendation.all_for_team(team: team)
+      ::Recommendation.all_for_team(team: team, user: current_user)
     end
   end
 end

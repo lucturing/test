@@ -37,12 +37,19 @@ class Recommendation
       }
     end
 
-    def all_for_team(team:)
+    def should_show_stay_in_sync?(user:)
+      should_show = true
+      should_show = false if user.push_balance_updates || user.push_new_charges
+      should_show
+    end
+
+    def all_for_team(team:, user:)
       recommendations = []
       recommendations << need_dd_tier unless team.has_dd_tier?
       recommendations << get_help
 
-      recommendations << stay_in_sync
+      recommendations << stay_in_sync if should_show_stay_in_sync?(user: user)
+
       recommendations
     end
   end
