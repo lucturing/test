@@ -56,7 +56,7 @@ module Notifications
 
     subscribe to: Notifications::Event::BILL_RESERVE_UPDATED do |payload|
       account = Account.find_by(id: payload.account_id)
-      return if account.blank?
+      next if account.blank?
 
       account.users.each do |user|
         WasabiSchema.subscriptions.trigger(

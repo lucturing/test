@@ -515,7 +515,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
   end
 
   describe '#mark_unskipped' do
-    let(:skipped_at) { 1.minute.ago }
+    let(:skipped_at) { 1.minute.ago.beginning_of_minute }
 
     it 'un-expires possible trans' do
       Timecop.freeze(skipped_at) { bp.mark_skipped(skipped_by: user) }
