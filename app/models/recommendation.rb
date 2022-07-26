@@ -39,7 +39,8 @@ class Recommendation
 
     def should_show_stay_in_sync?(user:)
       should_show = true
-      should_show = false if user.push_balance_updates || user.push_new_charges
+      should_show = false if user.push_balance_updates ||
+        user.push_new_charges || user.push_partner_alerts
       should_show
     end
 
