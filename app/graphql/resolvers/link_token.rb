@@ -6,12 +6,14 @@ module Resolvers
     argument :obj_id, ID, required: false
     argument :obj_type, String, required: false
     argument :oauth_redirect_uri, String, required: false
+    argument :platform, String, required: false
 
     def resolve(
       counterparty_id: nil,
       obj_id: nil,
       obj_type: 'Counterparty',
-      oauth_redirect_uri: nil
+      oauth_redirect_uri: nil,
+      platform: nil
     )
       return nil unless current_user
 
@@ -33,7 +35,16 @@ module Resolvers
         webhook: ENV.fetch('PLAID_CALLBACK_URL')
       }
 
-      args[:redirect_uri] = oauth_redirect_uri if oauth_redirect_uri
+      if platform == 'android'
+        args[:android_package_name] =
+          if ENV['SERVER_ENV'] == 'production'
+            'com.askzeta.aZetaFi'
+          else
+            'com.askzeta.zetafipreprod'
+          end
+      elsif oauth_redirect_uri
+        args[:redirect_uri] = oauth_redirect_uri
+      end
 
       return nil unless obj_type
 
