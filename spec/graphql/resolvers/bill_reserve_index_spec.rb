@@ -17,7 +17,11 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
       )
     end
   end
-
+  let(:schedule_status_for) do
+    ->(bill, date) do
+      bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
+    end
+  end
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -149,7 +153,12 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                 .reload
                 .schedule
                 .map do |d|
-                  { bill_id: bill.id, due_date: d, emoji: bill.emoji }
+                  {
+                    bill_id: bill.id,
+                    due_date: d,
+                    emoji: bill.emoji,
+                    status: schedule_status_for[bill, d]
+                  }
                 end
             end.sort_by { |s| s[:due_date] }
           expect(resp[:schedule]).to match_array(expected_sched)
@@ -203,6 +212,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
               dueDate
               emoji
               billId
+              status
             }
             smartReserve {
               reserveBalanceInCents
@@ -266,14 +276,16 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                     {
                       'billId' => weekly_bill.id.to_s,
                       'dueDate' => d,
-                      'emoji' => weekly_bill.emoji
+                      'emoji' => weekly_bill.emoji,
+                      'status' => schedule_status_for[weekly_bill, d]
                     }
                   end,
                   *monthly_bill.schedule.map do |d|
                     {
                       'billId' => monthly_bill.id.to_s,
                       'dueDate' => d,
-                      'emoji' => monthly_bill.emoji
+                      'emoji' => monthly_bill.emoji,
+                      'status' => schedule_status_for[monthly_bill, d]
                     }
                   end
                 ].sort_by { |s| s['dueDate'] }

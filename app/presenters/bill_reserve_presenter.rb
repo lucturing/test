@@ -38,7 +38,9 @@ class BillReservePresenter
     )
   end
 
-  private
+  def status_for(bill, date)
+    bill.bill_payments.find_by(due_date: date)&.status
+  end
 
   def total_reserve_balance_in_cents
     account&.balances&.bill_reserve_balance
@@ -53,9 +55,16 @@ class BillReservePresenter
       account
         .bills
         .not_deleted
+        .includes(:bill_payments)
+        .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
         .flat_map do |bill|
           bill.schedule.map do |date|
-            { bill_id: bill.id, due_date: date, emoji: bill.emoji }
+            {
+              bill_id: bill.id,
+              due_date: date,
+              emoji: bill.emoji,
+              status: status_for(bill, date)
+            }
           end
         end
         .sort_by { |s| s[:due_date] }
@@ -102,5 +111,9 @@ class BillReservePresenter
     @smart_bill_payments_in_reserve_window ||=
       account&.bill_payments&.smart_reserve&.for_reserve_list.presence ||
         BillPayment.none
+  end
+
+  def status_for(bill, date)
+    bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
   end
 end
