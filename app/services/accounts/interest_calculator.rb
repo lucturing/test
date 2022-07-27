@@ -30,7 +30,7 @@ module Accounts
 
     def daily_interest
       @daily_interest ||=
-        daily_balances.map { |bal| bal * snapshot.interest_rate / 365 }
+        daily_balances.map { |bal| bal * account.interest_rate / 365 }
     end
 
     def daily_balances
