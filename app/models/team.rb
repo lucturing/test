@@ -71,4 +71,8 @@ class Team < ApplicationRecord
       end
     end
   end
+
+  def has_dd_tier?
+    true
+  end
 end
