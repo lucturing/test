@@ -66,7 +66,8 @@ module Transactions
               end
             end
             matcher.update(direct_deposit: true)
-            # Accounts::Tiers::DirectDepositQualifier.new(transaction: matcher)
+            Accounts::Tiers::DirectDepositQualifier.new(transaction: matcher)
+              .process
           end
       end
     end
