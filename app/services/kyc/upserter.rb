@@ -49,6 +49,8 @@ module Kyc
       end
 
       Kyc::ProcessorJob.perform_later(id: kd.id) if kd.update(params)
+    rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+      true
     end
 
     def params
