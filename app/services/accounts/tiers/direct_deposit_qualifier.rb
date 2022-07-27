@@ -7,20 +7,39 @@ module Tiers
 
     def initialize(tx:)
       @tx = tx
+      @errors = []
+    end
+
+    def snapshot
+      @snapshot =
+        MonthlyAccountSnapshot.find_or_initialize_by(
+          account: tx.account,
+          month: (tx.occured_at + 1.month).month,
+          year: (tx.occured_at + 1.month).year
+        )
     end
 
     def process
-      return false unless tx.direct_deposit.present?
+      RedisMutex.with_lock(
+        "Accounts::Tiers::DirectDepositQualifier.#{tx.id}"
+      ) do
+        return false unless tx.direct_deposit.present?
 
-      if qualifies_for_dd_tier?
-        MonthlyAccountSnapshot.find_or_create_by(
-          account: tx.account,
-          month: (tx.occured_at + 1.month).month,
-          year: (tx.occured_at + 1.month).year,
-          dd_payroll: true,
-          dd_payroll_set_at: Time.current,
-          interest_rate: DD_TIER_INTEREST_RATE
-        )
+        if qualifies_for_dd_tier?
+          begin
+            snapshot.update(
+              dd_payroll: true,
+              dd_payroll_set_at: Time.current,
+              interest_rate: DD_TIER_INTEREST_RATE
+            )
+          rescue RedisMutex::LockError, ActiveRecord::RecordNotUnique
+            @errors << {
+              field: 'direct_deposit_qualifier',
+              error: "cannot currently be run on transaction #{tx.id}"
+            }
+            return nil
+          end
+        end
       end
     end
 
