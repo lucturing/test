@@ -40,8 +40,8 @@ module Accounts
         @snapshot ||=
           MonthlyAccountSnapshot.find_or_initialize_by(
             account: account,
-            month: (occured_at + 1.month).month,
-            year: (occured_at + 1.month).year
+            month: (occurred_at + 1.month).month,
+            year: (occurred_at + 1.month).year
           )
       end
 
@@ -54,7 +54,7 @@ module Accounts
             occurred_at:
               occurred_at.beginning_of_month..occurred_at.end_of_month
           )
-          .sum(:amount_in_cents) >= DD_TIER_MINIMUM
+          .sum(:amount_in_cents) >= DD_TIER_MINIMUM_IN_CENTS
       end
     end
   end
