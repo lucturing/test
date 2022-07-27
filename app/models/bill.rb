@@ -78,14 +78,8 @@ class Bill < ApplicationRecord
   belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments
   has_one :bill_reserve
-  has_one :next_bill_payment,
-          -> {
-            not_canceled
-              .not_skipped
-              .unpaid
-              .order(due_date: :asc)
-              .where('due_date >= ?', Date.current)
-          },
+  has_one :next_bill_payment_in_window,
+          -> { for_reserve_target.order(due_date: :asc) },
           class_name: BillPayment.name
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
@@ -166,7 +160,10 @@ class Bill < ApplicationRecord
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self).process
-    end.tap { update!(cached_schedule: historical_and_upcoming_schedule) }
+    end.tap do
+      update!(cached_schedule: historical_and_upcoming_schedule)
+      instrument_bill_reserve_update
+    end
   end
 
   def schedule
@@ -174,12 +171,20 @@ class Bill < ApplicationRecord
       Bills::PaymentCreator.new(bill: self).payment_schedule
   end
 
+  # This date tells the user when they'll need to pay their bill
+  # next, regardless of it being in their reserve window
+  def next_unpaid_due_date
+    next_bill_payment_in_window&.due_date ||
+      recurring_sched.date_after(
+        date: bill_payments.not_canceled.maximum(:due_date)
+      )
+  end
+
   # To be used to show dates to the user in the app.
   # Does not show dates from before this month.
   def historical_and_upcoming_schedule
     @historical_and_upcoming_schedule ||=
-      RecurringSchedule
-        .new(obj: self)
+      recurring_sched
         .list
         .select { |d| d >= Date.current.beginning_of_month }
         .sort
@@ -241,5 +246,16 @@ class Bill < ApplicationRecord
 
   def update_feature_adoption_level?
     saved_change_to_id?
+  end
+
+  def recurring_sched
+    RecurringSchedule.new(obj: self)
+  end
+
+  def instrument_bill_reserve_update
+    Notifications::Event.instrument(
+      Notifications::Event::BILL_RESERVE_UPDATED,
+      account_id: account_id
+    )
   end
 end

@@ -28,6 +28,37 @@ RSpec.describe Transfers::Responders::Returned do
   end
 
   describe '#process' do
+    context 'with a recurring transfer' do
+      let(:rt) do
+        create(
+          :recurring_transfer,
+          from: counterparty,
+          to: account,
+          creator: user,
+          frequency: 'monthly',
+          month_one: 1,
+          day_one: 1
+        )
+      end
+
+      before { transfer.update(recurring_transfer: rt) }
+
+      it 'calls to cancel the recurring transfer when present' do
+        expect(subject).to receive(:selectively_cancel_recurring)
+        subject.process
+      end
+
+      it 'cancels the RT if qualified' do
+        d = RecurringTransfers::Destroyer.new(recurring_transfer: rt)
+        expect(d).to receive(:process)
+        expect(d).to receive(:should_cancel_from_failures?).and_return true
+        expect(RecurringTransfers::Destroyer).to receive(:new).with(
+          recurring_transfer: rt
+        ).and_return d
+        subject.process
+      end
+    end
+
     context 'for normal ach' do
       it 'generates the correct activity event for the transfer creator' do
         expect(

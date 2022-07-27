@@ -48,8 +48,8 @@ module Transactions
     end
 
     def flag_direct_deposits
-      matchers = transactions.select { |tx| tx.direct_deposit }
-
+      matchers =
+        Predictive::Classifiers::DirectDeposit.extract_from_set(transactions)
       if matchers.present? && !account.first_direct_deposit_at
         account.update(first_direct_deposit_at: Time.current)
       end

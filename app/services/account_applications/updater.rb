@@ -111,6 +111,9 @@ module AccountApplications
             target: 'system'
           )
         end
+        account_application.person_applications.map do |pa|
+          PersonApplications::KycJob.perform_later(id: pa.id)
+        end
       end
 
       # if this is running "silently" from the user perspective, alert CX
@@ -123,6 +126,7 @@ module AccountApplications
           message:
             "An account application is in manual review for users #{account_application.users.map(&:email).to_sentence}"
         )
+
         account_application.update(cx_notified_at: Time.current)
       end
     end

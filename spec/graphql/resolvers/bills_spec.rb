@@ -63,6 +63,7 @@ describe Resolvers::Bills do
           bills {
             id
             emoji
+            nextUnpaidDueDate
             associatableBillPayments(transactionId: $transactionId) {
               id
             }
@@ -78,8 +79,10 @@ describe Resolvers::Bills do
           {
             'id' => bill.id.to_s,
             'emoji' => bill.emoji,
+            'nextUnpaidDueDate' =>
+              bill.next_bill_payment_in_window.due_date.iso8601,
             'associatableBillPayments' => [
-              { 'id' => bill.next_bill_payment.id.to_s }
+              { 'id' => bill.next_bill_payment_in_window.id.to_s }
             ]
           }
         )

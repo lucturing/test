@@ -112,7 +112,8 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
           expect(ErrorLog.last).to have_attributes(
             location: "#{described_class}#process",
             source: app,
-            message: 'Box API could not be reached successfully (status 401).',
+            message:
+              'Box API could not be reached successfully (status 401; response {}).',
             data: {
               'retry_count' => 6
             }

@@ -16,9 +16,16 @@ module DocumentationRequests
         response = nil
         while !response&.success?
           if retry_count >= 5
+            dr =
+              if response&.data && response&.data.respond_to?(:to_h)
+                response&.data&.to_h
+              else
+                response&.data.inspect
+              end
+
             raise(
               FetchError,
-              "Box API could not be reached successfully (status #{response.status || 'unknown'})."
+              "Box API could not be reached successfully (status #{response.status || 'unknown'}; response #{dr})."
             )
           end
 

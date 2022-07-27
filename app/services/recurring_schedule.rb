@@ -124,6 +124,14 @@ class RecurringSchedule
     end
   end
 
+  def date_after(date: Date.current)
+    if frequency == 'onetime'
+      date_one < date ? nil : date_one
+    else
+      list.find { |d| d > date }
+    end
+  end
+
   def list(limit: nil)
     full_list(limit: limit).reject { |d| d < Date.current }.sort
   end

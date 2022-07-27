@@ -32,11 +32,14 @@ module CardEvents
 
       update
 
-      if !matched_tx && retry_async
-        CardEvents::ProcessorJob
-          .set(wait: 10.minutes)
-          .perform_later(account_id: account.id, card_event_id: id)
-      end
+      return unless retry_async
+      return if matched_tx || denied?
+
+      # if theres no tx after 3 days, dont keep retrying
+      return if card_event.created_at < 72.hours.ago
+      CardEvents::ProcessorJob
+        .set(wait: 10.minutes)
+        .perform_later(account_id: account.id, card_event_id: id)
     end
 
     private
