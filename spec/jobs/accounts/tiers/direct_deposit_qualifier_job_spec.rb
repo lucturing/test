@@ -34,9 +34,10 @@ RSpec.describe Accounts::Tiers::DirectDepositQualifierJob, type: :job do
     described_class.new.perform(tx_id: tx.id)
   end
 
-  it 'wont call the SO if the tx cannot be found' do
-    expect(Accounts::Tiers::DirectDepositQualifier).to_not receive(:new)
-    described_class.new.perform(tx_id: 1234)
+  it 'raises an error if the tx cannot be found' do
+    expect { described_class.new.perform(tx_id: 1234) }.to raise_error(
+      SafeJobRetryError
+    )
   end
 
   after do

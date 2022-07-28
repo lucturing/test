@@ -10,7 +10,6 @@ module Accounts
 
       def initialize(tx:)
         @tx = tx
-        @errors = []
       end
 
       def process

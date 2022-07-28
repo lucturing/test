@@ -5,7 +5,8 @@ module Accounts
 
       def perform(tx_id:)
         tx = Tran.find_by(id: tx_id)
-        Accounts::Tiers::DirectDepositQualifier.new(tx: tx).process if tx
+        raise SafeJobRetryError unless tx
+        Accounts::Tiers::DirectDepositQualifier.new(tx: tx).process
       end
     end
   end
