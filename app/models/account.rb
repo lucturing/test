@@ -19,6 +19,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
+#  default_interest_rate                     :decimal(5, 5)    default(0.001)
 #  demo                                      :boolean          default(FALSE), not null
 #  enabled_bank_features                     :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
@@ -31,7 +32,6 @@
 #  first_transfer_scheduled_at               :datetime
 #  funding_transfer_completed                :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
-#  interest_rate                             :decimal(5, 5)    default(0.001)
 #  last_available_balance                    :integer          default(0), not null
 #  last_balance_updates_at                   :datetime
 #  last_current_balance                      :integer          default(0), not null
@@ -194,7 +194,7 @@ class Account < ApplicationRecord
   attr_accessor :skip_environment_setup
 
   def set_default_interest_rate
-    self.interest_rate = DEFAULT_INTEREST_RATE
+    self.default_interest_rate = DEFAULT_INTEREST_RATE
   end
 
   #############
@@ -302,9 +302,20 @@ class Account < ApplicationRecord
     realtime ? raw_balance_data&.current_balance : last_available_balance
   end
 
+  def current_month_snapshot
+    monthly_account_snapshots.find_by(
+      month: Date.today.month,
+      year: Date.today.year
+    )
+  end
+
+  def current_interest_rate
+    current_month_snapshot&.interest_rate || default_interest_rate
+  end
+
   # interest rate as a percentage, should still be a float/decimal
   def apy
-    (interest_rate * 100)
+    (current_interest_rate * 100)
   end
 
   def apy_string

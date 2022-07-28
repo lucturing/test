@@ -72,7 +72,12 @@ class Team < ApplicationRecord
     end
   end
 
-  def has_dd_tier?
-    true
+  def on_dd_tier_for_month?(month: Date.today.month, year: Date.today.year)
+    MonthlyAccountSnapshot.where(
+      account: accounts,
+      month: month,
+      year: year,
+      dd_payroll: true
+    ).exists?
   end
 end

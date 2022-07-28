@@ -19,6 +19,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
+#  default_interest_rate                     :decimal(5, 5)    default(0.001)
 #  demo                                      :boolean          default(FALSE), not null
 #  enabled_bank_features                     :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
@@ -31,7 +32,6 @@
 #  first_transfer_scheduled_at               :datetime
 #  funding_transfer_completed                :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
-#  interest_rate                             :decimal(5, 5)    default(0.001)
 #  last_available_balance                    :integer          default(0), not null
 #  last_balance_updates_at                   :datetime
 #  last_current_balance                      :integer          default(0), not null
@@ -103,16 +103,16 @@ RSpec.describe Account, type: :model do
   end
 
   describe '#set_default_interest_rate' do
-    let(:account) { build(:account, interest_rate: nil) }
+    let(:account) { build(:account, default_interest_rate: nil) }
 
     it 'is called on before_create' do
       expect(account).to receive(:set_default_interest_rate)
       account.save
     end
     it 'sets the default appropriately' do
-      expect(account.interest_rate).to eq nil
+      expect(account.default_interest_rate).to eq nil
       account.save
-      expect(account.interest_rate).to eq Account::DEFAULT_INTEREST_RATE
+      expect(account.default_interest_rate).to eq Account::DEFAULT_INTEREST_RATE
     end
   end
 
@@ -497,15 +497,24 @@ RSpec.describe Account, type: :model do
   end
 
   describe '#apy' do
-    let(:account) { create :account, interest_rate: 0.002 }
+    let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the % number version of the interest rate' do
       expect(account.apy).to eq 0.2
     end
+
+    it 'returns the correct percent when the account is on dd tier' do
+      account.monthly_account_snapshots.create(
+        month: Date.today.month,
+        year: Date.today.year,
+        interest_rate: 0.01
+      )
+      expect(account.apy).to eq 1.0
+    end
   end
 
   describe '#apy_string' do
-    let(:account) { create :account, interest_rate: 0.002 }
+    let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the stringified % with 2 decimal places of the apy' do
       expect(account.apy_string).to eq '0.20'

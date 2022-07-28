@@ -26,7 +26,7 @@ describe Resolvers::Recommendations do
     context 'with an authenticated user' do
       it 'returns all the features gated by account' do
         expect(subject.resolve(team_id: team.id)).to eq ::Recommendation
-             .all_for_team(team: team)
+             .all_for_team(team: team, user: user)
       end
     end
   end

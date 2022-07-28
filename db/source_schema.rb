@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_07_14_222329) do
+ActiveRecord::Schema.define(version: 2022_07_28_142020) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -141,7 +141,7 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
     t.string "account_number_archive"
     t.string "routing_number_archive"
     t.integer "consecutive_overdraft_days", default: 0, null: false
-    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
+    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.001"
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
     t.datetime "ach_trusted_at"
@@ -1527,6 +1527,10 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "interest_amount_in_cents", default: 0, null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.002", null: false
+    t.boolean "dd_payroll"
+    t.datetime "dd_payroll_set_at"
+    t.string "tier"
     t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
   end
 
