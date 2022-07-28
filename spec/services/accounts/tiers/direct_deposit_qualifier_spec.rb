@@ -15,22 +15,34 @@ RSpec.describe Accounts::Tiers::DirectDepositQualifier do
   let(:subject) { described_class.new(tx: tx) }
   let(:process) { subject.process }
 
+  let(:month) { (tx.occurred_at + 1.month).month }
+
+  let(:year) { (tx.occurred_at + 1.month).year }
+
   let!(:snapshot) do
-    MonthlyAccountSnapshot.new(
+    create(
+      :monthly_account_snapshot,
       account: account,
-      month: tx.occurred_at.beginning_of_month,
-      year: tx.occurred_at.year
+      month: month,
+      year: year,
+      dd_payroll: nil
+    )
+  end
+
+  let(:job) do
+    Accounts::Tiers::DirectDepositQualifierJob.set(
+      wait_until: 1.minutes.from_now
     )
   end
 
   let(:mutex) { RedisMutex.new("#{described_class.name}.#{account.id}") }
 
   describe '#process' do
-    # it 'successfully modifies or creates a new monthly account snapshot' do
-    #   expect { subject.process }.to(
-    #     change { snapshot.dd_payroll }.from(nil).to(true)
-    #   )
-    # end
+    it 'successfully modifies or creates a new monthly account snapshot' do
+      expect(snapshot.dd_payroll).to eq nil
+      subject.process
+      expect(snapshot.reload.dd_payroll).to eq true
+    end
 
     it 'returns false if direct_deposit is not set on the tx' do
       tx.update(direct_deposit: false)
@@ -42,28 +54,27 @@ RSpec.describe Accounts::Tiers::DirectDepositQualifier do
       expect_any_instance_of(MonthlyAccountSnapshot).to_not receive(:update)
       process
     end
+
+    it 'enqueues a retry job if record not unique error is raised' do
+      expect_any_instance_of(MonthlyAccountSnapshot).to receive(:update)
+        .and_raise(ActiveRecord::RecordNotUnique)
+      expect(Accounts::Tiers::DirectDepositQualifierJob).to receive(
+        :set
+      ).and_return job
+      expect(job).to receive(:perform_later)
+        .with(tx_id: tx.id)
+        .and_call_original
+      expect { subject.process }.to_not change(snapshot, :dd_payroll)
+    end
   end
 
-  it 'it enqueues a retry job if there is already a lock on modifying the account' do
-    job =
-      Accounts::Tiers::DirectDepositQualifierJob.set(
-        wait_until: 1.minutes.from_now
-      )
+  it 'enqueues a retry job if there is already a lock on modifying the account' do
     mutex.lock
-
-    # expect(Accounts::Tiers::DirectDepositQualifierJob).to receive(:set).with(
-    #   wait_until: 1.minutes.from_now
-    # ).and_return job
-
-    # expect(job).to receive(:perform_later).with(tx_id: tx.id).and_call_original
-
+    expect(Accounts::Tiers::DirectDepositQualifierJob).to receive(
+      :set
+    ).and_return job
+    expect(job).to receive(:perform_later).with(tx_id: tx.id).and_call_original
     expect { subject.process }.to_not change(snapshot, :dd_payroll)
-
-    # expect(Accounts::Tiers::DirectDepositQualifierJob).to receive(
-    #   :perform_later
-    # ).with(tx_id: tx.id)
-
-    # expect dirdepqualjoblol.to receive(:perform).with(tx_id: tx)
     mutex.unlock
   end
 end
