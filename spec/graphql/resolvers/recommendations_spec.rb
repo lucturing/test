@@ -52,28 +52,37 @@ describe Resolvers::Recommendations do
       end
 
       it 'should return the expected response' do
-        expect(response.data.dig('recommendations')).to eq(
-          [
-            {
-              'title' => 'Need a little help?',
-              'body' =>
-                'Tap here to schedule a 1:1 session with your Concierge',
-              'ctaLocation' => 'https://zeta.life/MkSziy',
-              'imgUrl' => 'some_cloudfront_link_i_am_a_placeholder_string',
-              'backgroundColor' => '#B0E6F2',
-              'position' => 3
-            },
-            {
-              'title' => 'Want to stay in sync?',
-              'body' =>
-                'Tap here to turn on push notifications to stay up-to-date on your account.',
-              'ctaLocation' => 'settings',
-              'imgUrl' => 'some_cloudfront_link_i_am_a_placeholder_string',
-              'backgroundColor' => '#B0E6F2',
-              'position' => 2
-            }
-          ]
-        )
+        dd_tier = {
+          'title' => 'Earn 4x more APY on your account',
+          'body' => 'Tap to add Direct Deposit to Zeta.',
+          'ctaLocation' => 'direct_deposit',
+          'imgUrl' =>
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/zetacoins.png',
+          'backgroundColor' => '#B0E6F2',
+          'position' => 1
+        }
+        setup = {
+          'title' => 'Need some help getting setup?',
+          'body' =>
+            'Tap to schedule a free 1:1 help session with your Concierge.',
+          'ctaLocation' => 'https://zeta.life/MkSziy',
+          'imgUrl' =>
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/yellowcrane.png',
+          'backgroundColor' => '#B0E6F2',
+          'position' => 3
+        }
+        sync = {
+          'title' => 'Want to stay in sync?',
+          'body' =>
+            'Tap here to turn on push notifications to stay up-to-date on your account.',
+          'ctaLocation' => 'settings',
+          'imgUrl' =>
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/mobileapp.png',
+          'backgroundColor' => '#B0E6F2',
+          'position' => 2
+        }
+        recos = response.data.dig('recommendations')
+        expect(recos).to eq([dd_tier, sync, setup])
       end
     end
   end

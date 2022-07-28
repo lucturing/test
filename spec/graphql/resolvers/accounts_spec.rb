@@ -64,6 +64,7 @@ describe Resolvers::Accounts do
             initiallyFundedAt
             productName
             bankClient
+            teamId
           }
         }
       GRAPHQL
@@ -78,6 +79,7 @@ describe Resolvers::Accounts do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
+        puts
         expect(response.data['accounts']).to eq(
           [
             {
@@ -96,7 +98,8 @@ describe Resolvers::Accounts do
               'initiallyFundedAt' => account.initially_funded_at&.iso8601,
               'productName' => account.account_application.product,
               'bankClient' => account.bank_client,
-              'virtualCards' => []
+              'virtualCards' => [],
+              'teamId' => nil
             }
           ]
         )

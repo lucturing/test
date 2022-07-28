@@ -111,7 +111,7 @@ module Mutations
             id: bill.id
           }
         )
-        bill.reload&.next_bill_payment&.reload
+        bill.reload&.next_bill_payment_in_window&.reload
         bill.next_autopay_bill_payment&.reload
         OpenStruct.new(bill: bill, errors: [])
       end

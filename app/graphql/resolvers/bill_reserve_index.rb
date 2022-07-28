@@ -10,7 +10,7 @@ module Resolvers
       account =
         current_user
           .accounts
-          .includes(:bill_payments, bills: :next_bill_payment)
+          .includes(:bill_payments, bills: :next_bill_payment_in_window)
           .find_by(id: account_id)
 
       BillReservePresenter.new(account: account).to_h

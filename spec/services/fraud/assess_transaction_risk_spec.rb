@@ -19,6 +19,12 @@ RSpec.describe Fraud::AssessTransactionRisk, :include_vault_client do
     context 'with a hold TX event', :mock_sardine do
       let(:tran_event) { hold_tx.tran_events.first }
 
+      before do
+        hold_tx.card_events.first.update(
+          merchant: create(:merchant, mcc: '123')
+        )
+      end
+
       it 'creates a risk datum' do
         expect { subject.process }.to(change { RiskDatum.count }.by(1))
         expect(hold_tx.risk_datum.last).to have_attributes(

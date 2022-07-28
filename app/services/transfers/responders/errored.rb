@@ -1,13 +1,23 @@
 module Transfers
   module Responders
-    class Errored
-      attr_reader :xfer
-
-      def initialize(xfer:)
-        @xfer = xfer
+    class Errored < Base
+      def process
+        record_activity
+        cancel_pending_fees
+        selectively_cancel_recurring
+        AccountLockChecker.new(xfer: xfer).process
       end
 
-      def process
+      private
+
+      def cancel_pending_fees
+        xfer
+          .fee_adjustments
+          .processable
+          .map { |ia| ia.cancel(reason: 'source transfer is in error status') }
+      end
+
+      def record_activity
         case xfer.context
         when PaySomeone::Query::CONTEXT
           if xfer.creator.is_a?(User)
@@ -31,11 +41,6 @@ module Transfers
             )
           end
         end
-        AccountLockChecker.new(xfer: xfer).process
-        xfer
-          .fee_adjustments
-          .processable
-          .map { |ia| ia.cancel(reason: 'source transfer is in error status') }
       end
     end
   end

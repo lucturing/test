@@ -12,6 +12,7 @@ module Notifications
     FUNDING_OPTIONS_UPDATED = 'funding_options.updated'
     CARD_UPDATED = 'card.updated'
     FEATURE_ADOPTION_LEVEL_UPDATED = 'team.feature_adoption_level.updated'
+    BILL_RESERVE_UPDATED = 'bill_reserve.updated'
 
     class << self
       def instrument(event_name, **payload)
