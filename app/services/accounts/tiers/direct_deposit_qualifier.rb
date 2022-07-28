@@ -31,7 +31,7 @@ module Accounts
              RedisMutex::LockError
         Accounts::Tiers::DirectDepositQualifierJob
           .set(wait_until: 1.minutes.from_now)
-          .perform_later(tx_id: id)
+          .perform_later(tx_id: tx.id)
       end
 
       private
