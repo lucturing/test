@@ -21,7 +21,7 @@
 #  consecutive_overdraft_days                :integer          default(0), not null
 #  default_interest_rate                     :decimal(5, 5)    default(0.002), not null
 #  demo                                      :boolean          default(FALSE), not null
-#  enabled_bank_features                     :text             default([]), not null, is an Array
+#  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
 #  first_ach_deposit_available_at            :datetime
 #  first_ach_deposit_posted_at               :datetime
@@ -50,6 +50,7 @@
 #  risk_score_admin_override                 :boolean          default(FALSE), not null
 #  routing_number_archive                    :string
 #  status                                    :string           not null
+#  tier                                      :string
 #  tp_funded                                 :boolean
 #  tp_locked                                 :boolean
 #  tp_type                                   :string
@@ -79,6 +80,7 @@
 #  index_accounts_on_last_updated_at             (last_updated_at)
 #  index_accounts_on_lock_type                   (lock_type)
 #  index_accounts_on_risk_score                  (risk_score)
+#  index_accounts_on_tier                        (tier)
 #  index_accounts_on_tp_id                       (tp_id) UNIQUE
 #  index_accounts_on_zeta_locked_at              (zeta_locked_at)
 #
@@ -106,77 +108,13 @@ RSpec.describe Account, type: :model do
     let(:account) { build(:account, default_interest_rate: nil) }
 
     it 'is called on before_create' do
-      expect(account).to receive(:set_default_interest_rate)
+      expect(account).to receive(:set_default_interest_rate).and_call_original
       account.save
     end
     it 'sets the default appropriately' do
       expect(account.default_interest_rate).to eq nil
       account.save
       expect(account.default_interest_rate).to eq Account::DEFAULT_INTEREST_RATE
-    end
-  end
-
-  describe '#features' do
-    it 'defaults to an empty array' do
-      expect(build(:account, :without_features).features).to eq []
-    end
-
-    context 'when account has no enabled bank features' do
-      let(:account) { create(:account, :without_features, bank: bank) }
-
-      context 'when bank has no active features' do
-        let(:bank) do
-          create :bank,
-                 physical_cards: false,
-                 virtual_cards: false,
-                 wires: false,
-                 mrdc: false,
-                 check_issue: false,
-                 billpay_ach: false
-        end
-        it 'is empty' do
-          expect(account.features).to eq []
-        end
-      end
-
-      context 'when bank has some active features' do
-        let(:bank) do
-          create :bank,
-                 physical_cards: true,
-                 virtual_cards: false,
-                 wires: true,
-                 mrdc: false,
-                 check_issue: true,
-                 billpay_ach: false
-        end
-
-        it 'is empty' do
-          expect(account.features).to eq []
-        end
-      end
-    end
-
-    context 'when account has enabled bank features' do
-      let(:account) do
-        create(
-          :account,
-          bank: bank,
-          enabled_bank_features: %i[physical_cards mrdc wires]
-        )
-      end
-      let(:bank) do
-        create :bank,
-               physical_cards: true,
-               virtual_cards: true,
-               wires: false,
-               mrdc: true,
-               check_issue: true,
-               billpay_ach: false
-      end
-
-      it 'contains only features enabled for for the account & the bank' do
-        expect(account.features).to match_array %i[physical_cards mrdc]
-      end
     end
   end
 
@@ -213,10 +151,8 @@ RSpec.describe Account, type: :model do
 
     it 'processes the environment' do
       es = Accounts::EnvironmentSetup.new(account: account)
-      expect_any_instance_of(Accounts::EnvironmentSetup).to receive(
-        :setup_internal_counterparty
-      ).and_return build(:counterparty)
-      expect(es).to receive(:process).and_call_original
+      expect(es).to receive(:process)
+
       expect(Accounts::EnvironmentSetup).to receive(:new).with(
         account: account
       ).and_return es

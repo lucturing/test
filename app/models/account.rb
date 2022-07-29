@@ -21,7 +21,7 @@
 #  consecutive_overdraft_days                :integer          default(0), not null
 #  default_interest_rate                     :decimal(5, 5)    default(0.002), not null
 #  demo                                      :boolean          default(FALSE), not null
-#  enabled_bank_features                     :text             default([]), not null, is an Array
+#  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
 #  first_ach_deposit_available_at            :datetime
 #  first_ach_deposit_posted_at               :datetime
@@ -50,6 +50,7 @@
 #  risk_score_admin_override                 :boolean          default(FALSE), not null
 #  routing_number_archive                    :string
 #  status                                    :string           not null
+#  tier                                      :string
 #  tp_funded                                 :boolean
 #  tp_locked                                 :boolean
 #  tp_type                                   :string
@@ -79,6 +80,7 @@
 #  index_accounts_on_last_updated_at             (last_updated_at)
 #  index_accounts_on_lock_type                   (lock_type)
 #  index_accounts_on_risk_score                  (risk_score)
+#  index_accounts_on_tier                        (tier)
 #  index_accounts_on_tp_id                       (tp_id) UNIQUE
 #  index_accounts_on_zeta_locked_at              (zeta_locked_at)
 #
@@ -115,11 +117,12 @@ class Account < ApplicationRecord
   has_one :internal_counterparty, -> { internal }, class_name: 'Counterparty'
   belongs_to :funding_transfer, class_name: 'Transfer', optional: true
 
-  has_many :cards, dependent: :destroy
+  has_many :bank_features
   has_many :bills
   has_many :bill_payments
   has_many :bill_counterparties
   has_many :balance_snapshots, dependent: :destroy, as: :obj
+  has_many :cards, dependent: :destroy
   has_many :check_deposits
   has_many :trans
   has_many :account_ownerships
@@ -381,16 +384,12 @@ class Account < ApplicationRecord
     Limits::Overrides::VirtualCard.new(account: self).applicable?
   end
 
-  def features
-    bank.active_features & enabled_bank_features.map(&:to_sym)
+  def enabled_bank_features
+    bank_features.active.pluck(:name)
   end
 
-  def has_ability?(ability)
-    features.include?(ability.to_sym)
-  end
-
-  def abilities
-    features.map(&:to_s)
+  def enabled_feature?(feature)
+    bank_features.active.exists?(name: feature.to_s)
   end
 
   def transfer_hold_days
@@ -489,7 +488,7 @@ class Account < ApplicationRecord
   end
 
   def issue_cards(skip_notifications: false)
-    return unless has_ability?(:physical_cards)
+    return unless enabled_feature?(:physical_cards)
     return if cards_issued?
     Cards::IssuanceRecorderJob.perform_later(
       account_id: id,
@@ -540,7 +539,7 @@ class Account < ApplicationRecord
   end
 
   def issue_virtual_cards
-    return unless has_ability?(:virtual_cards)
+    return unless enabled_feature?(:virtual_cards)
     return if virtual_cards_issued_at.present?
 
     users.map do |user|

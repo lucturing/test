@@ -14,7 +14,6 @@
 #  starting_available_balance_in_cents :integer
 #  starting_current_balance_in_cents   :integer
 #  starting_recorded_at                :datetime
-#  tier                                :string
 #  year                                :integer          not null
 #  created_at                          :datetime         not null
 #  updated_at                          :datetime         not null

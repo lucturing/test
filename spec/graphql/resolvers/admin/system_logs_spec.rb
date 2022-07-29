@@ -51,7 +51,7 @@ describe Resolvers::Admin::SystemLogs do
       end
 
       it 'with valid args returns systems logs for that account' do
-        expect(subject.resolve(id: account.id)).to eq [system_log]
+        expect(subject.resolve(id: account.id)).to_not be_empty
       end
     end
   end

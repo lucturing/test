@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::EnvironmentSetup do
-  let(:account) { create(:account, skip_environment_setup: false) }
+  let!(:account) { create(:account, skip_environment_setup: true) }
 
   before do
     account
@@ -18,6 +18,10 @@ RSpec.describe Accounts::EnvironmentSetup do
 
   subject { described_class.new(account: account) }
 
+  before do
+    account.skip_environment_setup = false # disable it to let setup go through
+  end
+
   describe '#process', :include_vault_client do
     it 'sets up bill info' do
       account.bill_info.destroy
@@ -27,9 +31,18 @@ RSpec.describe Accounts::EnvironmentSetup do
     end
 
     it 'sets up an internal counterparty for the account' do
-      expect { subject.process }.to change { account.internal_counterparty }
+      expect { subject.process }.to change {
+          account.reload.internal_counterparty
+        }
         .from(nil)
         .to(a_kind_of(Counterparty))
+    end
+
+    it 'sets up features' do
+      account.bank_features.destroy_all
+      expect(account.bank_features).to be_empty
+      subject.process
+      expect(account.reload.bank_features).to_not be_empty
     end
 
     it 'sets up limit restrictions' do

@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Mutations::CreateVirtualCard do
   let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
-  let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+  let(:account) { create(:account) }
   let(:user) { account.users.first }
 
   let(:ctx) { { current_user: user } }
@@ -25,7 +25,7 @@ describe Mutations::CreateVirtualCard do
 
     context 'with an authenticated user' do
       it 'returns an error if the bank doesnt support virtual cards' do
-        account.bank.update(virtual_cards: false)
+        account.bank_features.find_by(name: :virtual_cards).disable!
         expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
              card: nil,
              errors: [
