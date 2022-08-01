@@ -1,39 +1,64 @@
 container
   row
     columns
-      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_circle.png"}
+      img{style="width: 160px;" width=160 src="https://d142whjg6dsdg2.cloudfront.net/images/vip2.png"}
       spacer{size="16"}
       p
+      
         | Hi #{@user.first_name},
-        spacer{size="16"}
+        br
+        br
       p
-        ' Good news - as of June 1, 2022 you'll start earning 0.20% APY<sup>1</sup> 
-        ' with your Zeta Joint Account (3x the national average of 0.07%<sup>2</sup>)!
-
+        ' Today we’re launching a new <strong>Zeta VIP</strong> program to unlock more features and savings for the thousands of couples and families who rely on Zeta as their primary account. <strong>Starting September 1, if you qualify as a Zeta VIP, you’ll automatically receive a 4x boost on our standard interest rate (VIPs get 1.18% APY)</strong> across your entire account balance, with no limits on how much you can earn. Zeta VIPs will also be eligible for other perks such as priority Concierge support, higher account limits and first access to beta features (like mobile check deposit).
+      spacer{size="4"}
+      p
+        ' Want that VIP life? Zeta Accounts will be instantly upgraded when they have one or more qualifying direct deposits – totaling $1,000 or greater – within a calendar month.  It’s that easy and it’s free (yep – still no monthly fees and no account minimums). To maintain your VIP status, simply continue using Zeta as your go-to account with qualifying direct deposits each month.
+      spacer{size="4"}
+      p
+        ' Got questions? Read on below – we’ve got you covered with all the answers.
+      spacer{size="4"}
+      p
+        ' Note: We will be increasing our APY tiers for all Zeta account holders. Our new baseline interest rate will be 0.29% APY and our VIP tier interest rate will be 1.18%, effective September 1, 2022. We’ll continue to update you of any rate changes as they occur.
+      spacer{size="4"}
       p 
-        strong Why is your rate increasing?
-        '  The Federal Reserve just raised the federal funds rate, which impacts what interest banks are able to pay their depositors (that's you!). So now, we're able to give you more back in interest!
-        br
-        br
-        ' Here's to hoping a higher APY helps you save more!
-
+        ' These are trying times and we want to do more to help you live the life you want together. We’re so excited to launch the Zeta VIP program and hope to welcome you aboard!
+      br
       p
-        ' Love,
+        ' Cheers,
         br
         ' Team Zeta
 
-      spacer{size="32"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Head to your Zeta Joint Account"}
+      spacer{size="16"}
+      hr
+      spacer{size="16"}
+
+      h4 What do I get as a Zeta VIP?
+      p
+      ul
+        li
+          span <strong>1.18% APY.</strong> Zeta VIPs will get 4x APY on their entire account balance across Available to Spend, Bill Reserve and Goals (there’s no limit on the balance that you can earn interest on).
+        li 
+          span <strong>Mobile check deposit.</strong> We’ve been testing this feature in beta for a few months and we’re rolling it out to our entire VIP tier.
+        li <strong>Wire transfers.</strong> We will be unlocking wire transfers for all Zeta VIPs. We’ve got some of the lowest wire fees in the industry and we’re excited to extend those to you.
+        li <strong>Priority customer support.</strong> All VIPs will get priority access to our first-class Concierge team.
+        li <strong>Higher limits.</strong> All VIPs will automatically be eligible for higher limits on their ACH transfers and check deposits.
+        li <strong>Priority access to beta features.</strong> Our VIP tier will always have first access to any new features we roll out, giving you more tools to simplify your financial lives.
       br
+      h4 How do I become a Zeta VIP?
+      p All account holders on a given Zeta Account will be instantly upgraded to Zeta VIP status as soon as qualifying direct deposits are made into the account, totaling $1,000 or more, in a given calendar month. Every month, you will need to requalify with a qualifying direct deposit.
 
       p 
-        ' <sup>1</sup> 
-        a[href="https://www.askzeta.com/zeta-piermont-account-agreement"] Zeta-Piermont Account and Cardholder Agreement
-
-        br
-        ' <sup>2</sup>
-        a[href="https://fdic.gov"] FDIC.gov
-
-
+        ' Once you qualify, mobile check deposit, wires, priority customer support, and eligibility for higher limits will be immediately unlocked. On the 1st of the following month, you’ll start earning 4x the interest on your entire account balance, and you’ll receive access to beta features on a rolling basis as Team Zeta makes them available. For more information on how this works, check out our FAQs 
+        a[href="https://askzeta.helpjuice.com/en_US/joint-card-general/what-is-zetas-vip-tier"] here.
+      br
+      h4 How do I know if I have qualified?
+      p Starting mid-August, as soon as we detect your qualifying direct deposit, you and your partner will get an email notifying you that you’ve qualified as Zeta VIPs. (You will also be notified if you no longer qualify.)
+      br
+      h4 What can I expect now?
+      p If you already make qualifying direct deposits into Zeta, you don’t need to do anything. As soon as we detect your deposit in August, you’ll automatically be upgraded to the VIP tier and start earning your new 1.18% APY effective September 1, 2022. Expect to receive your “enrollment” confirmation by mid-August. If you aren’t direct depositing into your Zeta account yet, you can start now! 
+      br
+      h4 What if I don’t qualify?
+      p All Zeta account holders will be getting an interest increase. Our new baseline interest rate will be 0.29% APY, effective September 1, 2022. If you already had access to wires or remote check deposit, you’ll get to keep that access. We’re not monsters.
+      br
 
   
