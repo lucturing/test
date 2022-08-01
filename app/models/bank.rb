@@ -64,15 +64,24 @@
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 class Bank < ApplicationRecord
-  FEATURES = %i[
-    billpay_ach
-    billpay_auto
-    check_issue
-    mrdc
-    physical_cards
-    virtual_cards
-    wires
-  ]
+  BILLPAY_ACH_FEATURE = 'billpay_ach'
+  BILLPAY_AUTO_FEATURE = 'billpay_auto'
+  CHECK_ISSUE_FEATURE = 'check_issue'
+  MRDC_FEATURE = 'mrdc'
+  PHYSICAL_CARDS_FEATURE = 'physical_cards'
+  VIRTUAL_CARD_FEATURE = 'virtual_cards'
+  WIRES_FEATURE = 'wires'
+
+  FEATURES =
+    [
+      BILLPAY_ACH_FEATURE,
+      BILLPAY_AUTO_FEATURE,
+      CHECK_ISSUE_FEATURE,
+      MRDC_FEATURE,
+      PHYSICAL_CARDS_FEATURE,
+      VIRTUAL_CARD_FEATURE,
+      WIRES_FEATURE
+    ].map(&:to_sym)
 
   has_many :accounts
 

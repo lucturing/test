@@ -66,7 +66,13 @@ module Transactions
               end
             end
             matcher.update(direct_deposit: true)
-            Accounts::Tiers::DirectDepositQualifier.new(tx: matcher).process
+            Tiers::Enablers::DirectDeposit.new(
+              obj: tx.account,
+              opts: {
+                month: tx.occurred_at.month,
+                year: tx.occurred_at.year
+              }
+            ).process
           end
       end
     end

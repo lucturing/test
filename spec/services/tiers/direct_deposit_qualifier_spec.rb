@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Accounts::Tiers::DirectDepositQualifier do
+RSpec.describe Tiers::DirectDepositQualifier do
   let!(:account) { create(:account) }
   let!(:tx) do
     create(

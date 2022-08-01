@@ -19,7 +19,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
-#  default_interest_rate                     :decimal(5, 5)    default(0.002), not null
+#  default_interest_rate                     :decimal(5, 5)    default(0.0029), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
@@ -92,6 +92,7 @@ class Account < ApplicationRecord
   include FeatureAdoptionLevelable
 
   DEFAULT_INTEREST_RATE = 0.002 # 0.20%
+  DD_TIER_INTEREST_RATE = 0.0118 # 1.18%
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
@@ -318,11 +319,19 @@ class Account < ApplicationRecord
 
   # interest rate as a percentage, should still be a float/decimal
   def apy
-    (current_interest_rate * 100)
+    current_interest_rate * 100
   end
 
   def apy_string
     '%.2f' % apy
+  end
+
+  def max_earnable_apy
+    DD_TIER_INTEREST_RATE * 100
+  end
+
+  def max_earnable_apy_string
+    '%.2f' % max_earnable_apy
   end
 
   ## Status ##

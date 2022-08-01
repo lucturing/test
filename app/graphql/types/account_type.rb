@@ -4,6 +4,10 @@ module Types
     implements Types::Interface::Model
 
     field :apy, String, null: true, method: :apy_string
+    field :max_earnable_apy,
+          String,
+          null: true,
+          method: :max_earnable_apy_string
 
     field :features,
           [String],

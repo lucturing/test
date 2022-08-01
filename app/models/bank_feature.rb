@@ -25,13 +25,41 @@ class BankFeature < ApplicationRecord
   scope :active, -> { where.not(activated_at: nil) }
   scope :inactive, -> { where(activated_at: nil) }
 
-  def enable!
+  def enable!(admin: nil, skip_override: false)
     return true if active?
-    update(activated_at: Time.current)
+    return false if overriden? unless skip_override
+    if update(activated_at: Time.current, admin_overrider: admin)
+      SystemLog.create(
+        context: 'info',
+        event: 'feature_gate_enabled',
+        object: account,
+        message: "Feature '#{name}' enabled for account ##{account_id}",
+        data: {
+          account_id: account_id,
+          feature: name
+        }
+      )
+      true
+    end
   end
 
-  def disable!(admin: nil)
-    update(activated_at: nil, admin_overrider: admin)
+  def disable!(admin: nil, skip_override: false)
+    return true if !active?
+    return false if overriden? unless skip_override
+
+    if update(activated_at: nil, admin_overrider: admin)
+      SystemLog.create(
+        context: 'info',
+        event: 'feature_gate_disabled',
+        object: account,
+        message: "Feature '#{name}' disabled for account ##{account_id}",
+        data: {
+          account_id: account_id,
+          feature: name
+        }
+      )
+      true
+    end
   end
 
   def active?

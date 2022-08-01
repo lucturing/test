@@ -40,6 +40,22 @@ RSpec.describe BankFeature, type: :model do
       subject.enable!
       expect(subject.activated_at).to_not eq nil
     end
+
+    it 'doesnt change if its been admin override' do
+      subject.enable!
+      subject.disable!(admin: create(:admin))
+      expect(subject.active?).to eq false
+      expect(subject.overriden?).to eq true
+      expect { subject.enable! }.to_not change(subject, :activated_at)
+    end
+
+    it 'changes when its been admin overriden if forced' do
+      subject.disable!(admin: create(:admin))
+      expect { subject.enable!(skip_override: true) }.to change(
+        subject,
+        :activated_at
+      )
+    end
   end
 
   describe '#disable!' do
@@ -55,6 +71,21 @@ RSpec.describe BankFeature, type: :model do
       expect(subject.admin_overrider).to eq nil
       subject.disable!(admin: create(:admin))
       expect(subject.admin_overrider).to_not eq nil
+    end
+
+    it 'doesnt change if its been admin override' do
+      subject.disable!
+      subject.enable!(admin: create(:admin))
+      expect { subject.disable! }.to_not change(subject, :activated_at)
+    end
+
+    it 'changes when its been admin overriden if forced' do
+      subject.disable!
+      subject.enable!(admin: create(:admin))
+      expect { subject.disable!(skip_override: true) }.to change(
+        subject,
+        :activated_at
+      )
     end
   end
 
