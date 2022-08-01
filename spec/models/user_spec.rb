@@ -312,6 +312,15 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe '#mark_fte_seen' do
+    before { user.update(seen_ftes: %w[a b c]) }
+    it 'adds an FTE to the existing FTEs' do
+      expect { user.mark_fte_seen('d') }.to change { user.reload.seen_ftes }
+        .from(%w[a b c])
+        .to(%w[a b c d])
+    end
+  end
+
   describe '#set_verification_code' do
     it 'is called on create' do
       user = build(:user)

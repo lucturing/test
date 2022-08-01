@@ -46,6 +46,7 @@
 class Bill < ApplicationRecord
   include Migratable
   include FeatureAdoptionLevelable
+  BILL_RESERVE_SETUP_FTE = 'billReserveSetup'
 
   FREQUENCY_OPTIONS = %w[
     onetime
@@ -96,6 +97,7 @@ class Bill < ApplicationRecord
 
   after_create :create_upcoming_payments
   after_save :update_bill_reserve if :saved_change_to_reserve_mode?
+  after_save :mark_fte_seen
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :active, -> { where(deleted_at: nil) }
@@ -116,6 +118,11 @@ class Bill < ApplicationRecord
 
   def update_bill_reserve
     Bills::ConvertBillReserve.new(bill: self).process
+  end
+
+  def mark_fte_seen
+    # ensures both partners get the same experience once a bill has been created for a given account
+    users.each { |u| u.mark_fte_seen(BILL_RESERVE_SETUP_FTE) }
   end
 
   def unsynced_payment_fallback_amount_in_cents

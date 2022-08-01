@@ -314,6 +314,10 @@ class User < ApplicationRecord
     code == two_factor_code
   end
 
+  def mark_fte_seen(name)
+    update({ seen_ftes: seen_ftes | [name] })
+  end
+
   def set_pfm_flag
     pfm_user.update(roles: (pfm_user.roles + [PFM_ROLE_FLAG]).uniq)
   end
