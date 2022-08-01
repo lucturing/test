@@ -33,18 +33,6 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         end
       end
 
-      describe 'risk-based feature gating' do
-        let(:bank) { account.bank }
-
-        it 'grants the expected features' do
-          expect { subject.process }.to(
-            change { account.reload.enabled_bank_features }
-              .from([])
-              .to(%w[physical_cards virtual_cards])
-          )
-        end
-      end
-
       describe 'card issuance' do
         it 'issues_virtual_cards' do
           expect(account).to receive(:issue_virtual_cards)

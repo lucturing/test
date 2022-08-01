@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe CheckDeposits::Creator do
-  let(:account) { create(:account, :miser, :with_limits) }
+  let(:account) { create(:account, :with_limits) }
   let!(:user) { account.users.first }
   let(:goal) do
     create(:goal, account: account, user_ids: [user.id], creator: user)
@@ -127,7 +127,7 @@ RSpec.describe CheckDeposits::Creator do
     before { Bank.all.update(mrdc: true) }
 
     it 'returns an error if the to obj is not eligible for mrdc' do
-      account.bank.update(mrdc: false)
+      account.bank_features.find_by(name: 'mrdc').disable!
       expect(creator.process).to eq nil
       expect(creator.obj.persisted?).to eq false
       expect(creator.errors).to eq [

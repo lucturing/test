@@ -21,7 +21,7 @@
 #  consecutive_overdraft_days                :integer          default(0), not null
 #  default_interest_rate                     :decimal(5, 5)    default(0.002), not null
 #  demo                                      :boolean          default(FALSE), not null
-#  enabled_bank_features                     :text             default([]), not null, is an Array
+#  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
 #  first_ach_deposit_available_at            :datetime
 #  first_ach_deposit_posted_at               :datetime
@@ -50,6 +50,7 @@
 #  risk_score_admin_override                 :boolean          default(FALSE), not null
 #  routing_number_archive                    :string
 #  status                                    :string           not null
+#  tier                                      :string
 #  tp_funded                                 :boolean
 #  tp_locked                                 :boolean
 #  tp_type                                   :string
@@ -79,6 +80,7 @@
 #  index_accounts_on_last_updated_at             (last_updated_at)
 #  index_accounts_on_lock_type                   (lock_type)
 #  index_accounts_on_risk_score                  (risk_score)
+#  index_accounts_on_tier                        (tier)
 #  index_accounts_on_tp_id                       (tp_id) UNIQUE
 #  index_accounts_on_zeta_locked_at              (zeta_locked_at)
 #
@@ -100,31 +102,32 @@ FactoryBot.define do
             name: 'Piermont Bank',
             physical_cards: true,
             virtual_cards: true,
-            mrdc: false,
+            mrdc: true,
             wires: true,
+            billpay_ach: true,
+            billpay_auto: true,
+            check_issue: true,
             standard_day_ach_debit_limit: 1_000_000,
             standard_day_ach_credit_limit: 1_000_000,
             standard_day_check_issue_limit: 1_000_000,
-            standard_day_mrdc_limit: 0,
+            standard_day_mrdc_limit: 10_000_00,
             standard_day_wire_limit: 1_000_000,
             standard_day_physical_card_limit: 1_000_000,
             standard_day_virtual_card_limit: 1_000_000,
             standard_week_ach_debit_limit: 2_000_000,
             standard_week_ach_credit_limit: 2_000_000,
             standard_week_check_issue_limit: 1_000_000,
-            standard_week_mrdc_limit: 0,
+            standard_week_mrdc_limit: 1_000_000,
             standard_week_wire_limit: 1_000_000,
             standard_month_ach_debit_limit: 5_000_000,
             standard_month_ach_credit_limit: 5_000_000,
             standard_month_check_issue_limit: 1_000_000,
-            standard_month_mrdc_limit: 0,
+            standard_month_mrdc_limit: 1_000_000,
             standard_month_wire_limit: 1_000_000
           )
         end
       end
     end
-
-    enabled_bank_features { bank.active_features }
 
     after(:build) do |a, e|
       unless a.account_application.present?
@@ -156,11 +159,13 @@ FactoryBot.define do
             async_owner_sync: true
           ).process
         end
+      Accounts::FeatureGate::Updater.new(account: a).process
       a.reload
+      a.bank_features.map(&:enable!)
     end
 
     trait :without_features do
-      enabled_bank_features { [] }
+      after(:create) { |a| a.bank_features.map(&:disable!) }
     end
 
     trait :with_limits do

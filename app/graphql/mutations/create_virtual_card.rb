@@ -33,7 +33,7 @@ module Mutations
         )
       end
 
-      unless account.has_ability?(:virtual_cards)
+      unless account.enabled_feature?(:virtual_cards)
         return(
           OpenStruct.new(
             card: nil,
