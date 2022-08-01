@@ -166,18 +166,21 @@ class AccountMailer < ApplicationMailer
   def interest_rate_change(user:)
     @user = user
     @cta_url = overview_url
+    @show_dd_disclosure = true
 
     headers['X-MC-Tags'] = 'interest-rate-change'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'interest_rate_change'
-    )
+    if user.is_a?(User) && user&.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'AccountMailer',
+        mailer: 'interest_rate_change'
+      )
+    end
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Team Zeta  <hello@askzeta.com>',
-      subject: 'Your Zeta APY has increased to 0.20%'
+      subject: 'Become a VIP. Unlock a 4x interest rate boost.'
     )
   end
 

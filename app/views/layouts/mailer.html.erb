@@ -323,7 +323,7 @@
 	*/
 	
 	#templatePreheader .mcnTextContent,
-	#templatePreheader .mcnTextContent p {
+	#templatePreheader .mcnTextContent p li {
 		font-weight: 300 !important;
 		/*@editable*/
 		color: #656565;
@@ -447,7 +447,9 @@
 	*/
 	
 	#templateBody .mcnTextContent,
-	#templateBody .mcnTextContent p {
+	#templateBody .mcnTextContent p, 
+	#templateBody .mcnTextContent li, 
+	#templateBody .mcnTextContent strong {
 		/*@editable*/
 		color: #202020;
 		/*@editable*/
@@ -507,7 +509,9 @@
 	*/
 	
 	#templateFooter .mcnTextContent,
-	#templateFooter .mcnTextContent p {
+	#templateFooter .mcnTextContent p, 
+	#templateFooter .mcnTextContent li, 
+	#templateFooter .mcnTextContent strong {
 		/*@editable*/
 		color: #656565;
 		/*@editable*/
@@ -1041,7 +1045,29 @@
 												<table align="left" border="0" cellpadding="0" cellspacing="0" style="max-width:100%; min-width:100%;" width="100%" class="mcnTextContentContainer">
 													<tbody>
 														<tr>
-															<td valign="top" class="mcnTextContent" style="padding: 0px 18px 9px;color: #787878;font-family: &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;font-size: 12px;text-align: left;"> The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted.
+															<td valign="top" class="mcnTextContent" style="padding: 0px 18px 9px;color: #787878 !important;font-family: &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;font-size: 12px !important;text-align: left;"> 
+																<% if @show_dd_disclosure %>
+																	Disclosure: Zeta Accounts who have a qualifying direct deposit will be upgraded to our VIP tier instantly. To qualify, your Zeta account must have one or more direct deposits totalling $1,000 or greater within a calendar month. Your account is reassessed for the VIP tier every month, and as such, you’ll need to continue direct depositing a total of $1,000 or more within a calendar month to qualify for VIP. If we do not detect one or more direct deposits within a calendar month or the direct deposits total less than $1,000, your VIP status will be removed until the qualifications are met again.
+																	<br />
+																	<br />
+																	The following are considered as qualifying direct deposits:
+																	<ul>
+																		<li style="padding: 0px 18px 9px;color: #787878 !important;font-family: &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;font-size: 12px !important;text-align: left;">Regular paychecks from employers*</li>
+																		<li style="padding: 0px 18px 9px;color: #787878 !important;font-family: &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;font-size: 12px !important;text-align: left;">Social security income</li>
+																		<li style="padding: 0px 18px 9px;color: #787878 !important;font-family: &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;font-size: 12px !important;text-align: left;">Government salary</li>
+																		<li style="padding: 0px 18px 9px;color: #787878 !important;font-family: &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;font-size: 12px !important;text-align: left;">Other government payments such as annuities </li>
+																		<li style="padding: 0px 18px 9px;color: #787878 !important;font-family: &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;font-size: 12px !important;text-align: left;">Retirement payments </li>
+																		<li style="padding: 0px 18px 9px;color: #787878 !important;font-family: &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;font-size: 12px !important;text-align: left;">Unemployment payments </li>
+																	</ul>
+																	<br />
+																	*We do not support ACH transfers from self-employed individuals at this time. 
+																	<br />
+																	<br />
+																	Payments which are deemed qualifying direct deposits are determined solely at the discretion of Zeta.
+																	<br />
+																	<br />
+																<% end %>
+																The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used everywhere where Mastercard Debit Cards are accepted.
 																<br>
 																<br> Copyright © Zeta Help Inc.&nbsp;<span style="white-space:pre-wrap"><%= Date.current.year %></span>. All rights reserved.
 																<br>
