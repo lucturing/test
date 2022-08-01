@@ -48,8 +48,8 @@ module Transactions
     end
 
     def flag_direct_deposits
-      matchers =
-        Predictive::Classifiers::DirectDeposit.extract_from_set(transactions)
+      matchers = transactions.select { |tx| tx.direct_deposit }
+
       if matchers.present? && !account.first_direct_deposit_at
         account.update(first_direct_deposit_at: Time.current)
       end
@@ -66,11 +66,12 @@ module Transactions
               end
             end
             matcher.update(direct_deposit: true)
-            Tiers::Enablers::DirectDeposit.new(
-              obj: tx.account,
+            Tiers::Qualifier.new(
+              obj: matcher.account,
+              tier: Tiers::Qualifier::DD_TIER,
               opts: {
-                month: tx.occurred_at.month,
-                year: tx.occurred_at.year
+                month: matcher.occurred_at.month,
+                year: matcher.occurred_at.year
               }
             ).process
           end
@@ -155,7 +156,8 @@ module Transactions
           name: new_name,
           category: new_category,
           original_category: new_category&.name,
-          vendor_matcher_id: t_data.vendor_matcher_id
+          vendor_matcher_id: t_data.vendor_matcher_id,
+          direct_deposit: t_data.dd_payroll
         )
       end
     end

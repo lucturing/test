@@ -1,5 +1,6 @@
 module Tiers
   class Qualifier
+    DD_TIER = 'direct_deposit'
     attr_reader :tier, :obj, :opts
 
     def initialize(tier:, obj:, opts: {})
@@ -17,21 +18,21 @@ module Tiers
     def qualifier
       @qualifier ||=
         if tier == 'direct_deposit'
-          Qualifers::DirectDeposit.new(obj: obj, opts: opts)
+          Tiers::Qualifiers::DirectDeposit.new(obj: obj, opts: opts)
         end
     end
 
     def enabler
       @enabler ||=
         if tier == 'direct_deposit'
-          Enablers::DirectDeposit.new(obj: obj, opts: opts)
+          Tiers::Enablers::DirectDeposit.new(obj: obj, opts: opts)
         end
     end
 
-    def enabler
+    def disabler
       @enabler ||=
         if tier == 'direct_deposit'
-          Disablers::DirectDeposit.new(obj: obj, opts: opts)
+          Tiers::Disablers::DirectDeposit.new(obj: obj, opts: opts)
         end
     end
   end
