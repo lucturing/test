@@ -45,6 +45,8 @@ module Types
       @object.team&.id
     end
 
+    field :on_dd_tier, Boolean, null: true
+
     field :virtual_cards,
           [Types::CardType],
           null: true,

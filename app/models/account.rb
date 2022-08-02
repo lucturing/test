@@ -330,6 +330,10 @@ class Account < ApplicationRecord
     DD_TIER_INTEREST_RATE * 100
   end
 
+  def on_dd_tier
+    current_month_snapshot.dd_payroll
+  end
+
   def max_earnable_apy_string
     '%.2f' % max_earnable_apy
   end
