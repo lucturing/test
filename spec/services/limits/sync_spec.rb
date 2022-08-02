@@ -36,13 +36,20 @@ RSpec.describe Limits::Sync do
           }
         }
       )
-      subject.process
+      subject.process(autoverify: false)
     end
 
     it 'sets the sync timestamp' do
-      expect { subject.process }.to change { lr.reload.last_synced_at }
+      expect { subject.process(autoverify: false) }.to change {
+          lr.reload.last_synced_at
+        }
         .from(nil)
         .to(a_kind_of(Time))
+    end
+
+    it 'verifies the sync if specified' do
+      expect(subject).to receive(:verify_sync)
+      subject.process
     end
 
     context 'tp failure' do
@@ -64,6 +71,69 @@ RSpec.describe Limits::Sync do
         expect { subject.process }.to raise_error(described_class::SyncError)
         expect(lr.reload.last_synced_at).to be nil
       end
+    end
+  end
+
+  describe '#verify_sync' do
+    it 'enqueues the job to retry if the sync doesnt match' do
+      expect(lr.limited_object).to receive(:tp_data).and_return(
+        OpenStruct.new(
+          'card_controls' => {
+            'controls' => [{ 'type' => 'merchant_restriction' }]
+          }
+        )
+      )
+      expect(lr).to receive(:enqueue_tp_sync)
+      subject.verify_sync
+    end
+
+    it 'doesnt enqueue the job to retry if the sync matches' do
+      expect(lr.limited_object).to receive(:tp_data).and_return(
+        OpenStruct.new(
+          'card_controls' => {
+            'controls' => [{ 'type' => 'spend_limit' }]
+          }
+        )
+      )
+      expect(lr).to_not receive(:enqueue_tp_sync)
+      subject.verify_sync
+    end
+  end
+
+  describe '#controls' do
+    it 'returns the spend limit baseline' do
+      expect(subject.controls).to eq(
+        [
+          {
+            type: 'spend_limit',
+            version: 1,
+            amount: limit_in_dollars,
+            interval: 'rolling',
+            window: 12
+          }
+        ]
+      )
+    end
+
+    it 'returns the spend limit baseline and merchant restriction if specified' do
+      lr.update(restricted_mccs: [5542])
+      expect(subject.controls).to eq(
+        [
+          {
+            type: 'spend_limit',
+            version: 1,
+            amount: limit_in_dollars,
+            interval: 'rolling',
+            window: 12
+          },
+          {
+            type: 'merchant_restriction',
+            version: 1,
+            restriction: 'disallow',
+            mccs: ['5542']
+          }
+        ]
+      )
     end
   end
 end

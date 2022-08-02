@@ -9,53 +9,18 @@ module Limits
       @limit_restriction = limit_restriction
     end
 
-    def process
-      if limited_object.is_a?(Card)
-        return false if limited_object.account.closed?
-        handle_card_update
-      end
-    end
+    def process(autoverify: true)
+      return false if limited_object.deactivated?
+      return false unless limited_object.is_a?(Card)
+      return false if limited_object.account.closed?
 
-    private
-
-    def handle_card_update
-      return if limited_object.deactivated?
-
-      controls = [
-        {
-          type: 'spend_limit',
-          version: 1,
-          amount: amount_in_dollars,
-          interval: 'rolling',
-          window: window_in_hours
-        }
-      ]
-
-      if limit_restriction.restricted_mccs.present?
-        controls << {
-          type: 'merchant_restriction',
-          version: 1,
-          restriction: 'disallow',
-          mccs: limit_restriction.restricted_mccs
-        }
-      end
-
-      response =
-        limited_object.vault_client.card_api.update(
-          id: limited_object.tp_id,
-          params: {
-            card_controls: {
-              name: 'daily_spending_limit',
-              controls: controls
-            }
-          }
-        )
-      if response.success?
+      if update_response.success?
         limit_restriction.last_synced_at = Time.current
         limit_restriction.save(touch: false) # dont change updated_at timestamp.
+        verify_sync if autoverify
       else
         ErrorLog.create(
-          data: response.to_h,
+          data: update_response.to_h,
           location: 'Limits::Sync#handle_card_update',
           message: 'Syncing a limit failed',
           source: limit_restriction
@@ -67,6 +32,53 @@ module Limits
       end
     end
 
+    def update_response
+      @update_response ||=
+        limited_object.vault_client.card_api.update(
+          id: limited_object.tp_id,
+          params: {
+            card_controls: {
+              name: 'daily_spending_limit',
+              controls: controls
+            }
+          }
+        )
+    end
+
+    def controls
+      return @controls if @controls
+      @controls = [
+        {
+          type: 'spend_limit',
+          version: 1,
+          amount: amount_in_dollars,
+          interval: 'rolling',
+          window: window_in_hours
+        }
+      ]
+
+      if limit_restriction.restricted_mccs.present?
+        @controls << {
+          type: 'merchant_restriction',
+          version: 1,
+          restriction: 'disallow',
+          mccs: limit_restriction.restricted_mccs
+        }
+      end
+      @controls
+    end
+
+    def verify_sync
+      tp_controls =
+        limited_object.tp_data.card_controls['controls'].map { |c| c['type'] }
+
+      matching =
+        tp_controls.sort == controls.map { |c| c[:type] || c['type'] }.sort
+      limit_restriction.enqueue_tp_sync unless matching
+    end
+
+    private
+
     def amount_in_dollars
       '%.2f' % (limit_restriction.amount_in_cents / 100.0)
     end
@@ -75,11 +87,6 @@ module Limits
       case limit_restriction.period
       when LimitRestriction::PERIOD_DAY
         12
-        # Only daily limits are currently supported for cards
-        # when LimitRestriction::PERIOD_WEEK
-        #   168
-        # when LimitRestriction::PERIOD_MONTH
-        #   744
       end
     end
   end
