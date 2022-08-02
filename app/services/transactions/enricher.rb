@@ -55,25 +55,20 @@ module Transactions
       end
 
       matchers.map do |dirdep|
-        transactions
-          .select { |tx| tx.id == dirdep.id }
-          .map do |matcher|
-            unless account.qualified_for_referral_full_conversion_at?
-              if matcher.amount_in_cents >= DIR_DEP_REFERRAL_THRESHOLD
-                account.update(
-                  qualified_for_referral_full_conversion_at: Time.current
-                )
-              end
-            end
-            matcher.update(direct_deposit: true)
-            Tiers::Qualifier.new(
-              obj: matcher.account,
-              tier: Tiers::Qualifier::DD_TIER,
-              opts: {
-                tran_id: matcher.id
-              }
-            ).process
+        unless account.qualified_for_referral_full_conversion_at?
+          if dirdep.amount_in_cents >= DIR_DEP_REFERRAL_THRESHOLD
+            account.update(
+              qualified_for_referral_full_conversion_at: Time.current
+            )
           end
+        end
+        Tiers::Manager.new(
+          obj: dirdep.account,
+          tier: Tiers::Manager::DD_TIER,
+          opts: {
+            tran_id: dirdep.id
+          }
+        ).process
       end
     end
 

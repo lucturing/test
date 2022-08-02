@@ -1,6 +1,8 @@
 module Tiers
   module Enablers
     class DirectDeposit
+      FEATURES = [Bank::MRDC_FEATURE, Bank::WIRES_FEATURE]
+
       attr_reader :obj, :opts
 
       def initialize(obj:, opts: {})
@@ -23,8 +25,9 @@ module Tiers
           update_snapshot
         end
 
-        obj.bank_features.find_by(name: Bank::MRDC_FEATURE).enable!
-        obj.bank_features.find_by(name: Bank::WIRES_FEATURE).enable!
+        FEATURES.map do |feature|
+          obj.bank_features.find_by(name: feature).enable!
+        end
       end
 
       def update_snapshot

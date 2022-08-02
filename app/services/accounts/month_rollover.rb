@@ -133,15 +133,18 @@ module Accounts
         )
       end
 
+      handle_dd_tier
+    end
+
+    def handle_dd_tier
       unless current_snapshot.dd_payroll
-        qual =
-          Tiers::Qualifier.new(tier: Tiers::Qualifier::DD_TIER, obj: account)
+        mgr = Tiers::Manager.new(tier: Tiers::Manager::DD_TIER, obj: account)
         last_month_qualified =
-          qual.qualifier.qualifies?(
+          mgr.qualifier.qualifies?(
             range_start: 1.month.ago.beginning_of_month,
             range_end: 1.month.ago.end_of_month
           )
-        qual.disabler.process unless last_month_qualified
+        mgr.disabler.process unless last_month_qualified
       end
     end
   end

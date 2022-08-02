@@ -197,26 +197,6 @@ class Account < ApplicationRecord
 
   attr_accessor :skip_environment_setup
 
-  def self.need_dd_tier_disabled
-    Account
-      .joins(:monthly_account_snapshots)
-      .where(
-        monthly_account_snapshots: {
-          month: 1.month.ago.month,
-          year: 1.month.ago.year,
-          dd_payroll: true
-        }
-      )
-      .where(
-        monthly_account_snapshots: {
-          month: Date.today.month,
-          year: Date.today.year,
-          dd_payroll: false
-        }
-      )
-      .count
-  end
-
   def set_default_interest_rate
     self.default_interest_rate = DEFAULT_INTEREST_RATE
   end

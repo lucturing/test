@@ -10,8 +10,9 @@ module Tiers
       def process
         return unless obj.is_a?(Account)
 
-        obj.bank_features.find_by(name: Bank::MRDC_FEATURE).disable!
-        obj.bank_features.find_by(name: Bank::WIRES_FEATURE).disable!
+        Tiers::Enablers::DirectDeposit::FEATURES.map do |feature|
+          obj.bank_features.find_by(name: feature).disable!
+        end
       end
     end
   end

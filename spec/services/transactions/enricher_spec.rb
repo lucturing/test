@@ -84,9 +84,16 @@ RSpec.describe Transactions::Enricher do
       end
 
       it 'triggers the tier qualifier' do
-        dd = Tiers::Qualifier.new(obj: t1.account, tier: 'direct_deposit')
+        dd =
+          Tiers::Manager.new(
+            obj: t1.account,
+            tier: 'direct_deposit',
+            opts: {
+              tran_id: t1.id
+            }
+          )
         expect(dd).to receive(:process).and_call_original
-        expect(Tiers::Qualifier).to receive(:new).with(
+        expect(Tiers::Manager).to receive(:new).with(
           obj: t1.account,
           tier: 'direct_deposit',
           opts: {

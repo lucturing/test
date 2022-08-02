@@ -1,5 +1,5 @@
 module Tiers
-  class Qualifier
+  class Manager
     DD_TIER = 'direct_deposit'
     attr_reader :tier, :obj, :opts
 
@@ -11,7 +11,6 @@ module Tiers
 
     def process
       return unless qualifier
-
       qualifier&.qualifies? ? enabler.process : disabler.process
     end
 
