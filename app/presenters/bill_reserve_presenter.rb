@@ -1,5 +1,6 @@
 class BillReservePresenter
-  attr_accessor :account
+  DEFAULT_TIMEZONE = 'America/New_York'.freeze
+  attr_accessor :account, :timezone
 
   self::Result =
     Struct.new(
@@ -17,8 +18,9 @@ class BillReservePresenter
       :upcoming_bills
     )
 
-  def initialize(account:)
+  def initialize(account:, timezone: DEFAULT_TIMEZONE)
     @account = account
+    @timezone = timezone
   end
 
   def to_h
@@ -74,7 +76,7 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.smart_reserve_balance,
       account&.balances&.smart_reserve_target,
-      smart_bills
+      smart_bills.select(&method(:has_payment_in_window?))
     )
   end
 
@@ -82,18 +84,14 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.manual_reserve_balance,
       account&.balances&.manual_reserve_target,
-      bills.manual
+      bills.manual.select(&method(:has_payment_in_window?))
     )
   end
 
   def bills
     @bills ||=
       if account
-        account
-          .bills
-          .includes(:next_bill_payment_in_window)
-          .joins(:next_bill_payment_in_window)
-          .not_deleted
+        account.bills.includes(:bill_payments).joins(:bill_payments).not_deleted
       else
         Bill.none
       end
@@ -115,5 +113,9 @@ class BillReservePresenter
 
   def status_for(bill, date)
     bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
+  end
+
+  def has_payment_in_window?(bill)
+    bill.bill_payments.next_in_window(timezone: timezone).present?
   end
 end
