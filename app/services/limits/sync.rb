@@ -10,8 +10,8 @@ module Limits
     end
 
     def process(autoverify: true)
-      return false if limited_object.deactivated?
       return false unless limited_object.is_a?(Card)
+      return false if limited_object.deactivated?
       return false if limited_object.account.closed?
 
       if update_response.success?
