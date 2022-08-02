@@ -10,8 +10,13 @@ module Tiers
         @opts = OpenStruct.new(opts)
       end
 
-      def tx
-        @tx ||= obj.trans.find_by(id: opts.tran_id)
+      def snapshot
+        @snapshot ||=
+          MonthlyAccountSnapshot.find_or_initialize_by(
+            account: obj,
+            month: (tx.occurred_at + 1.month).month,
+            year: (tx.occurred_at + 1.month).year
+          )
       end
 
       def process
@@ -30,21 +35,18 @@ module Tiers
         end
       end
 
+      private
+
+      def tx
+        @tx ||= obj.trans.find_by(id: opts.tran_id)
+      end
+
       def update_snapshot
         snapshot.update(
           dd_payroll: true,
           dd_payroll_set_at: Time.current,
           interest_rate: Account::DD_TIER_INTEREST_RATE
         )
-      end
-
-      def snapshot
-        @snapshot ||=
-          MonthlyAccountSnapshot.find_or_initialize_by(
-            account: account,
-            month: (tx.occurred_at + 1.month).month,
-            year: (tx.occurred_at + 1.month).year
-          )
       end
     end
   end

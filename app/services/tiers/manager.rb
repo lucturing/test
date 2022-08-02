@@ -10,7 +10,9 @@ module Tiers
     end
 
     def process
-      return unless qualifier
+      unless qualifier
+        raise NotImplementedError.new("#{tier} does not have a valid qualifier")
+      end
       qualifier&.qualifies? ? enabler.process : disabler.process
     end
 

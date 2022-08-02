@@ -94,15 +94,7 @@ module Accounts
     end
 
     def balance_data
-      @balance_data ||=
-        if account.closed?
-          OpenStruct.new(
-            available_balance: account.last_available_balance,
-            current_balance: account.last_current_balance
-          )
-        else
-          account.raw_balance_data(force_refresh: true)
-        end
+      @balance_data ||= account.raw_balance_data(force_refresh: true)
     end
 
     def process
@@ -137,14 +129,11 @@ module Accounts
     end
 
     def handle_dd_tier
-      unless current_snapshot.dd_payroll
-        mgr = Tiers::Manager.new(tier: Tiers::Manager::DD_TIER, obj: account)
-        last_month_qualified =
-          mgr.qualifier.qualifies?(
-            range_start: 1.month.ago.beginning_of_month,
-            range_end: 1.month.ago.end_of_month
-          )
-        mgr.disabler.process unless last_month_qualified
+      if previous_snapshot.dd_payroll && !current_snapshot.dd_payroll
+        ::Tiers::Manager
+          .new(tier: ::Tiers::Manager::DD_TIER, obj: account)
+          .disabler
+          .process
       end
     end
   end

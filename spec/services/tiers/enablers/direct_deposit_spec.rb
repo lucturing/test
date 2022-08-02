@@ -1,0 +1,39 @@
+require 'rails_helper'
+
+RSpec.describe Tiers::Enablers::DirectDeposit do
+  let!(:account) { create(:account) }
+  let!(:tx) do
+    create(
+      :tran,
+      account: account,
+      direct_deposit: true,
+      amount_in_cents: 1200_00
+    )
+  end
+  let(:subject) { described_class.new(obj: account, opts: { tran_id: tx.id }) }
+
+  describe '#process' do
+    it 'creates a new account snapshot for next month and flags it' do
+      expect { subject.process }.to change(
+        account.monthly_account_snapshots,
+        :count
+      ).by(1)
+      expect(subject.snapshot.month).to eq (tx.occurred_at + 1.month).month
+      expect(subject.snapshot.year).to eq (tx.occurred_at + 1.month).year
+      expect(subject.snapshot.dd_payroll).to eq true
+      expect(subject.snapshot.dd_payroll_set_at).to_not eq nil
+      expect(
+        subject.snapshot.interest_rate
+      ).to eq Account::DD_TIER_INTEREST_RATE
+    end
+
+    it 'enables the expected features' do
+      account.bank_features.map(&:disable!)
+      expect(account.bank_features.find_by(name: 'mrdc').active?).to eq false
+      expect(account.bank_features.find_by(name: 'wires').active?).to eq false
+      subject.process
+      expect(account.bank_features.find_by(name: 'mrdc').active?).to eq true
+      expect(account.bank_features.find_by(name: 'wires').active?).to eq true
+    end
+  end
+end
