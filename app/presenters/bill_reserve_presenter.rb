@@ -91,7 +91,7 @@ class BillReservePresenter
   def bills
     @bills ||=
       if account
-        account.bills.includes(:bill_payments).joins(:bill_payments).not_deleted
+        account.bills.active.includes(:bill_payments).joins(:bill_payments)
       else
         Bill.none
       end
@@ -112,7 +112,8 @@ class BillReservePresenter
   end
 
   def status_for(bill, date)
-    bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
+    bill.bill_payments.not_canceled.find_by(due_date: date)&.status ||
+      'not_yet_created'
   end
 
   def has_payment_in_window?(bill)
