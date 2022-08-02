@@ -12,7 +12,8 @@ module Types
     field :features,
           [String],
           null: true,
-          description: 'The features enabled for an account'
+          description: 'The features enabled for an account',
+          method: :enabled_bank_features
 
     field :mask, Int, null: true
     field :bill_reserve_window_days,
