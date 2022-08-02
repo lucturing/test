@@ -70,8 +70,7 @@ module Transactions
               obj: matcher.account,
               tier: Tiers::Qualifier::DD_TIER,
               opts: {
-                month: matcher.occurred_at.month,
-                year: matcher.occurred_at.year
+                tran_id: matcher.id
               }
             ).process
           end

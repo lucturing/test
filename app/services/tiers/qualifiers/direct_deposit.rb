@@ -10,22 +10,22 @@ module Tiers
         @opts = OpenStruct.new(opts)
       end
 
-      def qualifies?
+      def tx
+        @tx ||= obj.trans.find_by(id: opts.tran_id)
+      end
+
+      def qualifies?(
+        range_start: tx.occurred_at.beginning_of_month,
+        range_end: tx.occurred_at.end_of_month
+      )
+        return false unless tx
+
+        # fresh db query to make sure we include all tx on the account
         Tran
           .direct_deposit
           .credit
           .where(account: obj, occurred_at: range_start..range_end)
           .sum(:amount_in_cents) >= DD_TIER_MINIMUM_IN_CENTS
-      end
-
-      private
-
-      def range_start
-        Date.parse("#{opts.year}-#{opts.month}-01").beginning_of_month
-      end
-
-      def range_end
-        range_start.end_of_month
       end
     end
   end

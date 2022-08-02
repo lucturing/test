@@ -8,8 +8,12 @@ module Tiers
         @opts = OpenStruct.new(opts)
       end
 
+      def tx
+        @tx ||= obj.trans.find_by(id: opts.tran_id)
+      end
+
       def process
-        return unless obj.is_a?(Account) && opts.month && opts.year
+        return unless obj.is_a?(Account) && tx.present?
         return if snapshot.dd_payroll
 
         begin
@@ -35,8 +39,8 @@ module Tiers
         @snapshot ||=
           MonthlyAccountSnapshot.find_or_initialize_by(
             account: account,
-            month: opts.month,
-            year: opts.year
+            month: (tx.occurred_at + 1.month).month,
+            year: (tx.occurred_at + 1.month).year
           )
       end
     end

@@ -90,8 +90,7 @@ RSpec.describe Transactions::Enricher do
           obj: t1.account,
           tier: 'direct_deposit',
           opts: {
-            month: t1.occurred_at.month,
-            year: t1.occurred_at.year
+            tran_id: t1.id
           }
         ).and_return dd
         subject.process

@@ -132,6 +132,17 @@ module Accounts
           starting_recorded_at: Time.current
         )
       end
+
+      unless current_snapshot.dd_payroll
+        qual =
+          Tiers::Qualifier.new(tier: Tiers::Qualifier::DD_TIER, obj: account)
+        last_month_qualified =
+          qual.qualifier.qualifies?(
+            range_start: 1.month.ago.beginning_of_month,
+            range_end: 1.month.ago.end_of_month
+          )
+        qual.disabler.process unless last_month_qualified
+      end
     end
   end
 end

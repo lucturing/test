@@ -5,7 +5,6 @@ module Tiers
 
       def initialize(obj:, opts: {})
         @obj = obj
-        @opts = OpenStruct.new(opts)
       end
 
       def process
