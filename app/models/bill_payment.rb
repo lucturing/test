@@ -101,14 +101,24 @@ class BillPayment < ApplicationRecord
   #  status in the parent account's bill reserve window.
   scope :in_reserve_window,
         ->(timezone: BillReservePresenter::DEFAULT_TIMEZONE) {
-          joins(:account).where(<<~SQL)
+          joins(:account).where(
+            <<~SQL,
             due_date BETWEEN 
-              NOW() - '30 days'::INTERVAL 
+             ?::DATE - '30 days'::INTERVAL 
               AND (
-                NOW() AT TIME ZONE '#{timezone || BillReservePresenter::DEFAULT_TIMEZONE}'
+                ?::DATE 
                 + (accounts.bill_reserve_window_days - 1 || ' days')::INTERVAL
               )
           SQL
+            Time
+              .current
+              .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
+              .to_date,
+            Time
+              .current
+              .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
+              .to_date
+          )
         }
 
   # Intended to show the user which payment for their

@@ -1,5 +1,5 @@
 class BillReservePresenter
-  DEFAULT_TIMEZONE = 'America/New_York'.freeze
+  DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
   attr_accessor :account, :timezone
 
   self::Result =
