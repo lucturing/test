@@ -114,6 +114,7 @@ class BillReservePresenter
   end
 
   def status_for(bill, date)
-    bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
+    bill.bill_payments.not_canceled.find_by(due_date: date)&.status ||
+      'not_yet_created'
   end
 end

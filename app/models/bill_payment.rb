@@ -102,8 +102,11 @@ class BillPayment < ApplicationRecord
   #  status in the parent account's bill reserve window.
   scope :in_reserve_window, -> { joins(:account).where(<<~SQL) }
             due_date BETWEEN 
-              CURRENT_DATE - '30 days'::INTERVAL 
-              AND CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
+              NOW() - '30 days'::INTERVAL 
+              AND (
+                NOW()
+                + (accounts.bill_reserve_window_days - 1 || ' days')::INTERVAL
+              )
           SQL
 
   # Intended to show the user which payment for their

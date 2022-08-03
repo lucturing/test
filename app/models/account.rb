@@ -405,7 +405,8 @@ class Account < ApplicationRecord
   end
 
   def bill_reserve_window_end
-    Date.current + bill_reserve_window_days.days
+    # Bill reserve window needs to be time-zone aware and take today into account.
+    Date.current + (bill_reserve_window_days.days - 1)
   end
 
   def eligible_for_user_refresh?
