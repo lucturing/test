@@ -52,13 +52,12 @@ module Vault
         )
       end
 
-      def get(resource:, data: {}, content_type: 'application/json')
+      def get(resource:, content_type: 'application/json')
         ::Vault::Responses::Box.new(
           read_connection.get do |req|
             req.url format_url(resource)
             req.headers['Authorization'] = "Bearer #{get_token}"
             req.headers['Content-Type'] = content_type
-            req.body = data.to_json
           end
         )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError
