@@ -91,6 +91,9 @@ class Bill < ApplicationRecord
   has_one :next_outstanding_bill_payment,
           -> { outstanding.order(due_date: :asc) },
           class_name: BillPayment.name
+  has_one :next_outstanding_bill_payment,
+          -> { outstanding.order(due_date: :asc) },
+          class_name: BillPayment.name
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
 
