@@ -40,6 +40,7 @@ module Types
     field :external_org_id, String, null: true
     field :trace_id, String, null: true
     field :tran_id, ID, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime
 
     field :user_id, ID, null: true, description: 'the card owners ID'
     def user_id
