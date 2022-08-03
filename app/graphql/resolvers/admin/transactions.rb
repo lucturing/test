@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Transactions < BaseResolver
-      PER_PAGE = 50
+      PER_PAGE = 25
       argument :account_id, ID, required: true
       argument :from, String, required: false
       argument :to, String, required: false
@@ -139,7 +139,8 @@ module Resolvers
             trans
               .order(display_date: :desc)
               .paginate(page: args[:page] || 1, per_page: PER_PAGE),
-          page_count: (trans.count.to_f / PER_PAGE).ceil
+          page_count: (trans.count.to_f / PER_PAGE).ceil,
+          total_transactions: trans.count
         )
       end
     end
