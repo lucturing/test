@@ -65,6 +65,13 @@ class BillPayment < ApplicationRecord
   SKIPPED_STATUS = 'skipped'
   EXPIRED_STATUS = 'expired'
 
+  COMPLETED_STATUSES = [
+    COMPLETED_STATUS,
+    ERROR_STATUS,
+    CANCELED_STATUS,
+    EXPIRED_STATUS
+  ]
+
   delegate :frequency, to: :bill, allow_nil: true
   attr_writer :sibling_payments_in_reserve_window
 
@@ -135,6 +142,7 @@ class BillPayment < ApplicationRecord
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
+  before_save :set_status
   after_save :instrument_save
   after_save :update_transfer_notes, if: :saved_change_to_memo?
 
@@ -308,6 +316,14 @@ class BillPayment < ApplicationRecord
       else
         SecureRandom.hex
       end
+  end
+
+  def set_status
+    # default is "pending"
+    if will_save_change_to_transaction_appeared_at? &&
+         !status.in?(COMPLETED_STATUSES)
+      self.assign_attributes(status: COMPLETED_STATUS)
+    end
   end
 
   def mark_skipped(skipped_by: nil)
