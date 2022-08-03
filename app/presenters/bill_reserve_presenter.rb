@@ -54,22 +54,26 @@ class BillReservePresenter
 
   def schedule
     @schedule ||=
-      account
-        .bills
-        .not_deleted
-        .includes(:bill_payments)
-        .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
-        .flat_map do |bill|
-          bill.schedule.map do |date|
-            {
-              bill_id: bill.id,
-              due_date: date,
-              emoji: bill.emoji,
-              status: status_for(bill, date)
-            }
+      if account.blank?
+        []
+      else
+        account
+          .bills
+          .not_deleted
+          .includes(:bill_payments)
+          .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
+          .flat_map do |bill|
+            bill.schedule.map do |date|
+              {
+                bill_id: bill.id,
+                due_date: date,
+                emoji: bill.emoji,
+                status: status_for(bill, date)
+              }
+            end
           end
-        end
-        .sort_by { |s| s[:due_date] }
+          .sort_by { |s| s[:due_date] }
+      end
   end
 
   def smart_reserve
