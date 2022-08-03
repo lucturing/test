@@ -198,9 +198,11 @@ RSpec.describe Rules::Applier do
         it 'applies a clean tx to the next upcoming uncashed bill payment' do
           expect(tx.bill_payment_id).to eq nil
           expect(bp.transaction_appeared_at).to eq nil
+          expect(bp.completed?).to be false
           subject.process
           expect(tx.reload.bill_payment_id).to eq bp.id
           expect(bp.reload.transaction_appeared_at).to eq tx.created_at.to_date
+          expect(bp.completed?).to be true
         end
 
         it 'doesnt overwrite a transactions existing bill payment' do
