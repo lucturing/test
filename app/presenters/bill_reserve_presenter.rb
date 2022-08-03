@@ -76,7 +76,7 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.smart_reserve_balance,
       account&.balances&.smart_reserve_target,
-      smart_bills.select(&method(:has_payment_in_window?))
+      smart_bills.select { |b| has_payment_in_window?(b) }
     )
   end
 
@@ -84,7 +84,7 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.manual_reserve_balance,
       account&.balances&.manual_reserve_target,
-      bills.manual.select(&method(:has_payment_in_window?))
+      bills.manual.select { |b| has_payment_in_window?(b) }
     )
   end
 
