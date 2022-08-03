@@ -59,6 +59,103 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
         )
       end
 
+      describe 'timezone awareness' do
+        let(:account_get_response) do
+          Vault::Responses::TreasuryPrime.new(
+            OpenStruct.new(
+              {
+                status: 200,
+                body: { available_balance: 200, current_balance: 200 }.to_json
+              }
+            )
+          )
+        end
+        let!(:bp_today) do
+          create :bill_payment,
+                 due_date: Date.parse('2022-08-01'),
+                 account: account,
+                 bill:
+                   create(
+                     :bill,
+                     :skip_payment_creation,
+                     name: 'Todays Problem',
+                     day_one: 1,
+                     starts_on: Date.yesterday,
+                     creator: user,
+                     account: account
+                   )
+        end
+
+        let!(:bp_tomorrow) do
+          create :bill_payment,
+                 due_date: Date.parse('2022-08-02'),
+                 account: account,
+                 bill:
+                   create(
+                     :bill,
+                     :skip_payment_creation,
+                     name: 'Tomorrows Problem',
+                     starts_on: Date.yesterday,
+                     day_one: 2,
+                     creator: user,
+                     account: account
+                   )
+        end
+
+        context 'user is in EST and its past midnight UTC' do
+          let(:now_utc) { Time.parse('2022-08-02 00:05:00 -0000') }
+          before do
+            user.update!(timezone: 'America/New_York')
+            account.update!(bill_reserve_window_days: 1)
+            Timecop.freeze(now_utc)
+          end
+          after { Timecop.return }
+
+          it 'returns only todays bills' do
+            resp = subject.resolve(account_id: account.id)
+            expect(resp[:smart_reserve][:upcoming_bills]).to contain_exactly(
+              bp_today.bill
+            )
+          end
+
+          it 'returns the correct target & reserve amounts' do
+            resp = subject.resolve(account_id: account.id)
+            expect(resp[:total_reserve_target_in_cents]).to eq bp_today
+                 .amount_in_cents
+            expect(resp[:total_reserve_balance_in_cents]).to eq bp_today
+                 .amount_in_cents
+          end
+        end
+
+        context 'user is in EST and its past midnight EST' do
+          let(:now_utc) { Time.parse('2022-08-02 05:05:00 -0000') }
+
+          before do
+            user.update!(timezone: 'America/New_York')
+            account.update!(bill_reserve_window_days: 1)
+            Timecop.freeze(now_utc)
+          end
+          after { Timecop.return }
+
+          it 'returns yesterday and todays bills' do
+            resp = subject.resolve(account_id: account.id)
+            expect(resp[:smart_reserve][:upcoming_bills].map(&:name)).to eq(
+              [bp_today.bill, bp_tomorrow.bill].map(&:name)
+            )
+          end
+
+          it 'returns the correct target & reserve amounts' do
+            resp = subject.resolve(account_id: account.id)
+            expect(resp[:total_reserve_target_in_cents]).to eq(
+              bp_today.amount_in_cents + bp_tomorrow.amount_in_cents
+            )
+            expect(resp[:total_reserve_balance_in_cents]).to eq(
+              bp_today.amount_in_cents + bp_tomorrow.amount_in_cents
+            )
+          end
+        end
+      end
+
       context 'with bills and balance' do
         before do
           allow(Accounts::BalancePresenter).to receive(:new) do
@@ -262,9 +359,9 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                   'id' => weekly_bill.id.to_s,
                   'nextBillPayment' => {
                     'dueDate' =>
-                      weekly_bill.next_bill_payment_in_window.due_date.to_s,
+                      weekly_bill.bill_payments.next_in_window.due_date.to_s,
                     'reservedInCents' =>
-                      weekly_bill.next_bill_payment_in_window.reserved_in_cents
+                      weekly_bill.bill_payments.next_in_window.reserved_in_cents
                   }
                 }
               ]
@@ -298,9 +395,10 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                   'id' => monthly_bill.id.to_s,
                   'nextBillPayment' => {
                     'dueDate' =>
-                      monthly_bill.next_bill_payment_in_window.due_date.to_s,
+                      monthly_bill.bill_payments.next_in_window.due_date.to_s,
                     'reservedInCents' =>
-                      monthly_bill.next_bill_payment_in_window.reserved_in_cents
+                      monthly_bill.bill_payments.next_in_window
+                        .reserved_in_cents
                   }
                 }
               ]

@@ -111,7 +111,11 @@ module Mutations
             id: bill.id
           }
         )
-        bill.reload&.next_bill_payment_in_window&.reload
+        bill
+          .reload
+          &.bill_payments
+          &.next_in_window(timezone: current_user.timezone)
+          &.reload
         bill.next_autopay_bill_payment&.reload
         OpenStruct.new(bill: bill, errors: [])
       end

@@ -80,9 +80,9 @@ describe Resolvers::Bills do
             'id' => bill.id.to_s,
             'emoji' => bill.emoji,
             'nextUnpaidDueDate' =>
-              bill.next_bill_payment_in_window.due_date.iso8601,
+              bill.next_outstanding_bill_payment.due_date.iso8601,
             'associatableBillPayments' => [
-              { 'id' => bill.next_bill_payment_in_window.id.to_s }
+              { 'id' => bill.associatable_bill_payments.first.id.to_s }
             ]
           }
         )

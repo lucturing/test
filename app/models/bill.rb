@@ -77,11 +77,12 @@ class Bill < ApplicationRecord
              foreign_key: :deprecated_bill_counterparty_id
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :from, polymorphic: true, optional: true
-  has_many :bill_payments
+  has_many :bill_payments do
+    def next_in_window(timezone: BillReservePresenter::DEFAULT_TIMEZONE)
+      for_reserve_target(timezone: timezone).order(due_date: :asc).first
+    end
+  end
   has_one :bill_reserve
-  has_one :next_bill_payment_in_window,
-          -> { for_reserve_target.order(due_date: :asc) },
-          class_name: BillPayment.name
   has_one :next_outstanding_bill_payment,
           -> { outstanding.order(due_date: :asc) },
           class_name: BillPayment.name
