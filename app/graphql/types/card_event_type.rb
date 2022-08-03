@@ -20,6 +20,27 @@ module Types
           null: true,
           description: 'Currency type of the card event'
 
+    field :atm_network, String, null: true
+    field :atm_network_fee_in_cents, Integer, null: true
+    field :decline_reason, String, null: true
+    field :eligible_fee_type, String, null: true
+    field :enriched_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :external_created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :external_updated_at, GraphQL::Types::ISO8601DateTime
+    field :message_type, String, null: true
+    field :network, String, null: true
+    field :network_created_at, GraphQL::Types::ISO8601DateTime
+    field :owner_notified_at, GraphQL::Types::ISO8601DateTime
+    field :processor, String, null: true
+    field :skip_fees, Boolean, null: true
+    field :status, String, null: true
+    field :external_bank_id, String, null: true
+    field :external_card_id, String, null: true
+    field :external_id, String, null: true
+    field :external_org_id, String, null: true
+    field :trace_id, String, null: true
+    field :tran_id, ID, null: true
+
     field :user_id, ID, null: true, description: 'the card owners ID'
     def user_id
       @object.user.id
