@@ -15,8 +15,14 @@ module Cards
         return true
       end
 
-      owner_ids = account.account_ownerships.pluck(:tp_owner_id)
-      unless owner_ids.all?
+      owner_ids =
+        if account.joint?
+          account.account_ownerships.pluck(:tp_owner_id)
+        else
+          account.account_ownerships.pluck(:tp_owner_id).compact
+        end
+
+      unless owner_ids.present? && owner_ids.all?
         # notify SRE after 5 tries, but continue trying in BG
         if retry_count == MAX_RETRY
           Canary::Escalations::Sre.notify(
@@ -35,13 +41,18 @@ module Cards
         return true
       end
 
-      account.users.map do |user|
+      # only issue to users that have a tp_owner_id. Safety check is above this
+      users_to_issue =
+        account.account_ownerships.where.not(tp_owner_id: nil).map(&:user)
+
+      users_to_issue.map do |user|
         Cards::IssuanceRecorder.new(
           user: user,
           account: account,
           skip_notifications: skip_notifications
         ).issue_first_card
       end
+
       unless account.cards_issued_at
         account.update(cards_issued_at: Time.current)
       end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_07_14_222329) do
+ActiveRecord::Schema.define(version: 2022_08_04_204153) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -52,6 +52,7 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
     t.datetime "final_decisioned_at"
     t.datetime "manual_review_mailers_sent_at"
     t.date "send_manual_review_reminders_on"
+    t.string "account_type", default: "joint", null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -130,7 +131,7 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
     t.boolean "risk_score_admin_override", default: false, null: false
-    t.text "enabled_bank_features", default: [], null: false, array: true
+    t.text "deprecated_enabled_bank_features", default: [], null: false, array: true
     t.datetime "zeta_locked_at"
     t.string "lock_type"
     t.string "closure_initiated_by"
@@ -141,10 +142,12 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
     t.string "account_number_archive"
     t.string "routing_number_archive"
     t.integer "consecutive_overdraft_days", default: 0, null: false
-    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
+    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0029", null: false
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
     t.datetime "ach_trusted_at"
+    t.string "tier"
+    t.string "account_type", default: "joint", null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -158,6 +161,7 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
     t.index ["lock_type"], name: "index_accounts_on_lock_type"
     t.index ["risk_score"], name: "index_accounts_on_risk_score"
+    t.index ["tier"], name: "index_accounts_on_tier"
     t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
     t.index ["zeta_locked_at"], name: "index_accounts_on_zeta_locked_at"
   end
@@ -381,6 +385,17 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
     t.integer "available_to_spend"
     t.index ["obj_id", "recorded_at"], name: "index_balance_snapshots_on_obj_id_and_recorded_at"
     t.index ["obj_type", "obj_id"], name: "index_balance_snapshots_on_obj_type_and_obj_id"
+  end
+
+  create_table "bank_features", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "name", null: false
+    t.datetime "activated_at"
+    t.integer "admin_overrider_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id", "name"], name: "index_bank_features_on_account_id_and_name", unique: true
+    t.index ["activated_at"], name: "index_bank_features_on_activated_at"
   end
 
   create_table "banks", force: :cascade do |t|
@@ -1527,6 +1542,9 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "interest_amount_in_cents", default: 0, null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.0029", null: false
+    t.boolean "dd_payroll"
+    t.datetime "dd_payroll_set_at"
     t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
   end
 
@@ -2584,7 +2602,7 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2646,7 +2664,7 @@ ActiveRecord::Schema.define(version: 2022_07_14_222329) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

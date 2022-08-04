@@ -46,6 +46,7 @@ module Accounts
         return
       end
 
+      unless user.email.include?('fake-partner') && user.email.include?('@askzeta.com')
       # attempt immediate owner sync
       Users::OwnerSync.new(account: account, user: user).process
 
