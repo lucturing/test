@@ -7,5 +7,6 @@ module Types
     end
     field :card_events, [Types::CardEventType], null: true
     field :page_count, Integer, null: true
+    field :total_card_events, Integer, null: true
   end
 end

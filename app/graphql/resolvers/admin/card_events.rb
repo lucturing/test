@@ -35,7 +35,8 @@ module Resolvers
               .card_events
               .order(created_at: :desc)
               .paginate(page: page || 1, per_page: PER_PAGE),
-          page_count: (card.card_events.count.to_f / PER_PAGE).ceil
+          page_count: (card.card_events.count.to_f / PER_PAGE).ceil,
+          total_card_events: card.card_events.count
         )
       end
     end
