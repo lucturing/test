@@ -57,6 +57,9 @@
 class BillPayment < ApplicationRecord
   include ApplicationHelper
 
+  # Number of days a bill can remain past-due before we expire it.
+  EXPIRATION_GRACE_PERIOD = 30
+
   PENDING_STATUS = 'pending'
   PROCESSED_STATUS = 'processed'
   COMPLETED_STATUS = 'completed'
@@ -111,7 +114,7 @@ class BillPayment < ApplicationRecord
           joins(:account).where(
             <<~SQL,
             due_date BETWEEN 
-             ?::DATE - '30 days'::INTERVAL 
+             ?::DATE - '? days'::INTERVAL 
               AND (
                 ?::DATE 
                 + (accounts.bill_reserve_window_days - 1 || ' days')::INTERVAL
@@ -121,6 +124,7 @@ class BillPayment < ApplicationRecord
               .current
               .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
               .to_date,
+            EXPIRATION_GRACE_PERIOD,
             Time
               .current
               .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
@@ -181,7 +185,7 @@ class BillPayment < ApplicationRecord
     def cull_extended_unpaid
       all
         .incomplete
-        .where('due_date <= ?', 2.months.ago)
+        .where('due_date <= ?', EXPIRATION_GRACE_PERIOD.days.ago)
         .update_all(status: EXPIRED_STATUS)
     end
 
