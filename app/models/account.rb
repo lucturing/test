@@ -4,6 +4,7 @@
 #
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
+#  account_type                              :string           default("joint"), not null
 #  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
@@ -19,8 +20,9 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
+#  default_interest_rate                     :decimal(5, 5)    default(0.0029), not null
 #  demo                                      :boolean          default(FALSE), not null
-#  enabled_bank_features                     :text             default([]), not null, is an Array
+#  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
 #  first_ach_deposit_available_at            :datetime
 #  first_ach_deposit_posted_at               :datetime
@@ -31,7 +33,6 @@
 #  first_transfer_scheduled_at               :datetime
 #  funding_transfer_completed                :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
-#  interest_rate                             :decimal(5, 5)    default(0.001)
 #  last_available_balance                    :integer          default(0), not null
 #  last_balance_updates_at                   :datetime
 #  last_current_balance                      :integer          default(0), not null
@@ -50,6 +51,7 @@
 #  risk_score_admin_override                 :boolean          default(FALSE), not null
 #  routing_number_archive                    :string
 #  status                                    :string           not null
+#  tier                                      :string
 #  tp_funded                                 :boolean
 #  tp_locked                                 :boolean
 #  tp_type                                   :string
@@ -79,6 +81,7 @@
 #  index_accounts_on_last_updated_at             (last_updated_at)
 #  index_accounts_on_lock_type                   (lock_type)
 #  index_accounts_on_risk_score                  (risk_score)
+#  index_accounts_on_tier                        (tier)
 #  index_accounts_on_tp_id                       (tp_id) UNIQUE
 #  index_accounts_on_zeta_locked_at              (zeta_locked_at)
 #
@@ -237,6 +240,14 @@ class Account < ApplicationRecord
 
   def miser?
     bank_client == Vault::Client::TP_MISER_KEY
+  end
+
+  def individual?
+    account_type == 'individual'
+  end
+
+  def joint?
+    account_type == 'joint'
   end
 
   def tp_data(force_refresh: false)

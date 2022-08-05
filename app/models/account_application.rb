@@ -3,6 +3,7 @@
 # Table name: account_applications
 #
 #  id                              :bigint           not null, primary key
+#  account_type                    :string           default("joint"), not null
 #  archived_at                     :datetime
 #  automatically_issue_cards       :boolean          default(FALSE), not null
 #  bank_client                     :string           default("miser"), not null
