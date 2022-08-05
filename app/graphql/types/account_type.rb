@@ -39,6 +39,7 @@ module Types
     def team_id
       @object.team&.id
     end
+    field :team, Types::TeamType, null: true
 
     field :virtual_cards,
           [Types::CardType],
