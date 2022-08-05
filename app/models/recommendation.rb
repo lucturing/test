@@ -6,7 +6,7 @@ class Recommendation
         body: 'Tap to add Direct Deposit to Zeta.',
         cta_location: 'direct_deposit',
         img_url:
-          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/zetacoins.png',
+          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/zetacoins.png',
         background_color: '#B0E6F2',
         position: 1
       }
@@ -19,7 +19,7 @@ class Recommendation
           'Tap here to turn on push notifications to stay up-to-date on your account.',
         cta_location: 'settings',
         img_url:
-          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/mobileapp.png',
+          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/mobileapp.png',
         background_color: '#B0E6F2',
         position: 2
       }
@@ -31,7 +31,7 @@ class Recommendation
         body: 'Tap to schedule a free 1:1 help session with your Concierge.',
         cta_location: 'https://zeta.life/MkSziy',
         img_url:
-          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/yellowcrane.png',
+          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/yellowcrane.png',
         background_color: '#B0E6F2',
         position: 3
       }

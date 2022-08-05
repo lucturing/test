@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_08_01_180841) do
+ActiveRecord::Schema.define(version: 2022_08_04_204153) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -52,6 +52,7 @@ ActiveRecord::Schema.define(version: 2022_08_01_180841) do
     t.datetime "final_decisioned_at"
     t.datetime "manual_review_mailers_sent_at"
     t.date "send_manual_review_reminders_on"
+    t.string "account_type", default: "joint", null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -146,6 +147,7 @@ ActiveRecord::Schema.define(version: 2022_08_01_180841) do
     t.string "closure_workflow", default: "standard"
     t.datetime "ach_trusted_at"
     t.string "tier"
+    t.string "account_type", default: "joint", null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"

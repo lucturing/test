@@ -249,6 +249,30 @@ RSpec.describe BillReservePresenter do
             upcoming_bills: a_collection_containing_exactly(monthly_bill)
           )
         end
+
+        context 'bill payments are skipped' do
+          before do
+            monthly_bill.bill_payments.next_in_window.mark_skipped(
+              skipped_by: user
+            )
+          end
+
+          it 'removes the bill from upcoming', :aggregate_errors do
+            expect(result.flex_reserve.upcoming_bills).to be_empty
+          end
+        end
+
+        context 'bill payments are paid' do
+          before do
+            monthly_bill.bill_payments.next_in_window.update(
+              transaction_appeared_at: Time.current
+            )
+          end
+
+          it 'removes the bill from upcoming', :aggregate_errors do
+            expect(result.flex_reserve.upcoming_bills).to be_empty
+          end
+        end
       end
     end
   end

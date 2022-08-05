@@ -4,6 +4,7 @@
 #
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
+#  account_type                              :string           default("joint"), not null
 #  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
@@ -243,6 +244,14 @@ class Account < ApplicationRecord
     bank_client == Vault::Client::TP_MISER_KEY
   end
 
+  def individual?
+    account_type == 'individual'
+  end
+
+  def joint?
+    account_type == 'joint'
+  end
+
   def tp_data(force_refresh: false)
     if force_refresh
       @tp_data = vault_client.account_api.get(id: tp_id)&.data
@@ -428,7 +437,8 @@ class Account < ApplicationRecord
   end
 
   def bill_reserve_window_end
-    Date.current + bill_reserve_window_days.days
+    # Bill reserve window needs to be time-zone aware and take today into account.
+    Date.current + (bill_reserve_window_days.days - 1)
   end
 
   def eligible_for_user_refresh?

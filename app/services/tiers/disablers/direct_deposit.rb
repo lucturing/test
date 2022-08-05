@@ -8,6 +8,7 @@ module Tiers
       end
 
       def process
+        return true # disable for now
         return unless obj.is_a?(Account)
 
         Tiers::Enablers::DirectDeposit::FEATURES.map do |feature|

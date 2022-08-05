@@ -4,6 +4,7 @@
 #
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
+#  account_type                              :string           default("joint"), not null
 #  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null

@@ -1,8 +1,9 @@
 module Bills
   class ReserveTargets
-    attr_reader :account
-    def initialize(account:)
+    attr_reader :account, :timezone
+    def initialize(account:, timezone: BillReservePresenter::DEFAULT_TIMEZONE)
       @account = account
+      @timezone = timezone
     end
 
     def total_bill_reserve_target
@@ -42,7 +43,10 @@ module Bills
     end
 
     def payments_in_reserve_window
-      account.bill_payments.for_reserve_target.where.not(bill_id: nil)
+      account
+        .bill_payments
+        .for_reserve_target(timezone: timezone)
+        .where.not(bill_id: nil)
     end
   end
 end

@@ -50,7 +50,7 @@ module Mutations
         )
       end
 
-      unless current_user.profile.rdc_jan_2022_attestation_at.present?
+      unless current_user.profile.june_2022_attested_at.present?
         return(
           OpenStruct.new(
             check_deposit: nil,

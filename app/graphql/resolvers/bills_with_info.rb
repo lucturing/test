@@ -31,7 +31,10 @@ module Resolvers
             .joins(:bill_payments)
             .merge(
               ::BillPayment.for_reserve_list(
-                include_skipped: app_version_supports_skipped_bills?
+                include_skipped: app_version_supports_skipped_bills?,
+                timezone:
+                  current_user.timezone ||
+                    BillReservePresenter::DEFAULT_TIMEZONE
               )
             )
             .distinct(:id)

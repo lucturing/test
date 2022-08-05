@@ -1,5 +1,6 @@
 class BillReservePresenter
-  attr_accessor :account
+  DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
+  attr_accessor :account, :timezone
 
   self::Result =
     Struct.new(
@@ -17,8 +18,9 @@ class BillReservePresenter
       :upcoming_bills
     )
 
-  def initialize(account:)
+  def initialize(account:, timezone: DEFAULT_TIMEZONE)
     @account = account
+    @timezone = timezone
   end
 
   def to_h
@@ -52,29 +54,33 @@ class BillReservePresenter
 
   def schedule
     @schedule ||=
-      account
-        .bills
-        .not_deleted
-        .includes(:bill_payments)
-        .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
-        .flat_map do |bill|
-          bill.schedule.map do |date|
-            {
-              bill_id: bill.id,
-              due_date: date,
-              emoji: bill.emoji,
-              status: status_for(bill, date)
-            }
+      if account.blank?
+        []
+      else
+        account
+          .bills
+          .not_deleted
+          .includes(:bill_payments)
+          .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
+          .flat_map do |bill|
+            bill.schedule.map do |date|
+              {
+                bill_id: bill.id,
+                due_date: date,
+                emoji: bill.emoji,
+                status: status_for(bill, date)
+              }
+            end
           end
-        end
-        .sort_by { |s| s[:due_date] }
+          .sort_by { |s| s[:due_date] }
+      end
   end
 
   def smart_reserve
     Reserve.new(
       account&.balances&.smart_reserve_balance,
       account&.balances&.smart_reserve_target,
-      smart_bills
+      smart_bills.select { |b| has_payment_in_window?(b) }
     )
   end
 
@@ -82,18 +88,14 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.manual_reserve_balance,
       account&.balances&.manual_reserve_target,
-      bills.manual
+      bills.manual.select { |b| has_payment_in_window?(b) }
     )
   end
 
   def bills
     @bills ||=
       if account
-        account
-          .bills
-          .includes(:next_bill_payment_in_window)
-          .joins(:next_bill_payment_in_window)
-          .not_deleted
+        account.bills.active.includes(:bill_payments).joins(:bill_payments)
       else
         Bill.none
       end
@@ -114,6 +116,11 @@ class BillReservePresenter
   end
 
   def status_for(bill, date)
-    bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
+    bill.bill_payments.not_canceled.find_by(due_date: date)&.status ||
+      'not_yet_created'
+  end
+
+  def has_payment_in_window?(bill)
+    bill.bill_payments.next_in_window(timezone: timezone).present?
   end
 end

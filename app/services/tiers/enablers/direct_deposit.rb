@@ -20,6 +20,7 @@ module Tiers
       end
 
       def process
+        return true # disable for now
         return unless obj.is_a?(Account) && tx.present?
         return if snapshot.dd_payroll
 

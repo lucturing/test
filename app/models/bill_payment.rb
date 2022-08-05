@@ -57,6 +57,9 @@
 class BillPayment < ApplicationRecord
   include ApplicationHelper
 
+  # Number of days a bill can remain past-due before we expire it.
+  EXPIRATION_GRACE_PERIOD = 30
+
   PENDING_STATUS = 'pending'
   PROCESSED_STATUS = 'processed'
   COMPLETED_STATUS = 'completed'
@@ -65,8 +68,14 @@ class BillPayment < ApplicationRecord
   SKIPPED_STATUS = 'skipped'
   EXPIRED_STATUS = 'expired'
 
+  COMPLETED_STATUSES = [
+    COMPLETED_STATUS,
+    ERROR_STATUS,
+    CANCELED_STATUS,
+    EXPIRED_STATUS
+  ]
+
   delegate :frequency, to: :bill, allow_nil: true
-  attr_writer :sibling_payments_in_reserve_window
 
   belongs_to :account
   belongs_to :bill, optional: true
@@ -100,11 +109,28 @@ class BillPayment < ApplicationRecord
 
   # All Bill payments, regardless of paid/unpaid/errored/canceled
   #  status in the parent account's bill reserve window.
-  scope :in_reserve_window, -> { joins(:account).where(<<~SQL) }
+  scope :in_reserve_window,
+        ->(timezone: BillReservePresenter::DEFAULT_TIMEZONE) {
+          joins(:account).where(
+            <<~SQL,
             due_date BETWEEN 
-              CURRENT_DATE - '30 days'::INTERVAL 
-              AND CURRENT_DATE + (accounts.bill_reserve_window_days || ' days')::INTERVAL
+             ?::DATE - '? days'::INTERVAL 
+              AND (
+                ?::DATE 
+                + (accounts.bill_reserve_window_days - 1 || ' days')::INTERVAL
+              )
           SQL
+            Time
+              .current
+              .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
+              .to_date,
+            EXPIRATION_GRACE_PERIOD,
+            Time
+              .current
+              .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
+              .to_date
+          )
+        }
 
   # Intended to show the user which payment for their
   # bill will come due next in the future
@@ -113,25 +139,35 @@ class BillPayment < ApplicationRecord
   # Bill payments that can be used to calculate a user's
   #  total $ target to satisfy all unpaid payments in
   #  their bill reserve window
-  scope :for_reserve_target, -> { in_reserve_window.outstanding }
+  scope :for_reserve_target,
+        ->(timezone: BillReservePresenter::DEFAULT_TIMEZONE) {
+          in_reserve_window(timezone: timezone).outstanding
+        }
 
   # Bill payments that will be shown to users viewing their
   #  upcoming bill payments in their Bill Reserve
   scope :for_reserve_list,
-        ->(include_skipped: true) {
-          in_reserve_window.not_canceled.unpaid.where(
-            status: [
-              ::BillPayment::PENDING_STATUS,
-              ::BillPayment::PROCESSED_STATUS,
-              ::BillPayment::ERROR_STATUS,
-              include_skipped ? ::BillPayment::SKIPPED_STATUS : nil
-            ].compact
-          )
+        ->(
+          include_skipped: true,
+          timezone: BillReservePresenter::DEFAULT_TIMEZONE
+        ) {
+          in_reserve_window(timezone: timezone)
+            .not_canceled
+            .unpaid
+            .where(
+              status: [
+                ::BillPayment::PENDING_STATUS,
+                ::BillPayment::PROCESSED_STATUS,
+                ::BillPayment::ERROR_STATUS,
+                include_skipped ? ::BillPayment::SKIPPED_STATUS : nil
+              ].compact
+            )
         }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
+  before_save :set_status
   after_save :instrument_save
   after_save :update_transfer_notes, if: :saved_change_to_memo?
 
@@ -149,7 +185,7 @@ class BillPayment < ApplicationRecord
     def cull_extended_unpaid
       all
         .incomplete
-        .where('due_date <= ?', 2.months.ago)
+        .where('due_date <= ?', EXPIRATION_GRACE_PERIOD.days.ago)
         .update_all(status: EXPIRED_STATUS)
     end
 
@@ -305,6 +341,14 @@ class BillPayment < ApplicationRecord
       else
         SecureRandom.hex
       end
+  end
+
+  def set_status
+    # default is "pending"
+    if will_save_change_to_transaction_appeared_at? &&
+         !status.in?(COMPLETED_STATUSES)
+      self.assign_attributes(status: COMPLETED_STATUS)
+    end
   end
 
   def mark_skipped(skipped_by: nil)
@@ -467,11 +511,13 @@ class BillPayment < ApplicationRecord
     account.bill_reserve_window.cover? due_date
   end
 
-  def sibling_payments_in_reserve_window
+  def sibling_payments_in_reserve_window(
+    timezone: BillReservePresenter::DEFAULT_TIMEZONE
+  )
     @sibling_payments_in_reserve_window ||=
       account
         .bill_payments
-        .for_reserve_target
+        .for_reserve_target(timezone: timezone)
         .joins(:bill)
         .where(bills: { reserve_mode: bill.reserve_mode })
         .where('due_date <= ?', due_date)
