@@ -13,7 +13,14 @@ module Banks
         account_ids =
           BankFeature
             .joins(:account)
-            .where(name: feature.to_s, account: { bank: bank })
+            .where(
+              name: feature.to_s,
+              activated_at: nil,
+              admin_overrider_id: nil,
+              account: {
+                bank: bank
+              }
+            )
             .select do |bf|
               Accounts::FeatureGate::Qualifier
                 .new(account: bf.account)
@@ -24,7 +31,12 @@ module Banks
         return true if account_ids.blank?
 
         BankFeature
-          .where(name: feature.to_s, account_id: account_ids)
+          .where(
+            name: feature.to_s,
+            account_id: account_ids,
+            admin_overrider_id: nil,
+            activated_at: nil
+          )
           .update_all(activated_at: Time.current)
 
         SystemLog.create(
