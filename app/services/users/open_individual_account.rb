@@ -48,7 +48,8 @@ module Users
       submitter =
         AccountApplications::IndividualSubmitter.new(
           person_application: person_application,
-          fake_partner: fake_partner
+          fake_partner: fake_partner,
+          automatically_issue_cards: true
         )
       submitter.process
       account_app = submitter.account_application
