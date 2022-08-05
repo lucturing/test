@@ -48,25 +48,27 @@ module Transactions
     end
 
     def flag_direct_deposits
-      matchers =
-        Predictive::Classifiers::DirectDeposit.extract_from_set(transactions)
+      matchers = transactions.select { |tx| tx.direct_deposit }
+
       if matchers.present? && !account.first_direct_deposit_at
         account.update(first_direct_deposit_at: Time.current)
       end
 
       matchers.map do |dirdep|
-        transactions
-          .select { |tx| tx.id == dirdep.id }
-          .map do |matcher|
-            unless account.qualified_for_referral_full_conversion_at?
-              if matcher.amount_in_cents >= DIR_DEP_REFERRAL_THRESHOLD
-                account.update(
-                  qualified_for_referral_full_conversion_at: Time.current
-                )
-              end
-            end
-            matcher.update(direct_deposit: true)
+        unless account.qualified_for_referral_full_conversion_at?
+          if dirdep.amount_in_cents >= DIR_DEP_REFERRAL_THRESHOLD
+            account.update(
+              qualified_for_referral_full_conversion_at: Time.current
+            )
           end
+        end
+        Tiers::Manager.new(
+          obj: dirdep.account,
+          tier: Tiers::Manager::DD_TIER,
+          opts: {
+            tran_id: dirdep.id
+          }
+        ).process
       end
     end
 
@@ -148,7 +150,8 @@ module Transactions
           name: new_name,
           category: new_category,
           original_category: new_category&.name,
-          vendor_matcher_id: t_data.vendor_matcher_id
+          vendor_matcher_id: t_data.vendor_matcher_id,
+          direct_deposit: t_data.dd_payroll
         )
       end
     end

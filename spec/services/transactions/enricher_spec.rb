@@ -57,7 +57,10 @@ RSpec.describe Transactions::Enricher do
   describe '#flag_direct_deposits' do
     context 'with direct deposits' do
       let(:t1) do
-        create :tran, amount_in_cents: 25_00, original_category: 'paycheck'
+        create :tran,
+               amount_in_cents: 25_00,
+               original_category: 'paycheck',
+               direct_deposit: true
       end
 
       it 'flags txes' do
@@ -79,11 +82,34 @@ RSpec.describe Transactions::Enricher do
           change { account.reload.qualified_for_referral_full_conversion_at }
         )
       end
+
+      it 'triggers the tier qualifier' do
+        dd =
+          Tiers::Manager.new(
+            obj: t1.account,
+            tier: 'direct_deposit',
+            opts: {
+              tran_id: t1.id
+            }
+          )
+        expect(dd).to receive(:process).and_call_original
+        expect(Tiers::Manager).to receive(:new).with(
+          obj: t1.account,
+          tier: 'direct_deposit',
+          opts: {
+            tran_id: t1.id
+          }
+        ).and_return dd
+        subject.process
+      end
     end
 
     context 'with a large enough direct deposit' do
       let(:t1) do
-        create :tran, amount_in_cents: 200_00, original_category: 'paycheck'
+        create :tran,
+               amount_in_cents: 200_00,
+               original_category: 'paycheck',
+               direct_deposit: true
       end
       it 'updates account #qualified_for_referral_full_conversion_at' do
         expect { subject.process }.to change {

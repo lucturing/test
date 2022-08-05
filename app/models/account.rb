@@ -93,6 +93,7 @@ class Account < ApplicationRecord
   include FeatureAdoptionLevelable
 
   DEFAULT_INTEREST_RATE = 0.002 # 0.20%
+  DD_TIER_INTEREST_RATE = 0.0118 # 1.18%
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
@@ -118,11 +119,12 @@ class Account < ApplicationRecord
   has_one :internal_counterparty, -> { internal }, class_name: 'Counterparty'
   belongs_to :funding_transfer, class_name: 'Transfer', optional: true
 
-  has_many :cards, dependent: :destroy
+  has_many :bank_features
   has_many :bills
   has_many :bill_payments
   has_many :bill_counterparties
   has_many :balance_snapshots, dependent: :destroy, as: :obj
+  has_many :cards, dependent: :destroy
   has_many :check_deposits
   has_many :trans
   has_many :account_ownerships
@@ -197,7 +199,7 @@ class Account < ApplicationRecord
   attr_accessor :skip_environment_setup
 
   def set_default_interest_rate
-    self.interest_rate = DEFAULT_INTEREST_RATE
+    self.default_interest_rate = DEFAULT_INTEREST_RATE
   end
 
   #############
@@ -313,13 +315,36 @@ class Account < ApplicationRecord
     realtime ? raw_balance_data&.current_balance : last_available_balance
   end
 
+  def current_month_snapshot
+    monthly_account_snapshots.find_by(
+      month: Date.today.month,
+      year: Date.today.year
+    )
+  end
+
+  def current_interest_rate
+    current_month_snapshot&.interest_rate || default_interest_rate
+  end
+
   # interest rate as a percentage, should still be a float/decimal
   def apy
-    (interest_rate * 100)
+    current_interest_rate * 100
   end
 
   def apy_string
     '%.2f' % apy
+  end
+
+  def max_earnable_apy
+    DD_TIER_INTEREST_RATE * 100
+  end
+
+  def on_dd_tier
+    current_month_snapshot.dd_payroll
+  end
+
+  def max_earnable_apy_string
+    '%.2f' % max_earnable_apy
   end
 
   ## Status ##
@@ -381,16 +406,12 @@ class Account < ApplicationRecord
     Limits::Overrides::VirtualCard.new(account: self).applicable?
   end
 
-  def features
-    bank.active_features & enabled_bank_features.map(&:to_sym)
+  def enabled_bank_features
+    bank_features.active.pluck(:name)
   end
 
-  def has_ability?(ability)
-    features.include?(ability.to_sym)
-  end
-
-  def abilities
-    features.map(&:to_s)
+  def enabled_feature?(feature)
+    bank_features.active.exists?(name: feature.to_s)
   end
 
   def transfer_hold_days
@@ -490,7 +511,7 @@ class Account < ApplicationRecord
   end
 
   def issue_cards(skip_notifications: false)
-    return unless has_ability?(:physical_cards)
+    return unless enabled_feature?(:physical_cards)
     return if cards_issued?
     Cards::IssuanceRecorderJob.perform_later(
       account_id: id,
@@ -541,7 +562,7 @@ class Account < ApplicationRecord
   end
 
   def issue_virtual_cards
-    return unless has_ability?(:virtual_cards)
+    return unless enabled_feature?(:virtual_cards)
     return if virtual_cards_issued_at.present?
 
     users.map do |user|

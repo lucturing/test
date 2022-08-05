@@ -65,6 +65,8 @@ describe Resolvers::Accounts do
             productName
             bankClient
             teamId
+            apy
+            maxEarnableApy
           }
         }
       GRAPHQL
@@ -99,7 +101,9 @@ describe Resolvers::Accounts do
               'productName' => account.account_application.product,
               'bankClient' => account.bank_client,
               'virtualCards' => [],
-              'teamId' => nil
+              'teamId' => nil,
+              'apy' => '0.20',
+              'maxEarnableApy' => '1.18'
             }
           ]
         )

@@ -103,31 +103,32 @@ FactoryBot.define do
             name: 'Piermont Bank',
             physical_cards: true,
             virtual_cards: true,
-            mrdc: false,
+            mrdc: true,
             wires: true,
+            billpay_ach: true,
+            billpay_auto: true,
+            check_issue: true,
             standard_day_ach_debit_limit: 1_000_000,
             standard_day_ach_credit_limit: 1_000_000,
             standard_day_check_issue_limit: 1_000_000,
-            standard_day_mrdc_limit: 0,
+            standard_day_mrdc_limit: 10_000_00,
             standard_day_wire_limit: 1_000_000,
             standard_day_physical_card_limit: 1_000_000,
             standard_day_virtual_card_limit: 1_000_000,
             standard_week_ach_debit_limit: 2_000_000,
             standard_week_ach_credit_limit: 2_000_000,
             standard_week_check_issue_limit: 1_000_000,
-            standard_week_mrdc_limit: 0,
+            standard_week_mrdc_limit: 1_000_000,
             standard_week_wire_limit: 1_000_000,
             standard_month_ach_debit_limit: 5_000_000,
             standard_month_ach_credit_limit: 5_000_000,
             standard_month_check_issue_limit: 1_000_000,
-            standard_month_mrdc_limit: 0,
+            standard_month_mrdc_limit: 1_000_000,
             standard_month_wire_limit: 1_000_000
           )
         end
       end
     end
-
-    enabled_bank_features { bank.active_features }
 
     after(:build) do |a, e|
       unless a.account_application.present?
@@ -159,11 +160,13 @@ FactoryBot.define do
             async_owner_sync: true
           ).process
         end
+      Accounts::FeatureGate::Updater.new(account: a).process
       a.reload
+      a.bank_features.map(&:enable!)
     end
 
     trait :without_features do
-      enabled_bank_features { [] }
+      after(:create) { |a| a.bank_features.map(&:disable!) }
     end
 
     trait :with_limits do

@@ -46,7 +46,7 @@ class Recommendation
 
     def all_for_team(team:, user:)
       recommendations = []
-      recommendations << need_dd_tier unless team.has_dd_tier?
+      recommendations << need_dd_tier unless team.on_dd_tier_for_month?
       recommendations << stay_in_sync if should_show_stay_in_sync?(user: user)
 
       recommendations << get_help

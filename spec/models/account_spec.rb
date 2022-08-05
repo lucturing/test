@@ -106,80 +106,16 @@ RSpec.describe Account, type: :model do
   end
 
   describe '#set_default_interest_rate' do
-    let(:account) { build(:account, interest_rate: nil) }
+    let(:account) { build(:account, default_interest_rate: nil) }
 
     it 'is called on before_create' do
-      expect(account).to receive(:set_default_interest_rate)
+      expect(account).to receive(:set_default_interest_rate).and_call_original
       account.save
     end
     it 'sets the default appropriately' do
-      expect(account.interest_rate).to eq nil
+      expect(account.default_interest_rate).to eq nil
       account.save
-      expect(account.interest_rate).to eq Account::DEFAULT_INTEREST_RATE
-    end
-  end
-
-  describe '#features' do
-    it 'defaults to an empty array' do
-      expect(build(:account, :without_features).features).to eq []
-    end
-
-    context 'when account has no enabled bank features' do
-      let(:account) { create(:account, :without_features, bank: bank) }
-
-      context 'when bank has no active features' do
-        let(:bank) do
-          create :bank,
-                 physical_cards: false,
-                 virtual_cards: false,
-                 wires: false,
-                 mrdc: false,
-                 check_issue: false,
-                 billpay_ach: false
-        end
-        it 'is empty' do
-          expect(account.features).to eq []
-        end
-      end
-
-      context 'when bank has some active features' do
-        let(:bank) do
-          create :bank,
-                 physical_cards: true,
-                 virtual_cards: false,
-                 wires: true,
-                 mrdc: false,
-                 check_issue: true,
-                 billpay_ach: false
-        end
-
-        it 'is empty' do
-          expect(account.features).to eq []
-        end
-      end
-    end
-
-    context 'when account has enabled bank features' do
-      let(:account) do
-        create(
-          :account,
-          bank: bank,
-          enabled_bank_features: %i[physical_cards mrdc wires]
-        )
-      end
-      let(:bank) do
-        create :bank,
-               physical_cards: true,
-               virtual_cards: true,
-               wires: false,
-               mrdc: true,
-               check_issue: true,
-               billpay_ach: false
-      end
-
-      it 'contains only features enabled for for the account & the bank' do
-        expect(account.features).to match_array %i[physical_cards mrdc]
-      end
+      expect(account.default_interest_rate).to eq Account::DEFAULT_INTEREST_RATE
     end
   end
 
@@ -216,10 +152,8 @@ RSpec.describe Account, type: :model do
 
     it 'processes the environment' do
       es = Accounts::EnvironmentSetup.new(account: account)
-      expect_any_instance_of(Accounts::EnvironmentSetup).to receive(
-        :setup_internal_counterparty
-      ).and_return build(:counterparty)
-      expect(es).to receive(:process).and_call_original
+      expect(es).to receive(:process)
+
       expect(Accounts::EnvironmentSetup).to receive(:new).with(
         account: account
       ).and_return es
@@ -500,15 +434,24 @@ RSpec.describe Account, type: :model do
   end
 
   describe '#apy' do
-    let(:account) { create :account, interest_rate: 0.002 }
+    let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the % number version of the interest rate' do
       expect(account.apy).to eq 0.2
     end
+
+    it 'returns the correct percent when the account is on dd tier' do
+      account.monthly_account_snapshots.create(
+        month: Date.today.month,
+        year: Date.today.year,
+        interest_rate: 0.01
+      )
+      expect(account.apy).to eq 1.0
+    end
   end
 
   describe '#apy_string' do
-    let(:account) { create :account, interest_rate: 0.002 }
+    let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the stringified % with 2 decimal places of the apy' do
       expect(account.apy_string).to eq '0.20'

@@ -52,6 +52,15 @@ describe Resolvers::Recommendations do
       end
 
       it 'should return the expected response' do
+        dd_tier = {
+          'title' => 'Earn 4x more APY on your account',
+          'body' => 'Tap to add Direct Deposit to Zeta.',
+          'ctaLocation' => 'direct_deposit',
+          'imgUrl' =>
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/zetacoins.png',
+          'backgroundColor' => '#B0E6F2',
+          'position' => 1
+        }
         setup = {
           'title' => 'Need some help getting setup?',
           'body' =>
@@ -72,7 +81,8 @@ describe Resolvers::Recommendations do
           'backgroundColor' => '#B0E6F2',
           'position' => 2
         }
-        expect(response.data.dig('recommendations')).to eq([sync, setup])
+        recos = response.data.dig('recommendations')
+        expect(recos).to eq([dd_tier, sync, setup])
       end
     end
   end

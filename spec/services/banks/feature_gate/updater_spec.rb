@@ -15,66 +15,41 @@ RSpec.describe Banks::FeatureGate::Updater do
 
   describe '#process' do
     let(:feature) { :wires }
-    let!(:already_qualified_account) do
-      create :account, bank: bank, enabled_bank_features: [:wires]
-    end
     let!(:unqualifiable_account) do
-      create :account, bank: bank, enabled_bank_features: []
+      create(:account, :without_features, bank: bank)
     end
     let!(:qualifiable_account) do
-      create :account, bank: bank, enabled_bank_features: []
-    end
-    let!(:other_qualifiable_account) do
-      create :account, bank: bank, enabled_bank_features: []
+      create(:account, :without_features, bank: bank)
     end
 
     before do
-      allow(Accounts::FeatureGate::Wires).to receive(:new)
+      allow(Accounts::FeatureGate::Qualifier).to receive(:new)
         .with(account: unqualifiable_account)
         .and_return(
-          instance_double('Accounts::FeatureGate::Wires', qualified?: false)
+          instance_double('Accounts::FeatureGate::Qualifier', qualified?: false)
         )
 
-      allow(Accounts::FeatureGate::Wires).to receive(:new)
+      allow(Accounts::FeatureGate::Qualifier).to receive(:new)
         .with(account: qualifiable_account)
         .and_return(
-          instance_double('Accounts::FeatureGate::Wires', qualified?: true)
-        )
-      allow(Accounts::FeatureGate::Wires).to receive(:new)
-        .with(account: other_qualifiable_account)
-        .and_return(
-          instance_double('Accounts::FeatureGate::Wires', qualified?: true)
+          instance_double('Accounts::FeatureGate::Qualifier', qualified?: true)
         )
     end
 
     it 'adds the specified feature to qualifying accounts' do
-      expect { subject.process }.to change {
-          [
-            unqualifiable_account.reload.enabled_bank_features,
-            qualifiable_account.reload.enabled_bank_features,
-            other_qualifiable_account.reload.enabled_bank_features
-          ]
-        }
-        .from([[], [], []])
-        .to([[], %w[wires], %w[wires]])
-    end
-
-    it 'creates a system log' do
+      expect(
+        unqualifiable_account.bank_features.find_by(name: 'wires').active?
+      ).to eq false
+      expect(
+        qualifiable_account.bank_features.find_by(name: 'wires').active?
+      ).to eq false
       subject.process
-
-      expect(SystemLog.last).to have_attributes(
-        context: 'info',
-        event: 'feature_gate_enabled',
-        object: bank,
-        message: "Feature 'wires' enabled for qualified #{bank.name} accounts",
-        data: {
-          'account_ids' =>
-            a_collection_containing_exactly(
-              qualifiable_account.id,
-              other_qualifiable_account.id
-            )
-        }
-      )
+      expect(
+        unqualifiable_account.bank_features.find_by(name: 'wires').active?
+      ).to eq false
+      expect(
+        qualifiable_account.bank_features.find_by(name: 'wires').active?
+      ).to eq true
     end
   end
 end

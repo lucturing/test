@@ -11,21 +11,21 @@ module Banks
       def process
         return false unless bank.has_feature?(feature)
         account_ids =
-          bank
-            .accounts
-            .where.not('enabled_bank_features @> ?', "{#{feature}}")
-            .select do |account|
+          BankFeature
+            .joins(:account)
+            .where(name: feature.to_s, account: { bank: bank })
+            .select do |bf|
               Accounts::FeatureGate::Qualifier
-                .new(account: account)
+                .new(account: bf.account)
                 .qualified?(feature)
             end
-            .map(&:id)
+            .map(&:account_id)
 
         return true if account_ids.blank?
 
-        Account.where(id: account_ids).update_all(<<~SQL)
-          enabled_bank_features = array_append(enabled_bank_features, '#{feature}')
-        SQL
+        BankFeature
+          .where(name: feature.to_s, account_id: account_ids)
+          .update_all(activated_at: Time.current)
 
         SystemLog.create(
           context: 'info',

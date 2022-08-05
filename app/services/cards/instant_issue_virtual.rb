@@ -10,7 +10,7 @@ module Cards
     end
 
     def process
-      return unless account.has_ability?(:virtual_cards)
+      return unless account.enabled_feature?(:virtual_cards)
       existing_virtual_card_ids = account.cards.virtual.pluck(:id)
 
       issue_to_user

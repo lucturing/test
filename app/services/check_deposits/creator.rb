@@ -62,12 +62,12 @@ module CheckDeposits
     end
 
     def validate_to_obj
-      if to_obj.is_a?(Account) && !to_obj.has_ability?(:mrdc)
+      if to_obj.is_a?(Account) && !to_obj.enabled_feature?(:mrdc)
         @errors << {
           to_id:
             'This account is not enrolled in mobile check deposit. Please try another account.'
         }
-      elsif to_obj.is_a?(Subaccount) && !to_obj.account.has_ability?(:mrdc)
+      elsif to_obj.is_a?(Subaccount) && !to_obj.account.enabled_feature?(:mrdc)
         @errors << {
           to_id:
             "This goal's account is not enrolled in mobile check deposit. Please try another account."

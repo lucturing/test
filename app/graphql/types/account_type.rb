@@ -4,11 +4,16 @@ module Types
     implements Types::Interface::Model
 
     field :apy, String, null: true, method: :apy_string
+    field :max_earnable_apy,
+          String,
+          null: true,
+          method: :max_earnable_apy_string
 
     field :features,
           [String],
           null: true,
-          description: 'The features enabled for an account'
+          description: 'The features enabled for an account',
+          method: :enabled_bank_features
 
     field :mask, Int, null: true
     field :bill_reserve_window_days,
@@ -39,6 +44,8 @@ module Types
     def team_id
       @object.team&.id
     end
+
+    field :on_dd_tier, Boolean, null: true
 
     field :virtual_cards,
           [Types::CardType],

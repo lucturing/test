@@ -43,25 +43,25 @@ module Mutations
           )
         end
 
-        unless feature.present?
+        unless feature.present? && feature.in?(Bank::FEATURES.map(&:to_s))
           return(
             OpenStruct.new(
               account: ::Account.none,
-              errors: [error_response('feature', 'no feature was passed in')]
+              errors: [
+                error_response('feature', 'no valid feature was passed in')
+              ]
             )
           )
         end
 
-        updater =
-          Accounts::FeatureGate::Toggler.new(account: account, feature: feature)
-
-        updater.process
-
-        if updater.errors.empty?
-          OpenStruct.new(account: account.reload, errors: [])
+        feature = account.bank_features.find_by(name: feature)
+        if feature.active?
+          feature.disable!(admin: current_admin, skip_override: true)
         else
-          OpenStruct.new(account: ::Account.none, errors: updater.errors)
+          feature.enable!(admin: current_admin, skip_override: true)
         end
+
+        OpenStruct.new(account: account.reload, errors: [])
       end
     end
   end

@@ -15,7 +15,8 @@ class Types::AdminAccountType < Types::BaseObject
   field :features,
         [String],
         null: true,
-        description: 'The features enabled for an account'
+        description: 'The features enabled for an account',
+        method: :enabled_bank_features
 
   field :bill_reserve_window_days,
         Int,

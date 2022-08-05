@@ -28,9 +28,12 @@ module Accounts
         (((daily_interest.sum / 100).round(2).to_f) * 100).to_i
     end
 
+    def interest_rate
+      @interest_rate ||= snapshot.interst_rate || account.default_interest_rate
+    end
+
     def daily_interest
-      @daily_interest ||=
-        daily_balances.map { |bal| bal * account.interest_rate / 365 }
+      @daily_interest ||= daily_balances.map { |bal| bal * interest_rate / 365 }
     end
 
     def daily_balances

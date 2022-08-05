@@ -3,17 +3,12 @@ include GraphQL::TestHelpers
 
 describe Mutations::Admin::EditEnabledBankFeatures do
   let(:admin) { create(:admin) }
-  let(:account) do
-    create(
-      :account,
-      enabled_bank_features: %w[billpay_ach check_issue wires mrdc]
-    )
-  end
+  let(:account) { create(:account) }
 
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:feature) { 'mrdc' }
-
+  let(:bank_feature) { account.bank_features.find_by(name: feature) }
   let(:resolve) { subject.resolve(account_id: account.id, feature: feature) }
 
   describe '#resolve' do
@@ -30,37 +25,11 @@ describe Mutations::Admin::EditEnabledBankFeatures do
     end
 
     context 'with an authenticated admin' do
-      let(:toggler) do
-        Accounts::FeatureGate::Toggler.new(account: account, feature: feature)
-      end
-
-      it 'removes the banking feature if the feature is currently enabled' do
-        expect(resolve).to eq OpenStruct.new(account: account, errors: [])
-        expect(account.reload.enabled_bank_features).to eq %w[
-             billpay_ach
-             check_issue
-             wires
-           ]
-      end
-
-      it 'adds the banking feature if the feature is not currently enabled' do
-        account.update(enabled_bank_features: %w[billpay_ach check_issue wires])
-        expect(resolve).to eq OpenStruct.new(account: account, errors: [])
-        expect(account.reload.enabled_bank_features).to eq %w[
-             billpay_ach
-             check_issue
-             wires
-             mrdc
-           ]
-      end
-
-      it 'calls the Accounts::FeatureGate::Toggler service' do
-        expect(toggler).to receive(:process)
-        expect(Accounts::FeatureGate::Toggler).to receive(:new).with(
-          account: account,
-          feature: feature
-        ).and_return toggler
+      it 'updates the account feature' do
+        expect(bank_feature.active?).to eq true
         resolve
+        expect(bank_feature.reload.active?).to eq false
+        expect(bank_feature.admin_overrider_id).to eq admin.id
       end
     end
   end
