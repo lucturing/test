@@ -99,11 +99,11 @@ module Transfers
       validate_to unless source_ownership_overrider.is_a?(Admin)
 
       validate_counterparty_risk_limitations
-      validate_crossbank
+
       return if errors.present?
       validate_process_on
       validate_amount
-      validate_conflicts unless obj.internal_book? || obj.bypass_ach_limit?
+      validate_conflicts
 
       if errors.empty?
         obj.save if obj.valid?

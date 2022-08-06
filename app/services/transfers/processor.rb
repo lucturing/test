@@ -131,7 +131,9 @@ module Transfers
         end
         handler.new(transfer: transfer).process
       rescue FailedTransferError, ProcessingError => e
-        unless transfer.cancelation_code == Transfer::NSF_FAILED_CODE
+        unless transfer.cancelation_code.in?(
+                 [Transfer::NSF_FAILED_CODE, Transfer::ACCOUNT_CLOSED_CODE]
+               )
           ErrorLog.create(
             location: "#{handler&.name || self.class.name}#process",
             message: e.message,

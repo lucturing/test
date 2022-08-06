@@ -138,6 +138,7 @@ class Transfer < ApplicationRecord
   LIMIT_EXCEEDED_CODE = 'limit_exceeded'
   COUNTERPARTY_BLACKLISTED_CODE = 'counterparty_blacklisted'
   HIGH_RISK_RANGE_LIMIT_CODE = 'high_risk_too_frequent'
+  ACCOUNT_CLOSED_CODE = 'account_closed'
 
   attr_accessor :skip_notifications
 
@@ -318,9 +319,7 @@ class Transfer < ApplicationRecord
   def update_from_tp
     return false unless tp_id
     Transfers::Updater.new(transfer: self).process
-    Accounts::Updater
-      .new(account: involved_account)
-      .process(force_refresh: true)
+    Accounts::Updater.new(account: account).process(force_refresh: true)
   end
 
   def enqueue
@@ -406,7 +405,7 @@ class Transfer < ApplicationRecord
       code: 'transfer',
       status: 'active',
       confidence_score: 100,
-      account: involved_account
+      account: account
     )
   end
 

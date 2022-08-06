@@ -720,4 +720,176 @@ RSpec.describe Transfers::Creator do
       end
     end
   end
+
+  describe 'Cross-team, cross account transfers where creator is on both accounts' do
+    let(:team_a) { create(:team) }
+    let(:team_b) { create(:team) }
+    let!(:account) do
+      create(:account, :with_limits, :with_team, tp_id: 'abc123')
+    end
+    let!(:account2) do
+      create(:account, :with_limits, :with_team, tp_id: '321cba')
+    end
+    let(:user) { account.users.first }
+
+    let(:params) do
+      {
+        from_id: account.id,
+        from_type: 'Account',
+        to_id: account2.id,
+        to_type: 'Account',
+        service: 'standard',
+        amount_in_cents: 1_00,
+        process_on: Date.tomorrow
+      }
+    end
+
+    let(:subject) { described_class.new(user: user, data: params) }
+
+    before do
+      account2.account_ownerships.destroy_all
+      account.users.map { |u| account2.account_ownerships.create(user: u) }
+    end
+
+    it 'creates the transfer with expected props' do
+      expect { subject.create }.to_not raise_error
+      expect(subject.errors).to eq []
+      expect(subject.obj.persisted?).to eq true
+      expect(subject.obj.provider).to eq 'book'
+    end
+
+    context 'from account to crossteam subaccount' do
+      let(:goal) { create(:goal, account: account2) }
+
+      let(:params) do
+        {
+          from_id: account.id,
+          from_type: 'Account',
+          to_id: goal.id,
+          to_type: 'Goal',
+          service: 'standard',
+          amount_in_cents: 1_00,
+          process_on: Date.tomorrow
+        }
+      end
+
+      it 'creates the transfer with expected props' do
+        expect { subject.create }.to_not raise_error
+        expect(subject.errors).to eq []
+        expect(subject.obj.persisted?).to eq true
+        expect(subject.obj.provider).to eq 'book'
+        expect(subject.obj.account).to eq account
+      end
+    end
+
+    context 'from subaccount to crossteam subaccount' do
+      let(:goal) { create(:goal, account: account) }
+      let(:goal2) { create(:goal, account: account2) }
+
+      let(:params) do
+        {
+          from_id: goal.id,
+          from_type: 'Goal',
+          to_id: goal2.id,
+          to_type: 'Goal',
+          service: 'standard',
+          amount_in_cents: 1_00,
+          process_on: Date.tomorrow
+        }
+      end
+
+      it 'creates the transfer with expected props' do
+        expect { subject.create }.to_not raise_error
+        expect(subject.errors).to eq []
+        expect(subject.obj.persisted?).to eq true
+        expect(subject.obj.provider).to eq 'book'
+        expect(subject.obj.account).to eq account
+      end
+    end
+  end
+
+  describe 'Cross-team, cross account transfers where creator is on one of two accounts' do
+    let(:team_a) { create(:team) }
+    let(:team_b) { create(:team) }
+    let!(:account) do
+      create(:account, :with_limits, :with_team, tp_id: 'abc123')
+    end
+    let!(:account2) do
+      create(:account, :with_limits, :with_team, tp_id: '321cba')
+    end
+
+    let(:user) { account.users.first }
+
+    let(:params) do
+      {
+        from_id: account.id,
+        from_type: 'Account',
+        to_id: account2.id,
+        to_type: 'Account',
+        service: 'standard',
+        amount_in_cents: 1_00,
+        process_on: Date.tomorrow
+      }
+    end
+
+    let(:subject) { described_class.new(user: user, data: params) }
+
+    it 'raises errors and doesnt create the transfer' do
+      expect { subject.create }.to_not raise_error
+      expect(subject.errors).to eq [
+           { error: 'could not be found', field: 'to_id' }
+         ]
+      expect(subject.obj.persisted?).to eq false
+    end
+
+    context 'from account to crossteam subaccount' do
+      let(:goal) { create(:goal, account: account2) }
+
+      let(:params) do
+        {
+          from_id: account.id,
+          from_type: 'Account',
+          to_id: goal.id,
+          to_type: 'Goal',
+          service: 'standard',
+          amount_in_cents: 1_00,
+          process_on: Date.tomorrow
+        }
+      end
+
+      it 'creates the transfer with expected props' do
+        expect { subject.create }.to_not raise_error
+        expect(subject.errors).to eq [
+             { error: 'could not be found', field: 'to_id' }
+           ]
+        expect(subject.obj.persisted?).to eq false
+        expect(subject.obj.provider).to eq 'book'
+      end
+    end
+
+    context 'from subaccount to crossteam subaccount' do
+      let(:goal) { create(:goal, account: account) }
+      let(:goal2) { create(:goal, account: account2) }
+
+      let(:params) do
+        {
+          from_id: goal.id,
+          from_type: 'Goal',
+          to_id: goal2.id,
+          to_type: 'Goal',
+          service: 'standard',
+          amount_in_cents: 1_00,
+          process_on: Date.tomorrow
+        }
+      end
+
+      it 'creates the transfer with expected props' do
+        expect { subject.create }.to_not raise_error
+        expect(subject.errors).to eq []
+        expect(subject.obj.persisted?).to eq true
+        expect(subject.obj.provider).to eq 'book'
+        expect(subject.obj.account).to eq account
+      end
+    end
+  end
 end
