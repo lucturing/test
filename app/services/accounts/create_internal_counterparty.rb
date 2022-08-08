@@ -7,7 +7,7 @@ module Accounts
 
     def create
       return log_blank_error(:account) unless account.persisted?
-
+      return true if account.internal_counterparty
       unless account.primary_user&.persisted?
         reschedule_creation
 

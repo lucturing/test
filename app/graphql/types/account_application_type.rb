@@ -4,6 +4,7 @@ module Types
 
     field :id, ID, null: true
     field :account_id, ID, null: true
+    field :account_type, String, null: true
     field :bank_client, String, null: true
     field :created_at, GraphQL::Types::ISO8601Date, null: true
     field :kyc_status, String, null: true
