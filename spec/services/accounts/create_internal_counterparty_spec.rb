@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::CreateInternalCounterparty do
-  let!(:account) { create(:account) }
+  let!(:account) { create(:account, tp_type: 'checking') }
 
   subject { described_class.new(account: account) }
 
