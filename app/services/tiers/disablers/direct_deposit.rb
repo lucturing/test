@@ -8,7 +8,9 @@ module Tiers
       end
 
       def process
-        return true # disable for now
+        if ENV['SERVER_ENV'] == 'production'
+          return true # disable for now
+        end
         return unless obj.is_a?(Account)
 
         Tiers::Enablers::DirectDeposit::FEATURES.map do |feature|
