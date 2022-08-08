@@ -152,7 +152,7 @@ module Counterparties
                   response: response
                 },
                 location: "#{self.class.name}#process",
-                message: 'application_creation_failed'
+                message: 'Counterparty creation failed'
               )
               @errors << {
                 'name' => 'Could not be registered. Please try again later.'

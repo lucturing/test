@@ -25,7 +25,9 @@ module Accounts
     private
 
     def reschedule_creation
-      Accounts::CreateInternalCounterpartyJob.perform_later(id: account.id)
+      Accounts::CreateInternalCounterpartyJob
+        .set(wait_until: 2.minutes.from_now)
+        .perform_later(id: account.id)
       true
     end
 
