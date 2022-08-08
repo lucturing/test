@@ -2,7 +2,7 @@ class Recommendation
   class << self
     def need_dd_tier
       {
-        title: 'Earn 4x more APY on your account',
+        title: 'Earn 4x APY on your account',
         body: 'Tap to add Direct Deposit to Zeta.',
         cta_location: 'direct_deposit',
         img_url:
@@ -16,7 +16,7 @@ class Recommendation
       {
         title: 'Want to stay in sync?',
         body:
-          'Tap here to turn on push notifications to stay up-to-date on your account.',
+          'Tap here to turn on notifications to stay up-to-date on your account.',
         cta_location: 'settings',
         img_url:
           'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/mobileapp.png',
@@ -27,7 +27,7 @@ class Recommendation
 
     def get_help
       {
-        title: 'Need some help getting setup?',
+        title: 'Need help getting setup?',
         body: 'Tap to schedule a free 1:1 help session with your Concierge.',
         cta_location: 'https://zeta.life/MkSziy',
         img_url:
