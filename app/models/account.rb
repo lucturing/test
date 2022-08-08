@@ -194,7 +194,6 @@ class Account < ApplicationRecord
   ###############
 
   alias_attribute :external_id, :tp_id
-  alias_attribute :account_type, :category
 
   attr_accessor :skip_environment_setup
 

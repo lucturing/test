@@ -39,7 +39,7 @@ module Accounts
               account_id: account.id,
               payment_method: 'ach',
               account_number: account.account_number,
-              account_type: account.account_type,
+              account_type: account.tp_type,
               context: Counterparty.contexts[:internal],
               name: account.name || account.tp_data.name,
               routing_number: routing_number,
