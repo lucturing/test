@@ -77,7 +77,10 @@ module Transfers
 
     def adjust_process_on
       # This only applies to checks, ACH credit, and ACH debit. not wires, instant books, internal books
-      return if (@obj.internal_book? || @obj.check?) && @obj.process_now
+      if (@obj.internal_book? || @obj.check? || @obj.external_book?) &&
+           @obj.process_now
+        return
+      end
       return unless (@obj.ach? || @obj.check?) && @obj.process_on <= Date.today
       already_run_today =
         BatchTracker.exists?(
@@ -112,7 +115,10 @@ module Transfers
           link_to_original_transfer
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
-          handle_processing if (obj.internal_book? || obj.check?) && process_now
+          if (obj.internal_book? || obj.check? || @obj.external_book?) &&
+               process_now
+            handle_processing
+          end
           send_wire_notifications if obj.wire?
 
           if from_type == 'Counterparty'
