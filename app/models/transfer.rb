@@ -294,6 +294,11 @@ class Transfer < ApplicationRecord
     processed_at.blank? && tp_id.blank? && !status.in?(FAILED_STATUSES)
   end
 
+  def expected_hold_days
+    return 0 unless provider == 'ach'
+    3
+  end
+
   def error_category
     return nil unless status.in?(%w[canceled error returned])
     return nil if status == 'canceled' && canceled_by_user
