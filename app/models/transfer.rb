@@ -296,7 +296,7 @@ class Transfer < ApplicationRecord
 
   def expected_hold_days
     return 0 unless provider == 'ach'
-    3
+    2
   end
 
   def error_category
