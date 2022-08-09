@@ -14,8 +14,12 @@ module Accounts
         # TODO: move alerting to job as this happens frequently
         return # log_blank_error(:primary_user)
       end
-
-      creator.process
+      begin
+        creator.process
+      rescue ActiveRecord::RecordNotUnique
+        # it already exists
+        return true
+      end
       if creator.errors.present?
         log_creator_errors
         reschedule_creation
