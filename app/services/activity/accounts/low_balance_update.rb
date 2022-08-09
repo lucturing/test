@@ -47,7 +47,11 @@ module Activity
       end
 
       def body
-        'Your Zeta Joint Cards balance is under $40. Top up your account.'
+        if account.joint?
+          "Team #{account&.team&.name}'s balance is under $40. Top up your account."
+        elsif account.individual?
+          "Your personal account's balance is under $40. Top up your account."
+        end
       end
     end
   end

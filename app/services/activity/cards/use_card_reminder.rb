@@ -9,8 +9,6 @@ module Activity
 
       def process
         title = 'Give your Zeta card some love 💚'
-        body =
-          'Using your Zeta 💳 is an easy way to simplify your joint expenses'
 
         alert =
           Alert.create(
@@ -37,6 +35,14 @@ module Activity
 
         Mailchimp::Journeys.new(user: user, journey_name: 'card_usage_reminder')
           .process
+      end
+
+      def body
+        if card.account.joint?
+          'Using your Zeta 💳 is an easy way to simplify your shared expenses.'
+        elsif card.account.individual?
+          'Using your Zeta 💳 can help you get smarter about your personal money moves.'
+        end
       end
 
       def process_async

@@ -37,15 +37,27 @@ module Activity
         CardMailer.sent(user: user).deliver
       end
 
+      def title
+        if account.joint?
+          '💳  Made with Love 💳'
+        elsif account.individual?
+          'Be on the lookout  👀 📫'
+        end
+      end
+
+      def push_body
+        if account.joint?
+          "Get excited! We’re preparing team #{account&.team&.name}'s Zeta cards now. Look out for a white envelope over the next 7 days."
+        elsif account.individual?
+          "Your personal account's debit card should arrive within the next 7 days. Keep an eye out for that white envelope."
+        end
+      end
+
       def process_async
         process
       end
 
       private
-
-      def title
-        '💳  Made with Love 💳'
-      end
 
       def body
         msg = <<~MSG
@@ -53,10 +65,6 @@ module Activity
         Look out for an envelope over the next 7 days.
         MSG
         msg.chomp
-      end
-
-      def push_body
-        'Get excited! We’re preparing your Zeta cards now.'
       end
     end
   end

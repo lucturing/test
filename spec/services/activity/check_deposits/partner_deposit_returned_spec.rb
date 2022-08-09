@@ -29,7 +29,9 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositReturned do
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { 'Alert: Check deposit issue' }
-      let(:body) { "#{sansa.first_name.possessive} $30.00 check was returned." }
+      let(:body) do
+        "There was an error with #{sansa.first_name.possessive} $30.00 check deposit."
+      end
       let(:source) { check_deposit }
       let(:meta) { event.meta.merge(grouping: 'check_deposit') }
       let(:team) { user_team }

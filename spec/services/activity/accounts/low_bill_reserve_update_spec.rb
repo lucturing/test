@@ -34,7 +34,9 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
     end
 
     let(:expected_title) { 'Action Recommended: Low bill reserve 🚨' }
-    let(:expected_body) { 'Is now a good time to add more funds?' }
+    let(:expected_body) do
+      "Is now a good time to add more funds to your Team #{user_team.name} account?"
+    end
 
     before do
       allow(PushNotifications::Creator).to receive(:new).and_return creator
@@ -62,6 +64,13 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
         priority: 'high'
       ).and_return creator
       subject.process
+    end
+
+    it 'has the correct push notif body for an individual account' do
+      account.update(account_type: 'individual')
+      expect(subject.body).to eq(
+        "Add more funds to your personal account's reserve."
+      )
     end
 
     it 'creates an alert for the user' do

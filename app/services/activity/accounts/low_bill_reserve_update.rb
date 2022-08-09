@@ -43,14 +43,18 @@ module Activity
         process
       end
 
+      def body
+        if account.joint?
+          "Is now a good time to add more funds to your Team #{account&.team&.name} account?"
+        elsif account.individual?
+          "Add more funds to your personal account's reserve."
+        end
+      end
+
       private
 
       def title
         'Action Recommended: Low bill reserve 🚨'
-      end
-
-      def body
-        'Is now a good time to add more funds?'
       end
     end
   end

@@ -30,7 +30,7 @@ RSpec.describe Activity::Cards::UseCardReminder do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { 'Give your Zeta card some love 💚' }
       let(:body) do
-        'Using your Zeta 💳 is an easy way to simplify your joint expenses'
+        'Using your Zeta 💳 is an easy way to simplify your shared expenses.'
       end
       let(:meta) { event.meta.merge(grouping: 'overview') }
       let(:team) { user_team }
@@ -39,7 +39,7 @@ RSpec.describe Activity::Cards::UseCardReminder do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Give your Zeta card some love 💚' }
       let(:body) do
-        'Using your Zeta 💳 is an easy way to simplify your joint expenses'
+        'Using your Zeta 💳 is an easy way to simplify your shared expenses.'
       end
       let(:meta) do
         event.meta.merge(
@@ -47,6 +47,13 @@ RSpec.describe Activity::Cards::UseCardReminder do
           grouping: 'overview',
           team_id: user_team.id
         )
+      end
+
+      it 'returns the correct push body for individual accounts' do
+        account.update(account_type: 'individual')
+        expect(subject.body).to eq (
+             'Using your Zeta 💳 can help you get smarter about your personal money moves.'
+           )
       end
     end
 

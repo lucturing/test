@@ -78,7 +78,11 @@ module Activity
       end
 
       def title
-        'Welcome to Zeta Joint Cards 🎉'
+        if account.joint?
+          "Welcome to Team #{account&.team&.name} 🎉"
+        elsif account.individual?
+          "Welcome #{account.users.first.first_name} 🎉"
+        end
       end
 
       def body
@@ -86,7 +90,11 @@ module Activity
       end
 
       def push_body
-        'We can’t wait to make your life a whole lot easier.'
+        if account.joint?
+          "We can’t wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
+        elsif account.individual?
+          'Your very own personal Zeta Account. We can’t wait to make your life a whole lot easier.'
+        end
       end
 
       def onboarding_link

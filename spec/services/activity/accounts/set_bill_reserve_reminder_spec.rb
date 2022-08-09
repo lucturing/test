@@ -27,9 +27,13 @@ RSpec.describe Activity::Accounts::SetBillReserveReminder do
   end
 
   describe '#process' do
+    let(:joint_account_push_body) do
+      "Get ahead of the game and set up team #{user_team.name}'s Bill Reserve"
+    end
+
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { '💡 Zeta Insider Tip: Let’s Prep' }
-      let(:body) { 'Get ahead of the game and set up your Bill Reserve now' }
+      let(:body) { joint_account_push_body }
       let(:meta) { { :grouping => 'bill_reserve', 'id' => account.id } }
       let(:team) { user_team }
     end
@@ -37,7 +41,7 @@ RSpec.describe Activity::Accounts::SetBillReserveReminder do
     context 'presents a different greeting depending on the day' do
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '💡 Zeta Insider Tip: Let’s Prep' }
-        let(:body) { 'Get ahead of the game and set up your Bill Reserve now' }
+        let(:body) { joint_account_push_body }
         let(:meta) do
           {
             :grouping => 'bill_reserve',
@@ -47,6 +51,13 @@ RSpec.describe Activity::Accounts::SetBillReserveReminder do
           }
         end
       end
+    end
+
+    it 'returns the correct push notification body for individual accounts' do
+      account.update(account_type: 'individual')
+      expect(subject.body).to eq(
+        'Get ahead of the game and set up your personal Bill Reserve.'
+      )
     end
   end
 

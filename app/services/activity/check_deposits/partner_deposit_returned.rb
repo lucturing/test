@@ -40,9 +40,9 @@ module Activity
       end
 
       def body
-        "#{deposit.creator.first_name.possessive} $#{
+        "There was an error with #{deposit.creator.first_name.possessive} $#{
           cents_to_dollars(deposit.amount_in_cents)
-        } check was returned."
+        } check deposit."
       end
     end
   end

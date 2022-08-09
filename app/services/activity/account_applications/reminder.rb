@@ -23,11 +23,11 @@ module Activity
         if push_part == 'pt_1'
           "You're just steps away from your shiny new Zeta joint account - built specifically for couples."
         elsif push_part == 'pt_2'
-          'Submit your Zeta app and take the stress out of managing your shared finances'
+          'Submit your Zeta app and take the stress out of managing your shared finances.'
         elsif push_part == 'pt_3'
-          'Complete your Zeta app in less than 5 minutes'
+          'Complete your Zeta app in less than 5 minutes.'
         elsif push_part == 'pt_4'
-          "You and #{user.partner&.first_name || 'your partner'} are just steps away from managing your money as a team with Zeta"
+          "You and #{user.partner&.first_name || 'your partner'} are just steps away from managing your money as a team with Zeta."
         end
       end
 
