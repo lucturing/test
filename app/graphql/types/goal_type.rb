@@ -18,7 +18,7 @@ module Types
     field :emoji, String, null: true
     field :target_amount_in_cents, Integer, null: true
     field :target_date, GraphQL::Types::ISO8601Date, null: true
-
+    field :team, Types::TeamType, null: true
     field :creator, Types::UserType, null: true
     field :balance_in_cents, Integer, null: true
     field :balance_in_cents_at_close, Integer, null: true

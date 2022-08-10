@@ -44,6 +44,7 @@ module Types
     def team_id
       @object.team&.id
     end
+    field :team, Types::TeamType, null: true
 
     field :on_dd_tier, Boolean, null: true
 
