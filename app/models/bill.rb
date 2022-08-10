@@ -186,17 +186,28 @@ class Bill < ApplicationRecord
   # next, regardless of it being in their reserve window
   def next_unpaid_due_date
     next_outstanding_bill_payment&.due_date ||
-      recurring_sched.date_after(date: account.bill_reserve_window_end)
+      recurring_sched.date_after(
+        date: [
+          bill_payments.all_complete_statuses.maximum(:due_date),
+          account.bill_reserve_window_end
+        ].compact.max
+      )
   end
 
   # To be used to show dates to the user in the app.
   # Does not show dates from before this month.
   def historical_and_upcoming_schedule
     @historical_and_upcoming_schedule ||=
-      recurring_sched
-        .list
-        .select { |d| d >= Date.current.beginning_of_month }
-        .sort
+      (
+        past_payment_dates +
+          recurring_sched.list.select do |d|
+            d >= Date.current.beginning_of_month
+          end
+      ).sort
+  end
+
+  def past_payment_dates
+    []
   end
 
   def not_user_canceled_upcoming_payments

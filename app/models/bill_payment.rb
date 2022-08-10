@@ -102,6 +102,10 @@ class BillPayment < ApplicationRecord
   scope :payable, -> { where(payable: true) }
   scope :tracked, -> { where(payable: false) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
+  scope :all_complete_statuses,
+        -> {
+          not_canceled.where.not(status: [PENDING_STATUS, PROCESSED_STATUS])
+        }
   scope :manual_reserve,
         -> { joins(:bill).where(bills: { reserve_mode: 'manual' }) }
   scope :smart_reserve,
