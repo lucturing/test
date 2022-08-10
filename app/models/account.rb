@@ -358,7 +358,16 @@ class Account < ApplicationRecord
   end
 
   def on_dd_tier
-    current_month_snapshot.dd_payroll
+    current_month_snapshot&.dd_payroll || false
+  end
+
+  def next_month_on_dd_tier
+    next_month_snapshot&.dd_payroll || false
+  end
+
+  # this will get factored into several things later
+  def is_vip
+    on_dd_tier || next_month_on_dd_tier
   end
 
   def max_earnable_apy_string

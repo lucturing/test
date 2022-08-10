@@ -9,6 +9,8 @@ module Types
           String,
           null: true,
           method: :max_earnable_apy_string
+    field :on_dd_tier, Boolean, null: true
+    field :is_vip, Boolean, null: true
 
     field :features,
           [String],
@@ -46,8 +48,6 @@ module Types
       @object.team&.id
     end
     field :team, Types::TeamType, null: true
-
-    field :on_dd_tier, Boolean, null: true
 
     field :virtual_cards,
           [Types::CardType],
