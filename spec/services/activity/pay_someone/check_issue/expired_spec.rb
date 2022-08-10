@@ -5,7 +5,7 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Expired do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let(:user_team) do
+  let!(:user_team) do
     create(:team, members: [user, partner], accounts: [account])
   end
   let(:event) do
@@ -36,7 +36,7 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Expired do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️  Alert: check expired' }
         let(:body) do
-          'The check you sent Fisherie Inc expired; funds have been deposited back into your account.'
+          "The check you sent #{counterparty.name} expired; funds have been deposited back into your Team #{user_team.name} account."
         end
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
@@ -46,7 +46,7 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Expired do
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️  Alert: check expired' }
         let(:body) do
-          'The check you sent Fisherie Inc expired; funds have been deposited back into your account.'
+          "The check you sent #{counterparty.name} expired; funds have been deposited back into your Team #{user_team.name} account."
         end
         let(:meta) do
           event.meta.merge(
@@ -68,6 +68,15 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Expired do
           .and_return(mailer_double)
         expect(mailer_double).to receive(:deliver)
         subject.process
+      end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+        it 'returns the correct body' do
+          expect(subject.body).to eq(
+            "The check you sent #{counterparty.name} expired; funds have been deposited back into your personal account."
+          )
+        end
       end
 
       context 'user has already been alerted' do
