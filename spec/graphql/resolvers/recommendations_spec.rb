@@ -53,31 +53,31 @@ describe Resolvers::Recommendations do
 
       it 'should return the expected response' do
         dd_tier = {
-          'title' => 'Earn 4x more APY on your account',
+          'title' => 'Earn 4x APY on your account',
           'body' => 'Tap to add Direct Deposit to Zeta.',
           'ctaLocation' => 'direct_deposit',
           'imgUrl' =>
-            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/zetacoins.png',
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/zetacoins.png',
           'backgroundColor' => '#B0E6F2',
           'position' => 1
         }
         setup = {
-          'title' => 'Need some help getting setup?',
+          'title' => 'Need help getting setup?',
           'body' =>
             'Tap to schedule a free 1:1 help session with your Concierge.',
           'ctaLocation' => 'https://zeta.life/MkSziy',
           'imgUrl' =>
-            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/yellowcrane.png',
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/yellowcrane.png',
           'backgroundColor' => '#B0E6F2',
           'position' => 3
         }
         sync = {
           'title' => 'Want to stay in sync?',
           'body' =>
-            'Tap here to turn on push notifications to stay up-to-date on your account.',
+            'Tap here to turn on notifications to stay up-to-date on your account.',
           'ctaLocation' => 'settings',
           'imgUrl' =>
-            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/mobileapp.png',
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/mobileapp.png',
           'backgroundColor' => '#B0E6F2',
           'position' => 2
         }
