@@ -321,8 +321,19 @@ class Account < ApplicationRecord
     )
   end
 
+  def next_month_snapshot
+    monthly_account_snapshots.find_by(
+      month: 1.month.from_now.month,
+      year: 1.month.from_now.year
+    )
+  end
+
   def current_interest_rate
     current_month_snapshot&.interest_rate || default_interest_rate
+  end
+
+  def next_month_interest_rate
+    next_month_snapshot&.interest_rate || default_interest_rate
   end
 
   # interest rate as a percentage, should still be a float/decimal
@@ -330,8 +341,16 @@ class Account < ApplicationRecord
     current_interest_rate * 100
   end
 
+  def next_month_apy
+    next_month_interest_rate * 100
+  end
+
   def apy_string
     '%.2f' % apy
+  end
+
+  def next_month_apy_string
+    '%.2f' % next_month_apy
   end
 
   def max_earnable_apy
