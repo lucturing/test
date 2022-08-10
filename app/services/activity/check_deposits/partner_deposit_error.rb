@@ -42,7 +42,7 @@ module Activity
       def body
         "There was an error with #{deposit.creator.first_name.possessive} $#{
           cents_to_dollars(deposit.amount_in_cents)
-        } check. Tap here to resend."
+        } check deposit."
       end
     end
   end

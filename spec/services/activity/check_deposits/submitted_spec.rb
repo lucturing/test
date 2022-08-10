@@ -54,7 +54,8 @@ RSpec.describe Activity::CheckDeposits::Submitted do
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: "#{sansa.first_name} deposited a check 🏦",
-        body: "We'll let you both know when it arrives.",
+        body:
+          "We'll let you know when it arrives (usually around 3 business days).",
         event: 'check_deposit_submitted',
         meta: {
           'id' => check_deposit.id,

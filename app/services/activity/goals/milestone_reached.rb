@@ -8,13 +8,14 @@ module Activity
         @goal ||= user.goals.find_by(id: meta['id'])
       end
 
+      def account
+        @account ||= goal.account
+      end
+
       def process
         return unless goal && triggered_by_deposit?
         return if goal.skip_milestone_notifications
-        title =
-          "You and #{
-            user.partner&.first_name || 'your partner'
-          } are super savers! 👏"
+
         alert =
           Alert.create(
             user: user,
@@ -28,7 +29,7 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: title,
-          body: 'Check out your goal progress!',
+          body: push_body,
           event: EVENT,
           meta:
             meta.merge(
@@ -37,6 +38,22 @@ module Activity
               team_id: goal&.account&.team&.id
             )
         ).create
+      end
+
+      def title
+        if account.joint?
+          "Congrats Team #{account.team.name} you're super savers! 👏"
+        elsif account.individual?
+          "You're killing those goals!👏🏽"
+        end
+      end
+
+      def push_body
+        if account.joint?
+          "You & #{user.partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal"
+        elsif account.individual?
+          "You’ve saved #{goal.funded_perc} of your personal #{goal.nicnkame} goal 🎉. "
+        end
       end
 
       def alert_body

@@ -20,6 +20,11 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
           }
   end
 
+  let(:joint_push_body) { "Set up Team #{user_team.name}'s first goal now." }
+  let(:individual_push_body) do
+    "#{account.users.first.first_name}, set up your first goal now."
+  end
+
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '.send_push_to?' do
@@ -44,8 +49,8 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
   end
 
   describe '#process' do
-    let(:title) { 'Better Together ❤️' }
-    let(:body) { 'You can set up your first Team Aardvark shared goal now.' }
+    let(:title) { 'Be a goal digger 🏆' }
+    let(:body) { joint_push_body }
 
     context 'if the user doesnt have a matching alert for this goal already' do
       it_behaves_like 'an activity that creates an alert' do
@@ -56,9 +61,21 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
       it_behaves_like 'an activity that schedules a push notification' do
         let(:schedule_date) { 1.day.from_now }
         let(:meta) { { alert_id: alert.id } }
-        let(:title) { 'Better Together ❤️' }
-        let(:body) do
-          'You can set up your first Team Aardvark shared goal now.'
+        let(:title) { 'Be a goal digger 🏆' }
+        let(:body) { joint_push_body }
+      end
+
+      context 'individual accounts copy' do
+        before { account.update(account_type: 'individual') }
+
+        it 'returns the correct push title for individual accounts' do
+          expect(subject.title).to eq('Set up your first goal now 🏆')
+        end
+
+        it 'returns the correct push body for individual accounts' do
+          expect(subject.body).to eq(
+            "#{account.users.first.first_name}, set up your first goal now."
+          )
         end
       end
     end
