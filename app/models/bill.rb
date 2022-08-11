@@ -197,17 +197,21 @@ class Bill < ApplicationRecord
   # To be used to show dates to the user in the app.
   # Does not show dates from before this month.
   def historical_and_upcoming_schedule
-    @historical_and_upcoming_schedule ||=
-      (
-        past_payment_dates +
-          recurring_sched.list.select do |d|
-            d >= Date.current.beginning_of_month
-          end
-      ).sort
+    (
+      past_payment_dates +
+        recurring_sched.list.select { |d| d >= Date.current.beginning_of_month }
+    ).sort.uniq
   end
 
   def past_payment_dates
-    []
+    bill_payments
+      .not_canceled
+      .where(
+        'due_date BETWEEN ? AND ?',
+        Date.current - BillPayment::EXPIRATION_GRACE_PERIOD.days,
+        Date.current
+      )
+      .pluck(:due_date)
   end
 
   def not_user_canceled_upcoming_payments

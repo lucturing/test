@@ -104,6 +104,81 @@ RSpec.describe Bill, type: :model do
     end
   end
 
+  describe '#historical_and_upcoming_schedule' do
+    let!(:bill) do
+      create(
+        :bill,
+        creator: user,
+        account: account,
+        frequency: 'monthly',
+        day_one: today.day,
+        amount_in_cents: 12_345,
+        starts_on: today
+      )
+    end
+    let(:today) { Date.parse('2022-08-11') }
+    let!(:next_bp) { create :bill_payment, bill: bill, due_date: today }
+
+    before { Timecop.freeze(today) }
+    after { Timecop.return }
+
+    context 'no past payments' do
+      it 'returns all schedule dates up to a year in the future' do
+        expect(bill.historical_and_upcoming_schedule).to eq(
+          [
+            today,
+            today + 1.month,
+            today + 2.months,
+            today + 3.months,
+            today + 4.months,
+            today + 5.months,
+            today + 6.months,
+            today + 7.months,
+            today + 8.months,
+            today + 9.months,
+            today + 10.months,
+            today + 11.months,
+            today + 12.months
+          ]
+        )
+      end
+    end
+
+    context 'past-due pending payments' do
+      let!(:old_skipped_bp) do
+        create :bill_payment, :skipped, bill: bill, due_date: today - 3.days
+      end
+      let!(:old_paid_bp) do
+        create :bill_payment, :paid, bill: bill, due_date: today - 4.days
+      end
+      let!(:very_old_unpaid_bp) do
+        create :bill_payment, bill: bill, due_date: today - 32.days
+      end
+
+      it 'returns past-due and paid payments from the past 30 days + all scheduled dates up to a year in the future' do
+        expect(bill.historical_and_upcoming_schedule).to eq(
+          [
+            old_paid_bp.due_date,
+            old_skipped_bp.due_date,
+            today,
+            today + 1.month,
+            today + 2.months,
+            today + 3.months,
+            today + 4.months,
+            today + 5.months,
+            today + 6.months,
+            today + 7.months,
+            today + 8.months,
+            today + 9.months,
+            today + 10.months,
+            today + 11.months,
+            today + 12.months
+          ]
+        )
+      end
+    end
+  end
+
   describe '#next_unpaid_due_date' do
     let!(:bill) do
       create(
