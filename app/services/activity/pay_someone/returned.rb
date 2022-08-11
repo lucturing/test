@@ -8,13 +8,12 @@ module Activity
         return unless for_pay_someone?
 
         title = "⚠️ Alert: Your #{payment_type} payment was returned"
-        alert_body = 'The payment you sent was returned.'
 
         alert =
           Alert.create(
             user: user,
             title: title,
-            subtitle: alert_body,
+            subtitle: body,
             event: EVENT,
             source: payment,
             meta: meta.merge(grouping: 'move_money'),
@@ -24,7 +23,7 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: title,
-          body: 'Tap for more details',
+          body: body,
           event: EVENT,
           meta:
             meta.merge(
@@ -35,6 +34,18 @@ module Activity
           no_rollup: true,
           priority: 'high'
         ).create
+      end
+
+      def account
+        @account ||= payment.account
+      end
+
+      def body
+        if account.joint?
+          "The #{payment_type} you sent from Team #{possessive(account.team.name)} account to #{recipient} was returned."
+        elsif account.individual?
+          "The #{payment_type} you sent from your personal account was returned."
+        end
       end
     end
   end

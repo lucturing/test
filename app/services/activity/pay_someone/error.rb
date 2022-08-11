@@ -8,14 +8,12 @@ module Activity
         return unless for_pay_someone?
 
         title = "⚠️ Alert: Your #{payment_type} payment had an error"
-        alert_body =
-          "There was an error with your #{amount} payment to #{recipient}."
 
         alert =
           Alert.create(
             user: user,
             title: title,
-            subtitle: alert_body,
+            subtitle: body,
             event: EVENT,
             source: payment,
             meta: meta.merge(grouping: 'move_money'),
@@ -24,7 +22,7 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: title,
-          body: 'Tap for more details',
+          body: body,
           event: EVENT,
           meta:
             meta.merge(
@@ -35,6 +33,18 @@ module Activity
           no_rollup: true,
           priority: 'high'
         ).create
+      end
+
+      def account
+        @account ||= payment.account
+      end
+
+      def body
+        if account.joint?
+          "There was an error with your #{amount} #{payment_type} to #{recipient} sent from your Team #{account.team.name} account."
+        elsif account.individual?
+          "There was an error with your #{amount} #{payment_type} to #{recipient} sent from your personal account."
+        end
       end
     end
   end

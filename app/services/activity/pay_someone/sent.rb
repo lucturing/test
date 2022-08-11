@@ -18,24 +18,45 @@ module Activity
             )
           end
 
-        title = 'Your payment was sent'
-        alert_body =
-          "Your #{payment_type} payment to #{recipient} was sent#{for_check_issue ? ' and funds were auto-deducted' : ''}."
+        title = '🏦 Your payment was sent'
 
         alert =
           Alert.create(
             user: user,
             title: title,
-            subtitle: alert_body,
+            subtitle: body,
             event: EVENT,
             source: payment,
             meta: meta.merge(grouping: 'move_money'),
             team: payment.account.team
           )
+
+        PushNotifications::Creator.new(
+          user: user,
+          title: title,
+          body: body,
+          event: EVENT,
+          meta:
+            meta.merge(
+              grouping: 'pay_someone',
+              alert_id: alert.id,
+              team_id: payment&.account&.team&.id
+            ),
+          no_rollup: true,
+          priority: 'high'
+        ).create
       end
 
       def payment_account
         payment.account
+      end
+
+      def body
+        if payment_account.joint?
+          "Your #{payment_type} payment to #{recipient} was sent from Team #{possessive(payment_account.team.name)} account."
+        elsif payment_account.individual?
+          "Your #{payment_type} payment to #{recipient} was sent from your personal account."
+        end
       end
     end
   end
