@@ -46,7 +46,7 @@ RSpec.describe Activity::Transfers::PartnerErrored do
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { "⚠️ Alert: Shelby's transfer was canceled." }
-        let(:body) { "Shelby's $123.45 transfer was canceled." }
+        let(:body) { "Shelby's semi monthly $123.45 transfer was canceled." }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
         let(:team) { user_team }
@@ -54,7 +54,7 @@ RSpec.describe Activity::Transfers::PartnerErrored do
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { "⚠️ Alert: Shelby's transfer was canceled." }
-        let(:body) { 'Tap for more details' }
+        let(:body) { "Shelby's semi monthly $123.45 transfer was canceled." }
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,
@@ -88,7 +88,7 @@ RSpec.describe Activity::Transfers::PartnerErrored do
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { "⚠️ Alert: Shelby's transfer was canceled." }
-        let(:body) { "Shelby's semi monthly $123.45 transfer was canceled." }
+        let(:body) { "Shelby's onetime $123.45 transfer was canceled." }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
         let(:team) { user_team }
@@ -96,7 +96,7 @@ RSpec.describe Activity::Transfers::PartnerErrored do
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { "⚠️ Alert: Shelby's transfer was canceled." }
-        let(:body) { 'Tap for more details' }
+        let(:body) { "Shelby's onetime $123.45 transfer was canceled." }
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,

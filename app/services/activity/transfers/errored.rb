@@ -9,6 +9,27 @@ module Activity
         @transfer ||= Transfer.find_by(id: meta['id'])
       end
 
+      def title
+        if transfer.account.joint?
+          '⚠️  Alert: Transfer canceled'
+        elsif transfer.account.individual?
+          '⚠️ Alert: Transfer canceled from your personal account'
+        end
+      end
+
+      def body
+        frequency = (transfer.frequency if transfer.frequency != 'onetime')
+        amount = cents_to_dollars transfer.amount_in_cents
+
+        if transfer.account.joint?
+          "Your #{frequency} $#{amount} transfer from Team #{possessive transfer.account.team.name} account was canceled."
+            .squish
+        elsif transfer.account.individual?
+          "Your #{frequency} $#{amount} transfer from your personal account was canceled."
+            .squish
+        end
+      end
+
       def process
         unless transfer&.creator_id == user.id &&
                  transfer&.involved_account.present?
@@ -31,7 +52,7 @@ module Activity
           Alert.create(
             user: user,
             title: '⚠️ Alert: Transfer canceled',
-            subtitle: 'Your transfer was canceled.',
+            subtitle: body,
             event: event,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
@@ -40,7 +61,7 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: '⚠️ Alert: Transfer canceled',
-          body: 'Tap for more details',
+          body: body,
           event: EVENT,
           meta:
             meta.merge(

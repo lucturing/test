@@ -3,7 +3,9 @@ require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Users::PmfSurveyTriggered do
   include ActiveJob::TestHelper
-  let!(:user) { create(:user) }
+  let!(:user) do
+    create(:user, accounts: [create(:account)], teams: [create(:team)])
+  end
   let(:event) { ActivityEvent.new(user: user, event: 'pmf_survey_triggered') }
   let(:subject) { described_class.new(activity_event: event) }
 

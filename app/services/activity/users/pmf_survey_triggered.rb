@@ -22,9 +22,23 @@ module Activity
             expires_at: 7.days.from_now
           )
 
-        ::Users::PromptPmfSurveyJob.set(wait: 5.days).perform_later(
-          user_id: user.id, alert_id: alert.id
-        )
+        PushNotifications::Creator.new(
+          user: user,
+          title: title,
+          body: body,
+          event: EVENT,
+          no_rollup: true,
+          meta:
+            meta.merge(
+              grouping: 'overview',
+              alert_id: alert.id,
+              team_id: user.accounts.not_closed.first.team.name
+            )
+        ).create
+
+        ::Users::PromptPmfSurveyJob
+          .set(wait: 5.days)
+          .perform_later(user_id: user.id, alert_id: alert.id)
       end
 
       def process_async

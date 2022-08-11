@@ -5,14 +5,11 @@ module Activity
 
       def process
         return unless account.present?
+        return unless account.team.members.count > 1
 
         partner_name = user.partners.map(&:first_name).to_sentence
 
-        title = "Tell #{partner_name} you're here"
-        subtitle =
-          "Team work makes the dream work. Zeta makes it easy to send #{
-            partner_name
-          } a note."
+        title = 'Team work makes the dream work'
 
         alert =
           Alert.create(
