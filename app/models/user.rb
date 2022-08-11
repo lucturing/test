@@ -173,6 +173,10 @@ class User < ApplicationRecord
     end
   end
 
+  def fake_partner?
+    email.include?('fake-partner') && email.include?('@askzeta.com')
+  end
+
   def enable_feature(feature)
     update(features: (features + [feature.to_s]).uniq)
   end
