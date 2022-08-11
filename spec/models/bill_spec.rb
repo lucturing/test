@@ -116,7 +116,7 @@ RSpec.describe Bill, type: :model do
         starts_on: today
       )
     end
-    let(:today) { Date.parse('2022-08-11') }
+    let(:today) { Date.parse('2022-08-08') }
     let!(:next_bp) { create :bill_payment, bill: bill, due_date: today }
 
     before { Timecop.freeze(today) }
