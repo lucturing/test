@@ -402,8 +402,8 @@ class User < ApplicationRecord
 
   # most recent, single active partner
   def partner
-    return nil unless relationships.active.last
-    User.find_by(id: relationships.active.last.user_ids - [id.to_s])
+    return nil unless relationships.active.first
+    User.find_by(id: relationships.active.first.user_ids - [id.to_s])
   end
 
   def initialize_identity
