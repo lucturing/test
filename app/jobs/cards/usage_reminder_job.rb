@@ -12,6 +12,7 @@ module Cards
           last_transaction_at: nil
         )
         .physical
+        .not_canceled
         .map do |card|
           if card.card_events.present? || card.account.closed? ||
                card.account.pending_close?
