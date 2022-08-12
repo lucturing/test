@@ -4,8 +4,6 @@ module Resolvers
 
     argument :account_id, ID, required: true
     argument :due_date, GraphQL::Types::ISO8601Date, required: true
-    argument :page, Integer, required: false
-    argument :per_page, Integer, required: false
 
     self::BillAndPayment = Struct.new(:bill, :bill_payment)
 
