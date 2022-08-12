@@ -9,6 +9,7 @@ class Types::QueryType < Types::BaseObject
   field :async_client_events, resolver: Resolvers::AsyncClientEvents
   field :bill, resolver: Resolvers::Bill
   field :bills, resolver: Resolvers::Bills
+  field :bill_history, resolver: Resolvers::BillHistory
   field :bill_search, resolver: Resolvers::BillSearch
   field :bills_with_info, resolver: Resolvers::BillsWithInfo
   field :bill_counterparties, resolver: Resolvers::BillCounterparties
