@@ -10,9 +10,7 @@ module Teams
 
     def assign!
       team.present? ? assign_to_team : create_new_team
-    rescue FboMigration::Accounts::TeamAssigner::MigrationFailed,
-           Teams::Updater::UpdateError,
-           Teams::Creator::CreateError => e
+    rescue Teams::Updater::UpdateError, Teams::Creator::CreateError => e
       notify_sre
       false
     end
@@ -22,14 +20,9 @@ module Teams
     attr_reader :application, :account
 
     def assign_to_team
-      if team.migrated_from.present?
-        FboMigration::Accounts::TeamAssigner.new(account: account, team: team)
-          .assign!
-      else
-        updater =
-          Teams::Updater.new(team, accounts: [account], members: account.users)
-        raise Teams::Updater::UpdateError, updater.errors unless updater.update
-      end
+      updater =
+        Teams::Updater.new(team, accounts: [account], members: account.users)
+      raise Teams::Updater::UpdateError, updater.errors unless updater.update
     end
 
     def create_new_team
