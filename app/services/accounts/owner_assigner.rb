@@ -38,6 +38,8 @@ module Accounts
     end
 
     def sync_owner_id
+      return if user.fake_partner?
+
       if async_owner_sync
         Users::OwnerSyncJob.perform_later(
           account_id: account.id,
@@ -46,10 +48,8 @@ module Accounts
         return
       end
 
-      unless user.fake_partner?
-        # attempt immediate owner sync
-        Users::OwnerSync.new(account: account, user: user).process
-      end
+      # attempt immediate owner sync
+      Users::OwnerSync.new(account: account, user: user).process
 
       if ENV['SERVER_ENV'] != 'test'
         retry_count = 0
