@@ -45,6 +45,12 @@ module Users
         raise Exception.new('fake partner could not be generated')
       end
 
+      Relationship.create_couple(
+        user: user,
+        partner: fake_partner,
+        status: 'other'
+      )
+
       submitter =
         AccountApplications::IndividualSubmitter.new(
           person_application: person_application,

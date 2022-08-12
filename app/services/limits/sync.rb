@@ -69,8 +69,10 @@ module Limits
     end
 
     def verify_sync
-      tp_controls =
-        limited_object.tp_data.card_controls['controls'].map { |c| c['type'] }
+      control_data = limited_object.tp_data.card_controls
+      limit_restriction.enqueue_tp_sync unless control_data['controls']
+
+      tp_controls = control_data['controls'].map { |c| c['type'] }
 
       matching =
         tp_controls.sort == controls.map { |c| c[:type] || c['type'] }.sort

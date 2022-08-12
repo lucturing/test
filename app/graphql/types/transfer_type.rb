@@ -13,6 +13,7 @@ module Types
     field :disbursements, [Types::DisbursementType], null: true
     field :editable, Boolean, null: true, method: :editable?
     field :eligible_for_retry, Boolean, null: true, method: :eligible_for_retry?
+    field :expected_hold_days, Integer, null: true
     field :error, String, null: true
     def error
       if @object.status == 'canceled'

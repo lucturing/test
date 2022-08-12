@@ -44,9 +44,23 @@ class Recommendation
         !user.push_partner_alerts
     end
 
+    def needs_dd_tier?(team:)
+      if team.on_dd_tier_for_month?(
+           month: Date.today.month,
+           year: Date.today.year
+         ) ||
+           team.on_dd_tier_for_month?(
+             month: 1.month.from_now.month,
+             year: 1.month.from_now.year
+           )
+        return false
+      end
+      true
+    end
+
     def all_for_team(team:, user:)
       recommendations = []
-      recommendations << need_dd_tier unless team.on_dd_tier_for_month?
+      recommendations << need_dd_tier if needs_dd_tier?(team: team)
       recommendations << stay_in_sync if should_show_stay_in_sync?(user: user)
 
       recommendations << get_help

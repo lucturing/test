@@ -4,10 +4,13 @@ module Types
     implements Types::Interface::Model
 
     field :apy, String, null: true, method: :apy_string
+    field :next_month_apy, String, null: true, method: :next_month_apy_string
     field :max_earnable_apy,
           String,
           null: true,
           method: :max_earnable_apy_string
+    field :on_dd_tier, Boolean, null: true
+    field :is_vip, Boolean, null: true
 
     field :features,
           [String],
@@ -44,8 +47,7 @@ module Types
     def team_id
       @object.team&.id
     end
-
-    field :on_dd_tier, Boolean, null: true
+    field :team, Types::TeamType, null: true
 
     field :virtual_cards,
           [Types::CardType],

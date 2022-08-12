@@ -857,7 +857,7 @@ RSpec.describe Transfers::Creator do
         }
       end
 
-      it 'creates the transfer with expected props' do
+      it 'doesnt create the transfer with expected props' do
         expect { subject.create }.to_not raise_error
         expect(subject.errors).to eq [
              { error: 'could not be found', field: 'to_id' }
@@ -883,12 +883,13 @@ RSpec.describe Transfers::Creator do
         }
       end
 
-      it 'creates the transfer with expected props' do
+      it 'doesnt create the transfer with expected props' do
         expect { subject.create }.to_not raise_error
-        expect(subject.errors).to eq []
-        expect(subject.obj.persisted?).to eq true
+        expect(subject.errors).to eq [
+             { error: 'could not be found', field: 'to_id' }
+           ]
+        expect(subject.obj.persisted?).to eq false
         expect(subject.obj.provider).to eq 'book'
-        expect(subject.obj.account).to eq account
       end
     end
   end

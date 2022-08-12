@@ -173,6 +173,10 @@ class User < ApplicationRecord
     end
   end
 
+  def fake_partner?
+    email.include?('fake-partner') && email.include?('@askzeta.com')
+  end
+
   def enable_feature(feature)
     update(features: (features + [feature.to_s]).uniq)
   end
@@ -398,8 +402,8 @@ class User < ApplicationRecord
 
   # most recent, single active partner
   def partner
-    return nil unless relationships.active.last
-    User.find_by(id: relationships.active.last.user_ids - [id.to_s])
+    return nil unless relationships.active.first
+    User.find_by(id: relationships.active.first.user_ids - [id.to_s])
   end
 
   def initialize_identity

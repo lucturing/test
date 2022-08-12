@@ -50,6 +50,7 @@ module Cards
     end
 
     def issue_first_card
+      return true if user.fake_partner?
       if !card_product || card_product.modality != 'virtual'
         if user.cards.exists?(account: account, card_product: card_product) ||
              CardIssueRecord.exists?(
@@ -76,6 +77,7 @@ module Cards
     end
 
     def issue_new_card
+      return true if user.fake_partner?
       if card_product&.modality != 'virtual'
         unless override_active_check
           active_card =
