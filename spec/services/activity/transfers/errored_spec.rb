@@ -41,7 +41,7 @@ RSpec.describe Activity::Transfers::Errored do
 
   describe '#process' do
     let(:joint_body) do
-      "Your $#{cents_to_dollars transfer.amount_in_cents} transfer from Team #{user_team.name.possessive} account was canceled."
+      "Your one-time $#{cents_to_dollars transfer.amount_in_cents} transfer from Team #{user_team.name.possessive} account was canceled."
     end
     it 'sends the user an email' do
       mailer = TransferMailer.error(transfer: transfer, user: user)

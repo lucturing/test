@@ -8,15 +8,46 @@ module Activity
         @transfer ||= Transfer.find_by(id: meta['id'])
       end
 
+      def account
+        @account ||= transfer.account
+      end
+
+      def title
+        if account.joint?
+          "Deposit to #{transfer.to.nickname}"
+        elsif account.individual?
+          "#{possessive(account.users.first.first_name)}"
+        end
+      end
+
+      def body
+        if account.joint?
+          <<-EOF
+          Team #{account.team.name}
+          #{transfer.to.nickname}
+          #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
+          Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
+        EOF
+        elsif account.individual?
+          <<-EOF
+          #{transfer.to.nickname}
+          #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
+          Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
+        EOF
+        end
+      end
+
       def process
         return unless transfer.present? && user.push_new_charges
 
         to_name = transfer.to.try(:nickname) || transfer.to.name
 
+        binding.pry
+
         PushNotifications::Creator.new(
           user: user,
-          title: "Deposit to #{to_name}",
-          body: "+#{cents_to_dollars_string transfer.amount_in_cents}",
+          title: title,
+          body: body,
           no_rollup: true,
           event: EVENT,
           meta:

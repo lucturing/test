@@ -1,14 +1,23 @@
 require 'rails_helper'
 require 'support/shared_examples/an_activity'
+include ApplicationHelper
 
 RSpec.describe Activity::Transfers::DepositPosted do
-  let(:account) { create(:account, team: create(:team)) }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
+
+  let!(:counterparty) do
+    create(:counterparty, creator: user, name: "O'briens pub")
+  end
   let!(:transfer) do
     create :transfer,
            creator: user,
            to: account,
-           from: create(:counterparty, creator: user),
+           from: counterparty,
            amount_in_cents: 1000
   end
 
@@ -32,9 +41,18 @@ RSpec.describe Activity::Transfers::DepositPosted do
   end
 
   describe '#process' do
+    let(:joint_title) { "Deposit to #{transfer.to.nickname}" }
+
+    let(:joint_body) { <<-BRUH }
+      Team #{user_team.name}
+      #{transfer.to.nickname}
+      #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
+    Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
+    BRUH
+
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { 'Deposit to Available to Spend' }
-      let(:body) { '+$10.00' }
+      let(:title) { joint_title }
+      let(:body) { subject.body }
       let(:meta) do
         event.meta.merge(grouping: 'transfers', team_id: account.team.id)
       end

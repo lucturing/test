@@ -19,9 +19,9 @@ module Activity
           } transfer was canceled."
 
         body =
-          "#{transfer.creator.first_name.possessive} #{transfer_frequency}#{
+          "#{transfer.creator.first_name.possessive} #{transfer_frequency} #{
             cents_to_dollars_string transfer.amount_in_cents
-          } transfer was canceled.".squish
+          } transfer was canceled."
 
         alert =
           Alert.create(
@@ -59,11 +59,10 @@ module Activity
       private
 
       def transfer_frequency
-        if transfer.recurring_transfer_id
-          transfer.recurring_transfer.frequency.humanize(capitalize: false) +
-            ' '
+        if transfer.frequency == 'onetime'
+          'one-time'
         else
-          nil
+          transfer.frequency.humanize(capitalize: false)
         end
       end
     end

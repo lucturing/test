@@ -9,8 +9,8 @@ module Activity
         @transfer ||= Transfer.find_by(id: meta['id'])
       end
 
-      def alert_body
-        "#{transfer.creator.first_name.possessive} #{transfer_frequency}#{
+      def body
+        "#{transfer.creator.first_name.possessive} #{transfer_frequency} #{
           cents_to_dollars_string transfer.amount_in_cents
         } transfer was returned."
       end
@@ -19,14 +19,16 @@ module Activity
         return unless transfer
         return if transfer.creator_id == user.id
 
+        title =
+          "⚠️ Alert: #{
+            transfer.creator.first_name.possessive
+          } transfer was returned."
+
         alert =
           Alert.create(
             user: user,
-            title:
-              "⚠️ Alert: #{
-                transfer.creator.first_name.possessive
-              } transfer was returned.",
-            subtitle: alert_body,
+            title: title,
+            subtitle: body,
             event: event,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
@@ -34,11 +36,8 @@ module Activity
           )
         PushNotifications::Creator.new(
           user: user,
-          title:
-            "⚠️ Alert: #{
-              transfer.creator.first_name.possessive
-            } transfer was returned.",
-          body: 'Tap for more details',
+          title: title,
+          body: body,
           event: EVENT,
           no_rollup: true,
           meta:
@@ -57,11 +56,10 @@ module Activity
       private
 
       def transfer_frequency
-        if transfer.recurring_transfer_id
-          transfer.recurring_transfer.frequency.humanize(capitalize: false) +
-            ' '
+        if transfer.frequency == 'onetime'
+          'one-time'
         else
-          nil
+          transfer.frequency.humanize(capitalize: false)
         end
       end
     end

@@ -18,14 +18,11 @@ module Activity
       end
 
       def body
-        frequency = (transfer.frequency if transfer.frequency != 'onetime')
-        amount = cents_to_dollars transfer.amount_in_cents
-
         if transfer.account.joint?
-          "Your #{frequency} $#{amount} transfer from Team #{possessive transfer.account.team.name} account was canceled."
+          "Your #{transfer_frequency} $#{amount} transfer from Team #{possessive transfer.account.team.name} account was canceled."
             .squish
         elsif transfer.account.individual?
-          "Your #{frequency} $#{amount} transfer from your personal account was canceled."
+          "Your #{transfer_frequency} $#{amount} transfer from your personal account was canceled."
             .squish
         end
       end
@@ -78,6 +75,20 @@ module Activity
 
       def process_async
         process
+      end
+
+      private
+
+      def amount
+        cents_to_dollars(transfer.amount_in_cents)
+      end
+
+      def transfer_frequency
+        if transfer.frequency == 'onetime'
+          'one-time'
+        else
+          transfer.frequency.humanize(capitalize: false)
+        end
       end
     end
   end
