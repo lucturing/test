@@ -42,8 +42,6 @@ module Activity
 
         to_name = transfer.to.try(:nickname) || transfer.to.name
 
-        binding.pry
-
         PushNotifications::Creator.new(
           user: user,
           title: title,
