@@ -166,13 +166,14 @@ class Bill < ApplicationRecord
   end
 
   def create_upcoming_payments
-    return false unless active?
+    return false unless active? && valid?
+
     if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self).process
     end.tap do
-      update!(cached_schedule: historical_and_upcoming_schedule)
+      refresh_cached_schedule
       instrument_bill_reserve_update
     end
   end
@@ -194,13 +195,16 @@ class Bill < ApplicationRecord
       )
   end
 
+  def refresh_cached_schedule
+    return unless valid? && active?
+
+    update(cached_schedule: historical_and_upcoming_schedule)
+  end
+
   # To be used to show dates to the user in the app.
   # Does not show dates from before this month.
   def historical_and_upcoming_schedule
-    (
-      past_payment_dates +
-        recurring_sched.list.select { |d| d >= Date.current.beginning_of_month }
-    ).sort.uniq
+    (past_payment_dates + recurring_sched.list).sort.uniq
   end
 
   def past_payment_dates
