@@ -16,6 +16,7 @@ class Types::QueryType < Types::BaseObject
   field :bill_payment, resolver: Resolvers::BillPayment
   field :bill_payments, resolver: Resolvers::BillPayments
   field :bill_reserve_index, resolver: Resolvers::BillReserveIndex
+  field :bills_by_due_date, resolver: Resolvers::BillsByDueDate
   field :bill_info, resolver: Resolvers::BillInfo
   field :budget_tracking, resolver: Resolvers::BudgetTracking
   field :budget_trackings, resolver: Resolvers::BudgetTrackings
