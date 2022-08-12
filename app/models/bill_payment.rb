@@ -428,6 +428,7 @@ class BillPayment < ApplicationRecord
   end
 
   def instrument_save
+    bill&.update!(cached_schedule: bill&.historical_and_upcoming_schedule)
     bill&.instrument_bill_reserve_update
 
     account.users.each do |user|

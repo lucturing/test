@@ -1,6 +1,6 @@
 class BillReservePresenter
   DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
-  attr_accessor :account, :timezone
+  attr_accessor :account, :app_version, :timezone
 
   self::Result =
     Struct.new(
@@ -18,7 +18,8 @@ class BillReservePresenter
       :upcoming_bills
     )
 
-  def initialize(account:, timezone: DEFAULT_TIMEZONE)
+  def initialize(account:, app_version: nil, timezone: DEFAULT_TIMEZONE)
+    @app_version = app_version
     @account = account
     @timezone = timezone
   end
@@ -64,6 +65,10 @@ class BillReservePresenter
           .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
           .flat_map do |bill|
             bill.schedule.map do |date|
+              if !app_version_supports_past_bill_payments? &&
+                   date.to_date < Date.current
+                next
+              end
               {
                 bill_id: bill.id,
                 due_date: date,
@@ -72,6 +77,7 @@ class BillReservePresenter
               }
             end
           end
+          .compact
           .sort_by { |s| s[:due_date] }
       end
   end
@@ -122,5 +128,13 @@ class BillReservePresenter
 
   def has_payment_in_window?(bill)
     bill.bill_payments.next_in_window(timezone: timezone).present?
+  end
+
+  def app_version_supports_past_bill_payments?
+    @app_version_supports_past_bill_payments ||=
+      Users::AppVersionGate.new(
+        required_version: '4.3.2',
+        user_version: app_version
+      ).access_permitted?
   end
 end
