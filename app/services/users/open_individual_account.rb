@@ -1,16 +1,37 @@
 module Users
   class OpenIndividualAccount
-    attr_reader :user
+    attr_reader :user, :new_person_application
 
-    def initialize(user:)
+    def initialize(user:, new_person_application: false)
       @user = user
+      @new_person_application = new_person_application
     end
 
     def person_application
-      @person_application ||=
-        user.accounts.open.last.account_application.person_applications.find_by(
-          user: user
-        )
+      return @person_application if @person_application
+
+      if new_person_application
+        @person_application =
+          user.person_applications.create(
+            bank_client: Bank.default_bank.bank_client
+          )
+        submitter =
+          PersonApplications::Submitter.new(
+            person_application: @person_application
+          )
+        submitter.process
+        @person_application.reload
+      else
+        @person_application =
+          user
+            .accounts
+            .open
+            .last
+            .account_application
+            .person_applications
+            .find_by(user: user)
+      end
+      @person_application
     end
 
     def process
