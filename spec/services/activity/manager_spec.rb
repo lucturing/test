@@ -276,6 +276,18 @@ RSpec.describe Activity::Manager do
         Activity::Manager::PROCESSORS[:user_created]
       ).to eq Activity::Users::Created
     end
+
+    it 'has the correct processor for vip_enabled' do
+      expect(
+        Activity::Manager::PROCESSORS[:vip_enabled]
+      ).to eq Activity::Vip::Enabled
+    end
+
+    it 'has the correct processor for vip_disabled' do
+      expect(
+        Activity::Manager::PROCESSORS[:vip_disabled]
+      ).to eq Activity::Vip::Disabled
+    end
   end
 
   describe '#handle_async?' do

@@ -88,7 +88,9 @@ module Activity
       user_account_locked: Activity::Users::AccountLocked,
       user_account_unlocked: Activity::Users::AccountUnlocked,
       user_created: Activity::Users::Created,
-      withdrawal_posted: Activity::Transfers::WithdrawalPosted
+      withdrawal_posted: Activity::Transfers::WithdrawalPosted,
+      vip_enabled: Activity::Vip::Enabled,
+      vip_disabled: Activity::Vip::Disabled
     }
 
     def handle_async?

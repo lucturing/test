@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Tiers::Enablers::DirectDeposit do
-  let!(:account) { create(:account) }
+  let!(:account) { create(:account, :with_team) }
   let!(:tx) do
     create(
       :tran,
@@ -34,6 +34,23 @@ RSpec.describe Tiers::Enablers::DirectDeposit do
       subject.process
       expect(account.bank_features.find_by(name: 'mrdc').active?).to eq true
       expect(account.bank_features.find_by(name: 'wires').active?).to eq true
+    end
+
+    it 'notifies the owners' do
+      account.account_ownerships.last.destroy
+      owner = account.owners.last
+
+      expect(ActivityEvent).to receive(:create)
+        .with(
+          user: owner,
+          event: 'vip_enabled',
+          meta: {
+            team_id: account.team.id,
+            tran_id: tx.id
+          }
+        )
+        .and_call_original
+      subject.process
     end
   end
 end

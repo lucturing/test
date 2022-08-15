@@ -23,8 +23,11 @@ module Tiers
         if ENV['SERVER_ENV'] == 'production'
           return true # disable for now
         end
+
         return unless obj.is_a?(Account) && tx.present?
         return if snapshot.dd_payroll
+
+        new_enablement = !snapshot.dd_payroll
 
         begin
           update_snapshot
@@ -32,6 +35,8 @@ module Tiers
           @snapshot = nil
           update_snapshot
         end
+
+        notify_owners if new_enablement
 
         FEATURES.map do |feature|
           obj.bank_features.find_by(name: feature).enable!
@@ -50,6 +55,22 @@ module Tiers
           dd_payroll_set_at: Time.current,
           interest_rate: Account::DD_TIER_INTEREST_RATE
         )
+      end
+
+      def notify_owners
+        last_signal_id = obj.trans.credit.direct_deposit.last&.id
+        return unless obj.team && last_signal_id
+
+        obj.owners.map do |owner|
+          ActivityEvent.create(
+            user: owner,
+            event: Activity::Vip::Enabled::EVENT,
+            meta: {
+              team_id: obj.team&.id,
+              tran_id: last_signal_id
+            }
+          )
+        end
       end
     end
   end
