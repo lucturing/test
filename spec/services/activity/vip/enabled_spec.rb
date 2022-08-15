@@ -30,6 +30,16 @@ RSpec.describe Activity::Vip::Enabled do
   end
 
   describe '#process' do
+    it 'sends an email' do
+      mailer = AccountMailer.vip_enabled(user: user, account: account)
+      expect(mailer).to receive(:deliver)
+      expect(AccountMailer).to receive(:vip_enabled).with(
+        user: user,
+        account: account
+      ).and_return mailer
+      subject.process
+    end
+
     context 'joint account' do
       it 'creates a push notification to the user' do
         creator =

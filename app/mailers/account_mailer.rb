@@ -202,4 +202,24 @@ class AccountMailer < ApplicationMailer
       subject: "Updates to our legal agreements effective #{@effective_date}."
     )
   end
+
+  def vip_enabled(user:, account:)
+    @user = user
+    @account = account
+    headers['X-MC-Tags'] = 'vip_enabled'
+    if user.is_a?(User) && user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'AccountMailer',
+        mailer: 'vip_enabled'
+      )
+    end
+
+    mail(
+      to: user.delivery_email,
+      from: 'concierge@askzeta.com',
+      subject: "You've been upgraded to a Zeta VIP"
+    )
+  end
 end

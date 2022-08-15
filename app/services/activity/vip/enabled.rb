@@ -33,6 +33,8 @@ module Activity
             "Congratulations! Team #{team.name} has been upgraded."
         end
         PushNotifications::Creator.new(params).create
+
+        AccountMailer.vip_enabled(user: user, account: tx.account).deliver
       end
 
       def process_async
