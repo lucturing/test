@@ -1,0 +1,44 @@
+container
+  row
+    columns
+      img{style="width: 160px;" width=160 src="https://d142whjg6dsdg2.cloudfront.net/images/vip2.png"}
+      spacer{size="16"}
+      p
+      
+        | Hi #{@user.first_name},
+        br
+        br
+      p
+        ' Congratulations - you’ve been upgraded to a Zeta VIP! That means you’ll get even more out of your Zeta account moving forward. Here are a few things you’ll get along with your VIP status:
+
+      spacer{size="4"}
+      
+      p 
+        ' ➜ 4x HIGHER INTEREST
+        br
+        ' Welcome to that high-yield life! Your VIP status earns you #{@account.next_month_apy_string} effective #{1.month.from_now.strftime('%b 1, %Y')}. This interest applies to your entire Zeta account balance across Available to Spend, Bill Reserve and Goals.
+      br
+      p 
+        ' ➜ SPECIAL FEATURES
+        br
+        ' You’ve officially unlocked mobile check deposit and wires. You’ll also be eligible for higher limits across your account and will get access to beta features as we roll them out.
+      br
+      p 
+        ' ➜ PRIORITY SUPPORT
+        br
+        ' You get first dibs on support from our Concierge team. Don’t forget, you can always book 1:1 time with us here.
+      br
+      p To maintain your status and access to these VIP benefits, simply continue to direct deposit* to your Zeta account.
+      br
+      p 
+        ' Thanks for trusting us with your financial life.
+        br
+        br
+        ' Cheers,
+        br
+        ' Your Zeta Concierge
+      br
+      br
+      p
+        small 
+          ' *To qualify, your Zeta account must have one or more direct deposits totalling of $1,000 or greater within a calendar month. 

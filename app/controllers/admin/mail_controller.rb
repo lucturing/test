@@ -30,6 +30,11 @@ class Admin::MailController < AdminController
               secure_url: 'https://askzeta.com'
             )
         )
+      elsif params[:t] == 'vip_enabled'
+        AccountMailer.vip_enabled(
+          user: user,
+          account: OpenStruct.new(next_month_apy_string: '1.18%')
+        )
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(user)
       elsif params[:t] == 'approved'
