@@ -15,6 +15,7 @@
 #  reason                  :text
 #  source_type             :string
 #  status                  :string
+#  subcode                 :string
 #  to_type                 :string           not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null

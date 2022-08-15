@@ -1,0 +1,67 @@
+module Activity
+  module Transactions
+    class InterestPayout < Activity::Base
+      include ApplicationHelper
+
+      EVENT = 'interest_payout'
+
+      def transaction
+        @transaction ||= Tran.find(meta['id'])
+      end
+
+      def ia
+        @ia ||= transaction.transfer&.source
+      end
+
+      def process
+        unless transaction && ia.is_a?(InternalAdjustment) &&
+                 ia.code == 'interest_disbursement' &&
+                 transaction.archived_at.nil?
+          return
+        end
+
+        if user.push_new_charges
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: body,
+            event: 'new_transaction',
+            meta:
+              meta.merge(
+                grouping: 'transaction',
+                team_id: transaction.account&.team&.id
+              ),
+            no_rollup: true,
+            priority: 'high'
+          ).create
+        end
+      end
+
+      def process_async
+        process
+      end
+
+      def body
+        if ia.subcode == 'vip'
+          if transaction.account.individual?
+            "Woohoo! Your status earned you 4x interest last month to your personal account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{transaction.display_date.strftime('%b %d')}"
+          else
+            "Woohoo! Your status earned you 4x interest last month on Team #{transaction.account.team.name}'s account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{transaction.display_date.strftime('%b %d')}"
+          end
+        else
+          "#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{
+            transaction.display_date.strftime('%b %d')
+          }"
+        end
+      end
+
+      def title
+        if ia.subcode == 'vip'
+          'Zeta VIP Savings Boost 🚀'
+        else
+          transaction.name.truncate(22)
+        end
+      end
+    end
+  end
+end

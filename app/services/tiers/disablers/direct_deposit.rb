@@ -16,6 +16,17 @@ module Tiers
         Tiers::Enablers::DirectDeposit::FEATURES.map do |feature|
           obj.bank_features.find_by(name: feature).disable!
         end
+
+        obj.owners.map do |owner|
+          ActivityEvent.create(
+            user: owner,
+            event: Activity::Vip::Disabled::EVENT,
+            meta: {
+              account_id: obj.id,
+              team_id: obj.team&.id
+            }
+          )
+        end
       end
     end
   end
