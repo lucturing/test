@@ -150,6 +150,8 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
             name: 'Bananas McClane',
             available_balance:
               defined?(tp_account_balance) ? tp_account_balance : 0,
+            current_balance:
+              defined?(tp_account_balance) ? tp_account_balance : 0,
             funded: false,
             locked: false,
             account_type: 'joint-checking',
