@@ -13,7 +13,9 @@ module Activity
 
       def process
         return false unless team && tx
-        return false if team.accounts.select(&:is_vip).present?
+        if team.accounts.where.not(id: tx.account_id).select(&:is_vip).present?
+          return false
+        end
 
         params = {
           user: user,
