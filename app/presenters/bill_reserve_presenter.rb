@@ -1,5 +1,7 @@
 class BillReservePresenter
   DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
+  BILL_HISTORY_MINIMUM_APP_VERSION =
+    ENV.fetch('BILL_HISTORY_MINIMUM_APP_VERSION', '4.3.2')
   attr_accessor :account, :app_version, :timezone
 
   self::Result =
@@ -133,7 +135,7 @@ class BillReservePresenter
   def app_version_supports_past_bill_payments?
     @app_version_supports_past_bill_payments ||=
       Users::AppVersionGate.new(
-        required_version: '4.3.2',
+        required_version: BILL_HISTORY_MINIMUM_APP_VERSION,
         user_version: app_version
       ).access_permitted?
   end
