@@ -4,6 +4,8 @@ module Cards
 
     def self.enqueue
       Card
+        .joins(:account)
+        .where(account: { status: 'open' })
         .where(fulfillment_status: %w[issued ordered reordered])
         .where.not(status: %w[terminated active])
         .pluck(:id)
