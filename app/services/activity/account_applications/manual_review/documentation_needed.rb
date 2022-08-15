@@ -30,6 +30,7 @@ module Activity
 
         def process
           return unless user&.push_tokens.present?
+          return unless user.accounts.empty?
 
           PushNotifications::Creator.new(
             user: user,
