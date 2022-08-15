@@ -3,10 +3,10 @@ module Transactions
     def enrich(data:)
       d =
         data.map do |t|
-          next unless t.original_name || t.name
+          next unless t.original_name
           {
             id: t.id,
-            name: t.original_name || t.name,
+            name: t.original_name,
             amount_in_cents: t.amount_in_cents
           }
         end
