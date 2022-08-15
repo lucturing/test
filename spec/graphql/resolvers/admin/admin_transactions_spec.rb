@@ -41,10 +41,20 @@ describe Resolvers::Admin::Transactions do
 
     context 'with an autenticated admin' do
       it 'expects an account id' do
-        expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-             transactions: [transaction3, transaction2, transaction],
-             page_count: 1
-           )
+        expected = {
+          transactions:
+            a_collection_containing_exactly(
+              transaction3,
+              transaction2,
+              transaction
+            ),
+          page_count: 1,
+          total_transactions: 3
+        }
+
+        expect(
+          subject.resolve(account_id: account.id)
+        ).to have_attributes expected
       end
 
       it 'returns an empty collection if the account doesnt exist' do
@@ -58,13 +68,21 @@ describe Resolvers::Admin::Transactions do
         it 'returns transactions where name or description matches the search param' do
           expect(
             subject.resolve(account_id: account.id, search: 'burgers')
-          ).to eq OpenStruct.new(transactions: [transaction], page_count: 1)
+          ).to eq OpenStruct.new(
+               transactions: [transaction],
+               page_count: 1,
+               total_transactions: 1
+             )
         end
 
         it 'returns transactions that match the amount in cents passed as a search param' do
           expect(
             subject.resolve(account_id: account.id, search: '13.37')
-          ).to eq OpenStruct.new(transactions: [transaction2], page_count: 1)
+          ).to eq OpenStruct.new(
+               transactions: [transaction2],
+               page_count: 1,
+               total_transactions: 1
+             )
         end
       end
 

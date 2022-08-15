@@ -22,7 +22,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
       bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
     end
   end
-  let(:context) { { current_user: user } }
+  let(:context) { { current_user: user, current_app_version: '4.3.2' } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end

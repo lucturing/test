@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-RSpec.describe Accounts::Closer do
+RSpec.describe Accounts::Closer, :include_vault_client do
   let!(:system_account) { create(:system_account_admin) }
   let!(:account) { create(:account, close_requested_at: nil, closed_at: nil) }
   let(:user) { account.users.first }

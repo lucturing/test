@@ -36,6 +36,7 @@ RSpec.describe Bills::PaymentCreator do
           bill =
             create(
               :bill,
+              :skip_payment_creation,
               creator: user,
               account: account,
               frequency: 'monthly',
@@ -43,7 +44,7 @@ RSpec.describe Bills::PaymentCreator do
               amount_in_cents: 12_345,
               source: tx
             )
-          bill.bill_payments.destroy_all
+
           tx.update(occurred_at: Date.parse('2021-01-05'), bill_payment_id: nil)
           expect { described_class.new(bill: bill).process }.to change(
             BillPayment,
@@ -59,6 +60,7 @@ RSpec.describe Bills::PaymentCreator do
         bill =
           create(
             :bill,
+            :skip_payment_creation,
             creator: user,
             account: account,
             frequency: 'monthly',
@@ -67,7 +69,7 @@ RSpec.describe Bills::PaymentCreator do
             starts_on: date,
             source: tx
           )
-        bill.bill_payments.destroy_all
+
         tx.update(occurred_at: Date.parse('2021-01-05'), bill_payment_id: nil)
         expect { described_class.new(bill: bill).process }.to change(
           BillPayment,

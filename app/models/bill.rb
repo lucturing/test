@@ -166,13 +166,14 @@ class Bill < ApplicationRecord
   end
 
   def create_upcoming_payments
-    return false unless active?
+    return false unless active? && valid?
+
     if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self).process
     end.tap do
-      update!(cached_schedule: historical_and_upcoming_schedule)
+      refresh_cached_schedule
       instrument_bill_reserve_update
     end
   end
@@ -186,17 +187,35 @@ class Bill < ApplicationRecord
   # next, regardless of it being in their reserve window
   def next_unpaid_due_date
     next_outstanding_bill_payment&.due_date ||
-      recurring_sched.date_after(date: account.bill_reserve_window_end)
+      recurring_sched.date_after(
+        date: [
+          bill_payments.all_complete_statuses.maximum(:due_date),
+          account.bill_reserve_window_end
+        ].compact.max
+      )
+  end
+
+  def refresh_cached_schedule
+    return unless valid? && active?
+
+    update(cached_schedule: historical_and_upcoming_schedule)
   end
 
   # To be used to show dates to the user in the app.
   # Does not show dates from before this month.
   def historical_and_upcoming_schedule
-    @historical_and_upcoming_schedule ||=
-      recurring_sched
-        .list
-        .select { |d| d >= Date.current.beginning_of_month }
-        .sort
+    (past_payment_dates + recurring_sched.list).sort.uniq
+  end
+
+  def past_payment_dates
+    bill_payments
+      .not_canceled
+      .where(
+        'due_date BETWEEN ? AND ?',
+        Date.current - BillPayment::EXPIRATION_GRACE_PERIOD.days,
+        Date.current
+      )
+      .pluck(:due_date)
   end
 
   def not_user_canceled_upcoming_payments
