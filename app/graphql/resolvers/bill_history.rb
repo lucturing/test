@@ -12,7 +12,12 @@ module Resolvers
       bill = current_user.bills.find_by(id: bill_id)
       return nil unless bill
 
-      OpenStruct.new(page: page, per_page: per_page, items: [])
+      items =
+        ::BillHistoryItem
+          .where(bill: bill)
+          .paginate(page: page, per_page: per_page)
+
+      OpenStruct.new(page: page, per_page: per_page, items: items)
     end
   end
 end

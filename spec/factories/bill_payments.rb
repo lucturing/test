@@ -74,6 +74,7 @@ FactoryBot.define do
 
     trait :paid do
       transaction_appeared_at { Time.current }
+      trans { create_list(:tran, 1, bank_timestamp: transaction_appeared_at) }
       status { BillPayment.statuses[:completed] }
     end
 

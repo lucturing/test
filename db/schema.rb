@@ -2713,4 +2713,34 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
      FROM raw_numbers
     ORDER BY raw_numbers."Application Started" DESC;
   SQL
+  create_view "bill_history_items", sql_definition: <<-SQL
+      SELECT b.id AS bill_id,
+      bp.id AS bill_payment_id,
+      tx.id AS tran_id,
+      COALESCE(tx.id, bp.id) AS id,
+          CASE
+              WHEN (tx.id IS NULL) THEN 'bill_payment'::text
+              ELSE 'transaction'::text
+          END AS item_type,
+      COALESCE(tx.name, b.name) AS name,
+      COALESCE(tx.bank_timestamp, (bp.due_date)::timestamp without time zone) AS date,
+          CASE
+              WHEN (tx.id IS NOT NULL) THEN (
+              CASE
+                  WHEN (tx.pending IS TRUE) THEN 'pending'::text
+                  ELSE 'posted'::text
+              END)::character varying
+              ELSE bp.status
+          END AS status,
+      COALESCE(tx.amount_in_cents, (bp.amount_in_cents)::bigint) AS amount_in_cents,
+      tx.category_id,
+      tx.owner_id,
+      tx.subaccount_id
+     FROM (((bills b
+       LEFT JOIN bill_payments bp ON ((bp.bill_id = b.id)))
+       LEFT JOIN subaccounts s ON (((s.bill_id = b.id) AND ((s.type)::text = 'BillReserve'::text))))
+       LEFT JOIN trans tx ON (((bp.id = tx.bill_payment_id) OR (tx.subaccount_id = s.id))))
+    WHERE ((tx.id IS NOT NULL) OR ((bp.status)::text = 'skipped'::text))
+    ORDER BY COALESCE(tx.bank_timestamp, (bp.due_date)::timestamp without time zone) DESC;
+  SQL
 end
