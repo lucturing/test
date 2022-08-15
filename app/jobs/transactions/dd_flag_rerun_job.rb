@@ -6,7 +6,9 @@ module Transactions
       account = Account.find_by(id: account_id)
       return unless account
 
-      trans_to_run = account.trans.credit
+      trans_to_run =
+        account.trans.credit.where(transfer_id: nil, check_deposit_id: nil)
+
       return unless trans_to_run.present?
       enrichment = Transactions::Bureau.new.enrich(data: trans_to_run)
 
