@@ -1,0 +1,106 @@
+require 'rails_helper'
+
+RSpec.describe Activity::Transactions::InterestPayout do
+  let(:account) { create(:account, :with_team) }
+  let(:user) { account.users.first }
+  let(:ia) do
+    build(:internal_adjustment, code: 'interest_disbursement', subcode: 'vip')
+  end
+  let(:transaction) do
+    create(
+      :tran,
+      account: account,
+      amount_in_cents: 123,
+      name: 'Zeta VIP Savings Boost',
+      interest: true
+    )
+  end
+  let(:event) do
+    ActivityEvent.new(
+      user: user,
+      event: 'interest_payout',
+      meta: {
+        id: transaction.id
+      }
+    )
+  end
+  let(:subject) { described_class.new(activity_event: event) }
+
+  before { allow(subject).to receive(:ia).at_least(1).times.and_return ia }
+
+  describe '#process' do
+    it 'creates a push notification to the user' do
+      creator =
+        PushNotifications::Creator.new(
+          user: user,
+          title: '',
+          body: '',
+          event: ''
+        )
+      expect(creator).to receive(:create)
+      expect(PushNotifications::Creator).to receive(:new).with(
+        user: user,
+        title: subject.title,
+        body: subject.body,
+        event: 'new_transaction',
+        no_rollup: true,
+        priority: 'high',
+        meta: {
+          'id' => transaction.id,
+          :grouping => 'transaction',
+          :team_id => account.team.id
+        }
+      ).and_return creator
+      subject.process
+    end
+  end
+
+  describe '#title' do
+    it 'returns the correct title for VIP' do
+      expect(subject.title).to eq 'Zeta VIP Savings Boost 🚀'
+    end
+
+    it 'returns the correct title for non vip' do
+      ia.subcode = nil
+      expect(subject.title).to eq transaction.name
+    end
+  end
+
+  describe '#body' do
+    context 'for vip' do
+      context 'for joint account' do
+        it 'returns the correct body' do
+          expect(
+            subject.body
+          ).to eq "Woohoo! Your status earned you 4x interest last month on Team #{account.team.name}'s account.\n+ $1.23\n#{Date.today.strftime('%b %d')}"
+        end
+      end
+
+      context 'for individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'returns the correct body' do
+          expect(
+            subject.body
+          ).to eq "Woohoo! Your status earned you 4x interest last month to your personal account.\n+ $1.23\n#{Date.today.strftime('%b %d')}"
+        end
+      end
+    end
+
+    context 'for non-vip' do
+      before { ia.subcode = nil }
+
+      context 'for joint account' do
+        it 'returns the correct body' do
+          expect(subject.body).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}"
+        end
+      end
+
+      context 'for individual account' do
+        it 'returns the correct body' do
+          expect(subject.body).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}"
+        end
+      end
+    end
+  end
+end

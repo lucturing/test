@@ -129,6 +129,10 @@ class Account < ApplicationRecord
   has_many :trans
   has_many :account_ownerships
   has_many :users, through: :account_ownerships
+  has_many :owners,
+           -> { where(account_ownerships: { role: 'owner' }) },
+           through: :account_ownerships,
+           source: :user
   has_many :subaccounts
   has_many :goals
   has_many :recurring_transfers_from, class_name: 'RecurringTransfer', as: :from

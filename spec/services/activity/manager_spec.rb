@@ -187,6 +187,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Holidays::ValentinesDay
     end
 
+    it 'has the correct processor for interest_payout' do
+      expect(
+        Activity::Manager::PROCESSORS[:interest_payout]
+      ).to eq Activity::Transactions::InterestPayout
+    end
+
     it 'has the correct processor for link_micro_deposits' do
       expect(
         Activity::Manager::PROCESSORS[:link_micro_deposits]
@@ -275,6 +281,18 @@ RSpec.describe Activity::Manager do
       expect(
         Activity::Manager::PROCESSORS[:user_created]
       ).to eq Activity::Users::Created
+    end
+
+    it 'has the correct processor for vip_enabled' do
+      expect(
+        Activity::Manager::PROCESSORS[:vip_enabled]
+      ).to eq Activity::Vip::Enabled
+    end
+
+    it 'has the correct processor for vip_disabled' do
+      expect(
+        Activity::Manager::PROCESSORS[:vip_disabled]
+      ).to eq Activity::Vip::Disabled
     end
   end
 

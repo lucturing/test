@@ -50,6 +50,7 @@ module Activity
       holiday_new_years_day: Activity::Holidays::NewYearsDay,
       holiday_valentines_day: Activity::Holidays::ValentinesDay,
       holiday_fund_reminder: Activity::Holidays::FundReminder,
+      interest_payout: Activity::Transactions::InterestPayout,
       link_micro_deposits: Activity::Counterparties::VerificationReminder,
       user_login_failed: Activity::Users::LoginFailed,
       user_login_succeeded: Activity::Users::LoginSucceeded,
@@ -88,7 +89,9 @@ module Activity
       user_account_locked: Activity::Users::AccountLocked,
       user_account_unlocked: Activity::Users::AccountUnlocked,
       user_created: Activity::Users::Created,
-      withdrawal_posted: Activity::Transfers::WithdrawalPosted
+      withdrawal_posted: Activity::Transfers::WithdrawalPosted,
+      vip_enabled: Activity::Vip::Enabled,
+      vip_disabled: Activity::Vip::Disabled
     }
 
     def handle_async?
