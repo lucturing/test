@@ -19,6 +19,86 @@ describe Resolvers::BillHistory do
   end
   let(:paid_tx) { paid_payment.trans.first }
 
+  describe '#resolve' do
+    let(:params) { { bill_id: bill.id } }
+    subject { described_class.new(object: nil, field: nil, context: ctx) }
+    let(:result) { subject.resolve(params) }
+
+    context 'no signed in user' do
+      let(:ctx) { {} }
+      it 'returns nuffin' do
+        expect(result).to be nil
+      end
+    end
+
+    context 'user signed in' do
+      it 'returns the first page of results by default' do
+        expect(result.page).to eq 1
+        expect(result.per_page).to eq 3
+        expect(result.items).to contain_exactly(
+          BillHistoryItem.find_by(tran_id: paid_tx.id),
+          BillHistoryItem.find_by(bill_payment_id: skipped_payment.id)
+        )
+      end
+
+      context 'pagination' do
+        let!(:old_paid) do
+          3.times.map do |n|
+            create :bill_payment,
+                   :paid,
+                   due_date: (n + 1).weeks.ago,
+                   transaction_appeared_at: (n + 1).weeks.ago,
+                   bill: bill
+          end
+        end
+        let!(:old_skipped) do
+          3.times.map do |n|
+            create :bill_payment,
+                   :skipped,
+                   due_date: (n + 1).weeks.ago - 1.day,
+                   bill: bill
+          end
+        end
+
+        it 'can be paginated', :aggregate_errors do
+          expect(
+            subject.resolve(bill_id: bill.id, page: 1, per_page: 4)
+          ).to have_attributes(
+            page: 1,
+            per_page: 4,
+            items:
+              a_collection_containing_exactly(
+                BillHistoryItem.find_by(tran_id: paid_tx.id),
+                BillHistoryItem.find_by(bill_payment_id: skipped_payment.id),
+                BillHistoryItem.find_by(tran_id: old_paid.first.trans.first.id),
+                BillHistoryItem.find_by(bill_payment_id: old_skipped.first.id)
+              )
+          )
+
+          expect(
+            subject.resolve(bill_id: bill.id, page: 2, per_page: 4)
+          ).to have_attributes(
+            page: 2,
+            per_page: 4,
+            items:
+              a_collection_containing_exactly(
+                BillHistoryItem.find_by(
+                  tran_id: old_paid.second.trans.first.id
+                ),
+                BillHistoryItem.find_by(bill_payment_id: old_skipped.second.id),
+                BillHistoryItem.find_by(tran_id: old_paid.third.trans.first.id),
+                BillHistoryItem.find_by(bill_payment_id: old_skipped.third.id)
+              )
+          )
+
+          expect(
+            subject.resolve(bill_id: bill.id, page: 3, per_page: 4)
+          ).to have_attributes(page: 3, per_page: 4, items: [])
+        end
+      end
+    end
+  end
+
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
         query billHistory($billId: ID!, $page: Int, $perPage: Int) {
