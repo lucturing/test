@@ -20,9 +20,7 @@ module Tiers
       end
 
       def process
-        if ENV['SERVER_ENV'] == 'production'
-          return true # disable for now
-        end
+        return true unless ENV['DD_TIER_ON'] == 'true'
 
         return unless obj.is_a?(Account) && tx.present?
         return if snapshot.dd_payroll
