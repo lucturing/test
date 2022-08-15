@@ -33,11 +33,14 @@ describe Resolvers::BillHistory do
 
     context 'user signed in' do
       it 'returns the first page of results by default' do
-        expect(result.page).to eq 1
-        expect(result.per_page).to eq 3
-        expect(result.items).to contain_exactly(
-          BillHistoryItem.find_by(tran_id: paid_tx.id),
-          BillHistoryItem.find_by(bill_payment_id: skipped_payment.id)
+        expect(result).to have_attributes(
+          page: 1,
+          per_page: 3,
+          items:
+            a_collection_containing_exactly(
+              BillHistoryItem.find_by(tran_id: paid_tx.id),
+              BillHistoryItem.find_by(bill_payment_id: skipped_payment.id)
+            )
         )
       end
 
@@ -66,6 +69,7 @@ describe Resolvers::BillHistory do
           ).to have_attributes(
             page: 1,
             per_page: 4,
+            total: 8,
             items:
               a_collection_containing_exactly(
                 BillHistoryItem.find_by(tran_id: paid_tx.id),
@@ -80,6 +84,7 @@ describe Resolvers::BillHistory do
           ).to have_attributes(
             page: 2,
             per_page: 4,
+            total: 8,
             items:
               a_collection_containing_exactly(
                 BillHistoryItem.find_by(
@@ -93,7 +98,7 @@ describe Resolvers::BillHistory do
 
           expect(
             subject.resolve(bill_id: bill.id, page: 3, per_page: 4)
-          ).to have_attributes(page: 3, per_page: 4, items: [])
+          ).to have_attributes(page: 3, per_page: 4, total: 8, items: [])
         end
       end
     end
@@ -105,6 +110,7 @@ describe Resolvers::BillHistory do
           billHistory(billId: $billId, page: $page, perPage: $perPage) {
             page
             perPage
+            total
             items {
               id
               itemType
@@ -128,6 +134,7 @@ describe Resolvers::BillHistory do
         expect(response.data['billHistory']).to eq(
           'page' => 1,
           'perPage' => 3,
+          'total' => 2,
           'items' => [
             {
               'id' => skipped_payment.id.to_s,
