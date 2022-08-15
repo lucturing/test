@@ -112,6 +112,7 @@ module Maintenance
       Cards::SentReminderJob.perform_later
 
       AccountApplications::ReminderJob.perform_later
+      AccountApplications::ManualReview::DocumentationNeededJob.perform_later
 
       Accounts::StatementSyncJob.perform_later
       Accounts::FundAccountJob.perform_later

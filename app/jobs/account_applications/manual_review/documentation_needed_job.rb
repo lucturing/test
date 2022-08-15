@@ -5,9 +5,9 @@ module AccountApplications
 
       def pushes
         {
-          1 => 2.days.ago.beginning_of_day..2.days.ago.end_of_day,
-          5 => 5.days.ago.beginning_of_day..5.days.ago.end_of_day,
-          7 => 7.days.ago.beginning_of_day..7.days.ago.end_of_day
+          'pt_1' => 2.days.ago.beginning_of_day..2.days.ago.end_of_day,
+          'pt_2' => 5.days.ago.beginning_of_day..5.days.ago.end_of_day,
+          'pt_3' => 7.days.ago.beginning_of_day..7.days.ago.end_of_day
         }
       end
 
@@ -19,7 +19,10 @@ module AccountApplications
 
       def send_push(push_part:, range:)
         AccountApplication
-          .where(created_at: range)
+          .where(
+            created_at: range,
+            original_status: Treasury::Utils::MANUAL_REVIEW
+          )
           .map do |user|
             needs_docs =
               user.person_applications.where(awaiting_documentation: true)

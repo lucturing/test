@@ -9,21 +9,21 @@ module Activity
         end
 
         def title
-          if push_part == 2
+          if push_part == 'pt_1'
             '🚨 Action Required: Account Status Pending'
-          elsif push_part == 5
+          elsif push_part == 'pt_2'
             '🚨 Zeta: Account Info Incomplete'
-          elsif push_part == 7
-            'You’re soooo close…. 🤏'
+          elsif push_part == 'pt_3'
+            "You're soooo close... 🤏"
           end
         end
 
         def body
-          if push_part == 2
+          if push_part == 'pt_1'
             'Your application is being reviewed. Tap for next steps.'
-          elsif push_part == 5
+          elsif push_part == 'pt_2'
             "We're reviewing your Zeta application and need a little more info. Tap to read more."
-          elsif push_part == 7
+          elsif push_part == 'pt_3'
             'We need your help to finish processing your Zeta application.'
           end
         end

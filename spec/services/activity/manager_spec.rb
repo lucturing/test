@@ -5,10 +5,16 @@ RSpec.describe Activity::Manager do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'PROCESSORS' do
-    it 'has the correct processor for account_approved' do
+    it 'has the correct processor for account_application_reminder' do
       expect(
         Activity::Manager::PROCESSORS[:account_application_reminder]
       ).to eq Activity::AccountApplications::Reminder
+    end
+
+    it 'has the correct processor for manual_review_documentation_needed' do
+      expect(
+        Activity::Manager::PROCESSORS[:manual_review_documentation_needed]
+      ).to eq Activity::AccountApplications::ManualReview::DocumentationNeeded
     end
 
     it 'has the correct processor for account_card_on_its_way' do
