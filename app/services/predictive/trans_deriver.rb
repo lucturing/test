@@ -65,8 +65,8 @@ module Predictive
 
       PossibleTran.create(
         account: account,
-        occurred_at: source.process_on,
-        expire_on: source.process_on,
+        occurred_at: source.completion_estimate,
+        expire_on: source.completion_estimate,
         transfer_id: source.id,
         goal_id: goal&.id,
         prediction_item: item,
