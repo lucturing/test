@@ -244,6 +244,20 @@ class Bill < ApplicationRecord
     bill_payments.for_reserve_list
   end
 
+  def reserve_target_in_cents
+    if has_outstanding_payments_in_window?
+      # show the sum of all outstanding payments
+      bill_payments.for_reserve_target.sum(&:amount_in_cents)
+    else
+      # Default to bill amount for bills without payments in the current window
+      amount_in_cents
+    end
+  end
+
+  def has_outstanding_payments_in_window?
+    bill_payments.for_reserve_target.any?
+  end
+
   def cancel_upcoming_payments(user: nil)
     bill_payments
       .incomplete

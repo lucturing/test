@@ -5,6 +5,7 @@ module Types
 
     field :amount_basis, String, null: true
     field :amount_in_cents, Integer, null: true
+    field :reserve_target_in_cents, Integer, null: true
     field :associatable_bill_payments, [Types::BillPaymentType], null: true do
       argument :transaction_id, ID, required: false
     end

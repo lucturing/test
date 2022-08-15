@@ -227,4 +227,79 @@ RSpec.describe Bill, type: :model do
       end
     end
   end
+
+  describe '#reserve_target_in_cents' do
+    let!(:bill) do
+      create(
+        :bill,
+        :skip_payment_creation,
+        creator: user,
+        account: account,
+        frequency: 'weekly',
+        day_one: Date.current.wday,
+        amount_in_cents: 123_45,
+        starts_on: Date.yesterday
+      )
+    end
+    let!(:paid_bp) do
+      create :bill_payment,
+             :paid,
+             amount_in_cents: 29_99,
+             bill: bill,
+             due_date: 2.weeks.ago
+    end
+
+    let!(:skipped_bp) do
+      create :bill_payment,
+             :skipped,
+             amount_in_cents: 29_99,
+             bill: bill,
+             due_date: 3.weeks.ago
+    end
+
+    context 'when bill has no outstanding payments in window' do
+      let!(:bp) do
+        create :bill_payment,
+               amount_in_cents: 99_99,
+               bill: bill,
+               due_date: account.bill_reserve_window_end + 1.day
+      end
+
+      it 'returns the bills amount in cents' do
+        expect(bill.reserve_target_in_cents).to eq 123_45
+      end
+    end
+
+    context 'when bill has one payment in window' do
+      let!(:bp) do
+        create :bill_payment,
+               amount_in_cents: 99_99,
+               bill: bill,
+               due_date: account.bill_reserve_window_end - 1.day
+      end
+
+      it 'returns the outstanding payments amount in cents' do
+        expect(bill.reserve_target_in_cents).to eq 99_99
+      end
+    end
+
+    context 'when bill has multiple payments outstanding or in window' do
+      let!(:past_due_bp) do
+        create :bill_payment,
+               amount_in_cents: 25_00,
+               bill: bill,
+               due_date: 1.week.ago
+      end
+      let!(:upcoming_bp) do
+        create :bill_payment,
+               amount_in_cents: 25_00,
+               bill: bill,
+               due_date: account.bill_reserve_window_end - 1.day
+      end
+
+      it 'returns the sum of all outstanding payments amount in cents' do
+        expect(bill.reserve_target_in_cents).to eq 50_00
+      end
+    end
+  end
 end
