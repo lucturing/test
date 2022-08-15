@@ -26,7 +26,7 @@ container
       p 
         ' ➜ PRIORITY SUPPORT
         br
-        ' You get first dibs on support from our Concierge team. Don’t forget, you can always book 1:1 time with us here.
+        ' You get first dibs on support from our Concierge team. Don’t forget, you can always book 1:1 time with us #{link_to 'here.', 'https://zeta.life/MkSziy'}
       br
       p To maintain your status and access to these VIP benefits, simply continue to direct deposit* to your Zeta account.
       br
