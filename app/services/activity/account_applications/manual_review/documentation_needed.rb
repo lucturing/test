@@ -42,6 +42,24 @@ module Activity
             },
             priority: 'high'
           ).create
+
+          if push_part == 'pt_3'
+            user.partners.map do |partner|
+              next unless partner.push_tokens.present?
+              PushNotifications::Creator.new(
+                user: partner,
+                title: '🚨 Action Required: Account Status Pending',
+                body:
+                  "We're reviewing your application but still need more info from #{partner.first_name}. Perhaps a gentle nudge? 😉",
+                event: EVENT,
+                no_rollup: true,
+                meta: {
+                  grouping: 'overview'
+                },
+                priority: 'high'
+              ).create
+            end
+          end
         end
       end
     end

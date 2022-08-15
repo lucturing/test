@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::AccountApplications::ManualReview::DocumentationNeeded do
-  let(:user) { create(:user) }
+  let(:user) { create(:user, :with_partner) }
   let(:event) do
     ActivityEvent.new(
       user: user,
