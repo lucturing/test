@@ -15,8 +15,23 @@ module Tiers
       end
 
       def qualifies?(range_start: nil, range_end: nil)
-        s = range_start || tx&.occurred_at.beginning_of_month
-        e = range_end || tx&.occurred_at.end_of_month
+        s =
+          if range_start
+            range_start
+          elsif tx
+            tx.occurred_at.beginning_of_month
+          else
+            Time.current.beginning_of_month
+          end
+
+        e =
+          if range_end
+            range_end
+          elsif tx
+            tx.occurred_at.end_of_month
+          else
+            Time.current.end_of_month
+          end
 
         # fresh db query to make sure we include all tx on the account
         Tran
