@@ -10,6 +10,8 @@ RSpec.describe BillReservePresenter do
       bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
     end
   end
+  let(:app_version) { '4.3.2' }
+
   before do
     allow(Accounts::BalancePresenter).to receive(:new) do
       instance_double(
@@ -26,14 +28,16 @@ RSpec.describe BillReservePresenter do
       )
     end
 
-    # weekends mess up all the math
+    # weekends mess up all my math
     Timecop.freeze(Date.current.beginning_of_week)
   end
 
   after { Timecop.return }
 
   describe '#present' do
-    let(:result) { described_class.new(account: account).present }
+    let(:result) do
+      described_class.new(account: account, app_version: app_version).present
+    end
 
     describe 'total reserve & target' do
       it 'delegates to the account' do
@@ -150,6 +154,45 @@ RSpec.describe BillReservePresenter do
             end
           ]
           expect(result.schedule).to match_array expected
+        end
+
+        context 'past bill payments also exist' do
+          let!(:old_bp) do
+            create :bill_payment,
+                   :paid,
+                   bill: monthly_bill,
+                   due_date: 4.days.ago.to_date
+          end
+
+          before { monthly_bill.reload }
+
+          it 'includes bills from before reserve window start (today)' do
+            expect(result.schedule).to include(
+              {
+                bill_id: monthly_bill.id,
+                due_date: 4.days.ago.to_date.iso8601,
+                emoji: monthly_bill.emoji,
+                status: 'completed'
+              }
+            )
+          end
+
+          context 'insufficient app version' do
+            let(:app_version) { '4.3.1' }
+
+            it 'does not include bills from before reserve window start (today)' do
+              expect(result.schedule).to_not(
+                include(
+                  {
+                    bill_id: monthly_bill.id,
+                    due_date: 4.days.ago.to_date.iso8601,
+                    emoji: monthly_bill.emoji,
+                    status: 'completed'
+                  }
+                )
+              )
+            end
+          end
         end
       end
     end

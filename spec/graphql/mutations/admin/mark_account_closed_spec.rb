@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::Admin::MarkAccountClosed do
+describe Mutations::Admin::MarkAccountClosed, :include_vault_client do
   let!(:sys_admin) { create(:system_account_admin) }
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }

@@ -15,7 +15,8 @@ module Resolvers
 
       BillReservePresenter.new(
         account: account,
-        timezone: current_user.timezone
+        timezone: current_user.timezone,
+        app_version: current_app_version
       ).to_h
     end
 
