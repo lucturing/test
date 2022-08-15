@@ -37,6 +37,7 @@
 #
 #  index_bills_on_account_id                 (account_id)
 #  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
+#  index_bills_on_cached_schedule            (cached_schedule) USING gin
 #  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
 #  index_bills_on_from                       (from_type,from_id)

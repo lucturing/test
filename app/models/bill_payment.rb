@@ -504,6 +504,10 @@ class BillPayment < ApplicationRecord
     }
   end
 
+  def underfunded?
+    in_reserve_window? && reserved_in_cents < amount_in_cents
+  end
+
   def reserved_in_cents
     return 0 unless bill.present?
 

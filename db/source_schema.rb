@@ -600,6 +600,7 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
     t.string "emoji", default: "🦄", null: false
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
+    t.index ["cached_schedule"], name: "index_bills_on_cached_schedule", using: :gin
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
     t.index ["from_type", "from_id"], name: "index_bills_on_from"

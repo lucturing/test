@@ -57,6 +57,7 @@ module Types
     field :payable, Boolean, null: true, method: :payable?
     field :status, String, null: true
     field :reserved_in_cents, Integer, null: true
+    field :underfunded, Boolean, null: true, method: :underfunded?
 
     field :payment_status,
           String,
