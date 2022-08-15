@@ -18,8 +18,6 @@ module Tiers
         range_start: tx.occurred_at.beginning_of_month,
         range_end: tx.occurred_at.end_of_month
       )
-        return false unless tx
-
         # fresh db query to make sure we include all tx on the account
         Tran
           .direct_deposit
