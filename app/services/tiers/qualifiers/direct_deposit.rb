@@ -14,15 +14,15 @@ module Tiers
         @tx ||= obj.trans.find_by(id: opts.tran_id)
       end
 
-      def qualifies?(
-        range_start: tx.occurred_at.beginning_of_month,
-        range_end: tx.occurred_at.end_of_month
-      )
+      def qualifies?(range_start: nil, range_end: nil)
+        s = range_start || tx&.occurred_at.beginning_of_month
+        e = range_end || tx&.occurred_at.end_of_month
+
         # fresh db query to make sure we include all tx on the account
         Tran
           .direct_deposit
           .credit
-          .where(account: obj, occurred_at: range_start..range_end)
+          .where(account: obj, occurred_at: s..e)
           .sum(:amount_in_cents) >= DD_TIER_MINIMUM_IN_CENTS
       end
     end
