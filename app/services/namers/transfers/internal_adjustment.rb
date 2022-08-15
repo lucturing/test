@@ -3,7 +3,7 @@ module Namers
     class InternalAdjustment < Base
       include ApplicationHelper
 
-      VIP_TX_NAME = 'VIP Savings boos'
+      VIP_TX_NAME = 'VIP Savings Boost'
       INTEREST_TX_NAME = 'Zeta Savings Boost'
 
       attr_reader :adjustment
