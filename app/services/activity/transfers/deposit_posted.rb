@@ -16,24 +16,24 @@ module Activity
         if account.joint?
           "Deposit to #{transfer.to.nickname}"
         elsif account.individual?
-          "#{possessive(account.users.first.first_name)}"
+          "#{possessive(account.users.first.first_name)} personal account"
         end
       end
 
       def body
         if account.joint?
-          <<-EOF
+          <<~BODY
           Team #{account.team.name}
           #{transfer.to.nickname}
           #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
           Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
-        EOF
+        BODY
         elsif account.individual?
-          <<-EOF
+          <<~BODY
           #{transfer.to.nickname}
           #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
           Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
-        EOF
+        BODY
         end
       end
 

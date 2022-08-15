@@ -43,12 +43,12 @@ RSpec.describe Activity::Transfers::DepositPosted do
   describe '#process' do
     let(:joint_title) { "Deposit to #{transfer.to.nickname}" }
 
-    let(:joint_body) { <<-BRUH }
+    let(:joint_body) { <<~BODY }
       Team #{user_team.name}
       #{transfer.to.nickname}
       #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
-    Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
-    BRUH
+      Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
+    BODY
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { joint_title }
@@ -57,6 +57,24 @@ RSpec.describe Activity::Transfers::DepositPosted do
         event.meta.merge(grouping: 'transfers', team_id: account.team.id)
       end
       let(:no_rollup) { true }
+    end
+
+    context 'with an individual account' do
+      before { account.update(account_type: 'individual') }
+
+      it 'has the correct title' do
+        expect(subject.title).to eq(
+          "#{user.first_name.possessive} personal account"
+        )
+      end
+
+      it 'has the correct body' do
+        expect(subject.body).to eq(<<~BODY)
+          #{transfer.to.nickname}
+          #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
+          Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
+        BODY
+      end
     end
   end
 
