@@ -93,7 +93,12 @@ module Transactions
               ActivityEvent.create(
                 other_new_txs.map do |t|
                   {
-                    event: Activity::Transactions::NewTransaction::EVENT,
+                    event:
+                      if t.is_zeta_interest?
+                        Activity::Transactions::InterestPayout::EVENT
+                      else
+                        Activity::Transactions::NewTransaction::EVENT
+                      end,
                     user: user,
                     meta: {
                       id: t.id,

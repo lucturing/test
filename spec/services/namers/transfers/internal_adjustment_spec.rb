@@ -76,6 +76,13 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
               subject.name
             ).to eq Namers::Transfers::InternalAdjustment::INTEREST_TX_NAME
           end
+
+          it 'returns the correct name for vip subcode' do
+            ia.update(subcode: 'vip')
+            expect(
+              subject.name
+            ).to eq Namers::Transfers::InternalAdjustment::VIP_TX_NAME
+          end
         end
 
         context 'wire fee return' do

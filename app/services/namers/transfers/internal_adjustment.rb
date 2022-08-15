@@ -3,11 +3,13 @@ module Namers
     class InternalAdjustment < Base
       include ApplicationHelper
 
+      VIP_TX_NAME = 'VIP Savings boos'
       INTEREST_TX_NAME = 'Zeta Savings Boost'
 
       attr_reader :adjustment
 
       delegate :code,
+               :subcode,
                :referrer_name,
                :source,
                :referred_name,
@@ -20,7 +22,7 @@ module Namers
 
       def name
         if code == 'interest_disbursement'
-          INTEREST_TX_NAME
+          subcode == 'vip' ? VIP_TX_NAME : INTEREST_TX_NAME
         elsif code == Referrals::Payout::REFERRED_CODE
           referrer_name = source&.referral_link&.owner&.first_name
           if referrer_name

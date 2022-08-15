@@ -4,19 +4,21 @@ module Accounts
   class InterestPayout
     TYPE_CODE = 'interest_disbursement'
 
-    attr_reader :account, :amount_in_cents, :errors, :month, :year
+    attr_reader :account, :amount_in_cents, :errors, :month, :year, :subcode
 
     def initialize(
       account:,
       amount_in_cents:,
       month: 1.month.ago.month,
-      year: 1.month.ago.year
+      year: 1.month.ago.year,
+      subcode: nil
     )
       @account = account
       @creator = Admin.system_account
       @amount_in_cents = amount_in_cents
       @month = month
       @year = year
+      @subcode = subcode
       @errors = []
     end
 
@@ -64,6 +66,7 @@ module Accounts
           amount_in_cents: amount_in_cents,
           creator: Admin.system_account,
           code: TYPE_CODE,
+          subcode: subcode,
           idempotency_key:
             "#{TYPE_CODE}-#{account.class}-#{account.id}-#{month}-#{year}"
         )
