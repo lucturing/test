@@ -258,6 +258,11 @@ class Bill < ApplicationRecord
     bill_payments.for_reserve_target.any?
   end
 
+  def underfunded?
+    has_outstanding_payments_in_window? &&
+      bill_payments.for_reserve_target.any?(&:underfunded?)
+  end
+
   def cancel_upcoming_payments(user: nil)
     bill_payments
       .incomplete

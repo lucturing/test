@@ -228,6 +228,43 @@ RSpec.describe Bill, type: :model do
     end
   end
 
+  describe '#underfunded?' do
+    let!(:bill) do
+      create(
+        :bill,
+        :skip_payment_creation,
+        reserve_mode: reserve_mode,
+        creator: user,
+        account: account,
+        frequency: 'weekly',
+        day_one: Date.current.wday,
+        amount_in_cents: 123_45,
+        starts_on: Date.yesterday
+      )
+    end
+
+    let!(:upcoming_bp) do
+      create :bill_payment,
+             bill: bill,
+             amount_in_cents: 100,
+             due_date: Date.tomorrow
+    end
+
+    context 'smart reserve' do
+      let(:reserve_mode) { 'smart' }
+
+      context 'account has insufficient funds for this bills reserved payments' do
+        it 'is true' do
+          expect(bill.underfunded?).to be true
+        end
+      end
+    end
+
+    context 'flex reserve' do
+      let(:reserve_mode) { 'manual' }
+    end
+  end
+
   describe '#reserve_target_in_cents' do
     let!(:bill) do
       create(
