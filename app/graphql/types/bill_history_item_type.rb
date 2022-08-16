@@ -11,14 +11,22 @@ module Types
     field :owner_avatar_url,
           String,
           null: true,
-          description: 'The image url of the owner avatar if there is an owner'
+          description:
+            'The image url of the owner avatar if there is an owner' do
+      argument :size,
+               Integer,
+               required: false,
+               description:
+                 'Size in pixels you would like the image to render at',
+               default_value: 120
+    end
 
-    def owner_avatar_url
+    def owner_avatar_url(size:)
       case @object.item_type
       when 'bill_payment'
         @object.bill_payment.skipped_by&.profile&.avatar&.url(
-          width: 60,
-          height: 60
+          width: size,
+          height: size
         )
       when 'transaction'
         @object.tran&.owner&.profile&.avatar&.url(width: 60, height: 60)

@@ -170,8 +170,15 @@ module Types
     field :owner_avatar_url,
           String,
           null: true,
-          description: 'The image url of the owner avatar if there is an owner'
-
+          description:
+            'The image url of the owner avatar if there is an owner' do
+      argument :size,
+               Integer,
+               required: false,
+               description:
+                 'Size in pixels you would like the image to render at',
+               default_value: 120
+    end
     field :parent,
           Types::TransactionType,
           null: true,

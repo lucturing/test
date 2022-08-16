@@ -170,8 +170,8 @@ class PossibleTran < ApplicationRecord
       subaccount_id || prediction_item.source_id
   end
 
-  def owner_avatar_url
-    owner ? owner.profile&.avatar&.url(width: 60, height: 60) : nil
+  def owner_avatar_url(size: 120)
+    owner ? owner.profile&.avatar&.url(width: size, height: size) : nil
   end
 
   def is_zeta_ownership?
