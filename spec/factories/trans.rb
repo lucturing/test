@@ -101,7 +101,8 @@ FactoryBot.define do
   factory :tran do
     account { create(:account) }
     tp_id
-    occurred_at { Time.now.utc.beginning_of_day }
+    occurred_at { Time.current.beginning_of_day }
+    bank_timestamp { Time.current.beginning_of_day }
     tp_type { 'charge' }
     amount_in_cents { rand(150..100_000) }
     name { Faker::Company.name }

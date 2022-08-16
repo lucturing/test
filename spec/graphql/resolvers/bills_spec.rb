@@ -64,6 +64,7 @@ describe Resolvers::Bills do
             id
             emoji
             nextUnpaidDueDate
+            reserveTargetInCents
             associatableBillPayments(transactionId: $transactionId) {
               id
             }
@@ -79,6 +80,7 @@ describe Resolvers::Bills do
           {
             'id' => bill.id.to_s,
             'emoji' => bill.emoji,
+            'reserveTargetInCents' => bill.amount_in_cents,
             'nextUnpaidDueDate' =>
               bill.next_outstanding_bill_payment.due_date.iso8601,
             'associatableBillPayments' => [
