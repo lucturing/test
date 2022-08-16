@@ -505,7 +505,15 @@ class BillPayment < ApplicationRecord
   end
 
   def underfunded?
-    in_reserve_window? && reserved_in_cents < amount_in_cents
+    return false unless in_reserve_window?
+    return false if bill.blank?
+
+    case bill.reserve_mode
+    when Bill.reserve_modes[:smart]
+      available_smart_reserve_balance < amount_in_cents
+    when Bill.reserve_modes[:manual]
+      reserved_in_cents < amount_in_cents
+    end
   end
 
   def reserved_in_cents
@@ -514,7 +522,7 @@ class BillPayment < ApplicationRecord
     if bill.smart_reserve?
       in_reserve_window? && !skipped? ? available_smart_reserve_balance : 0
     else
-      bill.bill_reserve&.balance_in_cents || 0
+      available_flex_reserve_balance
     end
   end
 
@@ -536,13 +544,24 @@ class BillPayment < ApplicationRecord
 
   private
 
-  def available_smart_reserve_balance
-    preceding_payment_amount =
+  def preceding_payment_amount
+    @preceding_payment_amount ||=
       sibling_payments_in_reserve_window
         .select do |bp|
+          return false if bp&.bill&.manual_reserve? && bp.bill_id != bill_id
           bp.id != id && (bp.due_date != due_date || bp.created_at < created_at)
         end
         .sum(&:amount_in_cents)
+  end
+
+  def available_flex_reserve_balance
+    [
+      (bill.bill_reserve&.balance_in_cents || 0) - preceding_payment_amount,
+      0
+    ].max
+  end
+
+  def available_smart_reserve_balance
     available_to_reserve = [
       (account.balances.checking_balance || 0) - preceding_payment_amount,
       0

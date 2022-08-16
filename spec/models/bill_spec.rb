@@ -46,7 +46,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe Bill, type: :model do
+RSpec.describe Bill, :include_vault_client, type: :model do
   context 'counterparty validation' do
     it 'does not validate when autopay is false' do
       expect(build(:bill, autopay: false)).to_not(
@@ -224,6 +224,258 @@ RSpec.describe Bill, type: :model do
 
       it 'returns the next date after the paid bill' do
         expect(bill.next_unpaid_due_date).to eq(bill_payment.due_date + 1.month)
+      end
+    end
+  end
+
+  describe '#underfunded?' do
+    let!(:bill) do
+      create(
+        :bill,
+        :skip_payment_creation,
+        reserve_mode: reserve_mode,
+        creator: user,
+        account: account,
+        frequency: 'weekly',
+        day_one: Date.current.wday,
+        amount_in_cents: 123_45,
+        starts_on: Date.yesterday
+      )
+    end
+
+    let!(:upcoming_bp) do
+      create :bill_payment,
+             bill: bill,
+             account: account,
+             amount_in_cents: 100,
+             due_date: Date.tomorrow
+    end
+
+    context 'smart reserve' do
+      let(:reserve_mode) { 'smart' }
+
+      context 'account has insufficient funds for this bills reserved payments' do
+        let(:tp_account_balance) { 0 }
+
+        it 'is true' do
+          expect(bill.underfunded?).to be true
+        end
+      end
+
+      context 'account has sufficient funds for this bill with no other bills' do
+        let(:tp_account_balance) { '200.00' }
+
+        it 'is false' do
+          expect(bill.underfunded?).to be false
+        end
+      end
+
+      context 'account has sufficient funds for this bill but has other obligations' do
+        let(:tp_account_balance) { '200.00' }
+        let!(:other_bill) do
+          create(
+            :bill,
+            :skip_payment_creation,
+            reserve_mode: reserve_mode,
+            creator: user,
+            account: account,
+            frequency: 'weekly',
+            day_one: Date.current.wday,
+            amount_in_cents: 199_99,
+            starts_on: Date.yesterday
+          )
+        end
+
+        let!(:other_upcoming_bp) do
+          create :bill_payment,
+                 bill: other_bill,
+                 account: account,
+                 amount_in_cents: 199_99,
+                 due_date: Date.current
+        end
+
+        it 'is true' do
+          expect(bill.underfunded?).to be true
+        end
+      end
+
+      context 'only one bill payment is underfunded' do
+        let(:tp_account_balance) { '10.00' }
+        let!(:upcoming_bp) do
+          3.times.map do |n|
+            create :bill_payment,
+                   bill: bill,
+                   account: account,
+                   amount_in_cents: 5_00,
+                   due_date: Date.tomorrow + (n).days
+          end
+        end
+
+        it 'is true' do
+          expect(upcoming_bp.first.underfunded?).to be false
+          expect(upcoming_bp.second.underfunded?).to be false
+          expect(upcoming_bp.third.underfunded?).to be true
+          expect(bill.underfunded?).to be true
+        end
+      end
+    end
+
+    context 'flex reserve' do
+      let(:reserve_mode) { 'manual' }
+      let(:bill_reserve) { bill.bill_reserve }
+
+      context 'account has insufficient funds for this bills reserved payments' do
+        let(:tp_account_balance) { 0 }
+
+        it 'is true' do
+          expect(bill.underfunded?).to be true
+        end
+      end
+
+      context 'account has sufficient funds for this bill with no other bills, but nothing is reserved' do
+        let(:tp_account_balance) { '200.00' }
+
+        it 'is true' do
+          expect(bill.underfunded?).to be true
+        end
+      end
+
+      context 'BR subaccount has sufficient funds for this bill with no other bills' do
+        let(:tp_account_balance) { '200.00' }
+        before { bill_reserve.update!(balance_in_cents: 123_45) }
+
+        it 'is false' do
+          expect(bill.underfunded?).to be false
+        end
+      end
+
+      context 'subaccount has sufficient funds for this bill but has other obligations' do
+        let(:tp_account_balance) { '200.00' }
+
+        let!(:other_bill) do
+          create(
+            :bill,
+            :skip_payment_creation,
+            reserve_mode: 'smart',
+            creator: user,
+            account: account,
+            frequency: 'weekly',
+            day_one: Date.current.wday,
+            amount_in_cents: 199_99,
+            starts_on: Date.yesterday
+          )
+        end
+
+        let!(:other_upcoming_bp) do
+          create :bill_payment,
+                 bill: other_bill,
+                 account: account,
+                 amount_in_cents: 199_99,
+                 due_date: Date.current
+        end
+
+        before { bill_reserve.update!(balance_in_cents: 123_45) }
+
+        it 'is false' do
+          expect(bill.underfunded?).to be false
+        end
+      end
+
+      context 'only one bill payment is underfunded' do
+        let(:tp_account_balance) { '10.00' }
+        before { bill_reserve.update!(balance_in_cents: 10_00) }
+
+        let!(:upcoming_bp) do
+          3.times.map do |n|
+            create :bill_payment,
+                   bill: bill,
+                   account: account,
+                   amount_in_cents: 5_00,
+                   due_date: Date.tomorrow + (n).days
+          end
+        end
+
+        it 'is true' do
+          expect(upcoming_bp.first.underfunded?).to be false
+          expect(upcoming_bp.second.underfunded?).to be false
+          expect(upcoming_bp.third.underfunded?).to be true
+          expect(bill.underfunded?).to be true
+        end
+      end
+    end
+  end
+
+  describe '#reserve_target_in_cents' do
+    let!(:bill) do
+      create(
+        :bill,
+        :skip_payment_creation,
+        creator: user,
+        account: account,
+        frequency: 'weekly',
+        day_one: Date.current.wday,
+        amount_in_cents: 123_45,
+        starts_on: Date.yesterday
+      )
+    end
+    let!(:paid_bp) do
+      create :bill_payment,
+             :paid,
+             amount_in_cents: 29_99,
+             bill: bill,
+             due_date: 2.weeks.ago
+    end
+
+    let!(:skipped_bp) do
+      create :bill_payment,
+             :skipped,
+             amount_in_cents: 29_99,
+             bill: bill,
+             due_date: 3.weeks.ago
+    end
+
+    context 'when bill has no outstanding payments in window' do
+      let!(:bp) do
+        create :bill_payment,
+               amount_in_cents: 99_99,
+               bill: bill,
+               due_date: account.bill_reserve_window_end + 1.day
+      end
+
+      it 'returns the bills amount in cents' do
+        expect(bill.reserve_target_in_cents).to eq 123_45
+      end
+    end
+
+    context 'when bill has one payment in window' do
+      let!(:bp) do
+        create :bill_payment,
+               amount_in_cents: 99_99,
+               bill: bill,
+               due_date: account.bill_reserve_window_end - 1.day
+      end
+
+      it 'returns the outstanding payments amount in cents' do
+        expect(bill.reserve_target_in_cents).to eq 99_99
+      end
+    end
+
+    context 'when bill has multiple payments outstanding or in window' do
+      let!(:past_due_bp) do
+        create :bill_payment,
+               amount_in_cents: 25_00,
+               bill: bill,
+               due_date: 1.week.ago
+      end
+      let!(:upcoming_bp) do
+        create :bill_payment,
+               amount_in_cents: 25_00,
+               bill: bill,
+               due_date: account.bill_reserve_window_end - 1.day
+      end
+
+      it 'returns the sum of all outstanding payments amount in cents' do
+        expect(bill.reserve_target_in_cents).to eq 50_00
       end
     end
   end

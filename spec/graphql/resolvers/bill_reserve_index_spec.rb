@@ -337,77 +337,74 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
         }
       GRAPHQL
 
-    context 'bills type' do
-      let(:response) do
-        query(
-          query_string,
-          variables: {
-            account_id: account.id
-          },
-          context: context
-        )
-      end
+    let(:response) do
+      query(
+        query_string,
+        variables: {
+          account_id: account.id
+        },
+        context: context
+      )
+    end
 
-      it 'should return the expected response' do
-        expect(response.data['billReserveIndex']).to include(
-          {
-            'flexReserve' => {
-              'reserveBalanceInCents' => 400,
-              'reserveTargetInCents' => 1400,
-              'upcomingBills' => [
-                {
-                  'id' => weekly_bill.id.to_s,
-                  'nextBillPayment' => {
-                    'dueDate' =>
-                      weekly_bill.bill_payments.next_in_window.due_date.to_s,
-                    'reservedInCents' =>
-                      weekly_bill.bill_payments.next_in_window.reserved_in_cents
-                  }
+    it 'should return the expected response' do
+      expect(response.data['billReserveIndex']).to include(
+        {
+          'flexReserve' => {
+            'reserveBalanceInCents' => 400,
+            'reserveTargetInCents' => 1400,
+            'upcomingBills' => [
+              {
+                'id' => weekly_bill.id.to_s,
+                'nextBillPayment' => {
+                  'dueDate' =>
+                    weekly_bill.bill_payments.next_in_window.due_date.to_s,
+                  'reservedInCents' =>
+                    weekly_bill.bill_payments.next_in_window.reserved_in_cents
                 }
-              ]
-            },
-            'schedule' =>
-              a_collection_containing_exactly(
-                *[
-                  *weekly_bill.schedule.map do |d|
-                    {
-                      'billId' => weekly_bill.id.to_s,
-                      'dueDate' => d,
-                      'emoji' => weekly_bill.emoji,
-                      'status' => schedule_status_for[weekly_bill, d]
-                    }
-                  end,
-                  *monthly_bill.schedule.map do |d|
-                    {
-                      'billId' => monthly_bill.id.to_s,
-                      'dueDate' => d,
-                      'emoji' => monthly_bill.emoji,
-                      'status' => schedule_status_for[monthly_bill, d]
-                    }
-                  end
-                ].sort_by { |s| s['dueDate'] }
-              ),
-            'smartReserve' => {
-              'reserveBalanceInCents' => 600,
-              'reserveTargetInCents' => 600,
-              'upcomingBills' => [
-                {
-                  'id' => monthly_bill.id.to_s,
-                  'nextBillPayment' => {
-                    'dueDate' =>
-                      monthly_bill.bill_payments.next_in_window.due_date.to_s,
-                    'reservedInCents' =>
-                      monthly_bill.bill_payments.next_in_window
-                        .reserved_in_cents
+              }
+            ]
+          },
+          'schedule' =>
+            a_collection_containing_exactly(
+              *[
+                *weekly_bill.schedule.map do |d|
+                  {
+                    'billId' => weekly_bill.id.to_s,
+                    'dueDate' => d,
+                    'emoji' => weekly_bill.emoji,
+                    'status' => schedule_status_for[weekly_bill, d]
                   }
+                end,
+                *monthly_bill.schedule.map do |d|
+                  {
+                    'billId' => monthly_bill.id.to_s,
+                    'dueDate' => d,
+                    'emoji' => monthly_bill.emoji,
+                    'status' => schedule_status_for[monthly_bill, d]
+                  }
+                end
+              ].sort_by { |s| s['dueDate'] }
+            ),
+          'smartReserve' => {
+            'reserveBalanceInCents' => 600,
+            'reserveTargetInCents' => 600,
+            'upcomingBills' => [
+              {
+                'id' => monthly_bill.id.to_s,
+                'nextBillPayment' => {
+                  'dueDate' =>
+                    monthly_bill.bill_payments.next_in_window.due_date.to_s,
+                  'reservedInCents' =>
+                    monthly_bill.bill_payments.next_in_window.reserved_in_cents
                 }
-              ]
-            },
-            'totalReserveBalanceInCents' => 1000,
-            'totalReserveTargetInCents' => 2000
-          }
-        )
-      end
+              }
+            ]
+          },
+          'totalReserveBalanceInCents' => 1000,
+          'totalReserveTargetInCents' => 2000
+        }
+      )
     end
   end
 end

@@ -164,9 +164,7 @@ module Types
           null: true,
           description: 'If the ownership is personal or partner'
     def ownership
-      return 'zeta' if @object.is_zeta_ownership? || @object.zeta_ownership
-      return 'shared' unless @object&.owner_id && current_user&.id
-      current_user.id == @object.owner_id ? 'personal' : 'partner'
+      Transactions::Ownership.new(@object, current_user).ownership
     end
 
     field :owner_avatar_url,
