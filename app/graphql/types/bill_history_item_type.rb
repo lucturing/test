@@ -8,6 +8,24 @@ module Types
     field :date, GraphQL::Types::ISO8601Date, null: true
     field :amount_in_cents, Integer, null: true
     field :category, Types::CategoryType, null: true
+    field :owner_avatar_url,
+          String,
+          null: true,
+          description: 'The image url of the owner avatar if there is an owner'
+
+    def owner_avatar_url
+      case @object.item_type
+      when 'bill_payment'
+        @object.bill_payment.skipped_by&.profile&.avatar&.url(
+          width: 60,
+          height: 60
+        )
+      when 'transaction'
+        @object.tran&.owner&.profile&.avatar&.url(width: 60, height: 60)
+      else
+        nil
+      end
+    end
     field :ownership, String, null: true
     def ownership
       case @object.item_type
