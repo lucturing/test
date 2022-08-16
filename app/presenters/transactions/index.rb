@@ -4,7 +4,20 @@ module Transactions
       attr_reader :tx, :attributes
 
       # Allow TransactionType to accept field arguments
-      delegate :owner_avatar_url, to: :tx
+      delegate :owner_avatar_url,
+               :account,
+               :transfer,
+               :check_deposit,
+               :goal,
+               :card,
+               :card_events,
+               :comments,
+               :notes,
+               :bill_payment,
+               :originated_bills,
+               :owner,
+               :memories,
+               to: :tx
 
       def initialize(tx:, attributes:)
         @tx = tx
