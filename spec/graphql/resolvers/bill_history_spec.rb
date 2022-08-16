@@ -17,7 +17,12 @@ describe Resolvers::BillHistory do
            due_date: 4.days.ago,
            bill: bill
   end
-  let(:paid_tx) { paid_payment.trans.first }
+  let!(:paid_tx) do
+    paid_payment
+      .trans
+      .first
+      .tap { |tx| tx.update!(category: create(:category, name: 'apples')) }
+  end
 
   describe '#resolve' do
     let(:params) { { bill_id: bill.id } }
@@ -118,7 +123,9 @@ describe Resolvers::BillHistory do
               date
               status
               amountInCents
-              category
+              category {
+                hashtag
+              }
               ownership
             }
           }
@@ -153,7 +160,9 @@ describe Resolvers::BillHistory do
               'date' => paid_tx.bank_timestamp.to_date.iso8601,
               'status' => 'posted',
               'amountInCents' => paid_tx.amount_in_cents,
-              'category' => paid_tx.category&.name,
+              'category' => {
+                'hashtag' => '#Apples'
+              },
               'ownership' => 'shared'
             }
           ]

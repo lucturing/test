@@ -7,7 +7,7 @@ module Types
     field :status, String, null: true
     field :date, GraphQL::Types::ISO8601Date, null: true
     field :amount_in_cents, Integer, null: true
-    field :category, String, null: true
+    field :category, Types::CategoryType, null: true
     field :ownership, String, null: true
     def ownership
       case @object.item_type
