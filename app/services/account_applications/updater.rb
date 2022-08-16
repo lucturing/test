@@ -20,7 +20,7 @@ module AccountApplications
     end
 
     def response
-      @response ||= vault_client.apply_api.get(id: account_application.tp_id)
+      @response ||= account_application.tp_response
     end
 
     def store_original_status

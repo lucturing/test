@@ -119,4 +119,12 @@ class AccountApplication < ApplicationRecord
   def all_kyc_data_present?
     person_applications.all? { |pa| pa.kyc_datum.present? }
   end
+
+  def tp_response
+    @tp_response ||= vault_client.apply_api.get(id: tp_id)
+  end
+
+  def tp_data
+    @tp_data ||= tp_response&.data
+  end
 end

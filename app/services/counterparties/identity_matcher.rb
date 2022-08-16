@@ -27,6 +27,7 @@ module Counterparties
         set = {}
         set[creator.id] = scorer.scores_for(identity: owner, user: creator)
         creator.partners.map do |other_user|
+          next if other_user.fake_partner?
           set[other_user.id] =
             scorer.scores_for(identity: owner, user: other_user)
         end
