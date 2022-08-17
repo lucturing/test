@@ -8,6 +8,11 @@ module Activity
           meta['push_part']
         end
 
+        def account_application
+          @account_application =
+            Account.find_by(id: meta['account_application_id'])
+        end
+
         def title
           if push_part == 'pt_1'
             '🚨 Action Required: Account Status Pending'
@@ -30,7 +35,6 @@ module Activity
 
         def process
           return unless user&.push_tokens.present?
-          return unless user.accounts.empty?
 
           PushNotifications::Creator.new(
             user: user,
@@ -45,13 +49,14 @@ module Activity
           ).create
 
           if push_part == 'pt_3'
-            user.partners.map do |partner|
-              next unless partner.push_tokens.present?
+            account_application.users.map do |person|
+              next if person.id == user.id
+              next unless person.push_tokens.present?
               PushNotifications::Creator.new(
-                user: partner,
+                user: person,
                 title: '🚨 Action Required: Account Status Pending',
                 body:
-                  "We're reviewing your application but still need more info from #{partner.first_name}. Perhaps a gentle nudge? 😉",
+                  "We're reviewing your application but still need more info from #{user.first_name}. Perhaps a gentle nudge? 😉",
                 event: EVENT,
                 no_rollup: true,
                 meta: {
@@ -60,6 +65,10 @@ module Activity
                 priority: 'high'
               ).create
             end
+          end
+
+          def process_async
+            process
           end
         end
       end

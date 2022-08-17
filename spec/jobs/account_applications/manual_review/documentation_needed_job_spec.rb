@@ -45,10 +45,13 @@ RSpec.describe AccountApplications::ManualReview::DocumentationNeededJob,
       expect(job).to receive(:pushes).and_return(
         'pt_1' => 2.days.ago.beginning_of_day..2.days.ago.end_of_day
       )
-      expect(job).to receive(:send_push).with(
-        push_part: 'pt_1',
-        range: 2.days.ago.beginning_of_day..2.days.ago.end_of_day
-      )
+
+      expect(job).to receive(:send_push)
+        .with(
+          push_part: 'pt_1',
+          range: 2.days.ago.beginning_of_day..2.days.ago.end_of_day
+        )
+        .and_call_original
       job.perform
     end
 
@@ -57,10 +60,13 @@ RSpec.describe AccountApplications::ManualReview::DocumentationNeededJob,
       expect(job).to receive(:pushes).and_return(
         'pt_2' => 5.days.ago.beginning_of_day..5.days.ago.end_of_day
       )
-      expect(job).to receive(:send_push).with(
-        push_part: 'pt_2',
-        range: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
-      )
+
+      expect(job).to receive(:send_push)
+        .with(
+          push_part: 'pt_2',
+          range: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
+        )
+        .and_call_original
       job.perform
     end
 
@@ -69,10 +75,13 @@ RSpec.describe AccountApplications::ManualReview::DocumentationNeededJob,
       expect(job).to receive(:pushes).and_return(
         'pt_3' => 7.days.ago.beginning_of_day..7.days.ago.end_of_day
       )
-      expect(job).to receive(:send_push).with(
-        push_part: 'pt_3',
-        range: 7.days.ago.beginning_of_day..7.days.ago.end_of_day
-      )
+
+      expect(job).to receive(:send_push)
+        .with(
+          push_part: 'pt_3',
+          range: 7.days.ago.beginning_of_day..7.days.ago.end_of_day
+        )
+        .and_call_original
       job.perform
     end
   end

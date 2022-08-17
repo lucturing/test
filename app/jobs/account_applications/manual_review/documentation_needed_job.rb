@@ -18,24 +18,29 @@ module AccountApplications
       end
 
       def send_push(push_part:, range:)
-        account_app =
+        account_apps =
           AccountApplication.where(
             created_at: range,
             status: Treasury::Utils::MANUAL_REVIEW
-          )
-        needs_docs =
-          account_app.person_applications.where(awaiting_documentation: true)
-        next unless needs_docs.present?
-        needs_docs.map do |person_app|
-          ActivityEvent.create(
-            user: person_app.user,
-            event:
-              Activity::AccountApplications::ManualReview::DocumentationNeeded::EVENT,
-            meta: {
-              push_part: push_part,
-              async: true
-            }
-          )
+          ).not_archived
+
+        account_apps.map do |account_app|
+          needs_docs =
+            account_app.person_applications.where(awaiting_documentation: true)
+          next unless needs_docs.present?
+
+          needs_docs.map do |person_app|
+            ActivityEvent.create(
+              user: person_app.user,
+              event:
+                Activity::AccountApplications::ManualReview::DocumentationNeeded::EVENT,
+              meta: {
+                push_part: push_part,
+                async: true,
+                account_application_id: account_app.id
+              }
+            )
+          end
         end
       end
     end
