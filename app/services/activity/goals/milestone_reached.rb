@@ -50,9 +50,10 @@ module Activity
 
       def push_body
         if account.joint?
-          "You & #{user.partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal"
+          partners = account.users.reject { |u| u.id == user.id }
+          "#{partners.count == 1 ? 'You &' : 'You,'} #{multi_partner_name_string(partners)} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
         elsif account.individual?
-          "You’ve saved #{goal.funded_perc} of your personal #{goal.nicnkame} goal 🎉. "
+          "You’ve saved #{goal.funded_perc} of your personal #{goal.nickname} goal 🎉. "
         end
       end
 

@@ -38,10 +38,6 @@ module Activity
           TransferMailer.refunded(transfer: payment, user: user).deliver
         end
 
-        def account
-          @account ||= payment.account
-        end
-
         def body
           if account.joint?
             "The check you sent #{recipient} expired; funds have been deposited back into your Team #{account.team.name} account."

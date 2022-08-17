@@ -40,7 +40,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) do
-        "Get excited! We’re preparing team #{user_team.name}'s Zeta cards now. Look out for a white envelope over the next 7 days."
+        "Get excited! We’re preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
       end
       let(:meta) do
         {
@@ -62,7 +62,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it 'returns the correct push body' do
       expect(subject.push_body).to eq(
-        "Get excited! We’re preparing team #{user_team.name}'s Zeta cards now. Look out for a white envelope over the next 7 days."
+        "Get excited! We’re preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
       )
     end
   end
@@ -100,7 +100,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) do
-        "Get excited! We’re preparing team #{user_team.name}'s Zeta cards now. Look out for a white envelope over the next 7 days."
+        "Get excited! We’re preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
       end
       let(:meta) do
         {

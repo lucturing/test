@@ -32,7 +32,7 @@ module Activity
             meta.merge(
               grouping: 'overview',
               alert_id: alert.id,
-              team_id: user.accounts.not_closed.first.team.name
+              team_id: user.accounts.not_closed.first.team.id
             )
         ).create
 

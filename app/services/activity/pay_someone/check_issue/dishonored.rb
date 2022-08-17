@@ -38,10 +38,6 @@ module Activity
           TransferMailer.refunded(transfer: payment, user: user).deliver
         end
 
-        def account
-          @account ||= payment.account
-        end
-
         def body
           "The check you sent #{recipient} was canceled; funds have been deposited back into your account."
         end

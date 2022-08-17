@@ -23,7 +23,7 @@ module Activity
 
       def body
         if account.joint?
-          "Your #{transfer_frequency} $#{amount} transfer from Team #{possessive(account.team.name)} account was returned."
+          "Your #{transfer_frequency} $#{amount} transfer from Team #{account.team.name.possessive} account was returned."
         elsif account.present?
           "Your #{transfer_frequency} $#{amount} transfer from your personal account was returned."
         end

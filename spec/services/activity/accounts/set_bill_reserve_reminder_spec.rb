@@ -28,7 +28,7 @@ RSpec.describe Activity::Accounts::SetBillReserveReminder do
 
   describe '#process' do
     let(:joint_account_push_body) do
-      "Get ahead of the game and set up team #{user_team.name}'s Bill Reserve"
+      "Get ahead of the game and set up Team #{user_team.name.possessive} Bill Reserve"
     end
 
     it_behaves_like 'an activity that creates an alert' do

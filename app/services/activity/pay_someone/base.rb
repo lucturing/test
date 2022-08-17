@@ -12,6 +12,10 @@ module Activity
           end
       end
 
+      def account
+        @account ||= payment.account
+      end
+
       def for_pay_someone?
         if payment&.is_a?(Transfer)
           payment&.context == ::PaySomeone::Query::CONTEXT

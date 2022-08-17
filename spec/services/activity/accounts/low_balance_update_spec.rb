@@ -36,7 +36,7 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
 
     let(:expected_title) { '⚠️ Low Balance Alert' }
     let(:expected_body) do
-      "Team #{user_team.name}'s balance is under $40. Top up your account."
+      "Team #{user_team.name.possessive} balance is under $40. Top up your account."
     end
 
     before do

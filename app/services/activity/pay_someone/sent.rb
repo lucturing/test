@@ -7,7 +7,7 @@ module Activity
       def process
         return unless for_pay_someone?
 
-        payment_account
+        account
           .users
           .where.not(id: payment.creator.id)
           .each_with_index do |partner, i|
@@ -28,7 +28,7 @@ module Activity
             event: EVENT,
             source: payment,
             meta: meta.merge(grouping: 'move_money'),
-            team: payment.account.team
+            team: account.team
           )
 
         PushNotifications::Creator.new(
@@ -40,21 +40,17 @@ module Activity
             meta.merge(
               grouping: 'pay_someone',
               alert_id: alert.id,
-              team_id: payment&.account&.team&.id
+              team_id: account&.team&.id
             ),
           no_rollup: true,
           priority: 'high'
         ).create
       end
 
-      def payment_account
-        payment.account
-      end
-
       def body
-        if payment_account.joint?
-          "Your #{payment_type} payment to #{recipient} was sent from Team #{possessive(payment_account.team.name)} account."
-        elsif payment_account.individual?
+        if account.joint?
+          "Your #{payment_type} payment to #{recipient} was sent from Team #{account.team.name.possessive} account."
+        elsif account.individual?
           "Your #{payment_type} payment to #{recipient} was sent from your personal account."
         end
       end

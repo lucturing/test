@@ -84,17 +84,11 @@ module Activity
         @days_since_open ||= meta['days_since_open']
       end
 
-      private
-
-      def team_name
-        @team_name ||= account&.team&.name
-      end
-
       def title
         case days_since_open
         when 2
           if account.joint?
-            "Is team #{team_name} ready to take the plunge? 💚"
+            "Is Team #{team_name} ready to take the plunge? 💚"
           elsif account.individual?
             "Don't forget your debit card 💳"
           end
@@ -112,11 +106,11 @@ module Activity
           if account.joint?
             "🚨 Action Required: Team #{team_name} Debit Cards Pending"
           elsif account.individual?
-            "🚨 Action Required: #{account.users.first.first_name}'s Debit Card Pending"
+            "🚨 Action Required: #{user.first_name.possessive} Debit Card Pending"
           end
         when 30
           if account.joint?
-            "Team #{team_name}'s virtual cards are waiting  💳"
+            "Team #{team_name.possessive} virtual cards are waiting  💳"
           elsif account.individual?
             'Did you know? 🤔'
           end
@@ -151,7 +145,7 @@ module Activity
           'Fund your account to get your Zeta debit card.'
         when 15
           if account.joint?
-            "Fund your Zeta account and start making progress towards Team #{team_name}'s goals."
+            "Fund your Zeta account and start making progress towards Team #{team_name.possessive} goals."
           elsif account.individual?
             "Fund your Zeta account and let's make progress."
           end
@@ -178,6 +172,12 @@ module Activity
         else
           'Tap here to get started funding your Zeta account'
         end
+      end
+
+      private
+
+      def team_name
+        @team_name ||= account&.team&.name
       end
     end
   end

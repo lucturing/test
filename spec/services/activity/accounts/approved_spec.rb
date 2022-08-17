@@ -10,9 +10,13 @@ RSpec.describe Activity::Accounts::Approved do
     create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
   end
 
-  let!(:team) { create(:team, name: 'borksters') }
   let!(:account) do
-    create(:account, team: team, owners: [user, partner], account_type: 'joint')
+    create(
+      :account,
+      team: create(:team, name: 'borksters'),
+      owners: [user, partner],
+      account_type: 'joint'
+    )
   end
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
 
@@ -39,7 +43,7 @@ RSpec.describe Activity::Accounts::Approved do
     end
 
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { 'Welcome to Team  🎉' }
+      let(:title) { 'Welcome to Team borksters 🎉' }
       let(:body) do
         "We can’t wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
       end

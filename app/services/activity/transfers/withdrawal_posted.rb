@@ -22,7 +22,7 @@ module Activity
         BODY
         elsif account.individual?
           <<~BODY
-          #{possessive(account.users.first.first_name)} personal account
+          #{account.users.first.first_name.possessive} personal account
           #{transfer.to.nickname}
           #{cents_to_dollars_string(transfer.amount_in_cents)}
           Funds will be available on #{transfer.cleared_at.strftime('%b %d')}

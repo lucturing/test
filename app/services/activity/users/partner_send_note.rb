@@ -1,13 +1,17 @@
 module Activity
   module Users
     class PartnerSendNote < Activity::Base
+      include ApplicationHelper
       EVENT = 'partner_sendnote'
+
+      def body
+        partners = account.users.reject { |u| u.id == user.id }
+        "Zeta makes it easy to send #{multi_partner_name_string(partners)} a note."
+      end
 
       def process
         return unless account.present?
-        return unless account.team.members.count > 1
-
-        partner_name = user.partners.map(&:first_name).to_sentence
+        return unless account.joint?
 
         title = 'Team work makes the dream work'
 
@@ -15,7 +19,7 @@ module Activity
           Alert.create(
             user: user,
             title: title,
-            subtitle: subtitle,
+            subtitle: body,
             event: EVENT,
             expires_at: 5.days.from_now
           )
@@ -23,7 +27,7 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: title,
-          body: 'Welcome to Zeta. Your account is now open.',
+          body: body,
           event: EVENT,
           no_rollup: true,
           meta:

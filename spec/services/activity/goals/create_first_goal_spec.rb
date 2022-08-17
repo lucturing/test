@@ -20,9 +20,11 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
           }
   end
 
-  let(:joint_push_body) { "Set up Team #{user_team.name}'s first goal now." }
+  let(:joint_push_body) do
+    "Set up Team #{user_team.name.possessive} first goal now."
+  end
   let(:individual_push_body) do
-    "#{account.users.first.first_name}, set up your first goal now."
+    "#{user.first_name}, set up your first goal now."
   end
 
   let(:subject) { described_class.new(activity_event: event) }

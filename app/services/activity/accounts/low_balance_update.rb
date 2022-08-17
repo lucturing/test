@@ -48,7 +48,7 @@ module Activity
 
       def body
         if account.joint?
-          "Team #{account&.team&.name}'s balance is under $40. Top up your account."
+          "Team #{account&.team&.name.possessive} balance is under $40. Top up your account."
         elsif account.individual?
           "Your personal account's balance is under $40. Top up your account."
         end

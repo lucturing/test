@@ -1,14 +1,18 @@
 require 'rails_helper'
 require 'support/shared_examples/an_activity'
+include ApplicationHelper
 
 RSpec.describe Activity::Goals::MilestoneReached do
   let(:user_team) { create(:team) }
-  let(:account) { create(:account, :miser) }
+  let!(:account) { create(:account) }
   let!(:team_account) do
     create(:account_team, account: account, team: user_team)
   end
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
+  let!(:third_partner) { create(:user, pfm_user: create(:pfm_user)) }
+  let!(:fourth_partner) { create(:user, pfm_user: create(:pfm_user)) }
+
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let!(:goal) do
     create(
@@ -59,15 +63,18 @@ RSpec.describe Activity::Goals::MilestoneReached do
     "Congrats Team #{user_team.name} you're super savers! 👏"
   end
   let(:joint_push_body) do
-    "You & #{partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal"
+    "You & #{partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
   end
 
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
     context 'no partner first name' do
-      before { partner.pfm_user.update(first_name: nil) }
-      let(:title) { joint_push_title }
+      before do
+        partner.pfm_user.update(first_name: nil)
+        account.update(account_type: 'individual')
+      end
+      let(:title) { "You're killing those goals!👏🏽" }
       let(:body) { subject.alert_body }
 
       it_behaves_like 'an activity that creates an alert' do
@@ -97,6 +104,35 @@ RSpec.describe Activity::Goals::MilestoneReached do
           grouping: 'goals',
           alert_id: alert.id,
           team_id: user_team.id
+        )
+      end
+    end
+
+    context 'with two partners' do
+      let!(:ownership) do
+        create(:account_ownership, account: account, user: third_partner)
+      end
+      it 'returns the corect push body' do
+        partners = [partner, third_partner]
+
+        expect(subject.push_body).to eq(
+          "You, #{partner.first_name} & #{third_partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
+        )
+      end
+    end
+
+    context 'with three partners' do
+      let!(:ownership) do
+        create(:account_ownership, account: account, user: third_partner)
+      end
+      let!(:ownership_dos) do
+        create(:account_ownership, account: account, user: fourth_partner)
+      end
+      it 'returns the corect push body' do
+        partners = [partner, third_partner, fourth_partner]
+
+        expect(subject.push_body).to eq(
+          "You, #{partner.first_name}, #{third_partner.first_name} & #{fourth_partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
         )
       end
     end

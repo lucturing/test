@@ -37,13 +37,9 @@ module Activity
           TransferMailer.cashed(transfer: payment, user: user).deliver
         end
 
-        def account
-          @account ||= payment.account
-        end
-
         def body
           if account.joint?
-            "Your check payment from Team #{possessive(account.team&.name)} account to #{recipient} was cashed."
+            "Your check payment from Team #{account.team&.name.possessive} account to #{recipient} was cashed."
           elsif account.individual?
             "The check payment from your personal account to #{recipient} was cashed."
           end

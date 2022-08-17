@@ -3,8 +3,7 @@ module Activity
     class FundReminder < Activity::Base
       include ApplicationHelper
       EVENT = 'holiday_fund_reminder'
-      CURRENT_YEAR = 2022
-      NEW_YEAR = 2023
+
       TITLES = {
         dec_22: {
           title: '‘Tis the Season 🎄'
@@ -13,7 +12,7 @@ module Activity
           title: 'Ho Ho Hold onto that cash 🎅🏾'
         },
         dec_28: {
-          title: "Close out #{CURRENT_YEAR} strong 💪"
+          title: "Close out #{Time.current.year} strong 💪"
         },
         dec_31: {
           title: '🎊 Don’t wait until the ball drops..'
@@ -80,13 +79,13 @@ module Activity
         when :dec_22
           "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way."
         when :dec_24
-          "Get jolly and make your first deposit to Zeta, so you and #{partner_first_name} can spend and save smarter together in #{NEW_YEAR}."
+          "Get jolly and make your first deposit to Zeta, so you and #{partner_first_name} can spend and save smarter together in #{1.year.from_now.year}."
         when :dec_28
           "Fund your Zeta account and get those finances with #{partner_first_name} on track."
         when :dec_31
-          "Add funds to your Zeta account and get going on Team #{team_name} top goal for #{NEW_YEAR}."
+          "Add funds to your Zeta account and get going on Team #{team_name} top goal for #{1.year.from_now.year}."
         when :jan_4
-          "Fund your Zeta account to get your spending & savings automated in #{NEW_YEAR}."
+          "Fund your Zeta account to get your spending & savings automated in #{1.year.from_now.year}."
         when :jan_10
           "Fund your Zeta account and get those #NewYearNewYou finances with #{partner_first_name} on track."
         end
@@ -97,13 +96,13 @@ module Activity
         when :dec_22
           "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way."
         when :dec_24
-          "Get jolly and make your first deposit to Zeta, so you can spend and save smarter together in #{NEW_YEAR}."
+          "Get jolly and make your first deposit to Zeta, so you can spend and save smarter together in #{1.year.from_now.year}."
         when :dec_28
           'Fund your Zeta account and get those finances on track.'
         when :dec_31
-          "Add funds to your Zeta account and get going on your top goal for #{NEW_YEAR}."
+          "Add funds to your Zeta account and get going on your top goal for #{1.year.from_now.year}."
         when :jan_4
-          "Fund your Zeta account to get your spending & savings automated in #{NEW_YEAR}."
+          "Fund your Zeta account to get your spending & savings automated in #{1.year.from_now.year}."
         when :jan_10
           'Fund your Zeta account and get those #NewYearNewYou finances with on track.'
         end

@@ -35,10 +35,6 @@ module Activity
         ).create
       end
 
-      def account
-        @account ||= payment.account
-      end
-
       def body
         if account.joint?
           "There was an error with your #{amount} #{payment_type} to #{recipient} sent from your Team #{account.team.name} account."

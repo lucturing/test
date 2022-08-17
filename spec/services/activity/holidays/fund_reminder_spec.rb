@@ -21,7 +21,7 @@ RSpec.describe Activity::Holidays::FundReminder do
     )
   end
 
-  let(:new_year) { described_class::NEW_YEAR }
+  let(:new_year) { 1.year.from_now.year }
 
   let(:subject) { described_class.new(activity_event: event) }
   let(:event_meta) { { account_id: account.id } }
@@ -29,14 +29,6 @@ RSpec.describe Activity::Holidays::FundReminder do
   describe 'constants' do
     it 'has the correct value for EVENT' do
       expect(described_class::EVENT).to eq 'holiday_fund_reminder'
-    end
-
-    it 'has the correct value for CURRENT_YEAR' do
-      expect(described_class::CURRENT_YEAR).to eq 2022
-    end
-
-    it 'has the correct value for NEW_YEAR' do
-      expect(described_class::NEW_YEAR).to eq 2023
     end
   end
 
@@ -96,7 +88,7 @@ RSpec.describe Activity::Holidays::FundReminder do
       let(:event_meta) { { account_id: account.id, date_slug: :dec_28 } }
 
       it_behaves_like 'an activity that creates a push notification' do
-        let(:title) { "Close out #{described_class::CURRENT_YEAR} strong 💪" }
+        let(:title) { "Close out #{Time.current.year} strong 💪" }
         let(:body) { 'Fund your Zeta account and get those finances on track.' }
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_28' } }
         let(:no_rollup) { true }

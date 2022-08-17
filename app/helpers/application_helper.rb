@@ -78,6 +78,7 @@ module ApplicationHelper
     partners.each_with_index do |p, i|
       partner_string += i == partners.length - 1 ? ' & ' : ''
       partner_string += p.first_name
+      partner_string += ', ' if i == 0
     end
     partner_string
   end

@@ -47,9 +47,9 @@ module Activity
 
       def body
         if account.joint?
-          "Set up Team #{account&.team&.name}'s first goal now."
+          "Set up Team #{account&.team&.name.possessive} first goal now."
         elsif account.individual?
-          "#{account.users.first.first_name}, set up your first goal now."
+          "#{user.first_name}, set up your first goal now."
         end
       end
 

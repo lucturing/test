@@ -16,7 +16,7 @@ module Activity
         if account.joint?
           "Deposit to #{transfer.to.nickname}"
         elsif account.individual?
-          "#{possessive(account.users.first.first_name)} personal account"
+          "#{account.users.first.first_name.possessive} personal account"
         end
       end
 

@@ -40,7 +40,7 @@ module Activity
 
       def body
         if account.joint?
-          "Get ahead of the game and set up team #{account&.team&.name}'s Bill Reserve"
+          "Get ahead of the game and set up Team #{account&.team&.name.possessive} Bill Reserve"
         elsif account.individual?
           'Get ahead of the game and set up your personal Bill Reserve.'
         end

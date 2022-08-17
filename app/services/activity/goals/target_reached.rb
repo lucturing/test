@@ -52,7 +52,22 @@ module Activity
 
       def push_body
         if account.joint?
-          "#{You or team_member} deposited {$X} to {goal} which means you’ve reached your goal! "
+          last_credit =
+            goal
+              .ledger_items
+              .where.not(credit_amount_in_cents: 0)
+              .order(:created_at)
+              .last
+
+          amount = last_credit.credit_amount_in_cents
+          who_credited =
+            if last_credit&.source&.transfer
+              last_credit.source.transfer.creator
+            else
+              last_credit&.source&.owner
+            end
+
+          "#{who_credited ? who_credited.first_name : 'Your team'} deposited #{cents_to_dollars_string(amount)} to #{goal.nickname} which means you've reached your goal!"
         elsif account.individual?
           "You hit your personal #{goal.nickname} goal. Nice work!"
         end
