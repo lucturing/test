@@ -59,7 +59,7 @@ module Activity
               .order(:created_at)
               .last
 
-          amount = last_credit.credit_amount_in_cents
+          amount = last_credit&.credit_amount_in_cents
           who_credited =
             if last_credit&.source&.transfer
               last_credit.source.transfer.creator
