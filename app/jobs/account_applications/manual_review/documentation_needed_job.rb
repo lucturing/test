@@ -21,7 +21,8 @@ module AccountApplications
         account_apps =
           AccountApplication.where(
             created_at: range,
-            status: Treasury::Utils::MANUAL_REVIEW
+            status: Treasury::Utils::MANUAL_REVIEW,
+            account_id: nil
           ).not_archived
 
         account_apps.map do |account_app|
