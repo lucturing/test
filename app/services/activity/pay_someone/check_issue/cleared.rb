@@ -39,7 +39,7 @@ module Activity
 
         def body
           if account.joint?
-            "Your check payment from Team #{account.team&.name.possessive} account to #{recipient} was cashed."
+            "Your check payment from Team #{account&.team&.name&.possessive} account to #{recipient} was cashed."
           elsif account.individual?
             "The check payment from your personal account to #{recipient} was cashed."
           end
