@@ -76,10 +76,10 @@ module ApplicationHelper
     partner_string = ''
 
     partners.each_with_index do |p, i|
-      partner_string += i == partners.length - 1 ? ' & ' : ''
+      partner_string += ', ' if i == 1 && partners.length > 2
+      partner_string += ' & ' if partners.length - 1 == i
       partner_string += p.first_name
-      partner_string += ', ' if i == 0
     end
-    partner_string
+    partner_string.squish
   end
 end
