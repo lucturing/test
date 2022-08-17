@@ -52,7 +52,8 @@ module Types
     def bill_payments_for_reserve_list
       app_version_supports_past_bill_payments =
         Users::AppVersionGate.new(
-          required_version: BILL_HISTORY_MINIMUM_APP_VERSION,
+          required_version:
+            BillReservePresenter::BILL_HISTORY_MINIMUM_APP_VERSION,
           user_version: current_app_version
         ).access_permitted?
 
