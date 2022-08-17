@@ -10,7 +10,9 @@ module Activity
 
         def account_application
           @account_application ||=
-            AccountApplication.find_by(id: meta['account_application_id'])
+            user.account_applications.find_by(
+              id: meta['account_application_id']
+            )
         end
 
         def title
