@@ -3,8 +3,6 @@ require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::AccountApplications::ManualReview::DocumentationNeeded do
   let(:user) { create(:user, :with_partner) }
-  let(:an_unrelated_account) { create(:account) }
-  let(:an_unrelated_user) { an_unrelated_account.users.first }
 
   let(:event) do
     ActivityEvent.new(
@@ -29,18 +27,6 @@ RSpec.describe Activity::AccountApplications::ManualReview::DocumentationNeeded 
     it 'does nothing if the user has no push tokens' do
       expect(PushNotifications::Creator).to_not receive(:new)
       subject.process
-    end
-
-    context 'user who already has an account' do
-      before do
-        event.update(user: an_unrelated_user)
-        allow(an_unrelated_user).to receive(:push_tokens).and_return(['1234'])
-      end
-
-      it 'wont generate a push notification' do
-        expect(PushNotifications::Creator).to_not receive(:new)
-        subject.process
-      end
     end
 
     context 'user with push tokens' do
