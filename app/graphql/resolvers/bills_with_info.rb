@@ -91,7 +91,7 @@ module Resolvers
                   frequency: 'monthly',
                   id: id,
                   name: bi['name'],
-                  next_bill_payment_in_window: bp,
+                  next_outstanding_bill_payment: bp,
                   source: nil,
                   counterparty: nil,
                   upcoming_or_uncashed_bill_payments: [bp],

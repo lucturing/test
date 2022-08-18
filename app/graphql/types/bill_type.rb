@@ -84,7 +84,7 @@ module Types
     field :next_bill_payment,
           Types::BillPaymentType,
           null: true,
-          method: :next_bill_payment_in_window
+          method: :next_outstanding_bill_payment
     field :next_unpaid_due_date, GraphQL::Types::ISO8601Date, null: true
     field :next_autopay_bill_payment, Types::BillPaymentType, null: true
     field :bill_payment_for_transaction, Types::BillPaymentType, null: true do
