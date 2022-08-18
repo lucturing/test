@@ -74,7 +74,12 @@ module Counterparties
         Counterparties::ManualVerificationReminderJob
           .set(
             wait_until:
-              BankingDaysFrom.new(from: Time.current, days_to_add: 1).calculate
+              (
+                BankingDaysFrom
+                  .new(from: Time.current, days_to_add: 1)
+                  .calculate
+                  .beginning_of_day + 5.hours
+              )
           )
           .perform_later(id: cp.id)
       end
