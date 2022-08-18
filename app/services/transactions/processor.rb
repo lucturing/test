@@ -43,7 +43,7 @@ module Transactions
       cards.map do |card|
         next if card.trans.empty?
         last_card_tran_timestamp =
-          card.trans.order(occured_at: :desc).first.occurred_at
+          card.trans.order(occurred_at: :desc).first.occurred_at
         unless last_card_tran_timestamp.nil?
           card.update(last_transaction_at: last_card_tran_timestamp)
         end
