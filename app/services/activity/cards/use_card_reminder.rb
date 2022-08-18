@@ -4,7 +4,7 @@ module Activity
       EVENT = 'use_card_reminder'
 
       def card
-        @card ||= Card.find_by(id: meta['id'])
+        @card ||= user.cards.find_by(id: meta['id'])
       end
 
       def process

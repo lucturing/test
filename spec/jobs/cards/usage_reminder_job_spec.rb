@@ -18,11 +18,11 @@ RSpec.describe Cards::UsageReminderJob, type: :job do
 
   it 'creates an activity event for all cards created 10 days ago with no transactions' do
     not_yet_card = create(:card, status: 'active', created_at: 9.days.ago) # should have an alert created
-    card = create(:card, created_at: 20.days.ago, status: 'active') # a little overlap
+    card = create(:card, created_at: 30.days.ago, status: 'active') # a little overlap
     card2 =
       create(
         :card,
-        created_at: 20.days.ago,
+        created_at: 30.days.ago,
         status: 'active',
         last_transaction_at: 2.days.ago
       )

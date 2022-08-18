@@ -1,6 +1,6 @@
 module Cards
   class UsageReminderJob < ActiveJob::Base
-    DAYS_AGO = 20
+    DAYS_AGO = 30
     queue_as :low
 
     # modification only cards activated 10 days ago with no transaction
