@@ -150,8 +150,4 @@ class Card < ApplicationRecord
   def tp_data
     vault_client.card_api.get(id: tp_id)&.data
   end
-
-  def mark_last_transaction(transaction:)
-    update(last_transaction_at: transaction.display_date)
-  end
 end
