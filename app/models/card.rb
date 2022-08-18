@@ -59,6 +59,7 @@ class Card < ApplicationRecord
   belongs_to :card_product, optional: true
   has_many :card_events
   has_many :limit_restrictions, as: :limited_object
+  has_many :trans
 
   delegate :vault_client, to: :account
 
@@ -148,5 +149,9 @@ class Card < ApplicationRecord
 
   def tp_data
     vault_client.card_api.get(id: tp_id)&.data
+  end
+
+  def mark_last_transaction(transaction:)
+    update(last_transaction_at: transaction.display_date)
   end
 end
