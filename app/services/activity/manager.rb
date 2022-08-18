@@ -18,7 +18,6 @@ module Activity
       birthday: Activity::Users::Birthday,
       book_transfer_processed: Activity::Transfers::BookProcessed,
       card_activated: Activity::Cards::Activated,
-      card_awaiting_activation: Activity::Cards::RemindToActivate,
       card_damaged: Activity::Cards::Damaged,
       card_declined: Activity::CardEvents::Decline,
       card_frozen: Activity::Cards::Frozen,
