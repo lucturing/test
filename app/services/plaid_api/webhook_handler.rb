@@ -62,7 +62,7 @@ module PlaidApi
            ]
          )
         counterparty.update(linked: false)
-      elsif e == 'ITEM_NOT_SUPPORTED'
+      elsif e.in?(%w[ITEM_NOT_SUPPORTED INSUFFICIENT_CREDENTIALS])
         counterparty.update(linked: false, deleted_at: Time.now.utc)
       else
         Raven.capture_message("Unimplemented Item Webhook Error Code: #{e}")
