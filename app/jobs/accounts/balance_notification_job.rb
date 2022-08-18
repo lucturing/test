@@ -2,31 +2,33 @@ module Accounts
   class BalanceNotificationJob < ActiveJob::Base
     queue_as :low
 
-    def perform(account_id: nil, user_id: nil)
-      if account_id && user_id
-        user = User.find(user_id)
-        account = user.accounts.find_by(id: account_id)
-        if account && user
-          BalanceNotifier.new(account: account, user: user).process
-        end
+    def perform(user_id: nil)
+      if user_id
+        user = User.find_by(id: user_id)
+        return unless user
+        ActivityEvent.create(
+          event: Activity::Accounts::BalanceUpdate::EVENT,
+          user: user,
+          meta: {
+            async: true
+          }
+        )
       else
-        Account.not_pending_closure.find_each do |a|
-          a
-            .users
-            .where(push_balance_updates: true)
-            .map do |user|
-              BalanceNotificationJob
-                .set(
-                  wait_until:
-                    DateTime.parse(
-                      "#{Date.current} 8:30:00 #{
-                        user.formatted_timezone || 'Pacific Time (US & Canada)'
-                      }"
-                    )
-                )
-                .perform_later(account_id: a.id, user_id: user.id)
-            end
-        end
+        User
+          .joins(:accounts)
+          .where(push_balance_updates: true, accounts: { closed_at: nil })
+          .find_each do |user|
+            BalanceNotificationJob
+              .set(
+                wait_until:
+                  DateTime.parse(
+                    "#{Date.current} 8:30:00 #{
+                      user.formatted_timezone || 'Pacific Time (US & Canada)'
+                    }"
+                  )
+              )
+              .perform_later(user_id: user.id)
+          end
       end
     end
   end

@@ -6,6 +6,7 @@ module Activity
 
     def initialize(activity_event:)
       @activity_event = activity_event
+      after_initialize if respond_to?(:after_initialize)
     end
 
     def process
