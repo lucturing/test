@@ -373,5 +373,17 @@ RSpec.describe Transfers::Handlers::Ach do
       expect(xfer.tp_id).to eq 'good_treasury_id'
       expect(xfer.processed_at).to_not eq nil
     end
+
+    it 'generates an activity for a funding transfer thats successful' do
+      xfer.update(
+        is_account_funding_transfer: true,
+        from: xfer.to,
+        to: xfer.from
+      )
+      expect { subject.handle_response(good_mock_response) }.to change(
+        ActivityEvent,
+        :count
+      ).by(1)
+    end
   end
 end
