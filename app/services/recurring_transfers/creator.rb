@@ -73,16 +73,20 @@ module RecurringTransfers
             end
           end
 
-          if !no_notify && obj.creator.partner &&
+          partners = obj.account.users.reject { |u| obj.creator.id == u.id }
+
+          if !no_notify && !partners.empty? &&
                (from_type == 'Goal' || to_type == 'Goal')
-            ActivityEvent.create(
-              event: Activity::Goals::RecurringTransferCreated::EVENT,
-              user: obj.creator.partner,
-              meta: {
-                id: to_type == 'Goal' ? to_id : from_id,
-                recurring_transfer_id: obj.id
-              }
-            )
+            partners.map do |partner|
+              ActivityEvent.create(
+                event: Activity::Goals::RecurringTransferCreated::EVENT,
+                user: partner,
+                meta: {
+                  id: to_type == 'Goal' ? to_id : from_id,
+                  recurring_transfer_id: obj.id
+                }
+              )
+            end
           end
         end
       end

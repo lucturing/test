@@ -119,6 +119,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Cards::Unfrozen
     end
 
+    it 'has the correct processor for card_attrition' do
+      expect(
+        Activity::Manager::PROCESSORS[:card_attrition]
+      ).to eq Activity::Cards::Attrition
+    end
+
     it 'has the correct processor for category_tracking_warning' do
       expect(
         Activity::Manager::PROCESSORS[:category_tracking_warning]

@@ -7,17 +7,6 @@ module Activity
       def process
         return unless for_pay_someone?
 
-        payment_account
-          .users
-          .where.not(id: payment.creator.id)
-          .each_with_index do |partner, i|
-            ActivityEvent.create(
-              user: partner,
-              event: Activity::PaySomeone::PartnerSent::EVENT,
-              meta: meta
-            )
-          end
-
         title = 'Your payment was sent'
         alert_body =
           "Your #{payment_type} payment to #{recipient} was sent#{for_check_issue ? ' and funds were auto-deducted' : ''}."
