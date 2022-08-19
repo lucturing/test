@@ -28,14 +28,19 @@ module Transfers
       def record_activity
         case xfer.context
         when PaySomeone::Query::CONTEXT
-          ActivityEvent.create(
-            user: xfer.creator,
-            event: Activity::PaySomeone::Returned::EVENT,
-            meta: {
-              id: xfer.id,
-              source_type: 'transfer'
-            }
-          )
+          xfer
+            .account
+            .users
+            .each do |user|
+              ActivityEvent.create(
+                user: user,
+                event: Activity::PaySomeone::Returned::EVENT,
+                meta: {
+                  id: xfer.id,
+                  source_type: 'transfer'
+                }
+              )
+            end
         else
           ActivityEvent.create(
             user: xfer.creator,
@@ -45,6 +50,7 @@ module Transfers
             }
           )
         end
+
         AccountLockChecker.new(xfer: xfer).process
       end
     end

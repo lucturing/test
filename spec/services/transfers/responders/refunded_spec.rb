@@ -45,6 +45,10 @@ RSpec.describe Transfers::Responders::Refunded do
       )
     end
 
+    it 'creates an activty event for each user' do
+      expect { subject.process }.to change { ActivityEvent.count }.by(2)
+    end
+
     context 'dishonor on you, dishonor on your cow' do
       before { transfer.update!(status: 'dishonored') }
 

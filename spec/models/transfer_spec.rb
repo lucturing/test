@@ -714,12 +714,18 @@ RSpec.describe Transfer, type: :model do
       expect { subject.save }.to_not change(ActivityEvent, :count)
     end
 
-    it 'creates an activity event for the partner when expected' do
+    it 'creates an activity event for each partner when expected',
+       focus: true do
       subject.skip_notifications = true
       subject.save
       subject.skip_notifications = false
       evt = subject.notify_creator_partner
-      expect(evt.event).to eq Activity::Transfers::Scheduled::EVENT
+
+      binding.pry
+
+      evt.each do |evt|
+        expect(evt.event).to eq Activity::Transfers::Scheduled::EVENT
+      end
       expect(evt.user).to eq partner
       expect(evt.meta).to eq({ 'id' => subject.id, 'async' => true })
     end

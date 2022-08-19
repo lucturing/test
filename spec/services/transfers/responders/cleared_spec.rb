@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe Transfers::Responders::Cleared do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
+  let(:partner) { account.users.second }
   let(:counterparty) do
     create(:counterparty, :check, creator: user, name: 'Ya Mom')
   end
@@ -29,7 +30,7 @@ RSpec.describe Transfers::Responders::Cleared do
   end
 
   describe '#process' do
-    it 'generates the correct activity event for the transfer creator' do
+    it 'generates the correct activity event for account owners' do
       expect(
         user.activity_events.find_by(
           event: Activity::PaySomeone::CheckIssue::Cleared::EVENT
@@ -43,6 +44,10 @@ RSpec.describe Transfers::Responders::Cleared do
       expect(evt.meta).to eq(
         { id: transfer.id, source_type: 'transfer' }.stringify_keys
       )
+    end
+
+    it 'creates an activty event for each user' do
+      expect { subject.process }.to change { ActivityEvent.count }.by(2)
     end
   end
 end

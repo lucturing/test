@@ -372,19 +372,21 @@ class Transfer < ApplicationRecord
   def notify_creator_partner
     return if skip_notifications
     return if from_internal_adjustment?
+    return if internal_book?
     return unless persisted?
-    return unless creator.partner && !internal_book?
 
-    evt =
-      ActivityEvent.new(
+    account.users.each do |user|
+      next if user.id == creator.id
+
+      ActivityEvent.create(
         event: Activity::Transfers::Scheduled::EVENT,
-        user: creator.partner,
+        user: user,
         meta: {
           id: id,
           async: true
         }
       )
-    evt if evt.save
+    end
   end
 
   def eligible_for_predictive?

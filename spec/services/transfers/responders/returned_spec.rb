@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe Transfers::Responders::Returned do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
+  let(:user) { account.users.second }
+
   let(:counterparty) do
     create(:counterparty, creator: user, name: 'Bank of Kev')
   end
@@ -60,7 +62,7 @@ RSpec.describe Transfers::Responders::Returned do
     end
 
     context 'for normal ach' do
-      it 'generates the correct activity event for the transfer creator' do
+      it 'generates the correct activity events' do
         expect(
           user.activity_events.find_by(
             event: Activity::Transfers::Returned::EVENT
@@ -72,6 +74,10 @@ RSpec.describe Transfers::Responders::Returned do
             event: Activity::Transfers::Returned::EVENT
           )
         expect(evt.meta).to eq({ id: transfer.id }.stringify_keys)
+      end
+
+      it 'generates an activity event for the initiator and for the partner' do
+        expect { subject.process }.to change { ActivityEvent.count }.by(2)
       end
     end
 
@@ -92,6 +98,10 @@ RSpec.describe Transfers::Responders::Returned do
         expect(evt.meta).to eq(
           { id: transfer.id, source_type: 'transfer' }.stringify_keys
         )
+      end
+
+      it 'generates an activity event for each account owner' do
+        expect { subject.process }.to change { ActivityEvent.count }.by(2)
       end
     end
 

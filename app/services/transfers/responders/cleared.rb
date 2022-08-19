@@ -12,14 +12,20 @@ module Transfers
                  xfer.creator.is_a?(User)
           return
         end
-        ActivityEvent.create(
-          user: xfer.creator,
-          event: Activity::PaySomeone::CheckIssue::Cleared::EVENT,
-          meta: {
-            id: xfer.id,
-            source_type: 'transfer'
-          }
-        )
+
+        xfer
+          .account
+          .users
+          .each do |user|
+            ActivityEvent.create(
+              user: user,
+              event: Activity::PaySomeone::CheckIssue::Cleared::EVENT,
+              meta: {
+                id: xfer.id,
+                source_type: 'transfer'
+              }
+            )
+          end
       end
     end
   end
