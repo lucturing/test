@@ -98,13 +98,10 @@ module Types
     field :source, Types::Union::BillSourceType, null: true
 
     field :counterparty, Types::CounterpartyType, null: true
-    field :next_bill_payment, Types::BillPaymentType, null: true
-    def next_bill_payment
-      @object.bill_payments.try(
-        :next_in_window,
-        timezone: current_user.timezone || User::DEFAULT_TIMEZONE
-      )
-    end
+    field :next_bill_payment,
+          Types::BillPaymentType,
+          null: true,
+          method: :next_outstanding_bill_payment
     field :next_unpaid_due_date, GraphQL::Types::ISO8601Date, null: true
     field :next_autopay_bill_payment, Types::BillPaymentType, null: true
     field :bill_payment_for_transaction, Types::BillPaymentType, null: true do
