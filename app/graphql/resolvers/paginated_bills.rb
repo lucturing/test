@@ -15,18 +15,10 @@ module Resolvers
     )
       return nil unless current_user
 
-      user_account_ids = current_user.accounts.pluck(:id)
-      account_ids_to_query =
-        if account_ids.present?
-          account_ids.select { |id| id.to_i.in?(user_account_ids) }
-        else
-          user_account_ids
-        end
-
       bills =
-        ::Bill
-          .where(account_id: account_ids_to_query, reserve_mode: reserve_mode)
-          .not_deleted
+        Resolvers::Bills
+          .new(object: nil, field: nil, context: { current_user: current_user })
+          .resolve(account_ids: account_ids, reserve_mode: reserve_mode)
           .paginate(page: page, per_page: per_page)
 
       OpenStruct.new(
