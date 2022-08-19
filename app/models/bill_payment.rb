@@ -114,7 +114,7 @@ class BillPayment < ApplicationRecord
   # All Bill payments, regardless of paid/unpaid/errored/canceled
   #  status in the parent account's bill reserve window.
   scope :in_reserve_window,
-        ->(timezone: BillReservePresenter::DEFAULT_TIMEZONE) {
+        ->(timezone: nil) {
           joins(:account).where(
             <<~SQL,
             due_date BETWEEN 
@@ -126,12 +126,12 @@ class BillPayment < ApplicationRecord
           SQL
             Time
               .current
-              .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
+              .in_time_zone(timezone || User::DEFAULT_TIMEZONE)
               .to_date,
             EXPIRATION_GRACE_PERIOD,
             Time
               .current
-              .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
+              .in_time_zone(timezone || User::DEFAULT_TIMEZONE)
               .to_date
           )
         }
@@ -144,18 +144,16 @@ class BillPayment < ApplicationRecord
   #  total $ target to satisfy all unpaid payments in
   #  their bill reserve window
   scope :for_reserve_target,
-        ->(timezone: BillReservePresenter::DEFAULT_TIMEZONE) {
-          in_reserve_window(timezone: timezone).outstanding
+        ->(timezone: nil) {
+          in_reserve_window(timezone: timezone || User::DEFAULT_TIMEZONE)
+            .outstanding
         }
 
   # Bill payments that will be shown to users viewing their
   #  upcoming bill payments in their Bill Reserve
   scope :for_reserve_list,
-        ->(
-          include_skipped: true,
-          timezone: BillReservePresenter::DEFAULT_TIMEZONE
-        ) {
-          in_reserve_window(timezone: timezone)
+        ->(include_skipped: true, timezone: nil) {
+          in_reserve_window(timezone: timezone || User::DEFAULT_TIMEZONE)
             .not_canceled
             .unpaid
             .where(
@@ -530,9 +528,7 @@ class BillPayment < ApplicationRecord
     account.bill_reserve_window.cover? due_date
   end
 
-  def sibling_payments_in_reserve_window(
-    timezone: BillReservePresenter::DEFAULT_TIMEZONE
-  )
+  def sibling_payments_in_reserve_window(timezone: User::DEFAULT_TIMEZONE)
     @sibling_payments_in_reserve_window ||=
       account
         .bill_payments
