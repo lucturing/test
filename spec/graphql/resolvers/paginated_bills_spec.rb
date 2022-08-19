@@ -47,7 +47,7 @@ describe Resolvers::PaginatedBills do
     end
 
     context 'when filtering by reserve mode' do
-      it 'defautls to smart reserve bills' do
+      it 'defaults to smart reserve bills' do
         expect(subject.resolve.bills.to_a).to eq [bill]
       end
 
@@ -55,6 +55,65 @@ describe Resolvers::PaginatedBills do
         expect(subject.resolve(reserve_mode: 'manual').bills.to_a).to eq [
              flex_bill
            ]
+      end
+
+      context 'with multiple pages of bills' do
+        let!(:bill) do
+          create(
+            :bill,
+            :skip_payment_creation,
+            creator: user,
+            account: account,
+            day_one: 1,
+            frequency: 'monthly',
+            starts_on: Date.current
+          )
+        end
+
+        let!(:another_bill) do
+          create(
+            :bill,
+            :skip_payment_creation,
+            creator: user,
+            account: account,
+            day_one: 1,
+            frequency: 'monthly',
+            starts_on: Date.current
+          )
+        end
+        let!(:other_bill) do
+          create(
+            :bill,
+            :skip_payment_creation,
+            creator: user,
+            account: account,
+            day_one: 1,
+            frequency: 'monthly',
+            starts_on: Date.current
+          )
+        end
+        let!(:bp1) do
+          create :bill_payment, bill: bill, due_date: 5.days.from_now
+        end
+        let!(:bp1) do
+          create :bill_payment, bill: bill, due_date: 5.days.from_now
+        end
+
+        let!(:bp2) do
+          create :bill_payment, bill: another_bill, due_date: 1.day.from_now
+        end
+
+        let!(:bp3) do
+          create :bill_payment, bill: other_bill, due_date: 3.days.from_now
+        end
+
+        it 'orders by next due date' do
+          expect(subject.resolve(page: 1, per_page: 2).bills.to_a).to eq [
+               another_bill,
+               other_bill
+             ]
+          expect(subject.resolve(page: 2, per_page: 2).bills.to_a).to eq [bill]
+        end
       end
     end
   end

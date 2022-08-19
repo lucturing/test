@@ -85,7 +85,7 @@ class Bill < ApplicationRecord
   end
   has_one :bill_reserve
   has_one :next_outstanding_bill_payment,
-          -> { outstanding.order(due_date: :asc) },
+          -> { outstanding.order(due_date: :asc).limit(1) },
           class_name: BillPayment.name
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS

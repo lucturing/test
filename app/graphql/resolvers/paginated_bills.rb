@@ -19,12 +19,13 @@ module Resolvers
         Resolvers::Bills
           .new(object: nil, field: nil, context: { current_user: current_user })
           .resolve(account_ids: account_ids, reserve_mode: reserve_mode)
-          .paginate(page: page, per_page: per_page)
+          .joins(:next_outstanding_bill_payment)
+          .order('bill_payments.due_date, bills.created_at')
 
       OpenStruct.new(
         page: page,
         per_page: per_page,
-        bills: bills,
+        bills: bills.paginate(page: page, per_page: per_page),
         total: bills.count
       )
     end
