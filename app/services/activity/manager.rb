@@ -43,6 +43,7 @@ module Activity
       first_ach_deposit_posted: Activity::Transfers::FirstDepositPosted,
       first_ach_deposit_processed: Activity::Transfers::FirstDepositProcessed,
       funding_transfer_canceled: Activity::Accounts::FundingTransferCanceled,
+      funding_ach_processed: Activity::Transfers::FundingAchProcessed,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
