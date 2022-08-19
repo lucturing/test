@@ -55,7 +55,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
           expect(subject.push_events.last).to have_attributes(
             user: user,
             event: 'balance_update',
-            title: "#{subject.todays_greeting} Simon",
+            title: "#{subject.send(:todays_greeting)} Simon",
             body: 'Your available to spend balance is $100.00.'
           )
         end
@@ -128,7 +128,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
           expect(subject.push_events.last).to have_attributes(
             user: user,
             event: 'balance_update',
-            title: "#{subject.todays_greeting} Simon",
+            title: "#{subject.send(:todays_greeting)} Simon",
             body:
               "Your available to spend balances are\nHoneybadgers: $100.00\nIt's a-me!: $200.00"
           )
@@ -158,7 +158,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
           expect(jt).to have_attributes(
             user: user,
             event: 'balance_update',
-            title: "#{subject.todays_greeting} Simon",
+            title: "#{subject.send(:todays_greeting)} Simon",
             body: 'Your available to spend balance is $100.00.'
           )
         end
@@ -189,25 +189,47 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
           jt = subject.push_events.select { |p| p.meta['account_id'].nil? }[0]
           expect(ind).to have_attributes(
             user: user,
-            event: 'low_balance_update',
-            title: '⚠️ Low Balance Alert',
-            body:
-              "Your personal account's balance is under $40. Top up your account."
+            event: 'low_bill_reserve_update',
+            title: 'Action Recommended: Low bill reserve 🚨',
+            body: "Add more funds to your personal account's reserve."
           )
           expect(jt).to have_attributes(
             user: user,
             event: 'balance_update',
-            title: "#{subject.todays_greeting} Simon",
+            title: "#{subject.send(:todays_greeting)} Simon",
             body: 'Your available to spend balance is $100.00.'
           )
         end
       end
-    end
 
-    context 'user with two joint accounts' do
-    end
+      context 'and the joint is healthy and the individual is overdrawn' do
+        before { individual.update(last_available_balance: -10) }
 
-    context 'user with a closed account and an open account' do
+        it 'creates the proper notification' do
+          expect { subject.process }.to change(PushEvent, :count).by(2)
+          expect(subject.push_events.count).to eq 2
+          ind =
+            subject.push_events.select do |p|
+              p.meta['account_id'] == individual.id
+            end[
+              0
+            ]
+          jt = subject.push_events.select { |p| p.meta['account_id'].nil? }[0]
+          expect(ind).to have_attributes(
+            user: user,
+            event: 'overdrawn_reminder',
+            title: '⚠️ Alert: Negative account balance',
+            body:
+              'Please transfer $0.10 into your account to bring your account positive. If you need help, message your Concierge.'
+          )
+          expect(jt).to have_attributes(
+            user: user,
+            event: 'balance_update',
+            title: "#{subject.send(:todays_greeting)} Simon",
+            body: 'Your available to spend balance is $100.00.'
+          )
+        end
+      end
     end
   end
 end

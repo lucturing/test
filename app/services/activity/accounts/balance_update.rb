@@ -34,7 +34,24 @@ module Activity
                   :balance_presenters,
                   :push_events
 
-      def after_initialize
+      def process_async
+        Activity::AsyncProcessJob.perform_later(activity_event_id: id)
+      end
+
+      def process
+        collect_objects
+        return unless user.push_balance_updates && balance_presenters.present?
+
+        send_overdrawns if overdrawn_presenters.present?
+        send_low_balances if low_balance_presenters.present?
+        send_low_brs if low_br_presenters.present?
+
+        send_normal_update if normal_presenters.present?
+      end
+
+      private
+
+      def collect_objects
         @push_events = []
         @balance_presenters =
           user
@@ -62,20 +79,6 @@ module Activity
             @normal_presenters << bp
           end
         end
-      end
-
-      def process_async
-        Activity::AsyncProcessJob.perform_later(activity_event_id: id)
-      end
-
-      def process
-        return unless user.push_balance_updates && balance_presenters.present?
-
-        send_overdrawns if overdrawn_presenters.present?
-        send_low_balances if low_balance_presenters.present?
-        send_low_brs if low_br_presenters.present?
-
-        send_normal_update if normal_presenters.present?
       end
 
       def send_overdrawns
