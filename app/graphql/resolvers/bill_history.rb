@@ -12,7 +12,10 @@ module Resolvers
       bill = current_user.bills.find_by(id: bill_id)
       return nil unless bill
 
-      history = ::BillHistoryItem.where(bill: bill)
+      history =
+        ::BillHistoryItem
+          .where(bill: bill)
+          .past_due(timezone: current_user.timezone)
       items = history.paginate(page: page, per_page: per_page)
       total = history.count
 

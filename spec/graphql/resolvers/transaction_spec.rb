@@ -78,6 +78,7 @@ describe Resolvers::Transaction do
             occurredAt
             merchantHoldExpiresAt
             ownership
+            ownerAvatarUrl
             pending
             transfer {
               id
@@ -108,6 +109,30 @@ describe Resolvers::Transaction do
       query(query_string, variables: { id: posted.id }, context: context)
     end
 
+    context 'user has an avatar' do
+      let(:query_string) { <<-GRAPHQL }
+        query transaction($id: ID!) {
+          transaction(id: $id) {
+            ownerAvatarUrl(size: 666)
+          }
+        }
+      GRAPHQL
+
+      before do
+        posted.update(owner: user)
+        posted.owner.profile.update!(
+          avatar: create(:asset, key: 'something.png')
+        )
+      end
+
+      it 'should return the expected response' do
+        t = OpenStruct.new(response.data['transaction'])
+        expect(t).to have_attributes(
+          ownerAvatarUrl: a_string_matching('^https://.+resize:fit:666:666.+')
+        )
+      end
+    end
+
     it 'should return the expected response' do
       t = OpenStruct.new(response.data['transaction'])
       expect(t.id).to eq posted.id.to_s
@@ -126,6 +151,7 @@ describe Resolvers::Transaction do
       expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
       expect(t.merchantHoldExpiresAt).to be nil
       expect(t.ownership).to eq 'shared'
+      expect(t.ownerAvatarUrl).to be nil
       expect(t.pending).to eq false
       expect(t.transfer).to eq nil
       expect(t.transferCompletionEstimate).to eq nil

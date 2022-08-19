@@ -4,6 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::BillHistory do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let!(:pardner) { account.users.last }
   let(:bill) { create :bill, creator: user, account: account }
   let(:ctx) { { current_user: user } }
 
@@ -17,7 +18,19 @@ describe Resolvers::BillHistory do
            due_date: 4.days.ago,
            bill: bill
   end
-  let(:paid_tx) { paid_payment.trans.first }
+  let!(:paid_tx) do
+    paid_payment
+      .trans
+      .first
+      .tap do |tx|
+        tx.update!(owner: pardner, category: create(:category, name: 'apples'))
+      end
+  end
+
+  before do
+    # give one user an avatar
+    user.profile.update(avatar: create(:asset, key: 'something.png'))
+  end
 
   describe '#resolve' do
     let(:params) { { bill_id: bill.id } }
@@ -118,7 +131,10 @@ describe Resolvers::BillHistory do
               date
               status
               amountInCents
-              category
+              ownerAvatarUrl
+              category {
+                hashtag
+              }
               ownership
             }
           }
@@ -131,7 +147,7 @@ describe Resolvers::BillHistory do
       end
 
       it 'should return the expected response' do
-        expect(response.data['billHistory']).to eq(
+        expect(response.data['billHistory']).to match(
           'page' => 1,
           'perPage' => 3,
           'total' => 2,
@@ -143,6 +159,7 @@ describe Resolvers::BillHistory do
               'date' => skipped_payment.due_date.iso8601,
               'status' => 'skipped',
               'amountInCents' => skipped_payment.amount_in_cents,
+              'ownerAvatarUrl' => a_string_starting_with('https://'),
               'category' => nil,
               'ownership' => 'personal'
             },
@@ -153,8 +170,11 @@ describe Resolvers::BillHistory do
               'date' => paid_tx.bank_timestamp.to_date.iso8601,
               'status' => 'posted',
               'amountInCents' => paid_tx.amount_in_cents,
-              'category' => paid_tx.category&.name,
-              'ownership' => 'shared'
+              'ownerAvatarUrl' => nil,
+              'category' => {
+                'hashtag' => '#Apples'
+              },
+              'ownership' => 'partner'
             }
           ]
         )
