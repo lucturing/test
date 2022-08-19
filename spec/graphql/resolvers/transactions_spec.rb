@@ -292,6 +292,9 @@ describe Resolvers::Transactions do
               id
             }
             transferCompletionEstimate
+            transactionType
+            ownership
+            ownerAvatarUrl
             recurringTransferFrequency
             checkDepositCompletionEstimate
             sourceId
@@ -301,6 +304,12 @@ describe Resolvers::Transactions do
             card { id }
             supportConversation { id }
             merchantLocation
+            via {
+              name
+              id
+              type
+              userHasAccess
+            }
             statusTimeline {
               description
               timestamp

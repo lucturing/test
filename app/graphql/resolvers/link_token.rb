@@ -15,14 +15,10 @@ module Resolvers
       oauth_redirect_uri: nil,
       platform: nil
     )
-      return nil unless current_user
+      return nil unless current_user && obj_type
 
-      client =
-        if obj_type == 'ExternalAccount'
-          PlaidApi::Base.new(keyset: 'zeta').client # Zeta keys
-        else
-          ::Counterparty.default_plaid_client
-        end
+      # works for Liabilities and counterparties
+      client = ::Counterparty.default_plaid_client
 
       args = {
         user: {
@@ -46,11 +42,14 @@ module Resolvers
         args[:redirect_uri] = oauth_redirect_uri
       end
 
-      return nil unless obj_type
-
       if obj_type == 'Counterparty'
         cp = current_user.counterparties.find_by(id: obj_id || counterparty_id)
         if cp
+          if cp.plaid_client == 'lcb'
+            return(
+              { error_code: e.error_code, message: e.message, link_token: nil }
+            )
+          end
           args[:access_token] = cp.plaid_access_token
           args[:products] = []
           client = PlaidApi::Base.new(keyset: cp.plaid_client).client
@@ -79,7 +78,21 @@ module Resolvers
       response =
         begin
           client.link_token.create(args)
-        rescue Plaid::InvalidInputError, Plaid::ItemError => e
+        rescue Plaid::InvalidInputError,
+               Plaid::ItemError,
+               Plaid::InvalidRequestError => e
+          ErrorLog.create(
+            location: "#{self.class}#resolve",
+            message: 'Link Token Creation issue',
+            data: {
+              obj_id: obj_id,
+              obj_type: obj_type,
+              oauth_redirect_uri: oauth_redirect_uri,
+              platform: platform,
+              plaid_args: args,
+              error: e.inspect
+            }
+          )
           { error_code: e.error_code, message: e.message, link_token: nil }
         end
       LinkLog.create(

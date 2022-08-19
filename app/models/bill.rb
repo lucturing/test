@@ -79,7 +79,7 @@ class Bill < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments do
-    def next_in_window(timezone: BillReservePresenter::DEFAULT_TIMEZONE)
+    def next_in_window(timezone: User::DEFAULT_TIMEZONE)
       for_reserve_target(timezone: timezone).order(due_date: :asc).first
     end
   end

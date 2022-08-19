@@ -49,6 +49,23 @@ module Types
           [Types::BillPaymentType],
           null: true
     field :bill_payments_for_reserve_list, [Types::BillPaymentType], null: true
+    def bill_payments_for_reserve_list
+      app_version_supports_past_bill_payments =
+        Users::AppVersionGate.new(
+          required_version:
+            BillReservePresenter::BILL_HISTORY_MINIMUM_APP_VERSION,
+          user_version: current_app_version
+        ).access_permitted?
+
+      # TODO: Once we no longer need to support older app versions, modify `bill_payments_for_reserve_list`
+      if app_version_supports_past_bill_payments
+        @object.bill_payments_for_reserve_list.reject do |bp|
+          bp.skipped? && bp.due_date < current_user.now_in_timezone.to_date
+        end
+      else
+        @object.bill_payments_for_reserve_list
+      end
+    end
     field :day_one, Integer, null: true
     field :day_two, Integer, null: true
     field :frequency, Types::Enum::BillFrequencyType, null: true
@@ -81,14 +98,10 @@ module Types
     field :source, Types::Union::BillSourceType, null: true
 
     field :counterparty, Types::CounterpartyType, null: true
-    field :next_bill_payment, Types::BillPaymentType, null: true
-    def next_bill_payment
-      @object.bill_payments.try(
-        :next_in_window,
-        timezone:
-          current_user.timezone || BillReservePresenter::DEFAULT_TIMEZONE
-      )
-    end
+    field :next_bill_payment,
+          Types::BillPaymentType,
+          null: true,
+          method: :next_outstanding_bill_payment
     field :next_unpaid_due_date, GraphQL::Types::ISO8601Date, null: true
     field :next_autopay_bill_payment, Types::BillPaymentType, null: true
     field :bill_payment_for_transaction, Types::BillPaymentType, null: true do

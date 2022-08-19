@@ -32,9 +32,7 @@ module Resolvers
             .merge(
               ::BillPayment.for_reserve_list(
                 include_skipped: app_version_supports_skipped_bills?,
-                timezone:
-                  current_user.timezone ||
-                    BillReservePresenter::DEFAULT_TIMEZONE
+                timezone: current_user.timezone || User::DEFAULT_TIMEZONE
               )
             )
             .distinct(:id)
@@ -91,7 +89,7 @@ module Resolvers
                   frequency: 'monthly',
                   id: id,
                   name: bi['name'],
-                  next_bill_payment_in_window: bp,
+                  next_outstanding_bill_payment: bp,
                   source: nil,
                   counterparty: nil,
                   upcoming_or_uncashed_bill_payments: [bp],

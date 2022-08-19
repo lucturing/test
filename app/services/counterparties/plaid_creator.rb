@@ -118,8 +118,14 @@ module Counterparties
         PlaidApi::TokenExchanger
           .new(keyset: Counterparty::DEFAULT_PLAID_CLIENT)
           .exchange_public_token(public_token: params.public_token)
-    rescue Plaid::InvalidRequestError => e
-      if e.error_message != 'public_token must be a non-empty string'
+    rescue Plaid::InvalidRequestError, Plaid::PlaidApiError => e
+      if e.error_message == 'public_token must be a non-empty string'
+        nil
+      elsif e.error_message.to_s.includes?(
+            'blocked due to a previous ACH return'
+          )
+        nil
+      else
         Raven.capture_message(e.message)
       end
       nil

@@ -1,5 +1,4 @@
 class BillReservePresenter
-  DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
   BILL_HISTORY_MINIMUM_APP_VERSION =
     ENV.fetch('BILL_HISTORY_MINIMUM_APP_VERSION', '4.3.2')
   attr_accessor :account, :app_version, :timezone
@@ -20,10 +19,10 @@ class BillReservePresenter
       :upcoming_bills
     )
 
-  def initialize(account:, app_version: nil, timezone: DEFAULT_TIMEZONE)
+  def initialize(account:, app_version: nil, timezone: nil)
     @app_version = app_version
     @account = account
-    @timezone = timezone
+    @timezone = timezone || User::DEFAULT_TIMEZONE
   end
 
   def to_h
