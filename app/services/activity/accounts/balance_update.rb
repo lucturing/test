@@ -27,12 +27,15 @@ module Activity
         '⚓️ Ahoy'
       ].freeze
 
-      attr_reader :overdrawn_presenters,
+      attr_reader :normal_presenters,
+                  :overdrawn_presenters,
                   :low_balance_presenters,
                   :low_br_presenters,
-                  :balance_presenters
+                  :balance_presenters,
+                  :push_events
 
       def after_initialize
+        @push_events = []
         @balance_presenters =
           user
             .accounts
@@ -40,20 +43,23 @@ module Activity
             .map do |account|
               ::Accounts::BalancePresenter.new(
                 account: account,
-                force_realtime: true
+                force_realtime: meta['force_realtime'] || true
               )
             end
-        low_balance_presenters = []
-        low_br_presenters = []
-        overdrawn_presenters = []
+        @low_balance_presenters = []
+        @low_br_presenters = []
+        @overdrawn_presenters = []
+        @normal_presenters = []
         balance_presenters.map do |bp|
           s = bp.balance_state
           if s == 'overdrawn'
             @overdrawn_presenters << bp
           elsif s == 'low'
-            @low_balance_presenter << bp
+            @low_balance_presenters << bp
           elsif s == 'low_bill_reserve'
-            @low_br_presenter << bp
+            @low_br_presenters << bp
+          else
+            @normal_presenters << bp
           end
         end
       end
@@ -65,29 +71,11 @@ module Activity
       def process
         return unless user.push_balance_updates && balance_presenters.present?
 
-        if overdrawn_presenters.present?
-          send_overdrawns
-        elsif low_balance_presenters.present?
-          send_low_balances
-        elsif low_br_presenters.present?
-          send_low_brs
-        else
-          reset_low_balance_counters
-          send_normal_update
-        end
-      end
+        send_overdrawns if overdrawn_presenters.present?
+        send_low_balances if low_balance_presenters.present?
+        send_low_brs if low_br_presenters.present?
 
-      def reset_low_balance_counters
-        bill_presenters.map do |bp|
-          Caching::Counter.new(
-            user,
-            scope: "low_balance_update_#{bp.account.id}"
-          ).reset!
-          Caching::Counter.new(
-            user,
-            scope: "low_bill_reserve_update_#{bp.account.id}"
-          ).reset!
-        end
+        send_normal_update if normal_presenters.present?
       end
 
       def send_overdrawns
@@ -102,21 +90,25 @@ module Activity
           body =
             "Please transfer $#{cents_to_dollars(p.balance.abs)} into your account to bring your account positive. If you need help, message your Concierge."
 
-          PushNotifications::Creator.new(
-            user: user,
-            title: title,
-            body: body,
-            event: 'overdrawn_reminder',
-            meta: meta.merge(grouping: 'overview'),
-            no_rollup: true,
-            priority: 'high'
-          ).create
+          @push_events <<
+            PushNotifications::Creator.new(
+              user: user,
+              title: title,
+              body: body,
+              event: 'overdrawn_reminder',
+              meta:
+                meta
+                  .except('force_realtime')
+                  .merge(grouping: 'overview', account_id: p.account.id),
+              no_rollup: true,
+              priority: 'high'
+            ).create
         end
       end
 
       def send_low_balances
         event = 'low_balance_update'
-        overdrawn_presenters.map do |p|
+        low_balance_presenters.map do |p|
           unless allow_send_for(event: 'low_balance_update', account: p.account)
             next
           end
@@ -129,7 +121,7 @@ module Activity
               "Team #{p.account.team.name.possessive} balance is under $40. Top up your account."
             end
 
-          unless u.alerts.where(event: event).active.present?
+          unless user.alerts.where(event: event).active.present?
             Alert.create(
               user: user,
               title: title,
@@ -139,22 +131,27 @@ module Activity
             )
           end
 
-          PushNotifications::Creator.new(
-            user: user,
-            title: title,
-            body: body,
-            event: event,
-            meta: meta.merge(grouping: 'overview'),
-            no_rollup: true,
-            priority: 'high'
-          ).create
-          Caching::Counter.new(user, scope: "#{event}_#{account.id}").increment!
+          @push_events <<
+            PushNotifications::Creator.new(
+              user: user,
+              title: title,
+              body: body,
+              event: event,
+              meta:
+                meta
+                  .except('force_realtime')
+                  .merge(grouping: 'overview', account_id: p.account.id),
+              no_rollup: true,
+              priority: 'high'
+            ).create
+          Caching::Counter.new(user, scope: "#{event}_#{p.account.id}")
+            .increment!
         end
       end
 
       def send_low_brs
         event = 'low_bill_reserve_update'
-        overdrawn_presenters.map do |p|
+        low_br_presenters.map do |p|
           next unless allow_send_for(event: event, account: p.account)
           title = 'Action Recommended: Low bill reserve 🚨'
           body =
@@ -163,7 +160,7 @@ module Activity
             else
               "Is now a good time to add more funds to Team #{p.account.team.name.possessive} account?"
             end
-          unless u.alerts.where(event: event).active.present?
+          unless user.alerts.where(event: event).active.present?
             Alert.create(
               user: user,
               title: title,
@@ -172,47 +169,67 @@ module Activity
               team: p.account.team
             )
           end
-          PushNotifications::Creator.new(
-            user: user,
-            title: title,
-            body: body,
-            event: event,
-            meta: meta.merge(grouping: 'overview'),
-            no_rollup: true,
-            priority: 'high'
-          ).create
-          Caching::Counter.new(user, scope: "#{event}_#{account.id}").increment!
+          @push_events <<
+            PushNotifications::Creator.new(
+              user: user,
+              title: title,
+              body: body,
+              event: event,
+              meta:
+                meta
+                  .except('force_realtime')
+                  .merge(grouping: 'overview', account_id: p.account.id),
+              no_rollup: true,
+              priority: 'high'
+            ).create
+          Caching::Counter.new(user, scope: "#{event}_#{p.account.id}")
+            .increment!
         end
       end
 
+      def todays_greeting
+        @todays_greeting ||= GREETINGS[Date.current.day % GREETINGS.length]
+      end
+
       def send_normal_update
-        title =
-          "#{GREETINGS[Date.current.day % GREETINGS.length]} #{user.first_name}"
+        normal_presenters.map do |bp|
+          Caching::Counter.new(
+            user,
+            scope: "low_balance_update_#{bp.account.id}"
+          ).reset!
+          Caching::Counter.new(
+            user,
+            scope: "low_bill_reserve_update_#{bp.account.id}"
+          ).reset!
+        end
+
+        title = "#{todays_greeting} #{user.first_name}"
         body =
-          if balance_presenters.one?
+          if normal_presenters.one?
             "Your available to spend balance is #{
               cents_to_dollars_string(
-                balance_presenters.first.available_checking_balance
+                normal_presenters.first.available_checking_balance
               )
             }."
           else
             lines = ['Your available to spend balances are']
-            balance_presenters.map do |bp|
+            normal_presenters.map do |bp|
               lines <<
                 "#{bp.account.team.name}: #{cents_to_dollars_string(bp.available_checking_balance)}"
             end
             lines.join("\n")
           end
 
-        PushNotifications::Creator.new(
-          user: user,
-          title: title,
-          body: body,
-          event: EVENT,
-          meta: meta.merge(grouping: 'overview'),
-          no_rollup: true,
-          priority: 'high'
-        ).create
+        @push_events <<
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: body,
+            event: EVENT,
+            meta: meta.except('force_realtime').merge(grouping: 'overview'),
+            no_rollup: true,
+            priority: 'high'
+          ).create
       end
 
       def allow_send_for(event:, account:)

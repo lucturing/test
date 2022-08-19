@@ -205,22 +205,10 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Counterparties::VerificationReminder
     end
 
-    it 'has the correct processor for low_balance_update' do
-      expect(
-        Activity::Manager::PROCESSORS[:low_balance_update]
-      ).to eq Activity::Accounts::LowBalanceUpdate
-    end
-
     it 'has the correct processor for low_balance_close_warning' do
       expect(
         Activity::Manager::PROCESSORS[:low_balance_close_warning]
       ).to eq Activity::Accounts::LowBalanceCloseWarning
-    end
-
-    it 'has the correct processor for low_bill_reserve_update' do
-      expect(
-        Activity::Manager::PROCESSORS[:low_bill_reserve_update]
-      ).to eq Activity::Accounts::LowBillReserveUpdate
     end
 
     it 'has the correct processor for negative_balance_triggered' do
@@ -253,12 +241,6 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Transactions::NewTransaction
     end
 
-    it 'has the correct processor for overdrawn_reminder' do
-      expect(
-        Activity::Manager::PROCESSORS[:overdrawn_reminder]
-      ).to eq Activity::Accounts::OverdrawnReminder
-    end
-
     it 'has the correct processor for partner_sendnote' do
       expect(
         Activity::Manager::PROCESSORS[:partner_sendnote]
@@ -281,12 +263,6 @@ RSpec.describe Activity::Manager do
       expect(
         Activity::Manager::PROCESSORS[:use_card_reminder]
       ).to eq Activity::Cards::UseCardReminder
-    end
-
-    it 'has the correct processor for user_created' do
-      expect(
-        Activity::Manager::PROCESSORS[:user_created]
-      ).to eq Activity::Users::Created
     end
 
     it 'has the correct processor for vip_enabled' do
@@ -328,30 +304,42 @@ RSpec.describe Activity::Manager do
     end
 
     it 'calls #process_async on the processor if not async' do
-      expect_any_instance_of(Activity::Users::Created).to receive(:send).with(
-        :process_async
-      )
+      expect_any_instance_of(
+        Activity::AccountApplications::Reminder
+      ).to receive(:send).with(:process_async)
       described_class.new(
         activity_event:
-          ActivityEvent.new(event: 'user_created', meta: { async: true })
+          ActivityEvent.new(
+            event: 'account_application_reminder',
+            meta: {
+              async: true
+            }
+          )
       ).process
     end
 
     it 'calls #process on the processor if not async' do
-      expect_any_instance_of(Activity::Users::Created).to receive(:send).with(
-        :process
-      )
+      expect_any_instance_of(
+        Activity::AccountApplications::Reminder
+      ).to receive(:send).with(:process)
       described_class.new(
-        activity_event: ActivityEvent.new(event: 'user_created')
+        activity_event: ActivityEvent.new(event: 'account_application_reminder')
       ).process
     end
 
     it 'skips async processing if the event is async but we override it' do
-      expect_any_instance_of(Activity::Users::Created).to receive(:process)
+      expect_any_instance_of(
+        Activity::AccountApplications::Reminder
+      ).to receive(:process)
       described_class
         .new(
           activity_event:
-            ActivityEvent.new(event: 'user_created', meta: { async: true })
+            ActivityEvent.new(
+              event: 'account_application_reminder',
+              meta: {
+                async: true
+              }
+            )
         )
         .process(skip_async: true)
     end
