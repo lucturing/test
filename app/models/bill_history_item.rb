@@ -16,6 +16,17 @@
 #  tran_id         :bigint
 #
 class BillHistoryItem < ApplicationRecord
+  scope :past_due,
+        ->(timezone: nil) {
+          where(
+            'date < ?',
+            Time
+              .current
+              .in_time_zone(timezone || User::DEFAULT_TIMEZONE)
+              .to_date
+          )
+        }
+
   def readonly?
     true
   end
