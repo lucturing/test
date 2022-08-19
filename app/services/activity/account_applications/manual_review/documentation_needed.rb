@@ -68,10 +68,10 @@ module Activity
               ).create
             end
           end
+        end
 
-          def process_async
-            process
-          end
+        def process_async
+          Activity::AsyncProcessJob.perform_later(activity_event_id: id)
         end
       end
     end
