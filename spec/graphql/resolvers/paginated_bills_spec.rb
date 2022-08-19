@@ -95,9 +95,6 @@ describe Resolvers::PaginatedBills do
         let!(:bp1) do
           create :bill_payment, bill: bill, due_date: 5.days.from_now
         end
-        let!(:bp1) do
-          create :bill_payment, bill: bill, due_date: 5.days.from_now
-        end
 
         let!(:bp2) do
           create :bill_payment, bill: another_bill, due_date: 1.day.from_now
