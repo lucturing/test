@@ -8,7 +8,7 @@ module Activity
         '👯 Cheers',
         '☀️ Morning',
         '🐴 Howdy',
-        '🍳 What’s up',
+        "🍳 What's up",
         '👋 Hello',
         '📯 Greetings',
         '🛎️ Hi',
@@ -18,7 +18,7 @@ module Activity
         '🕯️ Hi-ya',
         '🌈 Holler',
         '☕ Hola',
-        '🎈 G’day',
+        "🎈 G'day",
         '😸 Salutations',
         '🐨 Ahoy mate',
         '🧃 Sup',
@@ -72,7 +72,21 @@ module Activity
         elsif low_br_presenters.present?
           send_low_brs
         else
+          reset_low_balance_counters
           send_normal_update
+        end
+      end
+
+      def reset_low_balance_counters
+        bill_presenters.map do |bp|
+          Caching::Counter.new(
+            user,
+            scope: "low_balance_update_#{bp.account.id}"
+          ).reset!
+          Caching::Counter.new(
+            user,
+            scope: "low_bill_reserve_update_#{bp.account.id}"
+          ).reset!
         end
       end
 
@@ -101,7 +115,12 @@ module Activity
       end
 
       def send_low_balances
+        event = 'low_balance_update'
         overdrawn_presenters.map do |p|
+          unless allow_send_for(event: 'low_balance_update', account: p.account)
+            next
+          end
+
           title = '⚠️ Low Balance Alert'
           body =
             if p.account.individual?
@@ -109,20 +128,34 @@ module Activity
             else
               "Team #{p.account.team.name.possessive} balance is under $40. Top up your account."
             end
+
+          unless u.alerts.where(event: event).active.present?
+            Alert.create(
+              user: user,
+              title: title,
+              subtitle: body,
+              event: event,
+              team: p.account.team
+            )
+          end
+
           PushNotifications::Creator.new(
             user: user,
             title: title,
             body: body,
-            event: 'low_balance_update',
+            event: event,
             meta: meta.merge(grouping: 'overview'),
             no_rollup: true,
             priority: 'high'
           ).create
+          Caching::Counter.new(user, scope: "#{event}_#{account.id}").increment!
         end
       end
 
       def send_low_brs
+        event = 'low_bill_reserve_update'
         overdrawn_presenters.map do |p|
+          next unless allow_send_for(event: event, account: p.account)
           title = 'Action Recommended: Low bill reserve 🚨'
           body =
             if p.account.individual?
@@ -130,16 +163,25 @@ module Activity
             else
               "Is now a good time to add more funds to Team #{p.account.team.name.possessive} account?"
             end
-
+          unless u.alerts.where(event: event).active.present?
+            Alert.create(
+              user: user,
+              title: title,
+              subtitle: body,
+              event: event,
+              team: p.account.team
+            )
+          end
           PushNotifications::Creator.new(
             user: user,
             title: title,
             body: body,
-            event: 'low_bill_reserve_update',
+            event: event,
             meta: meta.merge(grouping: 'overview'),
             no_rollup: true,
             priority: 'high'
           ).create
+          Caching::Counter.new(user, scope: "#{event}_#{account.id}").increment!
         end
       end
 
@@ -171,6 +213,15 @@ module Activity
           no_rollup: true,
           priority: 'high'
         ).create
+      end
+
+      def allow_send_for(event:, account:)
+        counter = Caching::Counter.new(user, scope: "#{event}_#{account.id}")
+        return false if counter.count >= 3
+        last_alerted_at = user.alerts.where(event: EVENT).maximum(:created_at)
+        return true unless last_alerted_at # last alert is older than a week ago.
+
+        last_alerted_at < 1.week.ago
       end
     end
   end
