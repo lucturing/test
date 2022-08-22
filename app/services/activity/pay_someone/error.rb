@@ -37,7 +37,7 @@ module Activity
 
       def body
         if account.joint?
-          "There was an error with your #{amount} #{payment_type} to #{recipient} sent from your Team #{account.team.name} account."
+          "There was an error with your #{amount} #{payment_type} to #{recipient} sent from your Team #{account&.team&.name} account."
         elsif account.individual?
           "There was an error with your #{amount} #{payment_type} to #{recipient} sent from your personal account."
         end
