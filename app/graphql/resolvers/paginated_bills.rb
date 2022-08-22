@@ -16,9 +16,14 @@ module Resolvers
       return nil unless current_user
 
       bills =
-        Resolvers::Bills
-          .new(object: nil, field: nil, context: { current_user: current_user })
-          .resolve(account_ids: account_ids, reserve_mode: reserve_mode)
+        ::Bills::FindByAccountIds
+          .new(
+            user: current_user,
+            account_ids:
+              account_ids.presence || current_user.accounts.pluck(:id),
+            reserve_modes: [reserve_mode]
+          )
+          .results
           .joins(:next_outstanding_bill_payment)
           .order('bill_payments.due_date, bills.created_at')
 

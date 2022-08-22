@@ -47,7 +47,7 @@ describe Resolvers::Bills do
     end
 
     context 'when filtering by reserve mode' do
-      it 'defautls to smart reserve bills' do
+      it 'defaults to smart reserve bills' do
         expect(subject.resolve.to_a).to eq [bill]
       end
 
