@@ -34,7 +34,7 @@ module Bills
     def bill_info_balance
       @bill_info_balance ||=
         (
-            account.users.first.relationships.active&.last&.bill_info ||
+            account.users.first.relationships.active&.first&.bill_info ||
               OpenStruct.new(data: [])
           )
           .data

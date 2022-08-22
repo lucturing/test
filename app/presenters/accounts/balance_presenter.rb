@@ -88,7 +88,7 @@ module Accounts
 
     def bill_info
       @bill_info ||=
-        account.users.first.relationships.active&.last&.bill_info ||
+        account.users.first.relationships.active&.first&.bill_info ||
           OpenStruct.new(data: [])
     end
   end

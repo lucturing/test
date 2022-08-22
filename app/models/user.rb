@@ -332,7 +332,7 @@ class User < ApplicationRecord
   end
 
   def categories
-    relationships.active.last&.categories || Category.none
+    relationships.active.first&.categories || Category.none
   end
 
   def locked?
