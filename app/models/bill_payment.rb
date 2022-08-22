@@ -139,6 +139,24 @@ class BillPayment < ApplicationRecord
   # Intended to show the user which payment for their
   # bill will come due next in the future
   scope :outstanding, -> { not_canceled.not_skipped.unpaid.incomplete }
+  scope :earliest,
+        ->(scope:) {
+          bps = BillPayment.arel_table
+          earliest = BillPayment.arel_table.alias('earliest')
+          source = scope&.arel || bps.project(bps[:id])
+
+          subquery =
+            source
+              .distinct_on(bps[:bill_id])
+              .order(bps[:bill_id], bps[:due_date].asc)
+
+          join =
+            bps.create_join(
+              subquery.as(earliest.name),
+              bps.create_on(bps[:id].eq(earliest[:id]))
+            )
+          joins(join)
+        }
 
   # Bill payments that can be used to calculate a user's
   #  total $ target to satisfy all unpaid payments in

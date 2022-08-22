@@ -62,6 +62,7 @@ describe Resolvers::PaginatedBills do
           create(
             :bill,
             :skip_payment_creation,
+            name: 'bill',
             creator: user,
             account: account,
             day_one: 1,
@@ -74,6 +75,7 @@ describe Resolvers::PaginatedBills do
           create(
             :bill,
             :skip_payment_creation,
+            name: 'another bill',
             creator: user,
             account: account,
             day_one: 1,
@@ -85,6 +87,7 @@ describe Resolvers::PaginatedBills do
           create(
             :bill,
             :skip_payment_creation,
+            name: 'other bill',
             creator: user,
             account: account,
             day_one: 1,
@@ -93,23 +96,36 @@ describe Resolvers::PaginatedBills do
           )
         end
         let!(:bp1) do
-          create :bill_payment, bill: bill, due_date: 5.days.from_now
+          Timecop.freeze(1.day.ago) do
+            create :bill_payment, bill: bill, due_date: 5.days.from_now
+          end
+        end
+        let!(:bp1a) do
+          Timecop.freeze(1.day.ago) do
+            create :bill_payment, bill: bill, due_date: 2.days.from_now
+          end
         end
 
         let!(:bp2) do
-          create :bill_payment, bill: another_bill, due_date: 1.day.from_now
+          Timecop.freeze(1.day.ago) do
+            create :bill_payment, bill: another_bill, due_date: 1.day.from_now
+          end
         end
 
         let!(:bp3) do
-          create :bill_payment, bill: other_bill, due_date: 3.days.from_now
+          Timecop.freeze(1.day.ago) do
+            create :bill_payment, bill: other_bill, due_date: 3.days.from_now
+          end
         end
 
         it 'orders by next due date' do
-          expect(subject.resolve(page: 1, per_page: 2).bills.to_a).to eq [
-               another_bill,
-               other_bill
-             ]
-          expect(subject.resolve(page: 2, per_page: 2).bills.to_a).to eq [bill]
+          expect(
+            subject.resolve(page: 1, per_page: 2).bills.to_a.map(&:name)
+          ).to eq [another_bill.name, bill.name]
+
+          expect(
+            subject.resolve(page: 2, per_page: 2).bills.to_a.map(&:name)
+          ).to eq [other_bill.name]
         end
       end
     end
