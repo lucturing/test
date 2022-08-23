@@ -132,6 +132,38 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
           )
           expect(existing.source_synced_at).to_not eq nil
         end
+
+        context 'existing payment has been marked paid' do
+          before do
+            existing.update(
+              transaction_appeared_at: Time.current,
+              status: 'completed'
+            )
+          end
+
+          it 'does not updates the existing (uneditable) payment' do
+            expect(existing.due_date).to eq (d - 2.days)
+            existing.update(source_synced_at: nil)
+
+            expect { subject.process }.to_not(
+              change { bill.reload.bill_payments.find_by(due_date: d) }
+            )
+
+            expect(existing.reload).to have_attributes(
+              due_date: d - 2.days,
+              account: bill.account,
+              amount_in_cents: bill.next_credit_card_payment_amount_in_cents
+            )
+            expect(existing.source_synced_at).to eq nil
+          end
+
+          it 'creates the next pseudo-payment' do
+            expect { subject.process }.to change { BillPayment.count }.by(1)
+            expect(bill.next_outstanding_bill_payment).to have_attributes(
+              due_date: d + 1.month
+            )
+          end
+        end
       end
     end
 

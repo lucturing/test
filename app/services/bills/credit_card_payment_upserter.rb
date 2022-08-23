@@ -2,7 +2,7 @@ module Bills
   class CreditCardPaymentUpserter
     DAY_BUFFER = 3 # for fuzzy matching plaid date w/ our pseudo dates
 
-    attr_reader :bill, :external_account, :payment
+    attr_reader :bill, :external_account
 
     delegate :next_payment_due_date, to: :external_account
 
@@ -21,28 +21,15 @@ module Bills
         if next_payment_due_date && next_payment_due_date >= Date.current
           next_payment_due_date
         elsif next_payment_due_date
-          RecurringSchedule.new(
-            obj:
-              OpenStruct.new(
-                day_one: next_payment_due_date.day,
-                frequency: 'monthly',
-                starts_on: next_payment_due_date
-              )
-          ).next_date
+          next_scheduled_date
         end
     end
 
     def process
       return false unless external_account && bill&.active? && adjusted_date
-      @payment =
-        BillPayment.find_by(
-          bill: bill,
-          due_date:
-            (adjusted_date - DAY_BUFFER.days)..(adjusted_date + DAY_BUFFER.days)
-        )
 
       payment ? update : create
-
+      ensure_next_outstanding_payment
       payment
     end
 
@@ -58,19 +45,6 @@ module Bills
             source_synced_at: source_in_sync? ? Time.current : nil
           ) if source_in_sync? || payment_amount > 0
       end
-    end
-
-    def payment_amount
-      @payment_amount ||=
-        if source_in_sync?
-          bill.next_credit_card_payment_amount_in_cents
-        else
-          if payment&.user_edited_amount
-            payment.amount_in_cents
-          else
-            bill.unsynced_payment_fallback_amount_in_cents
-          end
-        end
     end
 
     def update
@@ -89,6 +63,61 @@ module Bills
       end
 
       payment.update(amount_in_cents: payment_amount)
+    end
+
+    def ensure_next_outstanding_payment
+      return if bill.reload.next_outstanding_bill_payment.present?
+
+      if source_in_sync? || payment_amount && payment_amount > 0
+        bill.bill_payments.create!(
+          account: bill.account,
+          amount_in_cents: payment_amount,
+          due_date: next_estimated_date,
+          source_synced_at: source_in_sync? ? Time.current : nil
+        )
+      end
+    end
+
+    def payment_amount
+      @payment_amount ||=
+        if source_in_sync?
+          bill.next_credit_card_payment_amount_in_cents
+        else
+          if payment&.user_edited_amount
+            payment.amount_in_cents
+          else
+            bill.unsynced_payment_fallback_amount_in_cents
+          end
+        end
+    end
+
+    def payment
+      @payment ||=
+        BillPayment.find_by(
+          bill: bill,
+          due_date:
+            (adjusted_date - DAY_BUFFER.days)..(adjusted_date + DAY_BUFFER.days)
+        )
+    end
+
+    def next_scheduled_date
+      @next_scheduled_date ||= schedule.next_date
+    end
+
+    def next_estimated_date
+      schedule.date_after(date: adjusted_date)
+    end
+
+    def schedule
+      @schedule ||=
+        RecurringSchedule.new(
+          obj:
+            OpenStruct.new(
+              day_one: next_payment_due_date.day,
+              frequency: 'monthly',
+              starts_on: next_payment_due_date
+            )
+        )
     end
   end
 end
