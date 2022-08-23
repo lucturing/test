@@ -11,7 +11,6 @@ module Activity
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
       balance_update: Activity::Accounts::BalanceUpdate,
-      bill_info_transfer_created: Activity::Transfers::BillInfoTransferCreated,
       bill_reserve_changed: Activity::Accounts::BillReserveChanged,
       bill_skipped: Activity::Bills::Skipped,
       bill_stopped: Activity::Bills::Stopped,
