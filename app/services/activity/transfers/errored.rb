@@ -19,7 +19,7 @@ module Activity
 
       def body
         if transfer.account.joint?
-          "Your #{transfer_frequency} $#{amount} transfer from Team #{possessive transfer.account.team.name} account was canceled."
+          "Your #{transfer_frequency} $#{amount} transfer from Team #{transfer&.account&.team&.name&.possessive} account was canceled."
             .squish
         elsif transfer.account.individual?
           "Your #{transfer_frequency} $#{amount} transfer from your personal account was canceled."

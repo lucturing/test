@@ -38,7 +38,7 @@ module Activity
 
       def body
         if account.joint?
-          "The #{payment_type} you sent from Team #{account.team.name.possessive} account to #{recipient} was returned."
+          "The #{payment_type} you sent from Team #{account&.team&.name&.possessive} account to #{recipient} was returned."
         elsif account.individual?
           "The #{payment_type} you sent from your personal account was returned."
         end

@@ -83,7 +83,7 @@ module Activity
         when :dec_28
           "Fund your Zeta account and get those finances with #{partner_first_name} on track."
         when :dec_31
-          "Add funds to your Zeta account and get going on Team #{team_name} top goal for #{1.year.from_now.year}."
+          "Add funds to your Zeta account and get going on Team #{team_name.possessive} top goal for #{1.year.from_now.year}."
         when :jan_4
           "Fund your Zeta account to get your spending & savings automated in #{1.year.from_now.year}."
         when :jan_10

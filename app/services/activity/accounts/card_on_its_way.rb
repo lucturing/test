@@ -47,7 +47,7 @@ module Activity
 
       def push_body
         if account.joint?
-          "Get excited! We’re preparing team #{account&.team&.name.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
+          "Get excited! We’re preparing team #{account&.team&.name&.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
         elsif account.individual?
           "Your personal account's debit card should arrive within the next 7 days. Keep an eye out for that white envelope."
         end

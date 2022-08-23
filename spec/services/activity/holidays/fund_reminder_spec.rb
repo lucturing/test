@@ -120,7 +120,7 @@ RSpec.describe Activity::Holidays::FundReminder do
       it 'returns the correct body for joint accounts' do
         account.update(account_type: 'joint')
         expect(subject.joint_account_body).to eq(
-          "Add funds to your Zeta account and get going on Team #{team.name} top goal for #{new_year}."
+          "Add funds to your Zeta account and get going on Team #{team.name.possessive} top goal for #{new_year}."
         )
       end
     end
