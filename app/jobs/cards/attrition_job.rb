@@ -7,9 +7,9 @@ module Cards
       Card
         .where(
           last_transaction_at:
-            DAYS_AGO.days.ago.beginning_of_day..DAYS_AGO.days.ago.end_of_day,
-          modality: 'physical'
+            DAYS_AGO.days.ago.beginning_of_day..DAYS_AGO.days.ago.end_of_day
         )
+        .physical
         .where.not(status: %w[terminated frozen])
         .map do |card|
           if card.last_transaction_at.nil? || card.account.closed? ||
