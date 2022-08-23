@@ -24,7 +24,7 @@ module Resolvers
             reserve_modes: [reserve_mode]
           )
           .results
-          .joins(:next_outstanding_bill_payment)
+          .with_next_outstanding_bill_payment
           .order('bill_payments.due_date, bills.created_at')
 
       OpenStruct.new(

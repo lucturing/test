@@ -51,6 +51,7 @@ class RecurringSchedule
   # This isnt relevant to today, its the first occurrence date from the starts_at
   def date_one
     d = starts_on_base
+
     return d if frequency == 'onetime'
     if frequency.in? %w[weekly every_other_week]
       # day one is 1-7. wday is 0-6
