@@ -114,7 +114,7 @@ class BillPayment < ApplicationRecord
   # All Bill payments, regardless of paid/unpaid/errored/canceled
   #  status in the parent account's bill reserve window.
   scope :in_reserve_window,
-        ->(timezone: BillReservePresenter::DEFAULT_TIMEZONE) {
+        ->(timezone: nil) {
           joins(:account).where(
             <<~SQL,
             due_date BETWEEN 
@@ -126,12 +126,12 @@ class BillPayment < ApplicationRecord
           SQL
             Time
               .current
-              .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
+              .in_time_zone(timezone || User::DEFAULT_TIMEZONE)
               .to_date,
             EXPIRATION_GRACE_PERIOD,
             Time
               .current
-              .in_time_zone(timezone || BillReservePresenter::DEFAULT_TIMEZONE)
+              .in_time_zone(timezone || User::DEFAULT_TIMEZONE)
               .to_date
           )
         }
@@ -140,22 +140,46 @@ class BillPayment < ApplicationRecord
   # bill will come due next in the future
   scope :outstanding, -> { not_canceled.not_skipped.unpaid.incomplete }
 
+  # This scope retrieves only the earliest due bill payment per bill.
+  scope :earliest,
+        ->(scope:) {
+          # Preparing for an inner self join
+          bps = BillPayment.arel_table
+          earliest = BillPayment.arel_table.alias('earliest')
+
+          # use passed-in scope to narrow things down if provided
+          source = scope&.arel || bps.project(bps[:id])
+
+          # provided scope, ordered earliest due date first, distinct on bill ID
+          subquery =
+            source
+              .distinct_on(bps[:bill_id])
+              .order(bps[:bill_id], bps[:due_date].asc)
+
+          # self join bill payments to our scoped subquery (earliest due by bill ID)
+          join =
+            bps.create_join(
+              subquery.as(earliest.name),
+              bps.create_on(bps[:id].eq(earliest[:id]))
+            )
+
+          joins(join)
+        }
+
   # Bill payments that can be used to calculate a user's
   #  total $ target to satisfy all unpaid payments in
   #  their bill reserve window
   scope :for_reserve_target,
-        ->(timezone: BillReservePresenter::DEFAULT_TIMEZONE) {
-          in_reserve_window(timezone: timezone).outstanding
+        ->(timezone: nil) {
+          in_reserve_window(timezone: timezone || User::DEFAULT_TIMEZONE)
+            .outstanding
         }
 
   # Bill payments that will be shown to users viewing their
   #  upcoming bill payments in their Bill Reserve
   scope :for_reserve_list,
-        ->(
-          include_skipped: true,
-          timezone: BillReservePresenter::DEFAULT_TIMEZONE
-        ) {
-          in_reserve_window(timezone: timezone)
+        ->(include_skipped: true, timezone: nil) {
+          in_reserve_window(timezone: timezone || User::DEFAULT_TIMEZONE)
             .not_canceled
             .unpaid
             .where(
@@ -530,9 +554,7 @@ class BillPayment < ApplicationRecord
     account.bill_reserve_window.cover? due_date
   end
 
-  def sibling_payments_in_reserve_window(
-    timezone: BillReservePresenter::DEFAULT_TIMEZONE
-  )
+  def sibling_payments_in_reserve_window(timezone: User::DEFAULT_TIMEZONE)
     @sibling_payments_in_reserve_window ||=
       account
         .bill_payments

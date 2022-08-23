@@ -28,7 +28,11 @@ module Activity
       end
 
       def body
-        "Please transfer $#{cents_to_dollars(meta['balance'].abs)} into your account to bring your account positive. If you need help, message your Concierge."
+        if account.joint?
+          "Please transfer $#{cents_to_dollars(meta['balance'].abs)} into Team #{account&.team&.name&.possessive} account to bring your account positive. If you need help, message your Concierge."
+        elsif account.individual?
+          "Please transfer $#{cents_to_dollars(meta['balance'].abs)} into your account to bring your account positive. If you need help, message your Concierge."
+        end
       end
     end
   end

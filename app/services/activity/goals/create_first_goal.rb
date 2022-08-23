@@ -12,10 +12,6 @@ module Activity
         return if user.goals.exists?
         return if Alert.where(user: user, event: EVENT, meta: meta).exists?
 
-        title = 'Better Together ❤️'
-        body =
-          "You can set up your first Team #{account&.team&.name} shared goal now."
-
         alert =
           Alert.create(
             user: user,
@@ -39,6 +35,22 @@ module Activity
 
       def self.send_push_to?(user:)
         user.push_balance_updates && !user.goals.exists?
+      end
+
+      def title
+        if account.joint?
+          'Be a goal digger 🏆'
+        elsif account.individual?
+          'Set up your first goal now 🏆'
+        end
+      end
+
+      def body
+        if account.joint?
+          "Set up Team #{account&.team&.name&.possessive} first goal now."
+        elsif account.individual?
+          "#{user.first_name}, set up your first goal now."
+        end
       end
 
       def process_async

@@ -10,14 +10,12 @@ module Activity
           return if previously_alerted?
 
           title = '⚠️  Alert: check expired'
-          alert_body =
-            "The check you sent #{recipient} expired; funds have been deposited back into your account."
 
           alert =
             Alert.create(
               user: user,
               title: title,
-              subtitle: alert_body,
+              subtitle: body,
               event: EVENT,
               source: payment,
               meta: meta.merge(grouping: 'move_money'),
@@ -26,7 +24,7 @@ module Activity
           PushNotifications::Creator.new(
             user: user,
             title: title,
-            body: alert_body,
+            body: body,
             event: EVENT,
             meta:
               meta.merge(
@@ -38,6 +36,14 @@ module Activity
             priority: 'high'
           ).create
           TransferMailer.refunded(transfer: payment, user: user).deliver
+        end
+
+        def body
+          if account.joint?
+            "The check you sent #{recipient} expired; funds have been deposited back into your Team #{account.team.name} account."
+          elsif account.individual?
+            "The check you sent #{recipient} expired; funds have been deposited back into your personal account."
+          end
         end
 
         private

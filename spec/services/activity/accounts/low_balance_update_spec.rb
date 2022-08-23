@@ -36,12 +36,19 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
 
     let(:expected_title) { '⚠️ Low Balance Alert' }
     let(:expected_body) do
-      'Your Zeta Joint Cards balance is under $40. Top up your account.'
+      "Team #{user_team.name.possessive} balance is under $40. Top up your account."
     end
 
     before do
       allow(PushNotifications::Creator).to receive(:new).and_return creator
       allow(creator).to receive(:create) { push_event.call }
+    end
+
+    it 'has the correct push notif body for an individual account' do
+      account.update(account_type: 'individual')
+      expect(
+        subject.body
+      ).to eq "Your personal account's balance is under $40. Top up your account."
     end
 
     it 'creates a push notification to the user' do

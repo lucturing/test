@@ -650,7 +650,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           account: account,
           creator: user,
           due_date: 10.days.from_now,
-          bill: create(:bill)
+          bill: create(:bill, :skip_payment_creation)
         )
       expect(bp).to receive(:run_predictions)
       bp.save
@@ -675,7 +675,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         creator: user,
         payable: false,
         due_date: 10.days.from_now,
-        bill: create(:bill)
+        bill: create(:bill, :skip_payment_creation)
       )
     end
     let(:pt) { bp2.reload.prediction_items.first.possible_trans.first }
@@ -743,7 +743,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           build :bill_payment,
                 account: account,
                 due_date: 10.days.from_now,
-                bill: create(:bill)
+                bill: create(:bill, :skip_payment_creation)
         end
 
         it 'instruments an event for each account owner' do

@@ -71,7 +71,7 @@ module Reports
           'Partner FName' => user.partner&.first_name,
           'Partner LName' => user.partner&.last_name,
           'Partner Email' => user.partner&.email,
-          'Relationship ID' => user.relationships.active.last&.id,
+          'Relationship ID' => user.relationships.active.first&.id,
           'Partner Invited At' => user.invitations.last&.created_at&.to_date,
           'Partner Joined At' => user.partner&.created_at&.to_date,
           'Primary is PFM' => user.pfm_user&.env_initialized_on.present?,

@@ -7,7 +7,33 @@ module Types
     field :status, String, null: true
     field :date, GraphQL::Types::ISO8601Date, null: true
     field :amount_in_cents, Integer, null: true
-    field :category, String, null: true
+    field :category, Types::CategoryType, null: true
+    field :owner_avatar_url,
+          String,
+          null: true,
+          description:
+            'The image url of the owner avatar if there is an owner' do
+      argument :size,
+               Integer,
+               required: false,
+               description:
+                 'Size in pixels you would like the image to render at',
+               default_value: 120
+    end
+
+    def owner_avatar_url(size:)
+      case @object.item_type
+      when 'bill_payment'
+        @object.bill_payment.skipped_by&.profile&.avatar&.url(
+          width: size,
+          height: size
+        )
+      when 'transaction'
+        @object.tran&.owner&.profile&.avatar&.url(width: 60, height: 60)
+      else
+        nil
+      end
+    end
     field :ownership, String, null: true
     def ownership
       case @object.item_type

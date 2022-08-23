@@ -87,37 +87,45 @@ module Transactions
           return false
         end
 
+        # find the last LI for this tx
+        li_to_revert =
+          LedgerItem
+            .where(subaccount: subaccount, source: tx)
+            .order(:created_at)
+            .last
+
+        # if theres no existing LI to revert, dont do anything
+        return false unless li_to_revert
+
         if tx.credit?
-          if allow_credit
-            # find the last LI for this tx
-            li_to_revert =
-              LedgerItem
-                .where(subaccount: subaccount, source: tx)
-                .order(:created_at)
-                .last
-
-            # if theres no existing LI to revert, dont do anything
-            return false unless li_to_revert
-
-            # get the amount we had credited to debit that same amount back out
-            amount_to_revert = li_to_revert.credit_amount_in_cents
-
-            remainder = subaccount.balance_in_cents - amount_to_revert.abs
-            subaccount.ledger_items.create!(
-              source: tx,
-              credit_amount_in_cents: 0,
-              debit_amount_in_cents: amount_to_revert.abs,
-              ending_balance_in_cents: remainder < 0 ? 0 : remainder # balance cant go to less than 0
-            )
-          else
+          unless allow_credit
             @errors << {
               tx:
                 "Credit transactions can't be applied to #{subaccount_type.pluralize}. Please transfer funds instead"
             }
             return false
           end
+
+          # get the amount we had credited to debit that same amount back out
+          amount_to_revert = li_to_revert.credit_amount_in_cents
+
+          remainder = subaccount.balance_in_cents - amount_to_revert.abs
+          subaccount.ledger_items.create!(
+            source: tx,
+            credit_amount_in_cents: 0,
+            debit_amount_in_cents: amount_to_revert.abs,
+            ending_balance_in_cents: remainder < 0 ? 0 : remainder # balance cant go to less than 0
+          )
         else
-          apply_credit
+          # get the amount we had debited to credit that same amount back out
+          amount_to_revert = li_to_revert.debit_amount_in_cents
+          remainder = subaccount.balance_in_cents + amount_to_revert.abs
+          subaccount.ledger_items.create!(
+            source: tx,
+            credit_amount_in_cents: amount_to_revert.abs,
+            debit_amount_in_cents: 0,
+            ending_balance_in_cents: remainder
+          )
         end
 
         tx.update(subaccount_id: nil)

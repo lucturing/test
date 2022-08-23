@@ -102,19 +102,21 @@ RSpec.describe Activity::AccountApplications::Reminder do
       event.update(meta: { push_part: 'pt_2' })
       expect(
         subject.body
-      ).to eq 'Submit your Zeta app and take the stress out of managing your shared finances'
+      ).to eq 'Submit your Zeta app and take the stress out of managing your shared finances.'
     end
 
     it 'returns the correct copy for pt_3' do
       event.update(meta: { push_part: 'pt_3' })
-      expect(subject.body).to eq 'Complete your Zeta app in less than 5 minutes'
+      expect(
+        subject.body
+      ).to eq 'Complete your Zeta app in less than 5 minutes.'
     end
 
     it 'returns the correct copy for pt_4' do
       event.update(meta: { push_part: 'pt_4' })
       expect(
         subject.body
-      ).to eq "You and #{user.partner&.first_name || 'your partner'} are just steps away from managing your money as a team with Zeta"
+      ).to eq "You and #{user.partner&.first_name || 'your partner'} are just steps away from managing your money as a team with Zeta."
     end
   end
 

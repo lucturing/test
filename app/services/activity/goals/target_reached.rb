@@ -8,6 +8,10 @@ module Activity
         @goal ||= user.goals.find_by(id: meta['id'])
       end
 
+      def account
+        @account ||= goal.account
+      end
+
       def process
         return unless goal
         return if Alert.where(user: user, event: EVENT, meta: meta).exists?
@@ -15,7 +19,7 @@ module Activity
         alert =
           Alert.create(
             user: user,
-            title: 'Congrats, you made it! 🥳!',
+            title: title,
             subtitle: alert_body,
             event: EVENT,
             meta: meta,
@@ -25,8 +29,8 @@ module Activity
 
         PushNotifications::Creator.new(
           user: user,
-          title: 'Congrats, you made it! 🥳!',
-          body: "You and #{partner_name} reached your goal!",
+          title: title,
+          body: push_body,
           event: EVENT,
           meta:
             meta.merge(
@@ -36,6 +40,37 @@ module Activity
             ),
           priority: 'high'
         ).create
+      end
+
+      def title
+        if account.joint?
+          "Go Team #{account&.team&.name} go 🥳!"
+        elsif account.individual?
+          'Congrats (and the crowd goes wild) 📣 🙌🏼'
+        end
+      end
+
+      def push_body
+        if account.joint?
+          last_credit =
+            goal
+              .ledger_items
+              .where.not(credit_amount_in_cents: 0)
+              .order(:created_at)
+              .last
+
+          amount = last_credit&.credit_amount_in_cents
+          who_credited =
+            if last_credit&.source&.transfer
+              last_credit.source.transfer.creator
+            else
+              last_credit&.source&.owner
+            end
+
+          "#{who_credited ? who_credited.first_name : 'Your team'} deposited #{cents_to_dollars_string(amount)} to #{goal.nickname} which means you've reached your goal!"
+        elsif account.individual?
+          "You hit your personal #{goal.nickname} goal. Nice work!"
+        end
       end
 
       def alert_body

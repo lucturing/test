@@ -19,5 +19,7 @@
 #
 FactoryBot.define do
   factory :asset do
+    association(:creator, factory: :user)
+    parent { creator.profile }
   end
 end

@@ -3,39 +3,49 @@ module Activity
     class FundReminder < Activity::Base
       include ApplicationHelper
       EVENT = 'holiday_fund_reminder'
-      COPY = {
+
+      TITLES = {
         dec_22: {
-          title: '‘Tis the Season 🎄',
-          body:
-            "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way"
+          title: '‘Tis the Season 🎄'
         },
         dec_24: {
-          title: 'Ho Ho Hold onto that cash 🎅🏾',
-          body:
-            'Get jolly and make your first deposit to Zeta, so you and #partner# can spend and save smarter together in 2022'
+          title: 'Ho Ho Hold onto that cash 🎅🏾'
         },
         dec_28: {
-          title: 'Close out 2021 strong 💪',
-          body:
-            'Fund your Zeta account and get those finances with #partner# on track'
+          title: "Close out #{Time.current.year} strong 💪"
         },
         dec_31: {
-          title: '🎊 Don’t wait until the ball drops..',
-          body:
-            'Add funds to your Zeta account and get going on Team #team_name# top goal for 2022'
+          title: '🎊 Don’t wait until the ball drops..'
         },
         jan_4: {
-          title: 'Get on the right track 🏃',
-          body:
-            'Fund your Zeta account to get your spending & savings automated in ‘22'
+          title: 'Get on the right track 🏃'
         },
         jan_10: {
-          title: 'Start making #moneymoves 🕺',
-          body:
-            'Fund your Zeta account and get those #NewYearNewYou finances with #partner# on track'
+          title: 'Start making #moneymoves 🕺'
         }
       }
-      VALID_DATES = COPY.keys
+
+      VALID_DATES = TITLES.keys
+
+      def partner_first_name
+        @partner_first_name ||= user.partner&.first_name
+      end
+
+      def account
+        @account ||= user.accounts.find_by(id: meta['account_id'])
+      end
+
+      def team_name
+        @team_name ||= account&.team&.name
+      end
+
+      def date_slug
+        @date_slug ||= metadata.fetch(:date_slug, nil).to_sym
+      end
+
+      def metadata
+        @metadata ||= meta&.with_indifferent_access || {}
+      end
 
       def process
         return false if team_name.blank?
@@ -53,25 +63,49 @@ module Activity
       end
 
       def title
-        COPY[date_slug][:title]
+        TITLES[date_slug][:title]
       end
 
       def body
-        COPY[date_slug][:body]
-          .gsub('#partner#', user.partner.first_name)
-          .gsub('#team_name#', team_name.possessive)
+        if account.joint?
+          joint_account_body
+        elsif account.individual?
+          individual_account_body
+        end
       end
 
-      def team_name
-        Account.find(metadata.fetch(:account_id, nil)).team&.name
+      def joint_account_body
+        case date_slug
+        when :dec_22
+          "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way."
+        when :dec_24
+          "Get jolly and make your first deposit to Zeta, so you and #{partner_first_name} can spend and save smarter together in #{1.year.from_now.year}."
+        when :dec_28
+          "Fund your Zeta account and get those finances with #{partner_first_name} on track."
+        when :dec_31
+          "Add funds to your Zeta account and get going on Team #{team_name.possessive} top goal for #{1.year.from_now.year}."
+        when :jan_4
+          "Fund your Zeta account to get your spending & savings automated in #{1.year.from_now.year}."
+        when :jan_10
+          "Fund your Zeta account and get those #NewYearNewYou finances with #{partner_first_name} on track."
+        end
       end
 
-      def date_slug
-        @date_slug ||= metadata.fetch(:date_slug, nil).to_sym
-      end
-
-      def metadata
-        @metadata ||= meta&.with_indifferent_access || {}
+      def individual_account_body
+        case date_slug
+        when :dec_22
+          "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way."
+        when :dec_24
+          "Get jolly and make your first deposit to Zeta, so you can spend and save smarter together in #{1.year.from_now.year}."
+        when :dec_28
+          'Fund your Zeta account and get those finances on track.'
+        when :dec_31
+          "Add funds to your Zeta account and get going on your top goal for #{1.year.from_now.year}."
+        when :jan_4
+          "Fund your Zeta account to get your spending & savings automated in #{1.year.from_now.year}."
+        when :jan_10
+          'Fund your Zeta account and get those #NewYearNewYou finances with on track.'
+        end
       end
 
       def process_async

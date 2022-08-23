@@ -22,7 +22,8 @@ module Activity
               PushNotifications::Creator.new(
                 user: user,
                 title: title,
-                body: "We'll let you both know when it arrives.",
+                body:
+                  "We'll let you know when it arrives (usually around 3 business days).",
                 event: EVENT,
                 meta:
                   meta.merge(

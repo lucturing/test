@@ -36,6 +36,7 @@ module Transfers
             tp_id: response.data.id,
             processed_at: Time.current
           )
+          handle_post
         else
           if response.status == 202
             Canary::Escalations::Sre.notify(
@@ -102,6 +103,22 @@ module Transfers
             cancelation_code: Transfer::COUNTERPARTY_BLACKLISTED_CODE
           )
           raise Transfers::ProcessingError.new('Counterparty Blacklisted')
+        end
+      end
+
+      private
+
+      def handle_post
+        if transfer.is_account_funding_transfer &&
+             transfer.from.is_a?(Counterparty)
+          ActivityEvent.create(
+            event: Activity::Transfers::FundingAchProcessed::EVENT,
+            user: transfer.creator,
+            meta: {
+              id: transfer.id,
+              async: true
+            }
+          )
         end
       end
     end

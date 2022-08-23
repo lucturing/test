@@ -45,7 +45,7 @@ module Hive
       {
         user_id: user.pfm_user.id,
         first_name: user.first_name,
-        relationship_type: user.relationships.active.last&.status,
+        relationship_type: user.relationships.active.first&.status,
         partner_first_name: user.partner&.first_name,
         source: 'jc',
         jc_up_sub: true,

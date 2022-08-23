@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::PaySomeone::Returned do
-  let(:user_team) { create(:team) }
+  let!(:user_team) { create(:team, name: 'zone lord') }
   let(:account) { create(:account, :miser) }
   let!(:team_account) do
     create(:account_team, account: account, team: user_team)
@@ -39,10 +39,13 @@ RSpec.describe Activity::PaySomeone::Returned do
                  )
       end
       let(:event_meta) { { id: bill_payment.id, source_type: 'bill_payment' } }
+      let(:joint_body) do
+        "The check you sent from Team zone lord's account to Shrimp Shoppe was returned."
+      end
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Your check payment was returned' }
-        let(:body) { 'The payment you sent was returned.' }
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { bill_payment }
         let(:team) { user_team }
@@ -50,7 +53,7 @@ RSpec.describe Activity::PaySomeone::Returned do
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️ Alert: Your check payment was returned' }
-        let(:body) { 'Tap for more details' }
+        let(:body) { joint_body }
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,
@@ -60,6 +63,16 @@ RSpec.describe Activity::PaySomeone::Returned do
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct push notif body' do
+          expect(subject.body).to eq(
+            'The check you sent from your personal account was returned.'
+          )
+        end
       end
     end
 
@@ -76,10 +89,13 @@ RSpec.describe Activity::PaySomeone::Returned do
                to: counterparty
       end
       let(:event_meta) { { id: transfer.id, source_type: 'transfer' } }
+      let(:joint_body) do
+        "The ACH you sent from Team zone lord's account to Fish Store was returned."
+      end
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Your ACH payment was returned' }
-        let(:body) { 'The payment you sent was returned.' }
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
         let(:team) { user_team }
@@ -87,7 +103,7 @@ RSpec.describe Activity::PaySomeone::Returned do
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️ Alert: Your ACH payment was returned' }
-        let(:body) { 'Tap for more details' }
+        let(:body) { joint_body }
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,
@@ -97,6 +113,15 @@ RSpec.describe Activity::PaySomeone::Returned do
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct push notif body' do
+          expect(subject.body).to eq(
+            'The ACH you sent from your personal account was returned.'
+          )
+        end
       end
     end
   end

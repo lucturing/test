@@ -187,7 +187,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         creator: user,
         account: account,
         frequency: 'monthly',
-        day_one: 5,
+        day_one: 1.day.from_now.day,
         amount_in_cents: 12_345,
         starts_on: Date.current
       )

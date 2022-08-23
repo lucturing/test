@@ -32,7 +32,7 @@ RSpec.describe Activity::Accounts::OverdrawnReminder do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { '⚠️Alert: Negative account balance.' }
       let(:body) do
-        'Please transfer $12.00 into your account to bring your account positive. If you need help, message your Concierge.'
+        "Please transfer $12.00 into Team #{account.team.name.possessive} account to bring your account positive. If you need help, message your Concierge."
       end
       let(:meta) do
         {
@@ -44,6 +44,13 @@ RSpec.describe Activity::Accounts::OverdrawnReminder do
       end
       let(:no_rollup) { true }
       let(:priority) { 'high' }
+    end
+
+    it 'returns the correct push notification body for individual accounts' do
+      account.update(account_type: 'individual')
+      expect(
+        subject.body
+      ).to eq 'Please transfer $12.00 into your account to bring your account positive. If you need help, message your Concierge.'
     end
   end
 

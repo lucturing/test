@@ -81,8 +81,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
           user: user,
-          title: 'Ready To Take the Plunge Together? 💚',
-          subtitle: 'Fund your Zeta account to get your Joint Cards.',
+          title: "Is Team #{account.team.name} ready to take the plunge? 💚",
+          subtitle: 'Fund your Zeta account to get your cards.',
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -90,8 +90,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(PushNotifications::Creator).to receive(:new)
           .with(
             user: user,
-            title: 'Ready To Take the Plunge Together? 💚',
-            body: 'Fund your Zeta account to get your Joint Cards.',
+            title: "Is Team #{account.team.name} ready to take the plunge? 💚",
+            body: 'Fund your Zeta account to get your cards.',
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -116,6 +116,20 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         ).and_return mail_obj
         subject.process
       end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct title' do
+          expect(subject.title).to eq("Don't forget your debit card 💳")
+        end
+
+        it 'has the correct body' do
+          expect(subject.body).to eq(
+            'Fund your account so we can ship your card.'
+          )
+        end
+      end
     end
 
     context '"days_since_open" == 5 in metadata' do
@@ -125,7 +139,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(Alert).to receive(:create).with(
           user: user,
           title: 'You’re almost there...',
-          subtitle: 'Tap to fund your Zeta Joint account',
+          subtitle: "Tap to fund Team #{account.team.name} account.",
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -134,7 +148,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           .with(
             user: user,
             title: 'You’re almost there...',
-            body: 'Tap to fund your Zeta Joint account',
+            body: "Tap to fund Team #{account.team.name} account.",
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -147,6 +161,14 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
 
         expect(push_creator).to receive(:create)
         subject.process
+      end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct body' do
+          expect(subject.body).to eq('Tap to fund your personal Zeta account.')
+        end
       end
     end
 
@@ -198,8 +220,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
           user: user,
-          title: '🚨 Action Required: Debit Cards Pending',
-          subtitle: 'Tap for more info',
+          title: "Don't miss out 😩",
+          subtitle: 'Fund your account to get your Zeta debit card.',
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -207,8 +229,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(PushNotifications::Creator).to receive(:new)
           .with(
             user: user,
-            title: '🚨 Action Required: Debit Cards Pending',
-            body: 'Tap for more info',
+            title: "Don't miss out 😩",
+            body: 'Fund your account to get your Zeta debit card.',
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -230,9 +252,9 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
           user: user,
-          title: 'Setting up goals is easy',
+          title: 'Go for the goal 🏅',
           subtitle:
-            'Fund your Zeta Joint Account and start making progress towards your goals',
+            "Fund your Zeta account and start making progress towards Team #{account.team.name.possessive} goals.",
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -240,9 +262,9 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(PushNotifications::Creator).to receive(:new)
           .with(
             user: user,
-            title: 'Setting up goals is easy',
+            title: 'Go for the goal 🏅',
             body:
-              'Fund your Zeta Joint Account and start making progress towards your goals',
+              "Fund your Zeta account and start making progress towards Team #{account.team.name.possessive} goals.",
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -268,6 +290,20 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
 
         subject.process
       end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct title' do
+          expect(subject.title).to eq('Have goals? We got you 🤜 🤛')
+        end
+
+        it 'has the correct body' do
+          expect(subject.body).to eq(
+            "Fund your Zeta account and let's make progress."
+          )
+        end
+      end
     end
 
     context '"days_since_open" == 22 in metadata' do
@@ -276,8 +312,9 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
           user: user,
-          title: 'Don’t miss out on the full experience:',
-          subtitle: 'Fund your account and get your Zeta Joint Cards',
+          title:
+            "🚨 Action Required: Team #{account.team.name} Debit Cards Pending",
+          subtitle: 'Fund your account, so we can ship your card.',
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -285,8 +322,9 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(PushNotifications::Creator).to receive(:new)
           .with(
             user: user,
-            title: 'Don’t miss out on the full experience:',
-            body: 'Fund your account and get your Zeta Joint Cards',
+            title:
+              "🚨 Action Required: Team #{account.team.name} Debit Cards Pending",
+            body: 'Fund your account, so we can ship your card.',
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -312,6 +350,16 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
 
         subject.process
       end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct title' do
+          expect(subject.title).to eq(
+            "🚨 Action Required: #{user.first_name.possessive} Debit Card Pending"
+          )
+        end
+      end
     end
 
     context '"days_since_open" == 30 in metadata' do
@@ -320,9 +368,10 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
           user: user,
-          title: 'Your virtual card is waiting  💳',
+          title:
+            "Team #{account.team.name.possessive} virtual cards are waiting  💳",
           subtitle:
-            'Fund your Zeta Joint Account and start using your virtual card!',
+            'Fund your Zeta Joint Account and start using your virtual cards!',
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -330,9 +379,10 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(PushNotifications::Creator).to receive(:new)
           .with(
             user: user,
-            title: 'Your virtual card is waiting  💳',
+            title:
+              "Team #{account.team.name.possessive} virtual cards are waiting  💳",
             body:
-              'Fund your Zeta Joint Account and start using your virtual card!',
+              'Fund your Zeta Joint Account and start using your virtual cards!',
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -358,6 +408,20 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
 
         subject.process
       end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct title' do
+          expect(subject.title).to eq('Did you know? 🤔')
+        end
+
+        it 'has the correct body' do
+          expect(subject.body).to eq(
+            'You can start using your virtual card. Simply tap to add funds.'
+          )
+        end
+      end
     end
 
     context '"days_since_open" == 45 in metadata' do
@@ -366,8 +430,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
           user: user,
-          title: '⚠️ Zeta Low Balance Alert',
-          subtitle: 'Tap to fund your Zeta Joint Account',
+          title: '⚠️ Low Balance Alert',
+          subtitle: "Tap to fund your Team #{account.team.name} Zeta Account.",
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -375,8 +439,8 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(PushNotifications::Creator).to receive(:new)
           .with(
             user: user,
-            title: '⚠️ Zeta Low Balance Alert',
-            body: 'Tap to fund your Zeta Joint Account',
+            title: '⚠️ Low Balance Alert',
+            body: "Tap to fund your Team #{account.team.name} Zeta Account.",
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -390,6 +454,16 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
         expect(push_creator).to receive(:create)
         subject.process
       end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct body' do
+          expect(subject.body).to eq(
+            'Tap to add funds to your personal Zeta account.'
+          )
+        end
+      end
     end
 
     context '"days_since_open" == 60 in metadata' do
@@ -400,7 +474,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           user: user,
           title: 'It’s not you, it’s us 🤷',
           subtitle:
-            'Wondering where your Zeta Joint Cards are? Tap for next steps',
+            "Wondering where your Team #{account.team.name} cards are? Tap for next steps.",
           event: 'account_not_yet_funded',
           team: account.team
         ).and_return alert
@@ -410,7 +484,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
             user: user,
             title: 'It’s not you, it’s us 🤷',
             body:
-              'Wondering where your Zeta Joint Cards are? Tap for next steps',
+              "Wondering where your Team #{account.team.name} cards are? Tap for next steps.",
             event: 'account_not_yet_funded',
             meta: {
               :grouping => 'overview',
@@ -423,6 +497,20 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
 
         expect(push_creator).to receive(:create)
         subject.process
+      end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+
+        it 'has the correct title' do
+          expect(subject.title).to eq("Dude, where's my card? 🤷")
+        end
+
+        it 'has the correct body' do
+          expect(subject.body).to eq(
+            'Wondering where your personal Zeta debit card is? Tap for next steps.'
+          )
+        end
       end
     end
   end

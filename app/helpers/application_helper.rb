@@ -68,4 +68,17 @@ module ApplicationHelper
   def dollars_to_cents_int(amt)
     (BigDecimal(amt) * 100).to_i
   end
+
+  def multi_partner_name_string(partners = [])
+    return nil if partners.empty?
+    return "#{partners.first.first_name}" if partners.count == 1
+
+    names = partners.map(&:first_name)
+    last_partner_name = names.pop
+    if last_partner_name
+      "#{names.join(', ')} & #{last_partner_name}"
+    else
+      names.join(', ')
+    end
+  end
 end

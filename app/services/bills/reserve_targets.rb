@@ -1,7 +1,7 @@
 module Bills
   class ReserveTargets
     attr_reader :account, :timezone
-    def initialize(account:, timezone: BillReservePresenter::DEFAULT_TIMEZONE)
+    def initialize(account:, timezone: User::DEFAULT_TIMEZONE)
       @account = account
       @timezone = timezone
     end
@@ -34,7 +34,7 @@ module Bills
     def bill_info_balance
       @bill_info_balance ||=
         (
-            account.users.first.relationships.active&.last&.bill_info ||
+            account.users.first.relationships.active&.first&.bill_info ||
               OpenStruct.new(data: [])
           )
           .data

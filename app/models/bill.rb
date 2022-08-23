@@ -79,13 +79,13 @@ class Bill < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments do
-    def next_in_window(timezone: BillReservePresenter::DEFAULT_TIMEZONE)
+    def next_in_window(timezone: User::DEFAULT_TIMEZONE)
       for_reserve_target(timezone: timezone).order(due_date: :asc).first
     end
   end
   has_one :bill_reserve
   has_one :next_outstanding_bill_payment,
-          -> { outstanding.order(due_date: :asc) },
+          -> { earliest(scope: outstanding) },
           class_name: BillPayment.name
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
@@ -108,6 +108,12 @@ class Bill < ApplicationRecord
   scope :active, -> { where(deleted_at: nil) }
   scope :liabilities,
         -> { where.not(source_id: nil).where(source_type: 'ExternalAccount') }
+  scope :with_next_outstanding_bill_payment,
+        -> {
+          joins(:bill_payments).merge(
+            ::BillPayment.earliest(scope: ::BillPayment.outstanding)
+          )
+        }
 
   def active?
     deleted_at.nil?

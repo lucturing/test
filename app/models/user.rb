@@ -71,6 +71,7 @@ class User < ApplicationRecord
   include ProductTestable
   include ReferralOwnerable
 
+  DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
   LOGIN_RETRY_LIMIT = 5
   TWO_FACTOR_EXPIRATION = 5
   TWO_FACTOR_RETRY_LIMIT = 3
@@ -331,7 +332,7 @@ class User < ApplicationRecord
   end
 
   def categories
-    relationships.active.last&.categories || Category.none
+    relationships.active.first&.categories || Category.none
   end
 
   def locked?
@@ -563,6 +564,10 @@ class User < ApplicationRecord
   def reset_onboarding_path
     return false if accounts.present?
     update(onboarding_status: nil, completed_onboarding_at: nil)
+  end
+
+  def now_in_timezone
+    Time.current.in_time_zone(timezone || User::DEFAULT_TIMEZONE)
   end
 
   def formatted_timezone

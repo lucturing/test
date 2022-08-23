@@ -47,6 +47,13 @@ RSpec.describe Activity::Transfers::FirstDepositProcessed do
       let(:priority) { 'high' }
       let(:no_rollup) { true }
     end
+
+    context 'individual account' do
+      before { account.update(account_type: 'individual') }
+      it 'sends the correct notification title' do
+        expect(subject.title).to eq "#{user.first_name} - It's happening 👀"
+      end
+    end
   end
 
   describe '#process_async' do

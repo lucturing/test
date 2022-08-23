@@ -1,5 +1,6 @@
 require 'rails_helper'
 require 'support/shared_examples/an_activity'
+include ApplicationHelper
 
 RSpec.describe Activity::Transfers::WithdrawalPosted do
   let(:account) { create(:account, team: create(:team)) }
@@ -9,7 +10,8 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
            creator: user,
            to: create(:counterparty, creator: user),
            from: from,
-           amount_in_cents: 1000
+           amount_in_cents: 1000,
+           cleared_at: 1.minutes.ago
   end
   let(:from) { account }
 
@@ -34,9 +36,17 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
   end
 
   describe '#process' do
+    let(:the_title) { 'Withdrawal notification' }
+    let(:joint_body) { <<~BODY }
+      Team #{account.team.name}
+      #{transfer.to.nickname}
+      #{cents_to_dollars_string(transfer.amount_in_cents)}
+      Funds will be available on #{transfer.cleared_at.strftime('%b %d')}
+    BODY
+
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { 'Withdrawal from Available to Spend' }
-      let(:body) { "-$10.00 \nNov 8th" }
+      let(:title) { the_title }
+      let(:body) { joint_body }
       let(:meta) do
         event.meta.merge(
           grouping: 'transfers',
@@ -46,13 +56,26 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
       let(:no_rollup) { true }
     end
 
+    context 'with an individual account' do
+      before { account.update(account_type: 'individual') }
+
+      it 'returns the correct body' do
+        expect(subject.body).to eq(<<~BODY)
+          #{account.users.first.first_name.possessive} personal account
+          #{transfer.to.nickname}
+          #{cents_to_dollars_string(transfer.amount_in_cents)}
+          Funds will be available on #{transfer.cleared_at.strftime('%b %d')}
+        BODY
+      end
+    end
+
     context 'when from a goal' do
       let(:from) do
         create :goal, creator: user, nickname: 'Vacation', account: account
       end
       it_behaves_like 'an activity that creates a push notification' do
-        let(:title) { 'Withdrawal from Vacation' }
-        let(:body) { "-$10.00 \nNov 8th" }
+        let(:title) { the_title }
+        let(:body) { joint_body }
         let(:meta) do
           event.meta.merge(grouping: 'transfers', team_id: account.team.id)
         end
