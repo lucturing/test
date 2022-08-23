@@ -73,13 +73,12 @@ module ApplicationHelper
     return nil if partners.empty?
     return "#{partners.first.first_name}" if partners.count == 1
 
-    partner_string = ''
-
-    partners.each_with_index do |p, i|
-      partner_string += ', ' if i == 1 && partners.length > 2
-      partner_string += ' & ' if partners.length - 1 == i
-      partner_string += p.first_name
+    names = partners.map(&:first_name)
+    last_partner_name = names.pop
+    if last_partner_name
+      "#{names.join(', ')} & #{last_partner_name}"
+    else
+      names.join(', ')
     end
-    partner_string.squish
   end
 end
