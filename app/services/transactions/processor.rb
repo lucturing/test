@@ -81,6 +81,23 @@ module Transactions
             .where.not(id: new_withdrawal_txs.pluck(:id))
             .where('original_name NOT ILIKE ?', Tran::DEPOSIT_HEURISTIC)
 
+        # need to update transfer clearance before the notification
+        if new_deposit_txs.present?
+          new_deposit_txs.map do |tx|
+            unless tx.transfer.cleared_at
+              tx.transfer.update(cleared_at: Time.current)
+            end
+          end
+        end
+
+        if new_withdrawal_txs.present?
+          new_withdrawal_txs.map do |tx|
+            unless tx.transfer.cleared_at
+              tx.transfer.update(cleared_at: Time.current)
+            end
+          end
+        end
+
         users.map do |user|
           wire_txs.each do |tx|
             Mailers::WireMailerJob.perform_later(
