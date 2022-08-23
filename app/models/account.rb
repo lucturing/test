@@ -559,6 +559,17 @@ class Account < ApplicationRecord
           .last
           &.ip_address
     )
+    Analytics::Branch.track_standard(
+      global_id: initial_user.global_id,
+      event: 'PURCHASE',
+      ip:
+        initial_user
+          .analytics_events
+          .where.not(ip_address: nil)
+          .last
+          &.ip_address
+    )
+
     AsyncClientEvent.create(
       user: initial_user,
       name: 'Funding_Initiated',

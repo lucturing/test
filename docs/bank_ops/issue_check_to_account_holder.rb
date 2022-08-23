@@ -1,8 +1,11 @@
-ACCOUNT_ID = nil
-USER_ID = nil
+#account_id = 2800
+user_id = 1655
+user = User.find(user_id)
 
-a = Account.find(ACCOUNT_ID)
+a = user.accounts.last
 was_locked = a.tp_data.locked
+# Check recipient permissions
+raise Exception.new('that user doesnt belong to this account') unless user
 
 # Unlock account at bank level if locked
 if was_locked
@@ -13,12 +16,6 @@ end
 while a.tp_data(force_refresh: true).locked
   puts 'Checking unlock'
   sleep(1)
-end
-
-# Check recipient permissions
-user = User.find(USER_ID)
-unless a.user_ids.include?(user.id)
-  raise Exception.new('that user doesnt belong to this account')
 end
 
 # create counterparty for mail a check recipient from mailing address
@@ -70,6 +67,10 @@ if xfer.persisted?
 end
 
 ### YOU NEED TO WAIT A FEW HERE FOR THE TRANFER TO PROCESS AND BALANCE TO UPDATE
+while a.tp_data(force_refresh: true).available_balance != '0.00'
+  puts 'Checking balance'
+  sleep(1)
+end
 
 # Relock the account if it was locked
 if was_locked
@@ -79,6 +80,7 @@ if was_locked
 end
 
 while !a.tp_data(force_refresh: true).locked
-  puts 'Checking unlock'
+  puts 'Checking balance
+  '
   sleep(1)
 end
