@@ -682,9 +682,10 @@ RSpec.describe Transfer, type: :model do
     end
   end
 
-  describe '#notify_creator_partner' do
+  describe '#notify_creator_team_members' do
     let(:partner) { account.users.last }
     let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+    let(:event) { Activity::Transfers::Scheduled::EVENT }
 
     let(:subject) do
       build(
@@ -700,7 +701,7 @@ RSpec.describe Transfer, type: :model do
     end
 
     it 'is triggered on create' do
-      expect(subject).to receive(:notify_creator_partner)
+      expect(subject).to receive(:notify_creator_team_members)
       subject.save
     end
 
@@ -714,20 +715,56 @@ RSpec.describe Transfer, type: :model do
       expect { subject.save }.to_not change(ActivityEvent, :count)
     end
 
-    it 'creates an activity event for each partner when expected',
-       focus: true do
-      subject.skip_notifications = true
-      subject.save
-      subject.skip_notifications = false
-      evt = subject.notify_creator_partner
+    context 'with only two team members' do
+      it 'creates an activity event for the partner' do
+        subject.skip_notifications = true
+        subject.save
+        subject.skip_notifications = false
 
-      binding.pry
-
-      evt.each do |evt|
-        expect(evt.event).to eq Activity::Transfers::Scheduled::EVENT
+        evt = subject.notify_creator_team_members.first
+        expect(ActivityEvent.where(event: event).count).to eq 1
+        expect(evt.event).to eq event
+        expect(evt.user).to eq partner
+        expect(evt.meta).to eq({ 'id' => subject.id, 'async' => true })
       end
-      expect(evt.user).to eq partner
-      expect(evt.meta).to eq({ 'id' => subject.id, 'async' => true })
+    end
+
+    context 'with three team members' do
+      let!(:spiderman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:ownership) do
+        create(:account_ownership, account: account, user: spiderman)
+      end
+      it 'creates an activity event for each team member that isnt the creator' do
+        subject.skip_notifications = true
+        subject.save
+        subject.skip_notifications = false
+
+        expect { subject.notify_creator_team_members }.to change(
+          ActivityEvent.where(event: event),
+          :count
+        ).by(2)
+      end
+    end
+
+    context 'with four team members' do
+      let!(:spiderman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:ownership) do
+        create(:account_ownership, account: account, user: spiderman)
+      end
+      let!(:batman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:ownership_dos) do
+        create(:account_ownership, account: account, user: batman)
+      end
+      it 'creates an activity event for each team member that isnt the creator' do
+        subject.skip_notifications = true
+        subject.save
+        subject.skip_notifications = false
+
+        expect { subject.notify_creator_team_members }.to change(
+          ActivityEvent.where(event: event),
+          :count
+        ).by(3)
+      end
     end
   end
 
