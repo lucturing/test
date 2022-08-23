@@ -13,7 +13,7 @@ module Activity
         alert =
           Alert.create(
             user: user,
-            title: 'Alert: Check deposit issue',
+            title: '⚠️ Alert: Check deposit issue',
             subtitle: body,
             event: EVENT,
             source: deposit,
@@ -42,7 +42,7 @@ module Activity
       def body
         "#{deposit.creator.first_name.possessive} $#{
           cents_to_dollars(deposit.amount_in_cents)
-        } check was returned."
+        } check was returned. Tap for more details."
       end
     end
   end

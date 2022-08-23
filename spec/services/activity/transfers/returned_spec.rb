@@ -35,6 +35,10 @@ RSpec.describe Activity::Transfers::Returned do
     )
   end
 
+  let(:joint_body) do
+    "Your one-time $123.45 transfer from Team #{user_team.name.possessive} account was returned."
+  end
+
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
@@ -53,16 +57,16 @@ RSpec.describe Activity::Transfers::Returned do
       end
 
       it_behaves_like 'an activity that creates an alert' do
-        let(:title) { '⚠️ Alert: Transfer returned' }
-        let(:body) { 'Your transfer was returned.' }
+        let(:title) { '⚠️  Alert: Transfer returned' }
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
         let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do
-        let(:title) { '⚠️ Alert: Transfer returned' }
-        let(:body) { 'Tap for more details' }
+        let(:title) { '⚠️  Alert: Transfer returned' }
+        let(:body) { joint_body }
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,
@@ -72,6 +76,21 @@ RSpec.describe Activity::Transfers::Returned do
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+    end
+
+    context 'with an individual account' do
+      before { account.update(account_type: 'individual') }
+
+      it 'has the correct push and alert title' do
+        expect(subject.title).to eq(
+          '⚠️ Alert: Transfer returned to your personal account'
+        )
+      end
+      it 'has the correct push and alert body' do
+        expect(subject.body).to eq(
+          'Your one-time $123.45 transfer from your personal account was returned.'
+        )
       end
     end
 

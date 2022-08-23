@@ -4,7 +4,14 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Holidays::FundReminder do
   let(:user) { create :user, :with_partner }
   let(:partner) { user.partner }
-  let!(:account) { create(:account, :with_team, owners: [user, partner]) }
+  let!(:account) do
+    create(
+      :account,
+      :with_team,
+      account_type: 'individual',
+      owners: [user, partner]
+    )
+  end
   let(:team) { account.team }
   let(:event) do
     ActivityEvent.new(
@@ -13,6 +20,9 @@ RSpec.describe Activity::Holidays::FundReminder do
       meta: event_meta
     )
   end
+
+  let(:new_year) { 1.year.from_now.year }
+
   let(:subject) { described_class.new(activity_event: event) }
   let(:event_meta) { { account_id: account.id } }
 
@@ -36,11 +46,19 @@ RSpec.describe Activity::Holidays::FundReminder do
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '‘Tis the Season 🎄' }
         let(:body) do
-          "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way"
+          "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way."
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_22' } }
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+
+      it 'returns the correct body for joint accounts' do
+        account.update(account_type: 'joint')
+
+        expect(subject.joint_account_body).to eq(
+          "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way."
+        )
       end
     end
 
@@ -50,11 +68,19 @@ RSpec.describe Activity::Holidays::FundReminder do
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { 'Ho Ho Hold onto that cash 🎅🏾' }
         let(:body) do
-          "Get jolly and make your first deposit to Zeta, so you and #{partner.first_name} can spend and save smarter together in 2022"
+          "Get jolly and make your first deposit to Zeta, so you can spend and save smarter together in #{new_year}."
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_24' } }
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+
+      it 'returns the correct body for joint accounts' do
+        account.update(account_type: 'joint')
+
+        expect(subject.joint_account_body).to eq(
+          "Get jolly and make your first deposit to Zeta, so you and #{partner.first_name} can spend and save smarter together in #{new_year}."
+        )
       end
     end
 
@@ -62,13 +88,19 @@ RSpec.describe Activity::Holidays::FundReminder do
       let(:event_meta) { { account_id: account.id, date_slug: :dec_28 } }
 
       it_behaves_like 'an activity that creates a push notification' do
-        let(:title) { 'Close out 2021 strong 💪' }
-        let(:body) do
-          "Fund your Zeta account and get those finances with #{partner.first_name} on track"
-        end
+        let(:title) { "Close out #{Time.current.year} strong 💪" }
+        let(:body) { 'Fund your Zeta account and get those finances on track.' }
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_28' } }
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+
+      it 'returns the correct body for joint accounts' do
+        account.update(account_type: 'joint')
+
+        expect(subject.joint_account_body).to eq(
+          "Fund your Zeta account and get those finances with #{partner.first_name} on track."
+        )
       end
     end
 
@@ -78,11 +110,18 @@ RSpec.describe Activity::Holidays::FundReminder do
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '🎊 Don’t wait until the ball drops..' }
         let(:body) do
-          "Add funds to your Zeta account and get going on Team #{account.team.name.possessive} top goal for 2022"
+          "Add funds to your Zeta account and get going on your top goal for #{new_year}."
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_31' } }
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+
+      it 'returns the correct body for joint accounts' do
+        account.update(account_type: 'joint')
+        expect(subject.joint_account_body).to eq(
+          "Add funds to your Zeta account and get going on Team #{team.name.possessive} top goal for #{new_year}."
+        )
       end
     end
 
@@ -92,11 +131,18 @@ RSpec.describe Activity::Holidays::FundReminder do
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { 'Get on the right track 🏃' }
         let(:body) do
-          'Fund your Zeta account to get your spending & savings automated in ‘22'
+          "Fund your Zeta account to get your spending & savings automated in #{new_year}."
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'jan_4' } }
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+
+      it 'returns the correct body for joint accounts' do
+        account.update(account_type: 'joint')
+        expect(subject.joint_account_body).to eq(
+          "Fund your Zeta account to get your spending & savings automated in #{new_year}."
+        )
       end
     end
 
@@ -106,11 +152,18 @@ RSpec.describe Activity::Holidays::FundReminder do
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { 'Start making #moneymoves 🕺' }
         let(:body) do
-          "Fund your Zeta account and get those #NewYearNewYou finances with #{partner.first_name} on track"
+          'Fund your Zeta account and get those #NewYearNewYou finances with on track.'
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'jan_10' } }
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+      it 'returns the correct body for joint accounts' do
+        account.update(account_type: 'joint')
+
+        expect(subject.joint_account_body).to eq(
+          "Fund your Zeta account and get those #NewYearNewYou finances with #{partner.first_name} on track."
+        )
       end
     end
   end

@@ -55,13 +55,19 @@ module Activity
       end
 
       def title
-        transaction.name.truncate(22)
+        if transaction.account.joint?
+          "Team #{transaction.account.team.name} transaction"
+        elsif transaction.account.individual?
+          'New transaction'
+        end
       end
 
       def body
-        "#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{
-          transaction.display_date.strftime('%b %d')
-        }"
+        body = <<-EOF
+        #{transaction.name}
+        #{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}
+        #{transaction.display_date.strftime('%b %d')}
+        EOF
       end
     end
   end

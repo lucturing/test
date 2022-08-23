@@ -42,6 +42,24 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Dishonored do
         let(:source) { transfer }
         let(:team) { user_team }
       end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { '⚠️  Alert: check was canceled' }
+        let(:body) do
+          'The check you sent Fisherie Inc was canceled; funds have been deposited back into your account.'
+        end
+        let(:meta) do
+          event.meta.merge(
+            grouping: 'move_money',
+            alert_id: alert.id,
+            team_id: team.id
+          )
+        end
+        let(:source) { transfer }
+        let(:team) { user_team }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
     end
 
     it 'sends an email' do

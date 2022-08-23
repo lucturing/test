@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Transactions::NewTransaction do
-  let(:account) { create(:account, team: create(:team)) }
+  let(:account) { create(:account, team: create(:team), name: 't34m') }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
@@ -100,18 +100,33 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
   describe '#title' do
     it 'returns the correct title' do
-      expect(subject.title).to eq 'Bojangles'
+      expect(subject.title).to eq "Team #{account.team.name} transaction"
+    end
+
+    context 'with an individual account' do
+      before { account.update(account_type: 'individual') }
+      it 'returns the correct title' do
+        expect(subject.title).to eq 'New transaction'
+      end
     end
   end
 
   describe '#body' do
     it 'returns the correct body for a debit' do
-      expect(subject.body).to eq "- $1.23\n#{Date.today.strftime('%b %d')}"
+      expect(subject.body).to eq <<-EOF
+        Bojangles
+        - $1.23
+        #{Date.today.strftime('%b %d')}
+      EOF
     end
 
     it 'returns the correct body for a credit' do
       transaction.update(amount_in_cents: 123)
-      expect(subject.body).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}"
+      expect(subject.body).to eq <<-EOF
+        Bojangles
+        + $1.23
+        #{Date.today.strftime('%b %d')}
+      EOF
     end
   end
 end
