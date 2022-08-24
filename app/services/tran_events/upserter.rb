@@ -154,11 +154,7 @@ module TranEvents
               subaccount: tx.subaccount
             )
           adjuster.revert(allow_credit: true)
-
-          # if the current amount is now $0, dont apply it to the subaccount.
-          unless tx.amount_in_cents == 0
-            adjuster.apply(allow_credit: true, bypass_association_check: true)
-          end
+          adjuster.apply(allow_credit: true, bypass_association_check: true)
         elsif tx.bill_payment
           # the tx has been applied to a bill payment
           # Right now this doesnt need to do anything, but in future
