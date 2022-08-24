@@ -61,10 +61,12 @@ module Activity
 
           amount = last_credit&.credit_amount_in_cents
           who_credited =
-            if last_credit&.source&.transfer
-              last_credit.source.transfer.creator
-            else
-              last_credit&.source&.owner
+            if last_credit&.source.is_a?(Tran)
+              if last_credit&.source&.transfer
+                last_credit.source.transfer.creator
+              else
+                last_credit&.source&.owner
+              end
             end
 
           "#{who_credited ? who_credited.first_name : 'Your team'} deposited #{cents_to_dollars_string(amount)} to #{goal.nickname} which means you've reached your goal!"

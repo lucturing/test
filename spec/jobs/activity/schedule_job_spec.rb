@@ -19,7 +19,11 @@ RSpec.describe Activity::ScheduleJob, type: :job do
   it 'creates the event with provided args' do
     expect { perform }.to(change { ActivityEvent.count }.by(1))
     expect(ActivityEvent.last).to have_attributes(
-      event: event_name, user: user, meta: { 'something' => 'cool' }
+      event: event_name,
+      user: user,
+      meta: {
+        'something' => 'cool'
+      }
     )
   end
 

@@ -159,7 +159,7 @@ describe Resolvers::BillHistory do
               'date' => skipped_payment.due_date.iso8601,
               'status' => 'skipped',
               'amountInCents' => skipped_payment.amount_in_cents,
-              'ownerAvatarUrl' => a_string_starting_with('https://'),
+              'ownerAvatarUrl' => a_string_matching('resize:fit:120:120'),
               'category' => nil,
               'ownership' => 'personal'
             },

@@ -444,13 +444,7 @@ class User < ApplicationRecord
   end
 
   def log_creation
-    ActivityEvent.create(
-      user_id: id,
-      event: 'user_created',
-      meta: {
-        do_not_email: do_not_email_create
-      }
-    )
+    create_profile unless profile
   end
 
   def active_product_tests

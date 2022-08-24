@@ -79,7 +79,7 @@ module Activity
 
       def title
         if account.joint?
-          "Welcome to Team #{account.team.name} 🎉"
+          "Welcome to Team #{account.team&.name} 🎉"
         elsif account.individual?
           "Welcome #{user.first_name} 🎉"
         end

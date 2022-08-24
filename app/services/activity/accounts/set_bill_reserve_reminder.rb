@@ -10,6 +10,7 @@ module Activity
       end
 
       def process
+        return unless account
         return if user.accounts.flat_map(&:bill_ids).present?
 
         alert =

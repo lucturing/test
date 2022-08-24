@@ -2,7 +2,13 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 RSpec.describe Accounts::ChargeOff::Creator do
-  let!(:account) { create(:account, last_current_balance: -100_000) }
+  let!(:account) do
+    create(
+      :account,
+      last_current_balance: -100_000,
+      last_available_balance: -99_000
+    )
+  end
   let!(:fees_account) { create :internal_account, key: 'funding-book-mirror' }
 
   let(:code) { 'account_close_charge_off' }
@@ -21,7 +27,12 @@ RSpec.describe Accounts::ChargeOff::Creator do
   end
 
   describe '#create_charge_off', :include_vault_client do
-    before { allow_book_api }
+    before do
+      allow_book_api
+      allow(account).to receive(:raw_balance_data).with(
+        force_refresh: true
+      ).and_return true
+    end
 
     it 'returns the ia code' do
       expect(InternalAdjustment::CHARGE_OFF_CODE).to eq code
@@ -49,14 +60,6 @@ RSpec.describe Accounts::ChargeOff::Creator do
     context 'with a balance above 0' do
       it 'raises an error if the last current balance of the account is above 0' do
         account.update(last_current_balance: 12_328)
-        expect(InternalAdjustment).to_not receive(:new)
-        expect(subject.create_charge_off).to eq [
-             { field: 'balance', error: 'must be below 0 to charge off' }
-           ]
-      end
-
-      it 'raises an error if the balance is positive' do
-        account.update(last_current_balance: 10_000)
         expect(InternalAdjustment).to_not receive(:new)
         expect(subject.create_charge_off).to eq [
              { field: 'balance', error: 'must be below 0 to charge off' }

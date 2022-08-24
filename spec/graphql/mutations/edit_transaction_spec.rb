@@ -308,7 +308,7 @@ describe Mutations::EditTransaction do
       let(:goal) do
         create(:goal, account: account, creator: user).tap do |g|
           g.ledger_items.create!(
-            source: account,
+            source: tx,
             credit_amount_in_cents: 10_000,
             ending_balance_in_cents: 10_000
           )
@@ -483,7 +483,7 @@ describe Mutations::EditTransaction do
       let(:bill_reserve) do
         create(:bill_reserve, account: account, creator: user).tap do |g|
           g.ledger_items.create!(
-            source: account,
+            source: tx,
             credit_amount_in_cents: 10_000,
             ending_balance_in_cents: 10_000
           )

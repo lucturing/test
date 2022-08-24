@@ -8,7 +8,6 @@ module Tiers
       end
 
       def process
-        return true unless ENV['DD_TIER_ON'] == 'true'
         return unless obj.is_a?(Account)
 
         Tiers::Enablers::DirectDeposit::FEATURES.map do |feature|
