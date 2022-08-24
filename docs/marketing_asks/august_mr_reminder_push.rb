@@ -2,7 +2,7 @@ stopprettier)
 
 users = []
 no_device_tokens = []
-User.where(created_at: Date.parse('2022-07-12')..Date.parse('2022-08-14')).map do |u|
+User.where(created_at: Date.parse('2022-07-12').beginning_of_day..Date.parse('2022-08-14').end_of_day).map do |u|
   next unless u.account_applications.last&.status == 'manual_review'
   next if u.accounts.present? # just in case
   u.push_tokens.present? ? users << u : no_device_tokens << u
