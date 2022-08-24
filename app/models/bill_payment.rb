@@ -377,7 +377,7 @@ class BillPayment < ApplicationRecord
     new_status =
       if transaction_appeared_at.present? && !status.in?(COMPLETED_STATUSES)
         COMPLETED_STATUS
-      elsif transaction_appeared_at.nil?
+      elsif transaction_appeared_at.nil? && status == COMPLETED_STATUS
         if due_date < account.bill_reserve_window.first
           EXPIRED_STATUS
         else
