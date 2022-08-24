@@ -116,7 +116,7 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
         end
 
         let(:existing) do
-          bill.bill_payments.where(due_date: (d - 5.days)..(d + 5.days)).first
+          bill.bill_payments.find_by(due_date: (d - 5.days)..(d + 5.days))
         end
 
         it 'updates the existing payment' do
@@ -134,11 +134,16 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
         end
 
         context 'existing payment has been marked paid' do
-          before do
-            existing.update(
-              transaction_appeared_at: Time.current,
-              status: 'completed'
-            )
+          let(:existing) do
+            bill
+              .bill_payments
+              .find_by(due_date: (d - 5.days)..(d + 5.days))
+              .tap do |bp|
+                bp.update(
+                  transaction_appeared_at: Time.current,
+                  status: 'completed'
+                )
+              end
           end
 
           it 'does not updates the existing (uneditable) payment' do
@@ -158,10 +163,33 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
           end
 
           it 'creates the next pseudo-payment' do
+            expect(existing).to have_attributes(due_date: d - 2.days)
             expect { subject.process }.to change { BillPayment.count }.by(1)
             expect(bill.next_outstanding_bill_payment).to have_attributes(
               due_date: d + 1.month
             )
+          end
+
+          context 'next unpaid psuedo-payment already exists' do
+            let(:next_pseudo) do
+              create :bill_payment, bill: bill, due_date: d + 1.month + 2.days
+            end
+
+            it 'updates existing pseudopayment' do
+              expect(existing).to have_attributes(due_date: d - 2.days)
+              next_pseudo
+              expect { subject.process }.to_not change { BillPayment.count }
+              expect(next_pseudo.reload).to have_attributes(
+                due_date: d + 1.month
+              )
+              expect(bill.next_outstanding_bill_payment).to have_attributes(
+                due_date: d + 1.month
+              )
+            end
+          end
+
+          context 'next psuedo-payment already exists and is paid' do
+            it 'creates an additional pseudo-payment'
           end
         end
       end
