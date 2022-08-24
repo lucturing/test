@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::PaySomeone::Error do
-  let(:user_team) { create(:team) }
+  let(:user_team) { create(:team, name: 'flamingler') }
   let(:account) { create(:account, :miser) }
   let!(:team_account) do
     create(:account_team, account: account, team: user_team)
@@ -36,12 +36,13 @@ RSpec.describe Activity::PaySomeone::Error do
                context: PaySomeone::Query::BILL_CONTEXT
       end
       let(:event_meta) { { id: bill_payment.id, source_type: 'bill_payment' } }
+      let(:joint_body) do
+        "There was an error with your $25.00 check to Shrimp Shoppe sent from your Team #{user_team.name} account."
+      end
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Your check payment had an error' }
-        let(:body) do
-          'There was an error with your $25.00 payment to Shrimp Shoppe.'
-        end
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { bill_payment }
         let(:team) { user_team }
@@ -49,7 +50,7 @@ RSpec.describe Activity::PaySomeone::Error do
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️ Alert: Your check payment had an error' }
-        let(:body) { 'Tap for more details' }
+        let(:body) { joint_body }
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,
@@ -59,6 +60,15 @@ RSpec.describe Activity::PaySomeone::Error do
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+        it 'returns the correct push body' do
+          expect(subject.body).to eq(
+            'There was an error with your $25.00 check to Shrimp Shoppe sent from your personal account.'
+          )
+        end
       end
     end
 
@@ -76,12 +86,13 @@ RSpec.describe Activity::PaySomeone::Error do
                to: counterparty
       end
       let(:event_meta) { { id: transfer.id, source_type: 'transfer' } }
+      let(:joint_body) do
+        "There was an error with your $20.00 ACH to Fish Store sent from your Team #{user_team.name} account."
+      end
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Your ACH payment had an error' }
-        let(:body) do
-          'There was an error with your $20.00 payment to Fish Store.'
-        end
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
         let(:team) { user_team }
@@ -89,7 +100,7 @@ RSpec.describe Activity::PaySomeone::Error do
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️ Alert: Your ACH payment had an error' }
-        let(:body) { 'Tap for more details' }
+        let(:body) { joint_body }
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,
@@ -99,6 +110,15 @@ RSpec.describe Activity::PaySomeone::Error do
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+
+      context 'with an individual account' do
+        before { account.update(account_type: 'individual') }
+        it 'returns the correct push body' do
+          expect(subject.body).to eq(
+            'There was an error with your $20.00 ACH to Fish Store sent from your personal account.'
+          )
+        end
       end
     end
   end

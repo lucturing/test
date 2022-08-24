@@ -128,7 +128,7 @@ describe Resolvers::Transaction do
       it 'should return the expected response' do
         t = OpenStruct.new(response.data['transaction'])
         expect(t).to have_attributes(
-          ownerAvatarUrl: a_string_matching('^https://.+resize:fit:666:666.+')
+          ownerAvatarUrl: a_string_matching('resize:fit:666:666.+')
         )
       end
     end

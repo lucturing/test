@@ -2,10 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Accounts::FeatureGate::Qualifier do
   let(:bank) { create :bank, **bank_level_features }
-  let(:account) do
-    create :account, bank: bank, enabled_bank_features: account_level_features
-  end
-  let(:account_level_features) { [] }
+  let(:account) { create :account, bank: bank }
   let(:qualifier) do
     ->(feature) do
       {

@@ -103,12 +103,12 @@ RSpec.describe Accounts::BalancePresenter do
     goal.ledger_items.create!(
       credit_amount_in_cents: 50_000,
       ending_balance_in_cents: 50_000,
-      source: Admin.system_account
+      source: create(:tran, account: goal.account)
     )
     goal2.ledger_items.create!(
       credit_amount_in_cents: 35_000,
       ending_balance_in_cents: 35_000,
-      source: Admin.system_account
+      source: create(:tran, account: goal.account)
     )
     allow(account).to receive(:goals).and_return(
       Goal.where(id: [goal.id, goal2.id])

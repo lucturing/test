@@ -10,6 +10,7 @@ module Activity
       end
 
       def process
+        return unless account
         return if user.accounts.flat_map(&:bill_ids).present?
 
         alert =
@@ -38,6 +39,14 @@ module Activity
         end
       end
 
+      def body
+        if account.joint?
+          "Get ahead of the game and set up Team #{account&.team&.name&.possessive} Bill Reserve"
+        elsif account.individual?
+          'Get ahead of the game and set up your personal Bill Reserve.'
+        end
+      end
+
       def process_async
         process
       end
@@ -46,10 +55,6 @@ module Activity
 
       def title
         '💡 Zeta Insider Tip: Let’s Prep'
-      end
-
-      def body
-        'Get ahead of the game and set up your Bill Reserve now'
       end
     end
   end

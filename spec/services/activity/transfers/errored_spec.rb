@@ -1,5 +1,6 @@
 require 'rails_helper'
 require 'support/shared_examples/an_activity'
+include ApplicationHelper
 
 RSpec.describe Activity::Transfers::Errored do
   let(:user_team) { create(:team) }
@@ -39,6 +40,9 @@ RSpec.describe Activity::Transfers::Errored do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
+    let(:joint_body) do
+      "Your one-time $#{cents_to_dollars transfer.amount_in_cents} transfer from Team #{user_team.name.possessive} account was canceled."
+    end
     it 'sends the user an email' do
       mailer = TransferMailer.error(transfer: transfer, user: user)
       expect(mailer).to receive(:deliver)
@@ -55,7 +59,7 @@ RSpec.describe Activity::Transfers::Errored do
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Transfer canceled' }
-        let(:body) { 'Your transfer was canceled.' }
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
         let(:team) { user_team }
@@ -63,7 +67,7 @@ RSpec.describe Activity::Transfers::Errored do
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️ Alert: Transfer canceled' }
-        let(:body) { 'Tap for more details' }
+        let(:body) { joint_body }
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,

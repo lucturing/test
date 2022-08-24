@@ -8,14 +8,13 @@ module Activity
         def process
           return unless payment_type == 'check' && for_pay_someone?
 
-          title = 'Check cashed!'
-          alert_body = "Your check payment to #{recipient} was cashed."
+          title = "#{recipient} received your payment"
 
           alert =
             Alert.create(
               user: user,
               title: title,
-              subtitle: alert_body,
+              subtitle: body,
               event: EVENT,
               source: payment,
               meta: meta.merge(grouping: 'move_money'),
@@ -24,7 +23,7 @@ module Activity
           PushNotifications::Creator.new(
             user: user,
             title: title,
-            body: alert_body,
+            body: body,
             event: EVENT,
             meta:
               meta.merge(
@@ -36,6 +35,14 @@ module Activity
             priority: 'high'
           ).create
           TransferMailer.cashed(transfer: payment, user: user).deliver
+        end
+
+        def body
+          if account.joint?
+            "Your check payment from Team #{account&.team&.name&.possessive} account to #{recipient} was cashed."
+          elsif account.individual?
+            "The check payment from your personal account to #{recipient} was cashed."
+          end
         end
       end
     end

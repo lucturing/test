@@ -243,6 +243,7 @@ describe Mutations::EditTransaction do
       it 'disassociates the bill payment if specified' do
         tx.update(bill_payment_id: bp.id)
         bp.update(transaction_appeared_at: 1.day.ago)
+        expect(bp.reload.status).to eq 'completed'
         r =
           subject.resolve(
             id: tx.id,
@@ -253,6 +254,7 @@ describe Mutations::EditTransaction do
         expect(r.errors).to eq []
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
+        expect(bp.reload.status).to eq 'processed'
         expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
@@ -306,7 +308,7 @@ describe Mutations::EditTransaction do
       let(:goal) do
         create(:goal, account: account, creator: user).tap do |g|
           g.ledger_items.create!(
-            source: account,
+            source: tx,
             credit_amount_in_cents: 10_000,
             ending_balance_in_cents: 10_000
           )
@@ -481,7 +483,7 @@ describe Mutations::EditTransaction do
       let(:bill_reserve) do
         create(:bill_reserve, account: account, creator: user).tap do |g|
           g.ledger_items.create!(
-            source: account,
+            source: tx,
             credit_amount_in_cents: 10_000,
             ending_balance_in_cents: 10_000
           )

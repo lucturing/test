@@ -111,10 +111,16 @@ module TranEvents
       end
 
       # Update metadata to the most recent events data
-      most_recent_event = events_for_trace_id.order(:extended_timestamp).last
-      tx.tp_id = most_recent_event.external_id
-      tx.tp_type = most_recent_event.external_type
-      tx.account_balance_in_cents = most_recent_event.account_balance_in_cents
+      clearance_or_recent =
+        events_for_trace_id
+          .order(:extended_timestamp)
+          .where.not(
+            external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
+          )
+          .last || events_for_trace_id.order(:extended_timestamp).last
+      tx.tp_id = clearance_or_recent.external_id
+      tx.tp_type = clearance_or_recent.external_type
+      tx.account_balance_in_cents = clearance_or_recent.account_balance_in_cents
 
       # handle name and description for updates
       unless is_new_tx
@@ -154,7 +160,6 @@ module TranEvents
               subaccount: tx.subaccount
             )
           adjuster.revert(allow_credit: true)
-
           adjuster.apply(allow_credit: true, bypass_association_check: true)
         elsif tx.bill_payment
           # the tx has been applied to a bill payment

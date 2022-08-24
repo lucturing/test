@@ -1,14 +1,15 @@
 require 'rails_helper'
 require 'support/shared_examples/an_activity'
+include ApplicationHelper
 
 RSpec.describe Activity::Goals::TargetReached do
   let(:user_team) { create(:team) }
-  let(:account) { create(:account, :miser) }
+  let(:account) { create(:account) }
   let!(:team_account) do
     create(:account_team, account: account, team: user_team)
   end
   let!(:user) { account.users.first }
-  let(:partner) { account.users.last }
+  let!(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let!(:goal) do
     create(
@@ -59,7 +60,7 @@ RSpec.describe Activity::Goals::TargetReached do
   before { user.alerts.destroy_all }
 
   describe '#process' do
-    let(:title) { 'Congrats, you made it! 🥳!' }
+    let(:title) { "Go Team #{user_team.name} go 🥳!" }
     let(:body) { subject.alert_body }
 
     context 'if the user doesnt have a matching alert for this goal already' do
@@ -70,21 +71,10 @@ RSpec.describe Activity::Goals::TargetReached do
       end
     end
 
-    context 'when partner name exists' do
-      before { partner.pfm_user.update(first_name: 'Kevin') }
-
-      it_behaves_like 'an activity that creates an alert' do
-        let(:meta) { event.meta }
-        let(:source) { goal }
-        let(:body) do
-          "You deposited $240.00 to Save Cash which means you've reached your goal!"
-        end
-        let(:team) { user_team }
-      end
-    end
-
     it_behaves_like 'an activity that creates a push notification' do
-      let(:body) { "You and #{user.partner&.first_name} reached your goal!" }
+      let(:body) do
+        "#{transfer.creator.first_name} deposited $240.00 to Save Cash which means you've reached your goal!"
+      end
       let(:meta) do
         event.meta.merge(
           'grouping' => 'goal_complete',
@@ -102,7 +92,7 @@ RSpec.describe Activity::Goals::TargetReached do
   end
 
   describe '#alert_body' do
-    let(:title) { 'Congrats, you made it! 🥳!' }
+    let(:title) { "Go Team #{user_team.name} go 🥳!" }
     before { partner.pfm_user.update(first_name: 'Kevin') }
 
     context 'when the last ledger item wasnt from a transfer' do
@@ -134,7 +124,9 @@ RSpec.describe Activity::Goals::TargetReached do
         let(:meta) { event.meta }
         let(:source) { goal }
         let(:body) do
-          "Kevin deposited $240.00 to Save Cash which means you've reached your goal!"
+          "#{transfer.creator.first_name} deposited #{
+            cents_to_dollars_string goal.balance_in_cents
+          } to #{goal.nickname} which means you've reached your goal!"
         end
         let(:team) { user_team }
       end

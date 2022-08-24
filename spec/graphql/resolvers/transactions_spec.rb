@@ -33,16 +33,17 @@ describe Resolvers::Transactions do
   let(:goal) do
     create(:goal, creator: user, account: account).tap do |obj|
       obj.ledger_items.create(
-        source: account,
+        source: posted,
         credit_amount_in_cents: 10_000,
         ending_balance_in_cents: 10_000
       )
     end
   end
+
   let(:bill_reserve) do
     create(:bill_reserve, creator: user, account: account).tap do |obj|
       obj.ledger_items.create(
-        source: account,
+        source: pending,
         credit_amount_in_cents: 10_000,
         ending_balance_in_cents: 10_000
       )
@@ -101,9 +102,9 @@ describe Resolvers::Transactions do
         # ).to contain_exactly(bill_assigned_tx.id, posted.id)
 
         # Source TX only
-        expect(
+        result =
           subject.resolve(account_id: account.id, bill_id: bill.id).map(&:id)
-        ).to contain_exactly(posted.id)
+        expect(result).to match_array([bill_assigned_tx.id, posted.id])
       end
     end
 

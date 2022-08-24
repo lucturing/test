@@ -84,26 +84,44 @@ module Activity
         @days_since_open ||= meta['days_since_open']
       end
 
-      private
-
       def title
         case days_since_open
         when 2
-          'Ready To Take the Plunge Together? 💚'
+          if account.joint?
+            "Is Team #{team_name} ready to take the plunge? 💚"
+          elsif account.individual?
+            "Don't forget your debit card 💳"
+          end
         when 5
           'You’re almost there...'
         when 12
-          '🚨 Action Required: Debit Cards Pending'
+          "Don't miss out 😩"
         when 15
-          'Setting up goals is easy'
+          if account.joint?
+            'Go for the goal 🏅'
+          elsif account.individual?
+            'Have goals? We got you 🤜 🤛'
+          end
         when 22
-          'Don’t miss out on the full experience:'
+          if account.joint?
+            "🚨 Action Required: Team #{team_name} Debit Cards Pending"
+          elsif account.individual?
+            "🚨 Action Required: #{user.first_name.possessive} Debit Card Pending"
+          end
         when 30
-          'Your virtual card is waiting  💳'
+          if account.joint?
+            "Team #{team_name.possessive} virtual cards are waiting  💳"
+          elsif account.individual?
+            'Did you know? 🤔'
+          end
         when 45
-          '⚠️ Zeta Low Balance Alert'
+          '⚠️ Low Balance Alert'
         when 60
-          'It’s not you, it’s us 🤷'
+          if account.joint?
+            'It’s not you, it’s us 🤷'
+          elsif account.individual?
+            "Dude, where's my card? 🤷"
+          end
         else
           'Fund your account'
         end
@@ -112,24 +130,54 @@ module Activity
       def body
         case days_since_open
         when 2
-          'Fund your Zeta account to get your Joint Cards.'
+          if account.joint?
+            'Fund your Zeta account to get your cards.'
+          elsif account.individual?
+            'Fund your account so we can ship your card.'
+          end
         when 5
-          'Tap to fund your Zeta Joint account'
+          if account.joint?
+            "Tap to fund Team #{team_name} account."
+          elsif account.individual?
+            'Tap to fund your personal Zeta account.'
+          end
         when 12
-          'Tap for more info'
+          'Fund your account to get your Zeta debit card.'
         when 15
-          'Fund your Zeta Joint Account and start making progress towards your goals'
+          if account.joint?
+            "Fund your Zeta account and start making progress towards Team #{team_name.possessive} goals."
+          elsif account.individual?
+            "Fund your Zeta account and let's make progress."
+          end
         when 22
-          'Fund your account and get your Zeta Joint Cards'
+          'Fund your account, so we can ship your card.'
         when 30
-          'Fund your Zeta Joint Account and start using your virtual card!'
+          if account.joint?
+            'Fund your Zeta Joint Account and start using your virtual cards!'
+          elsif account.individual?
+            'You can start using your virtual card. Simply tap to add funds.'
+          end
         when 45
-          'Tap to fund your Zeta Joint Account'
+          if account.joint?
+            "Tap to fund your Team #{team_name} Zeta Account."
+          elsif account.individual?
+            'Tap to add funds to your personal Zeta account.'
+          end
         when 60
-          'Wondering where your Zeta Joint Cards are? Tap for next steps'
+          if account.joint?
+            "Wondering where your Team #{team_name} cards are? Tap for next steps."
+          elsif account.individual?
+            'Wondering where your personal Zeta debit card is? Tap for next steps.'
+          end
         else
           'Tap here to get started funding your Zeta account'
         end
+      end
+
+      private
+
+      def team_name
+        @team_name ||= account&.team&.name
       end
     end
   end

@@ -7,8 +7,15 @@ module Activity
         @account ||= user.accounts.find_by(id: meta['id'])
       end
 
+      def title
+        if account.joint?
+          "#{user.first_name} - You’re Making Money Moves"
+        elsif account.individual?
+          "#{user.first_name} - It's happening 👀"
+        end
+      end
+
       def process
-        title = "#{user.first_name} - You’re Making Money Moves"
         body = 'Your first Zeta transfer is in progress 🙌'
 
         alert =

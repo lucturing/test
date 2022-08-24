@@ -9,6 +9,26 @@ module Activity
         @transfer ||= Transfer.find_by(id: meta['id'])
       end
 
+      def account
+        @account ||= transfer.account
+      end
+
+      def title
+        if account.joint?
+          '⚠️  Alert: Transfer returned'
+        elsif account.present?
+          '⚠️ Alert: Transfer returned to your personal account'
+        end
+      end
+
+      def body
+        if account.joint?
+          "Your #{transfer_frequency} $#{amount} transfer from Team #{account&.team&.name&.possessive} account was returned."
+        elsif account.present?
+          "Your #{transfer_frequency} $#{amount} transfer from your personal account was returned."
+        end
+      end
+
       def process
         return unless transfer.creator.is_a?(User)
         return unless transfer&.creator_id == user.id
@@ -28,8 +48,8 @@ module Activity
         alert =
           Alert.create(
             user: user,
-            title: '⚠️ Alert: Transfer returned',
-            subtitle: 'Your transfer was returned.',
+            title: title,
+            subtitle: body,
             event: event,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
@@ -37,8 +57,8 @@ module Activity
           )
         PushNotifications::Creator.new(
           user: user,
-          title: '⚠️ Alert: Transfer returned',
-          body: 'Tap for more details',
+          title: title,
+          body: body,
           event: EVENT,
           meta:
             meta.merge(
@@ -59,12 +79,15 @@ module Activity
 
       private
 
+      def amount
+        cents_to_dollars(transfer.amount_in_cents)
+      end
+
       def transfer_frequency
-        if transfer.recurring_transfer_id
-          transfer.recurring_transfer.frequency.humanize(capitalize: false) +
-            ' '
+        if transfer.frequency == 'onetime'
+          'one-time'
         else
-          nil
+          transfer.frequency.humanize(capitalize: false)
         end
       end
     end

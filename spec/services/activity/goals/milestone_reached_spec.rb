@@ -1,14 +1,18 @@
 require 'rails_helper'
 require 'support/shared_examples/an_activity'
+include ApplicationHelper
 
 RSpec.describe Activity::Goals::MilestoneReached do
   let(:user_team) { create(:team) }
-  let(:account) { create(:account, :miser) }
+  let!(:account) { create(:account) }
   let!(:team_account) do
     create(:account_team, account: account, team: user_team)
   end
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
+  let!(:third_partner) { create(:user, pfm_user: create(:pfm_user)) }
+  let!(:fourth_partner) { create(:user, pfm_user: create(:pfm_user)) }
+
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let!(:goal) do
     create(
@@ -54,12 +58,23 @@ RSpec.describe Activity::Goals::MilestoneReached do
       }
     )
   end
+
+  let(:joint_push_title) do
+    "Congrats Team #{user_team.name} you're super savers! 👏"
+  end
+  let(:joint_push_body) do
+    "You & #{partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
+  end
+
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
     context 'no partner first name' do
-      before { partner.pfm_user.update(first_name: nil) }
-      let(:title) { 'You and your partner are super savers! 👏' }
+      before do
+        partner.pfm_user.update(first_name: nil)
+        account.update(account_type: 'individual')
+      end
+      let(:title) { "You're killing those goals!👏🏽" }
       let(:body) { subject.alert_body }
 
       it_behaves_like 'an activity that creates an alert' do
@@ -71,7 +86,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
 
     context 'partner has a first name' do
       before { partner.pfm_user.update(first_name: 'Porkchop') }
-      let(:title) { 'You and Porkchop are super savers! 👏' }
+      let(:title) { joint_push_title }
       let(:body) { subject.alert_body }
 
       it_behaves_like 'an activity that creates an alert' do
@@ -82,8 +97,8 @@ RSpec.describe Activity::Goals::MilestoneReached do
     end
 
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { "You and #{partner.first_name} are super savers! 👏" }
-      let(:body) { 'Check out your goal progress!' }
+      let(:title) { joint_push_title }
+      let(:body) { joint_push_body }
       let(:meta) do
         event.meta.merge(
           grouping: 'goals',
@@ -92,10 +107,39 @@ RSpec.describe Activity::Goals::MilestoneReached do
         )
       end
     end
+
+    context 'with two partners' do
+      let!(:ownership) do
+        create(:account_ownership, account: account, user: third_partner)
+      end
+      it 'returns the corect push body' do
+        partners = [partner, third_partner]
+
+        expect(subject.push_body).to eq(
+          "You, #{partner.first_name} & #{third_partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
+        )
+      end
+    end
+
+    context 'with three partners' do
+      let!(:ownership) do
+        create(:account_ownership, account: account, user: third_partner)
+      end
+      let!(:ownership_dos) do
+        create(:account_ownership, account: account, user: fourth_partner)
+      end
+      it 'returns the corect push body' do
+        partners = [partner, third_partner, fourth_partner]
+
+        expect(subject.push_body).to eq(
+          "You, #{partner.first_name}, #{third_partner.first_name} & #{fourth_partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
+        )
+      end
+    end
   end
 
   describe '#alert_body' do
-    let(:title) { 'You and Kevin are super savers! 👏' }
+    let(:title) { joint_push_title }
     before { partner.pfm_user.update(first_name: 'Kevin') }
 
     context 'when the last ledger item wasnt from a transfer' do

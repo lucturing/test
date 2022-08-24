@@ -1,10 +1,21 @@
 require 'rails_helper'
 require 'support/shared_examples/an_activity'
+include ApplicationHelper
 
 RSpec.describe Activity::Users::PartnerSendNote do
-  let!(:user) { create(:user, :with_partner) }
+  let(:user) do
+    create(:user, pfm_user: create(:pfm_user, first_name: "O'brien"))
+  end
+  let(:partner) do
+    create(:user, pfm_user: create(:pfm_user, first_name: 'Gerald'))
+  end
+
+  let!(:third_partner) { create(:user, pfm_user: create(:pfm_user)) }
+  let!(:fourth_partner) { create(:user, pfm_user: create(:pfm_user)) }
+  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+
   let!(:account) do
-    create(:account, owners: [user, user.partner], team: create(:team))
+    create(:account, owners: [user, partner], team: create(:team))
   end
   let(:event) do
     ActivityEvent.new(
@@ -15,6 +26,7 @@ RSpec.describe Activity::Users::PartnerSendNote do
       }
     )
   end
+
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'constants' do
@@ -25,18 +37,18 @@ RSpec.describe Activity::Users::PartnerSendNote do
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { "Tell #{user.partner.first_name} you're here" }
+      let(:title) { 'Team work makes the dream work' }
       let(:body) do
-        "Team work makes the dream work. Zeta makes it easy to send #{
-          user.partner.first_name
-        } a note."
+        "Zeta makes it easy to send #{user.partner.first_name} a note."
       end
       let(:expires_at) { 5.days.from_now }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { "Tell #{user.partner.first_name} you're here" }
-      let(:body) { 'Welcome to Zeta. Your account is now open.' }
+      let(:title) { 'Team work makes the dream work' }
+      let(:body) do
+        "Zeta makes it easy to send #{user.partner.first_name} a note."
+      end
       let(:meta) do
         event.meta.merge(
           alert_id: alert.id,
@@ -48,8 +60,33 @@ RSpec.describe Activity::Users::PartnerSendNote do
       let(:team) { account.team }
     end
 
-    it_behaves_like 'it creates a todo alert' do
-      let(:cta) { 'Say 👋.' }
+    context 'with  2 partners' do
+      let!(:ownership) do
+        create(:account_ownership, account: account, user: third_partner)
+      end
+      it 'returns the corect push body' do
+        partners = [third_partner, partner]
+
+        expect(subject.body).to eq(
+          "Zeta makes it easy to send #{multi_partner_name_string(partners)} a note."
+        )
+      end
+    end
+
+    context 'with 3 partners' do
+      let!(:ownership) do
+        create(:account_ownership, account: account, user: third_partner)
+      end
+      let!(:ownership2) do
+        create(:account_ownership, account: account, user: fourth_partner)
+      end
+      it 'returns the corect push body' do
+        partners = [fourth_partner, third_partner, partner]
+
+        expect(subject.body).to eq(
+          "Zeta makes it easy to send #{third_partner.first_name}, #{fourth_partner.first_name} & #{partner.first_name} a note."
+        )
+      end
     end
   end
 

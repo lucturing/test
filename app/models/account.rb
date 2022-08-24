@@ -20,7 +20,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
-#  default_interest_rate                     :decimal(5, 5)    default(0.0029), not null
+#  default_interest_rate                     :decimal(5, 5)    default(0.002), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
@@ -559,6 +559,17 @@ class Account < ApplicationRecord
           .last
           &.ip_address
     )
+    Analytics::Branch.track_standard(
+      global_id: initial_user.global_id,
+      event: 'PURCHASE',
+      ip:
+        initial_user
+          .analytics_events
+          .where.not(ip_address: nil)
+          .last
+          &.ip_address
+    )
+
     AsyncClientEvent.create(
       user: initial_user,
       name: 'Funding_Initiated',

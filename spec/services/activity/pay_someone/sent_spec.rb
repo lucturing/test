@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::PaySomeone::Sent do
-  let(:user_team) { create(:team) }
+  let!(:user_team) { create(:team, name: 'Banana') }
   let(:account) { create(:account, :miser) }
   let!(:team_account) do
     create(:account_team, account: account, team: user_team)
@@ -16,6 +16,7 @@ RSpec.describe Activity::PaySomeone::Sent do
           meta: event_meta,
           event: described_class::EVENT
   end
+
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
@@ -39,12 +40,41 @@ RSpec.describe Activity::PaySomeone::Sent do
       end
       let(:event_meta) { { id: bill_payment.id, source_type: 'bill_payment' } }
 
+      let(:joint_body) do
+        "Your check payment to Shrimp Shoppe was sent from Team Banana's account."
+      end
+
       it_behaves_like 'an activity that creates an alert' do
-        let(:title) { 'Your payment was sent' }
-        let(:body) { 'Your check payment to Shrimp Shoppe was sent.' }
+        let(:title) { '🏦 Your payment was sent' }
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { bill_payment }
         let(:team) { user_team }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { '🏦 Your payment was sent' }
+        let(:body) { joint_body }
+        let(:meta) do
+          event.meta.merge(
+            grouping: 'pay_someone',
+            alert_id: alert.id,
+            team_id: team.id
+          )
+        end
+        let(:source) { bill_payment }
+        let(:team) { user_team }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
+
+      context 'individual account' do
+        before { account.update(account_type: 'individual') }
+        it 'returns the correct push body for individual accounts' do
+          expect(subject.body).to eq(
+            'Your check payment to Shrimp Shoppe was sent from your personal account.'
+          )
+        end
       end
     end
 
@@ -62,15 +92,41 @@ RSpec.describe Activity::PaySomeone::Sent do
                to: counterparty
       end
       let(:event_meta) { { id: transfer.id, source_type: 'transfer' } }
+      let(:joint_body) do
+        "Your check payment to Fisherie Inc was sent from Team Banana's account."
+      end
 
       it_behaves_like 'an activity that creates an alert' do
-        let(:title) { 'Your payment was sent' }
-        let(:body) do
-          'Your check payment to Fisherie Inc was sent and funds were auto-deducted.'
-        end
+        let(:title) { '🏦 Your payment was sent' }
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
         let(:team) { user_team }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { '🏦 Your payment was sent' }
+        let(:body) { joint_body }
+        let(:meta) do
+          event.meta.merge(
+            grouping: 'pay_someone',
+            alert_id: alert.id,
+            team_id: team.id
+          )
+        end
+        let(:source) { bill_payment }
+        let(:team) { user_team }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
+
+      context 'individual account' do
+        before { account.update(account_type: 'individual') }
+        it 'returns the correct push body for individual accounts' do
+          expect(subject.body).to eq(
+            'Your check payment to Fisherie Inc was sent from your personal account.'
+          )
+        end
       end
 
       context 'for the partner' do
@@ -101,13 +157,41 @@ RSpec.describe Activity::PaySomeone::Sent do
                to: counterparty
       end
       let(:event_meta) { { id: transfer.id, source_type: 'transfer' } }
+      let(:joint_body) do
+        "Your ACH payment to Fish Store was sent from Team Banana's account."
+      end
 
       it_behaves_like 'an activity that creates an alert' do
-        let(:title) { 'Your payment was sent' }
-        let(:body) { 'Your ACH payment to Fish Store was sent.' }
+        let(:title) { '🏦 Your payment was sent' }
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
         let(:team) { user_team }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { '🏦 Your payment was sent' }
+        let(:body) { joint_body }
+        let(:meta) do
+          event.meta.merge(
+            grouping: 'pay_someone',
+            alert_id: alert.id,
+            team_id: team.id
+          )
+        end
+        let(:source) { bill_payment }
+        let(:team) { user_team }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
+
+      context 'individual account' do
+        before { account.update(account_type: 'individual') }
+        it 'returns the correct push body for individual accounts' do
+          expect(subject.body).to eq(
+            'Your ACH payment to Fish Store was sent from your personal account.'
+          )
+        end
       end
 
       context 'for the partner' do
@@ -138,13 +222,41 @@ RSpec.describe Activity::PaySomeone::Sent do
                to: counterparty
       end
       let(:event_meta) { { id: transfer.id, source_type: 'transfer' } }
+      let(:joint_body) do
+        "Your wire payment to Fish Store LLC was sent from Team Banana's account."
+      end
 
       it_behaves_like 'an activity that creates an alert' do
-        let(:title) { 'Your payment was sent' }
-        let(:body) { 'Your wire payment to Fish Store LLC was sent.' }
+        let(:title) { '🏦 Your payment was sent' }
+        let(:body) { joint_body }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
         let(:team) { user_team }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { '🏦 Your payment was sent' }
+        let(:body) { joint_body }
+        let(:meta) do
+          event.meta.merge(
+            grouping: 'pay_someone',
+            alert_id: alert.id,
+            team_id: team.id
+          )
+        end
+        let(:source) { bill_payment }
+        let(:team) { user_team }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
+
+      context 'individual account' do
+        before { account.update(account_type: 'individual') }
+        it 'returns the correct push body for individual accounts' do
+          expect(subject.body).to eq(
+            'Your wire payment to Fish Store LLC was sent from your personal account.'
+          )
+        end
       end
 
       context 'for the partner' do

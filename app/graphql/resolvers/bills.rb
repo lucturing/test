@@ -7,16 +7,11 @@ module Resolvers
     def resolve(account_ids: [], reserve_mode: ::Bill.reserve_modes[:smart])
       return ::Bill.none unless current_user
 
-      user_account_ids = current_user.accounts.pluck(:id)
-      account_ids_to_query =
-        if account_ids.present?
-          account_ids.select { |id| id.to_i.in?(user_account_ids) }
-        else
-          user_account_ids
-        end
-
-      ::Bill.where(account_id: account_ids_to_query, reserve_mode: reserve_mode)
-        .not_deleted
+      ::Bills::FindByAccountIds.new(
+        user: current_user,
+        account_ids: account_ids.presence || current_user.accounts.pluck(:id),
+        reserve_modes: [reserve_mode]
+      ).results
     end
   end
 end

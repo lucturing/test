@@ -57,7 +57,7 @@ RSpec.describe Transactions::SubaccountAdjuster do
       before do
         tx.update(amount_in_cents: -50_000)
         goal.ledger_items.create(
-          source: user,
+          source: tx,
           credit_amount_in_cents: 120_000,
           ending_balance_in_cents: 120_000
         )
@@ -89,7 +89,7 @@ RSpec.describe Transactions::SubaccountAdjuster do
       before do
         tx.update(amount_in_cents: 80_000)
         goal.ledger_items.create(
-          source: user,
+          source: tx,
           credit_amount_in_cents: 120_000,
           ending_balance_in_cents: 120_000
         )

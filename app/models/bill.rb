@@ -85,7 +85,7 @@ class Bill < ApplicationRecord
   end
   has_one :bill_reserve
   has_one :next_outstanding_bill_payment,
-          -> { outstanding.order(due_date: :asc) },
+          -> { earliest(scope: outstanding) },
           class_name: BillPayment.name
 
   validates :frequency, inclusion: FREQUENCY_OPTIONS
@@ -108,6 +108,12 @@ class Bill < ApplicationRecord
   scope :active, -> { where(deleted_at: nil) }
   scope :liabilities,
         -> { where.not(source_id: nil).where(source_type: 'ExternalAccount') }
+  scope :with_next_outstanding_bill_payment,
+        -> {
+          joins(:bill_payments).merge(
+            ::BillPayment.earliest(scope: ::BillPayment.outstanding)
+          )
+        }
 
   def active?
     deleted_at.nil?

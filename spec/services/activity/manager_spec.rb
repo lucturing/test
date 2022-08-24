@@ -155,6 +155,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Counterparties::Unlinked
     end
 
+    it 'has the correct processor for funding_ach_processed' do
+      expect(
+        Activity::Manager::PROCESSORS[:funding_ach_processed]
+      ).to eq Activity::Transfers::FundingAchProcessed
+    end
+
     it 'has the correct processor for goal_recurring_transfer_created' do
       expect(
         Activity::Manager::PROCESSORS[:goal_recurring_transfer_created]

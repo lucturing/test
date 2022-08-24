@@ -140,6 +140,32 @@ class BillPayment < ApplicationRecord
   # bill will come due next in the future
   scope :outstanding, -> { not_canceled.not_skipped.unpaid.incomplete }
 
+  # This scope retrieves only the earliest due bill payment per bill.
+  scope :earliest,
+        ->(scope:) {
+          # Preparing for an inner self join
+          bps = BillPayment.arel_table
+          earliest = BillPayment.arel_table.alias('earliest')
+
+          # use passed-in scope to narrow things down if provided
+          source = scope&.arel || bps.project(bps[:id])
+
+          # provided scope, ordered earliest due date first, distinct on bill ID
+          subquery =
+            source
+              .distinct_on(bps[:bill_id])
+              .order(bps[:bill_id], bps[:due_date].asc)
+
+          # self join bill payments to our scoped subquery (earliest due by bill ID)
+          join =
+            bps.create_join(
+              subquery.as(earliest.name),
+              bps.create_on(bps[:id].eq(earliest[:id]))
+            )
+
+          joins(join)
+        }
+
   # Bill payments that can be used to calculate a user's
   #  total $ target to satisfy all unpaid payments in
   #  their bill reserve window
@@ -346,11 +372,20 @@ class BillPayment < ApplicationRecord
   end
 
   def set_status
-    # default is "pending"
-    if will_save_change_to_transaction_appeared_at? &&
-         !status.in?(COMPLETED_STATUSES)
-      self.assign_attributes(status: COMPLETED_STATUS)
-    end
+    return unless will_save_change_to_transaction_appeared_at?
+
+    new_status =
+      if transaction_appeared_at.present? && !status.in?(COMPLETED_STATUSES)
+        COMPLETED_STATUS
+      elsif transaction_appeared_at.nil? && status == COMPLETED_STATUS
+        if due_date < account.bill_reserve_window.first
+          EXPIRED_STATUS
+        else
+          PROCESSED_STATUS
+        end
+      end
+
+    self.assign_attributes(status: new_status) if new_status.present?
   end
 
   def mark_skipped(skipped_by: nil)

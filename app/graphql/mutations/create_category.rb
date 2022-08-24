@@ -13,7 +13,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            category: nil, errors: [error_response('user', 'must be signed in')]
+            category: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -22,7 +23,8 @@ module Mutations
         unless val.present?
           return(
             OpenStruct.new(
-              category: nil, errors: [error_response(attr, 'must be present')]
+              category: nil,
+              errors: [error_response(attr, 'must be present')]
             )
           )
         end
@@ -46,7 +48,7 @@ module Mutations
         if relationship_id
           current_user.relationships.active.find_by(id: relationship_id)
         else
-          current_user.relationships.active.last&.id
+          current_user.relationships.active.first&.id
         end
 
       unless rel_id
