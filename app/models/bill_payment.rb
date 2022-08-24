@@ -372,11 +372,20 @@ class BillPayment < ApplicationRecord
   end
 
   def set_status
-    # default is "pending"
-    if will_save_change_to_transaction_appeared_at? &&
-         !status.in?(COMPLETED_STATUSES)
-      self.assign_attributes(status: COMPLETED_STATUS)
-    end
+    return unless will_save_change_to_transaction_appeared_at?
+
+    new_status =
+      if transaction_appeared_at.present? && !status.in?(COMPLETED_STATUSES)
+        COMPLETED_STATUS
+      elsif transaction_appeared_at.nil? && status == COMPLETED_STATUS
+        if due_date < account.bill_reserve_window.first
+          EXPIRED_STATUS
+        else
+          PROCESSED_STATUS
+        end
+      end
+
+    self.assign_attributes(status: new_status) if new_status.present?
   end
 
   def mark_skipped(skipped_by: nil)
