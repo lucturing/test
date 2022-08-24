@@ -16,6 +16,8 @@ module Transactions
 
     def apply(allow_credit: false, bypass_association_check: false)
       RedisMutex.with_lock("SubaccountAdjuster.apply.#{subaccount.id}") do
+        return false if tx.amount_in_cents == 0
+
         unless valid?
           @errors << {
             subaccount.type.underscore.to_sym =>
@@ -91,6 +93,7 @@ module Transactions
         li_to_revert =
           LedgerItem
             .where(subaccount: subaccount, source: tx)
+            .where.not(debit_amount_in_cents: 0, credit_amount_in_cents: 0)
             .order(:created_at)
             .last
 
