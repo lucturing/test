@@ -118,7 +118,9 @@ module Counterparties
         PlaidApi::TokenExchanger
           .new(keyset: Counterparty::DEFAULT_PLAID_CLIENT)
           .exchange_public_token(public_token: params.public_token)
-    rescue Plaid::InvalidRequestError, Plaid::PlaidApiError => e
+    rescue Plaid::InvalidRequestError,
+           Plaid::PlaidError,
+           Plaid::PlaidAPIError => e
       if e.error_message == 'public_token must be a non-empty string'
         nil
       elsif e.error_message.to_s.includes?(
