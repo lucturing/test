@@ -385,7 +385,7 @@ class BillPayment < ApplicationRecord
         end
       end
 
-    self.assign_attributes(status: new_status)
+    self.assign_attributes(status: new_status) if new_status.present?
   end
 
   def mark_skipped(skipped_by: nil)
