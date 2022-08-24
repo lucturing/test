@@ -369,6 +369,28 @@ RSpec.describe Transactions::Processor do
       )
     end
 
+    context 'a card with transactions' do
+      let!(:card) do
+        create(
+          :card,
+          account: account,
+          status: 'active',
+          last_transaction_at: nil
+        )
+      end
+
+      let!(:t3) do
+        create(:tran, account: account, card: card, amount_in_cents: 15_00)
+      end
+
+      it 'updates the last_transaction_at timestamp on card' do
+        t1.update(card_id: card.id)
+        expect(card.last_transaction_at).to eq nil
+        subject.update_account_timestamps
+        expect(card.reload.last_transaction_at).to_not eq nil
+      end
+    end
+
     it 'triggers the account to mark its first transaction if not set' do
       allow(account).to receive(:issue_cards).and_return true
       expect(subject.account.first_transaction_at).to eq nil

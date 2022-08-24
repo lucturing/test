@@ -3,7 +3,6 @@ module Alerts
     TODO_CTAS = {
       account_not_yet_funded: 'Fund my account',
       add_anniversary: 'Enter anniversary',
-      bill_info_transfer_created: 'Add funds',
       bill_reserve_changed: "Ok. Let's do it!",
       check_deposit_error: 'View check',
       check_deposit_returned: 'View check',

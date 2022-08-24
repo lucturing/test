@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe Transfers::Responders::Errored do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
+  let(:partner) { account.users.second }
+
   let(:counterparty) do
     create(:counterparty, creator: user, name: 'Bank of Kev')
   end
@@ -62,6 +64,10 @@ RSpec.describe Transfers::Responders::Errored do
           { id: transfer.id, source_type: 'transfer' }.stringify_keys
         )
       end
+    end
+
+    it 'creates an activity event for each account owner' do
+      expect { subject.process }.to change { ActivityEvent.count }.by(2)
     end
   end
 end

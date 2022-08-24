@@ -71,12 +71,6 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Accounts::BillReserveChanged
     end
 
-    it 'has the correct processor for bill_info_transfer_created' do
-      expect(
-        Activity::Manager::PROCESSORS[:bill_info_transfer_created]
-      ).to eq Activity::Transfers::BillInfoTransferCreated
-    end
-
     it 'has the correct processor for book_transfer_processed' do
       expect(
         Activity::Manager::PROCESSORS[:book_transfer_processed]
@@ -117,6 +111,12 @@ RSpec.describe Activity::Manager do
       expect(
         Activity::Manager::PROCESSORS[:card_unfrozen]
       ).to eq Activity::Cards::Unfrozen
+    end
+
+    it 'has the correct processor for card_attrition' do
+      expect(
+        Activity::Manager::PROCESSORS[:card_attrition]
+      ).to eq Activity::Cards::Attrition
     end
 
     it 'has the correct processor for category_tracking_warning' do

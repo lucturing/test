@@ -9,6 +9,7 @@ module Transactions
              :first_debited_at,
              :mark_first_transaction,
              :api_client_trackings,
+             :cards,
              to: :account
 
     def initialize(transactions:, account:)
@@ -38,6 +39,15 @@ module Transactions
         last_transaction_posted_at:
           transactions.order(occurred_at: :desc).first.occurred_at
       )
+
+      transactions
+        .where.not(card_id: nil)
+        .map do |tx|
+          if tx.card.last_transaction_at.nil? ||
+               tx.card.last_transaction_at < tx.occurred_at
+            tx.card.update(last_transaction_at: tx.occurred_at)
+          end
+        end
 
       if first_transaction_at.nil? && transactions.count > 0
         mark_first_transaction(

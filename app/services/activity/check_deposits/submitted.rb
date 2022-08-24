@@ -9,6 +9,8 @@ module Activity
       end
 
       def process
+        return if user.id == deposit.creator.id
+
         deposit
           .account
           .users

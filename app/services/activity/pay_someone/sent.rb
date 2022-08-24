@@ -7,6 +7,10 @@ module Activity
       def process
         return unless for_pay_someone?
 
+        title = 'Your payment was sent'
+        alert_body =
+          "Your #{payment_type} payment to #{recipient} was sent#{for_check_issue ? ' and funds were auto-deducted' : ''}."
+
         account
           .users
           .where.not(id: payment.creator.id)
@@ -17,8 +21,6 @@ module Activity
               meta: meta
             )
           end
-
-        title = '🏦 Your payment was sent'
 
         alert =
           Alert.create(

@@ -192,7 +192,7 @@ class Transfer < ApplicationRecord
   before_save :remove_invalid_notes_characters
   before_commit :set_wire_service
   after_create :ensure_disbursements
-  after_create :notify_creator_partner
+  after_create :notify_creator_team_members
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
   after_save :update_bill_payment, if: :from_bill_payment?
@@ -369,22 +369,27 @@ class Transfer < ApplicationRecord
     end
   end
 
-  def notify_creator_partner
+  def notify_creator_team_members
     return if skip_notifications
     return if from_internal_adjustment?
+    return if internal_book?
     return unless persisted?
-    return unless creator.partner && !internal_book?
 
-    evt =
-      ActivityEvent.new(
-        event: Activity::Transfers::Scheduled::EVENT,
-        user: creator.partner,
-        meta: {
-          id: id,
-          async: true
-        }
-      )
-    evt if evt.save
+    account
+      .users
+      .map do |user|
+        next if user.id == creator.id
+
+        ActivityEvent.create(
+          event: Activity::Transfers::Scheduled::EVENT,
+          user: user,
+          meta: {
+            id: id,
+            async: true
+          }
+        )
+      end
+      .compact
   end
 
   def eligible_for_predictive?

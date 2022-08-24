@@ -21,14 +21,19 @@ module Transfers
         case xfer.context
         when PaySomeone::Query::CONTEXT
           if xfer.creator.is_a?(User)
-            ActivityEvent.create(
-              user: xfer.creator,
-              event: Activity::PaySomeone::Error::EVENT,
-              meta: {
-                id: xfer.id,
-                source_type: 'transfer'
-              }
-            )
+            xfer
+              .account
+              .users
+              .each do |user|
+                ActivityEvent.create(
+                  user: user,
+                  event: Activity::PaySomeone::Error::EVENT,
+                  meta: {
+                    id: xfer.id,
+                    source_type: 'transfer'
+                  }
+                )
+              end
           end
         else
           if xfer.creator.is_a?(User)

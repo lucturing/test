@@ -9,16 +9,12 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be signed in')]
+            ok: false,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
-      ActivityEvent.create(
-        event: Activity::Transfers::BillInfoTransferCreated::EVENT,
-        user: current_user.partner,
-        meta: { async: true }
-      )
       OpenStruct.new(ok: true, errors: [])
     end
   end
