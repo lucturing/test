@@ -36,9 +36,7 @@ module Bills
       return false unless external_account && bill&.active? && adjusted_date
 
       payment ? update : create
-
       ensure_next_outstanding_payment
-
       payment
     end
 
@@ -57,65 +55,44 @@ module Bills
     end
 
     def update
-      return false unless payment.editable?
-      if source_in_sync?
-        unless payment.source_synced_at
-          payment.update(source_synced_at: Time.current)
-        end
-
-        # theres a buffer on our guessed days vs real days via plaid.
-        payment.update(due_date: adjusted_date)
-      end
-
-      unless payment.canceled_by_user?
-        payment.update(canceled_at: nil, status: BillPayment::PENDING_STATUS)
-      end
-
-      payment.update(amount_in_cents: payment_amount)
+      update_payment(payment, new_date: adjusted_date)
     end
 
     private
 
     def ensure_next_outstanding_payment
       if bill.next_outstanding_bill_payment.present?
+        # Our assumed date for potential payments
         next_date =
           future_schedule.date_after(
-            date: [payment.due_date, next_payment_due_date].max
+            date: [next_payment_due_date, payment.due_date].max
           )
-
         outstanding_payment = bill.next_outstanding_bill_payment
+
+        # If current payment is next, we just updated it so skip along
         return if outstanding_payment == payment
 
-        if outstanding_payment.present?
-          return unless outstanding_payment.editable?
+        # Just update date & amount to match our future expectations
 
-          if source_in_sync?
-            unless outstanding_payment.source_synced_at
-              outstanding_payment.update(source_synced_at: Time.current)
-            end
+        update_payment(outstanding_payment, new_date: next_date)
+      else
+        # Our assumed next date after any existing (potentially completed or skipped) uncancelled payments
+        next_date =
+          future_schedule.date_after(
+            date: [
+              next_payment_due_date,
+              bill.bill_payments.not_canceled.maximum(:due_date)
+            ].max
+          )
 
-            # theres a buffer on our guessed days vs real days via plaid.
-            outstanding_payment.update(due_date: adjusted_date)
-          end
-
-          unless outstanding_payment.canceled_by_user?
-            outstanding_payment.update(
-              canceled_at: nil,
-              status: BillPayment::PENDING_STATUS
-            )
-          end
-
-          existing_payment.update(amount_in_cents: payment_amount)
-        else
-          # existing_payment = fuzzy_find_payment_by(date: next_date)
-          if source_in_sync? || payment_amount > 0
-            bill.bill_payments.create(
-              account: bill.account,
-              amount_in_cents: payment_amount,
-              due_date: next_date,
-              source_synced_at: source_in_sync? ? Time.current : nil
-            )
-          end
+        # Create the next date we believe will appear
+        if source_in_sync? || payment_amount > 0
+          bill.bill_payments.create(
+            account: bill.account,
+            amount_in_cents: payment_amount,
+            due_date: next_date,
+            source_synced_at: source_in_sync? ? Time.current : nil
+          )
         end
       end
     end
@@ -159,6 +136,23 @@ module Bills
               starts_on: adjusted_date
             )
         )
+    end
+
+    def update_payment(bp, new_date:)
+      return unless bp.editable?
+
+      if source_in_sync?
+        bp.update(source_synced_at: Time.current) unless bp.source_synced_at
+
+        # theres a buffer on our guessed days vs real days via plaid.
+        bp.update(due_date: new_date)
+      end
+
+      bp.update(
+        canceled_at: nil,
+        status: BillPayment::PENDING_STATUS,
+        amount_in_cents: payment_amount
+      )
     end
   end
 end
