@@ -138,6 +138,21 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
             bill
               .bill_payments
               .find_by(due_date: (d - 5.days)..(d + 5.days))
+              .tap { |bp| bp.mark_skipped(skipped_by: user) }
+          end
+
+          it 'does not unskip the bill payment' do
+            expect { subject.process }.to_not(
+              change { existing.reload.status }.from('skipped')
+            )
+          end
+        end
+
+        context 'existing payment has been marked paid' do
+          let(:existing) do
+            bill
+              .bill_payments
+              .find_by(due_date: (d - 5.days)..(d + 5.days))
               .tap do |bp|
                 bp.update!(
                   transaction_appeared_at: Time.current,

@@ -148,11 +148,7 @@ module Bills
         bp.update(due_date: new_date)
       end
 
-      bp.update(
-        canceled_at: nil,
-        status: BillPayment::PENDING_STATUS,
-        amount_in_cents: payment_amount
-      )
+      bp.update(canceled_at: nil, amount_in_cents: payment_amount)
     end
   end
 end
