@@ -135,7 +135,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       create(
         :bill,
         :autopay,
-        reserve_mode: :smart,
+        reserve_mode: reserve_mode,
         creator: user,
         frequency: 'monthly',
         day_one: 10.days.from_now.mday,
@@ -148,6 +148,8 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     let(:amount_in_cents) { 100 }
 
     context 'smart bill' do
+      let(:reserve_mode) { :smart }
+
       context 'payment in reserve window' do
         let!(:preceding_payment) do
           create :bill_payment,
@@ -203,6 +205,58 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
         it 'returns 0' do
           expect(bp.reserved_in_cents).to eq(0)
+        end
+      end
+    end
+
+    context 'flex bill' do
+      let(:reserve_mode) { :manual }
+      let(:reserve) { bill.bill_reserve }
+
+      before { reserve.update(balance_in_cents: checking_balance) }
+
+      context 'payment in reserve window' do
+        let!(:preceding_payment) do
+          create :bill_payment,
+                 account: account,
+                 due_date: Date.current,
+                 amount_in_cents: 200,
+                 bill: bill
+        end
+
+        context 'subaccount balance - preceding bill payment amounts is sufficient' do
+          let(:checking_balance) { 1000 }
+
+          it 'returns the bill payments amounts in cents, less preceding' do
+            expect(preceding_payment.reserved_in_cents).to eq(200)
+            expect(bp.reserved_in_cents).to eq(100)
+          end
+        end
+
+        context 'subaccount balance - preceding bill payment amounts is too low for even one bill' do
+          let(:checking_balance) { 5 }
+
+          it 'returns the remainder of subaccount balance' do
+            expect(preceding_payment.reserved_in_cents).to eq(5)
+            expect(bp.reserved_in_cents).to eq(0)
+          end
+        end
+
+        context 'subaccount balance - preceding bill payment amounts is insufficient' do
+          let(:checking_balance) { 225 }
+
+          it 'returns the remainder of subaccount balance' do
+            expect(preceding_payment.reserved_in_cents).to eq(200)
+            expect(bp.reserved_in_cents).to eq(25)
+          end
+        end
+      end
+
+      context 'payment outside of reserve window' do
+        before { bp.update!(due_date: 15.days.from_now) }
+
+        it 'returns amount in cents if balance permits' do
+          expect(bp.reserved_in_cents).to eq(100)
         end
       end
     end

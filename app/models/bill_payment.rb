@@ -581,17 +581,20 @@ class BillPayment < ApplicationRecord
     @preceding_payment_amount ||=
       sibling_payments_in_reserve_window
         .select do |bp|
-          return false if bp&.bill&.manual_reserve? && bp.bill_id != bill_id
+          next if bp&.bill&.manual_reserve? && bp.bill_id != bill_id
           bp.id != id && (bp.due_date != due_date || bp.created_at < created_at)
         end
-        .sum(&:amount_in_cents)
+        .sum(&:amount_in_cents) || 0
   end
 
   def available_flex_reserve_balance
     [
-      (bill.bill_reserve&.balance_in_cents || 0) - preceding_payment_amount,
-      0
-    ].max
+      [
+        (bill.bill_reserve&.balance_in_cents || 0) - preceding_payment_amount,
+        0
+      ].max,
+      amount_in_cents
+    ].min
   end
 
   def available_smart_reserve_balance
