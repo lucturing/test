@@ -18,7 +18,7 @@ module Cards
           end
           ActivityEvent.create(
             user: card.user,
-            event: 'card_attrition',
+            event: Activity::Cards::Attrition::EVENT,
             meta: {
               id: card.id
             }

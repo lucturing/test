@@ -383,7 +383,8 @@ RSpec.describe Transactions::Processor do
         create(:tran, account: account, card: card, amount_in_cents: 15_00)
       end
 
-      it 'updates the last_transaction_at timestamp on card', focus: true do
+      it 'updates the last_transaction_at timestamp on card' do
+        t1.update(card_id: card.id)
         expect(card.last_transaction_at).to eq nil
         subject.update_account_timestamps
         expect(card.reload.last_transaction_at).to_not eq nil

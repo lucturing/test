@@ -19,7 +19,7 @@ module Cards
           end
           ActivityEvent.create(
             user: card.user,
-            event: 'use_card_reminder',
+            event: Activity::Cards::UseCardReminder::EVENT,
             meta: {
               id: card.id
             }

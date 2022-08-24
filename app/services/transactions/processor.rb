@@ -40,14 +40,14 @@ module Transactions
           transactions.order(occurred_at: :desc).first.occurred_at
       )
 
-      cards.map do |card|
-        next if card.trans.empty?
-        last_card_tran_timestamp =
-          card.trans.order(occurred_at: :desc).first.occurred_at
-        unless last_card_tran_timestamp.nil?
-          card.update(last_transaction_at: last_card_tran_timestamp)
+      transactions
+        .where.not(card_id: nil)
+        .map do |tx|
+          if tx.card.last_transaction_at.nil? ||
+               tx.card.last_transaction_at < tx.occurred_at
+            tx.card.update(last_transaction_at: tx.occurred_at)
+          end
         end
-      end
 
       if first_transaction_at.nil? && transactions.count > 0
         mark_first_transaction(
