@@ -50,7 +50,8 @@ module Bills
             amount_in_cents: payment_amount,
             due_date: adjusted_date,
             source_synced_at: source_in_sync? ? Time.current : nil
-          ) if source_in_sync? || payment_amount > 0
+          ) if source_in_sync? ||
+          (payment_amount.present? && payment_amount > 0)
       end
     end
 
