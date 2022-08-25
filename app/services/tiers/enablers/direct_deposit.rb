@@ -20,8 +20,6 @@ module Tiers
       end
 
       def process
-        return true unless ENV['DD_TIER_ON'] == 'true'
-
         return unless obj.is_a?(Account) && tx.present?
         return if snapshot.dd_payroll
 

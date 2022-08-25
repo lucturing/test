@@ -214,7 +214,7 @@ RSpec.describe Transfers::Processor do
           goal: xfer.from,
           credit_amount_in_cents: 500_000,
           ending_balance_in_cents: 500_000,
-          source: account
+          source: create(:tran, account: account)
         )
       end
     end

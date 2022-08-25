@@ -152,6 +152,7 @@ module Transactions
         }
         return false
       end
+
       reverter =
         Transactions::SubaccountAdjuster.new(tx: tx, subaccount: tx.subaccount)
       reverter.revert

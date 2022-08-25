@@ -5,9 +5,7 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
   let!(:account) { create(:account, initially_funded_at: Time.now.utc) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
-  let(:perform) do
-    described_class.new.perform(account_id: account.id, user_id: user.id)
-  end
+  let(:perform) { described_class.new.perform(user_id: user.id) }
   let(:job_double) { double(:job_double, perform_later: nil) }
 
   it 'enqueues the job' do
@@ -21,40 +19,23 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'safely fails if the account doesnt exist' do
-    expect(Accounts::BalanceNotifier).to_not receive(:new)
-    expect {
-      described_class.new.perform(account_id: 1234, user_id: user.id)
-    }.to_not raise_error
+  it 'safely fails if the user doesnt exist' do
+    expect(ActivityEvent).to_not receive(:create)
+    expect { described_class.new.perform(user_id: 1234) }.to_not raise_error
   end
 
-  it 'triggers the notifier' do
-    bn = Accounts::BalanceNotifier.new(account: account, user: user)
-    expect(bn).to receive(:process)
-    expect(Accounts::BalanceNotifier).to receive(:new).with(
-      account: account,
-      user: user
-    ).and_return bn
-    perform
+  it 'triggers the activity async' do
+    expect(ActivityEvent).to receive(:create)
+      .with(event: 'balance_update', user: user, meta: { async: true })
+      .and_call_original
+    expect { perform }.to change(ActivityEvent, :count).by(1)
   end
 
   it 'enqueues a job for each account' do
-    allow_any_instance_of(Account).to receive(:current_balance).with(
-      realtime: true
-    ).and_return 0
-    allow_any_instance_of(Account).to receive(:available_balance).with(
-      realtime: true
-    ).and_return 0
     expect(Accounts::BalanceNotificationJob).to receive(:set)
       .twice.and_return job_double
-    expect(job_double).to receive(:perform_later).with(
-      account_id: account.id,
-      user_id: user.id
-    )
-    expect(job_double).to receive(:perform_later).with(
-      account_id: account.id,
-      user_id: account.users.last.id
-    )
+    expect(job_double).to receive(:perform_later).with(user_id: user.id)
+    expect(job_double).to receive(:perform_later).with(user_id: partner.id)
     described_class.new.perform
   end
 

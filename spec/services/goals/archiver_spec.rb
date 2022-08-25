@@ -101,7 +101,7 @@ RSpec.describe Goals::Archiver do
           goal: goal,
           credit_amount_in_cents: 10_000,
           ending_balance_in_cents: 10_000,
-          source: goal
+          source: create(:tran, account: account)
         )
       end
 

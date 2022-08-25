@@ -254,9 +254,10 @@ RSpec.describe User, type: :model do
       user.save
     end
 
-    it 'logs the event' do
-      expect { user.save }.to change(ActivityEvent, :count).by(1)
-      expect(user.activity_events.first.event).to eq 'user_created'
+    it 'creates the profile' do
+      expect(user.profile).to eq nil
+      expect { user.save }.to change(user, :profile)
+      expect(user.profile).to_not eq nil
     end
   end
 

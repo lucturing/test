@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Mutations::CreateTransfer do
   let(:to) { create(:account, :with_limits) }
   let!(:user) { to.users.first }
-  let!(:from) { create(:counterparty, creator: user) }
+  let!(:from) { create(:counterparty, creator: user, risk_score: 'low') }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -227,74 +227,6 @@ describe Mutations::CreateTransfer do
           expect(xf.bypass_ach_limit?).to eq true
           expect(resp.errors).to be_empty
         end
-
-        context 'from a goal crossbank to an account' do
-          let(:goal) { create(:goal, account: account) }
-          before do
-            goal.ledger_items.create(
-              credit_amount_in_cents: 1_528_200,
-              debit_amount_in_cents: 0,
-              ending_balance_in_cents: 1_528_200
-            )
-          end
-          it 'returns a safe error' do
-            args2 = {
-              amount_in_cents: 15_000_000,
-              from_id: goal.id,
-              from_type: goal.class.to_s,
-              to_id: account2.id,
-              to_type: account2.class.to_s,
-              process_on: Date.current.to_s,
-              service: 'standard',
-              process_now: false
-            }
-
-            resp = subject.resolve(args2)
-            expect(resp.errors).to eq [
-                 {
-                   message:
-                     "You can't transfer from FROM TEAM goals to TO TEAM ATS. Please change the account and try again.",
-                   path: %w[attributes fromId]
-                 }
-               ]
-            expect(resp.transfer).to_not be_nil
-            expect(resp.transfer.id).to eq nil
-          end
-        end
-
-        context 'from a bill reserve crossbank to an account' do
-          let(:bill_reserve) { create(:bill_reserve, account: account) }
-          before do
-            bill_reserve.ledger_items.create(
-              credit_amount_in_cents: 1_528_200,
-              debit_amount_in_cents: 0,
-              ending_balance_in_cents: 1_528_200
-            )
-          end
-          it 'returns a safe error' do
-            args2 = {
-              amount_in_cents: 15_000_000,
-              from_id: bill_reserve.id,
-              from_type: bill_reserve.class.to_s,
-              to_id: account2.id,
-              to_type: account2.class.to_s,
-              process_on: Date.current.to_s,
-              service: 'standard',
-              process_now: false
-            }
-
-            resp = subject.resolve(args2)
-            expect(resp.errors).to eq [
-                 {
-                   message:
-                     "You can't transfer from FROM TEAM bill reserves to TO TEAM ATS. Please change the account and try again.",
-                   path: %w[attributes fromId]
-                 }
-               ]
-            expect(resp.transfer).to_not be_nil
-            expect(resp.transfer.id).to eq nil
-          end
-        end
       end
     end
   end
@@ -492,74 +424,6 @@ describe Mutations::CreateTransfer do
              }
            ]
       end
-    end
-
-    context 'with a book transfer where the from and to cant be transferred between each other' do
-      let(:to) do
-        create(:account, :with_limits, team: create(:team, name: 'HHHGU'))
-      end
-      let!(:user) { to.users.first }
-      let!(:from) do
-        create(
-          :goal,
-          account:
-            create(:account, :with_limits, team: create(:team, name: 'UGHHH')),
-          creator: user
-        )
-      end
-      let!(:goal_adjustment) do
-        from.ledger_items.create(
-          credit_amount_in_cents: 500_000,
-          ending_balance_in_cents: 500_000,
-          source: user
-        )
-      end
-      let(:args) do
-        {
-          amount_in_cents: 10_000,
-          from_id: from.id.to_s,
-          from_type: from.class.to_s,
-          to_id: to.id.to_s,
-          to_type: to.class.to_s,
-          service: 'standard',
-          process_now: true
-        }
-      end
-
-      it 'should return errors with no transactions' do
-        xfer = response.data.dig('createTransfer', 'transfer')
-        errors = response.data.dig('createTransfer', 'errors')
-        expect(xfer['id']).to eq nil
-        expect(xfer['status']).to eq 'canceled'
-        expect(xfer['transactions']).to be_empty
-        expected = [
-          {
-            'message' =>
-              "You can't transfer from UGHHH goals to HHHGU ATS. Please change the account and try again.",
-            'path' => %w[attributes fromId]
-          }
-        ]
-        expect(errors).to match_array expected
-      end
-
-      # it 'should return the failed transfer error if the ledger item isnt persisted' do
-      #   from.update(user_ids: to.user_ids)
-      #   expect(from).to receive_message_chain(
-      #     :ledger_items,
-      #     :create
-      #   ).and_return LedgerItem.new
-      #   xfer = response.data.dig('createTransfer', 'transfer')
-      #   errors = response.data.dig('createTransfer', 'errors')
-      #   expect(xfer['id']).to_not eq nil
-      #   expect(xfer['status']).to eq 'canceled'
-      #   expect(xfer['transactions']).to be_empty
-      #   expect(errors).to eq [
-      #        {
-      #          'message' => "Goal #{from.id} was unable to be transferred from",
-      #          'path' => %w[attributes from]
-      #        }
-      #      ]
-      # end
     end
   end
 end

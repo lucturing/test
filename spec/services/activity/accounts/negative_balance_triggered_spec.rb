@@ -7,7 +7,11 @@ RSpec.describe Activity::Accounts::NegativeBalanceTriggered do
     ActivityEvent.new(
       user: user,
       event: Activity::Accounts::NegativeBalanceTriggered,
-      meta: { id: account.id, available_balance: -120, current_balance: -120 }
+      meta: {
+        id: account.id,
+        available_balance: -120,
+        current_balance: -120
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -36,26 +40,30 @@ RSpec.describe Activity::Accounts::NegativeBalanceTriggered do
       let(:goal) do
         create(
           :goal,
-          account: account, creator: user, user_ids: account.user_ids
+          account: account,
+          creator: user,
+          user_ids: account.user_ids
         )
       end
       let!(:ledger_1) do
         goal.ledger_items.create(
           credit_amount_in_cents: 50_000,
-          source: account,
+          source: create(:tran, account: account),
           ending_balance_in_cents: 50_000
         )
       end
       let(:goal2) do
         create(
           :goal,
-          account: account, creator: user, user_ids: account.user_ids
+          account: account,
+          creator: user,
+          user_ids: account.user_ids
         )
       end
       let!(:ledger_2) do
         goal2.ledger_items.create(
           credit_amount_in_cents: 50_000,
-          source: account,
+          source: create(:tran, account: account),
           ending_balance_in_cents: 50_000
         )
       end

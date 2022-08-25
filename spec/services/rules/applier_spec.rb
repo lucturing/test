@@ -88,7 +88,7 @@ RSpec.describe Rules::Applier do
             credit_amount_in_cents: 10_000,
             debit_amount_in_cents: 0,
             ending_balance_in_cents: 10_000,
-            source: account
+            source: create(:tran, account: tx.account)
           )
           expect(goal.balance_in_cents).to eq 10_000
           expect(tx.goal_id).to eq nil

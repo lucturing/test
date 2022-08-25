@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Resolvers::ProductTriggers do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let!(:account) { create :account, initially_funded_at: funded_at }
+  let!(:account) { create :account, :with_team, initially_funded_at: funded_at }
   let(:user) { account.users.first }
   let(:ctx) { { current_user: user } }
   let(:funded_at) { nil }

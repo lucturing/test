@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Responders::Refunded do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_team) }
   let(:user) { account.users.first }
   let(:counterparty) do
     create(:counterparty, :check, creator: user, name: 'Ya Mom')

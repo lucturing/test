@@ -2,21 +2,35 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::BalanceUpdate do
-  let(:account) { create(:account, team: create(:team)) }
-  let(:user) { account.users.first }
+  let(:user) { create(:user) }
+  let(:partner) { create(:user) }
+  let!(:user_token) { create(:device_token, user: user) }
+  let!(:partner_token) { create(:device_token, user: partner) }
+
+  let(:team) { create(:team, name: 'Honeybadgers', members: [user, partner]) }
+  let!(:joint) do
+    create(
+      :account,
+      team: team,
+      owners: [user, partner],
+      last_balance_updates_at: Time.current,
+      last_available_balance: 100_00,
+      last_current_balance: 100_00
+    )
+  end
+
   let(:event) do
     ActivityEvent.new(
       user: user,
       event: 'balance_update',
       meta: {
-        id: account.id,
-        balance: 120
+        force_realtime: false
       }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  before { user.update(pfm_user: create(:pfm_user, first_name: 'Dave')) }
+  before { user.update(pfm_user: create(:pfm_user, first_name: 'Simon')) }
 
   describe 'contants' do
     it 'has the correct value for EVENT' do
@@ -24,67 +38,198 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
     end
   end
 
-  describe '#process' do
-    before { Timecop.freeze(Date.parse('2021-01-01').beginning_of_day) }
-    after { Timecop.return }
-
-    it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { '☀️ Morning Dave' }
-      let(:body) { 'Your available to spend balance is $1.20.' }
-      let(:meta) do
-        {
-          'id' => account.id,
-          'balance' => 120,
-          :grouping => 'overview',
-          :team_id => account.team.id
-        }
-      end
-      let(:no_rollup) { true }
-      let(:priority) { 'high' }
-    end
-
-    context 'presents a different greeting depending on the day' do
-      before { Timecop.freeze(notification_date) }
-      after { Timecop.return }
-
-      it_behaves_like 'an activity that creates a push notification' do
-        let(:notification_date) { Date.parse('2021-01-20').beginning_of_day }
-        let(:title) { '👯 Cheers Dave' }
-        let(:body) { 'Your available to spend balance is $1.20.' }
-        let(:meta) do
-          {
-            'id' => account.id,
-            'balance' => 120,
-            :grouping => 'overview',
-            :team_id => account.team.id
-          }
-        end
-        let(:no_rollup) { true }
-        let(:priority) { 'high' }
-      end
-
-      it_behaves_like 'an activity that creates a push notification' do
-        let(:notification_date) { Date.parse('2021-01-02').beginning_of_day }
-        let(:title) { '🐴 Howdy Dave' }
-        let(:body) { 'Your available to spend balance is $1.20.' }
-        let(:meta) do
-          {
-            'id' => account.id,
-            'balance' => 120,
-            :grouping => 'overview',
-            :team_id => account.team.id
-          }
-        end
-        let(:no_rollup) { true }
-        let(:priority) { 'high' }
-      end
+  describe '#process_async' do
+    it 'enqueues a job' do
+      expect(Activity::AsyncProcessJob).to receive(:perform_later).with(
+        activity_event_id: event.id
+      )
+      subject.process_async
     end
   end
 
-  describe '#process_async' do
-    it 'calls process' do
-      expect(subject).to receive(:process)
-      subject.process_async
+  describe '#process' do
+    context 'user with a single team and account' do
+      context 'and the account is healthy' do
+        it 'creates the proper notification' do
+          expect { subject.process }.to change(PushEvent, :count).by(1)
+          expect(subject.push_events.last).to have_attributes(
+            user: user,
+            event: 'balance_update',
+            title: "#{subject.send(:todays_greeting)} Simon",
+            body: 'Your available to spend balance is $100.00.'
+          )
+        end
+      end
+
+      context 'and the account has a low bill reserve' do
+        before do
+          create(
+            :bill,
+            frequency: 'monthly',
+            day_one: Date.tomorrow.day,
+            starts_on: Date.today,
+            amount_in_cents: 120_00,
+            creator: user
+          )
+        end
+
+        it 'creates the proper notification' do
+          expect { subject.process }.to change(PushEvent, :count).by(1)
+          expect(subject.push_events.last).to have_attributes(
+            user: user,
+            event: 'low_bill_reserve_update',
+            title: 'Action Recommended: Low bill reserve 🚨',
+            body:
+              "Is now a good time to add more funds to Team Honeybadgers' account?"
+          )
+        end
+      end
+
+      context 'and the account has a low balance' do
+        before do
+          joint.update(
+            last_available_balance: 39_99,
+            last_current_balance: 39_99
+          )
+        end
+
+        it 'creates the proper notification' do
+          expect { subject.process }.to change(PushEvent, :count).by(1)
+          expect(subject.push_events.last).to have_attributes(
+            user: user,
+            event: 'low_balance_update',
+            title: '⚠️ Low Balance Alert',
+            body:
+              "Team Honeybadgers' balance is under $40. Top up your account."
+          )
+        end
+      end
+    end
+
+    context 'user with an ind. account and a joint account' do
+      let(:solo_team) { create(:team, members: [user], name: "It's a-me!") }
+      let!(:individual) do
+        create(
+          :account,
+          account_type: 'individual',
+          team: solo_team,
+          owners: [user],
+          last_balance_updates_at: Time.current,
+          last_available_balance: 200_00,
+          last_current_balance: 200_00
+        )
+      end
+
+      context 'and the joint is healthy and the individual is healthy' do
+        it 'creates the proper notification' do
+          expect { subject.process }.to change(PushEvent, :count).by(1)
+          expect(subject.push_events.count).to eq 1
+
+          expect(subject.push_events.last).to have_attributes(
+            user: user,
+            event: 'balance_update',
+            title: "#{subject.send(:todays_greeting)} Simon",
+            body:
+              "Your available to spend balances are\nHoneybadgers: $100.00\nIt's a-me!: $200.00"
+          )
+        end
+      end
+
+      context 'and the joint is healthy and the individual is low' do
+        before { individual.update(last_available_balance: 20_00) }
+
+        it 'creates the proper notification' do
+          expect { subject.process }.to change(PushEvent, :count).by(2)
+          expect(subject.push_events.count).to eq 2
+          ind =
+            subject.push_events.select do |p|
+              p.meta['account_id'] == individual.id
+            end[
+              0
+            ]
+          jt = subject.push_events.select { |p| p.meta['account_id'].nil? }[0]
+          expect(ind).to have_attributes(
+            user: user,
+            event: 'low_balance_update',
+            title: '⚠️ Low Balance Alert',
+            body:
+              "Your personal account's balance is under $40. Top up your account."
+          )
+          expect(jt).to have_attributes(
+            user: user,
+            event: 'balance_update',
+            title: "#{subject.send(:todays_greeting)} Simon",
+            body: 'Your available to spend balance is $100.00.'
+          )
+        end
+      end
+
+      context 'and the joint is healthy and the individual is low bill reserve' do
+        before do
+          create(
+            :bill,
+            frequency: 'monthly',
+            day_one: Date.tomorrow.day,
+            starts_on: Date.today,
+            amount_in_cents: 220_00,
+            account: individual,
+            creator: user
+          )
+        end
+
+        it 'creates the proper notification' do
+          expect { subject.process }.to change(PushEvent, :count).by(2)
+          expect(subject.push_events.count).to eq 2
+          ind =
+            subject.push_events.select do |p|
+              p.meta['account_id'] == individual.id
+            end[
+              0
+            ]
+          jt = subject.push_events.select { |p| p.meta['account_id'].nil? }[0]
+          expect(ind).to have_attributes(
+            user: user,
+            event: 'low_bill_reserve_update',
+            title: 'Action Recommended: Low bill reserve 🚨',
+            body: "Add more funds to your personal account's reserve."
+          )
+          expect(jt).to have_attributes(
+            user: user,
+            event: 'balance_update',
+            title: "#{subject.send(:todays_greeting)} Simon",
+            body: 'Your available to spend balance is $100.00.'
+          )
+        end
+      end
+
+      context 'and the joint is healthy and the individual is overdrawn' do
+        before { individual.update(last_available_balance: -10) }
+
+        it 'creates the proper notification' do
+          expect { subject.process }.to change(PushEvent, :count).by(2)
+          expect(subject.push_events.count).to eq 2
+          ind =
+            subject.push_events.select do |p|
+              p.meta['account_id'] == individual.id
+            end[
+              0
+            ]
+          jt = subject.push_events.select { |p| p.meta['account_id'].nil? }[0]
+          expect(ind).to have_attributes(
+            user: user,
+            event: 'overdrawn_reminder',
+            title: '⚠️ Alert: Negative account balance',
+            body:
+              'Please transfer $0.10 into your account to bring your account positive. If you need help, message your Concierge.'
+          )
+          expect(jt).to have_attributes(
+            user: user,
+            event: 'balance_update',
+            title: "#{subject.send(:todays_greeting)} Simon",
+            body: 'Your available to spend balance is $100.00.'
+          )
+        end
+      end
     end
   end
 end

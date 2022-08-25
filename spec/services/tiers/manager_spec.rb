@@ -20,10 +20,9 @@ RSpec.describe Tiers::Manager do
       subject.process
     end
 
-    it 'runs the disabler if it doesnt qualify' do
-      expect(subject.disabler).to receive(:process)
+    it 'returns false if it doesnt qualify' do
       expect(subject.qualifier).to receive(:qualifies?).and_return false
-      subject.process
+      expect(subject.process).to eq false
     end
   end
 
