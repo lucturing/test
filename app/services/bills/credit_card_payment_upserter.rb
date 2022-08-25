@@ -50,8 +50,7 @@ module Bills
             amount_in_cents: payment_amount,
             due_date: adjusted_date,
             source_synced_at: source_in_sync? ? Time.current : nil
-          ) if source_in_sync? ||
-          (payment_amount.present? && payment_amount > 0)
+          ) if source_in_sync? || payment_amount_positive?
       end
     end
 
@@ -87,7 +86,7 @@ module Bills
           )
 
         # Create the next date we believe will appear
-        if source_in_sync? || payment_amount > 0
+        if source_in_sync? || payment_amount_positive?
           bill.bill_payments.create(
             account: bill.account,
             amount_in_cents: payment_amount,
@@ -109,6 +108,10 @@ module Bills
             bill.unsynced_payment_fallback_amount_in_cents
           end
         end
+    end
+
+    def payment_amount_positive?
+      (payment_amount.present? && payment_amount > 0)
     end
 
     def payment
