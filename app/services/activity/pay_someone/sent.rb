@@ -7,7 +7,7 @@ module Activity
       def process
         return unless for_pay_someone?
 
-        title = 'Your payment was sent'
+        title = '🏦 Your payment was sent'
         alert_body =
           "Your #{payment_type} payment to #{recipient} was sent#{for_check_issue ? ' and funds were auto-deducted' : ''}."
 
