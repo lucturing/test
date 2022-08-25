@@ -26,6 +26,7 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
           to: internal_account,
           creator: user,
           amount_in_cents: 25_00,
+          source: ia,
           root_adjustment: ia
         )
       end
