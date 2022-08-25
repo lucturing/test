@@ -133,6 +133,32 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
           expect(existing.source_synced_at).to_not eq nil
         end
 
+        context 'all existing payments are canceled by user' do
+          before do
+            bill.bill_payments.update_all(
+              canceler_id: user.id,
+              canceler_type: 'User',
+              canceled_at: Time.current,
+              status: 'canceled'
+            )
+          end
+
+          it 'does not error' do
+            expect { subject.process }.to_not(raise_error)
+          end
+
+          it 'creates the next pseudo-payment for the correct date' do
+            expect(existing).to have_attributes(due_date: d - 2.days)
+            expect(bill.reload.next_outstanding_bill_payment).to be nil
+
+            expect { subject.process }.to change { BillPayment.count }.by(1)
+
+            expect(bill.next_outstanding_bill_payment).to have_attributes(
+              due_date: d + 1.month
+            )
+          end
+        end
+
         context 'existing payment has been marked paid' do
           let(:existing) do
             bill
