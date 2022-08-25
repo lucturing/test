@@ -65,7 +65,7 @@ module Bills
         # Our assumed date for potential payments
         next_date =
           future_schedule.date_after(
-            date: [next_payment_due_date, payment.due_date].max
+            date: [next_payment_due_date, payment.due_date].compact.max
           )
         outstanding_payment = bill.next_outstanding_bill_payment
 
@@ -81,8 +81,8 @@ module Bills
           future_schedule.date_after(
             date: [
               next_payment_due_date,
-              bill.bill_payments.not_canceled.maximum(:due_date)
-            ].max
+              undeleted_bill_payments.maximum(:due_date)
+            ].compact.max
           )
 
         # Create the next date we believe will appear
@@ -136,6 +136,10 @@ module Bills
               starts_on: adjusted_date
             )
         )
+    end
+
+    def undeleted_bill_payments
+      bill.bill_payments.not_canceled.or(bill.bill_payments.canceled_by_user)
     end
 
     def update_payment(bp, new_date:)
