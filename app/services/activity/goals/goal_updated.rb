@@ -8,6 +8,10 @@ module Activity
         @goal ||= user.goals.find_by(id: meta['id'])
       end
 
+      def account
+        @account ||= user.accounts.find_by(id: goal.account_id)
+      end
+
       def goal_name
         goal.nickname
       end
@@ -36,13 +40,28 @@ module Activity
         return unless goal
         return unless user.partner.push_partner_alerts
 
+        # alert =
+        #   Alert.create(
+        #     user: user,
+        #     title: title,
+        #     subtitle: body,
+        #     event: EVENT,
+        #     source: goal,
+        #     meta: meta.merge(grouping: 'goals'),
+        #     team: account.team
+        #   )
         PushNotifications::Creator.new(
           user: user.partner,
           title: title,
           body: body,
           event: EVENT,
           no_rollup: true,
-          meta: meta.merge(grouping: 'goals'),
+          meta:
+            meta.merge(
+              grouping: 'goals'
+              # alert_id: alert.id,
+              # team_id: account&.team&.id
+            ),
           priority: 'high'
         ).create
       end
