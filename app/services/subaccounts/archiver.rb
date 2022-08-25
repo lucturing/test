@@ -24,7 +24,7 @@ module Subaccounts
         canceler: archiver
       ).process
 
-      transfer_funds_to_checking
+      return false unless transfer_funds_to_checking
 
       if archive_type == 'hard'
         subaccount.update(archiver: archiver, archived_at: Time.now.utc)
@@ -52,6 +52,7 @@ module Subaccounts
           process_on: Date.today
         )
       Transfers::Processor.new(transfer: xfer).process
+      xfer.reload.status == 'sent'
     end
   end
 end
