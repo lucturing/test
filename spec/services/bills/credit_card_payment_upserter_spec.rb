@@ -254,6 +254,28 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
               )
             end
           end
+
+          context 'next psuedo-payment already exists and is canceled by user' do
+            let(:next_pseudo) do
+              create :bill_payment,
+                     bill: bill,
+                     due_date: d + 1.month + 2.days,
+                     canceler: user,
+                     canceled_at: Time.current,
+                     status: 'canceled'
+            end
+
+            it 'creates an additional pseudo-payment' do
+              expect(existing).to have_attributes(due_date: d - 2.days)
+              expect(next_pseudo).to have_attributes(
+                due_date: d + 1.month + 2.days
+              )
+              expect { subject.process }.to change { BillPayment.count }.by(1)
+              expect(bill.next_outstanding_bill_payment).to have_attributes(
+                due_date: d + 2.months
+              )
+            end
+          end
         end
       end
     end
