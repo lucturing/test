@@ -48,7 +48,8 @@ module Subaccounts
           from: subaccount,
           to: primary_account,
           service: ::Transfer::ON_DEMAND_SERVICE,
-          skip_notifications: skip_notifications
+          skip_notifications: skip_notifications,
+          process_on: Date.today
         )
       Transfers::Processor.new(transfer: xfer).process
     end
