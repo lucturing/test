@@ -116,7 +116,7 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
         end
 
         let(:existing) do
-          bill.bill_payments.where(due_date: (d - 5.days)..(d + 5.days)).first
+          bill.bill_payments.find_by(due_date: (d - 5.days)..(d + 5.days))
         end
 
         it 'updates the existing payment' do
@@ -131,6 +131,103 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
             amount_in_cents: bill.next_credit_card_payment_amount_in_cents
           )
           expect(existing.source_synced_at).to_not eq nil
+        end
+
+        context 'existing payment has been marked paid' do
+          let(:existing) do
+            bill
+              .bill_payments
+              .find_by(due_date: (d - 5.days)..(d + 5.days))
+              .tap { |bp| bp.mark_skipped(skipped_by: user) }
+          end
+
+          it 'does not unskip the bill payment' do
+            expect { subject.process }.to_not(
+              change { existing.reload.status }.from('skipped')
+            )
+          end
+        end
+
+        context 'existing payment has been marked paid' do
+          let(:existing) do
+            bill
+              .bill_payments
+              .find_by(due_date: (d - 5.days)..(d + 5.days))
+              .tap do |bp|
+                bp.update!(
+                  transaction_appeared_at: Time.current,
+                  trans: create_list(:tran, 1, bank_timestamp: Time.current),
+                  status: 'completed'
+                )
+              end
+          end
+
+          it 'does not updates the existing (uneditable) payment' do
+            expect(existing.due_date).to eq (d - 2.days)
+            existing.update(source_synced_at: nil)
+
+            expect { subject.process }.to_not(
+              change { bill.reload.bill_payments.find_by(due_date: d) }
+            )
+
+            expect(existing.reload).to have_attributes(
+              due_date: d - 2.days,
+              account: bill.account,
+              amount_in_cents: bill.next_credit_card_payment_amount_in_cents
+            )
+            expect(existing.source_synced_at).to eq nil
+          end
+
+          it 'creates the next pseudo-payment' do
+            expect(existing).to have_attributes(due_date: d - 2.days)
+            expect { subject.process }.to change { BillPayment.count }.by(1)
+            expect(bill.next_outstanding_bill_payment).to have_attributes(
+              due_date: d + 1.month
+            )
+          end
+
+          context 'next unpaid psuedo-payment already exists' do
+            let(:next_pseudo) do
+              create :bill_payment, bill: bill, due_date: d + 1.month + 2.days
+            end
+
+            it 'updates existing pseudopayment' do
+              expect(existing).to have_attributes(due_date: d - 2.days)
+              expect(next_pseudo).to have_attributes(
+                due_date: d + 1.month + 2.days
+              )
+              expect(bill.next_outstanding_bill_payment).to eq next_pseudo
+              expect { subject.process }.to_not change { BillPayment.count }
+              expect(next_pseudo.reload).to have_attributes(
+                due_date: d + 1.month
+              )
+              expect(bill.next_outstanding_bill_payment).to have_attributes(
+                due_date: d + 1.month
+              )
+            end
+          end
+
+          context 'next psuedo-payment already exists and is paid' do
+            let(:next_pseudo) do
+              create :bill_payment,
+                     bill: bill,
+                     due_date: d + 1.month + 2.days,
+                     transaction_appeared_at: Time.current,
+                     trans: create_list(:tran, 1, bank_timestamp: Time.current),
+                     status: 'completed'
+            end
+
+            it 'creates an additional pseudo-payment' do
+              expect(existing).to have_attributes(due_date: d - 2.days)
+              expect(next_pseudo).to have_attributes(
+                due_date: d + 1.month + 2.days
+              )
+              expect { subject.process }.to change { BillPayment.count }.by(1)
+              expect(bill.next_outstanding_bill_payment).to have_attributes(
+                due_date: d + 2.months
+              )
+            end
+          end
         end
       end
     end
