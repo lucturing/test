@@ -219,11 +219,7 @@ module Activity
 
       def allow_send_for(event:, account:)
         counter = Caching::Counter.new(user, scope: "#{event}_#{account.id}")
-        return false if counter.count >= 3
-        last_alerted_at = user.alerts.where(event: EVENT).maximum(:created_at)
-        return true unless last_alerted_at # last alert is older than a week ago.
-
-        last_alerted_at < 1.week.ago
+        counter.count < 3
       end
     end
   end
