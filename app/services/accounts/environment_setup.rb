@@ -23,8 +23,6 @@ module Accounts
       end
 
       ProductTests::Assigner.new(scope: 'account', participant: account).process
-      Referrals::CreateAccountLinks.new(account: account).process
-
       Limits::Upserter.new(limited_object: account).process
       Accounts::MonthRollover.new(account: account).initialize_new_account
 
