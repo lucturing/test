@@ -124,16 +124,6 @@ module Activity
               "Team #{p.account.team.name.possessive} balance is under $40. Top up your account."
             end
 
-          unless user.alerts.where(event: event).active.present?
-            Alert.create(
-              user: user,
-              title: title,
-              subtitle: body,
-              event: event,
-              team: p.account.team
-            )
-          end
-
           @push_events <<
             PushNotifications::Creator.new(
               user: user,
@@ -163,15 +153,7 @@ module Activity
             else
               "Is now a good time to add more funds to Team #{p.account.team.name.possessive} account?"
             end
-          unless user.alerts.where(event: event).active.present?
-            Alert.create(
-              user: user,
-              title: title,
-              subtitle: body,
-              event: event,
-              team: p.account.team
-            )
-          end
+
           @push_events <<
             PushNotifications::Creator.new(
               user: user,

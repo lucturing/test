@@ -5,7 +5,8 @@ RSpec.describe Activity::Holidays::ValentinesDay do
   let(:user) { account.users.first }
   let(:event) do
     ActivityEvent.new(
-      user: user, event: Activity::Holidays::ValentinesDay::EVENT
+      user: user,
+      event: Activity::Holidays::ValentinesDay::EVENT
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -22,7 +23,10 @@ RSpec.describe Activity::Holidays::ValentinesDay do
     it 'creates a push notification to the user' do
       creator =
         PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
+          user: user,
+          title: '',
+          body: '',
+          event: ''
         )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
@@ -30,20 +34,9 @@ RSpec.describe Activity::Holidays::ValentinesDay do
         title: 'Happy Valentines Day ❤️',
         body: 'Send your partner some love.',
         event: Activity::Holidays::ValentinesDay::EVENT,
-        meta: { alert_id: a_kind_of(Integer) },
         priority: 'high'
       ).and_return creator
       subject.process
-    end
-
-    it 'creates an alert' do
-      user.alerts.destroy_all
-      expect(user.alerts.count).to eq 0
-      expect { subject.process }.to change(Alert, :count).by(1)
-      alert = user.reload.alerts.last
-      expect(alert.title).to eq 'Happy Valentines Day ❤️'
-      expect(alert.subtitle).to eq 'Send your partner some love.'
-      expect(alert.expires_at).to_not eq nil
     end
   end
 
