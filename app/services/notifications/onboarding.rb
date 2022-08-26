@@ -51,6 +51,7 @@ module Notifications
     subscribe to: Notifications::Event::FIRST_DEPOSIT_PROCESSED do |payload|
       user = payload.user
       account = payload.account
+      transfer = payload.transfer
 
       unless has_been_notified?(
                user,
@@ -60,7 +61,8 @@ module Notifications
           event: Activity::Transfers::FirstDepositProcessed::EVENT,
           user: user,
           meta: {
-            id: account.id
+            id: account.id,
+            transfer_id: transfer.id
           }
         )
       end
