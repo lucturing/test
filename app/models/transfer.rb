@@ -458,6 +458,14 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def retryable_by_user?(user)
+    return false unless eligible_for_retry?
+    return false if from_internal_adjustment?
+    return false if from_type == 'Counterparty' && creator_id != user.id
+
+    tp_id.nil?
+  end
+
   def eligible_for_retry?
     return false unless status.in?(%w[error canceled])
     return false if account.closed?
