@@ -229,6 +229,7 @@ module AccountApplications
     def perform_post_approval_tasks
       track_product_test_events
       convert_referrals
+      Referrals::CreateAccountLinks.new(account: account).process
     end
 
     def convert_referrals

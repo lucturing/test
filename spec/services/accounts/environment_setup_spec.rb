@@ -77,17 +77,5 @@ RSpec.describe Accounts::EnvironmentSetup do
         expect(account.product_tests).to contain_exactly active_product_test
       end
     end
-
-    context 'referrals' do
-      let!(:active_offer) { create :referral_offer }
-
-      it 'generates referral links for each user' do
-        expect { subject.process }.to(
-          change do
-            account.users.map { |u| u.reload.active_referral_link&.share_url }
-          end.from([nil, nil])
-        )
-      end
-    end
   end
 end

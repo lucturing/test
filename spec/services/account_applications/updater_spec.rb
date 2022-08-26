@@ -153,6 +153,16 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
       end
 
       describe 'referral conversion' do
+        let!(:active_offer) { create :referral_offer }
+
+        it 'generates referral links for each user' do
+          expect { subject.process }.to(
+            change do
+              account.users.map { |u| u.reload.active_referral_link&.share_url }
+            end.from([nil, nil])
+          )
+        end
+
         it 'converts no logs if there arent any for either user' do
           expect { subject.process }.to_not(
             change { ReferralLog.all.map(&:attributes) }
