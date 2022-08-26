@@ -280,7 +280,7 @@ class Tran < ApplicationRecord
 
   def eligible_for_enrichment
     tp_id.present? && transfer_id.nil? && check_deposit_id.nil? &&
-      goal_id.nil? && tp_wire_id.nil? && category_editor_id.nil?
+      tp_wire_id.nil? && category_editor_id.nil?
   end
 
   def source_type
