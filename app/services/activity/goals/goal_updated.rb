@@ -40,16 +40,17 @@ module Activity
         return unless goal
         return unless user.partner.push_partner_alerts
 
-        # alert =
-        #   Alert.create(
-        #     user: user,
-        #     title: title,
-        #     subtitle: body,
-        #     event: EVENT,
-        #     source: goal,
-        #     meta: meta.merge(grouping: 'goals'),
-        #     team: account.team
-        #   )
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            source: goal,
+            meta: meta.merge(grouping: 'goals'),
+            team: account.team
+          )
+
         PushNotifications::Creator.new(
           user: user.partner,
           title: title,
@@ -58,9 +59,9 @@ module Activity
           no_rollup: true,
           meta:
             meta.merge(
-              grouping: 'goals'
-              # alert_id: alert.id,
-              # team_id: account&.team&.id
+              grouping: 'goals',
+              alert_id: alert.id,
+              team_id: account&.team&.id
             ),
           priority: 'high'
         ).create

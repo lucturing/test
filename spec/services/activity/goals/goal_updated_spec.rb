@@ -65,14 +65,21 @@ RSpec.describe Activity::Goals::GoalUpdated do
     end
 
     context 'updating both target_amount_in_cents and target_date' do
+      before do
+        goal.update(target_amount_in_cents: 5_00, target_date: 2.days.from_now)
+      end
+
       let(:body) do
         "#{user.first_name} updated your #{goal.nickname} goal. Your target amount is now $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%b %d, %Y')}"
       end
 
       # it_behaves_like 'an activity that creates an alert' do
-      #   let(:title) { title }
-      #   let(:body) { body }
-      #   let(:meta) { { grouping: 'goals' } }
+      #   let(:title) { 'Give your Zeta card some love 💚' }
+      #   let(:body) do
+      #     'Using your Zeta 💳 is an easy way to simplify your shared expenses.'
+      #   end
+      #   let(:meta) { event.meta.merge(grouping: 'overview') }
+      #   let(:team) { user_team }
       # end
       it 'creates a push notification with the correct copy' do
         expect(PushNotifications::Creator).to receive(:new).with(
