@@ -281,6 +281,37 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
     end
 
     context 'when plaid has not given us valid updated date data' do
+      context 'when the next payment amount is 0 and next pseudo already exists' do
+        let(:ea) do
+          create(
+            :external_account,
+            creator: user,
+            next_payment_due_date: 2.days.ago,
+            minimum_payment_amount_in_cents: nil
+          )
+        end
+        let(:bill) do
+          create(
+            :bill,
+            :skip_payment_creation,
+            source: ea,
+            creator: user,
+            amount_basis: 'minimum'
+          )
+        end
+
+        let!(:outstanding_pseudo) do
+          create :bill_payment,
+                 bill: bill,
+                 status: :pending,
+                 due_date: 2.days.ago
+        end
+
+        it 'dun do nuffin' do
+          expect { subject.process }.to_not change { BillPayment.count }
+        end
+      end
+
       context 'when previous plaid data was 2 months ago' do
         let(:previous) { 2.days.ago }
         let(:expected_date) { previous + 1.month }
