@@ -45,8 +45,8 @@ module Activity
             user: user,
             title: title,
             subtitle: body,
-            event: EVENT,
             source: goal,
+            event: EVENT,
             meta: meta.merge(grouping: 'goals'),
             team: account.team
           )
@@ -61,7 +61,8 @@ module Activity
             meta.merge(
               grouping: 'goals',
               alert_id: alert.id,
-              team_id: account&.team&.id
+              goal_id: goal.id,
+              team_id: account.team.id
             ),
           priority: 'high'
         ).create

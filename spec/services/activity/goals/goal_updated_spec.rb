@@ -3,12 +3,12 @@ require 'support/shared_examples/an_activity'
 include ApplicationHelper
 
 RSpec.describe Activity::Goals::GoalUpdated do
-  let!(:user) { create(:user, :with_account, :with_partner) }
-  let!(:user_team) { create(:team) }
-  let!(:team_account) do
-    create(:account_team, account: user.main_account, team: user_team)
+  let!(:account) { create(:account, team: create(:team)) }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.second }
+  let!(:relationship) do
+    Relationship.create_couple(user: user, partner: partner)
   end
-  let!(:partner) { user.partner }
   let!(:goal) do
     create(
       :goal,
@@ -17,18 +17,21 @@ RSpec.describe Activity::Goals::GoalUpdated do
       nickname: 'dave and busters fund'
     )
   end
+
   let(:goal_name) { goal.nickname }
   let(:title) { "Your #{goal.nickname} goal updated 🏆." }
-  let(:meta) { { grouping: 'goals', team_id: user_team.id } }
   let(:event_name) { Activity::Goals::GoalUpdated::EVENT }
   let(:event) do
-    ActivityEvent.new(
-      user: user,
-      event: event_name,
-      meta: {
-        grouping: 'goals'
-      }
-    )
+    ActivityEvent.new(user: user, event: event_name, meta: { id: goal.id })
+  end
+  let(:meta) do
+    {
+      'id' => goal.id,
+      :grouping => 'goals',
+      :team_id => account.team.id,
+      :goal_id => goal.id,
+      :alert_id => a_kind_of(Integer)
+    }
   end
 
   let(:push_notif_creator) do
@@ -53,6 +56,10 @@ RSpec.describe Activity::Goals::GoalUpdated do
     }
   end
 
+  let(:body) do
+    "#{user.first_name} updated your #{goal.nickname} goal. Your target amount is now $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%b %d, %Y')}"
+  end
+
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
@@ -64,23 +71,17 @@ RSpec.describe Activity::Goals::GoalUpdated do
       subject.process
     end
 
+    it 'creates an alert' do
+      user.alerts.destroy_all
+      expect(user.alerts.count).to eq 0
+      expect { subject.process }.to change(Alert, :count).by(1)
+      alert = user.reload.alerts.last
+      expect(alert.title).to eq title
+      expect(alert.subtitle).to eq body
+      expect(alert.expires_at).to_not eq nil
+    end
+
     context 'updating both target_amount_in_cents and target_date' do
-      before do
-        goal.update(target_amount_in_cents: 5_00, target_date: 2.days.from_now)
-      end
-
-      let(:body) do
-        "#{user.first_name} updated your #{goal.nickname} goal. Your target amount is now $#{cents_to_dollars(goal.target_amount_in_cents)} by #{goal.target_date.strftime('%b %d, %Y')}"
-      end
-
-      # it_behaves_like 'an activity that creates an alert' do
-      #   let(:title) { 'Give your Zeta card some love 💚' }
-      #   let(:body) do
-      #     'Using your Zeta 💳 is an easy way to simplify your shared expenses.'
-      #   end
-      #   let(:meta) { event.meta.merge(grouping: 'overview') }
-      #   let(:team) { user_team }
-      # end
       it 'creates a push notification with the correct copy' do
         expect(PushNotifications::Creator).to receive(:new).with(
           args
