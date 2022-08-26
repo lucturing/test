@@ -62,15 +62,16 @@ module Bills
 
     def ensure_next_outstanding_payment
       if bill.next_outstanding_bill_payment.present?
-        # Our assumed date for potential payments
-        next_date =
-          future_schedule.date_after(
-            date: [next_payment_due_date, payment.due_date].compact.max
-          )
         outstanding_payment = bill.next_outstanding_bill_payment
 
         # If current payment is next, we just updated it so skip along
         return if outstanding_payment == payment
+
+        # Our assumed date for potential payments
+        next_date =
+          future_schedule.date_after(
+            date: [next_payment_due_date, payment&.due_date].compact.max
+          )
 
         # Just update date & amount to match our future expectations
 
