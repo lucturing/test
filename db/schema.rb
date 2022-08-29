@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_08_15_153724) do
+ActiveRecord::Schema.define(version: 2022_08_29_182219) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1449,6 +1449,8 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
     t.integer "ending_balance_in_cents", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "originated_from"
+    t.string "notes"
     t.index ["source_id", "source_type"], name: "index_ledger_items_on_source_id_and_source_type"
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
