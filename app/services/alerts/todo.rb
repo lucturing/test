@@ -8,28 +8,12 @@ module Alerts
       check_deposit_returned: 'View check',
       counterparty_unlinked: 'Relink',
       create_first_goal_reminder: 'Get Started',
-      direct_deposit_reminder: 'Set up direct deposit',
       external_account_unlinked: 'Relink',
-      fbo_reminder: 'Opt-in',
       overdrawn_reminder: 'Add funds',
-      first_ach_deposit_posted: 'Got it',
-      goal_target_reached: 'Celebrate with {{partner}}. 🥂',
-      holiday_valentines_day: 'Send love note',
       link_micro_deposits: 'Verify account',
       low_balance_update: 'Add funds',
       low_bill_reserve_update: 'Add funds',
-      new_admin_comment: 'Read',
-      new_comment: 'Read',
-      partner_sendnote: 'Say 👋.',
-      payment_errored: 'Resend payment',
-      payment_returned: 'Try again',
-      pmf_survey_triggered: 'Share feedback',
-      set_bill_reserve_reminder: "Ok. Let's do it!",
-      transfer_canceled_nsf: 'Try again',
-      transfer_canceled: 'View transfer',
-      transfer_errored: 'View transfer',
-      transfer_returned: 'View transfer',
-      upgrade_app: 'Upgrade'
+      pmf_survey_triggered: 'Share feedback'
     }.with_indifferent_access.freeze
 
     def self.is_todo?(alert)
