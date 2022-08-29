@@ -21,9 +21,9 @@ module Types
     field :source_type, String, null: true
     field :source, Types::Union::AlertSource, null: true
 
-    field :card_declined_reason, String, null: true
-    def card_declined_reason
-      @object.meta.reason
+    field :meta, String, null: true
+    def meta
+      @object.meta&.to_json
     end
 
     field :team_id, ID, null: true
