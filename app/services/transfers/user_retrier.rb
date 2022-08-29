@@ -45,6 +45,7 @@ module Transfers
         status: :hold,
         process_on: process_on
       )
+      transfer.update_completion_estimate
     end
 
     def validate_retry_ability
