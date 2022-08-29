@@ -26,7 +26,29 @@ module Activity
           return false if cache&.value.present?
         end
 
-        creator.create
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            source: card,
+            event: EVENT,
+            meta: meta.merge(grouping: grouping, reason: reason),
+            team: card&.account&.team
+          )
+
+        PushNotifications::Creator.new(
+          user: card.user,
+          title: title,
+          body: body,
+          event: EVENT,
+          no_rollup: true,
+          meta: {
+            grouping: grouping,
+            alert_id: alert.id
+          },
+          priority: 'high'
+        ).create
 
         cache.set(true) #this supports the limiting guard
       end
@@ -85,21 +107,6 @@ module Activity
 
       def cache
         Caching::SimpleValue.new(daily_cache_key, expire_in: 24.hours)
-      end
-
-      def creator
-        @creator ||=
-          PushNotifications::Creator.new(
-            user: card.user,
-            title: title,
-            body: body,
-            event: EVENT,
-            no_rollup: true,
-            meta: {
-              grouping: grouping
-            },
-            priority: 'high'
-          )
       end
     end
   end
