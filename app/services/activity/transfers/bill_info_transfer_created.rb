@@ -3,6 +3,8 @@ module Activity
     class BillInfoTransferCreated < Activity::Base
       include ApplicationHelper
 
+      #deprecated
+
       EVENT = 'bill_info_transfer_created'
 
       def process

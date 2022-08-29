@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Vip::Enabled do
   let!(:account) { create(:account, :with_team) }
@@ -16,11 +17,11 @@ RSpec.describe Activity::Vip::Enabled do
       user: user,
       event: 'vip_enabled',
       meta: {
-        tran_id: tx.id,
-        team_id: account.team.id
+        tran_id: tx.id
       }
     )
   end
+
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'contants' do
@@ -41,6 +42,16 @@ RSpec.describe Activity::Vip::Enabled do
     end
 
     context 'joint account' do
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { subject.title }
+        let(:body) do
+          'Your Zeta VIP status comes with a 4x interest boost to help you get to your goals quicker. Enjoy 😁 💰.'
+        end
+        let(:source) { tx }
+        let(:meta) { event.meta.merge(grouping: 'transaction') }
+        let(:team) { account.team }
+      end
+
       it 'creates a push notification to the user' do
         creator =
           PushNotifications::Creator.new(
@@ -59,12 +70,12 @@ RSpec.describe Activity::Vip::Enabled do
           event: 'vip_enabled',
           no_rollup: true,
           priority: 'high',
-          meta: {
-            'tran_id' => tx.id,
-            'team_id' => account.team.id,
-            :grouping => 'transaction',
-            :id => tx.id
-          }
+          meta:
+            event.meta.merge(
+              grouping: 'transaction',
+              alert_id: a_kind_of(Integer),
+              team_id: account.team.id
+            )
         ).and_return creator
         subject.process
       end
@@ -74,6 +85,15 @@ RSpec.describe Activity::Vip::Enabled do
   context 'individual account' do
     before { account.update(account_type: 'individual') }
 
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { subject.title }
+      let(:body) do
+        'Your Zeta VIP status comes with a 4x interest boost to help you get to your goals quicker. Enjoy 😁 💰.'
+      end
+      let(:source) { tx }
+      let(:meta) { event.meta.merge(grouping: 'transaction') }
+      let(:team) { account.team }
+    end
     it 'creates a push notification to the user' do
       creator =
         PushNotifications::Creator.new(
@@ -91,13 +111,14 @@ RSpec.describe Activity::Vip::Enabled do
         event: 'vip_enabled',
         no_rollup: true,
         priority: 'high',
-        meta: {
-          'tran_id' => tx.id,
-          'team_id' => account.team.id,
-          :grouping => 'transaction',
-          :id => tx.id
-        }
+        meta:
+          event.meta.merge(
+            grouping: 'transaction',
+            alert_id: a_kind_of(Integer),
+            team_id: account.team.id
+          )
       ).and_return creator
+
       subject.process
     end
   end
