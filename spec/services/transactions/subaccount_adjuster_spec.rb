@@ -137,41 +137,12 @@ RSpec.describe Transactions::SubaccountAdjuster do
       end
     end
 
-    context 'for a credit when not allowed' do
-      before do
-        tx.update(amount_in_cents: 500, goal_id: goal.id)
-        goal.ledger_items.create(
-          source: tx,
-          credit_amount_in_cents: 1000,
-          ending_balance_in_cents: 1000
-        )
-        described_class.new(tx: tx, subaccount: goal).apply
-      end
-
-      it 'doesnt reverse the adjustment if not explicit and returns an error' do
-        goal.ledger_items.last.update(ending_balance_in_cents: 10)
-        expect(subject.revert).to eq false
-        expect(goal.reload.balance_in_cents).to eq 10
-        expect(subject.errors).to eq [
-             {
-               tx:
-                 "Credit transactions can't be applied to goals. Please transfer funds instead"
-             }
-           ]
-      end
-    end
-
-    context 'for a credit when allowing credit reverting' do
+    context 'for a credit' do
       it 'reverses the adjustment' do
-        tx.update(amount_in_cents: 500, goal_id: goal.id)
-        goal.ledger_items.create(
-          source: tx,
-          credit_amount_in_cents: 1000,
-          ending_balance_in_cents: 1000
-        )
-        described_class.new(tx: tx, subaccount: goal).apply(allow_credit: true)
-        goal.ledger_items.last.update(ending_balance_in_cents: 10)
-        expect(subject.revert(allow_credit: true)).to_not eq false
+        tx.update(amount_in_cents: 500)
+        applier = described_class.new(tx: tx, subaccount: goal)
+        applier.apply(allow_credit: true)
+        expect(applier.revert).to_not eq false
         expect(goal.reload.balance_in_cents).to eq 0
         expect(subject.errors).to eq []
       end
@@ -198,9 +169,7 @@ RSpec.describe Transactions::SubaccountAdjuster do
 
         it 'reverses the proper amount' do
           tx.update(amount_in_cents: 22_500)
-          described_class
-            .new(tx: tx, subaccount: goal)
-            .revert(allow_credit: true)
+          described_class.new(tx: tx, subaccount: goal).revert
           expect(goal.reload.balance_in_cents).to eq 3000
         end
       end

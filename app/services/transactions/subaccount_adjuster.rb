@@ -82,7 +82,7 @@ module Transactions
     # when reverting, dont trust the amount on the transaction, it mutates
     # cuz of check deposit release schedules. so revert amount originally applied for the tx
     # not what the tx currently says its amount is
-    def revert(allow_credit: false)
+    def revert
       RedisMutex.with_lock("SubaccountAdjuster.revert.#{subaccount.id}") do
         unless tx.subaccount_id
           @errors << { tx: "doesnt have a #{subaccount_type} to unassociate" }
@@ -109,20 +109,31 @@ module Transactions
         end
 
         # if theres no existing LI to re dvert, dont do anything
-        return false unless li_to_revert
+        unless li_to_revert
+          @errors << {
+            tx: "There is no ledger item to revert for Tx ##{tx.id}"
+          }
+          return false
+        end
 
-        if tx.credit?
-          unless allow_credit
-            @errors << {
-              tx:
-                "Credit transactions can't be applied to #{subaccount_type.pluralize}. Please transfer funds instead"
-            }
-            return false
+        if li_to_revert.notes.to_s.downcase.include?('revert')
+          @errors << { tx: "Last LedgerItem already reverted Tx ##{tx.id}" }
+          return false
+        end
+
+        amount_to_revert =
+          if li_to_revert.credit_amount_in_cents != 0
+            li_to_revert.credit_amount_in_cents
+          else
+            li_to_revert.debit_amount_in_cents
           end
 
-          # get the amount we had credited to debit that same amount back out
-          amount_to_revert = li_to_revert.credit_amount_in_cents
-          return false if amount_to_revert == 0
+        if amount_to_revert == 0
+          @errors << { tx: "Cannot revert a $0 amount for Tx ##{tx.id}" }
+          return false
+        end
+
+        if li_to_revert.credit_amount_in_cents != 0
           remainder = subaccount.balance_in_cents - amount_to_revert.abs
           subaccount.ledger_items.create!(
             source: tx,
@@ -133,9 +144,6 @@ module Transactions
             notes: "Reverts #{li_to_revert.id}"
           )
         else
-          # get the amount we had debited to credit that same amount back out
-          amount_to_revert = li_to_revert.debit_amount_in_cents
-          return false if amount_to_revert == 0
           remainder = subaccount.balance_in_cents + amount_to_revert.abs
           subaccount.ledger_items.create!(
             source: tx,

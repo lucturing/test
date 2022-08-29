@@ -24,7 +24,7 @@
 # trace ID indicates its card transaction related, but doesnt necessarily have a card event
 module TranEvents
   class Upserter
-    attr_reader :account, :data, :tx
+    attr_reader :account, :data, :tx, :subaccount_adjuster
 
     def initialize(account:, data:)
       @account = account
@@ -147,23 +147,25 @@ module TranEvents
       # the case that this is an event spawning a new TX or is an event
       # where the amount of the tx is being updated from a new clearance,
       # hold, or hold release event. You can have multiple of these...
-
       if is_new_tx || amount_is_changing
         if tx.subaccount && tx.subaccount.active?
           # the tx has been applied to a subaccount, and the subaccount is still active
           # we need to make the ledger whole for the amount difference
           # Goal reverting is intelligent about using the previously adjusted amount
           # and not the current tx amount
-          adjuster =
+          @subaccount_adjuster =
             Transactions::SubaccountAdjuster.new(
               tx: tx,
               subaccount: tx.subaccount
             )
-          adjuster.revert(allow_credit: true)
+          @subaccount_adjuster.revert
 
           # we must always apply to maintain the relationship to the subaccount
           # and let the adjuster handle whether the ledger needs modified or not
-          adjuster.apply(allow_credit: true, bypass_association_check: true)
+          @subaccount_adjuster.apply(
+            allow_credit: true,
+            bypass_association_check: true
+          )
         elsif tx.bill_payment
           # the tx has been applied to a bill payment
           # Right now this doesnt need to do anything, but in future

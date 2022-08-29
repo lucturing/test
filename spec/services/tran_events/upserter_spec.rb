@@ -30,6 +30,64 @@ RSpec.describe TranEvents::Upserter do
   let(:subject) { described_class.new(data: data, account: account) }
 
   describe 'process' do
+    describe 'the chain of a card transaction' do
+      let(:goal) { create(:goal, account: account) }
+
+      before do
+        goal.ledger_items.create!(
+          source: create(:tran, account: account),
+          credit_amount_in_cents: 1000,
+          ending_balance_in_cents: 1000
+        )
+      end
+
+      it 'works' do
+        expect(goal.reload.balance_in_cents).to eq 1000
+        hold_data =
+          data.merge(
+            'amount' => '-1.00',
+            'type' => 'hold',
+            'id' => 'ttx_11gjz4x2d4gcj2'
+          )
+        up = described_class.new(data: hold_data, account: account)
+        tx = up.process
+
+        # card transactions arent applied directly to goals at this stage
+        expect(tx.reload.subaccount_id).to eq nil
+        Transactions::SubaccountAdjuster
+          .new(tx: tx, subaccount: goal)
+          .apply(allow_credit: true)
+        expect(goal.reload.balance_in_cents).to eq 900
+
+        release_data =
+          data.merge(
+            'amount' => '1.00',
+            'type' => 'hold_release',
+            'id' => 'ttx_11gjz4x2d4gcj3'
+          )
+        up = described_class.new(data: release_data, account: account)
+        tx2 = up.process
+        expect(tx2.id).to eq tx.id
+
+        # dont unset the goal id on reverting
+        expect(tx.reload.subaccount_id).to eq goal.id
+        expect(goal.reload.balance_in_cents).to eq 1000
+
+        clearance_data =
+          data.merge(
+            'amount' => '-1.20',
+            'type' => 'withdrawal',
+            'id' => 'ttx_11gjz4x2d4gcj4'
+          )
+        up = described_class.new(data: clearance_data, account: account)
+        tx3 = up.process
+        expect(tx3.id).to eq tx.id
+
+        expect(tx.reload.subaccount_id).to eq goal.id
+        expect(goal.reload.balance_in_cents).to eq 880
+      end
+    end
+
     it 'creates a TranEvent with the expected info' do
       expect { subject.process }.to change(TranEvent, :count).by(1)
       te = subject.tran_event
