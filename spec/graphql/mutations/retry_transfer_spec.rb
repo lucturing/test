@@ -3,26 +3,33 @@ include GraphQL::TestHelpers
 
 describe Mutations::RetryTransfer, :include_vault_client do
   let(:user) { create(:user, :with_account) }
-  let(:account) { user.accounts.first }
+  let!(:account) do
+    user.accounts.first.tap { |a| a.update(last_available_balance: 200_00) }
+  end
   let(:ctx) { { current_user: user } }
   let(:params) { { id: transfer_id } }
   let(:transfer_id) { transfer.id }
   let(:transfer) do
-    create :transfer, :paysomeone, :ach_credit, status: :canceled, creator: user
+    create :transfer,
+           :paysomeone,
+           :ach_credit,
+           status: :canceled,
+           creator: user,
+           amount_in_cents: 1
   end
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   describe '#resolve' do
+    let!(:tp_account_balance) { 2000 }
+
     context 'without an authenticated user' do
       let(:ctx) { {} }
 
       it 'returns an error response' do
-        expect(subject.resolve(params)).to eq OpenStruct.new(
-             ok: false,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ]
-           )
+        expect(subject.resolve(params)).to have_attributes(
+          ok: false,
+          errors: [{ path: %w[attributes user], message: 'must be signed in' }]
+        )
       end
     end
 
@@ -38,6 +45,7 @@ describe Mutations::RetryTransfer, :include_vault_client do
                  :ach_credit,
                  account: account,
                  status: :canceled,
+                 amount_in_cents: 1,
                  creator: create(:user)
         end
 
@@ -61,6 +69,7 @@ describe Mutations::RetryTransfer, :include_vault_client do
                  :ach_credit,
                  account: account,
                  status: :posted,
+                 amount_in_cents: 1,
                  creator: user
         end
 
@@ -87,6 +96,7 @@ describe Mutations::RetryTransfer, :include_vault_client do
           ok
           errors {
             path
+            message
           }
         }
       }
