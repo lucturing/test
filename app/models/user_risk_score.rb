@@ -1,0 +1,2 @@
+class UserRiskScore < ApplicationRecord
+end
