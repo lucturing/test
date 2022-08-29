@@ -49,7 +49,7 @@ module Rules
     end
 
     def apply_spend_from
-      return false if tx.pending? || tx.archived_at
+      return false if tx.archived_at
 
       # do an idempotency key check - purpose of which is to ensure that spend from is
       # only applied once despite race conditions
@@ -67,7 +67,11 @@ module Rules
         if attribute == 'bill_id'
           apply_to_bill(bill_id: value)
         elsif attribute.in? %w[subaccount_id goal_id]
-          apply_to_subaccount(subaccount_id: value)
+          # if the tx already has a subaccount, dont apply the rule
+          # let the TranEvents::Upserter and other processors handle it
+          unless tx.subaccount_id.present?
+            apply_to_subaccount(subaccount_id: value)
+          end
         end
       end
     end
