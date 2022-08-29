@@ -36,7 +36,15 @@ module Transfers
     end
 
     def revert_cancellation_state
-      transfer.update(processed_at: nil, status: :hold, process_on: process_on)
+      transfer.update(
+        canceled_at: nil,
+        cancelation_code: nil,
+        canceled_by_user: nil,
+        error_message: nil,
+        processed_at: nil,
+        status: :hold,
+        process_on: process_on
+      )
     end
 
     def validate_retry_ability

@@ -26,6 +26,10 @@ RSpec.describe Transfers::UserRetrier, :include_vault_client do
         Timecop.freeze(nowish) do
           expect(subject.process).to eq transfer
           expect(transfer).to have_attributes(
+            canceled_at: nil,
+            cancelation_code: nil,
+            canceled_by_user: nil,
+            error_message: nil,
             processed_at: nowish,
             status: 'pending',
             process_on: Date.current
