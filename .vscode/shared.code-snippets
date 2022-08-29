@@ -65,7 +65,7 @@
       "      query(",
       "        query_string,",
       "        variables: {${3:arg}: 1},",
-      "        context: context",
+      "        context: ctx",
       "      )",
       "    end",
       "    it 'should return the expected response' do",

@@ -2,7 +2,7 @@ module Mutations
   class RetryTransfer < BaseMutation
     description 'Attempts to retry a given transfer'
 
-    argument :id, String, required: true
+    argument :id, ID, required: true
 
     field :errors, [Types::ErrorType], null: true
     field :ok, Boolean, null: false

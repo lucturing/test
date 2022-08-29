@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Mutations::RetryTransfer, :include_vault_client do
   let(:user) { create(:user, :with_account) }
@@ -76,6 +77,38 @@ describe Mutations::RetryTransfer, :include_vault_client do
           )
         end
       end
+    end
+  end
+
+  describe 'integration' do
+    let(:gql_string) { <<-GRAPHQL }
+      mutation retryTransfer($input: RetryTransferInput!) {
+        retryTransfer(input: $input) {
+          ok
+          errors {
+            path
+          }
+        }
+      }
+    GRAPHQL
+
+    let(:response) do
+      mutation(
+        gql_string,
+        variables: {
+          input: {
+            id: transfer.id
+          }
+        },
+        context: ctx
+      )
+    end
+
+    it 'should return the expected response' do
+      expect(response.data['retryTransfer']).to match(
+        'ok' => true,
+        'errors' => []
+      )
     end
   end
 end
