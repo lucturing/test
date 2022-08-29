@@ -119,12 +119,6 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Cards::Attrition
     end
 
-    it 'has the correct processor for category_tracking_warning' do
-      expect(
-        Activity::Manager::PROCESSORS[:category_tracking_warning]
-      ).to eq Activity::CategoryTrackings::ThresholdWarning
-    end
-
     it 'has the correct processor for check_deposit_error' do
       expect(
         Activity::Manager::PROCESSORS[:check_deposit_error]

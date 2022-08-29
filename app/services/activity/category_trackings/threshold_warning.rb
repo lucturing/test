@@ -3,6 +3,8 @@ module Activity
     class ThresholdWarning < Activity::Base
       include ApplicationHelper
 
+      #deprecated
+
       EVENT = 'category_tracking_warning'
 
       def tracking
