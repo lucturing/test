@@ -61,4 +61,8 @@ class TranEvent < ApplicationRecord
   def release?
     external_type == RELEASE_KEY
   end
+
+  def tp_data
+    account.vault_client.transaction_api.get(id: external_id)
+  end
 end

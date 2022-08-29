@@ -357,4 +357,9 @@ class Tran < ApplicationRecord
     self.status_timeline =
       Transactions::StatusTimeline::Deriver.new(tran: self).timeline
   end
+
+  def tp_data
+    return nil unless tp_id
+    account.vault_client.transaction_api.get(id: tp_id)
+  end
 end
