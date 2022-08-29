@@ -160,6 +160,9 @@ module TranEvents
               subaccount: tx.subaccount
             )
           adjuster.revert(allow_credit: true)
+
+          # we must always apply to maintain the relationship to the subaccount
+          # and let the adjuster handle whether the ledger needs modified or not
           adjuster.apply(allow_credit: true, bypass_association_check: true)
         elsif tx.bill_payment
           # the tx has been applied to a bill payment

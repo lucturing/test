@@ -84,7 +84,9 @@ module Transfers
           from.ledger_items.create(
             debit_amount_in_cents: amount_in_cents.abs,
             source: from_tx,
-            ending_balance_in_cents: from.balance_in_cents - amount_in_cents.abs
+            ending_balance_in_cents:
+              from.balance_in_cents - amount_in_cents.abs,
+            originated_from: 'Transfers::Handlers::InternalBook#debit_from_goal'
           )
         unless @debit_from_goal.persisted?
           cleanup_objects
@@ -102,7 +104,8 @@ module Transfers
           to.ledger_items.create(
             credit_amount_in_cents: amount_in_cents.abs,
             source: to_tx,
-            ending_balance_in_cents: to.balance_in_cents + amount_in_cents.abs
+            ending_balance_in_cents: to.balance_in_cents + amount_in_cents.abs,
+            originated_from: 'Transfers::Handlers::InternalBook#credit_to_goal'
           )
         unless @credit_to_goal.persisted?
           cleanup_objects

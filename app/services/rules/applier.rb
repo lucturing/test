@@ -99,7 +99,8 @@ module Rules
     end
 
     def apply_to_subaccount(subaccount_id:)
-      if tx.subaccount_id || tx.bill_payment_id || tx.spend_from_editor_id
+      if tx.subaccount_id || tx.bill_payment_id || tx.spend_from_editor_id ||
+           tx.amount_in_cents == 0
         return false
       end
       subaccount =
@@ -110,31 +111,14 @@ module Rules
       li = nil
 
       ActiveRecord::Base.transaction do
-        if tx.amount_in_cents < 0
-          return false if tx.amount_in_cents.abs > subaccount.balance_in_cents
-          li =
-            subaccount.ledger_items.create(
-              source: tx,
-              credit_amount_in_cents: 0,
-              debit_amount_in_cents: tx.amount_in_cents.abs,
-              ending_balance_in_cents:
-                subaccount.reload.balance_in_cents - tx.amount_in_cents.abs
-            )
-        else
-          li =
-            subaccount.ledger_items.create(
-              source: tx,
-              credit_amount_in_cents: tx.amount_in_cents.abs,
-              debit_amount_in_cents: 0,
-              ending_balance_in_cents:
-                subaccount.reload.balance_in_cents + tx.amount_in_cents.abs
-            )
-        end
+        applied =
+          Transactions::SubaccountAdjuster
+            .new(tx: tx, subaccount: subaccount)
+            .apply(allow_credit: true)
 
-        if li.persisted?
+        if applied
           begin
             tx.update(
-              subaccount_id: subaccount.id,
               applied_rule_ids:
                 (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
             )

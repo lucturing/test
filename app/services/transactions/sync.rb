@@ -1,6 +1,6 @@
 module Transactions
   class Sync
-    BUFFER_DAYS = 2
+    BUFFER_DAYS = 1
     attr_reader :account, :from, :to
     attr_accessor :transactions
 
@@ -41,7 +41,14 @@ module Transactions
     end
 
     def upsert_sets
-      type_order.map { |value| upsert_set(value) }
+      type_order.map do |value|
+        upsert_set(value)
+
+        # between each type, just wait a second to give holds, then hold release
+        # then clearance events time to process and get their stuff updated
+        # and the WAL to catch up
+        sleep(1)
+      end
     end
 
     def upsert_set(tx_type)

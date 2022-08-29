@@ -17,7 +17,9 @@ module Activity
               credit_amount_in_cents: 0,
               debit_amount_in_cents: goal.balance_in_cents.abs,
               ending_balance_in_cents: 0,
-              source: activity_event
+              source: activity_event,
+              originated_from:
+                'Activity::Accounts::NegativeBalanceTriggered#process'
             )
           end
       end
