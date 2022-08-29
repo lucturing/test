@@ -653,7 +653,7 @@ RSpec.describe Transfers::Creator do
                 expected_future_date =
                   BankingDaysFrom.new(
                     from: existing.completion_estimate,
-                    days_to_add: 10
+                    days_to_add: 12
                   ).calculate
                 expect(subject.errors).to eq [
                      {
@@ -668,7 +668,7 @@ RSpec.describe Transfers::Creator do
                 expected_future_date =
                   BankingDaysFrom.new(
                     from: existing.completion_estimate,
-                    days_to_add: 11
+                    days_to_add: 13
                   ).calculate
                 data[:process_on] = expected_future_date
 

@@ -34,7 +34,7 @@ describe Mutations::DeleteAsset do
 
   context 'with a logged in user' do
     it 'returns an error if the asset cant be found' do
-      expect(subject.resolve(id: '12')).to eq OpenStruct.new(
+      expect(subject.resolve(id: '1234')).to eq OpenStruct.new(
            parent: nil,
            ok: false,
            errors: [
