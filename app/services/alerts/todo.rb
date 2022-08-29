@@ -24,10 +24,6 @@ module Alerts
       event = alert.event
       cta = TODO_CTAS[event]
       return if cta.blank?
-      return cta unless cta.match? '{{partner}}'
-
-      partner_first_name = alert.user&.partner&.first_name || ''
-      cta.gsub('{{partner}}', partner_first_name)
     end
   end
 end
