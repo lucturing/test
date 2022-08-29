@@ -3,7 +3,7 @@ module Alerts
     TODO_CTAS = {
       account_not_yet_funded: 'Fund my account',
       add_anniversary: 'Enter anniversary',
-      bill_reserve_changed: "Ok. Let's do it!",
+      bill_reserve_changed: 'See bills',
       check_deposit_error: 'View check',
       check_deposit_returned: 'View check',
       counterparty_unlinked: 'Relink',
@@ -11,6 +11,7 @@ module Alerts
       direct_deposit_reminder: 'Set up direct deposit',
       external_account_unlinked: 'Relink',
       fbo_reminder: 'Opt-in',
+      overdrawn_reminder: 'Add funds',
       first_ach_deposit_posted: 'Got it',
       goal_target_reached: 'Celebrate with {{partner}}. 🥂',
       holiday_valentines_day: 'Send love note',
