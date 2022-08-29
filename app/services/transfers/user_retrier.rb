@@ -2,6 +2,13 @@ module Transfers
   class UserRetrier
     attr_reader :transfer, :user, :errors
 
+    ERRORS = {
+      not_retryable: 'Transfer is not retryable.',
+      nsf: 'Account does not have sufficient funds.',
+      locked: 'Account is currently locked.',
+      generic: 'There was a problem processing this transfer.'
+    }
+
     def initialize(transfer:, user:)
       @transfer = transfer
       @user = user
@@ -13,18 +20,32 @@ module Transfers
       return false if errors.present?
 
       revert_cancellation_state
-      transfer
+      reprocess_transfer
+      errors.present? ? false : transfer
     end
 
     private
+
+    def reprocess_transfer
+      processor.process
+      if transfer.status.in?(Transfer::FAILED_STATUSES)
+        errors << ERRORS[:generic]
+      end
+    rescue Transfers::ProcessingError
+      errors << ERRORS[:generic]
+    end
 
     def revert_cancellation_state
       transfer.update(processed_at: nil, status: :hold, process_on: process_on)
     end
 
     def validate_retry_ability
-      if !transfer.retryable_by_user?(user)
-        errors << 'Transfer is not retryable.'
+      errors << ERRORS[:not_retryable] if !transfer.retryable_by_user?(user)
+
+      # Don't even bother invoking the processor if some basics aren't covered
+      errors << ERRORS[:locked] if transfer.account.locked?
+      if transfer.account.available_balance < transfer.amount_in_cents
+        errors << ERRORS[:nsf]
       end
     end
 
@@ -34,11 +55,15 @@ module Transfers
       end
 
       already_run_today =
-        BatchTracker.exists?(
+        ::BatchTracker.exists?(
           schedule_date: Date.current,
-          batch_type: BatchTracker.xfer_batch_type_for(transfer.service)
+          batch_type: ::BatchTracker.xfer_batch_type_for(transfer.service)
         )
       already_run_today ? Date.current + 1.day : Date.current
+    end
+
+    def processor
+      @processor ||= ::Transfers::Processor.new(transfer: transfer)
     end
   end
 end
