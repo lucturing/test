@@ -74,27 +74,11 @@ RSpec.describe AlertsPresenter do
                :actionable,
                user: other_user,
                title: 'other_alert',
-               event: 'pmf_survey_triggered'
+               event: 'overdrawn_reminder'
       end
 
       it 'returns the CTA' do
-        expect(presenter.present.first[:cta]).to eq 'Share feedback'
-      end
-    end
-
-    context 'a CTA referencing a partner name is defined for this event' do
-      let!(:other_user_alert) do
-        create :alert,
-               :actionable,
-               user: other_user,
-               title: 'other_alert',
-               event: 'goal_target_reached'
-      end
-
-      it 'returns the CTA with partner name interpolated' do
-        expect(presenter.present.first[:cta]).to eq "Celebrate with #{
-             other_user.partner.first_name
-           }. 🥂"
+        expect(presenter.present.first[:cta]).to eq 'Add funds'
       end
     end
   end

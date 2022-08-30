@@ -132,9 +132,5 @@ RSpec.describe Activity::Transfers::CanceledNsf do
         }
       end
     end
-
-    it_behaves_like 'it creates a todo alert' do
-      let(:cta) { 'Try again' }
-    end
   end
 end

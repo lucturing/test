@@ -23,7 +23,7 @@ module Alerts
     def self.cta_for(alert)
       event = alert.event
       cta = TODO_CTAS[event]
-      return if cta.blank?
+      return cta unless cta.blank?
     end
   end
 end
