@@ -7,7 +7,8 @@ module Transactions
                 :status,
                 :ownership,
                 :search,
-                :context
+                :context,
+                :expose_all
 
     STATUSES = %i[posted pending all]
 
@@ -46,6 +47,8 @@ module Transactions
         elsif status == :pending
           base.pending
         end.where(display_date: from..to)
+
+      query = query.not_archived unless expose_all
 
       if search.present?
         possible_amount = search.include?('.') || search.include?('$')
@@ -98,7 +101,7 @@ module Transactions
           Tran.where(account_id: user.partner.accounts.pluck(:id))
         else
           Tran.none
-        end.not_archived unless expose_all
+        end
     end
   end
 end
