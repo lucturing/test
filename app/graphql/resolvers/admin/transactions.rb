@@ -79,7 +79,8 @@ module Resolvers
             to: t,
             status: :all,
             ownership: :all,
-            search: args[:search]
+            search: args[:search],
+            include_archived: true
           ).transactions
 
         trans = trans.where(account: account) if account.present?

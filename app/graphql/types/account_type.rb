@@ -27,6 +27,9 @@ module Types
           GraphQL::Types::ISO8601Date,
           null: true,
           description: 'The last day of the current bill reserve window'
+    def bill_reserve_window_end
+      @object.bill_reserve_window_end(timezone: current_user.timezone)
+    end
     field :card, Types::CardType, null: true
     def card
       @object
