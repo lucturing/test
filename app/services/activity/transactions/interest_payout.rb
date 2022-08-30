@@ -49,9 +49,11 @@ module Activity
             "Woohoo! Your status earned you 4x interest last month on Team #{transaction.account.team.name}'s account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{transaction.display_date.strftime('%b %d')}"
           end
         else
-          "#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{
-            transaction.display_date.strftime('%b %d')
-          }"
+          <<~EOF
+          #{transaction.name}
+          #{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}
+          #{transaction.display_date.strftime('%b %d')}
+          EOF
         end
       end
 
@@ -59,7 +61,11 @@ module Activity
         if ia.subcode == 'vip'
           'Zeta VIP Savings Boost 🚀'
         else
-          transaction.name.truncate(22)
+          if transaction.account.joint?
+            "Team #{transaction.account.team.name} transaction"
+          elsif transaction.account.individual?
+            'New transaction'
+          end
         end
       end
     end
