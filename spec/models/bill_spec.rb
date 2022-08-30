@@ -74,6 +74,56 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     )
   end
 
+  describe 'complex scopes' do
+    let!(:bill) do
+      create(
+        :bill,
+        creator: user,
+        account: account,
+        name: 'With outstanding',
+        frequency: 'monthly',
+        day_one: 5,
+        amount_in_cents: 12_345,
+        starts_on: Date.current
+      )
+    end
+    let(:non_outstanding_bill) do
+      build(
+        :bill,
+        :skip_payment_creation,
+        name: 'Non outstanding',
+        creator: user,
+        account: account,
+        frequency: 'monthly',
+        day_one: 5,
+        amount_in_cents: 12_345,
+        starts_on: Date.current
+      )
+    end
+    let!(:non_outstanding_bp) do
+      create :bill_payment,
+             :paid,
+             due_date: Date.tomorrow,
+             bill: non_outstanding_bill
+    end
+
+    describe '#with_next_outstanding_payment' do
+      it 'returns bills that have a next outstanding payment' do
+        expect(
+          described_class.with_next_outstanding_bill_payment
+        ).to contain_exactly(bill)
+      end
+
+      context 'when optional is true' do
+        it 'returns all bills' do
+          expect(
+            described_class.with_next_outstanding_bill_payment(optional: true)
+          ).to contain_exactly(bill, non_outstanding_bill)
+        end
+      end
+    end
+  end
+
   describe '#create_upcoming_payments' do
     before do
       # support Bill#schedule delegating to PaymentCreator for schedule

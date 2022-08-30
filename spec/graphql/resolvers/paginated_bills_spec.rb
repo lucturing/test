@@ -51,10 +51,52 @@ describe Resolvers::PaginatedBills do
         expect(subject.resolve.bills.to_a).to eq [bill]
       end
 
+      context 'with paid smart bills' do
+        let!(:smart_bill_2) do
+          create :bill,
+                 :skip_payment_creation,
+                 reserve_mode: :smart,
+                 creator: user,
+                 account: account,
+                 day_one: 1,
+                 frequency: 'monthly',
+                 starts_on: Date.current
+        end
+
+        let!(:paid_bp) { create :bill_payment, :paid, bill: smart_bill_2 }
+
+        it 'returns all smart bills regardless' do
+          expect(
+            subject.resolve(reserve_mode: 'smart').bills.to_a.map(&:id)
+          ).to eq [bill, smart_bill_2].map(&:id)
+        end
+      end
+
       it 'can return flex bills too' do
         expect(subject.resolve(reserve_mode: 'manual').bills.to_a).to eq [
              flex_bill
            ]
+      end
+
+      context 'with paid flex bills' do
+        let!(:flex_bill_2) do
+          create :bill,
+                 :skip_payment_creation,
+                 reserve_mode: :manual,
+                 creator: user,
+                 account: account,
+                 day_one: 1,
+                 frequency: 'monthly',
+                 starts_on: Date.current
+        end
+
+        let!(:paid_bp) { create :bill_payment, :paid, bill: flex_bill_2 }
+
+        it 'returns all flex bills regardless' do
+          expect(
+            subject.resolve(reserve_mode: 'manual').bills.to_a.map(&:id)
+          ).to eq [flex_bill, flex_bill_2].map(&:id)
+        end
       end
 
       context 'with multiple pages of bills' do

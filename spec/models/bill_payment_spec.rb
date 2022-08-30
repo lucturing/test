@@ -288,6 +288,44 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         end
       end
     end
+
+    describe '#earliest' do
+      let!(:bill_1) { bill.() }
+      let!(:bill_2) { bill.() }
+      let!(:in_past) do
+        create :bill_payment, :paid, bill: bill_1, due_date: Date.yesterday
+      end
+      let!(:today_1) do
+        create :bill_payment, :skipped, bill: bill_1, due_date: Date.current
+      end
+      let!(:much_later) do
+        create :bill_payment, bill: bill_1, due_date: 6.months.from_now
+      end
+      let!(:just_one_bp) do
+        create :bill_payment, :paid, bill: bill_2, due_date: Date.yesterday
+      end
+
+      it 'returns the earliest due bill payment for a given bill' do
+        expect(bill_1.bill_payments.earliest).to contain_exactly(in_past)
+      end
+
+      context 'when additional scope is passed in' do
+        it 'returns the earliest due bill payment for a given bill in that scope' do
+          expect(
+            bill_1.bill_payments.earliest(scope: ::BillPayment.outstanding)
+          ).to contain_exactly(much_later)
+          expect(
+            bill_1.bill_payments.earliest(scope: ::BillPayment.skipped)
+          ).to contain_exactly(today_1)
+
+          expect(
+            bill_1.bill_payments.earliest(
+              scope: ::BillPayment.skipped.or(::BillPayment.outstanding)
+            )
+          ).to contain_exactly(today_1)
+        end
+      end
+    end
   end
 
   describe '#editable?' do

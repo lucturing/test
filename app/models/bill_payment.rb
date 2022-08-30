@@ -144,7 +144,7 @@ class BillPayment < ApplicationRecord
 
   # This scope retrieves only the earliest due bill payment per bill.
   scope :earliest,
-        ->(scope:) {
+        ->(scope: nil) {
           # Preparing for an inner self join
           bps = BillPayment.arel_table
           earliest = BillPayment.arel_table.alias('earliest')
@@ -164,7 +164,6 @@ class BillPayment < ApplicationRecord
               subquery.as(earliest.name),
               bps.create_on(bps[:id].eq(earliest[:id]))
             )
-
           joins(join)
         }
 
