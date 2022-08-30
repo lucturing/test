@@ -469,7 +469,7 @@ class Account < ApplicationRecord
 
   def bill_reserve_window_end(timezone: nil)
     # Bill reserve window needs to be time-zone aware and take today into account.
-    Date.current.in_time_zone(timezone || User::DEFAULT_TIMEZONE) +
+    Time.current.in_time_zone(timezone || User::DEFAULT_TIMEZONE).to_date +
       (bill_reserve_window_days.days - 1)
   end
 
