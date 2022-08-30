@@ -62,7 +62,7 @@ RSpec.describe Activity::Transactions::InterestPayout do
 
     it 'returns the correct title for non vip' do
       ia.subcode = nil
-      expect(subject.title).to eq "Team #{account.team.name} transaction"
+      expect(subject.title).to eq "Team #{account.team.name} Zeta Boost"
     end
   end
 
@@ -94,7 +94,7 @@ RSpec.describe Activity::Transactions::InterestPayout do
         it 'returns the correct body' do
           expect(
             subject.body
-          ).to eq "Zeta VIP Savings Boost\n+ $1.23\n#{Date.today.strftime('%b %d')}\n"
+          ).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}\n"
         end
       end
 
@@ -103,7 +103,7 @@ RSpec.describe Activity::Transactions::InterestPayout do
         it 'returns the correct body' do
           expect(
             subject.body
-          ).to eq "Zeta VIP Savings Boost\n+ $1.23\n#{Date.today.strftime('%b %d')}\n"
+          ).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}\n"
         end
       end
     end

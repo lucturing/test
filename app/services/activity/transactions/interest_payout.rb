@@ -50,7 +50,6 @@ module Activity
           end
         else
           <<~EOF
-          #{transaction.name}
           #{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}
           #{transaction.display_date.strftime('%b %d')}
           EOF
@@ -62,9 +61,9 @@ module Activity
           'Zeta VIP Savings Boost 🚀'
         else
           if transaction.account.joint?
-            "Team #{transaction.account.team.name} transaction"
+            "Team #{transaction.account.team.name} Zeta Boost"
           elsif transaction.account.individual?
-            'New transaction'
+            'Zeta Boost'
           end
         end
       end
