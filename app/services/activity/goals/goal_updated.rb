@@ -9,7 +9,7 @@ module Activity
       end
 
       def account
-        @account ||= user.accounts.find_by(id: goal.account_id)
+        @account ||= goal.account
       end
 
       def goal_name

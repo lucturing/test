@@ -49,6 +49,7 @@ RSpec.describe Activity::Vip::Enabled do
         end
         let(:source) { tx }
         let(:meta) { event.meta.merge(grouping: 'transaction') }
+        let(:expires_at) { 2.weeks.from_now }
         let(:team) { account.team }
       end
 
@@ -92,6 +93,7 @@ RSpec.describe Activity::Vip::Enabled do
       end
       let(:source) { tx }
       let(:meta) { event.meta.merge(grouping: 'transaction') }
+      let(:expires_at) { 2.weeks.from_now }
       let(:team) { account.team }
     end
     it 'creates a push notification to the user' do

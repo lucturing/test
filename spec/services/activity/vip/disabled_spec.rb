@@ -37,6 +37,7 @@ RSpec.describe Activity::Vip::Disabled do
         let(:body) { subject.body }
         let(:meta) { event.meta.merge(grouping: 'direct_deposit') }
         let(:team) { account.team }
+        let(:expires_at) { 2.weeks.from_now }
       end
 
       it 'creates a push notification to the user' do
@@ -75,6 +76,7 @@ RSpec.describe Activity::Vip::Disabled do
       let(:body) { subject.body }
       let(:meta) { event.meta.merge(grouping: 'direct_deposit') }
       let(:team) { account.team }
+      let(:expires_at) { 2.weeks.from_now }
     end
 
     it 'creates a push notification to the user' do

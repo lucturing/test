@@ -23,7 +23,7 @@ module Types
 
     field :meta, String, null: true
     def meta
-      object.meta.to_json
+      object.meta&.to_json
     end
 
     field :team_id, ID, null: true

@@ -23,6 +23,7 @@ module Activity
             subtitle: body,
             event: EVENT,
             meta: meta.merge(grouping: 'direct_deposit'),
+            expires_at: 2.weeks.from_now,
             team: team
           )
 

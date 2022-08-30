@@ -28,6 +28,7 @@ module Activity
             event: EVENT,
             source: tx,
             meta: meta.merge(grouping: 'transaction'),
+            expires_at: 2.weeks.from_now,
             team: team
           )
 
