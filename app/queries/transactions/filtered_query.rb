@@ -18,7 +18,8 @@ module Transactions
       status: nil,
       ownership: nil,
       search: nil,
-      context: nil
+      context: nil,
+      expose_all: false
     )
       @user = user
       @from = from || 10.years.ago.beginning_of_day
@@ -27,6 +28,7 @@ module Transactions
       @ownership = ownership.present? ? ownership.to_sym : :all
       @search = search
       @context = context
+      @expose_all = expose_all
 
       unless @status.in? STATUSES
         raise Exception.new(
@@ -96,7 +98,7 @@ module Transactions
           Tran.where(account_id: user.partner.accounts.pluck(:id))
         else
           Tran.none
-        end.not_archived
+        end.not_archived unless expose_all
     end
   end
 end
