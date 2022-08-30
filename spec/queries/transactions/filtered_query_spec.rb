@@ -73,7 +73,7 @@ RSpec.describe Transactions::FilteredQuery do
       it 'returns all transactions including archived' do
         expect(
           described_class
-            .new(user: user, status: :all, expose_all: true)
+            .new(user: user, status: :all, include_archived: true)
             .transactions
             .pluck(:id)
         ).to match_array [posted.id, pending.id, archived.id]
