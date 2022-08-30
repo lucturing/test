@@ -23,6 +23,16 @@ module Types
           null: true,
           description: 'The amount of the transaction in cents'
 
+    field :archived_at,
+          GraphQL::Types::ISO8601Date,
+          null: true,
+          description: 'The Date the transaction was archived'
+
+    field :archived_reason,
+          String,
+          null: true,
+          description: 'The reason the transaction was archived'
+
     field :applied_rules,
           [Types::RuleType],
           null: true,
