@@ -305,8 +305,8 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         create :bill_payment, :paid, bill: bill_2, due_date: Date.yesterday
       end
 
-      it 'returns the earliest due bill payment for a given bill' do
-        expect(bill_1.bill_payments.earliest).to contain_exactly(in_past)
+      it 'returns the earliest due incomplete bill payment for a given bill' do
+        expect(bill_1.bill_payments.earliest).to contain_exactly(much_later)
       end
 
       context 'when additional scope is passed in' do
@@ -322,7 +322,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
             bill_1.bill_payments.earliest(
               scope: ::BillPayment.skipped.or(::BillPayment.outstanding)
             )
-          ).to contain_exactly(today_1)
+          ).to contain_exactly(much_later)
         end
       end
     end

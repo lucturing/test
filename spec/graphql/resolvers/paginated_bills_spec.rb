@@ -90,6 +90,10 @@ describe Resolvers::PaginatedBills do
                  starts_on: Date.current
         end
 
+        let!(:ancient_paid_bp) do
+          create :bill_payment, :paid, due_date: 6.months.ago, bill: flex_bill_2
+        end
+
         let!(:paid_bp) { create :bill_payment, :paid, bill: flex_bill_2 }
 
         it 'returns all flex bills regardless' do

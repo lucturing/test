@@ -102,7 +102,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     end
     let!(:non_outstanding_bp) do
       create :bill_payment,
-             :paid,
+             :skipped,
              due_date: Date.tomorrow,
              bill: non_outstanding_bill
     end
