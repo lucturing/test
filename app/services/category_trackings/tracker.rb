@@ -52,23 +52,6 @@ module CategoryTrackings
       # needs to multiply by -1 as category tracking amount is a positive integer
       amount = trans_query.trans_amount_for(weekly_tracking.category) * -1
       return unless amount.to_i > 0
-
-      perc = ((amount.to_f / weekly_tracking.amount_in_cents) * 100).round
-
-      if perc >= THRESHOLD_PERC
-        @week_event =
-          ActivityEvent.create(
-            user: user,
-            event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
-            meta: {
-              id: weekly_tracking.id,
-              account_id: account&.id,
-              perc: perc, # sign flip again as clients expect debits to be negative
-              amount_in_cents: amount * -1,
-              scope: weekly_tracking.scope
-            }
-          )
-      end
     end
 
     def handle_monthly
@@ -86,36 +69,11 @@ module CategoryTrackings
       # needs to multiply by -1 as category tracking amount is a positive integer
       amount = trans_query.trans_amount_for(monthly_tracking.category) * -1
       return unless amount.to_i > 0
-
-      perc = ((amount.to_f / monthly_tracking.amount_in_cents) * 100).round
-
-      if perc >= THRESHOLD_PERC
-        @month_event =
-          ActivityEvent.create(
-            user: user,
-            event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
-            meta: {
-              id: monthly_tracking.id,
-              account_id: account&.id,
-              perc: perc, # sign flip again as clients expect debits to be negative
-              amount_in_cents: amount * -1,
-              scope: monthly_tracking.scope
-            }
-          )
-      end
     end
 
     def scoped_events_between(scope:)
       day1 = scope == 'week' ? this_week_range[0] : origin.beginning_of_month
       day2 = scope == 'week' ? this_week_range[1] : origin.end_of_month
-
-      ActivityEvent
-        .where(
-          user: user,
-          event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
-          created_at: day1.beginning_of_day..day2.end_of_day
-        )
-        .where('meta @> ?', { scope: scope }.to_json)
     end
 
     def week_groupings

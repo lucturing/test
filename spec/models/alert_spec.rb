@@ -111,7 +111,8 @@ RSpec.describe Alert, type: :model do
           alert.dismiss!
           read_alert.dismiss!
         end.to(
-          change { [alert.read_at, read_alert.read_at] }.from([nil, 1.day.ago])
+          change { [alert.read_at, read_alert.read_at] }
+            .from([nil, 1.day.ago])
             .to([nowish, 1.day.ago])
         )
       end
@@ -132,7 +133,8 @@ RSpec.describe Alert, type: :model do
           alert.action!
           read_alert.action!
         end.to(
-          change { [alert.read_at, read_alert.read_at] }.from([nil, 1.day.ago])
+          change { [alert.read_at, read_alert.read_at] }
+            .from([nil, 1.day.ago])
             .to([nowish, 1.day.ago])
         )
       end
@@ -167,7 +169,8 @@ RSpec.describe Alert, type: :model do
           alert.delete!
           read_alert.delete!
         end.to(
-          change { [alert.read_at, read_alert.read_at] }.from([nil, 1.day.ago])
+          change { [alert.read_at, read_alert.read_at] }
+            .from([nil, 1.day.ago])
             .to([nowish, 1.day.ago])
         )
       end
@@ -185,7 +188,7 @@ RSpec.describe Alert, type: :model do
 
   describe '#set_context' do
     context 'event is a todo' do
-      let(:alert) { build(:alert, event: :new_comment) }
+      let(:alert) { build(:alert, event: :overdrawn_reminder) }
 
       it 'sets the context to "actionable"' do
         expect(alert.context).to eq 'informative'
