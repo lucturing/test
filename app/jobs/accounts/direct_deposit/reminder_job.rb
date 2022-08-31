@@ -15,7 +15,7 @@ module Accounts
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
-                  id: account.id,
+                  account_id: account.id,
                   push_part: 'pt_1'
                 }
               )
@@ -34,19 +34,19 @@ module Accounts
               already_received =
                 user
                   .accounts
-                  .map(&:initially_funded_at)
                   .select do |a|
                     a.initially_funded_at &&
                       a.initially_funded_at < 2.days.ago.beginning_of_day
                   end
                   .present?
+
               next if already_received
 
               ActivityEvent.create(
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
-                  id: account.id,
+                  account_id: account.id,
                   push_part: 'pt_2'
                 }
               )
@@ -70,15 +70,18 @@ module Accounts
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
-                  id: account.id,
+                  account_id: account.id,
                   push_part: 'pt_3'
                 }
               )
             end
+
+            account.notification_meta['direct_deposit_reminder_pt_3'] =
+              Time.current
+            account.save
           end
 
         Account
-          .where
           .joins(users: :accounts)
           .where(
             initially_funded_at:
@@ -93,7 +96,7 @@ module Accounts
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
-                  id: account.id,
+                  account_id: account.id,
                   push_part: 'pt_4'
                 }
               )
@@ -115,7 +118,7 @@ module Accounts
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
-                  id: account.id,
+                  account_id: account.id,
                   push_part: 'pt_5'
                 }
               )

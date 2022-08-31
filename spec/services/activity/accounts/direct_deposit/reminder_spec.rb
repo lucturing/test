@@ -121,4 +121,11 @@ RSpec.describe Activity::Accounts::DirectDeposit::Reminder do
       end
     end
   end
+
+  describe '#process_async' do
+    it 'calls process' do
+      expect(subject).to receive(:process)
+      subject.process_async
+    end
+  end
 end

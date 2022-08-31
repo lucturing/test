@@ -67,10 +67,10 @@ module Activity
               )
           ).create
         end
-      end
 
-      def process_async
-        process
+        def process_async
+          process
+        end
       end
     end
   end
