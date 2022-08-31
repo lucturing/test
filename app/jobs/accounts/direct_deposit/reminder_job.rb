@@ -13,7 +13,7 @@ module Accounts
             account.users.each do |user|
               ActivityEvent.create(
                 user: user,
-                event: Activity::DirectDeposit::Reminder::EVENT,
+                event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
                   id: account.id,
                   push_part: 'pt_1'
@@ -44,7 +44,7 @@ module Accounts
 
               ActivityEvent.create(
                 user: user,
-                event: Activity::DirectDeposit::Reminder::EVENT,
+                event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
                   id: account.id,
                   push_part: 'pt_2'
@@ -68,7 +68,7 @@ module Accounts
             account.each do |user|
               ActivityEvent.create(
                 user: user,
-                event: Activity::DirectDeposit::Reminder::EVENT,
+                event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
                   id: account.id,
                   push_part: 'pt_3'
@@ -91,7 +91,7 @@ module Accounts
             account.users.each do |user|
               ActivityEvent.create(
                 user: user,
-                event: Activity::DirectDeposit::Reminder::EVENT,
+                event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
                   id: account.id,
                   push_part: 'pt_4'
@@ -113,7 +113,7 @@ module Accounts
             account.users.each do |user|
               ActivityEvent.create(
                 user: user,
-                event: Activity::DirectDeposit::Reminder::EVENT,
+                event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
                 meta: {
                   id: account.id,
                   push_part: 'pt_5'

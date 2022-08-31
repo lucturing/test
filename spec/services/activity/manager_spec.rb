@@ -155,6 +155,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Counterparties::Unlinked
     end
 
+    it 'has the correct processor for direct_deposit_reminder' do
+      expect(
+        Activity::Manager::PROCESSORS[:direct_deposit_reminder]
+      ).to eq Activity::Accounts::DirectDeposit::Reminder
+    end
+
     it 'has the correct processor for funding_ach_processed' do
       expect(
         Activity::Manager::PROCESSORS[:funding_ach_processed]
