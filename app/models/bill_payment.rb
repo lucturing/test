@@ -411,7 +411,10 @@ class BillPayment < ApplicationRecord
   def mark_skipped(skipped_by: nil)
     return true if skipped?
 
-    return false unless cancel_related_transfer(canceler: skipped_by)
+    unless transfer&.status == Transfer::ERRORED_STATUS ||
+             cancel_related_transfer(canceler: skipped_by)
+      return false
+    end
 
     update(
       user_skipped_at: Time.current,
