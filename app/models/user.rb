@@ -93,6 +93,7 @@ class User < ApplicationRecord
 
   has_one :profile, dependent: :destroy
   has_one :analytics_profile, dependent: :destroy
+  has_one :user_risk_score, dependent: :destroy
   has_many :alerts, dependent: :destroy
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
@@ -445,6 +446,7 @@ class User < ApplicationRecord
 
   def log_creation
     create_profile unless profile
+    create_user_risk_score unless user_risk_score
   end
 
   def active_product_tests
