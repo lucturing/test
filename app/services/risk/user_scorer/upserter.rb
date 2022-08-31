@@ -5,7 +5,7 @@ module Risk
 
       def initialize(user:)
         @user = user
-        @risk_score = user.user_risk_score || user.create_risk_score
+        @risk_score = user.user_risk_score || user.create_user_risk_score
       end
 
       def process
@@ -19,7 +19,7 @@ module Risk
           SystemLog.create(
             event: 'user_risk_score_updated',
             message: 'UserRiskScore was updated',
-            object: risk_score,
+            object: user,
             data: {
               old_total: old_total,
               new_total: total,
@@ -30,7 +30,7 @@ module Risk
           ErrorLog.create(
             message: 'UserRiskScore could not be updated',
             location: "#{self.class}#process",
-            source: risk_score,
+            source: user,
             data: scores_to_update
           )
         end

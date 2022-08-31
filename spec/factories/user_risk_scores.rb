@@ -5,10 +5,12 @@
 #  id                 :bigint           not null, primary key
 #  account_age_group  :string           default("high"), not null
 #  dispute_count      :integer          default(0), not null
+#  email_score        :integer
 #  id_analytics_score :integer          default(0), not null
 #  phone_number_score :integer          default(0), not null
 #  raw                :jsonb            not null
 #  reason_code_score  :integer          default(0), not null
+#  risk               :string           default("high"), not null
 #  sardine_user_score :integer          default(0), not null
 #  socure_30_score    :integer          default(0), not null
 #  total              :integer          default(0), not null

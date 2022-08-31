@@ -7,47 +7,154 @@ module Risk
         @user = user
       end
 
+      def latest_person_application
+        @latest_person_application ||=
+          if user.account_applications.last
+            user.account_applications.last.person_applications.find_by(
+              user: user
+            )
+          else
+            user.person_applications.last
+          end
+      end
+
+      def kyc_data
+        @kyc_data ||= latest_person_application&.kyc_datum&.alloy_full || {}
+      end
+
+      def sardine_data
+        @sardine_data ||= user.risk_datum.last&.result || {}
+      end
+
       # keys in this array should match to the field name
       # on the user_risk_score model
       def scores
+        return {} unless kyc_data
+
         @scores ||=
           {
             account_age_group: account_age_group,
             dispute_count: dispute_count,
             id_analytics_score: id_analytics_score,
             phone_number_score: phone_number_score,
+            email_score: email_score,
             reason_code_score: reason_code_score,
             sardine_user_score: sardine_user_score,
-            socure_30_score: socure_30_score
+            socure_30_score: socure_30_score,
+            raw: raw
+          }
+      end
+
+      def raw
+        @raw ||=
+          {
+            phone: kyc_data.dig('matching', 'phone', 'matched').present?,
+            oldest_account_created_at:
+              user.accounts.order(:created_at).first&.created_at,
+            email: kyc_data.dig('matching', 'email', 'matched').present?,
+            id_analytics:
+              kyc_data.dig(
+                'diligence',
+                'fraud',
+                'sources',
+                'ID Analytics ID Score',
+                'raw_score'
+              ),
+            socure:
+              kyc_data.dig(
+                'diligence',
+                'fraud',
+                'sources',
+                'Socure 30',
+                'raw_score'
+              ),
+            socure_reasons:
+              kyc_data.dig(
+                'formatted_responses',
+                'Socure 30',
+                'data',
+                'reasonCodes'
+              ) || [],
+            id_analytics_reasons:
+              kyc_data.dig(
+                'formatted_responses',
+                'ID Analytics ID Score',
+                'data',
+                'reason_codes'
+              ) || [],
+            sardine: sardine_data.dig('level')
           }
       end
 
       def account_age_group
-        true
+        return 3 unless raw[:oldest_account_created_at]
+        if raw[:oldest_account_created_at] < 6.months.ago.beginning_of_day
+          1
+        elsif raw[:oldest_account_created_at] < 3.months.ago.beginning_of_day
+          2
+        else
+          3
+        end
       end
 
       def dispute_count
-        true
+        CxComplaint
+          .where('tag ilike ?', '%dispute%')
+          .where(requester_id: user.id)
+          .count
       end
 
       def id_analytics_score
-        true
+        return 3 unless raw[:id_analytics]
+        if raw[:id_analytics] < 500
+          1
+        elsif raw[:id_analytics] < 724
+          2
+        else
+          3
+        end
+      end
+
+      def email_score
+        raw[:email] ? 1 : 3
       end
 
       def phone_number_score
-        true
+        raw[:phone] ? 1 : 3
       end
 
       def reason_code_score
-        true
+        reasons =
+          (raw[:id_analytics_reasons] + raw[:socure_reasons])
+            .map(&:to_s)
+            .map(&:downcase)
+        ct = 0
+        %w[r604 r639 r563 594 641 r561 628 593].map do |reason|
+          ct += reasons.count { |r| r == reason }
+        end
+        ct
       end
 
       def sardine_user_score
-        true
+        return 3 unless raw[:sardine]
+        if raw[:sardine] == 'low'
+          1
+        elsif raw[:sardine] == 'medium'
+          2
+        else
+          3
+        end
       end
 
       def socure_30_score
-        true
+        return 3 unless raw[:socure]
+        if raw[:socure] < 0.7
+          1
+        elsif raw[:socure] < 0.899
+          2
+        else
+          3
+        end
       end
     end
   end
