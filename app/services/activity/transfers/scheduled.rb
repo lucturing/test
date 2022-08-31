@@ -6,14 +6,15 @@ module Activity
       EVENT = 'new_scheduled_transfer'
 
       def transfer
-        @transfer ||= Transfer.find(meta['id'])
+        @transfer ||= Transfer.find_by(id: meta['id'])
       end
 
       def process
+        return unless transfer && user.push_partner_alerts
+
         # Pay Someone transfers have their own alerts
         return if transfer.context == ::PaySomeone::Query::CONTEXT
 
-        return unless transfer && user.push_partner_alerts
         return if user.id == transfer.creator_id || transfer.internal_book?
         adj = transfer.to_type == 'Counterparty' ? 'withdrawal' : 'deposit'
         title = "#{transfer.creator.first_name} set up a #{adj}"
