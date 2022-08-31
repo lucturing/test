@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_08_15_153724) do
+ActiveRecord::Schema.define(version: 2022_08_29_182219) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1449,6 +1449,8 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
     t.integer "ending_balance_in_cents", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "originated_from"
+    t.string "notes"
     t.index ["source_id", "source_type"], name: "index_ledger_items_on_source_id_and_source_type"
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
@@ -2436,6 +2438,22 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["user_id"], name: "index_user_locations_on_user_id"
+  end
+
+  create_table "user_risk_scores", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "phone_number_score", default: 0, null: false
+    t.integer "id_analytics_score", default: 0, null: false
+    t.integer "socure_30_score", default: 0, null: false
+    t.integer "reason_code_score", default: 0, null: false
+    t.integer "sardine_user_score", default: 0, null: false
+    t.integer "dispute_count", default: 0, null: false
+    t.string "account_age_group", default: "high", null: false
+    t.integer "total", default: 0, null: false
+    t.jsonb "raw", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_user_risk_scores_on_user_id"
   end
 
   create_table "user_waitlists", force: :cascade do |t|
