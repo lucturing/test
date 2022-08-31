@@ -29,8 +29,8 @@ module Accounts
           bill_reserve_balance: bill_reserve_balance,
           smart_reserve_balance: smart_reserve_balance,
           smart_reserve_target: smart_reserve_target,
-          manual_reserve_balance: manual_reserve_target,
-          manual_reserve_target: manual_reserve_balance,
+          manual_reserve_balance: manual_reserve_balance,
+          manual_reserve_target: manual_reserve_target,
           last_updated_at: account.last_balance_updates_at
         )
     end
