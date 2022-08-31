@@ -53,7 +53,9 @@ module Transfers
 
       # Don't even bother invoking the processor if some basics aren't covered
       errors << ERRORS[:locked] if transfer.account.locked?
-      if transfer.account.available_balance < transfer.amount_in_cents
+
+      if transfer.to_type == Counterparty.name &&
+           transfer.account.available_balance < transfer.amount_in_cents
         errors << ERRORS[:nsf]
       end
     end
