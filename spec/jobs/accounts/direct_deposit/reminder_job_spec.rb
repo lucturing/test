@@ -36,8 +36,9 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
   end
 
   it 'creates an activity event for accounts two days after first funding transaction posts' do
-    account.update(initially_funded_at: 2.days.ago.beginning_of_day)
-    account.owners.each do |user|
+    account.update(initially_funded_at: 2.days.ago.beginning_of_day + 2.hours)
+
+    account.users.each do |user|
       expect(ActivityEvent).to receive(:create).with(
         event: event_name,
         user: user,
@@ -47,6 +48,7 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
         }
       )
     end
+
     perform
   end
 

@@ -35,8 +35,8 @@ module Accounts
               2.days.ago.beginning_of_day..2.days.ago.end_of_day,
             first_direct_deposit_at: nil
           )
-          .map do |account|
-            account.owners.map do |user|
+          .each do |account|
+            account.owners.each do |user|
               already_received =
                 user
                   .accounts
@@ -47,7 +47,6 @@ module Accounts
                   .present?
 
               next if already_received
-
               ActivityEvent.create(
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
@@ -74,6 +73,10 @@ module Accounts
           .group('accounts.id')
           .having('count(account_id) = 3')
           .each do |account|
+            if account.notification_meta['direct_deposit_reminder_pt_3']
+                 .present?
+              next
+            end
             account.each do |user|
               ActivityEvent.create(
                 user: user,
