@@ -59,7 +59,7 @@ module Risk
                 'sources',
                 'ID Analytics ID Score',
                 'raw_score'
-              ),
+              )&.to_i,
             socure:
               kyc_data.dig(
                 'diligence',
