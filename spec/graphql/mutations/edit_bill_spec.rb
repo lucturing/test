@@ -90,6 +90,29 @@ describe Mutations::EditBill do
     end
   end
 
+  context 'when updating reserve mode' do
+    let!(:flex_bill) do
+      create :bill, reserve_mode: 'manual', account: account, creator: user
+    end
+
+    it 'updates the reserve mode and converts the bill to flex' do
+      expect {
+        subject.resolve(id: bill.id, reserve_mode: 'manual')
+      }.to change { bill.reload.reserve_mode }.from('smart').to('manual')
+
+      expect(bill.bill_reserve).to be_present
+      expect(bill.bill_reserve.archived_at?).to be false
+    end
+
+    it 'updates the reserve mode and converts the bill to smart' do
+      expect {
+        subject.resolve(id: flex_bill.id, reserve_mode: 'smart')
+      }.to change { flex_bill.reload.reserve_mode }.from('manual').to('smart')
+
+      expect(flex_bill.bill_reserve.archived_at?).to be true
+    end
+  end
+
   context 'when updating more date fields' do
     pending
   end

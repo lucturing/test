@@ -121,9 +121,7 @@ RSpec.describe Transfers::Responders::Returned do
       it 'reverts the child transaction if its hold has been released and archives' do
         child.update(hold_released_at: Time.current)
         adj = Transactions::SubaccountAdjuster.new(tx: child, subaccount: goal)
-        expect(adj).to receive(:revert)
-          .with(allow_credit: true)
-          .and_call_original
+        expect(adj).to receive(:revert).and_call_original
         expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: child,
           subaccount: goal

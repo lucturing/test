@@ -467,9 +467,10 @@ class Account < ApplicationRecord
     30.days.ago..bill_reserve_window_end
   end
 
-  def bill_reserve_window_end
+  def bill_reserve_window_end(timezone: nil)
     # Bill reserve window needs to be time-zone aware and take today into account.
-    Date.current + (bill_reserve_window_days.days - 1)
+    Time.current.in_time_zone(timezone || User::DEFAULT_TIMEZONE).to_date +
+      (bill_reserve_window_days.days - 1)
   end
 
   def eligible_for_user_refresh?

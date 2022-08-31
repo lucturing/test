@@ -1,8 +1,8 @@
 module Transfers
   class BatchSetup
     include ApplicationHelper
-    SENT_STATUS_CHECK_DAYS_AGO = 14
-    SENT_CHECK_STATUS_CHECK_DAYS_AGO = 95
+    SENT_STATUS_CHECK_DAYS_AGO = ENV['SERVER_ENV'] == 'preprod' ? 1 : 14
+    SENT_CHECK_STATUS_CHECK_DAYS_AGO = ENV['SERVER_ENV'] == 'preprod' ? 1 : 95
 
     def enqueue_sameday_batch
       run_xfer_batch(service: Transfer::SAMEDAY_SERVICE)
