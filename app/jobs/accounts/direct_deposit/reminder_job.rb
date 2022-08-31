@@ -5,6 +5,9 @@ module Accounts
 
       def perform
         Account
+          .fbo
+          .not_closed
+          .not_pending_closure
           .where(
             created_at: 3.days.ago.beginning_of_day,
             first_direct_deposit_at: nil
@@ -23,6 +26,9 @@ module Accounts
           end
 
         Account
+          .fbo
+          .not_closed
+          .not_pending_closure
           .joins(users: :accounts)
           .where(
             initially_funded_at:
@@ -54,6 +60,9 @@ module Accounts
           end
 
         Account
+          .fbo
+          .not_closed
+          .not_pending_closure
           .where(first_direct_deposit_at: nil)
           .joins(:trans)
           .where(
@@ -82,6 +91,9 @@ module Accounts
           end
 
         Account
+          .fbo
+          .not_closed
+          .not_pending_closure
           .joins(users: :accounts)
           .where(
             initially_funded_at:
@@ -104,6 +116,9 @@ module Accounts
           end
 
         Account
+          .fbo
+          .not_closed
+          .not_pending_closure
           .joins(users: :accounts)
           .where(
             initially_funded_at:

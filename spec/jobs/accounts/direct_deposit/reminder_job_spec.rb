@@ -47,7 +47,6 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
         }
       )
     end
-
     perform
   end
 

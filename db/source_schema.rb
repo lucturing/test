@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_08_29_182219) do
+ActiveRecord::Schema.define(version: 2022_08_31_210829) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -148,6 +148,7 @@ ActiveRecord::Schema.define(version: 2022_08_29_182219) do
     t.datetime "ach_trusted_at"
     t.string "tier"
     t.string "account_type", default: "joint", null: false
+    t.jsonb "notification_meta", default: {}, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
