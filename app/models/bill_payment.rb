@@ -144,19 +144,38 @@ class BillPayment < ApplicationRecord
 
   # This scope retrieves only the earliest due bill payment per bill.
   scope :earliest,
-        ->(scope:) {
+        ->(scope: nil) {
           # Preparing for an inner self join
           bps = BillPayment.arel_table
           earliest = BillPayment.arel_table.alias('earliest')
 
+          # Order by due date after determining status order
+          incomplete =
+            bps[:status].eq_any(
+              [PENDING_STATUS, PROCESSED_STATUS, ERROR_STATUS]
+            )
+          complete = bps[:status].eq_any([SKIPPED_STATUS, COMPLETED_STATUS])
+          comp_case_stmt =
+            Arel::Nodes::Case.new.when(complete).then(bps[:due_date]).else(nil)
+          inc_case_stmt =
+            Arel::Nodes::Case
+              .new
+              .when(incomplete)
+              .then(bps[:due_date])
+              .else(nil)
+
           # use passed-in scope to narrow things down if provided
-          source = scope&.arel || bps.project(bps[:id])
+          source = (scope&.arel || bps.project(bps[:id]))
 
           # provided scope, ordered earliest due date first, distinct on bill ID
           subquery =
             source
               .distinct_on(bps[:bill_id])
-              .order(bps[:bill_id], bps[:due_date].asc)
+              .order(
+                bps[:bill_id],
+                inc_case_stmt.asc,
+                comp_case_stmt.desc.nulls_last
+              )
 
           # self join bill payments to our scoped subquery (earliest due by bill ID)
           join =
@@ -164,7 +183,6 @@ class BillPayment < ApplicationRecord
               subquery.as(earliest.name),
               bps.create_on(bps[:id].eq(earliest[:id]))
             )
-
           joins(join)
         }
 

@@ -74,6 +74,137 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     )
   end
 
+  describe 'complex scopes' do
+    let!(:bill) do
+      create(
+        :bill,
+        creator: user,
+        account: account,
+        name: 'With outstanding',
+        frequency: 'monthly',
+        day_one: 5,
+        amount_in_cents: 12_345,
+        starts_on: Date.current
+      )
+    end
+    let(:non_outstanding_bill) do
+      build(
+        :bill,
+        :skip_payment_creation,
+        name: 'Non outstanding',
+        creator: user,
+        account: account,
+        frequency: 'monthly',
+        day_one: 5,
+        amount_in_cents: 12_345,
+        starts_on: Date.current
+      )
+    end
+    let!(:non_outstanding_bp) do
+      create :bill_payment,
+             :skipped,
+             due_date: Date.tomorrow,
+             bill: non_outstanding_bill
+    end
+
+    describe '#with_next_outstanding_payment' do
+      it 'returns bills that have a next outstanding payment' do
+        expect(
+          described_class.with_next_outstanding_bill_payment
+        ).to contain_exactly(bill)
+      end
+
+      context 'when optional is true' do
+        it 'returns all bills' do
+          expect(
+            described_class.with_next_outstanding_bill_payment(optional: true)
+          ).to contain_exactly(bill, non_outstanding_bill)
+        end
+        context 'ordering by bill_payment due date' do
+          let!(:bill) do
+            create(
+              :bill,
+              :skip_payment_creation,
+              creator: user,
+              account: account,
+              name: 'With outstanding',
+              frequency: 'monthly',
+              day_one: 5,
+              amount_in_cents: 12_345,
+              starts_on: Date.current
+            )
+          end
+
+          let!(:new_bill) do
+            create(
+              :bill,
+              :skip_payment_creation,
+              creator: user,
+              account: account,
+              name: 'New bill',
+              frequency: 'monthly',
+              day_one: 5,
+              amount_in_cents: 12_345,
+              starts_on: Date.current
+            )
+          end
+
+          let(:non_outstanding_bill) do
+            build(
+              :bill,
+              :skip_payment_creation,
+              name: 'Non outstanding',
+              creator: user,
+              account: account,
+              frequency: 'monthly',
+              day_one: 5,
+              amount_in_cents: 12_345,
+              starts_on: Date.current
+            )
+          end
+          let!(:past_paid) do
+            create :bill_payment, :paid, due_date: 2.weeks.ago, bill: bill
+          end
+          let!(:past_due) do
+            create :bill_payment, due_date: 1.week.ago, bill: bill
+          end
+          let!(:outstanding) do
+            create :bill_payment, due_date: Date.today, bill: bill
+          end
+          let!(:long_past_skipped) do
+            create :bill_payment,
+                   :skipped,
+                   due_date: 2.months.ago,
+                   bill: non_outstanding_bill
+          end
+          let!(:past_skipped) do
+            create :bill_payment,
+                   :skipped,
+                   due_date: 1.month.ago,
+                   bill: non_outstanding_bill
+          end
+          let!(:non_outstanding_bp) do
+            create :bill_payment,
+                   :skipped,
+                   due_date: Date.tomorrow,
+                   bill: non_outstanding_bill
+          end
+          let!(:future_unpaid) do
+            create :bill_payment, due_date: 3.weeks.from_now, bill: new_bill
+          end
+
+          it 'orders by outstanding ASC (earliest); if no outstanding, then completed DESC (latest)' do
+            expect(
+              described_class
+                .with_next_outstanding_bill_payment(optional: true)
+                .pluck(:id)
+            ).to eq([bill.id, non_outstanding_bill.id, new_bill.id])
+          end
+        end
+      end
+    end
+  end
+
   describe '#create_upcoming_payments' do
     before do
       # support Bill#schedule delegating to PaymentCreator for schedule
