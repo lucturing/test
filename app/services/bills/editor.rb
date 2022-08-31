@@ -56,6 +56,7 @@ module Bills
           name: data.name&.squish.presence,
           autopay: data.autopay,
           from: from.presence,
+          reserve_mode: data.reserve_mode,
           autopay_enabled_at: data.autopay ? Time.current : nil,
           counterparty: Counterparty.find_by(id: data.counterparty_id),
           starts_on: schedule_changing ? Date.current : nil,
