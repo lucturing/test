@@ -13,7 +13,8 @@ module Risk
 
         scores_to_update.map { |attr, val| risk_score[attr] = val }
         old_total = risk_score.total
-        risk_score.total = total
+        risk_score.total = total_calc.total
+        risk_score.risk = total_calc.risk
 
         if risk_score.save
           SystemLog.create(
@@ -45,8 +46,8 @@ module Risk
         @scores ||= ScoreSet.new(user: user).scores
       end
 
-      def total
-        @total ||= TotalCalculator.new(scores: scores).total
+      def total_calc
+        @total_calc ||= TotalCalculator.new(scores: scores)
       end
     end
   end

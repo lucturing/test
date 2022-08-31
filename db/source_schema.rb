@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_08_31_221405) do
+ActiveRecord::Schema.define(version: 2022_08_31_223510) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2457,6 +2457,10 @@ ActiveRecord::Schema.define(version: 2022_08_31_221405) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "email_score"
     t.string "risk", default: "high", null: false
+    t.boolean "has_kyc_data", default: false, null: false
+    t.index ["has_kyc_data"], name: "index_user_risk_scores_on_has_kyc_data"
+    t.index ["risk"], name: "index_user_risk_scores_on_risk"
+    t.index ["total"], name: "index_user_risk_scores_on_total"
     t.index ["user_id"], name: "index_user_risk_scores_on_user_id"
   end
 
