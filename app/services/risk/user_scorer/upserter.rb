@@ -23,7 +23,7 @@ module Risk
             object: user,
             data: {
               old_total: old_total,
-              new_total: total,
+              new_total: risk_score.total,
               changeset: scores_to_update
             }
           )
