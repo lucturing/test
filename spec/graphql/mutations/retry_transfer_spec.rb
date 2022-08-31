@@ -2,7 +2,8 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::RetryTransfer, :include_vault_client do
-  let(:user) { create(:user, :with_account) }
+  let(:user) { create(:user, :with_partner, :with_account) }
+  let(:partner) { user.partners.first }
   let!(:account) do
     user.accounts.first.tap { |a| a.update(last_available_balance: 200_00) }
   end
@@ -36,6 +37,25 @@ describe Mutations::RetryTransfer, :include_vault_client do
     context 'with an authenticated user' do
       it 'returns the expected response if successful' do
         expect(subject.resolve(params)).to have_attributes(ok: true, errors: [])
+      end
+
+      context 'if the transfer belongs to the users partner' do
+        let(:transfer) do
+          create :transfer,
+                 :paysomeone,
+                 :ach_credit,
+                 account: account,
+                 status: :canceled,
+                 amount_in_cents: 1,
+                 creator: partner
+        end
+
+        it 'returns the expected response if successful' do
+          expect(subject.resolve(params)).to have_attributes(
+            ok: true,
+            errors: []
+          )
+        end
       end
 
       context 'if the transfer does not belong to the user' do

@@ -461,7 +461,10 @@ class Transfer < ApplicationRecord
   def retryable_by_user?(user)
     return false unless eligible_for_retry?
     return false if from_internal_adjustment?
-    return false if from_type == 'Counterparty' && creator_id != user.id
+    if from_type == 'Counterparty' &&
+         creator_id.in?(user.all_relationship_user_ids)
+      return false
+    end
 
     tp_id.nil?
   end

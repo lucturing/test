@@ -28,7 +28,10 @@ module Mutations
         )
       end
 
-      transfer = Transfer.where(creator: current_user).find_by(id: id)
+      transfer =
+        Transfer
+          .where(creator_id: current_user.all_relationship_user_ids)
+          .find_by(id: id)
 
       if transfer.blank?
         return(
