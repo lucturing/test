@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
   include ActiveJob::TestHelper
-  let(:account) { create(:account) }
+  let!(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.second }
 
@@ -35,24 +35,8 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
     perform
   end
 
-  it 'creates an activity event for accounts two days after first funding transaction posts' do
-    account.update(initially_funded_at: 2.days.ago.beginning_of_day + 2.hours)
-
-    account.users.each do |user|
-      expect(ActivityEvent).to receive(:create).with(
-        event: event_name,
-        user: user,
-        meta: {
-          account_id: account.id,
-          push_part: 'pt_2'
-        }
-      )
-    end
-
-    perform
-  end
-
-  # it 'creates an activity event for accounts when their third deposit posts' do
+  # it 'creates an activity event for accounts two days after first funding transaction posts' do
+  #   account.update(initially_funded_at: 2.days.ago.beginning_of_day)
 
   #   account.users.each do |user|
   #     expect(ActivityEvent).to receive(:create).with(
@@ -60,13 +44,61 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
   #       user: user,
   #       meta: {
   #         account_id: account.id,
-  #         push_part: 'pt_3'
+  #         push_part: 'pt_2'
   #       }
   #     )
   #   end
 
   #   perform
   # end
+
+  it 'creates an activity event for accounts when their third deposit posts' do
+    account.update(first_direct_deposit_at: nil)
+    tx = create(:tran, account: account, amount_in_cents: 500_000)
+    tx2 = create(:tran, account: account, amount_in_cents: 500_000)
+    tx3 = create(:tran, account: account, amount_in_cents: 500_000)
+
+    expect(account.notification_meta['direct_deposit_reminder_pt_3']).to be nil
+
+    account.users.each do |user|
+      expect(ActivityEvent).to receive(:create).with(
+        event: event_name,
+        user: user,
+        meta: {
+          account_id: account.id,
+          push_part: 'pt_3'
+        }
+      )
+    end
+
+    perform
+    expect(
+      account.reload.notification_meta['direct_deposit_reminder_pt_3']
+    ).to_not be nil
+  end
+
+  it 'creates an activity event for joint accounts funded 30 days ago' do
+    account.update(
+      initially_funded_at: 30.days.ago.beginning_of_day + 5.hours,
+      account_type: 'joint',
+      first_direct_deposit_at: nil
+    )
+
+    account.users.each do |user|
+      expect(ActivityEvent).to receive(:create).with(
+        event: event_name,
+        user: user,
+        meta: {
+          account_id: account.id,
+          push_part: 'pt_4'
+        }
+      )
+    end
+  end
+
+  it 'creates an activity event for joint accounts funded 60 days ago' do
+  end
+
   after do
     clear_enqueued_jobs
     clear_performed_jobs

@@ -72,12 +72,12 @@ module Accounts
           )
           .group('accounts.id')
           .having('count(account_id) = 3')
-          .each do |account|
+          .map do |account|
             if account.notification_meta['direct_deposit_reminder_pt_3']
                  .present?
               next
             end
-            account.each do |user|
+            account.users.each do |user|
               ActivityEvent.create(
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
@@ -103,6 +103,7 @@ module Accounts
               30.days.ago.beginning_of_day..30.days.ago.end_of_day,
             first_direct_deposit_at: nil
           )
+          .uniq
           .each do |account|
             next unless account.joint?
 
