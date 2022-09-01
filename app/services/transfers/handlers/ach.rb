@@ -14,12 +14,13 @@ module Transfers
         Counterparties::IdentityUpdaterJob.perform_later(id: counterparty.id)
 
         transfer.update(status: 'submitting')
-        handle_response(
+        @response =
           transfer.vault_client.ach_api.create(
             params: create_params,
             idempotency_key: transfer.idempotency_key
           )
-        )
+        handle_response(@response)
+
         ht = HiddenTemple::Ach.new(transfer: transfer)
         if ht.online?
           ht.create

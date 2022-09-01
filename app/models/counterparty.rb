@@ -245,7 +245,7 @@ class Counterparty < ApplicationRecord
   end
 
   def usable?
-    external_keys.present?
+    check? ? address.usable? : external_keys.present?
   end
 
   def auth_passed?

@@ -109,10 +109,18 @@ class Bill < ApplicationRecord
   scope :liabilities,
         -> { where.not(source_id: nil).where(source_type: 'ExternalAccount') }
   scope :with_next_outstanding_bill_payment,
-        -> {
-          joins(:bill_payments).merge(
-            ::BillPayment.earliest(scope: ::BillPayment.outstanding)
-          )
+        ->(optional: false) {
+          if optional
+            left_joins(:bill_payments).merge(
+              BillPayment.earliest(
+                scope: BillPayment.outstanding.or(BillPayment.all)
+              )
+            )
+          else
+            joins(:bill_payments).merge(
+              BillPayment.earliest(scope: BillPayment.outstanding)
+            )
+          end
         }
 
   def active?
