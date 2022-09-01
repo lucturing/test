@@ -76,7 +76,7 @@ module Accounts
     end
 
     def available_checking_balance
-      checking_balance - bill_reserve_balance
+      checking_balance - smart_reserve_balance
     end
 
     def bill_reserve_balance
