@@ -32,7 +32,7 @@ module Risk
         return { has_kyc_data: false } unless kyc_data.present?
 
         @scores ||=
-          {
+          source_data.merge(
             has_kyc_data: true,
             account_age_group: account_age_group,
             dispute_count: dispute_count,
@@ -43,17 +43,21 @@ module Risk
             sardine_user_score: sardine_user_score,
             socure_30_score: socure_30_score,
             raw: raw
-          }
+          )
       end
 
       def raw
-        @raw ||=
+        {}
+      end
+
+      def source_data
+        @source_data ||=
           {
-            phone: kyc_data.dig('matching', 'phone', 'matched').present?,
+            phone_match: kyc_data.dig('matching', 'phone', 'matched').present?,
             oldest_account_created_at:
               user.accounts.order(:created_at).first&.created_at,
-            email: kyc_data.dig('matching', 'email', 'matched').present?,
-            id_analytics:
+            email_match: kyc_data.dig('matching', 'email', 'matched').present?,
+            id_analytics_id_score:
               kyc_data.dig(
                 'diligence',
                 'fraud',
@@ -61,7 +65,7 @@ module Risk
                 'ID Analytics ID Score',
                 'raw_score'
               )&.to_i,
-            socure:
+            socure_raw_score:
               kyc_data.dig(
                 'diligence',
                 'fraud',
@@ -83,15 +87,17 @@ module Risk
                 'data',
                 'reason_codes'
               ) || [],
-            sardine: sardine_data.dig('level')
+            sardine_user_risk: sardine_data.dig('level')
           }
       end
 
       def account_age_group
-        return 3 unless raw[:oldest_account_created_at]
-        if raw[:oldest_account_created_at] < 6.months.ago.beginning_of_day
+        return 3 unless source_data[:oldest_account_created_at]
+        if source_data[:oldest_account_created_at] <
+             6.months.ago.beginning_of_day
           1
-        elsif raw[:oldest_account_created_at] < 3.months.ago.beginning_of_day
+        elsif source_data[:oldest_account_created_at] <
+              3.months.ago.beginning_of_day
           2
         else
           3
@@ -106,10 +112,10 @@ module Risk
       end
 
       def id_analytics_score
-        return 3 unless raw[:id_analytics]
-        if raw[:id_analytics] < 500
+        return 3 unless source_data[:id_analytics_id_score]
+        if source_data[:id_analytics_id_score] < 500
           1
-        elsif raw[:id_analytics] < 724
+        elsif source_data[:id_analytics_id_score] < 724
           2
         else
           3
@@ -117,16 +123,16 @@ module Risk
       end
 
       def email_score
-        raw[:email] ? 1 : 3
+        source_data[:email_match] ? 1 : 3
       end
 
       def phone_number_score
-        raw[:phone] ? 1 : 3
+        source_data[:phone_match] ? 1 : 3
       end
 
       def reason_code_score
         reasons =
-          (raw[:id_analytics_reasons] + raw[:socure_reasons])
+          (source_data[:id_analytics_reasons] + source_data[:socure_reasons])
             .map(&:to_s)
             .map(&:downcase)
         ct = 0
@@ -137,10 +143,10 @@ module Risk
       end
 
       def sardine_user_score
-        return 3 unless raw[:sardine]
-        if raw[:sardine] == 'low'
+        return 3 unless source_data[:sardine_user_risk]
+        if source_data[:sardine_user_risk] == 'low'
           1
-        elsif raw[:sardine] == 'medium'
+        elsif source_data[:sardine_user_risk] == 'medium'
           2
         else
           3
@@ -148,10 +154,10 @@ module Risk
       end
 
       def socure_30_score
-        return 3 unless raw[:socure]
-        if raw[:socure] < 0.7
+        return 3 unless source_data[:socure_raw_score]
+        if source_data[:socure_raw_score] < 0.7
           1
-        elsif raw[:socure] < 0.899
+        elsif source_data[:socure_raw_score] < 0.899
           2
         else
           3
