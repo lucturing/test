@@ -81,6 +81,9 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
     expect(
       account.reload.notification_meta['direct_deposit_reminder_pt_3']
     ).to_not be nil
+
+    # additional runs should not send
+    expect { perform }.to_not change(ActivityEvent, :count)
   end
 
   it 'creates an activity event for joint accounts funded 30 days ago' do
