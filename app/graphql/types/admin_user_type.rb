@@ -132,9 +132,9 @@ module Types
       @object.pfm_user&.env_initialized_on.present?
     end
 
-    field :has_bill_reserve, Boolean, null: true
-    def has_bill_reserve
-      !@object&.bills&.empty?
+    field :has_bills, Boolean, null: true
+    def has_bills
+      @object.bills.present?
     end
   end
 end
