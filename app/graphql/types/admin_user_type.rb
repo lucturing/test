@@ -131,5 +131,10 @@ module Types
     def existing_pfm
       @object.pfm_user&.env_initialized_on.present?
     end
+
+    field :has_bills, Boolean, null: true
+    def has_bills
+      @object.bills.present?
+    end
   end
 end
