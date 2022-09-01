@@ -34,7 +34,7 @@ module Risk
         @scores ||=
           source_data.merge(
             has_kyc_data: true,
-            account_age_group: account_age_group,
+            account_age_score: account_age_score,
             dispute_count: dispute_count,
             id_analytics_score: id_analytics_score,
             phone_number_score: phone_number_score,
@@ -91,7 +91,7 @@ module Risk
           }
       end
 
-      def account_age_group
+      def account_age_score
         return 3 unless source_data[:oldest_account_created_at]
         if source_data[:oldest_account_created_at] <
              6.months.ago.beginning_of_day
