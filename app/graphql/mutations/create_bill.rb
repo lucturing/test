@@ -44,6 +44,7 @@ module Mutations
              required: false,
              description:
                'The month number for the second day when needed for payment scheduling. Between 1-12'
+    argument :reserve_mode, Types::Enum::BillReserveModeType, required: false
     argument :starts_on,
              String,
              required: false,
