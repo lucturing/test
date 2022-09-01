@@ -40,7 +40,6 @@
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
 #  account_id                   :integer          not null
-#  bill_id                      :bigint
 #  bill_payment_id              :integer
 #  card_event_id                :integer
 #  card_id                      :bigint
@@ -69,7 +68,6 @@
 #  index_trans_on_account_id                   (account_id)
 #  index_trans_on_archived_at                  (archived_at)
 #  index_trans_on_bank_timestamp               (bank_timestamp)
-#  index_trans_on_bill_id                      (bill_id)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
 #  index_trans_on_card_id                      (card_id)
 #  index_trans_on_category_id                  (category_id)
