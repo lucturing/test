@@ -142,6 +142,7 @@ class BillPayment < ApplicationRecord
   # bill will come due next in the future
   scope :outstanding, -> { not_canceled.not_skipped.unpaid.incomplete }
 
+  # TODO: Remove once we're ordering paginated bills by `position`
   # This scope retrieves only the earliest due bill payment per bill.
   scope :earliest,
         ->(scope: nil) {
