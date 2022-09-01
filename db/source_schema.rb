@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_09_01_141746) do
+ActiveRecord::Schema.define(version: 2022_09_01_214903) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2450,7 +2450,6 @@ ActiveRecord::Schema.define(version: 2022_09_01_141746) do
     t.integer "reason_code_score", default: 0, null: false
     t.integer "sardine_user_score", default: 0, null: false
     t.integer "dispute_count", default: 0, null: false
-    t.string "account_age_group", default: "high", null: false
     t.integer "total", default: 0, null: false
     t.jsonb "raw", default: {}, null: false
     t.datetime "created_at", precision: 6, null: false
@@ -2458,6 +2457,15 @@ ActiveRecord::Schema.define(version: 2022_09_01_141746) do
     t.integer "email_score"
     t.string "risk", default: "high", null: false
     t.boolean "has_kyc_data", default: false, null: false
+    t.integer "account_age_score", default: 0, null: false
+    t.boolean "phone_match", default: false, null: false
+    t.boolean "email_match", default: false, null: false
+    t.datetime "oldest_account_created_at"
+    t.integer "id_analytics_id_score"
+    t.decimal "socure_raw_score", precision: 5, scale: 5
+    t.text "socure_reasons", default: [], null: false, array: true
+    t.text "id_analytics_reasons", default: [], null: false, array: true
+    t.string "sardine_user_risk"
     t.index ["has_kyc_data"], name: "index_user_risk_scores_on_has_kyc_data"
     t.index ["risk"], name: "index_user_risk_scores_on_risk"
     t.index ["total"], name: "index_user_risk_scores_on_total"
