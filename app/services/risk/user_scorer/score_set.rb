@@ -29,8 +29,6 @@ module Risk
       # keys in this array should match to the field name
       # on the user_risk_score model
       def scores
-        return { has_kyc_data: false } unless kyc_data.present?
-
         @scores ||=
           source_data.merge(
             has_kyc_data: true,
