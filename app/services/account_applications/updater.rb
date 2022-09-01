@@ -182,6 +182,13 @@ module AccountApplications
 
       # This must be done last to not prematurely advance approval signals
       account_application.update(params)
+
+      account.users.map do |user|
+        Notifications::Event.instrument(
+          Notifications::Event::FRAUD_DATA_UPDATE,
+          user_id: user.id
+        )
+      end
       account
     end
 

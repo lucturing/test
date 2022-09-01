@@ -24,4 +24,18 @@ RSpec.describe CxComplaint, type: :model do
   it { should belong_to(:creator) }
   it { should have_many(:user_complaints) }
   it { should have_many(:users) }
+
+  let(:requester) { create(:user) }
+  let(:subject) { build(:cx_complaint, requester_id: requester.id) }
+
+  describe '#update_fraud' do
+    it 'updates fraud notifs when created' do
+      subject.tag = 'Dispute'
+      expect(Notifications::Event).to receive(:instrument).with(
+        'fraud.update',
+        user_id: requester.id
+      )
+      subject.save
+    end
+  end
 end

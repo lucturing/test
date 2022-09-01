@@ -28,6 +28,8 @@
 class KycDatum < ApplicationRecord
   belongs_to :person_application, optional: true
 
+  after_create :update_fraud
+
   def manual_review?
     outcome_is_manual_review? && account_app_is_in_manual_review?
   end
@@ -47,5 +49,12 @@ class KycDatum < ApplicationRecord
         person_application_id
       )
     account_apps.any? { |app| app.status == 'manual_review' }
+  end
+
+  def update_fraud
+    Notifications::Event.instrument(
+      Notifications::Event::FRAUD_DATA_UPDATE,
+      user_id: person_application.user_id
+    )
   end
 end

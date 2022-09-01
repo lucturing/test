@@ -55,4 +55,13 @@ RSpec.describe KycDatum, type: :model do
       expect(kyc_datum.manual_review?).to be false
     end
   end
+
+  describe '#update_fraud' do
+    it 'updates fraud notifs when created' do
+      expect(Notifications::Event).to receive(:instrument)
+        .with('fraud.update', user_id: person_application.user_id)
+        .and_call_original
+      kyc_datum
+    end
+  end
 end
