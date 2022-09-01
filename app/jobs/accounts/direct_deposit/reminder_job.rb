@@ -29,7 +29,7 @@ module Accounts
           .fbo
           .not_closed
           .not_pending_closure
-          .joins(users: :accounts)
+          .includes(users: :accounts)
           .where(
             initially_funded_at:
               2.days.ago.beginning_of_day..2.days.ago.end_of_day,
@@ -97,17 +97,16 @@ module Accounts
           .fbo
           .not_closed
           .not_pending_closure
-          .joins(users: :accounts)
+          .includes(users: :accounts)
           .where(
             initially_funded_at:
               30.days.ago.beginning_of_day..30.days.ago.end_of_day,
             first_direct_deposit_at: nil
           )
-          .uniq
           .each do |account|
             next unless account.joint?
 
-            account.users.each do |user|
+            account.owners.each do |user|
               ActivityEvent.create(
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,
@@ -123,7 +122,7 @@ module Accounts
           .fbo
           .not_closed
           .not_pending_closure
-          .joins(users: :accounts)
+          .includes(users: :accounts)
           .where(
             initially_funded_at:
               60.days.ago.beginning_of_day..60.days.ago.end_of_day,
@@ -132,7 +131,7 @@ module Accounts
           .each do |account|
             next unless account.joint?
 
-            account.users.each do |user|
+            account.owners.each do |user|
               ActivityEvent.create(
                 user: user,
                 event: Activity::Accounts::DirectDeposit::Reminder::EVENT,

@@ -23,34 +23,38 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
   it 'creates an activity event for accounts opened 3 days ago with no detected direct deposit' do
     account.update(created_at: 3.days.ago.beginning_of_day)
     account.users.each do |user|
-      expect(ActivityEvent).to receive(:create).with(
-        event: event_name,
-        user: user,
-        meta: {
-          account_id: account.id,
-          push_part: 'pt_1'
-        }
-      )
+      expect(ActivityEvent).to receive(:create)
+        .with(
+          event: event_name,
+          user: user,
+          meta: {
+            account_id: account.id,
+            push_part: 'pt_1'
+          }
+        )
+        .and_call_original
     end
     perform
   end
 
-  # it 'creates an activity event for accounts two days after first funding transaction posts' do
-  #   account.update(initially_funded_at: 2.days.ago.beginning_of_day)
+  it 'creates an activity event for accounts two days after first funding transaction posts' do
+    account.update(initially_funded_at: 2.days.ago.beginning_of_day)
 
-  #   account.users.each do |user|
-  #     expect(ActivityEvent).to receive(:create).with(
-  #       event: event_name,
-  #       user: user,
-  #       meta: {
-  #         account_id: account.id,
-  #         push_part: 'pt_2'
-  #       }
-  #     )
-  #   end
+    account.users.each do |user|
+      expect(ActivityEvent).to receive(:create)
+        .with(
+          event: event_name,
+          user: user,
+          meta: {
+            account_id: account.id,
+            push_part: 'pt_2'
+          }
+        )
+        .and_call_original
+    end
 
-  #   perform
-  # end
+    perform
+  end
 
   it 'creates an activity event for accounts when their third deposit posts' do
     account.update(first_direct_deposit_at: nil)
@@ -61,14 +65,16 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
     expect(account.notification_meta['direct_deposit_reminder_pt_3']).to be nil
 
     account.users.each do |user|
-      expect(ActivityEvent).to receive(:create).with(
-        event: event_name,
-        user: user,
-        meta: {
-          account_id: account.id,
-          push_part: 'pt_3'
-        }
-      )
+      expect(ActivityEvent).to receive(:create)
+        .with(
+          event: event_name,
+          user: user,
+          meta: {
+            account_id: account.id,
+            push_part: 'pt_3'
+          }
+        )
+        .and_call_original
     end
 
     perform
@@ -80,23 +86,40 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
   it 'creates an activity event for joint accounts funded 30 days ago' do
     account.update(
       initially_funded_at: 30.days.ago.beginning_of_day + 5.hours,
-      account_type: 'joint',
-      first_direct_deposit_at: nil
+      account_type: 'joint'
     )
 
     account.users.each do |user|
-      expect(ActivityEvent).to receive(:create).with(
-        event: event_name,
-        user: user,
-        meta: {
-          account_id: account.id,
-          push_part: 'pt_4'
-        }
-      )
+      expect(ActivityEvent).to receive(:create)
+        .with(
+          event: event_name,
+          user: user,
+          meta: {
+            account_id: account.id,
+            push_part: 'pt_4'
+          }
+        )
+        .and_call_original
     end
+    perform
   end
 
   it 'creates an activity event for joint accounts funded 60 days ago' do
+    account.update(initially_funded_at: 60.days.ago, account_type: 'joint')
+
+    account.users.each do |user|
+      expect(ActivityEvent).to receive(:create)
+        .with(
+          event: event_name,
+          user: user,
+          meta: {
+            account_id: account.id,
+            push_part: 'pt_5'
+          }
+        )
+        .and_call_original
+    end
+    perform
   end
 
   after do
