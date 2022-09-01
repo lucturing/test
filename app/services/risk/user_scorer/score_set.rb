@@ -31,7 +31,7 @@ module Risk
       def scores
         @scores ||=
           source_data.merge(
-            has_kyc_data: true,
+            has_kyc_data: kyc_data.keys.present?,
             account_age_score: account_age_score,
             dispute_count: dispute_count,
             id_analytics_score: id_analytics_score,
