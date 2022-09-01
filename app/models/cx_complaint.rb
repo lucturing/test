@@ -29,6 +29,8 @@ class CxComplaint < ApplicationRecord
   scope :resolved, -> { where(status: 'resolved') }
   scope :unresolved, -> { where(status: 'pending') }
 
+  after_create :update_fraud
+
   FILTERS = %w[all resolved unresolved]
 
   def requester
@@ -37,5 +39,13 @@ class CxComplaint < ApplicationRecord
 
   def user_ids
     user_complaints.distinct(:user_id).pluck(:user_id)
+  end
+
+  def update_fraud
+    return unless tag.downcase.include?('dispute')
+    Notifications::Event.instrument(
+      Notifications::Event::FRAUD_DATA_UPDATE,
+      user_id: requester_id
+    )
   end
 end
