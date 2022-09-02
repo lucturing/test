@@ -52,6 +52,17 @@ describe Resolvers::PaginatedBills do
       end
 
       context 'with paid smart bills' do
+        let!(:bill) do
+          create(
+            :bill,
+            :skip_payment_creation,
+            creator: user,
+            account: account,
+            day_one: 1,
+            frequency: 'monthly',
+            starts_on: Date.current
+          )
+        end
         let!(:smart_bill_2) do
           create :bill,
                  :skip_payment_creation,
@@ -64,6 +75,9 @@ describe Resolvers::PaginatedBills do
         end
 
         let!(:paid_bp) { create :bill_payment, :paid, bill: smart_bill_2 }
+        let!(:unpaid_bp) do
+          create :bill_payment, due_date: 2.days.ago, bill: bill
+        end
 
         it 'returns all smart bills regardless' do
           expect(
@@ -79,6 +93,18 @@ describe Resolvers::PaginatedBills do
       end
 
       context 'with paid flex bills' do
+        let!(:flex_bill) do
+          create(
+            :bill,
+            :skip_payment_creation,
+            reserve_mode: :manual,
+            creator: user,
+            account: account,
+            day_one: 1,
+            frequency: 'monthly',
+            starts_on: Date.current
+          )
+        end
         let!(:flex_bill_2) do
           create :bill,
                  :skip_payment_creation,
@@ -95,6 +121,9 @@ describe Resolvers::PaginatedBills do
         end
 
         let!(:paid_bp) { create :bill_payment, :paid, bill: flex_bill_2 }
+        let!(:other_bp) do
+          create :bill_payment, due_date: 2.days.from_now, bill: flex_bill
+        end
 
         it 'returns all flex bills regardless' do
           expect(
