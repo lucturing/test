@@ -126,7 +126,7 @@ RSpec.describe Accounts::BalancePresenter do
            total_current_balance: 1200_00,
            total_balance: 1000_00,
            savings_balance: 850_00,
-           checking_balance: 150_00,
+           checking_balance: 130_00,
            available_checking_balance: 127_66,
            smart_reserve_balance: upcoming_bp.amount_in_cents,
            smart_reserve_target: upcoming_bp.amount_in_cents,
@@ -153,8 +153,9 @@ RSpec.describe Accounts::BalancePresenter do
   end
 
   describe '#checking_balance' do
-    it 'returns the difference between the available balance and the savings balance' do
-      expect(subject.checking_balance).to eq 150_00
+    it 'returns the difference between the available balance and the subaccount balances' do
+      expect(subject.checking_balance).to eq 150_00 -
+           bill_reserve.balance_in_cents
     end
   end
 
