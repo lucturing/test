@@ -22,7 +22,8 @@ module HiddenTemple
             &.token,
         sec_code: Transfer::DEFAULT_SEC_CODE,
         service: transfer.service,
-        direction: transfer.direction
+        direction: transfer.direction,
+        instructions: transfer.memo
       }
     end
 
