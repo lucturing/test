@@ -92,18 +92,14 @@ RSpec.describe Activity::Transactions::InterestPayout do
 
       context 'for joint account' do
         it 'returns the correct body' do
-          expect(
-            subject.body
-          ).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}\n"
+          expect(subject.body).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}"
         end
       end
 
       context 'for individual account' do
         before { account.update(account_type: 'individual') }
         it 'returns the correct body' do
-          expect(
-            subject.body
-          ).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}\n"
+          expect(subject.body).to eq "+ $1.23\n#{Date.today.strftime('%b %d')}"
         end
       end
     end
