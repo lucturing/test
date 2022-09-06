@@ -57,6 +57,24 @@ describe Resolvers::BillHistory do
         )
       end
 
+      context 'skipped bill payment & transaction in future' do
+        let!(:skipped_payment) do
+          create :bill_payment, :skipped, due_date: 2.days.from_now, bill: bill
+        end
+        let!(:paid_tx) do
+          paid_payment
+            .trans
+            .first
+            .tap { |tx| tx.update!(bank_timestamp: 2.days.from_now) }
+        end
+
+        it 'does not show skipped future bill payment, but does show skipped future transaction' do
+          expect(result.items).to contain_exactly(
+            BillHistoryItem.find_by(tran_id: paid_tx.id)
+          )
+        end
+      end
+
       context 'pagination' do
         let!(:old_paid) do
           3.times.map do |n|
