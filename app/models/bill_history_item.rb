@@ -7,7 +7,7 @@
 #  date            :datetime
 #  item_type       :text
 #  name            :string
-#  status          :string
+#  status          :text
 #  bill_id         :bigint
 #  bill_payment_id :bigint
 #  category_id     :integer
@@ -30,9 +30,11 @@ class BillHistoryItem < ApplicationRecord
           )
         }
   scope :for_pagination,
-        ->(timezone: nil) { bill_payment.past_due(timezone: timezone).or(tran) }
-  scope :tran, -> { where(item_type: TRANSACTION_TYPE) }
-  scope :bill_payment, -> { where(item_type: BILL_PAYMENT_TYPE) }
+        ->(timezone: nil) {
+          from_bill_payment.past_due(timezone: timezone).or(from_tran)
+        }
+  scope :from_tran, -> { where(item_type: TRANSACTION_TYPE) }
+  scope :from_bill_payment, -> { where(item_type: BILL_PAYMENT_TYPE) }
 
   def readonly?
     true

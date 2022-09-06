@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_09_06_165002) do
+ActiveRecord::Schema.define(version: 2022_09_06_171228) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2749,28 +2749,21 @@ ActiveRecord::Schema.define(version: 2022_09_06_165002) do
   SQL
   create_view "bill_history_items", sql_definition: <<-SQL
       SELECT b.id AS bill_id,
-      bp.id AS bill_payment_id,
+      tx.bill_payment_id,
       tx.id AS tran_id,
-      COALESCE(tx.id, bp.id) AS id,
+      tx.id,
+      'transaction'::text AS item_type,
+      tx.name,
+      tx.occurred_at AS date,
           CASE
-              WHEN (tx.id IS NULL) THEN 'bill_payment'::text
-              ELSE 'transaction'::text
-          END AS item_type,
-      COALESCE(tx.name, b.name) AS name,
-      COALESCE(tx.occurred_at, (bp.due_date)::timestamp without time zone) AS date,
-          CASE
-              WHEN (tx.id IS NOT NULL) THEN (
-              CASE
-                  WHEN (tx.pending IS TRUE) THEN 'pending'::text
-                  ELSE 'posted'::text
-              END)::character varying
-              ELSE bp.status
+              WHEN (tx.pending IS TRUE) THEN 'pending'::text
+              ELSE 'posted'::text
           END AS status,
-      COALESCE(tx.amount_in_cents, (bp.amount_in_cents)::bigint) AS amount_in_cents,
+      tx.amount_in_cents,
       tx.category_id,
       tx.owner_id,
       tx.subaccount_id
-     FROM (((bills b
+     FROM ((bills b
        LEFT JOIN subaccounts s ON (((s.bill_id = b.id) AND ((s.type)::text = 'BillReserve'::text))))
        LEFT JOIN LATERAL ( SELECT t.id,
               t.account_id,
@@ -2836,7 +2829,21 @@ ActiveRecord::Schema.define(version: 2022_09_06_165002) do
              FROM (trans t
                LEFT JOIN bill_payments tx_bp ON ((tx_bp.id = t.bill_payment_id)))
             WHERE ((tx_bp.bill_id = b.id) OR (t.subaccount_id = s.id))) tx ON (true))
-       LEFT JOIN bill_payments bp ON (((bp.bill_id = b.id) AND (tx.bill_payment_id <> bp.id) AND ((bp.status)::text = 'skipped'::text))))
-    ORDER BY COALESCE(tx.occurred_at, (bp.due_date)::timestamp without time zone) DESC;
+  UNION
+   SELECT b.id AS bill_id,
+      bp.id AS bill_payment_id,
+      NULL::bigint AS tran_id,
+      bp.id,
+      'bill_payment'::text AS item_type,
+      b.name,
+      bp.due_date AS date,
+      bp.status,
+      bp.amount_in_cents,
+      NULL::integer AS category_id,
+      bp.skipped_by_id AS owner_id,
+      NULL::integer AS subaccount_id
+     FROM (bills b
+       JOIN bill_payments bp ON (((bp.bill_id = b.id) AND ((bp.status)::text = 'skipped'::text))))
+    ORDER BY 7 DESC;
   SQL
 end
