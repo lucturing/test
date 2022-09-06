@@ -16,4 +16,14 @@
 #
 class RiskDatum < ApplicationRecord
   belongs_to :source, polymorphic: true
+
+  after_create :update_fraud
+
+  def update_fraud
+    return unless source_type == 'User'
+    Notifications::Event.instrument(
+      Notifications::Event::FRAUD_DATA_UPDATE,
+      user_id: source_id
+    )
+  end
 end

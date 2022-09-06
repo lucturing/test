@@ -113,7 +113,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
   describe '#body' do
     it 'returns the correct body for a debit' do
-      expect(subject.body).to eq <<~EOF
+      expect(subject.body).to eq <<~EOF.chomp
         Bojangles
         - $1.23
         #{Date.today.strftime('%b %d')}
@@ -122,7 +122,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
     it 'returns the correct body for a credit' do
       transaction.update(amount_in_cents: 123)
-      expect(subject.body).to eq <<~EOF
+      expect(subject.body).to eq <<~EOF.chomp
         Bojangles
         + $1.23
         #{Date.today.strftime('%b %d')}

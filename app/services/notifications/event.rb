@@ -14,6 +14,8 @@ module Notifications
     FEATURE_ADOPTION_LEVEL_UPDATED = 'team.feature_adoption_level.updated'
     BILL_RESERVE_UPDATED = 'bill_reserve.updated'
 
+    FRAUD_DATA_UPDATE = 'fraud.update'
+
     class << self
       def instrument(event_name, **payload)
         ActiveSupport::Notifications.instrument(event_name, payload)

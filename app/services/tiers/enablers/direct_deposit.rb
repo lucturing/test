@@ -19,11 +19,20 @@ module Tiers
           )
       end
 
+      def current_snapshot
+        @current_snapshot ||=
+          MonthlyAccountSnapshot.find_or_initialize_by(
+            account: obj,
+            month: tx.occurred_at.month,
+            year: tx.occurred_at.year
+          )
+      end
+
       def process
         return unless obj.is_a?(Account) && tx.present?
         return if snapshot.dd_payroll
 
-        new_enablement = !snapshot.dd_payroll
+        new_enablement = !current_snapshot.dd_payroll && !snapshot.dd_payroll
 
         begin
           update_snapshot

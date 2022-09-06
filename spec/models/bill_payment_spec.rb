@@ -604,6 +604,39 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           .to([Time.current])
       end
     end
+
+    context 'has related transfer' do
+      let!(:transfer) do
+        create :transfer,
+               :ach_credit,
+               source: bp,
+               creator: create(:user, :with_account)
+      end
+
+      it 'returns false if transfer could not be canceled' do
+        transfer.update(status: Transfer::SENT_STATUS, tp_id: 'tp_1234')
+        expect {
+          expect(bp.mark_skipped(skipped_by: user)).to be false
+        }.to_not change { transfer.reload.status }
+      end
+
+      it 'returns true if transfer could be canceled' do
+        expect { expect(bp.mark_skipped(skipped_by: user)).to be true }.to(
+          change { bp.reload.status }
+            .from(described_class::PENDING_STATUS)
+            .to(described_class::SKIPPED_STATUS)
+        )
+      end
+
+      it 'returns true if bp was already errored' do
+        bp.mark_errored(reason: 'I said so')
+        expect { expect(bp.mark_skipped(skipped_by: user)).to be true }.to(
+          change { bp.reload.status }
+            .from(described_class::ERROR_STATUS)
+            .to(described_class::SKIPPED_STATUS)
+        )
+      end
+    end
   end
 
   describe '#mark_unskipped' do

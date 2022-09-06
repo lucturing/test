@@ -10,11 +10,11 @@ module Accounts
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
 
-      # Update every account not updated in last 2 hours
+      # Update every account not updated in last 8 hours
       Account
         .not_demo
         .not_closed
-        .where('last_updated_at <= ?', 2.hours.ago)
+        .where('last_updated_at <= ?', 8.hours.ago)
         .order(:last_updated_at)
         .select(:id)
         .pluck(:id)

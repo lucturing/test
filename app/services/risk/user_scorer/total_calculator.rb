@@ -17,7 +17,7 @@ module Risk
         else
           v += 3
         end
-
+        v += scores.account_age_score
         v += scores.id_analytics_score
         v += scores.socure_30_score
         v += scores.sardine_user_score

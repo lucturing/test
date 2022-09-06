@@ -41,4 +41,10 @@
 class BillReserve < Subaccount
   PURPOSE = 'bill_reserve'
   belongs_to :bill
+
+  delegate :emoji, to: :bill
+
+  def nickname
+    bill.name
+  end
 end

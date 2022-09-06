@@ -17,5 +17,16 @@
 require 'rails_helper'
 
 RSpec.describe RiskDatum, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:user) { create(:user) }
+  let(:subject) { build(:risk_datum, source: user) }
+
+  describe '#update_fraud' do
+    it 'updates fraud notifs when created' do
+      expect(Notifications::Event).to receive(:instrument).with(
+        'fraud.update',
+        user_id: user.id
+      )
+      subject.save
+    end
+  end
 end
