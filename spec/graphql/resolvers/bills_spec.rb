@@ -9,6 +9,7 @@ describe Resolvers::Bills do
       :bill,
       creator: user,
       account: account,
+      reserve_mode: :smart,
       day_one: 1,
       frequency: 'monthly',
       starts_on: Date.current
@@ -59,12 +60,18 @@ describe Resolvers::Bills do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-        query bills($transactionId: ID) {
-          bills {
+        query bills($reserveMode: String, $transactionId: ID) {
+          bills(reserveMode: $reserveMode) {
             id
             emoji
             nextUnpaidDueDate
             reserveTargetInCents
+            billReserve {
+              id
+              nickname
+              emoji
+              balanceInCents
+            }
             associatableBillPayments(transactionId: $transactionId) {
               id
             }
@@ -72,7 +79,7 @@ describe Resolvers::Bills do
         }
       GRAPHQL
 
-    context 'bills type' do
+    context 'smart bills' do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
@@ -81,10 +88,44 @@ describe Resolvers::Bills do
             'id' => bill.id.to_s,
             'emoji' => bill.emoji,
             'reserveTargetInCents' => bill.amount_in_cents,
+            'billReserve' => nil,
             'nextUnpaidDueDate' =>
               bill.next_outstanding_bill_payment.due_date.iso8601,
             'associatableBillPayments' => [
               { 'id' => bill.associatable_bill_payments.first.id.to_s }
+            ]
+          }
+        )
+      end
+    end
+
+    context 'flex bills' do
+      let(:response) do
+        query(
+          query_string,
+          variables: {
+            reserve_mode: ::Bill.reserve_modes[:manual]
+          },
+          context: context
+        )
+      end
+
+      it 'should return the expected response' do
+        expect(response.data['bills']).to contain_exactly(
+          {
+            'id' => flex_bill.id.to_s,
+            'emoji' => flex_bill.emoji,
+            'reserveTargetInCents' => flex_bill.amount_in_cents,
+            'billReserve' => {
+              'id' => flex_bill.bill_reserve.id.to_s,
+              'nickname' => flex_bill.name,
+              'emoji' => flex_bill.emoji,
+              'balanceInCents' => 0
+            },
+            'nextUnpaidDueDate' =>
+              flex_bill.next_outstanding_bill_payment.due_date.iso8601,
+            'associatableBillPayments' => [
+              { 'id' => flex_bill.associatable_bill_payments.first.id.to_s }
             ]
           }
         )

@@ -109,5 +109,6 @@ module Types
     end
     field :schedule, [GraphQL::Types::ISO8601Date], null: true
     field :reserve_mode, String, null: true
+    field :bill_reserve, Types::BillReserveType, null: true
   end
 end
