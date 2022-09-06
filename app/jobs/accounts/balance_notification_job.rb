@@ -17,6 +17,7 @@ module Accounts
         User
           .joins(:accounts)
           .where(push_balance_updates: true, accounts: { closed_at: nil })
+          .distinct(:id)
           .find_each do |user|
             BalanceNotificationJob
               .set(

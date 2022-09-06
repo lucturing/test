@@ -108,11 +108,17 @@ class Bill < ApplicationRecord
   scope :active, -> { where(deleted_at: nil) }
   scope :liabilities,
         -> { where.not(source_id: nil).where(source_type: 'ExternalAccount') }
+
+  # TODO: Remove once we're ordering paginated bills by `position`
   scope :with_next_outstanding_bill_payment,
-        -> {
-          joins(:bill_payments).merge(
-            ::BillPayment.earliest(scope: ::BillPayment.outstanding)
-          )
+        ->(optional: false) {
+          if optional
+            joins(:bill_payments).merge(BillPayment.earliest)
+          else
+            joins(:bill_payments).merge(
+              BillPayment.earliest(scope: BillPayment.outstanding)
+            )
+          end
         }
 
   def active?

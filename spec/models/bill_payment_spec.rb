@@ -135,7 +135,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       create(
         :bill,
         :autopay,
-        reserve_mode: :smart,
+        reserve_mode: reserve_mode,
         creator: user,
         frequency: 'monthly',
         day_one: 10.days.from_now.mday,
@@ -148,6 +148,8 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     let(:amount_in_cents) { 100 }
 
     context 'smart bill' do
+      let(:reserve_mode) { :smart }
+
       context 'payment in reserve window' do
         let!(:preceding_payment) do
           create :bill_payment,
@@ -203,6 +205,58 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
         it 'returns 0' do
           expect(bp.reserved_in_cents).to eq(0)
+        end
+      end
+    end
+
+    context 'flex bill' do
+      let(:reserve_mode) { :manual }
+      let(:reserve) { bill.bill_reserve }
+
+      before { reserve.update(balance_in_cents: checking_balance) }
+
+      context 'payment in reserve window' do
+        let!(:preceding_payment) do
+          create :bill_payment,
+                 account: account,
+                 due_date: Date.current,
+                 amount_in_cents: 200,
+                 bill: bill
+        end
+
+        context 'subaccount balance - preceding bill payment amounts is sufficient' do
+          let(:checking_balance) { 1000 }
+
+          it 'returns the bill payments amounts in cents, less preceding' do
+            expect(preceding_payment.reserved_in_cents).to eq(200)
+            expect(bp.reserved_in_cents).to eq(100)
+          end
+        end
+
+        context 'subaccount balance - preceding bill payment amounts is too low for even one bill' do
+          let(:checking_balance) { 5 }
+
+          it 'returns the remainder of subaccount balance' do
+            expect(preceding_payment.reserved_in_cents).to eq(5)
+            expect(bp.reserved_in_cents).to eq(0)
+          end
+        end
+
+        context 'subaccount balance - preceding bill payment amounts is insufficient' do
+          let(:checking_balance) { 225 }
+
+          it 'returns the remainder of subaccount balance' do
+            expect(preceding_payment.reserved_in_cents).to eq(200)
+            expect(bp.reserved_in_cents).to eq(25)
+          end
+        end
+      end
+
+      context 'payment outside of reserve window' do
+        before { bp.update!(due_date: 15.days.from_now) }
+
+        it 'returns amount in cents if balance permits' do
+          expect(bp.reserved_in_cents).to eq(100)
         end
       end
     end
@@ -285,6 +339,44 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           expect(
             described_class.for_reserve_list(include_skipped: false)
           ).to contain_exactly(unpaid_in_window)
+        end
+      end
+    end
+
+    describe '#earliest' do
+      let!(:bill_1) { bill.() }
+      let!(:bill_2) { bill.() }
+      let!(:in_past) do
+        create :bill_payment, :paid, bill: bill_1, due_date: Date.yesterday
+      end
+      let!(:today_1) do
+        create :bill_payment, :skipped, bill: bill_1, due_date: Date.current
+      end
+      let!(:much_later) do
+        create :bill_payment, bill: bill_1, due_date: 6.months.from_now
+      end
+      let!(:just_one_bp) do
+        create :bill_payment, :paid, bill: bill_2, due_date: Date.yesterday
+      end
+
+      it 'returns the earliest due incomplete bill payment for a given bill' do
+        expect(bill_1.bill_payments.earliest).to contain_exactly(much_later)
+      end
+
+      context 'when additional scope is passed in' do
+        it 'returns the earliest due bill payment for a given bill in that scope' do
+          expect(
+            bill_1.bill_payments.earliest(scope: ::BillPayment.outstanding)
+          ).to contain_exactly(much_later)
+          expect(
+            bill_1.bill_payments.earliest(scope: ::BillPayment.skipped)
+          ).to contain_exactly(today_1)
+
+          expect(
+            bill_1.bill_payments.earliest(
+              scope: ::BillPayment.skipped.or(::BillPayment.outstanding)
+            )
+          ).to contain_exactly(much_later)
         end
       end
     end
@@ -510,6 +602,39 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           }
           .from([nil])
           .to([Time.current])
+      end
+    end
+
+    context 'has related transfer' do
+      let!(:transfer) do
+        create :transfer,
+               :ach_credit,
+               source: bp,
+               creator: create(:user, :with_account)
+      end
+
+      it 'returns false if transfer could not be canceled' do
+        transfer.update(status: Transfer::SENT_STATUS, tp_id: 'tp_1234')
+        expect {
+          expect(bp.mark_skipped(skipped_by: user)).to be false
+        }.to_not change { transfer.reload.status }
+      end
+
+      it 'returns true if transfer could be canceled' do
+        expect { expect(bp.mark_skipped(skipped_by: user)).to be true }.to(
+          change { bp.reload.status }
+            .from(described_class::PENDING_STATUS)
+            .to(described_class::SKIPPED_STATUS)
+        )
+      end
+
+      it 'returns true if bp was already errored' do
+        bp.mark_errored(reason: 'I said so')
+        expect { expect(bp.mark_skipped(skipped_by: user)).to be true }.to(
+          change { bp.reload.status }
+            .from(described_class::ERROR_STATUS)
+            .to(described_class::SKIPPED_STATUS)
+        )
       end
     end
   end

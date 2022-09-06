@@ -67,10 +67,14 @@ module Bills
           bill.source.bill_payment_id.nil?
       return unless need_to_backdate_source_trans
 
-      first_pmt = BillPayment.where(bill: bill).order(due_date: :desc).first
+      matched_pmt =
+        BillPayment.find_by(
+          bill: bill,
+          due_date: bill.source.occurred_at.to_date
+        )
 
-      if first_pmt.due_date.to_date == bill.source.occurred_at.to_date
-        bill.source.update(bill_payment_id: first_pmt.id)
+      if matched_pmt.present?
+        bill.source.update(bill_payment_id: matched_pmt.id)
       else
         bp =
           BillPayment.create(

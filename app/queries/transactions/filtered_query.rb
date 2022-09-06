@@ -7,7 +7,8 @@ module Transactions
                 :status,
                 :ownership,
                 :search,
-                :context
+                :context,
+                :include_archived
 
     STATUSES = %i[posted pending all]
 
@@ -18,7 +19,8 @@ module Transactions
       status: nil,
       ownership: nil,
       search: nil,
-      context: nil
+      context: nil,
+      include_archived: false
     )
       @user = user
       @from = from || 10.years.ago.beginning_of_day
@@ -27,6 +29,7 @@ module Transactions
       @ownership = ownership.present? ? ownership.to_sym : :all
       @search = search
       @context = context
+      @include_archived = include_archived
 
       unless @status.in? STATUSES
         raise Exception.new(
@@ -44,6 +47,8 @@ module Transactions
         elsif status == :pending
           base.pending
         end.where(display_date: from..to)
+
+      query = query.not_archived unless include_archived
 
       if search.present?
         possible_amount = search.include?('.') || search.include?('$')
@@ -96,7 +101,7 @@ module Transactions
           Tran.where(account_id: user.partner.accounts.pluck(:id))
         else
           Tran.none
-        end.not_archived
+        end
     end
   end
 end

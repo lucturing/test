@@ -1,7 +1,7 @@
 module Counterparties
   class RiskUpdater
     XFER_MIN_COUNT = 3
-    XFER_DAYS_AGO = -10
+    XFER_DAYS_AGO = -12
 
     attr_reader :counterparty
 

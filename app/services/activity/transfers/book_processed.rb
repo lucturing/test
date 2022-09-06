@@ -11,7 +11,7 @@ module Activity
 
       def process
         return false unless user.push_partner_alerts
-        return false unless transfer && transfer.internal_book? && goal
+        return false unless transfer && transfer.internal_book? && subaccount
         return false if transfer.creator.id == user.id
 
         alert =
@@ -20,7 +20,7 @@ module Activity
             title: title,
             subtitle: body,
             event: EVENT,
-            source: goal,
+            source: subaccount,
             meta: meta.merge(grouping: 'goals'),
             team: transfer.account.team
           )
@@ -32,16 +32,17 @@ module Activity
           event: EVENT,
           no_rollup: true,
           meta: {
-            id: goal.id,
-            team_id: goal.account.team&.id,
+            id: subaccount.id,
+            team_id: subaccount.account.team&.id,
             grouping: 'goals',
             alert_id: alert.id
           }
         ).create
       end
 
-      def goal
-        @goal ||= transfer.from_type == 'Goal' ? transfer.from : transfer.to
+      def subaccount
+        @subaccount ||=
+          transfer.from&.is_a?(Subaccount) ? transfer.from : transfer.to
       end
 
       def title

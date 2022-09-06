@@ -52,5 +52,15 @@ RSpec.describe Tiers::Enablers::DirectDeposit do
         .and_call_original
       subject.process
     end
+
+    it 'doesnt notify the owners if the account is currently on dd tier' do
+      account.monthly_account_snapshots.create(
+        month: tx.occurred_at.month,
+        year: tx.occurred_at.year,
+        dd_payroll: true
+      )
+
+      expect { subject.process }.to_not change(ActivityEvent, :count)
+    end
   end
 end

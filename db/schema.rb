@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_08_15_153724) do
+ActiveRecord::Schema.define(version: 2022_09_01_214903) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1449,6 +1449,8 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
     t.integer "ending_balance_in_cents", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "originated_from"
+    t.string "notes"
     t.index ["source_id", "source_type"], name: "index_ledger_items_on_source_id_and_source_type"
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
@@ -2280,9 +2282,11 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
     t.jsonb "status_timeline", default: [], null: false
     t.string "tp_card_id"
     t.boolean "zeta_ownership", default: false, null: false
+    t.bigint "bill_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
+    t.index ["bill_id"], name: "index_trans_on_bill_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["card_id"], name: "index_trans_on_card_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
@@ -2436,6 +2440,36 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["user_id"], name: "index_user_locations_on_user_id"
+  end
+
+  create_table "user_risk_scores", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "phone_number_score", default: 0, null: false
+    t.integer "id_analytics_score", default: 0, null: false
+    t.integer "socure_30_score", default: 0, null: false
+    t.integer "reason_code_score", default: 0, null: false
+    t.integer "sardine_user_score", default: 0, null: false
+    t.integer "dispute_count", default: 0, null: false
+    t.integer "total", default: 0, null: false
+    t.jsonb "raw", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "email_score"
+    t.string "risk", default: "high", null: false
+    t.boolean "has_kyc_data", default: false, null: false
+    t.integer "account_age_score", default: 0, null: false
+    t.boolean "phone_match", default: false, null: false
+    t.boolean "email_match", default: false, null: false
+    t.datetime "oldest_account_created_at"
+    t.integer "id_analytics_id_score"
+    t.decimal "socure_raw_score", precision: 5, scale: 5
+    t.text "socure_reasons", default: [], null: false, array: true
+    t.text "id_analytics_reasons", default: [], null: false, array: true
+    t.string "sardine_user_risk"
+    t.index ["has_kyc_data"], name: "index_user_risk_scores_on_has_kyc_data"
+    t.index ["risk"], name: "index_user_risk_scores_on_risk"
+    t.index ["total"], name: "index_user_risk_scores_on_total"
+    t.index ["user_id"], name: "index_user_risk_scores_on_user_id"
   end
 
   create_table "user_waitlists", force: :cascade do |t|
@@ -2604,7 +2638,7 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2666,7 +2700,7 @@ ActiveRecord::Schema.define(version: 2022_08_15_153724) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

@@ -6,6 +6,8 @@
 #  credit_amount_in_cents  :integer          default(0), not null
 #  debit_amount_in_cents   :integer          default(0), not null
 #  ending_balance_in_cents :integer          not null
+#  notes                   :string
+#  originated_from         :string
 #  source_type             :string           not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null

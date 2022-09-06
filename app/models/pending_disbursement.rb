@@ -88,7 +88,8 @@ class PendingDisbursement < ApplicationRecord
         source: tran,
         credit_amount_in_cents: 0,
         debit_amount_in_cents: amount_in_cents.abs,
-        ending_balance_in_cents: target.balance_in_cents - amount_in_cents.abs
+        ending_balance_in_cents: target.balance_in_cents - amount_in_cents.abs,
+        originated_from: 'PendingDisbursement#apply_to_subaccount'
       )
     else
       target.ledger_items.create(
@@ -96,7 +97,8 @@ class PendingDisbursement < ApplicationRecord
         credit_amount_in_cents: amount_in_cents.abs,
         debit_amount_in_cents: 0,
         ending_balance_in_cents:
-          target.reload.balance_in_cents + amount_in_cents.abs
+          target.reload.balance_in_cents + amount_in_cents.abs,
+        originated_from: 'PendingDisbursement#apply_to_subaccount'
       )
     end
   end

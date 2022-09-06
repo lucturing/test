@@ -4,12 +4,21 @@ RSpec.describe Transactions::FilteredQuery do
   let(:account) { create(:account) }
   let!(:relationship) do
     Relationship.create_couple(
-      user: account.users.first, partner: account.users.last
+      user: account.users.first,
+      partner: account.users.last
     )
   end
   let(:user) { account.users.first }
   let!(:pending) { create(:pending_tran, account: account) }
   let!(:posted) { create(:posted_tran, account: account) }
+  let!(:archived) do
+    create(
+      :posted_tran,
+      account: account,
+      archived_at: 1.hours.ago,
+      archived_reason: 'bologna'
+    )
+  end
   let!(:other_user_account) { create(:account) }
   let!(:other_user) { account.users.first }
   let!(:other_posted) { create(:posted_tran, account: other_user_account) }
@@ -26,7 +35,10 @@ RSpec.describe Transactions::FilteredQuery do
     it 'optionally takes from, to, and status args' do
       expect do
         described_class.new(
-          user: user, from: 1.month.ago, to: Time.now.utc, status: :pending
+          user: user,
+          from: 1.month.ago,
+          to: Time.now.utc,
+          status: :pending
         )
       end
     end
@@ -42,18 +54,29 @@ RSpec.describe Transactions::FilteredQuery do
 
       it 'returns the expected results for :posted status' do
         expect(
-          described_class.new(user: user, status: :posted).transactions.pluck(
-            :id
-          )
+          described_class
+            .new(user: user, status: :posted)
+            .transactions
+            .pluck(:id)
         ).to match_array [posted.id]
       end
 
       it 'returns the expected results for :pending status' do
         expect(
-          described_class.new(user: user, status: :pending).transactions.pluck(
-            :id
-          )
+          described_class
+            .new(user: user, status: :pending)
+            .transactions
+            .pluck(:id)
         ).to match_array [pending.id]
+      end
+
+      it 'returns all transactions including archived' do
+        expect(
+          described_class
+            .new(user: user, status: :all, include_archived: true)
+            .transactions
+            .pluck(:id)
+        ).to match_array [posted.id, pending.id, archived.id]
       end
     end
 
@@ -61,15 +84,18 @@ RSpec.describe Transactions::FilteredQuery do
       let(:category) do
         create(
           :category,
-          name: 'booyah', hashtag: '#Booyah', relationship: relationship
+          name: 'booyah',
+          hashtag: '#Booyah',
+          relationship: relationship
         )
       end
       it 'returns the expected results' do
         posted.update(category: category)
         expect(
-          described_class.new(user: user, search: '#Booyah').transactions.pluck(
-            :id
-          )
+          described_class
+            .new(user: user, search: '#Booyah')
+            .transactions
+            .pluck(:id)
         ).to eq [posted.id]
       end
     end

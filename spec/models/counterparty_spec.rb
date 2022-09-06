@@ -423,6 +423,28 @@ RSpec.describe Counterparty, type: :model do
     it 'returns true if there is a tp_id' do
       expect(cp.usable?).to eq true
     end
+
+    context 'for a check' do
+      let(:cp) do
+        create :counterparty,
+               :check,
+               creator: user,
+               city: 'Banktown',
+               postal_code: '12345',
+               state: 'DE',
+               street_line_1: '1 Bank Lane',
+               street_line_2: 'Floor 1'
+      end
+
+      it 'returns true if address is usable' do
+        expect(cp.usable?).to be true
+      end
+
+      it 'returns false if address is unusable' do
+        cp.update(postal_code: nil)
+        expect(cp.usable?).to be false
+      end
+    end
   end
 
   describe '#active?' do

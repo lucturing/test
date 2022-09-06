@@ -107,7 +107,7 @@ class Transfer < ApplicationRecord
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
   MEMO_LIMIT = 40
   NOTES_LIMIT = 400
-  HIGH_RISK_ACH_LIMIT_IN_CENTS = 500_00
+  HIGH_RISK_ACH_LIMIT_IN_CENTS = 200_00
 
   DEFAULT_SEC_CODE = 'web'
   ACH_AND_WIRE_COMPLETED_STATUS = [
@@ -456,6 +456,17 @@ class Transfer < ApplicationRecord
       h[:expired_at] = nil if completion_estimate > Date.today
       h
     end
+  end
+
+  def retryable_by_user?(user)
+    return false unless eligible_for_retry?
+    return false if from_internal_adjustment?
+    if from_type == 'Counterparty' &&
+         creator_id.in?(user.all_relationship_user_ids)
+      return false
+    end
+
+    tp_id.nil?
   end
 
   def eligible_for_retry?

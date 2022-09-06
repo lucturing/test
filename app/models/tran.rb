@@ -40,6 +40,7 @@
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
 #  account_id                   :integer          not null
+#  bill_id                      :bigint
 #  bill_payment_id              :integer
 #  card_event_id                :integer
 #  card_id                      :bigint
@@ -68,6 +69,7 @@
 #  index_trans_on_account_id                   (account_id)
 #  index_trans_on_archived_at                  (archived_at)
 #  index_trans_on_bank_timestamp               (bank_timestamp)
+#  index_trans_on_bill_id                      (bill_id)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
 #  index_trans_on_card_id                      (card_id)
 #  index_trans_on_category_id                  (category_id)
@@ -280,7 +282,7 @@ class Tran < ApplicationRecord
 
   def eligible_for_enrichment
     tp_id.present? && transfer_id.nil? && check_deposit_id.nil? &&
-      goal_id.nil? && tp_wire_id.nil? && category_editor_id.nil?
+      tp_wire_id.nil? && category_editor_id.nil?
   end
 
   def source_type
@@ -356,5 +358,10 @@ class Tran < ApplicationRecord
   def update_status_timeline
     self.status_timeline =
       Transactions::StatusTimeline::Deriver.new(tran: self).timeline
+  end
+
+  def tp_data
+    return nil unless tp_id
+    account.vault_client.transaction_api.get(id: tp_id)
   end
 end

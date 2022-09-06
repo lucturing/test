@@ -18,6 +18,7 @@ describe Mutations::CreateBill do
       account_id: account.id,
       starts_on: Date.current.iso8601,
       name: 'Verizon',
+      reserve_mode: 'manual',
       original_trans_id: trans.id,
       split_data: [
         { 'userId' => user.id.to_s, 'percentage' => 73 },
@@ -46,6 +47,7 @@ describe Mutations::CreateBill do
       it 'returns the expected bill if valid and persisted' do
         resp = subject.resolve(args)
         expect(resp.bill).to_not be_nil
+        expect(resp.bill.bill_reserve).to be_present
         expect(resp.errors).to be_empty
       end
 
@@ -127,6 +129,7 @@ describe Mutations::CreateBill do
         account_id: account.id,
         starts_on: Date.current.iso8601,
         name: 'Verizon',
+        reserve_mode: 'smart',
         original_trans_id: trans.id,
         split_data: [
           { 'userId' => user.id.to_s, 'percentage' => 73 },

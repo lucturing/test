@@ -29,8 +29,8 @@ module Accounts
           bill_reserve_balance: bill_reserve_balance,
           smart_reserve_balance: smart_reserve_balance,
           smart_reserve_target: smart_reserve_target,
-          manual_reserve_balance: manual_reserve_target,
-          manual_reserve_target: manual_reserve_balance,
+          manual_reserve_balance: manual_reserve_balance,
+          manual_reserve_target: manual_reserve_target,
           last_updated_at: account.last_balance_updates_at
         )
     end
@@ -48,6 +48,10 @@ module Accounts
       @goals ||= account.goals.active.includes(:ledger_items)
     end
 
+    def subaccounts
+      @subaccounts ||= account.subaccounts.active.includes(:ledger_items)
+    end
+
     def bill_reserves
       @bill_reserves ||=
         account.subaccounts.bill_reserve.active.includes(:ledger_items)
@@ -63,12 +67,16 @@ module Accounts
       @savings_balance ||= goals.sum(&:balance_in_cents) || 0
     end
 
+    def subaccount_balance
+      @subaccount_balance ||= subaccounts.sum(&:balance_in_cents) || 0
+    end
+
     def checking_balance
-      balance - savings_balance
+      balance - subaccount_balance
     end
 
     def available_checking_balance
-      checking_balance - bill_reserve_balance
+      checking_balance - smart_reserve_balance
     end
 
     def bill_reserve_balance
