@@ -63,7 +63,7 @@ module Activity
       end
 
       def body
-        body = <<~EOF
+        body = <<~EOF.chomp
         #{transaction.name}
         #{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}
         #{transaction.display_date.strftime('%b %d')}

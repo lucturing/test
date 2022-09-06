@@ -49,7 +49,7 @@ module Activity
             "Woohoo! Your status earned you 4x interest last month on Team #{transaction.account.team.name}'s account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{transaction.display_date.strftime('%b %d')}"
           end
         else
-          <<~EOF
+          <<~EOF.chomp
           #{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}
           #{transaction.display_date.strftime('%b %d')}
           EOF
