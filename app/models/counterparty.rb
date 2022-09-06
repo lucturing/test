@@ -129,6 +129,7 @@ class Counterparty < ApplicationRecord
             .where(risk_score: HIGH_RISK_SCORE, context: 'transfer')
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
+  scope :high_risk, -> { where(risk_score: HIGH_RISK_SCORE) }
 
   after_save :update_funding_options
   before_save :normalize_email

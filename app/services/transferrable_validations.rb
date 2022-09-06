@@ -67,11 +67,20 @@ module TransferrableValidations
       }
     end
 
-    # Get the most recent (by process on) transfer that is from the same source
-    # should include any that are hold, pending, or sent. disregard canceled, returned or error
-    last_sibling_transfer =
+    back_date =
+      date_range_to_sum =
+        BankingDaysFrom.new(
+          from: process_on.to_date,
+          days_to_add: Counterparties::RiskUpdater::XFER_DAYS_AGO,
+          historical: true
+        ).calculate
+
+    # Get the xfers in range that are from high risk sources
+    # disregard canceled, returned or error
+    high_risk_xfers =
       Transfer
-        .where(from: from)
+        .where(from: from.creator.counterparties.high_risk)
+        .where(process_on: 1.month.ago..Date.today)
         .where.not(
           status: [
             Transfer::CANCELED_STATUS,
@@ -79,11 +88,19 @@ module TransferrableValidations
             Transfer::RETURNED_STATUS
           ]
         )
-        .order(:process_on)
-        .last
+        .select do |xfer|
+          d = [
+            xfer.transaction_appeared_at&.to_date,
+            xfer.completion_estimate&.to_date,
+            xfer.processed_at&.to_date
+          ].compact.max
+          d >= back_date
+        end
 
     # If there isnt a sibling to this transfer, no need to validate date velocity
-    return unless last_sibling_transfer.present?
+    return unless high_risk_xfers.present?
+
+    last_sibling_transfer = high_risk_xfers.sort_by(&:process_on).last
 
     # in order of importance - if its sent & cleared takes priority
     # if its not cleared, then when the completion estimate is expected
@@ -93,7 +110,7 @@ module TransferrableValidations
         last_sibling_transfer.completion_estimate ||
         last_sibling_transfer.process_on
 
-    # the first day a subsequent transfer can be scheduled
+    # needs to go + days into the future
     next_eligible_date =
       BankingDaysFrom.new(
         from: date_to_factor,
@@ -101,9 +118,12 @@ module TransferrableValidations
         historical: true
       ).calculate
 
+    high_risk_sum = high_risk_xfers.sum(&:amount_in_cents)
+
     # if this transfers process on date (adjusted to business day) is before the
     # next eligibility date, raise an error.
-    if limit_check_date < next_eligible_date
+    if (high_risk_sum + amount_in_cents) >
+         Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
       @errors << {
         field: 'amount_in_cents',
         error:

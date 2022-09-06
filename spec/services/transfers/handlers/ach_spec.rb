@@ -167,7 +167,7 @@ RSpec.describe Transfers::Handlers::Ach do
           from: cp,
           to: account,
           service: 'standard',
-          amount_in_cents: 10_000,
+          amount_in_cents: 50_000,
           process_on: 8.days.ago,
           processed_at: 8.days.ago,
           status: 'sent',

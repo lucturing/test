@@ -106,7 +106,7 @@ module Transfers
 
           # no transfers can exist in pending, hold, or sent status
           # between this day of processing back to the 'safety range'
-          no_transfers_after_date =
+          good_funds_date =
             BankingDaysFrom.new(
               from: Date.today,
               days_to_add: Counterparties::RiskUpdater::XFER_DAYS_AGO,
@@ -117,9 +117,9 @@ module Transfers
           # within the safety exclusion range based on the latest date
           # that is used to determine the range - tx appeared date followed by
           # completion estimate, and processed at as a fallback.
-          too_close_xfers =
+          high_risk_xfers =
             Transfer
-              .where(from: counterparty)
+              .where(from: counterparty.creator.counterparties.high_risk)
               .where(process_on: 1.month.ago..Date.today)
               .where.not(
                 status: [
@@ -128,16 +128,18 @@ module Transfers
                   Transfer::RETURNED_STATUS
                 ]
               )
-              .where.not(id: transfer.id)
               .select do |xfer|
                 d = [
                   xfer.transaction_appeared_at&.to_date,
                   xfer.completion_estimate&.to_date,
                   xfer.processed_at&.to_date
                 ].compact.max
-                d >= no_transfers_after_date
+                d >= good_funds_date
               end
-          if too_close_xfers.present?
+          high_risk_sum = high_risk_xfers.sum(&:amount_in_cents)
+
+          if high_risk_xfers.present? &&
+               high_risk_sum > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
             cancel!(
               msg:
                 "Sorry, your linked #{counterparty.nickname || ''} account cannot be used to transfer funds at this time. Please contact your concierge for more information.",
