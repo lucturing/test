@@ -61,7 +61,6 @@ RSpec.describe Bill, :include_vault_client, type: :model do
 
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-
   let(:bill) do
     build(
       :bill,
@@ -72,6 +71,28 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       amount_in_cents: 12_345,
       starts_on: Date.current
     )
+  end
+
+  describe '#mark_fte_seen' do
+    it 'marks the proper FTE seen for a smart bill' do
+      expect do
+        create(:bill, creator: user, account: account, reserve_mode: :smart)
+      end.to(
+        change { user.reload.seen_ftes }
+          .from([])
+          .to([Bill::SMART_RESERVE_SETUP_FTE])
+      )
+    end
+
+    it 'marks the proper FTE seen for a flex bill' do
+      expect do
+        create(:bill, creator: user, account: account, reserve_mode: :manual)
+      end.to(
+        change { user.reload.seen_ftes }
+          .from([])
+          .to([Bill::FLEX_RESERVE_SETUP_FTE])
+      )
+    end
   end
 
   describe 'complex scopes' do

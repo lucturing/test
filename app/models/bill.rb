@@ -47,7 +47,8 @@
 class Bill < ApplicationRecord
   include Migratable
   include FeatureAdoptionLevelable
-  BILL_RESERVE_SETUP_FTE = 'billReserveSetup'
+  SMART_RESERVE_SETUP_FTE = 'billReserveSetup'
+  FLEX_RESERVE_SETUP_FTE = 'flexReserveSetup'
 
   FREQUENCY_OPTIONS = %w[
     onetime
@@ -139,7 +140,8 @@ class Bill < ApplicationRecord
 
   def mark_fte_seen
     # ensures both partners get the same experience once a bill has been created for a given account
-    users.each { |u| u.mark_fte_seen(BILL_RESERVE_SETUP_FTE) }
+    fte = smart_reserve? ? SMART_RESERVE_SETUP_FTE : FLEX_RESERVE_SETUP_FTE
+    users.each { |u| u.mark_fte_seen(fte) }
   end
 
   def unsynced_payment_fallback_amount_in_cents
