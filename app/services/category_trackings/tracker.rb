@@ -22,19 +22,20 @@ module CategoryTrackings
     end
 
     def process
-      unless user && user.features.include?('category_threshold_notif')
-        return false
-      end
-      if weekly_tracking
-        unless scoped_events_between(scope: 'week').count >= NOTIF_LIMIT
-          handle_weekly
-        end
-      end
-      if monthly_tracking
-        unless scoped_events_between(scope: 'month').count >= NOTIF_LIMIT
-          handle_monthly
-        end
-      end
+      return false
+      # unless user && user.features.include?('category_threshold_notif')
+      #   return false
+      # end
+      # if weekly_tracking
+      #   unless scoped_events_between(scope: 'week').count >= NOTIF_LIMIT
+      #     handle_weekly
+      #   end
+      # end
+      # if monthly_tracking
+      #   unless scoped_events_between(scope: 'month').count >= NOTIF_LIMIT
+      #     handle_monthly
+      #   end
+      # end
     end
 
     def handle_weekly
@@ -74,6 +75,9 @@ module CategoryTrackings
     def scoped_events_between(scope:)
       day1 = scope == 'week' ? this_week_range[0] : origin.beginning_of_month
       day2 = scope == 'week' ? this_week_range[1] : origin.end_of_month
+
+      # disabled
+      ActivityEvent.none
     end
 
     def week_groupings
