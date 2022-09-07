@@ -15,27 +15,13 @@ module Activity
 
         title = 'Team work makes the dream work'
 
-        alert =
-          Alert.create(
-            user: user,
-            title: title,
-            subtitle: body,
-            event: EVENT,
-            expires_at: 5.days.from_now
-          )
-
         PushNotifications::Creator.new(
           user: user,
           title: title,
           body: body,
           event: EVENT,
           no_rollup: true,
-          meta:
-            meta.merge(
-              grouping: 'overview',
-              alert_id: alert.id,
-              team_id: account&.team&.id
-            )
+          meta: meta.merge(grouping: 'overview', team_id: account&.team&.id)
         ).create
       end
 

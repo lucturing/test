@@ -15,23 +15,35 @@ module Activity
         return false unless account && team
         return false if team.accounts.select(&:is_vip).present?
 
-        params = {
+        title = 'Status Alert ⚠️'
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            meta: meta.merge(grouping: 'direct_deposit'),
+            expires_at: 2.weeks.from_now,
+            team: team
+          )
+
+        PushNotifications::Creator.new(
           user: user,
-          title: 'Status Alert ⚠️',
+          title: title,
+          body: body,
           event: EVENT,
           no_rollup: true,
           priority: 'high',
-          meta: meta.merge(grouping: 'direct_deposit')
-        }
+          meta: meta.merge(grouping: 'direct_deposit', alert_id: alert.id)
+        ).create
+      end
 
+      def body
         if account.individual?
-          params[:body] =
-            'Unfortunately you no longer have VIP benefits on your personal account. To regain access - resume qualifying direct deposits to your account.'
+          'Unfortunately you no longer have VIP benefits on your personal account. To regain access - resume qualifying direct deposits to your account.'
         else
-          params[:body] =
-            "Unfortunately Team #{team.name} no longer has VIP benefits. To regain access - resume qualifying direct deposits to your account."
+          "Unfortunately Team #{team.name} no longer has VIP benefits. To regain access - resume qualifying direct deposits to your account."
         end
-        PushNotifications::Creator.new(params).create
       end
 
       def process_async

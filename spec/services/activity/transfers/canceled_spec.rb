@@ -189,9 +189,5 @@ RSpec.describe Activity::Transfers::Canceled do
         }
       end
     end
-
-    it_behaves_like 'it creates a todo alert' do
-      let(:cta) { 'View transfer' }
-    end
   end
 end

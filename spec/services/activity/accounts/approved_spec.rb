@@ -42,13 +42,6 @@ RSpec.describe Activity::Accounts::Approved do
       expect(evt.target).to eq 'mixpanel'
     end
 
-    it_behaves_like 'an activity that creates an alert' do
-      let(:title) { 'Welcome to Team borksters 🎉' }
-      let(:body) do
-        "We can’t wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
-      end
-    end
-
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Welcome to Team borksters 🎉' }
       let(:body) do
@@ -56,7 +49,6 @@ RSpec.describe Activity::Accounts::Approved do
       end
       let(:meta) do
         {
-          :alert_id => alert.id,
           :grouping => 'messages',
           :team_id => account.team.id,
           'id' => account.id

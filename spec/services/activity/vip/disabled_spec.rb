@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Vip::Disabled do
   let!(:account) { create(:account, :with_team) }
@@ -31,6 +32,14 @@ RSpec.describe Activity::Vip::Disabled do
 
   describe '#process' do
     context 'joint account' do
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { 'Status Alert ⚠️' }
+        let(:body) { subject.body }
+        let(:meta) { event.meta.merge(grouping: 'direct_deposit') }
+        let(:team) { account.team }
+        let(:expires_at) { 2.weeks.from_now }
+      end
+
       it 'creates a push notification to the user' do
         creator =
           PushNotifications::Creator.new(
@@ -43,15 +52,15 @@ RSpec.describe Activity::Vip::Disabled do
         expect(PushNotifications::Creator).to receive(:new).with(
           user: user,
           title: 'Status Alert ⚠️',
-          body:
-            "Unfortunately Team #{account.team.name} no longer has VIP benefits. To regain access - resume qualifying direct deposits to your account.",
+          body: subject.body,
           event: 'vip_disabled',
           no_rollup: true,
           priority: 'high',
           meta: {
             'account_id' => account.id,
             'team_id' => account.team.id,
-            :grouping => 'direct_deposit'
+            :grouping => 'direct_deposit',
+            :alert_id => a_kind_of(Integer)
           }
         ).and_return creator
         subject.process
@@ -61,6 +70,14 @@ RSpec.describe Activity::Vip::Disabled do
 
   context 'individual account' do
     before { account.update(account_type: 'individual') }
+
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { 'Status Alert ⚠️' }
+      let(:body) { subject.body }
+      let(:meta) { event.meta.merge(grouping: 'direct_deposit') }
+      let(:team) { account.team }
+      let(:expires_at) { 2.weeks.from_now }
+    end
 
     it 'creates a push notification to the user' do
       creator =
@@ -74,15 +91,15 @@ RSpec.describe Activity::Vip::Disabled do
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: 'Status Alert ⚠️',
-        body:
-          'Unfortunately you no longer have VIP benefits on your personal account. To regain access - resume qualifying direct deposits to your account.',
+        body: subject.body,
         event: 'vip_disabled',
         no_rollup: true,
         priority: 'high',
         meta: {
           'account_id' => account.id,
           'team_id' => account.team.id,
-          :grouping => 'direct_deposit'
+          :grouping => 'direct_deposit',
+          :alert_id => a_kind_of(Integer)
         }
       ).and_return creator
       subject.process

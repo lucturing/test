@@ -1,7 +1,12 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::CardEvents::Decline do
+  let(:user_team) { create(:team) }
   let(:account) { create :account }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let(:user) { account.users.first }
   let!(:push_token) { create(:device_token, user: user) }
   let(:card) { create :card, account: account, user: user }
@@ -50,6 +55,19 @@ RSpec.describe Activity::CardEvents::Decline do
       subject.process
     end
 
+    context 'alert' do
+      before { card_event.update(decline_reason: 'nsf') }
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { subject.title }
+        let(:body) { subject.body }
+        let(:source) { card }
+        let(:meta) do
+          event.meta.merge(grouping: subject.grouping, reason: 'nsf')
+        end
+        let(:team) { user_team }
+      end
+    end
+
     it 'creates a push notification for the decline reason' do
       creator =
         PushNotifications::Creator.new(
@@ -66,7 +84,8 @@ RSpec.describe Activity::CardEvents::Decline do
         event: 'card_declined',
         no_rollup: true,
         meta: {
-          grouping: subject.grouping
+          grouping: subject.grouping,
+          alert_id: a_kind_of(Integer)
         },
         priority: 'high'
       ).and_return creator

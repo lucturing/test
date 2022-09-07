@@ -20,6 +20,17 @@ module Activity
           return
         end
 
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            source: transaction,
+            event: EVENT,
+            meta: meta.merge(grouping: 'transaction'),
+            team: transaction.account&.team
+          )
+
         if user.push_new_charges
           PushNotifications::Creator.new(
             user: user,
@@ -29,7 +40,8 @@ module Activity
             meta:
               meta.merge(
                 grouping: 'transaction',
-                team_id: transaction.account&.team&.id
+                team_id: transaction.account&.team&.id,
+                alert_id: alert.id
               ),
             no_rollup: true,
             priority: 'high'

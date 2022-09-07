@@ -8,21 +8,13 @@ module Activity
       end
 
       def process
-        alert =
-          Alert.create(user: user, title: title, subtitle: body, event: EVENT)
-
         PushNotifications::Creator.new(
           user: user,
           title: title,
           body: push_body,
           event: EVENT,
           no_rollup: true,
-          meta:
-            meta.merge(
-              grouping: 'messages',
-              alert_id: alert.id,
-              team_id: account&.team&.id
-            ),
+          meta: meta.merge(grouping: 'messages', team_id: account&.team&.id),
           priority: 'high'
         ).create
 

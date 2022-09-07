@@ -169,7 +169,9 @@ module Transfers
       if transfer.external_deposit? && transfer.status.in?(%w[pending sent]) &&
            transfer.tp_id.present? &&
            transfer.amount_in_cents > Tran::MICRODEPOSIT_THRESHOLD
-        transfer.involved_account.mark_first_ach_deposit_processed
+        transfer.involved_account.mark_first_ach_deposit_processed(
+          transfer: transfer
+        )
       end
 
       # enqueue bank books for immediate status updating - theyre close to real-time

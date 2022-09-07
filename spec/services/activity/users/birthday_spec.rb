@@ -28,8 +28,7 @@ RSpec.describe Activity::Users::Birthday do
         event: Activity::Users::Birthday::EVENT,
         no_rollup: true,
         meta: {
-          grouping: 'overview',
-          alert_id: a_kind_of(Integer)
+          grouping: 'overview'
         }
       ).and_return creator
       mail_obj = Mailchimp::Journeys.new(user: user, journey_name: 'birthday')
@@ -39,19 +38,6 @@ RSpec.describe Activity::Users::Birthday do
         journey_name: 'birthday'
       ).and_return mail_obj
       subject.process
-    end
-
-    it 'creates an alert for the user' do
-      Timecop.freeze do
-        expect { subject.process }.to change(Alert, :count).by(1)
-        a = user.reload.alerts.last
-        expect(a.title).to eq "Happy Birthday #{user.first_name}"
-        expect(
-          a.subtitle
-        ).to eq "And you thought we forgot. Here's to more cake! 🍰"
-        expect(a.event).to eq Activity::Users::Birthday::EVENT
-        expect(a.expires_at.to_i).to eq 7.days.from_now.to_i
-      end
     end
   end
 

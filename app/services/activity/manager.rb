@@ -24,7 +24,6 @@ module Activity
       card_unfrozen: Activity::Cards::Unfrozen,
       card_stolen: Activity::Cards::Stolen,
       card_attrition: Activity::Cards::Attrition,
-      category_tracking_warning: Activity::CategoryTrackings::ThresholdWarning,
       check_deposit_error: Activity::CheckDeposits::DepositError,
       check_deposit_pending: Activity::CheckDeposits::Pending,
       check_deposit_returned: Activity::CheckDeposits::ReturnedError,

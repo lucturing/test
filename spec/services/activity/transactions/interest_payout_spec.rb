@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transactions::InterestPayout do
   let(:account) { create(:account, :with_team) }
@@ -29,6 +30,14 @@ RSpec.describe Activity::Transactions::InterestPayout do
   before { allow(subject).to receive(:ia).at_least(1).times.and_return ia }
 
   describe '#process' do
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { subject.title }
+      let(:body) { subject.body }
+      let(:source) { transaction }
+      let(:meta) { event.meta.merge(grouping: 'transaction') }
+      let(:team) { account.team }
+    end
+
     it 'creates a push notification to the user' do
       creator =
         PushNotifications::Creator.new(
@@ -48,7 +57,8 @@ RSpec.describe Activity::Transactions::InterestPayout do
         meta: {
           'id' => transaction.id,
           :grouping => 'transaction',
-          :team_id => account.team.id
+          :team_id => account.team.id,
+          :alert_id => a_kind_of(Integer)
         }
       ).and_return creator
       subject.process

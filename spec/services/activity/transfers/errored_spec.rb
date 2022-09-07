@@ -90,9 +90,5 @@ RSpec.describe Activity::Transfers::Errored do
         }
       end
     end
-
-    it_behaves_like 'it creates a todo alert' do
-      let(:cta) { 'View transfer' }
-    end
   end
 end

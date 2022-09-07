@@ -9,12 +9,21 @@ RSpec.describe Activity::Transfers::FirstDepositProcessed do
   end
   let!(:user) { account.users.first }
 
+  let!(:transfer) do
+    create :transfer,
+           creator: user,
+           to: account,
+           from: create(:counterparty, creator: user),
+           amount_in_cents: 1000
+  end
+
   let(:event) do
     ActivityEvent.new(
       user: user,
       event: described_class::EVENT,
       meta: {
-        id: account.id
+        id: account.id,
+        transfer_id: transfer.id
       }
     )
   end
@@ -30,6 +39,7 @@ RSpec.describe Activity::Transfers::FirstDepositProcessed do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { "#{user.first_name} - You’re Making Money Moves" }
       let(:body) { 'Your first Zeta transfer is in progress 🙌' }
+      let(:source) { transfer }
       let(:meta) { event.meta.merge(grouping: 'transfers') }
       let(:team) { user_team }
     end
@@ -41,7 +51,8 @@ RSpec.describe Activity::Transfers::FirstDepositProcessed do
         event.meta.merge(
           alert_id: alert.id,
           grouping: 'transfers',
-          team_id: user_team.id
+          team_id: user_team.id,
+          transfer_id: transfer.id
         )
       end
       let(:priority) { 'high' }

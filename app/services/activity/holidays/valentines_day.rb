@@ -8,20 +8,12 @@ module Activity
       def process
         title = 'Happy Valentines Day ❤️'
         body = "Send #{user.partner&.first_name || 'your partner'} some love."
-        alert =
-          Alert.create(
-            user: user,
-            title: title,
-            subtitle: body,
-            event: EVENT,
-            expires_at: 2.days.from_now
-          )
+
         PushNotifications::Creator.new(
           user: user,
           title: title,
           body: body,
           event: EVENT,
-          meta: meta.merge(alert_id: alert.id),
           priority: 'high'
         ).create
       end

@@ -124,16 +124,6 @@ module Activity
               "Team #{p.account.team.name.possessive} balance is under $40. Top up your account."
             end
 
-          unless user.alerts.where(event: event).active.present?
-            Alert.create(
-              user: user,
-              title: title,
-              subtitle: body,
-              event: event,
-              team: p.account.team
-            )
-          end
-
           @push_events <<
             PushNotifications::Creator.new(
               user: user,
@@ -163,15 +153,7 @@ module Activity
             else
               "Is now a good time to add more funds to Team #{p.account.team.name.possessive} account?"
             end
-          unless user.alerts.where(event: event).active.present?
-            Alert.create(
-              user: user,
-              title: title,
-              subtitle: body,
-              event: event,
-              team: p.account.team
-            )
-          end
+
           @push_events <<
             PushNotifications::Creator.new(
               user: user,
@@ -237,11 +219,7 @@ module Activity
 
       def allow_send_for(event:, account:)
         counter = Caching::Counter.new(user, scope: "#{event}_#{account.id}")
-        return false if counter.count >= 3
-        last_alerted_at = user.alerts.where(event: EVENT).maximum(:created_at)
-        return true unless last_alerted_at # last alert is older than a week ago.
-
-        last_alerted_at < 1.week.ago
+        counter.count < 3
       end
     end
   end
