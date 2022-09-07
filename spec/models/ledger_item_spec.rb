@@ -39,7 +39,7 @@ RSpec.describe LedgerItem, type: :model do
       let(:message_handler) { double(:message_handler, do_stuff_with: nil) }
       let!(:subscriber) do
         Notifications::Event.subscribe(
-          Notifications::Event::GOAL_LEDGER_ITEM_SAVED
+          Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED
         ) { |payload| message_handler.do_stuff_with(payload.to_h) }
       end
       after { Notifications::Event.unsubscribe(subscriber) }
@@ -48,18 +48,22 @@ RSpec.describe LedgerItem, type: :model do
         it 'instruments an event for each subaccount owner' do
           ledger_item.update!(debit_amount_in_cents: 8_675_309)
 
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: ledger_item.id,
-            account_id: account.id,
-            user_id: user.id,
-            amount_changed?: true
-          ).once
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: ledger_item.id,
-            account_id: account.id,
-            user_id: partner.id,
-            amount_changed?: true
-          ).once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(
+              id: ledger_item.id,
+              account_id: account.id,
+              user_id: user.id,
+              amount_changed?: true
+            )
+            .once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(
+              id: ledger_item.id,
+              account_id: account.id,
+              user_id: partner.id,
+              amount_changed?: true
+            )
+            .once
         end
       end
 
@@ -69,18 +73,22 @@ RSpec.describe LedgerItem, type: :model do
         it 'instruments an event for each subaccount owner' do
           ledger_item.save!
 
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: ledger_item.id,
-            account_id: account.id,
-            user_id: user.id,
-            amount_changed?: true
-          ).once
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: ledger_item.id,
-            account_id: account.id,
-            user_id: partner.id,
-            amount_changed?: true
-          ).once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(
+              id: ledger_item.id,
+              account_id: account.id,
+              user_id: user.id,
+              amount_changed?: true
+            )
+            .once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(
+              id: ledger_item.id,
+              account_id: account.id,
+              user_id: partner.id,
+              amount_changed?: true
+            )
+            .once
         end
       end
     end

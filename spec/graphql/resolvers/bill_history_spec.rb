@@ -57,6 +57,16 @@ describe Resolvers::BillHistory do
         )
       end
 
+      context 'nothing in the history' do
+        let(:params) do
+          { bill_id: create(:bill, creator: user, account: account).id }
+        end
+
+        it 'returns an empty collection' do
+          expect(result.items).to eq []
+        end
+      end
+
       context 'skipped bill payment & transaction in future' do
         let!(:skipped_payment) do
           create :bill_payment, :skipped, due_date: 2.days.from_now, bill: bill

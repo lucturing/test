@@ -32,7 +32,9 @@ module Notifications
       end
     end
 
-    subscribe to: Notifications::Event::GOAL_LEDGER_ITEM_SAVED do |payload|
+    subscribe(
+      to: Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED
+    ) do |payload|
       if payload.amount_changed?
         trigger_accounts_update(payload.user_id, payload.account_id)
       end
