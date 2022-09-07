@@ -109,8 +109,7 @@ module Resolvers
       if filter == 'bill'
         bill = current_user.bills.find_by(id: bill_id)
         if bill
-          trans =
-            trans.where(bill_payment_id: BillPayment.where(bill_id: bill.id))
+          trans = trans.where(bill_payment: BillPayment.where(bill_id: bill.id))
         end
       end
 
