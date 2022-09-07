@@ -1,0 +1,29 @@
+module Resolvers
+  class PaginatedTransfers < BaseResolver
+    type Types::PaginatedTransfersType, null: true
+
+    argument :account_id, ID, required: true
+    argument :page, Integer, required: false
+    argument :per_page, Integer, required: false
+    argument :filter, Types::Enum::Transferrable, required: true
+
+    def resolve(account_id:, filter:, page: 1, per_page: 20)
+      return ::Transfer.none unless current_user
+
+      account = current_user.accounts.find_by(id: account_id)
+      user_ids = account.users.map(&:id)
+
+      base = ::Transfer.where(creator_id: user_ids, creator_type: 'User')
+
+      if filter == 'scheduled'
+        base.where(processed_at: nil).not_canceled
+      elsif filter == 'in_progress'
+        base
+          .where.not(processed_at: nil)
+          .where(status: ::Transfer::SENT_STATUS, transaction_appeared_at: nil)
+      elsif filter == 'historical'
+        base.processed.paginate(page: page, per_page: per_page)
+      end
+    end
+  end
+end
