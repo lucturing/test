@@ -1131,6 +1131,24 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.index ["user_id"], name: "index_email_logs_on_user_id"
   end
 
+  create_table "engagement_profiles", force: :cascade do |t|
+    t.string "source_type"
+    t.bigint "source_id"
+    t.integer "monthly_avg_card_spend", default: 0
+    t.integer "monthly_avg_tx_count", default: 0
+    t.integer "monthly_avg_bill_reserve", default: 0
+    t.integer "dd_tx_30_day_count", default: 0
+    t.integer "sent_wire_count", default: 0
+    t.integer "spend_from_tx_count", default: 0
+    t.integer "total_goal_amount", default: 0
+    t.datetime "first_vip_interest_paid_at"
+    t.integer "support_comment_30_day_count", default: 0
+    t.integer "card_decline_perc", default: 0
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source_type", "source_id"], name: "index_engagement_profiles_on_source"
+  end
+
   create_table "error_logs", force: :cascade do |t|
     t.integer "source_id"
     t.string "source_type"
