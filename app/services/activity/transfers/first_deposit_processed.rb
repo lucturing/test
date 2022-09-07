@@ -7,6 +7,10 @@ module Activity
         @account ||= user.accounts.find_by(id: meta['id'])
       end
 
+      def transfer
+        @transfer ||= Transfer.find_by(id: meta['transfer_id'])
+      end
+
       def title
         if account.joint?
           "#{user.first_name} - You’re Making Money Moves"
@@ -23,6 +27,7 @@ module Activity
             user: user,
             title: title,
             subtitle: body,
+            source: transfer,
             event: EVENT,
             meta: meta.merge(grouping: 'transfers'),
             team: account.team
@@ -37,6 +42,7 @@ module Activity
             meta:
               meta.merge(
                 grouping: 'transfers',
+                transfer_id: transfer.id,
                 alert_id: alert.id,
                 team_id: account.team&.id
               ),

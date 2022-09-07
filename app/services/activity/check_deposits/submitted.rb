@@ -19,16 +19,30 @@ module Activity
               .deliver
             if deposit.creator_id != u.id && u.push_partner_alerts
               title = "#{deposit.creator.first_name} deposited a check 🏦"
+              body =
+                "We'll let you know when it arrives (usually around 3 business days)."
+
+              alert =
+                Alert.create(
+                  user: user,
+                  title: title,
+                  subtitle: body,
+                  source: deposit,
+                  event: EVENT,
+                  meta: meta.merge(grouping: 'check_deposit'),
+                  team: deposit&.account&.team
+                )
+
               PushNotifications::Creator.new(
                 user: user,
                 title: title,
-                body:
-                  "We'll let you know when it arrives (usually around 3 business days).",
+                body: body,
                 event: EVENT,
                 meta:
                   meta.merge(
                     grouping: 'check_deposit',
-                    team_id: deposit&.account&.team&.id
+                    team_id: deposit&.account&.team&.id,
+                    alert_id: alert.id
                   )
               ).create
             end

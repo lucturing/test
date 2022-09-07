@@ -31,13 +31,13 @@ module Activity
           ).create
         end
 
-        if user.push_balance_updates
-          ::CategoryTrackings::Tracker.new(
-            user: user,
-            account: transaction.account,
-            category: transaction.category
-          ).process
-        end
+        # if user.push_balance_updates
+        #   ::CategoryTrackings::Tracker.new(
+        #     user: user,
+        #     account: transaction.account,
+        #     category: transaction.category
+        #   ).process
+        # end
       end
 
       def process_async

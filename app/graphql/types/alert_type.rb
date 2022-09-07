@@ -21,6 +21,11 @@ module Types
     field :source_type, String, null: true
     field :source, Types::Union::AlertSource, null: true
 
+    field :meta, String, null: true
+    def meta
+      object.meta&.to_json
+    end
+
     field :team_id, ID, null: true
     field :team, Types::TeamType, null: true
   end

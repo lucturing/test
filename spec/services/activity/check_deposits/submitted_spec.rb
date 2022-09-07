@@ -42,6 +42,16 @@ RSpec.describe Activity::CheckDeposits::Submitted do
       subject.process
     end
 
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { "#{sansa.first_name} deposited a check 🏦" }
+      let(:body) do
+        "We'll let you know when it arrives (usually around 3 business days)."
+      end
+      let(:source) { check_deposit }
+      let(:meta) { event.meta.merge(grouping: 'check_deposit') }
+      let(:team) { user_team }
+    end
+
     it 'triggers a push notification for the partner' do
       creator =
         PushNotifications::Creator.new(
@@ -60,7 +70,8 @@ RSpec.describe Activity::CheckDeposits::Submitted do
         meta: {
           'id' => check_deposit.id,
           :grouping => 'check_deposit',
-          :team_id => user_team.id
+          :team_id => user_team.id,
+          :alert_id => a_kind_of(Integer)
         }
       ).and_return creator
       subject.process

@@ -65,10 +65,6 @@ RSpec.describe Activity::Counterparties::Unlinked do
       expect(PushNotifications::Creator).to_not receive(:new)
       expect(subject.process).to eq false
     end
-
-    it_behaves_like 'it creates a todo alert' do
-      let(:cta) { 'Relink' }
-    end
   end
 
   describe '#process_async' do

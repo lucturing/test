@@ -14,6 +14,17 @@ module Activity
         return false unless transfer && transfer.internal_book? && subaccount
         return false if transfer.creator.id == user.id
 
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            source: subaccount,
+            meta: meta.merge(grouping: 'goals'),
+            team: transfer.account.team
+          )
+
         PushNotifications::Creator.new(
           user: user,
           title: title,
@@ -23,7 +34,8 @@ module Activity
           meta: {
             id: subaccount.id,
             team_id: subaccount.account.team&.id,
-            grouping: 'goals'
+            grouping: 'goals',
+            alert_id: alert.id
           }
         ).create
       end

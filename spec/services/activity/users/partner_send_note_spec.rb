@@ -36,25 +36,13 @@ RSpec.describe Activity::Users::PartnerSendNote do
   end
 
   describe '#process' do
-    it_behaves_like 'an activity that creates an alert' do
-      let(:title) { 'Team work makes the dream work' }
-      let(:body) do
-        "Zeta makes it easy to send #{user.partner.first_name} a note."
-      end
-      let(:expires_at) { 5.days.from_now }
-    end
-
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Team work makes the dream work' }
       let(:body) do
         "Zeta makes it easy to send #{user.partner.first_name} a note."
       end
       let(:meta) do
-        event.meta.merge(
-          alert_id: alert.id,
-          grouping: 'overview',
-          team_id: account.team.id
-        )
+        event.meta.merge(grouping: 'overview', team_id: account.team.id)
       end
       let(:no_rollup) { true }
       let(:team) { account.team }

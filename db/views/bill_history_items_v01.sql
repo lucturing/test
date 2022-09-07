@@ -10,7 +10,7 @@ SELECT
         ELSE 'transaction'
     END AS item_type,
     COALESCE(tx.name, b.name) AS "name",
-    COALESCE(tx.bank_timestamp,bp.due_date) AS "date",
+    COALESCE(tx.bank_timestamp, bp.due_date) AS "date",
     CASE 
         WHEN tx.id IS NOT NULL THEN (
             CASE WHEN tx.pending IS TRUE THEN 'pending' ELSE 'posted' END

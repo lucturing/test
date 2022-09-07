@@ -15,7 +15,7 @@ module Resolvers
       history =
         ::BillHistoryItem
           .where(bill: bill)
-          .past_due(timezone: current_user.timezone)
+          .for_pagination(timezone: current_user.timezone)
       items = history.paginate(page: page, per_page: per_page)
       total = history.count
 

@@ -620,14 +620,15 @@ class Account < ApplicationRecord
     update(virtual_cards_issued_at: Time.current)
   end
 
-  def mark_first_ach_deposit_processed
+  def mark_first_ach_deposit_processed(transfer:)
     return unless first_ach_deposit_processed_at.blank?
     update(first_ach_deposit_processed_at: Time.current)
     users.each do |u|
       Notifications::Event.instrument(
         Notifications::Event::FIRST_DEPOSIT_PROCESSED,
         user: u,
-        account: self
+        account: self,
+        transfer: transfer
       )
     end
   end

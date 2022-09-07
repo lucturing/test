@@ -8,20 +8,12 @@ module Activity
       def process
         title = "Happy #{Time.now.utc.year}"
         body = "Here's to a little extra 💵 in your pockets."
-        alert =
-          Alert.create(
-            user: user,
-            title: title,
-            subtitle: body,
-            event: EVENT,
-            expires_at: 4.days.from_now
-          )
+
         PushNotifications::Creator.new(
           user: user,
           title: title,
           body: body,
-          event: EVENT,
-          meta: meta.merge(alert_id: alert.id)
+          event: EVENT
         ).create
       end
 

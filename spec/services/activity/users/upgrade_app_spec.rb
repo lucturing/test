@@ -16,18 +16,10 @@ RSpec.describe Activity::Users::UpgradeApp do
     let(:title) { "📣  See what's new." }
     let(:body) { 'Tap to update your app and get the latest features.' }
 
-    it_behaves_like 'an activity that creates an alert'
-
     it_behaves_like 'an activity that creates a push notification' do
-      let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'upgrade_app')
-      end
+      let(:meta) { event.meta.merge(grouping: 'upgrade_app') }
       let(:priority) { 'high' }
       let(:no_rollup) { true }
-    end
-
-    it_behaves_like 'it creates a todo alert' do
-      let(:cta) { 'Upgrade' }
     end
   end
 

@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::BookProcessed do
   let(:account) { create(:account, team: create(:team)) }
@@ -9,7 +10,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
   let(:goal) do
     create(
       :goal,
-      creator: user,
+      creator: partner,
       user_ids: account.user_ids,
       nickname: 'My Goal'
     )
@@ -20,13 +21,13 @@ RSpec.describe Activity::Transfers::BookProcessed do
       from: account,
       to: goal,
       amount_in_cents: 12_345,
-      creator: user
+      creator: partner
     )
   end
 
   let(:event) do
     ActivityEvent.new(
-      user: partner,
+      user: user,
       event: 'book_transfer_processed',
       meta: {
         id: transfer.id
@@ -45,7 +46,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
 
     it 'returns false if the transfer isnt a book' do
       transfer.update(
-        from: create(:counterparty, creator: user),
+        from: create(:counterparty, creator: partner),
         provider: 'ach'
       )
       expect(PushNotifications::Creator).to_not receive(:new)
@@ -53,19 +54,19 @@ RSpec.describe Activity::Transfers::BookProcessed do
     end
 
     it 'returns false if the user doesnt have new charge notifs turned on' do
-      partner.update(push_partner_alerts: false)
+      user.update(push_partner_alerts: false)
       expect(PushNotifications::Creator).to_not receive(:new)
       expect(event.process).to eq false
     end
 
     context 'when the user wants to receive new charges' do
-      before { partner.update(push_partner_alerts: true) }
+      before { user.update(push_partner_alerts: true) }
 
       context 'book transfer to goal' do
         it 'sends a push notification with expected args' do
           pn =
             PushNotifications::Creator.new(
-              user: partner,
+              user: user,
               title: '',
               body: '',
               event: '',
@@ -73,7 +74,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
             )
           expect(pn).to receive(:create)
           expect(PushNotifications::Creator).to receive(:new).with(
-            user: partner,
+            user: user,
             title: 'New transfer to My Goal',
             body: "From Available to Spend \n$123.45",
             event: 'book_transfer_processed',
@@ -81,10 +82,19 @@ RSpec.describe Activity::Transfers::BookProcessed do
             meta: {
               id: goal.id,
               team_id: account.team.id,
-              grouping: 'goals'
+              grouping: 'goals',
+              alert_id: a_kind_of(Integer)
             }
           ).and_return pn
           subject.process
+        end
+
+        it_behaves_like 'an activity that creates an alert' do
+          let(:title) { 'New transfer to My Goal' }
+          let(:body) { "From Available to Spend \n$123.45" }
+          let(:source) { goal }
+          let(:meta) { event.meta.merge(grouping: 'goals') }
+          let(:team) { account.team }
         end
       end
 
@@ -95,13 +105,13 @@ RSpec.describe Activity::Transfers::BookProcessed do
             from: goal,
             to: account,
             amount_in_cents: 12_345,
-            creator: user
+            creator: partner
           )
         end
         it 'sends a push notification with expected args' do
           pn =
             PushNotifications::Creator.new(
-              user: partner,
+              user: user,
               title: '',
               body: '',
               event: '',
@@ -109,7 +119,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
             )
           expect(pn).to receive(:create)
           expect(PushNotifications::Creator).to receive(:new).with(
-            user: partner,
+            user: user,
             title: 'New transfer to Available to Spend',
             body: "From My Goal \n$123.45",
             event: 'book_transfer_processed',
@@ -117,10 +127,19 @@ RSpec.describe Activity::Transfers::BookProcessed do
             meta: {
               id: goal.id,
               team_id: account.team.id,
-              grouping: 'goals'
+              grouping: 'goals',
+              alert_id: a_kind_of(Integer)
             }
           ).and_return pn
           subject.process
+        end
+
+        it_behaves_like 'an activity that creates an alert' do
+          let(:title) { 'New transfer to Available to Spend' }
+          let(:body) { "From My Goal \n$123.45" }
+          let(:source) { goal }
+          let(:meta) { event.meta.merge(grouping: 'goals') }
+          let(:team) { account.team }
         end
       end
     end
