@@ -62,7 +62,7 @@ module Activity
               grouping: 'goals',
               alert_id: alert.id,
               goal_id: goal.id,
-              team_id: account.team.id
+              team_id: account.team&.id
             ),
           priority: 'high'
         ).create
