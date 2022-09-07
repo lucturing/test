@@ -45,6 +45,7 @@ class Types::QueryType < Types::BaseObject
   field :marqeta_token, resolver: Resolvers::MarqetaToken, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
   field :paginated_bills, resolver: Resolvers::PaginatedBills
+  field :paginated_transfers, resolver: Resolvers::PaginatedTransfers
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
   field :payment_completion_estimate,
         resolver: Resolvers::PaymentCompletionEstimate,

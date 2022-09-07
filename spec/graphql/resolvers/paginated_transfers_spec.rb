@@ -5,9 +5,6 @@ describe Resolvers::PaginatedTransfers do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:cp) { create(:counterparty, creator_id: user.id) }
-  let(:goal) do
-    create(:goal, account: account, user_ids: account.user_ids, creator: user)
-  end
 
   let!(:xfer) do
     create(
@@ -16,7 +13,20 @@ describe Resolvers::PaginatedTransfers do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      status: 'pending'
+      status: 'pending',
+      processed_at: nil
+    )
+  end
+
+  let!(:canceled_xfer) do
+    create(
+      :transfer,
+      from: cp,
+      to: account,
+      creator: user,
+      amount_in_cents: 12_000,
+      processed_at: 1.days.ago,
+      status: 'canceled'
     )
   end
 
@@ -39,102 +49,112 @@ describe Resolvers::PaginatedTransfers do
     context 'with an authenticated user' do
       context 'scheduled' do
         it 'returns all scheduled transfers' do
-          xfer.update(processed_at: nil)
           expect(
             subject.resolve(account_id: account.id, filter: 'scheduled')
           ).to eq [xfer]
         end
       end
+
+      context 'in_progress' do
+        it 'returns all in progress transfers' do
+          xfer.update(
+            processed_at: 1.minutes.ago,
+            transaction_appeared_at: nil,
+            status: ::Transfer::SENT_STATUS
+          )
+          expect(
+            subject.resolve(account_id: account.id, filter: 'in_progress')
+          ).to eq [xfer]
+        end
+      end
+
+      context 'historical' do
+        it 'returns all historical transfers' do
+          xfer.update(status: 'sent')
+          expect(
+            subject.resolve(account_id: account.id, filter: 'historical')
+          ).to eq [canceled_xfer, xfer]
+        end
+      end
     end
 
-    # describe 'integration' do
-    #   let(:query_string) { <<-GRAPHQL }
-    #       query transfers($includeAll: Boolean) {
-    #         transfers(includeAll: $includeAll) {
-    #           id
-    #           creator {
-    #             ... on User {
-    #               id
-    #             }
-    #           }
-    #           from {
-    #             ... on Account {
-    #               id
-    #             }
-    #             ... on Goal {
-    #               id
-    #             }
-    #             ... on Counterparty {
-    #               id
-    #             }
-    #           }
-    #           to {
-    #             ... on Account {
-    #               id
-    #             }
-    #             ... on Goal {
-    #               id
-    #             }
-    #             ... on Counterparty {
-    #               id
-    #             }
-    #           }
-    #           frequency
-    #           amountInCents
-    #           eligibleForRetry
-    #           billPayment {
-    #             id
-    #           }
-    #         }
-    #       }
-    #     GRAPHQL
+    describe 'integration' do
+      let(:query_string) { <<-GRAPHQL }
+          query paginatedTransfers($accountId: ID!, $filter: TransferFilterType!) {
+            paginatedTransfers(accountId: $accountId, filter: $filter) {
+              id
+              creator {
+                ... on User {
+                  id
+                }
+              }
+              from {
+                ... on Account {
+                  id
+                }
+                ... on Goal {
+                  id
+                }
+                ... on Counterparty {
+                  id
+                }
+              }
+              to {
+                ... on Account {
+                  id
+                }
+                ... on Goal {
+                  id
+                }
+                ... on Counterparty {
+                  id
+                }
+              }
+              frequency
+              amountInCents
+              eligibleForRetry
+              billPayment {
+                id
+              }
+            }
+          }
+        GRAPHQL
 
-    #   let(:response) do
-    #     query(query_string, variables: { include_all: true }, context: context)
-    #   end
+      let(:response) do
+        query(
+          query_string,
+          variables: {
+            account_id: account.id,
+            filter: 'scheduled'
+          },
+          context: context
+        )
+      end
 
-    #   it 'should return the expected response' do
-    #     expect(response.data['transfers']).to(
-    #       match_array(
-    #         [
-    #           {
-    #             'id' => xfer.id.to_s,
-    #             'creator' => {
-    #               'id' => xfer.creator_id.to_s
-    #             },
-    #             'from' => {
-    #               'id' => xfer.from.id.to_s
-    #             },
-    #             'to' => {
-    #               'id' => xfer.to.id.to_s
-    #             },
-    #             'frequency' => 'monthly',
-    #             'amountInCents' => xfer.amount_in_cents,
-    #             'eligibleForRetry' => false,
-    #             'billPayment' => {
-    #               'id' => xfer.source_id.to_s
-    #             }
-    #           },
-    #           {
-    #             'id' => book_xfer.id.to_s,
-    #             'creator' => {
-    #               'id' => xfer.creator_id.to_s
-    #             },
-    #             'from' => {
-    #               'id' => book_xfer.from.id.to_s
-    #             },
-    #             'to' => {
-    #               'id' => book_xfer.to.id.to_s
-    #             },
-    #             'frequency' => 'onetime',
-    #             'amountInCents' => book_xfer.amount_in_cents,
-    #             'eligibleForRetry' => false,
-    #             'billPayment' => nil
-    #           }
-    #         ]
-    #       )
-    #     )
-    #   end
-    # end
+      it 'should return the expected response' do
+        expect(response.data['paginatedTransfers']).to(
+          eq(
+            [
+              {
+                'id' => xfer.id.to_s,
+                'creator' => {
+                  'id' => xfer.creator_id.to_s
+                },
+                'from' => {
+                  'id' => xfer.from.id.to_s
+                },
+                'to' => {
+                  'id' => xfer.to.id.to_s
+                },
+                'amountInCents' => xfer.amount_in_cents,
+                'frequency' => 'onetime',
+                'eligibleForRetry' => false,
+                'billPayment' => nil
+              }
+            ]
+          )
+        )
+      end
+    end
   end
 end
