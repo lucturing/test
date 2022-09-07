@@ -159,14 +159,14 @@ RSpec.describe TransferMailer, type: :mailer do
       it 'renders the copy' do
         transfer_copy = details[transfer]
 
-        expected = <<~BODY.chomp
+        expected = <<~BODY.squish
         Hi #{user.first_name},
         This is a reminder that your scheduled recurring payment will be sent to the recipient tomorrow.
         #{transfer_copy}
         To view or cancel your payment, log in to the app.
         Cheers, Zeta Concierge
         BODY
-        expect(paragraphs).to eq expected
+        expect(paragraphs.squish).to eq expected
       end
     end
 
@@ -209,7 +209,7 @@ RSpec.describe TransferMailer, type: :mailer do
       end
 
       it 'renders the copy' do
-        expected = <<~BODY.chomp
+        expected = <<~BODY.squish
           Hi #{user.first_name},
           This is a reminder that your scheduled recurring payments will be sent to the recipients tomorrow.
           #{details[transfer]}
@@ -217,7 +217,7 @@ RSpec.describe TransferMailer, type: :mailer do
           To view or cancel your payment, log in to the app.
           Cheers, Zeta Concierge
         BODY
-        expect(paragraphs).to eq expected
+        expect(paragraphs.squish).to eq expected
       end
     end
   end
