@@ -22,7 +22,9 @@ module Resolvers
           .where.not(processed_at: nil)
           .where(status: ::Transfer::SENT_STATUS, transaction_appeared_at: nil)
       elsif filter == 'historical'
-        base.processed.paginate(page: page, per_page: per_page)
+        base
+          .where.not(status: ['hold', ::Transfer::PENDING_STATUS])
+          .paginate(page: page, per_page: per_page)
       end
     end
   end
