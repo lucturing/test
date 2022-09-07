@@ -68,12 +68,11 @@ module TransferrableValidations
     end
 
     back_date =
-      date_range_to_sum =
-        BankingDaysFrom.new(
-          from: process_on.to_date,
-          days_to_add: Counterparties::RiskUpdater::XFER_DAYS_AGO,
-          historical: true
-        ).calculate
+      BankingDaysFrom.new(
+        from: process_on.to_date,
+        days_to_add: Counterparties::RiskUpdater::XFER_DAYS_AGO,
+        historical: true
+      ).calculate
 
     # Get the xfers in range that are from high risk sources
     # disregard canceled, returned or error

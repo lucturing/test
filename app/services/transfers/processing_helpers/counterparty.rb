@@ -138,8 +138,7 @@ module Transfers
               end
           high_risk_sum = high_risk_xfers.sum(&:amount_in_cents)
 
-          if high_risk_xfers.present? &&
-               high_risk_sum > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
+          if high_risk_sum > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
             cancel!(
               msg:
                 "Sorry, your linked #{counterparty.nickname || ''} account cannot be used to transfer funds at this time. Please contact your concierge for more information.",
