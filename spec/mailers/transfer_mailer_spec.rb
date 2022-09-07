@@ -4,7 +4,9 @@ RSpec.describe TransferMailer, type: :mailer do
   let(:user) { create :user, :with_account }
   let(:account) { user.accounts.first }
   let(:body) { Nokogiri.HTML(mail.body.encoded) }
-  let(:paragraphs) { body.search('p').to_a.map(&:text).map(&:strip).join("\n") }
+  let(:paragraphs) do
+    body.search('p').to_a.map(&:text).map(&:strip).join(" \n")
+  end
   let(:details) do
     ->(xfer) do
       payment = Payment.new(payment: xfer)
@@ -17,6 +19,102 @@ RSpec.describe TransferMailer, type: :mailer do
         Est arrival date: #{payment.estimated_arrival_dates.from&.strftime('%m/%d/%Y')}—#{payment.estimated_arrival_dates.to&.strftime('%m/%d/%Y')}
         Frequency: #{payment.frequency.humanize.capitalize}
       COPY
+    end
+  end
+
+  describe '#counterparty_notification' do
+    let(:bill) do
+      create :bill,
+             :autopay,
+             :skip_payment_creation,
+             frequency: :weekly,
+             creator: user,
+             name: "Bob's Burglars",
+             counterparty: counterparty
+    end
+    let(:bill_payment) do
+      create :bill_payment,
+             account: account,
+             bill: bill,
+             amount_in_cents: 2500,
+             context: PaySomeone::Query::BILL_CONTEXT
+    end
+    let!(:transfer) do
+      create :transfer,
+             :ach_credit,
+             :paysomeone,
+             amount_in_cents: 2500,
+             source: bill_payment,
+             from: account,
+             to: counterparty,
+             creator: user
+    end
+    let(:mail) { described_class.counterparty_notification(transfer: transfer) }
+
+    context 'check' do
+      let(:counterparty) do
+        create :counterparty, :check, creator: user, email: 'bob@burg.er'
+      end
+      it 'renders the headers' do
+        expect(mail).to have_attributes(
+          subject: 'Your payment is on the way.',
+          to: [counterparty.delivery_email],
+          from: ['hello@askzeta.com']
+        )
+      end
+
+      it 'renders the copy' do
+        expected = <<~BODY.squish
+        Hi #{counterparty.name},
+        We will be sending you a check on behalf of a Zeta user.
+        From: #{user.name}
+        Amount: $25.00
+        If you have any questions about this check, please reply to 
+        this email or contact #{user.first_name} directly.
+        Cheers,
+        #{user.name} via Zeta
+        Zeta is a financial institution focused on helping families thrive.
+        You can learn more about us at www.askzeta.com
+        BODY
+
+        expect(paragraphs.squish).to eq expected
+      end
+    end
+
+    context 'wire' do
+      let(:counterparty) do
+        create :counterparty, :wire, creator: user, email: 'bob@burg.er'
+      end
+
+      it 'renders the headers' do
+        expect(mail).to have_attributes(
+          subject: 'Your payment is on the way.',
+          to: [counterparty.delivery_email],
+          from: ['hello@askzeta.com']
+        )
+      end
+
+      it 'renders the copy' do
+        expected = <<~BODY.squish
+        Hi #{counterparty.name},
+        We will be sending you a transfer on behalf of a Zeta user.
+        From: #{user.name}
+        Amount: $25.00
+        If you have any questions about this transfer, please reply to 
+        this email or contact #{user.first_name} directly.
+        Cheers,
+        #{user.name} via Zeta
+        Zeta is a financial institution focused on helping families thrive.
+        You can learn more about us at www.askzeta.com
+        BODY
+
+        expect(paragraphs.squish).to eq expected
+      end
+
+      it 'renders the memo if provided' do
+        transfer.update!(memo: 'Hi mom!')
+        expect(paragraphs.squish).to include('Memo: Hi mom!')
+      end
     end
   end
 
