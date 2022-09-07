@@ -13,7 +13,10 @@ module Resolvers
       account = current_user.accounts.find_by(id: account_id)
       user_ids = account.users.map(&:id)
 
-      base = ::Transfer.where(creator_id: user_ids, creator_type: 'User')
+      base =
+        ::Transfer
+          .where(creator_id: user_ids, creator_type: 'User')
+          .order(created_at: :desc)
 
       if filter == 'scheduled'
         base.where(processed_at: nil).not_canceled
