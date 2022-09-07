@@ -87,7 +87,7 @@ module Resolvers
       if subaccount_id &&
            current_user.subaccounts.where(id: subaccount_id).exists?
         filter = 'subaccount'
-      elsif bill_id && current_user.bills.exists?(id: args[:bill_id])
+      elsif args[:bill_id] && current_user.bills.exists?(id: args[:bill_id])
         filter = 'bill'
       end
 
@@ -107,7 +107,7 @@ module Resolvers
       trans = trans.where(subaccount_id: subaccount_id) if filter ==
         'subaccount'
       if filter == 'bill'
-        bill = current_user.bills.find_by(id: bill_id)
+        bill = current_user.bills.find_by(id: args[:bill_id])
         if bill
           trans = trans.where(bill_payment: BillPayment.where(bill_id: bill.id))
         end
