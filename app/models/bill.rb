@@ -102,9 +102,10 @@ class Bill < ApplicationRecord
   validates_presence_of :counterparty, :from, if: :autopay?
 
   after_create :create_upcoming_payments
-  after_save :update_bill_reserve if :saved_change_to_reserve_mode?
+  after_save :update_bill_reserve, if: :saved_change_to_reserve_mode?
   after_save :mark_fte_seen
-  after_save :instrument_bill_reserve_update if :saved_change_to_deleted_at?
+  after_save :instrument_bill_reserve_update,
+             if: :should_instrument_bill_reserve_update?
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :active, -> { where(deleted_at: nil) }
@@ -320,5 +321,9 @@ class Bill < ApplicationRecord
       Notifications::Event::BILL_RESERVE_UPDATED,
       account_id: account_id
     )
+  end
+
+  def should_instrument_bill_reserve_update?
+    saved_change_to_deleted_at? || saved_change_to_reserve_mode?
   end
 end
