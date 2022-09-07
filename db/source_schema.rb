@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_09_06_171228) do
+ActiveRecord::Schema.define(version: 2022_09_07_183612) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2749,102 +2749,115 @@ ActiveRecord::Schema.define(version: 2022_09_06_171228) do
     ORDER BY raw_numbers."Application Started" DESC;
   SQL
   create_view "bill_history_items", sql_definition: <<-SQL
-      SELECT b.id AS bill_id,
-      tx.bill_payment_id,
-      tx.id AS tran_id,
-      tx.id,
-      'transaction'::text AS item_type,
-      tx.name,
-      tx.occurred_at AS date,
-          CASE
-              WHEN (tx.pending IS TRUE) THEN 'pending'::text
-              ELSE 'posted'::text
-          END AS status,
-      tx.amount_in_cents,
-      tx.category_id,
-      tx.owner_id,
-      tx.subaccount_id
-     FROM ((bills b
-       LEFT JOIN subaccounts s ON (((s.bill_id = b.id) AND ((s.type)::text = 'BillReserve'::text))))
-       LEFT JOIN LATERAL ( SELECT t.id,
-              t.account_id,
-              t.occurred_at,
-              t.amount_in_cents,
-              t.name,
-              t.description,
-              t.created_at,
-              t.updated_at,
-              t.pending,
-              t.tp_id,
-              t.fingerprint,
-              t.tp_ach_id,
-              t.transfer_id,
-              t.account_balance_in_cents,
-              t.tp_wire_id,
-              t.tp_check_id,
-              t.check_number,
-              t.tp_type,
-              t.wire,
-              t.subaccount_id,
-              t.processed_data_at,
-              t.processed_notifications_at,
-              t.code,
-              t.display_date,
-              t.check_deposit_id,
-              t.original_category,
-              t.original_name,
-              t.vendor_matcher_id,
-              t.merchant_hold_expires_at,
-              t.category_id,
-              t.category_editor_id,
-              t.name_editor_id,
-              t.tp_billpay_payment_id,
-              t.bill_payment_id,
-              t.original_description,
-              t.direct_deposit,
-              t.type_source,
-              t.spend_from_editor_id,
-              t.tp_book_id,
-              t.parent_id,
-              t.hold_released_at,
-              t.release_hold_on,
-              t.archived_at,
-              t.archived_reason,
-              t.external_trace_id,
-              t.extended_timestamp,
-              t.related_transfer_ids,
-              t.card_event_id,
-              t.owner_id,
-              t.recurring_transfer_frequency,
-              t.clearance_processed_at,
-              t.bank_timestamp,
-              t.interest,
-              t.tp_issued_check_id,
-              t.internal_adjustment,
-              t.merchant_location,
-              t.card_id,
-              t.status_timeline,
-              t.tp_card_id,
-              t.zeta_ownership,
-              t.bill_id
-             FROM (trans t
-               LEFT JOIN bill_payments tx_bp ON ((tx_bp.id = t.bill_payment_id)))
-            WHERE ((tx_bp.bill_id = b.id) OR (t.subaccount_id = s.id))) tx ON (true))
-  UNION
-   SELECT b.id AS bill_id,
-      bp.id AS bill_payment_id,
-      NULL::bigint AS tran_id,
-      bp.id,
-      'bill_payment'::text AS item_type,
-      b.name,
-      bp.due_date AS date,
-      bp.status,
-      bp.amount_in_cents,
-      NULL::integer AS category_id,
-      bp.skipped_by_id AS owner_id,
-      NULL::integer AS subaccount_id
-     FROM (bills b
-       JOIN bill_payments bp ON (((bp.bill_id = b.id) AND ((bp.status)::text = 'skipped'::text))))
-    ORDER BY 7 DESC;
+      SELECT history.bill_id,
+      history.bill_payment_id,
+      history.tran_id,
+      history.id,
+      history.item_type,
+      history.name,
+      history.date,
+      history.status,
+      history.amount_in_cents,
+      history.category_id,
+      history.owner_id,
+      history.subaccount_id
+     FROM ( SELECT b.id AS bill_id,
+              tx.bill_payment_id,
+              tx.id AS tran_id,
+              tx.id,
+              'transaction'::text AS item_type,
+              tx.name,
+              tx.occurred_at AS date,
+                  CASE
+                      WHEN (tx.pending IS TRUE) THEN 'pending'::text
+                      ELSE 'posted'::text
+                  END AS status,
+              tx.amount_in_cents,
+              tx.category_id,
+              tx.owner_id,
+              tx.subaccount_id
+             FROM ((bills b
+               LEFT JOIN subaccounts s ON (((s.bill_id = b.id) AND ((s.type)::text = 'BillReserve'::text))))
+               LEFT JOIN LATERAL ( SELECT t.id,
+                      t.account_id,
+                      t.occurred_at,
+                      t.amount_in_cents,
+                      t.name,
+                      t.description,
+                      t.created_at,
+                      t.updated_at,
+                      t.pending,
+                      t.tp_id,
+                      t.fingerprint,
+                      t.tp_ach_id,
+                      t.transfer_id,
+                      t.account_balance_in_cents,
+                      t.tp_wire_id,
+                      t.tp_check_id,
+                      t.check_number,
+                      t.tp_type,
+                      t.wire,
+                      t.subaccount_id,
+                      t.processed_data_at,
+                      t.processed_notifications_at,
+                      t.code,
+                      t.display_date,
+                      t.check_deposit_id,
+                      t.original_category,
+                      t.original_name,
+                      t.vendor_matcher_id,
+                      t.merchant_hold_expires_at,
+                      t.category_id,
+                      t.category_editor_id,
+                      t.name_editor_id,
+                      t.tp_billpay_payment_id,
+                      t.bill_payment_id,
+                      t.original_description,
+                      t.direct_deposit,
+                      t.type_source,
+                      t.spend_from_editor_id,
+                      t.tp_book_id,
+                      t.parent_id,
+                      t.hold_released_at,
+                      t.release_hold_on,
+                      t.archived_at,
+                      t.archived_reason,
+                      t.external_trace_id,
+                      t.extended_timestamp,
+                      t.related_transfer_ids,
+                      t.card_event_id,
+                      t.owner_id,
+                      t.recurring_transfer_frequency,
+                      t.clearance_processed_at,
+                      t.bank_timestamp,
+                      t.interest,
+                      t.tp_issued_check_id,
+                      t.internal_adjustment,
+                      t.merchant_location,
+                      t.card_id,
+                      t.status_timeline,
+                      t.tp_card_id,
+                      t.zeta_ownership,
+                      t.bill_id
+                     FROM (trans t
+                       LEFT JOIN bill_payments tx_bp ON ((tx_bp.id = t.bill_payment_id)))
+                    WHERE ((tx_bp.bill_id = b.id) OR (t.subaccount_id = s.id))) tx ON (true))
+          UNION
+           SELECT b.id AS bill_id,
+              bp.id AS bill_payment_id,
+              NULL::bigint AS tran_id,
+              bp.id,
+              'bill_payment'::text AS item_type,
+              b.name,
+              bp.due_date AS date,
+              bp.status,
+              bp.amount_in_cents,
+              NULL::integer AS category_id,
+              bp.skipped_by_id AS owner_id,
+              NULL::integer AS subaccount_id
+             FROM (bills b
+               JOIN bill_payments bp ON (((bp.bill_id = b.id) AND ((bp.status)::text = 'skipped'::text))))
+    ORDER BY 7 DESC) history
+    WHERE (history.id IS NOT NULL);
   SQL
 end
