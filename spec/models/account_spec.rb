@@ -43,6 +43,7 @@
 #  mask                                      :integer
 #  name                                      :string
 #  nickname                                  :string           default("Available to Spend"), not null
+#  notification_meta                         :jsonb            not null
 #  pause_source_updates                      :boolean          default(FALSE)
 #  possible_close_date                       :date
 #  product_code                              :string           default("personal_checking"), not null

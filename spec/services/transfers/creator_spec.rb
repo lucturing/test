@@ -607,7 +607,7 @@ RSpec.describe Transfers::Creator do
             to_id: account.id,
             service: 'standard',
             amount_in_cents: amount_in_cents,
-            process_on: Transfers::Processor.next_standard_time.iso8601
+            process_on: Transfers::Processor.next_standard_time.to_date.iso8601
           }
         end
 
@@ -668,7 +668,7 @@ RSpec.describe Transfers::Creator do
                 expected_future_date =
                   BankingDaysFrom.new(
                     from: existing.completion_estimate,
-                    days_to_add: 13
+                    days_to_add: 14
                   ).calculate
                 data[:process_on] = expected_future_date
 

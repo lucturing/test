@@ -35,6 +35,7 @@ module Activity
       counterparty_unlinked: Activity::Counterparties::Unlinked,
       create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
       deposit_posted: Activity::Transfers::DepositPosted,
+      direct_deposit_reminder: Activity::Accounts::DirectDeposit::Reminder,
       external_account_unlinked: Activity::ExternalAccounts::Unlinked,
       first_ach_deposit_funds_available:
         Activity::Transfers::FirstDepositFundsAvailable,
