@@ -1,6 +1,6 @@
 module Resolvers
   class PaginatedTransfers < BaseResolver
-    type Types::PaginatedTransfersType, null: true
+    type [Types::TransferType], null: true
 
     argument :account_id, ID, required: true
     argument :page, Integer, required: false
