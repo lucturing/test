@@ -88,12 +88,11 @@ module TransferrableValidations
           ]
         )
         .select do |xfer|
-          d = [
+          [
             xfer.transaction_appeared_at&.to_date,
             xfer.completion_estimate&.to_date,
             xfer.processed_at&.to_date
-          ].compact.max
-          d >= back_date
+          ].compact.max >= back_date
         end
 
     # If there isnt a sibling to this transfer, no need to validate date velocity
