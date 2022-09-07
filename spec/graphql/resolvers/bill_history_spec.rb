@@ -57,6 +57,24 @@ describe Resolvers::BillHistory do
         )
       end
 
+      context 'skipped bill payment & transaction in future' do
+        let!(:skipped_payment) do
+          create :bill_payment, :skipped, due_date: 2.days.from_now, bill: bill
+        end
+        let!(:paid_tx) do
+          paid_payment
+            .trans
+            .first
+            .tap { |tx| tx.update!(occurred_at: 2.days.from_now) }
+        end
+
+        it 'does not show skipped future bill payment, but does show skipped future transaction' do
+          expect(result.items).to contain_exactly(
+            BillHistoryItem.find_by(tran_id: paid_tx.id)
+          )
+        end
+      end
+
       context 'pagination' do
         let!(:old_paid) do
           3.times.map do |n|
@@ -76,37 +94,24 @@ describe Resolvers::BillHistory do
           end
         end
 
-        it 'can be paginated', :aggregate_errors do
-          expect(
-            subject.resolve(bill_id: bill.id, page: 1, per_page: 4)
-          ).to have_attributes(
-            page: 1,
-            per_page: 4,
-            total: 8,
-            items:
-              a_collection_containing_exactly(
-                BillHistoryItem.find_by(tran_id: paid_tx.id),
-                BillHistoryItem.find_by(bill_payment_id: skipped_payment.id),
-                BillHistoryItem.find_by(tran_id: old_paid.first.trans.first.id),
-                BillHistoryItem.find_by(bill_payment_id: old_skipped.first.id)
-              )
+        it 'can be paginated' do
+          page_1 = subject.resolve(bill_id: bill.id, page: 1, per_page: 4)
+          expect(page_1).to have_attributes(page: 1, per_page: 4, total: 8)
+          expect(page_1.items).to contain_exactly(
+            BillHistoryItem.find_by(tran_id: paid_tx.id),
+            BillHistoryItem.find_by(bill_payment_id: skipped_payment.id),
+            BillHistoryItem.find_by(tran_id: old_paid.first.trans.first.id),
+            BillHistoryItem.find_by(bill_payment_id: old_skipped.first.id)
           )
 
-          expect(
-            subject.resolve(bill_id: bill.id, page: 2, per_page: 4)
-          ).to have_attributes(
-            page: 2,
-            per_page: 4,
-            total: 8,
-            items:
-              a_collection_containing_exactly(
-                BillHistoryItem.find_by(
-                  tran_id: old_paid.second.trans.first.id
-                ),
-                BillHistoryItem.find_by(bill_payment_id: old_skipped.second.id),
-                BillHistoryItem.find_by(tran_id: old_paid.third.trans.first.id),
-                BillHistoryItem.find_by(bill_payment_id: old_skipped.third.id)
-              )
+          page_2 = subject.resolve(bill_id: bill.id, page: 2, per_page: 4)
+          expect(page_2).to have_attributes(page: 2, per_page: 4, total: 8)
+
+          expect(page_2.items).to contain_exactly(
+            BillHistoryItem.find_by(tran_id: old_paid.second.trans.first.id),
+            BillHistoryItem.find_by(bill_payment_id: old_skipped.second.id),
+            BillHistoryItem.find_by(tran_id: old_paid.third.trans.first.id),
+            BillHistoryItem.find_by(bill_payment_id: old_skipped.third.id)
           )
 
           expect(
@@ -167,7 +172,7 @@ describe Resolvers::BillHistory do
               'id' => paid_tx.id.to_s,
               'itemType' => 'transaction',
               'name' => paid_tx.name,
-              'date' => paid_tx.bank_timestamp.to_date.iso8601,
+              'date' => paid_tx.occurred_at.to_date.iso8601,
               'status' => 'posted',
               'amountInCents' => paid_tx.amount_in_cents,
               'ownerAvatarUrl' => nil,
