@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_09_06_171228) do
+ActiveRecord::Schema.define(version: 2022_09_07_183612) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -2830,6 +2830,7 @@ ActiveRecord::Schema.define(version: 2022_09_06_171228) do
              FROM (trans t
                LEFT JOIN bill_payments tx_bp ON ((tx_bp.id = t.bill_payment_id)))
             WHERE ((tx_bp.bill_id = b.id) OR (t.subaccount_id = s.id))) tx ON (true))
+    WHERE (tx.id IS NOT NULL)
   UNION
    SELECT b.id AS bill_id,
       bp.id AS bill_payment_id,
