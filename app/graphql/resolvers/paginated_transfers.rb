@@ -5,7 +5,7 @@ module Resolvers
     argument :account_id, ID, required: true
     argument :page, Integer, required: false
     argument :per_page, Integer, required: false
-    argument :filter, Types::Enum::Transferrable, required: true
+    argument :filter, Types::Enum::TransferFilterType, required: true
 
     def resolve(account_id:, filter:, page: 1, per_page: 20)
       return ::Transfer.none unless current_user
