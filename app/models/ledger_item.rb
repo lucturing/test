@@ -58,19 +58,17 @@ class LedgerItem < ApplicationRecord
   end
 
   def instrument_save
-    if subaccount.is_a?(Goal)
-      subaccount.user_ids.each do |user_id|
-        Notifications::Event.instrument(
-          Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
-          id: id,
-          account_id: subaccount.account_id,
-          user_id: user_id,
-          amount_changed?:
-            saved_change_to_credit_amount_in_cents? ||
-              saved_change_to_debit_amount_in_cents? ||
-              saved_change_to_ending_balance_in_cents?
-        )
-      end
+    subaccount.user_ids.each do |user_id|
+      Notifications::Event.instrument(
+        Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED,
+        id: id,
+        account_id: subaccount.account_id,
+        user_id: user_id,
+        amount_changed?:
+          saved_change_to_credit_amount_in_cents? ||
+            saved_change_to_debit_amount_in_cents? ||
+            saved_change_to_ending_balance_in_cents?
+      )
     end
   end
 end
