@@ -2,15 +2,17 @@ module Resolvers
   class PaginatedTransfers < BaseResolver
     type [Types::TransferType], null: true
 
-    argument :account_id, ID, required: true
+    argument :obj_id, ID, required: true
+    argument :obj_type, String, required: true
+    argument :filter, Types::Enum::TransferFilterType, required: true
     argument :page, Integer, required: false
     argument :per_page, Integer, required: false
-    argument :filter, Types::Enum::TransferFilterType, required: true
 
-    def resolve(account_id:, filter:, page: 1, per_page: 20)
+    def resolve(obj_id:, obj_type:, filter:, page: 1, per_page: 20)
       return ::Transfer.none unless current_user
+      return ::Transfer.none unless obj_type == 'Account'
 
-      account = current_user.accounts.find_by(id: account_id)
+      account = current_user.accounts.find_by(id: obj_id)
       user_ids = account.users.map(&:id)
 
       base =

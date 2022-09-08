@@ -41,7 +41,11 @@ describe Resolvers::PaginatedTransfers do
         expect(
           described_class
             .new(object: nil, context: {}, field: nil)
-            .resolve(account_id: account.id, filter: 'scheduled')
+            .resolve(
+              obj_id: account.id,
+              obj_type: 'Account',
+              filter: 'scheduled'
+            )
         ).to eq Transfer.none
       end
     end
@@ -50,7 +54,11 @@ describe Resolvers::PaginatedTransfers do
       context 'scheduled' do
         it 'returns all scheduled transfers' do
           expect(
-            subject.resolve(account_id: account.id, filter: 'scheduled')
+            subject.resolve(
+              obj_id: account.id,
+              obj_type: 'Account',
+              filter: 'scheduled'
+            )
           ).to eq [xfer]
         end
       end
@@ -63,7 +71,11 @@ describe Resolvers::PaginatedTransfers do
             status: ::Transfer::SENT_STATUS
           )
           expect(
-            subject.resolve(account_id: account.id, filter: 'in_progress')
+            subject.resolve(
+              obj_id: account.id,
+              obj_type: 'Account',
+              filter: 'in_progress'
+            )
           ).to eq [xfer]
         end
       end
@@ -72,7 +84,11 @@ describe Resolvers::PaginatedTransfers do
         it 'returns all historical transfers' do
           xfer.update(status: 'sent')
           expect(
-            subject.resolve(account_id: account.id, filter: 'historical')
+            subject.resolve(
+              obj_id: account.id,
+              obj_type: 'Account',
+              filter: 'historical'
+            )
           ).to eq [canceled_xfer, xfer]
         end
       end
@@ -80,8 +96,8 @@ describe Resolvers::PaginatedTransfers do
 
     describe 'integration' do
       let(:query_string) { <<-GRAPHQL }
-          query paginatedTransfers($accountId: ID!, $filter: TransferFilterType!) {
-            paginatedTransfers(accountId: $accountId, filter: $filter) {
+          query paginatedTransfers($objId: ID!, $objType: String!, $filter: TransferFilterType!) {
+            paginatedTransfers(objId: $objId, objType: $objType, filter: $filter) {
               id
               creator {
                 ... on User {
@@ -124,7 +140,8 @@ describe Resolvers::PaginatedTransfers do
         query(
           query_string,
           variables: {
-            account_id: account.id,
+            obj_id: account.id,
+            obj_type: 'Account',
             filter: 'scheduled'
           },
           context: context
