@@ -138,7 +138,8 @@ class Bill < ApplicationRecord
   end
 
   def generate_bill_reserve
-    return if bill_reserve.present? || !manual_reserve?
+    return unless manual_reserve?
+    return if bill_reserve.present?
 
     create_bill_reserve(
       creator: creator,
