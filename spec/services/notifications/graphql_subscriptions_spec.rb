@@ -281,6 +281,9 @@ RSpec.describe Notifications::GraphqlSubscriptions do
           Notifications::Event::ACCOUNT_UPDATED
         )
         expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::GENERAL_BILL_UPDATE
+        )
+        expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::BILL_PAYMENT_SAVED
         )
         expect(Notifications::Event).to receive(:subscribe).with(

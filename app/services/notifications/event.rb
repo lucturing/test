@@ -6,6 +6,7 @@ module Notifications
     POSSIBLE_TRAN_MODIFIED = 'possible_tran.upserted'
     ACCOUNT_UPDATED = 'account.updated'
     BILL_PAYMENT_SAVED = 'bill_payment.saved'
+    GENERAL_BILL_UPDATE = 'bill.updated'
     SUBACCOUNT_LEDGER_ITEM_SAVED = 'goal_ledger_item.saved'
     ACCOUNT_APPROVED = 'account.approved'
     FIRST_DEPOSIT_PROCESSED = 'account.first_ach_deposit_processed'

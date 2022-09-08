@@ -15,6 +15,11 @@ module Bills
         elsif bill.manual_reserve?
           enable_bill_reserve_subaccount
         end
+
+        Notifications::Event.instrument(
+          Notifications::Event::GENERAL_BILL_UPDATE,
+          id: bill.id
+        )
       end
     rescue RedisMutex::LockError => err
       # Try up to 3 times; if this fails something is causing serious race conditions
