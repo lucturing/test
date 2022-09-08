@@ -29,8 +29,8 @@ module Notifications
     subscribe to: Notifications::Event::GENERAL_BILL_UPDATE do |payload|
       account = Bill.find_by(id: payload.id)&.account
       if account
-        account.users.map do |user_id|
-          trigger_accounts_update(user_id, account.id)
+        account.users.map do |user|
+          trigger_accounts_update(user.id, account.id)
         end
       end
     end
