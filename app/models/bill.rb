@@ -102,6 +102,8 @@ class Bill < ApplicationRecord
   validates_presence_of :counterparty, :from, if: :autopay?
 
   after_create :create_upcoming_payments
+  after_create :generate_bill_reserve
+
   after_save :update_bill_reserve, if: :saved_change_to_reserve_mode?
   after_save :mark_fte_seen
   after_save :instrument_bill_reserve_update,
@@ -134,6 +136,17 @@ class Bill < ApplicationRecord
 
   def manual_reserve?
     reserve_mode == 'manual'
+  end
+
+  def generate_bill_reserve
+    return if bill_reserve.present? || !manual_reserve?
+
+    create_bill_reserve(
+      creator: creator,
+      account: account,
+      purpose: BillReserve::PURPOSE,
+      nickname: name
+    )
   end
 
   def update_bill_reserve

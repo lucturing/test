@@ -32,12 +32,7 @@ module Bills
 
     def enable_bill_reserve_subaccount
       if bill_reserve.blank?
-        bill.create_bill_reserve(
-          creator: bill.creator,
-          account: bill.account,
-          purpose: BillReserve::PURPOSE,
-          nickname: bill.name
-        )
+        bill.generate_bill_reserve
       elsif bill_reserve.archived?
         bill_reserve.update(
           archiver: nil,
