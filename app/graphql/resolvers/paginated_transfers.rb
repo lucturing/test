@@ -9,16 +9,15 @@ module Resolvers
     argument :per_page, Integer, required: false
 
     def resolve(obj_id:, obj_type:, filter:, page: 1, per_page: 20)
-      return ::Transfer.none unless current_user
-      return ::Transfer.none unless obj_type == 'Account'
+      return ::Transfer.none unless current_user && obj_type == 'Account'
 
       account = current_user.accounts.find_by(id: obj_id)
-      user_ids = account.users.map(&:id)
 
       base =
         ::Transfer
-          .where(creator_id: user_ids, creator_type: 'User')
-          .order(created_at: :desc)
+          .where(creator: account.users, from: account)
+          .or(::Transfer.where(creator: account.users, to: account))
+          .order(process_on: :desc)
 
       if filter == 'scheduled'
         base.where(processed_at: nil).not_canceled
@@ -27,10 +26,8 @@ module Resolvers
           .where.not(processed_at: nil)
           .where(status: ::Transfer::SENT_STATUS, transaction_appeared_at: nil)
       elsif filter == 'historical'
-        base
-          .where.not(status: ['hold', ::Transfer::PENDING_STATUS])
-          .paginate(page: page, per_page: per_page)
-      end
+        base.where.not(status: ['hold', ::Transfer::PENDING_STATUS])
+      end.paginate(page: page, per_page: per_page)
     end
   end
 end
