@@ -16,17 +16,10 @@ module Bills
           enable_bill_reserve_subaccount
         end
 
-        bill
-          .account
-          .users
-          .each do |user|
-            Notifications::Event.instrument(
-              Notifications::Event::GENERAL_BILL_UPDATE,
-              id: bill.id,
-              account_id: bill.account.id,
-              user_id: user.id
-            )
-          end
+        Notifications::Event.instrument(
+          Notifications::Event::GENERAL_BILL_UPDATE,
+          id: bill.id
+        )
       end
     rescue RedisMutex::LockError => err
       # Try up to 3 times; if this fails something is causing serious race conditions
