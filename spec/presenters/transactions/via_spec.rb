@@ -76,6 +76,7 @@ RSpec.describe Transactions::Via do
         let(:bill_payment) { create(:bill_payment, bill: bill, payable: true) }
         let(:tran) do
           create :tran,
+                 bill_payment_id: bill_payment.id,
                  transfer:
                    create(
                      :transfer,
