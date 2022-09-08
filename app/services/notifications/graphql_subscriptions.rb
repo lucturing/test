@@ -26,6 +26,10 @@ module Notifications
       end
     end
 
+    subscribe to: Notifications::Event::GENERAL_BILL_UPDATE do |payload|
+      trigger_accounts_update(payload.user_id, payload.account_id)
+    end
+
     subscribe to: Notifications::Event::BILL_PAYMENT_SAVED do |payload|
       if payload.affects_bill_reserve?
         trigger_accounts_update(payload.user_id, payload.account_id)
