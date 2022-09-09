@@ -86,6 +86,8 @@ RSpec.describe TransferMailer, type: :mailer do
         create :counterparty, :wire, creator: user, email: 'bob@burg.er'
       end
 
+      before { transfer.update(notes: 'I have notes') }
+
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Your payment is on the way.',
