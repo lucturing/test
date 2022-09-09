@@ -49,6 +49,7 @@ module Transfers
       new_transfer.save
 
       if new_transfer.persisted?
+        new_transfer.source&.update(status: BillPayment::PROCESSED_STATUS)
         new_transfer
       else
         ErrorLog.create(
