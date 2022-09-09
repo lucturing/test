@@ -21,7 +21,14 @@ module Transfers
 
       revert_cancellation_state
       reprocess_transfer
-      errors.present? ? false : transfer
+      if errors.present?
+        return false
+      else
+        if transfer.source_type == 'BillPayment'
+          transfer.source&.update(status: BillPayment::PROCESSED_STATUS)
+        end
+        transfer
+      end
     end
 
     private
