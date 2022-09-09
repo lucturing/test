@@ -18,14 +18,14 @@ module Activity
           Team #{account.team.name}
           #{transfer.to.nickname}
           #{cents_to_dollars_string(transfer.amount_in_cents)}
-          #{transfer.cleared_at ? "Funds will be available on #{transfer.cleared_at.strftime('%b %d')}" : ''}
+          #{transfer.cleared_at ? "#{transfer.cleared_at.strftime('%b %d')}" : ''}
         BODY
         elsif account.individual?
           <<~BODY
           #{account.users.first.first_name.possessive} personal account
           #{transfer.to.nickname}
           #{cents_to_dollars_string(transfer.amount_in_cents)}
-          #{transfer.cleared_at ? "Funds will be available on #{transfer.cleared_at.strftime('%b %d')}" : ''}
+          #{transfer.cleared_at ? "#{transfer.cleared_at.strftime('%b %d')}" : ''}
         BODY
         end
       end
