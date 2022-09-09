@@ -8,7 +8,6 @@ module Bills
     end
 
     def process(destroy_external_account: true)
-      bill.update(deleted_at: Time.now.utc, deleter: user)
       bill.cancel_upcoming_payments(user: user)
       if bill.bill_reserve
         Subaccounts::Archiver.new(subaccount: bill.bill_reserve, archiver: user)
@@ -20,7 +19,7 @@ module Bills
           user: user
         ).process
       end
-      bill
+      bill.update(deleted_at: Time.current, deleter: user)
     end
   end
 end
