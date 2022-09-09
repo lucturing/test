@@ -27,7 +27,7 @@ module Activity
           #{cents_to_dollars_string(transfer.amount_in_cents)}
           #{transfer.cleared_at ? "#{transfer.cleared_at.strftime('%b %d')}" : ''}
         BODY
-        end
+        end&.chomp
       end
 
       def process
