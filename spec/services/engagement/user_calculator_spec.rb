@@ -30,6 +30,7 @@ RSpec.describe Engagement::UserCalculator do
                     :posted_card,
                     owner: user,
                     card: user_card,
+                    account: account,
                     amount_in_cents: -2_00
       end
       let!(:partner_card_txes) do
@@ -38,12 +39,13 @@ RSpec.describe Engagement::UserCalculator do
                     :posted_card,
                     owner: partner,
                     card: partner_card,
+                    account: account,
                     amount_in_cents: -7_21
       end
       let!(:other_txes) { create_list :tran, 4, account: account }
 
-      it 'returns this months spend divided by # months account has been open' do
-        expect(subject.monthly_avg_card_spend).to eq 8_00
+      it 'returns this months spend divided by max of past 6 months or months account has been open' do
+        expect(subject.monthly_avg_card_spend).to eq 8_00 / 6
       end
     end
 
