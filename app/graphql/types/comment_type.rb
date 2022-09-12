@@ -7,6 +7,7 @@ class Types::CommentType < Types::BaseObject
   field :created_at, GraphQL::Types::ISO8601DateTime, null: true
   field :creator_type, String, null: true
   field :creator, Types::UserType, null: true
+  field :creator_avatar_url, String, null: true
 
   field :link_target, String, null: true
   field :source_id, ID, null: true
