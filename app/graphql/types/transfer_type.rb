@@ -84,5 +84,10 @@ module Types
 
     field :owner_avatar_url, String, null: true, method: :owner_avatar_url
     field :owner, Types::UserType, null: true, method: :owner
+
+    field :ownership, String, null: true
+    def ownership
+      @object.creator_id == current_user.id ? 'personal' : 'partner'
+    end
   end
 end
