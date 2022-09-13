@@ -89,6 +89,17 @@ module Rules
       return unless bp && bp.trans.empty?
 
       ActiveRecord::Base.transaction do
+        tag_it = true
+        if bill.manual_reserve? && bill.bill_reserve.active?
+          applied =
+            Transactions::SubaccountAdjuster
+              .new(tx: tx, subaccount: bill.bill_reserve)
+              .apply(allow_credit: true)
+
+          tag_it = false unless applied
+        end
+
+        return unless tag_it
         begin
           tx.update(
             bill_payment_id: bp.id,
