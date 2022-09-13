@@ -1,9 +1,19 @@
 module Budgets
   class Tracking
-    attr_reader :user, :range_start, :range_end, :grouping, :appended_opts
+    attr_reader :user,
+                :range_start,
+                :range_end,
+                :grouping,
+                :appended_opts,
+                :account
 
     def initialize(
-      user:, range_start:, range_end:, grouping:, appended_opts: {}
+      user:,
+      range_start:,
+      range_end:,
+      grouping:,
+      appended_opts: {},
+      account: nil
     )
       unless grouping.to_s.downcase.in?(Category::GROUPINGS)
         raise Exception.new(
@@ -11,6 +21,7 @@ module Budgets
               )
       end
       @user = user
+      @account = account
       @range_start =
         range_start.is_a?(String) ? DateTime.parse(range_start) : range_start
       @range_end =
@@ -41,14 +52,13 @@ module Budgets
           else
             nil
           end
-        h[:segments] <<
-          {
-            id: "#{base_id}-#{category.name}",
-            category: category,
-            amount_in_cents: trans_amount_for(category),
-            budget_amount_in_cents: tracking ? tracking.amount_in_cents : 0,
-            budget_set_by_user: tracking ? true : false
-          }
+        h[:segments] << {
+          id: "#{base_id}-#{category.name}",
+          category: category,
+          amount_in_cents: trans_amount_for(category),
+          budget_amount_in_cents: tracking ? tracking.amount_in_cents : 0,
+          budget_set_by_user: tracking ? true : false
+        }
       end
       OpenStruct.new(h)
     end
@@ -65,9 +75,10 @@ module Budgets
 
     def base_trans
       @base_trans ||=
-        Transactions::FilteredQuery.new(
-          user: user, from: range_start, to: range_end
-        ).transactions.where(category: categories)
+        Transactions::FilteredQuery
+          .new(user: user, from: range_start, to: range_end, account: account)
+          .transactions
+          .where(category: categories)
     end
   end
 end

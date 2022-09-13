@@ -8,6 +8,7 @@ module Transactions
                 :ownership,
                 :search,
                 :context,
+                :account,
                 :include_archived
 
     STATUSES = %i[posted pending all]
@@ -20,9 +21,11 @@ module Transactions
       ownership: nil,
       search: nil,
       context: nil,
-      include_archived: false
+      include_archived: false,
+      account: nil
     )
       @user = user
+      @account = account
       @from = from || 10.years.ago.beginning_of_day
       @to = to || Time.now.utc.end_of_day
       @status = status.present? ? status.to_sym : :all
@@ -91,7 +94,8 @@ module Transactions
     private
 
     def base
-      @base ||=
+      return @base if @base
+      @base =
         if ownership == :all
           Tran.where(account_id: user.accounts.pluck(:id))
         elsif ownership == :personal
@@ -102,6 +106,10 @@ module Transactions
         else
           Tran.none
         end
+
+      @base = base.where(account_id: account.id) if account
+
+      @base
     end
   end
 end
