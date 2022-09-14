@@ -106,7 +106,6 @@ class Bill < ApplicationRecord
 
   after_save :update_bill_reserve, if: :saved_change_to_reserve_mode?
   after_save :mark_fte_seen
-  after_save :instrument_bill_reserve_update, if: :saved_change_to_deleted_at?
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :active, -> { where(deleted_at: nil) }
