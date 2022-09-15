@@ -37,8 +37,8 @@ module Transfers
     def incomplete_xfers
       Transfer
         .where(account: account, creator_id: user_ids, status: 'sent')
-        .where.not(provider: Transfer::CHECK_ISSUE_KEY)
         .where(transaction_appeared_at: nil)
+      # .where.not(provider: Transfer::CHECK_ISSUE_KEY)
     end
 
     def bank_hold_xfers
@@ -49,8 +49,8 @@ module Transfers
           status: 'sent',
           transaction_appeared_at: nil
         )
-        .where.not(provider: Transfer::CHECK_ISSUE_KEY)
         .where('completion_estimate >= ?', Time.now.utc)
+      # .where.not(provider: Transfer::CHECK_ISSUE_KEY)
     end
 
     def completed_transfers
@@ -70,8 +70,8 @@ module Transfers
           ::Transfer.where(
             creator_id: user_ids,
             account: account,
-            status: %w[cleared],
-            provider: Transfer::CHECK_ISSUE_KEY
+            status: %w[cleared]
+            # provider: Transfer::CHECK_ISSUE_KEY
           )
         )
     end
@@ -84,8 +84,8 @@ module Transfers
       ::Transfer.where(
         creator_id: user_ids,
         account: account,
-        status: %w[sent],
-        provider: Transfer::CHECK_ISSUE_KEY
+        status: %w[sent]
+        # provider: Transfer::CHECK_ISSUE_KEY
       )
     end
   end

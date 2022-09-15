@@ -13,21 +13,22 @@ module Resolvers
 
       account = current_user.accounts.find_by(id: obj_id)
 
-      base =
-        ::Transfer
-          .where(creator: account.users, from: account)
-          .or(::Transfer.where(creator: account.users, to: account))
-          .order(process_on: :desc)
+      mapped_filter =
+        if filter == 'scheduled'
+          'current_and_future'
+        elsif filter == 'in_progress'
+          'pending'
+        elsif filter == 'historical'
+          'history'
+        end
 
-      if filter == 'scheduled'
-        base.where(processed_at: nil).not_canceled
-      elsif filter == 'in_progress'
-        base
-          .where.not(processed_at: nil)
-          .where(status: ::Transfer::SENT_STATUS, transaction_appeared_at: nil)
-      elsif filter == 'historical'
-        base.where.not(status: ['hold', ::Transfer::PENDING_STATUS])
-      end.paginate(page: page, per_page: per_page)
+      base =
+        ::Transfers::Filtered
+          .new(user: current_user, account: account, filter: mapped_filter)
+          .transfers
+          .where(context: 'transfer')
+          .order(process_on: :desc)
+          .paginate(page: page, per_page: per_page)
     end
   end
 end

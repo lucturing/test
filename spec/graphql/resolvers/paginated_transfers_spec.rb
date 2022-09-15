@@ -82,7 +82,13 @@ describe Resolvers::PaginatedTransfers do
 
       context 'historical' do
         it 'returns all historical transfers' do
-          xfer.update(status: 'sent')
+          xfer.update(
+            status: 'sent',
+            process_on: 1.month.ago,
+            completion_estimate: 1.month.ago,
+            processed_at: 1.days.ago,
+            transaction_appeared_at: Time.current
+          )
           expect(
             subject.resolve(
               obj_id: account.id,
