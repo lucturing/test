@@ -56,6 +56,7 @@ describe Resolvers::Conversations do
                 url
                 type
               }
+              creatorAvatarUrl
             }
           }
         }
@@ -96,7 +97,8 @@ describe Resolvers::Conversations do
                      'url' => image_comment.asset_url
                    },
                    'format' => 'asset',
-                   'id' => image_comment.id.to_s
+                   'id' => image_comment.id.to_s,
+                   'creatorAvatarUrl' => nil
                  },
                  {
                    'asset' => {
@@ -104,7 +106,8 @@ describe Resolvers::Conversations do
                      'url' => nil
                    },
                    'format' => 'link',
-                   'id' => link_comment.id.to_s
+                   'id' => link_comment.id.to_s,
+                   'creatorAvatarUrl' => nil
                  },
                  {
                    'asset' => {
@@ -112,7 +115,8 @@ describe Resolvers::Conversations do
                      'url' => nil
                    },
                    'format' => 'text',
-                   'id' => text_comment.id.to_s
+                   'id' => text_comment.id.to_s,
+                   'creatorAvatarUrl' => nil
                  }
                ]
              }

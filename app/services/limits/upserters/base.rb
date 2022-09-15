@@ -76,12 +76,14 @@ module Limits
             )
           end
         rescue ActiveRecord::RecordNotUnique
-          if LimitRestriction.exists?(
-               limited_object: obj,
-               limit_type: type,
-               period: period
-             )
-            true # already exists
+          lre =
+            LimitRestriction.find_by(
+              limited_object: obj,
+              limit_type: type,
+              period: period
+            )
+          if lre
+            update(lre)
           else
             ErrorLog.create(
               location: "#{self.class.name}#process",

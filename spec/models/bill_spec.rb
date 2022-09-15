@@ -380,6 +380,47 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     end
   end
 
+  describe '#generate_bill_reserve' do
+    let(:bill) do
+      build(
+        :bill,
+        :skip_payment_creation,
+        reserve_mode: reserve_mode,
+        creator: user,
+        account: account,
+        frequency: 'monthly',
+        day_one: 1.day.from_now.day,
+        amount_in_cents: 12_345,
+        starts_on: Date.current
+      )
+    end
+
+    context 'smart reserve' do
+      let(:reserve_mode) { 'smart' }
+
+      it 'is called on save' do
+        expect(bill).to receive(:generate_bill_reserve).and_call_original
+        expect { bill.save }.to_not(
+          change do
+            bill.persisted? ? bill.reload.bill_reserve : bill.bill_reserve
+          end.from(nil)
+        )
+      end
+    end
+
+    context 'manual reserve' do
+      let(:reserve_mode) { 'manual' }
+      it 'is called on save' do
+        expect(bill).to receive(:generate_bill_reserve).and_call_original
+        expect { bill.save }.to change {
+            bill.persisted? ? bill.reload.bill_reserve : bill.bill_reserve
+          }
+          .from(nil)
+          .to(a_kind_of(BillReserve))
+      end
+    end
+  end
+
   describe '#underfunded?' do
     let!(:bill) do
       create(

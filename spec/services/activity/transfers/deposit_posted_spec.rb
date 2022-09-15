@@ -43,7 +43,7 @@ RSpec.describe Activity::Transfers::DepositPosted do
   describe '#process' do
     let(:joint_title) { "Deposit to #{transfer.to.nickname}" }
 
-    let(:joint_body) { <<~BODY }
+    let(:joint_body) { <<~BODY.chomp }
       Team #{user_team.name}
       #{transfer.to.nickname}
       #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
@@ -69,7 +69,7 @@ RSpec.describe Activity::Transfers::DepositPosted do
       end
 
       it 'has the correct body' do
-        expect(subject.body).to eq(<<~BODY)
+        expect(subject.body).to eq(<<~BODY.chomp)
           #{transfer.to.nickname}
           #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
           Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}

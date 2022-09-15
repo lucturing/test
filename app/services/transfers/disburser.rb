@@ -11,14 +11,19 @@ module Transfers
     end
 
     def mark_timestamps
-      return if transfer.transaction_appeared_at?
-      transfer.update(transaction_appeared_at: tx.created_at)
+      unless transfer.transaction_appeared_at?
+        transfer.update(transaction_appeared_at: tx.created_at)
+      end
+
       if transfer.source.is_a?(BillPayment) && transfer.source.trans.blank?
-        tx.update(bill_payment: transfer.source)
-        transfer.source.update(
-          transaction_appeared_at: tx.created_at,
-          status: BillPayment::COMPLETED_STATUS
-        )
+        bp = transfer.source
+        tx.update(bill_payment: bp) unless tx.bill_payment
+        unless bp.transaction_appeared_at
+          bp.update(
+            transaction_appeared_at: tx.created_at,
+            status: BillPayment::COMPLETED_STATUS
+          )
+        end
       end
     end
 

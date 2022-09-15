@@ -10,11 +10,15 @@ module Referrals
       account.users.each do |u|
         next if u.active_referral_link.present?
 
-        ReferralLink.create(
-          owner: u,
-          referral_offer: offer,
-          slug: slug(u.first_name.parameterize)
-        )
+        begin
+          ReferralLink.create(
+            owner: u,
+            referral_offer: offer,
+            slug: slug(u.first_name.parameterize)
+          )
+        rescue ActiveRecord::RecordNotUnique
+          true
+        end
       end
     end
 

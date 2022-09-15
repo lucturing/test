@@ -133,7 +133,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
     end
   end
 
-  describe 'subscription to Notifications::Event::GOAL_LEDGER_ITEM_SAVED' do
+  describe 'subscription to Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED' do
     let(:user_id) { 1 }
 
     it 'triggers a subscription update when amount has changed' do
@@ -145,7 +145,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
       )
 
       Notifications::Event.instrument(
-        Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
+        Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED,
         amount_changed?: true,
         user_id: user_id
       )
@@ -155,7 +155,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
       expect(WasabiSchema).to_not receive(:subscriptions)
 
       Notifications::Event.instrument(
-        Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
+        Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED,
         amount_changed?: false,
         user_id: user_id
       )
@@ -188,7 +188,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
       )
 
       Notifications::Event.instrument(
-        Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
+        Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED,
         amount_changed?: true,
         user_id: user_id,
         account_id: 1
@@ -281,10 +281,13 @@ RSpec.describe Notifications::GraphqlSubscriptions do
           Notifications::Event::ACCOUNT_UPDATED
         )
         expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::GENERAL_BILL_UPDATE
+        )
+        expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::BILL_PAYMENT_SAVED
         )
         expect(Notifications::Event).to receive(:subscribe).with(
-          Notifications::Event::GOAL_LEDGER_ITEM_SAVED
+          Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED
         )
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::POSSIBLE_TRAN_MODIFIED

@@ -34,7 +34,7 @@ module Activity
         return unless transfer&.creator_id == user.id
 
         transfer
-          .involved_account
+          .account
           .users
           .where.not(id: user.id)
           .each do |partner|

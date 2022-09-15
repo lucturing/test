@@ -26,13 +26,24 @@ module Notifications
       end
     end
 
+    subscribe to: Notifications::Event::GENERAL_BILL_UPDATE do |payload|
+      account = Bill.find_by(id: payload.id)&.account
+      if account
+        account.users.map do |user|
+          trigger_accounts_update(user.id, account.id)
+        end
+      end
+    end
+
     subscribe to: Notifications::Event::BILL_PAYMENT_SAVED do |payload|
       if payload.affects_bill_reserve?
         trigger_accounts_update(payload.user_id, payload.account_id)
       end
     end
 
-    subscribe to: Notifications::Event::GOAL_LEDGER_ITEM_SAVED do |payload|
+    subscribe(
+      to: Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED
+    ) do |payload|
       if payload.amount_changed?
         trigger_accounts_update(payload.user_id, payload.account_id)
       end

@@ -37,11 +37,11 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
 
   describe '#process' do
     let(:the_title) { 'Withdrawal notification' }
-    let(:joint_body) { <<~BODY }
+    let(:joint_body) { <<~BODY.chomp }
       Team #{account.team.name}
       #{transfer.to.nickname}
       #{cents_to_dollars_string(transfer.amount_in_cents)}
-      Funds will be available on #{transfer.cleared_at.strftime('%b %d')}
+      #{transfer.cleared_at.strftime('%b %d')}
     BODY
 
     it_behaves_like 'an activity that creates a push notification' do
@@ -60,11 +60,11 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
       before { account.update(account_type: 'individual') }
 
       it 'returns the correct body' do
-        expect(subject.body).to eq(<<~BODY)
+        expect(subject.body).to eq(<<~BODY.chomp)
           #{account.users.first.first_name.possessive} personal account
           #{transfer.to.nickname}
           #{cents_to_dollars_string(transfer.amount_in_cents)}
-          Funds will be available on #{transfer.cleared_at.strftime('%b %d')}
+          #{transfer.cleared_at.strftime('%b %d')}
         BODY
       end
     end

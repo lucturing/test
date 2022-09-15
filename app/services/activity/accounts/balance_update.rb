@@ -88,10 +88,14 @@ module Activity
             if p.account.individual?
               'your account'
             else
-              "Team #{p.account.team.name.possessive} account"
+              if p.account.team.present?
+                "Team #{p.account.team.name.possessive} account"
+              else
+                'your account'
+              end
             end
           body =
-            "Please transfer $#{cents_to_dollars(p.balance.abs)} into your account to bring your account positive. If you need help, message your Concierge."
+            "Please transfer $#{cents_to_dollars(p.balance.abs)} into your account to bring #{target} positive. If you need help, message your Concierge."
 
           @push_events <<
             PushNotifications::Creator.new(

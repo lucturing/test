@@ -56,6 +56,14 @@ class Comment < ApplicationRecord
   before_validation :derive_format
   after_find :derive_format
 
+  def creator_avatar_url(size: 120)
+    if creator_type == 'User'
+      creator.profile.avatar&.url(width: size, height: size)
+    else
+      nil
+    end
+  end
+
   def asset_url(width: nil, height: nil)
     return if asset_key.blank?
     SecureFiles::UserUpload.proxy_download_url(

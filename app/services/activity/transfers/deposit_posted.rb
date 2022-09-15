@@ -34,7 +34,7 @@ module Activity
           #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
           Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
         BODY
-        end
+        end&.chomp
       end
 
       def process

@@ -104,9 +104,5 @@ RSpec.describe Activity::Transfers::Returned do
         }
       end
     end
-
-    it_behaves_like 'it creates a todo alert' do
-      let(:cta) { 'View transfer' }
-    end
   end
 end
