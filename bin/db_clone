@@ -33,15 +33,15 @@ puts "Backing up #{remote_env} database to #{dump_file}.  Please wait..."
 ` heroku pg:backups capture -a zeta-wasabi-#{remote_env} DATABASE_URL `
 
 puts 'Downloading database backup'
-` curl -o #{dump_file} \`heroku pg:backups public-url -r #{remote_env}\``
+` curl -o #{dump_file} \`heroku pg:backups public-url -a zeta-wasabi-#{remote_env}\``
 
 puts "Restoring to local database #{database}"
 ` pg_restore #{dump_file} --clean --no-acl --no-owner -h #{host} -U #{username} -d #{database} `
 ` rm -rf #{dump_file} `
 
-# if remote_env == 'production'
-#   puts 'Sanitizing production information'
-#   ` rake data:sanitize_local `
-# end
+if remote_env == 'production'
+  puts 'Sanitizing production information'
+  ` rake data:sanitize_local `
+end
 
 puts 'Clone is complete'
