@@ -27,7 +27,77 @@ module Transfers
           transfer.update(status: 'sent')
         end
 
+        dd_pt_2_notify_if_needed
+        dd_pt_3_notify_if_needed
+
         transfer
+      end
+
+      def dd_pt_2_notify_if_needed
+        return unless transfer.from_type == 'Counterparty'
+        if transfer.account.notification_meta[
+             'direct_deposit_reminder_journey_pt2'
+           ].present?
+          return
+        end
+        if Transfer.where(
+             account_id: transfer.account_id,
+             from_type: 'Counterparty',
+             recurring_transfer_id: nil,
+             status: 'sent'
+           ).count == 4
+          transfer.account.notification_meta[
+            'direct_deposit_reminder_journey_pt2'
+          ] =
+            Time.current
+
+          transfer.account.save
+
+          transfer
+            .account
+            .owners
+            .each do |user|
+              Mailchimp::Journeys.new(
+                user: user,
+                journey_name: 'direct_deposit_reminder_journey_pt2'
+              ).process
+            end
+        end
+      end
+
+      def dd_pt_3_notify_if_needed
+        return unless transfer.from_type == 'Counterparty'
+        if transfer.account.notification_meta[
+             'direct_deposit_reminder_journey_pt3'
+           ].present?
+          return
+        end
+
+        if Transfer
+             .where(
+               account_id: transfer.account_id,
+               from_type: 'Counterparty',
+               status: 'sent'
+             )
+             .where.not(recurring_transfer_id: nil)
+             .count == 2
+          transfer.account.notification_meta[
+            'direct_deposit_reminder_journey_pt3'
+          ] =
+            Time.current
+
+          transfer.account.save
+
+          transfer
+            .account
+            .owners
+            .each do |user|
+              Mailchimp::Journeys.new(
+                user: user,
+                journey_name: 'direct_deposit_reminder_journey_pt3'
+              ).process
+            end
+        end
       end
 
       def handle_response(response)

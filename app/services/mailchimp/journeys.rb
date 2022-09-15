@@ -107,6 +107,26 @@ module Mailchimp
         id: 207,
         step: 1407,
         server: 'us15'
+      },
+      'direct_deposit_reminder_journey_pt1' => {
+        id: 211,
+        step: 1419,
+        server: 'us15'
+      },
+      'direct_deposit_reminder_journey_pt2' => {
+        id: 215,
+        step: 1431,
+        server: 'us15'
+      },
+      'direct_deposit_reminder_journey_pt3' => {
+        id: 219,
+        step: 1443,
+        server: 'us15'
+      },
+      'direct_deposit_reminder_journey_pt4' => {
+        id: 223,
+        step: 1455,
+        server: 'us15'
       }
     }
 

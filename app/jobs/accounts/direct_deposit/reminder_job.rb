@@ -3,6 +3,7 @@ module Accounts
     class ReminderJob < ActiveJob::Base
       queue_as :low
 
+      # creates an activity event 3 days after account opens with no dir dep
       def perform
         Account
           .fbo
@@ -25,6 +26,7 @@ module Accounts
             end
           end
 
+        #creates an activity event and sends an MC email to owners on an account two days after first fund posts
         Account
           .fbo
           .not_closed
@@ -55,9 +57,15 @@ module Accounts
                   push_part: 'pt_2'
                 }
               )
+
+              Mailchimp::Journeys.new(
+                user: user,
+                journey_name: 'direct_deposit_reminder_journey_pt1'
+              ).process
             end
           end
 
+        #creates an activity event for owners on an account with 3 deposits and no dir dep
         Account
           .fbo
           .not_closed
@@ -93,6 +101,7 @@ module Accounts
             account.save
           end
 
+        #creates an activity event for owners on an account funded 30 days ago with no dir dep
         Account
           .fbo
           .not_closed
@@ -118,6 +127,7 @@ module Accounts
             end
           end
 
+        #creates an activity event for owners on an account funded 60 days ago with no dir dep
         Account
           .fbo
           .not_closed
@@ -140,6 +150,25 @@ module Accounts
                   push_part: 'pt_5'
                 }
               )
+            end
+          end
+
+        # sends a reminder email to owners on an account 75 days after account opens with no funding
+        Account
+          .fbo
+          .not_closed
+          .not_pending_closure
+          .where(
+            created_at: 75.days.ago.beginning_of_day..75.days.ago.end_of_day,
+            initially_funded_at: nil,
+            account_type: 'joint'
+          )
+          .each do |account|
+            account.owners.each do |user|
+              Mailchimp::Journeys.new(
+                user: user,
+                journey_name: 'direct_deposit_reminder_journey_pt4'
+              ).process
             end
           end
       end
