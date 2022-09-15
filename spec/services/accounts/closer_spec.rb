@@ -110,6 +110,11 @@ RSpec.describe Accounts::Closer, :include_vault_client do
 
     it 'updates the account and cancels any outstanding xfers, bills, recurring xfers, bill payments' do
       Timecop.freeze(now) do
+        expect(subject.account).to receive_message_chain(
+          :vault_client,
+          :account_api,
+          :request_close
+        ).and_return true
         mark_pending_closure
         expect(account).to have_attributes(
           close_requester: system_account,
@@ -128,6 +133,11 @@ RSpec.describe Accounts::Closer, :include_vault_client do
 
     context 'mailers' do
       it 'sends the account closure email only for a user requested closure' do
+        expect(subject.account).to receive_message_chain(
+          :vault_client,
+          :account_api,
+          :request_close
+        ).and_return true
         account.users.map do |user|
           expect(AccountMailer).to receive(:close_account).with(
             user: user,
@@ -144,6 +154,11 @@ RSpec.describe Accounts::Closer, :include_vault_client do
       end
 
       it 'sends the charge off mailer' do
+        expect(subject.account).to receive_message_chain(
+          :vault_client,
+          :account_api,
+          :request_close
+        ).and_return true
         Timecop.freeze do
           account.users.map do |user|
             expect(AccountMailer).to receive(:charge_off).with(
