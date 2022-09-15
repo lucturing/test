@@ -23,7 +23,7 @@ module Transfers
     end
 
     def user_ids
-      @user_ids ||= [user.id, user.partner&.id].compact
+      @user_ids ||= account.user_ids
     end
 
     def unprocessed_future_xfers
