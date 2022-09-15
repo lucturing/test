@@ -35,7 +35,11 @@ module Accounts
       )
 
       archive_transfers_and_bills
-      request_closure_from_tp
+
+      account.vault_client.account_api.request_close(id: account.tp_id)
+      Accounts::CloseVerifierJob
+        .set(wait_until: 5.minutes.from_now)
+        .perform_later(id: account.id)
 
       account.users.map do |user|
         if by.is_a?(User) &&
@@ -126,41 +130,6 @@ module Accounts
         .where('due_date > ?', Date.current)
         .where(account: account)
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
-    end
-
-    def request_closure_from_tp
-      unless conversation_id.present?
-        Raven.capture_message(
-          "No conversation_id found, aborting account closure request for account ##{account.id}"
-        )
-      end
-
-      names = account.users.map(&:full_name).to_sentence
-      emails = account.users.map(&:email).to_sentence
-      subject = "#{names} | Account Close Request | Zeta ID ##{conversation_id}"
-
-      body =
-        "Request: Zero Balance Account Closure
-        \nNames on account: #{names}
-        \nEmails on account: #{emails}
-        \nAccount number: #{account.account_number}
-        \n#{account.tp_id}
-        \n\nThis message was automated from Zeta. | Zeta ID ##{conversation_id}"
-
-      CxEmail.create(
-        to: CxEmail::TREASURY_CX_TO,
-        from: CxEmail::DEFAULT_FROM,
-        subject: subject,
-        content: body,
-        context: 'tp',
-        conversation_id: conversation_id,
-        sender: cx_admin,
-        direction: 'outbound'
-      ).deliver
-    end
-
-    def request_closure_from_lcb
-      account.vault_client.account_api.request_close(id: account.tp_id)
     end
 
     def reverse_closure
