@@ -3,7 +3,7 @@ module Accounts
     queue_as :urgent
 
     def perform(id:)
-      account = Account.find_by(id: account_id)
+      account = Account.find_by(id: id)
 
       unless account.tp_data(force_refresh: true).status == 'closed'
         Canary::Escalations::Sre.notify(
