@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::Ach do
   let(:account) { create(:account, tp_id: '321cba', bank_client: 'fbo') }
   let(:user) { account.users.first }
+  let(:partner) { account.users.second }
+
   let(:cp) do
     create(
       :counterparty,
@@ -384,6 +386,153 @@ RSpec.describe Transfers::Handlers::Ach do
         ActivityEvent,
         :count
       ).by(1)
+    end
+  end
+
+  describe '#dd_pt_2_notify_if_needed' do
+    let!(:xfer) do
+      create(
+        :transfer,
+        account: account,
+        from: cp,
+        recurring_transfer_id: nil,
+        status: 'sent'
+      )
+    end
+
+    let!(:xfer2) do
+      create(
+        :transfer,
+        account: account,
+        from: cp,
+        recurring_transfer_id: nil,
+        status: 'sent'
+      )
+    end
+
+    let!(:xfer3) do
+      create(
+        :transfer,
+        account: account,
+        from: cp,
+        recurring_transfer_id: nil,
+        status: 'sent'
+      )
+    end
+
+    let!(:xfer4) do
+      create(
+        :transfer,
+        account: account,
+        from: cp,
+        recurring_transfer_id: nil,
+        status: 'sent'
+      )
+    end
+
+    it 'sends an email to account owners after 4 consecutive non-recurring xfers and no dir dep' do
+      account.update(first_direct_deposit_at: nil, account_type: 'joint')
+
+      mail_obj =
+        Mailchimp::Journeys.new(
+          user: user,
+          journey_name: 'direct_deposit_reminder_journey_pt2'
+        )
+
+      partner_mail_obj =
+        Mailchimp::Journeys.new(
+          user: partner,
+          journey_name: 'direct_deposit_reminder_journey_pt2'
+        )
+
+      expect(mail_obj).to receive(:process).and_call_original
+      expect(Mailchimp::Journeys).to receive(:new).with(
+        user: user,
+        journey_name: 'direct_deposit_reminder_journey_pt2'
+      ).and_return mail_obj
+
+      expect(partner_mail_obj).to receive(:process).and_call_original
+      expect(Mailchimp::Journeys).to receive(:new).with(
+        user: partner,
+        journey_name: 'direct_deposit_reminder_journey_pt2'
+      ).and_return partner_mail_obj
+
+      subject.dd_pt_2_notify_if_needed
+    end
+
+    it 'wont send any emails if the notification meta is already set' do
+      account.notification_meta['direct_deposit_reminder_journey_pt2'] =
+        Time.current
+      account.save
+
+      expect(Mailchimp::Journeys).to_not receive(:new)
+      subject.dd_pt_2_notify_if_needed
+    end
+  end
+
+  describe '#dd_pt_3_notify_if_needed' do
+    let!(:recurring_xfer) do
+      create(:recurring_transfer, creator: user, to: account, from: cp)
+    end
+
+    let!(:xfer) do
+      create(
+        :transfer,
+        status: 'sent',
+        account: account,
+        to: account,
+        from: cp,
+        recurring_transfer_id: recurring_xfer.id
+      )
+    end
+    let!(:xfer2) do
+      create(
+        :transfer,
+        status: 'sent',
+        account: account,
+        to: account,
+        from: cp,
+        recurring_transfer_id: recurring_xfer.id
+      )
+    end
+
+    it 'sends an email to account owners after 2 consecutive recurring xfers and no dir dep' do
+      account.update(first_direct_deposit_at: nil, account_type: 'joint')
+
+      mail_obj =
+        Mailchimp::Journeys.new(
+          user: user,
+          journey_name: 'direct_deposit_reminder_journey_pt3'
+        )
+
+      partner_mail_obj =
+        Mailchimp::Journeys.new(
+          user: partner,
+          journey_name: 'direct_deposit_reminder_journey_pt3'
+        )
+
+      expect(mail_obj).to receive(:process).and_call_original
+      expect(Mailchimp::Journeys).to receive(:new).with(
+        user: user,
+        journey_name: 'direct_deposit_reminder_journey_pt3'
+      ).and_return mail_obj
+
+      expect(partner_mail_obj).to receive(:process).and_call_original
+      expect(Mailchimp::Journeys).to receive(:new).with(
+        user: partner,
+        journey_name: 'direct_deposit_reminder_journey_pt3'
+      ).and_return partner_mail_obj
+
+      subject.dd_pt_3_notify_if_needed
+    end
+
+    it 'wont send any emails if the notification meta is already set' do
+      account.notification_meta['direct_deposit_reminder_journey_pt3'] =
+        Time.current
+      account.save
+
+      expect(Mailchimp::Journeys).to_not receive(:new)
+      subject.dd_pt_3_notify_if_needed
     end
   end
 end
