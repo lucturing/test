@@ -3,8 +3,8 @@ require 'rails_helper'
 RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
   include ActiveJob::TestHelper
   let!(:account) { create(:account) }
-  let(:user) { account.users.first }
-  let(:partner) { account.users.second }
+  let!(:user) { account.users.first }
+  let!(:partner) { account.users.second }
 
   let(:event_name) { 'direct_deposit_reminder' }
   let(:perform) { described_class.new.perform }
@@ -39,6 +39,30 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
 
   it 'creates an activity event for accounts two days after first funding transaction posts' do
     account.update(initially_funded_at: 2.days.ago.beginning_of_day)
+
+    mail_obj =
+      Mailchimp::Journeys.new(
+        user: user,
+        journey_name: 'direct_deposit_reminder_journey_pt1'
+      )
+
+    partner_mail_obj =
+      Mailchimp::Journeys.new(
+        user: partner,
+        journey_name: 'direct_deposit_reminder_journey_pt1'
+      )
+
+    expect(mail_obj).to receive(:process).and_call_original
+    expect(Mailchimp::Journeys).to receive(:new).with(
+      user: user,
+      journey_name: 'direct_deposit_reminder_journey_pt1'
+    ).and_return mail_obj
+
+    expect(partner_mail_obj).to receive(:process).and_call_original
+    expect(Mailchimp::Journeys).to receive(:new).with(
+      user: partner,
+      journey_name: 'direct_deposit_reminder_journey_pt1'
+    ).and_return partner_mail_obj
 
     account.users.each do |user|
       expect(ActivityEvent).to receive(:create)
@@ -122,6 +146,36 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
         )
         .and_call_original
     end
+    perform
+  end
+
+  it 'sends a reminder email to owners on an account 75 days after account open with no funding' do
+    account.update(created_at: 75.days.ago.beginning_of_day)
+
+    mail_obj =
+      Mailchimp::Journeys.new(
+        user: user,
+        journey_name: 'direct_deposit_reminder_journey_pt4'
+      )
+
+    partner_mail_obj =
+      Mailchimp::Journeys.new(
+        user: partner,
+        journey_name: 'direct_deposit_reminder_journey_pt4'
+      )
+
+    expect(mail_obj).to receive(:process).and_call_original
+    expect(Mailchimp::Journeys).to receive(:new).with(
+      user: user,
+      journey_name: 'direct_deposit_reminder_journey_pt4'
+    ).and_return mail_obj
+
+    expect(partner_mail_obj).to receive(:process).and_call_original
+    expect(Mailchimp::Journeys).to receive(:new).with(
+      user: partner,
+      journey_name: 'direct_deposit_reminder_journey_pt4'
+    ).and_return partner_mail_obj
+
     perform
   end
 
