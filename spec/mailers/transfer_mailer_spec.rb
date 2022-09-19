@@ -99,6 +99,42 @@ RSpec.describe TransferMailer, type: :mailer do
       it 'renders the copy' do
         expected = <<~BODY.squish
         Hi #{counterparty.name},
+        We will be sending you a wire on behalf of a Zeta user.
+        From: #{user.name}
+        Amount: $25.00
+        If you have any questions about this wire, please reply to 
+        this email or contact #{user.first_name} directly.
+        Cheers,
+        #{user.name} via Zeta
+        Zeta is a financial institution focused on helping families thrive.
+        You can learn more about us at www.askzeta.com
+        BODY
+
+        expect(paragraphs.squish).to eq expected
+      end
+
+      it 'renders the memo if provided' do
+        transfer.update!(memo: 'Hi mom!')
+        expect(paragraphs.squish).to include('Memo: Hi mom!')
+      end
+    end
+
+    context 'ACH' do
+      let(:counterparty) do
+        create :counterparty, :ach, creator: user, email: 'bob@burg.er'
+      end
+
+      it 'renders the headers' do
+        expect(mail).to have_attributes(
+          subject: 'Your payment is on the way.',
+          to: [counterparty.delivery_email],
+          from: ['hello@askzeta.com']
+        )
+      end
+
+      it 'renders the copy' do
+        expected = <<~BODY.squish
+        Hi #{counterparty.name},
         We will be sending you a transfer on behalf of a Zeta user.
         From: #{user.name}
         Amount: $25.00
@@ -113,9 +149,9 @@ RSpec.describe TransferMailer, type: :mailer do
         expect(paragraphs.squish).to eq expected
       end
 
-      it 'renders the memo if provided' do
-        transfer.update!(memo: 'Hi mom!')
-        expect(paragraphs.squish).to include('Memo: Hi mom!')
+      it 'renders the notes if present' do
+        transfer.update(notes: 'Hi mom!')
+        expect(paragraphs.squish).to include('Regarding: Hi mom!')
       end
     end
   end

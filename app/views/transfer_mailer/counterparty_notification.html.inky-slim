@@ -4,7 +4,7 @@ container
       p
         | Hi #{@counterparty.name},
       p
-        | We will be sending you a #{@transfer.check? ? 'check' : 'transfer'} on behalf of a Zeta user.
+        | We will be sending you a #{payment_type(@transfer)} on behalf of a Zeta user.
       br
       p From: #{[@user.name, @user.partner&.name].compact.join(" & ")}
       p Amount: #{cents_to_dollars_string @transfer.amount_in_cents}
@@ -13,7 +13,9 @@ container
       - elsif !@transfer.wire? && @transfer.notes.present?
         p Regarding: #{@transfer.notes}
       br
-      p If you have any questions about this #{@transfer.check? ? 'check' : 'transfer'}, please reply to this email or contact #{@user.first_name} directly.
+      p 
+        | If you have any questions about this #{payment_type(@transfer)}, 
+        | please reply to this email or contact #{@user.first_name} directly.
       br
       p Cheers,
       p #{@user.name} via Zeta 
