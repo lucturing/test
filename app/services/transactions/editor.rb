@@ -196,6 +196,22 @@ module Transactions
       return false if @errors.present?
 
       ActiveRecord::Base.transaction do
+        tag_it = true
+        bill = new_payment.bill
+
+        if bill&.manual_reserve? && bill&.bill_reserve&.active?
+          adjuster =
+            Transactions::SubaccountAdjuster.new(
+              tx: tx,
+              subaccount: bill.bill_reserve
+            )
+          applied = adjuster.apply(allow_credit: true)
+
+          tag_it = false unless applied
+        end
+
+        return unless tag_it
+
         if tx.update(bill_payment_id: new_payment.id)
           new_payment.update(transaction_appeared_at: tx.occurred_at)
         end
