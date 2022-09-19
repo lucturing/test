@@ -13,6 +13,7 @@
 ActiveRecord::Schema.define(version: 2022_09_07_183612) do
 
   # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -127,24 +128,24 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.integer "bank_id"
     t.string "category", default: "checking", null: false
     t.datetime "environment_setup_at"
-    t.string "risk_score", default: "standard", null: false
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
+    t.string "risk_score", default: "standard", null: false
     t.boolean "risk_score_admin_override", default: false, null: false
     t.text "deprecated_enabled_bank_features", default: [], null: false, array: true
     t.datetime "zeta_locked_at"
     t.string "lock_type"
-    t.string "closure_initiated_by"
     t.datetime "first_direct_deposit_at"
     t.datetime "first_transfer_scheduled_at"
+    t.string "closure_initiated_by"
     t.text "lock_reason"
     t.boolean "pause_source_updates", default: false
     t.string "account_number_archive"
     t.string "routing_number_archive"
     t.integer "consecutive_overdraft_days", default: 0, null: false
-    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0029", null: false
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
+    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0029", null: false
     t.datetime "ach_trusted_at"
     t.string "tier"
     t.string "account_type", default: "joint", null: false
@@ -414,6 +415,8 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.boolean "wires", default: false, null: false
     t.boolean "mrdc", default: false, null: false
     t.string "bank_client"
+    t.boolean "billpay_check", default: false, null: false
+    t.boolean "billpay_ach", default: false, null: false
     t.integer "standard_day_ach_credit_limit"
     t.integer "standard_day_ach_debit_limit"
     t.integer "standard_day_wire_limit"
@@ -442,8 +445,6 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.integer "min_month_mrdc_limit"
     t.integer "min_day_physical_card_limit"
     t.integer "min_day_virtual_card_limit"
-    t.boolean "billpay_check", default: false, null: false
-    t.boolean "billpay_ach", default: false, null: false
     t.boolean "generate_statements"
     t.integer "standard_day_check_issue_limit"
     t.integer "standard_week_check_issue_limit"
@@ -609,40 +610,6 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.index ["source_type", "source_id"], name: "index_bills_on_source_type_and_source_id"
   end
 
-  create_table "branch_orphaned_attributions", force: :cascade do |t|
-    t.string "jc_user_id"
-    t.string "aaid"
-    t.string "idfa"
-    t.string "android_id"
-    t.string "ip"
-    t.string "branch_3p"
-    t.string "branch_channel"
-    t.string "branch_feature"
-    t.string "branch_campaign"
-    t.string "branch_ad_set_id"
-    t.string "branch_ad_set_name"
-    t.string "branch_campaign_id"
-    t.string "branch_publisher_name"
-    t.string "branch_ad_account_id"
-    t.string "branch_ad_partner_id"
-    t.string "branch_ad_partner_name"
-    t.string "branch_ad_format"
-    t.string "branch_campaign_type"
-    t.string "brand"
-    t.string "build"
-    t.string "model"
-    t.string "browser"
-    t.string "region"
-    t.string "country"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["aaid"], name: "index_branch_orphaned_attributions_on_aaid"
-    t.index ["android_id"], name: "index_branch_orphaned_attributions_on_android_id"
-    t.index ["idfa"], name: "index_branch_orphaned_attributions_on_idfa"
-    t.index ["ip"], name: "index_branch_orphaned_attributions_on_ip"
-    t.index ["jc_user_id"], name: "index_branch_orphaned_attributions_on_jc_user_id"
-  end
-
   create_table "canary_ignores", force: :cascade do |t|
     t.integer "reviewer_id", null: false
     t.string "reviewer_type", null: false
@@ -762,19 +729,16 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.string "hashtag", null: false
     t.string "grouping", default: "spend", null: false
     t.boolean "custom", default: false, null: false
-    t.integer "relationship_id"
+    t.integer "relationship_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "frequently_used", default: false
-    t.integer "team_id"
     t.index ["custom"], name: "index_categories_on_custom"
     t.index ["grouping"], name: "index_categories_on_grouping"
     t.index ["name", "relationship_id"], name: "index_categories_on_name_and_relationship_id", unique: true
     t.index ["name"], name: "index_categories_on_name"
     t.index ["relationship_id", "frequently_used"], name: "index_categories_on_relationship_id_and_frequently_used"
-    t.index ["relationship_id", "name"], name: "index_categories_on_relationship_id_and_name", unique: true
     t.index ["relationship_id"], name: "index_categories_on_relationship_id"
-    t.index ["team_id", "name"], name: "index_categories_on_team_id_and_name", unique: true
   end
 
   create_table "category_trackings", force: :cascade do |t|
@@ -785,8 +749,7 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.integer "last_editor_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.integer "account_id"
-    t.index ["category_id", "scope", "account_id"], name: "index_category_trackings_on_category_id_scope_and_account_id", unique: true
+    t.index ["category_id", "scope"], name: "index_category_trackings_on_category_id_and_scope", unique: true
   end
 
   create_table "check_deposits", force: :cascade do |t|
@@ -936,7 +899,7 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.index ["reminder_date"], name: "index_conversations_on_reminder_date"
     t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
-    t.index ["source_type", "source_id", "helpdesk"], name: "index_conversations_on_source_type_and_source_id_and_helpdesk", unique: true
+    t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
     t.index ["status"], name: "index_conversations_on_status"
   end
 
@@ -1077,14 +1040,6 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.index ["from"], name: "index_cx_emails_on_from"
     t.index ["root_email_id"], name: "index_cx_emails_on_root_email_id"
     t.index ["sender_type", "sender_id"], name: "index_cx_emails_on_sender_type_and_sender_id"
-  end
-
-  create_table "data_events", force: :cascade do |t|
-    t.string "source", null: false
-    t.jsonb "data", default: {}, null: false
-    t.datetime "processed_at", precision: 6
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "decryption_logs", force: :cascade do |t|
@@ -1378,10 +1333,10 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "processing_initiated_at"
     t.datetime "processing_completed_at"
+    t.text "reason"
     t.string "status"
     t.datetime "canceled_at"
     t.string "error_message"
-    t.text "reason"
     t.string "subcode"
     t.index ["code"], name: "index_internal_adjustments_on_code"
     t.index ["creator_type", "creator_id"], name: "index_internal_adjustments_on_creator_type_and_creator_id"
@@ -2044,14 +1999,6 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.index ["user_id"], name: "index_screening_data_on_user_id"
   end
 
-  create_table "sensor_runs", force: :cascade do |t|
-    t.string "processor", null: false
-    t.jsonb "data", default: {}, null: false
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-  end
-
   create_table "sms_logs", force: :cascade do |t|
     t.integer "recipient_id", null: false
     t.string "phone_number", null: false
@@ -2119,7 +2066,6 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
-    t.jsonb "positions", default: {}, null: false
     t.integer "balance_in_cents", default: 0
     t.datetime "soft_archived_at"
     t.boolean "autosave_after_completed", default: false
@@ -2381,11 +2327,11 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.integer "from_balance_in_cents_at_create"
     t.string "memo"
     t.boolean "bypass_account_locked", default: false
+    t.datetime "reminder_sent_at"
     t.string "cancelation_code"
     t.boolean "is_account_funding_transfer", default: false, null: false
     t.boolean "retry_on_cancel", default: false, null: false
     t.integer "original_transfer_id"
-    t.datetime "reminder_sent_at"
     t.boolean "include_full_available_account_balance"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
@@ -2426,19 +2372,6 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["conversation_id"], name: "index_user_conversations_on_conversation_id"
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
-  end
-
-  create_table "user_locations", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "city"
-    t.string "state"
-    t.string "country"
-    t.decimal "lat"
-    t.decimal "lng"
-    t.string "ip"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["user_id"], name: "index_user_locations_on_user_id"
   end
 
   create_table "user_risk_scores", force: :cascade do |t|
@@ -2526,7 +2459,6 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.datetime "fraud_synced_at"
     t.string "temp_email"
     t.datetime "first_name_updated_at"
-    t.datetime "first_successful_transfer_posted_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
@@ -2558,20 +2490,6 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
     t.index ["name"], name: "index_waitlists_on_name"
   end
 
-  create_table "watchdog_events", force: :cascade do |t|
-    t.integer "account_id"
-    t.integer "user_id"
-    t.string "event", null: false
-    t.string "message"
-    t.jsonb "meta", default: {}, null: false
-    t.string "triggered_by"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["account_id"], name: "index_watchdog_events_on_account_id"
-    t.index ["event"], name: "index_watchdog_events_on_event"
-    t.index ["user_id"], name: "index_watchdog_events_on_user_id"
-  end
-
   create_table "webhook_messages", force: :cascade do |t|
     t.integer "api_client_id", null: false
     t.string "message", null: false
@@ -2597,8 +2515,107 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
 
+  create_view "bill_history_items", sql_definition: <<-SQL
+      SELECT b.id AS bill_id,
+      tx.bill_payment_id,
+      tx.id AS tran_id,
+      tx.id,
+      'transaction'::text AS item_type,
+      tx.name,
+      tx.occurred_at AS date,
+          CASE
+              WHEN (tx.pending IS TRUE) THEN 'pending'::text
+              ELSE 'posted'::text
+          END AS status,
+      tx.amount_in_cents,
+      tx.category_id,
+      tx.owner_id,
+      tx.subaccount_id
+     FROM ((bills b
+       LEFT JOIN subaccounts s ON (((s.bill_id = b.id) AND ((s.type)::text = 'BillReserve'::text))))
+       LEFT JOIN LATERAL ( SELECT t.id,
+              t.account_id,
+              t.occurred_at,
+              t.amount_in_cents,
+              t.name,
+              t.description,
+              t.created_at,
+              t.updated_at,
+              t.pending,
+              t.tp_id,
+              t.fingerprint,
+              t.tp_ach_id,
+              t.transfer_id,
+              t.account_balance_in_cents,
+              t.tp_wire_id,
+              t.tp_check_id,
+              t.check_number,
+              t.tp_type,
+              t.wire,
+              t.subaccount_id,
+              t.processed_data_at,
+              t.processed_notifications_at,
+              t.code,
+              t.display_date,
+              t.check_deposit_id,
+              t.original_category,
+              t.original_name,
+              t.vendor_matcher_id,
+              t.merchant_hold_expires_at,
+              t.category_id,
+              t.category_editor_id,
+              t.name_editor_id,
+              t.tp_billpay_payment_id,
+              t.bill_payment_id,
+              t.original_description,
+              t.direct_deposit,
+              t.type_source,
+              t.spend_from_editor_id,
+              t.tp_book_id,
+              t.parent_id,
+              t.hold_released_at,
+              t.release_hold_on,
+              t.archived_at,
+              t.archived_reason,
+              t.external_trace_id,
+              t.extended_timestamp,
+              t.related_transfer_ids,
+              t.card_event_id,
+              t.owner_id,
+              t.recurring_transfer_frequency,
+              t.clearance_processed_at,
+              t.bank_timestamp,
+              t.interest,
+              t.tp_issued_check_id,
+              t.internal_adjustment,
+              t.merchant_location,
+              t.card_id,
+              t.status_timeline,
+              t.tp_card_id,
+              t.zeta_ownership
+             FROM (trans t
+               LEFT JOIN bill_payments tx_bp ON ((tx_bp.id = t.bill_payment_id)))
+            WHERE ((tx_bp.bill_id = b.id) OR (t.subaccount_id = s.id))) tx ON (true))
+    WHERE (tx.id IS NOT NULL)
+  UNION
+   SELECT b.id AS bill_id,
+      bp.id AS bill_payment_id,
+      NULL::bigint AS tran_id,
+      bp.id,
+      'bill_payment'::text AS item_type,
+      b.name,
+      bp.due_date AS date,
+      bp.status,
+      bp.amount_in_cents,
+      NULL::integer AS category_id,
+      bp.skipped_by_id AS owner_id,
+      NULL::integer AS subaccount_id
+     FROM (bills b
+       JOIN bill_payments bp ON (((bp.bill_id = b.id) AND ((bp.status)::text = 'skipped'::text))))
+    ORDER BY 7 DESC;
+  SQL
   create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
-      SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'America/New_York'::text))::timestamp(6) without time zone AS created_at,
+      SELECT (timezone('America/New_York'::text, timezone('UTC'::text, u.created_at)))::timestamp(6) without time zone AS created_at,
       u.id AS user_id,
       (count(app.id) > 0) AS account_app_exists,
       (count(app.id) FILTER (WHERE ((app.status)::text = 'approved'::text)) > 0) AS app_approved,
@@ -2637,7 +2654,7 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2699,7 +2716,7 @@ ActiveRecord::Schema.define(version: 2022_09_07_183612) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"

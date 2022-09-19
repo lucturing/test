@@ -151,6 +151,38 @@ describe Mutations::EditTransaction do
         expect(bp.reload.transaction_appeared_at).to_not eq nil
       end
 
+      context 'with a flex reserve' do
+        let(:bill) do
+          create(:bill, creator: user, account: account, reserve_mode: 'manual')
+        end
+        let!(:reserve) { bill.bill_reserve }
+
+        before do
+          reserve.ledger_items.create(
+            credit_amount_in_cents: 10_000,
+            debit_amount_in_cents: 0,
+            ending_balance_in_cents: 10_000,
+            source: account
+          )
+        end
+
+        it 'associates the tx to the bill payment' do
+          expect(bp.transaction_appeared_at).to eq nil
+          r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
+          expect(r.transaction.id).to eq tx.id
+          expect(r.errors).to eq []
+          expect(r.transaction.bill_payment_id).to eq bp.id
+          expect(r.transaction.spend_from_editor_id).to eq user.id
+          expect(bp.reload.transaction_appeared_at).to_not eq nil
+        end
+
+        it 'creates appropriate ledger items' do
+          expect {
+            subject.resolve(id: tx.id, bill_payment_id: bp.id)
+          }.to change { reserve.ledger_items.count }.from(1).to(2)
+        end
+      end
+
       it 'raises an error if the bill payment is already associated to a transaction' do
         tx2 = create(:tran, account: account, bill_payment_id: bp.id)
         bp.update(transaction_appeared_at: 1.day.ago)
