@@ -7,6 +7,7 @@ module Limits
       limit_restriction = LimitRestriction.find(limit_restriction_id)
 
       Limits::Sync.new(limit_restriction: limit_restriction).process
+      return true
     rescue Limits::Sync::SyncError => e
       raise SafeJobRetryError, e.message
     end
