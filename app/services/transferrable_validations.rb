@@ -63,7 +63,7 @@ module TransferrableValidations
       @errors << {
         field: 'amount_in_cents',
         error:
-          "This transfer will exceed your limit on #{limit_check_date.strftime('%B %e')}"
+          "This transfer will exceed your limit on #{limit_check_date.strftime('%B %e')}. Please contact your Concierge for more information."
       }
     end
 
