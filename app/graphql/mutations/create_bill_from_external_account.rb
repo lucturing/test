@@ -38,6 +38,7 @@ module Mutations
              String,
              required: false,
              description: 'The name you want the bill to have'
+    argument :reserve_mode, Types::Enum::BillReserveModeType, required: false
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -50,6 +51,7 @@ module Mutations
       split_data: '',
       bill_info_name: nil,
       original_bill_id: nil,
+      reserve_mode: nil,
       name: nil
     )
       unless current_user
@@ -142,6 +144,7 @@ module Mutations
           amount_in_cents: amount_in_cents,
           split_data: split_data,
           original_bill_id: original_bill_id,
+          reserve_mode: reserve_mode,
           name: name
         )
       creator.create
