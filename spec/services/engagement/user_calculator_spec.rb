@@ -15,6 +15,117 @@ RSpec.describe Engagement::UserCalculator do
     end
   end
 
+  describe '#card_decline_percent' do
+    context 'for a user with no transactions or valid declines' do
+      let!(:invalid_decline) do
+        create :card_event,
+               card: user_card,
+               decline_reason: 'Transaction Not Permitted',
+               merchant: create(:merchant, name: 'CASH APP*BOB DYLAN')
+      end
+      it 'returns 0' do
+        expect(subject.card_decline_percent).to eq 0
+      end
+    end
+
+    context 'for a user with transactions, but no valid declines' do
+      let!(:invalid_decline) do
+        create :card_event,
+               card: user_card,
+               decline_reason: 'Transaction Not Permitted',
+               merchant: create(:merchant, name: 'CASH APP*BOB DYLAN')
+      end
+      let!(:card_txes) do
+        create_list :tran,
+                    4,
+                    :posted_card,
+                    owner: user,
+                    card: user_card,
+                    account: account,
+                    amount_in_cents: -2_00
+      end
+      let!(:partner_card_txes) do
+        create_list :tran,
+                    2,
+                    :posted_card,
+                    owner: partner,
+                    card: partner_card,
+                    account: account,
+                    amount_in_cents: -7_21
+      end
+      let!(:other_txes) do
+        create_list :tran, 4, amount_in_cents: 3, account: account
+      end
+
+      it 'returns 0' do
+        expect(subject.card_decline_percent).to eq 0
+      end
+    end
+
+    context 'for a user with transactions and declines' do
+      let!(:valid_decline) do
+        create :card_event,
+               card: user_card,
+               decline_reason: 'NSF',
+               merchant: create(:merchant, name: 'Hannaford')
+      end
+      let!(:invalid_decline) do
+        create :card_event,
+               card: user_card,
+               decline_reason: 'Transaction Not Permitted',
+               merchant: create(:merchant, name: 'CASH APP*BOB DYLAN')
+      end
+      let!(:card_txes) do
+        create_list :tran,
+                    4,
+                    :posted_card,
+                    owner: user,
+                    card: user_card,
+                    account: account,
+                    amount_in_cents: -2_00
+      end
+      let!(:partner_card_txes) do
+        create_list :tran,
+                    2,
+                    :posted_card,
+                    owner: partner,
+                    card: partner_card,
+                    account: account,
+                    amount_in_cents: -7_21
+      end
+      let!(:other_txes) do
+        create_list :tran, 4, amount_in_cents: 3, account: account
+      end
+
+      it 'returns the decline percent' do
+        expect(subject.card_decline_percent).to eq 25
+      end
+    end
+
+    context 'for a user with more transactions than declines' do
+      let!(:valid_declines) do
+        create_list :card_event,
+                    4,
+                    card: user_card,
+                    decline_reason: 'NSF',
+                    merchant: create(:merchant, name: 'Hannaford')
+      end
+      let!(:card_txes) do
+        create_list :tran,
+                    1,
+                    :posted_card,
+                    owner: user,
+                    card: user_card,
+                    account: account,
+                    amount_in_cents: -2_00
+      end
+
+      it 'returns the correct decline percent' do
+        expect(subject.card_decline_percent).to eq 400
+      end
+    end
+  end
+
   describe '#first_vip_interest_paid_at' do
     context 'user was never a veep' do
       let!(:ia) do
@@ -365,9 +476,6 @@ RSpec.describe Engagement::UserCalculator do
   end
 
   describe '#monthly_avg_card_spend' do
-    let(:user_card) { create :card, user: user, account: account }
-    let(:partner_card) { create :card, user: partner, account: account }
-
     context 'for a user with no transactions' do
       it 'returns 0' do
         expect(subject.monthly_avg_card_spend).to eq 0

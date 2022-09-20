@@ -11,6 +11,11 @@ module Engagement
 
     def calculate; end
 
+    def card_decline_percent
+      return 0 if card_txes.count.zero?
+      card_declines.count / (card_txes.count * 100.0)
+    end
+
     def first_vip_interest_paid_at
       ::InternalAdjustment
         .where(
@@ -19,24 +24,6 @@ module Engagement
           to: user.accounts
         )
         .minimum(:processing_completed_at)
-      # first_dd_snapshot =
-      #   MonthlyAccountSnapshot
-      #     .where(
-      #       account: user.accounts,
-      #       interest_rate: ::Account::DD_TIER_INTEREST_RATE
-      #     )
-      #     .order(year: :asc, month: :asc)
-      #     .first
-      # return unless first_dd_snapshot.present?
-
-      # snapshot_date =
-      #   Date.parse("01-#{first_dd_snapshot.month}-#{first_dd_snapshot.year}")
-      # month_range =
-      #   (snapshot_date.end_of_month..snapshot_date.next_month.end_of_month)
-      # user
-      #   .transactions
-      #   .where(interest: true, occurred_at: month_range)
-      #   .minimum(:created_at)
     end
 
     def bill_reserve_balance
@@ -88,6 +75,21 @@ module Engagement
         .wire
         .where(creator: user)
         .where.not(transaction_appeared_at: nil)
+    end
+
+    def card_declines
+      # When an auth fails due to Transaction Not Permitted, generally the
+      # merchant made a retriable mistake (at least in the case of CashApp,
+      # which tries two different ways to push funds into the account)
+      sql = <<~SQL
+        decline_reason = 'Transaction Not Permitted' AND LOWER(merchants.name) LIKE 'cash app%'
+      SQL
+
+      CardEvent
+        .joins(:card, :merchant)
+        .declined
+        .where(card: user.cards)
+        .where.not(sql)
     end
 
     def dd_txes
