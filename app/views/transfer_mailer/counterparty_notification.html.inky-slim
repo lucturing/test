@@ -1,32 +1,27 @@
 container
-  
-
   row
     columns
       p
         | Hi #{@counterparty.name},
       p
-        | We will be sending you a #{@transfer.check? ? 'check' : 'transfer'} on behalf of a Zeta user.
-        br
-        br
-        | From: #{[@user.name, @user.partner.name].compact.join(" & ")}
-        br
-        | Amount: #{cents_to_dollars_string @transfer.amount_in_cents}
-        - if @transfer.notes
-          br
-          | Regarding: #{@transfer.notes}
-        br
-        br
-        | If you have any questions about this check, please reply to this email or contact #{@user.first_name} directly.
-        br
-        br
-        | Cheers,
-        br
-        | #{@user.name} via Zeta 
-        br
-        br
+        | We will be sending you a #{payment_type(@transfer)} on behalf of a Zeta user.
+      br
+      p From: #{[@user.name, @user.partner&.name].compact.join(" & ")}
+      p Amount: #{cents_to_dollars_string @transfer.amount_in_cents}
+      - if @transfer.wire? && @transfer.memo.present?
+        p Memo: #{@transfer.memo}
+      - elsif !@transfer.wire? && @transfer.notes.present?
+        p Regarding: #{@transfer.notes}
+      br
+      p 
+        | If you have any questions about this #{payment_type(@transfer)}, 
+        | please reply to this email or contact #{@user.first_name} directly.
+      br
+      p Cheers,
+      p #{@user.name} via Zeta 
+      br
+      p 
         | Zeta is a financial institution focused on helping families thrive. You can learn more about us at 
         a{href="https://www.askzeta.com"} www.askzeta.com
-        br
+      br
       
-

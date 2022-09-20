@@ -93,7 +93,8 @@ module Transfers
             account_id: transfer.account.tp_id,
             amount_in_cents: transfer.amount_in_cents,
             counterparty_id: external_key,
-            idempotency_key: transfer.idempotency_key
+            idempotency_key: transfer.idempotency_key,
+            instructions: transfer.memo
           )
       end
 

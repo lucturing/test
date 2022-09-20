@@ -20,7 +20,8 @@ module Vault
           account_id:,
           amount_in_cents:,
           counterparty_id:,
-          idempotency_key:
+          idempotency_key:,
+          instructions: nil
         )
           client.post(
             resource: RESOURCE,
@@ -28,7 +29,8 @@ module Vault
               account_id: account_id,
               amount: '%.2f' % (amount_in_cents.to_f / 100),
               counterparty_id: counterparty_id,
-              idempotency_key: idempotency_key
+              idempotency_key: idempotency_key,
+              instructions: instructions&.first(140)
             }
           )
         end

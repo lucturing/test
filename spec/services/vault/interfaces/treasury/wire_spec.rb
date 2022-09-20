@@ -29,6 +29,10 @@ RSpec.describe Vault::Interfaces::Treasury::Wire do
   end
 
   describe 'create' do
+    let(:instructions) do
+      '200 Characters: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco l'
+    end
+
     it 'makes the expected request' do
       expect(fake_client).to receive(:post).with(
         resource: '/wire',
@@ -36,14 +40,16 @@ RSpec.describe Vault::Interfaces::Treasury::Wire do
           account_id: 'account_tp_id',
           counterparty_id: 'counterparty_tp_id',
           amount: '399.99',
-          idempotency_key: '123abc'
+          idempotency_key: '123abc',
+          instructions: instructions.first(140)
         }
       )
       subject.create(
         account_id: 'account_tp_id',
         counterparty_id: 'counterparty_tp_id',
         amount_in_cents: 39_999,
-        idempotency_key: '123abc'
+        idempotency_key: '123abc',
+        instructions: instructions
       )
     end
   end
