@@ -161,7 +161,7 @@ module Transactions
       reverter.revert
 
       if reverter.errors.present?
-        @errors << reverter.errors
+        handle_adjuster_error(reverter)
         false
       else
         true
@@ -173,7 +173,7 @@ module Transactions
         Transactions::SubaccountAdjuster.new(tx: tx, subaccount: subaccount)
       applier.apply
       if applier.errors.present?
-        @errors << applier.errors
+        handle_adjuster_error(applier)
         false
       else
         true
@@ -214,7 +214,7 @@ module Transactions
         end
 
         unless tag_it
-          @errors << adjuster.errors
+          handle_adjuster_error(adjuster)
           return
         end
 
@@ -319,6 +319,16 @@ module Transactions
 
     def rule_type
       tx.subaccount.is_a?(Goal) ? 'spend_from_goal' : 'spend_from_subaccount'
+    end
+
+    def handle_adjuster_error(adjuster)
+      adjuster.errors.each do |error|
+        if error.is_a?(Hash)
+          error.each { |key, value| @errors << { field: key, error: value } }
+        else
+          @errors << error
+        end
+      end
     end
   end
 end

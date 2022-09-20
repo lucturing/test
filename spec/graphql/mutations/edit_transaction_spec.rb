@@ -181,6 +181,42 @@ describe Mutations::EditTransaction do
             subject.resolve(id: tx.id, bill_payment_id: bp.id)
           }.to change { reserve.ledger_items.count }.from(1).to(2)
         end
+
+        context 'subaccount balance is nsf' do
+          before do
+            reserve.ledger_items.create(
+              credit_amount_in_cents: 0,
+              debit_amount_in_cents: 900_00,
+              ending_balance_in_cents: 10_00,
+              source: account
+            )
+          end
+
+          it 'does not change the tx' do
+            expect { subject.resolve(id: tx.id, bill_payment_id: bp.id) }
+              .to_not(
+              change do
+                [
+                  reserve.ledger_items.count,
+                  tx.reload.subaccount_id,
+                  tx.bill_payment_id
+                ]
+              end
+            )
+          end
+
+          it 'responds with errors' do
+            expect(
+              subject.resolve(id: tx.id, bill_payment_id: bp.id).errors
+            ).to eq [
+                 {
+                   message:
+                     'Cannot be associated - transaction amount exceeds bill reserve balance',
+                   path: %w[attributes tx]
+                 }
+               ]
+          end
+        end
       end
 
       it 'raises an error if the bill payment is already associated to a transaction' do
