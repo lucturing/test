@@ -144,6 +144,7 @@ describe Mutations::CreateBillFromExternalAccount do
             frequency
             dayOne
             name
+            reserveMode
             account {
               id
             }
@@ -177,7 +178,8 @@ describe Mutations::CreateBillFromExternalAccount do
         external_account_id: external_account.id,
         account_id: account.id,
         amount_basis: 'current',
-        name: 'Booyah'
+        name: 'Booyah',
+        reserve_mode: 'manual'
       }
     end
 
@@ -196,6 +198,7 @@ describe Mutations::CreateBillFromExternalAccount do
       expect(bill.dig('account', 'id')).to eq account.id.to_s
       expect(bill['billPayments'].length).to eq 1
       expect(bill['splitData']).to eq []
+      expect(bill['reserveMode']).to eq 'manual'
       expect(bill['sourceId']).to eq external_account.id.to_s
       expect(bill['sourceType']).to eq 'ExternalAccount'
       expect(bill['source']['id']).to eq external_account.id.to_s

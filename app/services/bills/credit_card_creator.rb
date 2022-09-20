@@ -9,6 +9,7 @@ module Bills
                 :amount_in_cents,
                 :original_bill_id,
                 :split_data,
+                :reserve_mode,
                 :name
 
     delegate :next_payment_due_date, to: :external_account
@@ -21,6 +22,7 @@ module Bills
       amount_in_cents: nil,
       split_data: nil,
       original_bill_id: nil,
+      reserve_mode: nil,
       name: nil
     )
       @amount_basis = amount_basis
@@ -30,6 +32,7 @@ module Bills
       @amount_in_cents = amount_in_cents
       @split_data = split_data
       @original_bill_id = original_bill_id
+      @reserve_mode = reserve_mode || ::Bill.reserve_modes[:smart]
       @name = name
       @errors = []
       build
@@ -50,6 +53,7 @@ module Bills
           source: external_account,
           amount_basis: amount_basis,
           original_bill_id: original_bill_id,
+          reserve_mode: reserve_mode,
           split_data: split_data.present? ? JSON.parse(split_data) : []
         )
       if amount_basis == 'other'
