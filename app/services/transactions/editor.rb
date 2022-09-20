@@ -54,6 +54,9 @@ module Transactions
           tx.bill_payment.update(transaction_appeared_at: nil)
           tx.update(bill_payment_id: nil, spend_from_editor: editor)
         end
+        if tx.subaccount&.active?
+          revert_from_subaccount(subaccount: tx.subaccount)
+        end
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
         tx.remove_rule(applied_rule) if applied_rule
       end
@@ -210,7 +213,10 @@ module Transactions
           tag_it = false unless applied
         end
 
-        return unless tag_it
+        unless tag_it
+          @errors << adjuster.errors
+          return
+        end
 
         if tx.update(bill_payment_id: new_payment.id)
           new_payment.update(transaction_appeared_at: tx.occurred_at)
@@ -228,6 +234,10 @@ module Transactions
         }
       end
       return false if @errors.present?
+
+      if tx.subaccount&.active?
+        revert_from_subaccount(subaccount: tx.subaccount)
+      end
 
       tx.bill_payment.update(transaction_appeared_at: nil)
       handle_new_payment_assignment
