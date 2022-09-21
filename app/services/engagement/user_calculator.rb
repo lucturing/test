@@ -15,22 +15,22 @@ module Engagement
 
     def update_params
       {
-        card_decline_perc: card_decline_percent,
+        card_decline_percent: card_decline_percent,
         dd_tx_30_day_count: dd_tx_30_day_count,
         first_vip_interest_paid_at:
           engagement_record.first_vip_interest_paid_at.presence ||
             first_vip_interest_paid_at,
-        monthly_avg_bill_reserve: bill_reserve_balance,
+        current_bill_reserve_balance: bill_reserve_balance,
         monthly_avg_card_spend: monthly_avg_card_spend,
         monthly_avg_tx_count: monthly_avg_card_volume,
         sent_wire_count: sent_wire_count,
         spend_from_tx_count: monthly_tagged_tx_volume,
         support_comment_30_day_count: support_comment_30_day_count,
-        total_goal_amount: total_goal_amount
+        total_goal_balance: total_goal_balance
       }
     end
 
-    def total_goal_amount
+    def total_goal_balance
       user.goals.active.sum(&:balance_in_cents)
     end
 

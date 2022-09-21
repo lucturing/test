@@ -29,16 +29,16 @@ RSpec.describe Engagement::UserCalculator do
         .from(nil)
         .to(
           an_object_having_attributes(
-            card_decline_perc: 0,
+            card_decline_percent: 0,
             dd_tx_30_day_count: 0,
             first_vip_interest_paid_at: nil,
-            monthly_avg_bill_reserve: 12_345,
+            current_bill_reserve_balance: 12_345,
             monthly_avg_card_spend: 0,
             monthly_avg_tx_count: 0,
             sent_wire_count: 0,
             spend_from_tx_count: 0,
             support_comment_30_day_count: 0,
-            total_goal_amount: 0
+            total_goal_balance: 0
           )
         )
     end
@@ -49,7 +49,7 @@ RSpec.describe Engagement::UserCalculator do
         create :engagement_profile,
                source: user,
                first_vip_interest_paid_at: vip_interest_timestamp,
-               monthly_avg_bill_reserve: 54_321
+               current_bill_reserve_balance: 54_321
       end
       it 'updates existing engagement profile for the user' do
         expect { subject.update_profile }.to_not(
@@ -57,16 +57,16 @@ RSpec.describe Engagement::UserCalculator do
         )
 
         expect(existing_record.reload).to have_attributes(
-          card_decline_perc: 0,
+          card_decline_percent: 0,
           dd_tx_30_day_count: 0,
           first_vip_interest_paid_at: vip_interest_timestamp,
-          monthly_avg_bill_reserve: 12_345,
+          current_bill_reserve_balance: 12_345,
           monthly_avg_card_spend: 0,
           monthly_avg_tx_count: 0,
           sent_wire_count: 0,
           spend_from_tx_count: 0,
           support_comment_30_day_count: 0,
-          total_goal_amount: 0
+          total_goal_balance: 0
         )
       end
     end
