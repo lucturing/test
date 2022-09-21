@@ -1,5 +1,5 @@
 module Engagement
-  class ProfileUpdaterJob < ActiveJob::Base
+  class UserProfileUpdaterJob < ActiveJob::Base
     queue_as :low
 
     def perform(user_id: nil)

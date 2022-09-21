@@ -1,0 +1,128 @@
+require 'rails_helper'
+
+RSpec.describe Engagement::BankCalculator do
+  let(:bank) { create :bank }
+  let!(:account_1) { create :account, bank: bank }
+  let!(:account_2) { create :account, bank: bank }
+  let!(:account_3) { create :account, bank: bank }
+  let!(:account_4) { create :account, bank: bank }
+  let(:user) { account_1.users.first }
+  let!(:goal_1) { create :goal, account: account_1, balance_in_cents: 30_00 }
+  let!(:bill_1) { create :bill, account: account_1, creator: user }
+  let!(:card_1) { create :card, account: account_1 }
+  let!(:card_2) { create :card, account: account_2 }
+  let!(:card_3) { create :card, account: account_3 }
+  let!(:card_4) { create :card, account: account_4 }
+
+  let(:fake_balances) do
+    instance_double('Accounts::BalancePresenter').tap do |bal|
+      allow(bal).to receive(:bill_reserve_balance).and_return(
+        100_00,
+        0,
+        0,
+        100_00
+      )
+    end
+  end
+
+  before do
+    allow_any_instance_of(Account).to receive(:balances).and_return(
+      fake_balances
+    )
+  end
+
+  subject { described_class.new(bank: bank) }
+
+  describe '#avg_goal_balance' do
+    it 'returns the average goal balance across all accounts' do
+      expect(subject.avg_goal_balance).to eq 750
+    end
+  end
+
+  describe '#bill_reserve_balance' do
+    it 'returns the average of open accounts bill reserve balances' do
+      expect(subject.bill_reserve_balance).to eq 50_00
+    end
+  end
+
+  context 'with card transactions' do
+    let!(:old_tx_7mos) do
+      create :tran,
+             :posted_card,
+             bank_timestamp: 7.months.ago,
+             card: card_1,
+             account: account_1,
+             amount_in_cents: -20_00
+    end
+    let!(:old_tx_6mos) do
+      create :tran,
+             :posted_card,
+             bank_timestamp: 6.months.ago.end_of_day,
+             card: card_2,
+             account: account_2,
+             amount_in_cents: -10_00
+    end
+    let!(:old_txes_5mos) do
+      create_list :tran,
+                  4,
+                  :posted_card,
+                  bank_timestamp: 5.months.ago,
+                  card: card_3,
+                  account: account_3,
+                  amount_in_cents: -3_00
+    end
+    let!(:old_txes_3mos) do
+      create_list :tran,
+                  2,
+                  :posted_card,
+                  bank_timestamp: 3.months.ago,
+                  card: card_4,
+                  account: account_4,
+                  amount_in_cents: -100_00
+    end
+    let!(:old_txes_2mos) do
+      create_list :tran,
+                  4,
+                  :posted_card,
+                  bank_timestamp: 4.months.ago,
+                  card: card_1,
+                  account: account_1,
+                  amount_in_cents: -22_00
+    end
+    let!(:txes_1mos) do
+      create :tran,
+             :posted_card,
+             bank_timestamp: 1.month.ago,
+             card: card_2,
+             account: account_2,
+             amount_in_cents: -44_00
+    end
+    let!(:tx_this_month) do
+      create :tran,
+             :posted_card,
+             bank_timestamp: Date.current,
+             card: card_3,
+             account: account_3,
+             amount_in_cents: -6_00
+    end
+    let!(:non_card_txes) do
+      4.times.map do
+        create :tran, account: Account.all.sample, amount_in_cents: 10_00
+      end
+    end
+
+    describe '#monthly_avg_card_volume' do
+      it 'returns the average card volume over the past 6 months' do
+        # (1 + 4 + 2 + 4 + 1 + 1)/6 = 2.1666
+        expect(subject.monthly_avg_card_volume).to eq(2.17)
+      end
+    end
+
+    describe '#monthly_avg_card_spend' do
+      it 'returns the average card spend over the past 6 months' do
+        # (10_00 + (4 * 3_00) + (2 * 100_00) + (4 * 22_00) + 44_00 + 6_00) / 6 => 60_00
+        expect(subject.monthly_avg_card_spend).to eq 60_00
+      end
+    end
+  end
+end
