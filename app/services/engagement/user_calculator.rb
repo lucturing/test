@@ -9,11 +9,34 @@ module Engagement
       @user = user
     end
 
-    def calculate; end
+    def update_profile
+      engagement_record.update(update_params)
+    end
+
+    def update_params
+      {
+        card_decline_perc: card_decline_percent,
+        dd_tx_30_day_count: dd_tx_30_day_count,
+        first_vip_interest_paid_at:
+          engagement_record.first_vip_interest_paid_at.presence ||
+            first_vip_interest_paid_at,
+        monthly_avg_bill_reserve: bill_reserve_balance,
+        monthly_avg_card_spend: monthly_avg_card_spend,
+        monthly_avg_tx_count: monthly_avg_card_volume,
+        sent_wire_count: sent_wire_count,
+        spend_from_tx_count: monthly_tagged_tx_volume,
+        support_comment_30_day_count: support_comment_30_day_count,
+        total_goal_amount: total_goal_amount
+      }
+    end
+
+    def total_goal_amount
+      user.goals.active.sum(&:balance_in_cents)
+    end
 
     def card_decline_percent
       return 0 if card_txes.count.zero?
-      card_declines.count / (card_txes.count * 100.0)
+      (card_declines.count / (card_txes.count * 0.01)).round
     end
 
     def first_vip_interest_paid_at
@@ -30,7 +53,7 @@ module Engagement
       user.accounts.map { |a| a.balances.bill_reserve_balance }.sum
     end
 
-    def monthly_subaccount_tx_volume
+    def monthly_tagged_tx_volume
       spent_from_txes.count
     end
 

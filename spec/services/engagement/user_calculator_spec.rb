@@ -9,9 +9,66 @@ RSpec.describe Engagement::UserCalculator do
 
   subject { described_class.new(user: user) }
 
-  describe '#calculate' do
-    it 'does not crash' do
-      expect { subject.calculate }.to_not raise_error
+  describe '#update_profile' do
+    let(:fake_balances) do
+      instance_double(
+        'Accounts::BalancePresenter',
+        bill_reserve_balance: 123_45
+      )
+    end
+    before do
+      allow_any_instance_of(Account).to receive(:balances).and_return(
+        fake_balances
+      )
+    end
+
+    it 'creates a new engagement profile for the user' do
+      expect { subject.update_profile }.to change {
+          user.reload.engagement_profile
+        }
+        .from(nil)
+        .to(
+          an_object_having_attributes(
+            card_decline_perc: 0,
+            dd_tx_30_day_count: 0,
+            first_vip_interest_paid_at: nil,
+            monthly_avg_bill_reserve: 12_345,
+            monthly_avg_card_spend: 0,
+            monthly_avg_tx_count: 0,
+            sent_wire_count: 0,
+            spend_from_tx_count: 0,
+            support_comment_30_day_count: 0,
+            total_goal_amount: 0
+          )
+        )
+    end
+
+    context 'profile exists' do
+      let(:vip_interest_timestamp) { 2.days.ago.beginning_of_day }
+      let!(:existing_record) do
+        create :engagement_profile,
+               source: user,
+               first_vip_interest_paid_at: vip_interest_timestamp,
+               monthly_avg_bill_reserve: 54_321
+      end
+      it 'updates existing engagement profile for the user' do
+        expect { subject.update_profile }.to_not(
+          change { EngagementProfile.count }
+        )
+
+        expect(existing_record.reload).to have_attributes(
+          card_decline_perc: 0,
+          dd_tx_30_day_count: 0,
+          first_vip_interest_paid_at: vip_interest_timestamp,
+          monthly_avg_bill_reserve: 12_345,
+          monthly_avg_card_spend: 0,
+          monthly_avg_tx_count: 0,
+          sent_wire_count: 0,
+          spend_from_tx_count: 0,
+          support_comment_30_day_count: 0,
+          total_goal_amount: 0
+        )
+      end
     end
   end
 
@@ -309,7 +366,7 @@ RSpec.describe Engagement::UserCalculator do
   describe '#monthly_tagged_tx_volume' do
     context 'for a user with no transactions' do
       it 'returns 0' do
-        expect(subject.monthly_subaccount_tx_volume).to eq 0
+        expect(subject.monthly_tagged_tx_volume).to eq 0
       end
     end
 
@@ -357,8 +414,8 @@ RSpec.describe Engagement::UserCalculator do
                     account: account
       end
 
-      it 'returns this months spend divided by months account has been open' do
-        expect(subject.monthly_subaccount_tx_volume).to eq 7
+      it 'returns this months tagged transaction count' do
+        expect(subject.monthly_tagged_tx_volume).to eq 7
       end
     end
   end
