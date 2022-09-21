@@ -8,6 +8,7 @@ module Maintenance
     TRANSFER_STANDARD_HOUR = 11
     TRANSFER_SAMEDAY_HOUR = 7
     STATUS_UPDATE_HOURS = [0, 4, 8, 12, 16, 20]
+    ENGAGEMENT_UPDATE_HOURS = [1, 5, 9, 13, 17, 21]
     TRANSFER_DIGEST_HOUR = TRANSFER_STANDARD_HOUR + 1
     PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
     RISK_ASSESSMENT_STANDARD_HOUR = TRANSFER_STANDARD_HOUR - 1
@@ -81,6 +82,11 @@ module Maintenance
         Transfers::UpdaterJob.perform_later
         Cards::UpdateJob.perform_later
       end
+
+      if p_time.hour.in?(ENGAGEMENT_UPDATE_HOURS)
+        Engagement::ProfileUpdaterJob.perform_later
+      end
+
       Users::IvrKeyExpiryJob.perform_later
       CheckDeposits::UpdaterJob.perform_later
       Predictive::CullJob.perform_later
