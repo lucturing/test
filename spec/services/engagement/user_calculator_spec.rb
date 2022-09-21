@@ -189,7 +189,7 @@ RSpec.describe Engagement::UserCalculator do
         create :internal_adjustment,
                :interest,
                to: account,
-               processing_completed_at: Time.current,
+               processing_completed_at: Time.current.beginning_of_minute,
                subcode: nil
       end
 
@@ -203,7 +203,7 @@ RSpec.describe Engagement::UserCalculator do
         create :internal_adjustment,
                :interest,
                to: account,
-               processing_completed_at: Time.current,
+               processing_completed_at: Time.current.beginning_of_minute,
                subcode: 'vip'
       end
 
