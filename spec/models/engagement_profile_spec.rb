@@ -26,6 +26,16 @@ require 'rails_helper'
 
 RSpec.describe EngagementProfile, type: :model do
   let(:user) { create :user, :with_account }
+  let(:account) { user.accounts.first }
+  let(:bank) { account.bank }
+  let!(:bank_profile) do
+    create :engagement_profile,
+           source: bank,
+           total_goal_balance: 100_00,
+           current_bill_reserve_balance: 10_00,
+           monthly_avg_tx_count: 5,
+           monthly_avg_card_spend: 150_00
+  end
   subject { create :engagement_profile, source: user }
 
   describe '#likely_happy_camper?' do
@@ -35,9 +45,19 @@ RSpec.describe EngagementProfile, type: :model do
       end
     end
 
-    context 'user is not engaged with Zeta' do
-      it 'returns false' do
-        expect(subject.likely_happy_camper?).to be false
+    context 'user is a more frequent than average spender with Zeta' do
+      before { subject.update(monthly_avg_tx_count: 6) }
+
+      it 'returns true' do
+        expect(subject.likely_happy_camper?).to be true
+      end
+
+      context 'user has negative experience indicators' do
+        before { subject.update(support_comment_30_day_count: 11) }
+
+        it 'returns false' do
+          expect(subject.likely_happy_camper?).to be false
+        end
       end
     end
   end

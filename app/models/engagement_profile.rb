@@ -61,19 +61,23 @@ class EngagementProfile < ApplicationRecord
   end
 
   def reserves_for_bills?
-    # current_bill_reserve_balance >= bank_profile.current_bill_reserve_balance
+    return false if bank_profile.blank?
+    current_bill_reserve_balance >= bank_profile.current_bill_reserve_balance
   end
 
   def saves_for_goals?
-    # total_goal_balance >= bank_profile.total_goal_balance
+    return false if bank_profile.blank?
+    total_goal_balance >= bank_profile.total_goal_balance
   end
 
   def frequent_spender?
-    # monthly_avg_tx_count >= bank_profile.monthly_avg_tx_count
+    return false if bank_profile.blank?
+    monthly_avg_tx_count >= bank_profile.monthly_avg_tx_count
   end
 
   def big_spender?
-    # monthly_avg_card_spend >= bank_profile.monthly_avg_card_spend
+    return false if bank_profile.blank?
+    monthly_avg_card_spend >= bank_profile.monthly_avg_card_spend
   end
 
   def bank_profile
