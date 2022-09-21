@@ -660,4 +660,9 @@ class User < ApplicationRecord
   def lock_message
     "For your security we've locked your account. Please contact us for more information."
   end
+
+  def prompt_store_review?
+    # Returns true if the user is likely (in our estimation) to leave a good review
+    engagement_profile&.likely_happy_camper?
+  end
 end

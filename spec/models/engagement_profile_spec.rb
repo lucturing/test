@@ -25,5 +25,20 @@
 require 'rails_helper'
 
 RSpec.describe EngagementProfile, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:user) { create :user, :with_account }
+  subject { create :engagement_profile, source: user }
+
+  describe '#likely_happy_camper?' do
+    context 'user is not engaged with Zeta' do
+      it 'returns false' do
+        expect(subject.likely_happy_camper?).to be false
+      end
+    end
+
+    context 'user is not engaged with Zeta' do
+      it 'returns false' do
+        expect(subject.likely_happy_camper?).to be false
+      end
+    end
+  end
 end
