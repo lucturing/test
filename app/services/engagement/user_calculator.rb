@@ -35,7 +35,7 @@ module Engagement
     end
 
     def card_decline_percent
-      return 0 if card_txes.count.zero?
+      return 0 if card_txes.count.zero? || first_account_opened.blank?
       (card_declines.count / (card_txes.count * 0.01)).round
     end
 
@@ -150,10 +150,14 @@ module Engagement
     end
 
     def spend_range
+      return nil if spend_range_start.blank?
+
       @spend_range ||= (spend_range_start..Date.current)
     end
 
     def spend_range_start
+      return nil if first_account_opened.blank?
+
       # Account opened date or max six months ago.
       @spend_range_start ||=
         first_account_opened.clamp(
