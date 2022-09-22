@@ -86,7 +86,7 @@ module Types
       @object.goals.active
     end
 
-    field :subaccounts, [Types::SubAccountType], null: true
+    field :subaccounts, [Types::Union::SubaccountType], null: true
     def subaccounts
       @object.subaccounts.active
     end
