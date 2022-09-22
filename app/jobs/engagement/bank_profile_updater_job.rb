@@ -20,7 +20,9 @@ module Engagement
           )
         end
       else
-        Bank.find_each { |bank| self.class.perform_later(bank_id: bank.id) }
+        Bank.active.find_each do |bank|
+          self.class.perform_later(bank_id: bank.id)
+        end
       end
     end
   end

@@ -17,11 +17,13 @@ RSpec.describe Engagement::BankProfileUpdaterJob,
 
   describe '#perform' do
     context 'without bank ID' do
+      let(:bank_2) { create :bank, active: true }
+      let(:bank_3) { create :bank, active: false }
       subject { described_class.new }
 
-      it 'enqueues a job for every bank in the system' do
+      it 'enqueues a job for every active bank in the system' do
         expect(described_class).to receive(:perform_later)
-          .exactly(Bank.count)
+          .exactly(Bank.active.count)
           .times
 
         subject.perform_now
@@ -45,7 +47,7 @@ RSpec.describe Engagement::BankProfileUpdaterJob,
 
       it 'updates existing engagement profiles' do
         Timecop.freeze(2.days.ago.beginning_of_day) do
-          user.create_engagement_profile
+          bank.create_engagement_profile
         end
 
         Timecop.freeze(Time.current.beginning_of_minute) do
@@ -68,10 +70,10 @@ RSpec.describe Engagement::BankProfileUpdaterJob,
           )
           expect(ErrorLog.last).to have_attributes(
             location: "#{described_class.name}#perform",
-            message: 'Could not update user EngagementProfile',
+            message: 'Could not update bank EngagementProfile',
             data: {
               bank_id: bank.id,
-              engagement_profile_id: user.engagement_profile&.id,
+              engagement_profile_id: bank.engagement_profile&.id,
               errors: []
             }.stringify_keys
           )
