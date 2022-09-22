@@ -38,14 +38,14 @@ module Engagement
       card_txes.sum(&:amount_in_cents).abs / SPEND_AVG_THRESHOLD_MONTHS
     end
 
+    def engagement_record
+      @engagement_record ||= ::EngagementProfile.find_or_create_by(source: bank)
+    end
+
     private
 
     def accounts
       @accounts ||= Account.where(bank: bank).open
-    end
-
-    def engagement_record
-      @engagement_record ||= ::EngagementProfile.find_or_create_by(source: bank)
     end
 
     def card_txes
