@@ -59,6 +59,8 @@ class Subaccount < ApplicationRecord
   scope :soft_archived,
         -> { where(archived_at: nil).where.not(soft_archived_at: nil) }
 
+  after_save :touch_account, if: :should_touch_account?
+
   delegate :bank_client, :external_id, to: :account
 
   def primary_account
@@ -105,5 +107,14 @@ class Subaccount < ApplicationRecord
       .order(created_at: :desc)
       .first
       &.ending_balance_in_cents || 0
+  end
+
+  def touch_account
+    account.touch
+  end
+
+  def should_touch_account?
+    saved_change_to_archived_at? || saved_change_to_balance_in_cents? ||
+      saved_change_to_soft_archived_at?
   end
 end

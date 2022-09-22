@@ -87,4 +87,84 @@ RSpec.describe Subaccount, type: :model do
       expect(subaccount.can_transfer_to?(subaccount2)).to eq false
     end
   end
+
+  describe 'after_save callback' do
+    let(:existing_timestamp) { 2.days.ago.beginning_of_minute }
+    let(:nowish) { Time.current.beginning_of_minute }
+    let!(:account) { create :account, updated_at: existing_timestamp }
+    let!(:subaccount) do
+      create(:subaccount, account: account, creator: account.users.first)
+    end
+
+    describe 'touch_account' do
+      context 'when balance changes' do
+        it 'updates the parent accounts updated_at timestamp' do
+          Timecop.freeze(nowish) do
+            expect do
+              create(
+                :ledger_item,
+                credit_amount_in_cents: 550,
+                ending_balance_in_cents: 550,
+                subaccount: subaccount,
+                source: create(:tran)
+              )
+            end.to(
+              change { account.reload.updated_at }
+                .from(existing_timestamp)
+                .to(nowish)
+            )
+          end
+        end
+      end
+
+      context 'when soft-archived' do
+        it 'updates the parent accounts updated_at timestamp' do
+          Timecop.freeze(nowish) do
+            expect do
+              Subaccounts::Archiver.new(
+                subaccount: subaccount,
+                archive_type: 'soft'
+              ).process
+            end.to(
+              change { account.reload.updated_at }
+                .from(existing_timestamp)
+                .to(nowish)
+            )
+          end
+        end
+      end
+
+      context 'when archived' do
+        it 'updates the parent accounts updated_at timestamp' do
+          Timecop.freeze(nowish) do
+            expect do
+              Subaccounts::Archiver.new(
+                subaccount: subaccount,
+                archive_type: 'hard'
+              ).process
+            end.to(
+              change { account.reload.updated_at }
+                .from(existing_timestamp)
+                .to(nowish)
+            )
+          end
+        end
+      end
+
+      context 'other change' do
+        it 'does not update the parent accounts updated_at timestamp' do
+          Timecop.freeze(nowish) do
+            expect do
+              subaccount.update(
+                nickname: 'Coffee Mug Upgrades',
+                target_date: 2.days.from_now,
+                purpose: 'wheeling-and-dealing',
+                emoji: '☕️'
+              )
+            end.to_not(change { account.reload.updated_at })
+          end
+        end
+      end
+    end
+  end
 end

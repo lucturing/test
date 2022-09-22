@@ -5,8 +5,9 @@ RSpec.describe Engagement::UserProfileUpdaterJob,
                type: :job do
   include ActiveJob::TestHelper
 
-  let!(:user) { create :user, :with_account }
-  let(:account) { user.accounts.first }
+  let!(:user) { create :user, :with_partner, :with_account }
+  let(:account_for) { ->(u) { u.accounts.first } }
+  let(:account) { account_for[user] }
   let!(:other_users) { create_list :user, 3, :with_account }
 
   it 'enqueues the job' do
@@ -17,14 +18,28 @@ RSpec.describe Engagement::UserProfileUpdaterJob,
 
   describe '#perform' do
     context 'without user ID' do
+      let!(:closed_account) { create :account, status: 'closed' }
+      let!(:not_recently_updated_account) do
+        create :account, updated_at: 3.days.ago
+      end
+
       subject { described_class.new }
 
-      it 'enqueues a job for every user in the system' do
-        expect(described_class).to receive(:perform_later)
-          .exactly(User.count)
-          .times
+      it 'enqueues a job for every user in the system with a recently updated open account' do
+        # User, their partner, 3 other users w/solo accounts
+        expect(described_class).to receive(:perform_later).exactly(5).times
 
         subject.perform_now
+      end
+
+      context 'nobody needs an update' do
+        before { Account.update_all(updated_at: 10.hours.ago) }
+
+        it 'doesnt enqueue any more jorbs' do
+          expect(described_class).to_not receive(:perform_later)
+
+          subject.perform_now
+        end
       end
     end
 
