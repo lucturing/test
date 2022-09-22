@@ -91,6 +91,7 @@ class User < ApplicationRecord
   belongs_to :cohort, optional: true
 
   has_one :profile, dependent: :destroy
+  has_one :engagement_profile, as: :source, dependent: :destroy
   has_one :analytics_profile, dependent: :destroy
   has_one :user_risk_score, dependent: :destroy
   has_many :alerts, dependent: :destroy

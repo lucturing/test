@@ -42,5 +42,10 @@ FactoryBot.define do
     code { Fee::WIRE_KEY }
     amount_in_cents { 3000 }
     idempotency_key { SecureRandom.hex }
+
+    trait :interest do
+      from { InternalAccount.fees_account || create(:internal_account) }
+      code { InternalAdjustment::INTEREST_DISBURSEMENT_CODE }
+    end
   end
 end

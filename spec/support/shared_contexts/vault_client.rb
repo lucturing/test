@@ -27,7 +27,8 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
       account_api:
         instance_double(
           'Vault::Interfaces::Treasury::Account',
-          get: account_get_response
+          get: account_get_response,
+          request_close: account_get_response
         ),
       card_api:
         instance_double(

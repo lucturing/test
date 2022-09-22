@@ -82,7 +82,6 @@ describe Mutations::Admin::MarkAccountClosed, :include_vault_client do
       it 'should return the expected response' do
         allow(account).to receive(:account_number).and_return '1234'
         allow(account).to receive(:routing_number).and_return '1234'
-        expect_any_instance_of(CxEmail).to receive(:deliver).and_return true
         Timecop.freeze do
           Accounts::Closer
             .new(account: account, by: account.users.first)

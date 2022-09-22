@@ -630,7 +630,7 @@ RSpec.describe Transfers::Creator do
                    {
                      field: 'amount_in_cents',
                      error:
-                       "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %e')}"
+                       "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %e')}. Please contact your Concierge for more information."
                    }
                  ]
             end
