@@ -123,7 +123,7 @@ module Counterparties
            Plaid::PlaidAPIError => e
       if e.error_message == 'public_token must be a non-empty string'
         nil
-      elsif e.error_message.to_s.includes?(
+      elsif e.error_message.to_s.include?(
             'blocked due to a previous ACH return'
           )
         nil
