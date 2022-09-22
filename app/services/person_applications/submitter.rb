@@ -50,6 +50,7 @@ module PersonApplications
       if errors.present?
         ErrorLog.create(
           data: errors,
+          source: pa,
           location: "#{self.class}#process",
           message:
             "Encountered errors while submitting PersonApplication for User ##{user.id}"
