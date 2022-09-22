@@ -181,6 +181,42 @@ describe Mutations::EditTransaction do
             subject.resolve(id: tx.id, bill_payment_id: bp.id)
           }.to change { reserve.ledger_items.count }.from(1).to(2)
         end
+
+        context 'subaccount balance is nsf' do
+          before do
+            reserve.ledger_items.create(
+              credit_amount_in_cents: 0,
+              debit_amount_in_cents: 900_00,
+              ending_balance_in_cents: 10_00,
+              source: account
+            )
+          end
+
+          it 'does not change the tx' do
+            expect { subject.resolve(id: tx.id, bill_payment_id: bp.id) }
+              .to_not(
+              change do
+                [
+                  reserve.ledger_items.count,
+                  tx.reload.subaccount_id,
+                  tx.bill_payment_id
+                ]
+              end
+            )
+          end
+
+          it 'responds with errors' do
+            expect(
+              subject.resolve(id: tx.id, bill_payment_id: bp.id).errors
+            ).to eq [
+                 {
+                   message:
+                     'Cannot be associated - transaction amount exceeds bill reserve balance',
+                   path: %w[attributes tx]
+                 }
+               ]
+          end
+        end
       end
 
       it 'raises an error if the bill payment is already associated to a transaction' do
@@ -288,6 +324,44 @@ describe Mutations::EditTransaction do
         expect(bp.reload.transaction_appeared_at).to eq nil
         expect(bp.reload.status).to eq 'processed'
         expect(tx.reload.spend_from_editor_id).to eq user.id
+      end
+
+      context 'when tagged to a flex bill' do
+        let(:bill) do
+          create(:bill, creator: user, account: account, reserve_mode: 'manual')
+        end
+        let!(:reserve) { bill.bill_reserve }
+
+        before do
+          reserve.ledger_items.create(
+            credit_amount_in_cents: 10_000,
+            debit_amount_in_cents: 0,
+            ending_balance_in_cents: 10_000,
+            source: account
+          )
+          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: reserve)
+            .apply
+        end
+
+        it 'disassociates the bill payment if specified' do
+          tx.update(bill_payment_id: bp.id)
+          bp.update(transaction_appeared_at: 1.day.ago)
+          expect(bp.reload.status).to eq 'completed'
+          expect(tx.subaccount_id).to eq reserve.id
+          r =
+            subject.resolve(
+              id: tx.id,
+              bill_payment_id: nil,
+              clear_bill_payment: true
+            )
+          expect(r.transaction.id).to eq tx.id
+          expect(r.transaction.subaccount_id).to be nil
+          expect(r.errors).to eq []
+          expect(r.transaction.bill_payment_id).to eq nil
+          expect(bp.reload.transaction_appeared_at).to eq nil
+          expect(bp.reload.status).to eq 'processed'
+          expect(tx.reload.spend_from_editor_id).to eq user.id
+        end
       end
 
       it 'disassociates the bill payment if specified (by a rule) and clears the rule' do

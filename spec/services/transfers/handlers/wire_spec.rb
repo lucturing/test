@@ -12,7 +12,8 @@ RSpec.describe Transfers::Handlers::Wire do
            to: counterparty,
            creator: account.users.first,
            account: account,
-           amount_in_cents: 999_900
+           amount_in_cents: 999_900,
+           memo: 'Please apply to my cheese-related debts'
   end
   let(:subject) { described_class.new(transfer: xfer) }
 
@@ -44,7 +45,8 @@ RSpec.describe Transfers::Handlers::Wire do
             account_id: account.tp_id,
             amount_in_cents: xfer.amount_in_cents,
             counterparty_id: xfer.to.external_keys.first.token,
-            idempotency_key: xfer.idempotency_key
+            idempotency_key: xfer.idempotency_key,
+            instructions: xfer.memo
           )
           .and_return(success_response)
         subject.process
@@ -57,7 +59,8 @@ RSpec.describe Transfers::Handlers::Wire do
             account_id: goal.account.tp_id,
             amount_in_cents: xfer.amount_in_cents,
             counterparty_id: xfer.to.external_keys.first.token,
-            idempotency_key: xfer.idempotency_key
+            idempotency_key: xfer.idempotency_key,
+            instructions: xfer.memo
           )
           .and_return(success_response)
         subject.process

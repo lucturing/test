@@ -13,6 +13,7 @@ describe Resolvers::Transactions do
       source: posted,
       account: account,
       creator: user,
+      day_one: Date.tomorrow.day,
       starts_on: Date.current
     )
   end
