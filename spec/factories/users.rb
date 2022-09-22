@@ -32,6 +32,7 @@
 #  rotate_ivr_keys_at            :datetime
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
+#  store_review_prompted_at      :datetime
 #  team_name                     :string
 #  temp_email                    :string
 #  timezone                      :string

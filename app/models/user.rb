@@ -32,6 +32,7 @@
 #  rotate_ivr_keys_at            :datetime
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
+#  store_review_prompted_at      :datetime
 #  team_name                     :string
 #  temp_email                    :string
 #  timezone                      :string
@@ -634,7 +635,7 @@ class User < ApplicationRecord
 
   def is_anniversary?
     profile&.anniversary&.month == Date.current.month &&
-      profile&.anniversary&.year == Date.current.year
+      profile&.anniversary&.day == Date.current.day
   end
 
   def current_special_event
@@ -662,7 +663,14 @@ class User < ApplicationRecord
   end
 
   def prompt_store_review?
+    # App stores differ in how often they allow in-app prompts for review. Apple limits us to
+    # 3x per 365-day period; Google is more obscure but recommends no more than once in a month
+    if store_review_prompted_at? &&
+         store_review_prompted_at >= 31.days.ago.beginning_of_day
+      return false
+    end
+
     # Returns true if the user is likely (in our estimation) to leave a good review
-    engagement_profile&.likely_happy_camper?
+    engagement_profile.present? && engagement_profile.likely_happy_camper?
   end
 end

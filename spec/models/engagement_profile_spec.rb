@@ -39,6 +39,35 @@ RSpec.describe EngagementProfile, type: :model do
   subject { create :engagement_profile, source: user }
 
   describe '#likely_happy_camper?' do
+    RSpec.shared_examples 'is happy unless a negative indicator is recorded' do
+      it 'returns true' do
+        expect(subject.likely_happy_camper?).to be true
+      end
+
+      context 'user has negative experience indicators' do
+        before do
+          params =
+            if (0..1).to_a.sample.zero?
+              { card_decline_percent: 3 }
+            else
+              { support_comment_30_day_count: 11 }
+            end
+          subject.update(params)
+        end
+
+        it 'returns false' do
+          expect(subject.likely_happy_camper?).to be false
+        end
+      end
+    end
+
+    context 'bank has not had data calculated for it yet' do
+      it 'does not crash' do
+        bank_profile.destroy!
+        expect(subject.likely_happy_camper?).to be false
+      end
+    end
+
     context 'user is not engaged with Zeta' do
       it 'returns false' do
         expect(subject.likely_happy_camper?).to be false
@@ -48,17 +77,43 @@ RSpec.describe EngagementProfile, type: :model do
     context 'user is a more frequent than average spender with Zeta' do
       before { subject.update(monthly_avg_tx_count: 6) }
 
-      it 'returns true' do
-        expect(subject.likely_happy_camper?).to be true
-      end
+      it_behaves_like 'is happy unless a negative indicator is recorded'
+    end
 
-      context 'user has negative experience indicators' do
-        before { subject.update(support_comment_30_day_count: 11) }
+    context 'user is a higher than average spender with Zeta' do
+      before { subject.update(monthly_avg_card_spend: 151_00) }
 
-        it 'returns false' do
-          expect(subject.likely_happy_camper?).to be false
-        end
-      end
+      it_behaves_like 'is happy unless a negative indicator is recorded'
+    end
+
+    context 'user has sufficient direct deposits' do
+      before { subject.update(dd_tx_30_day_count: 2) }
+
+      it_behaves_like 'is happy unless a negative indicator is recorded'
+    end
+
+    context 'user has successfully sent a wire' do
+      before { subject.update(sent_wire_count: 1) }
+
+      it_behaves_like 'is happy unless a negative indicator is recorded'
+    end
+
+    context 'user has tagged a fair few transactions' do
+      before { subject.update(spend_from_tx_count: 11) }
+
+      it_behaves_like 'is happy unless a negative indicator is recorded'
+    end
+
+    context 'reserves more for their bills than average' do
+      before { subject.update(current_bill_reserve_balance: 11_00) }
+
+      it_behaves_like 'is happy unless a negative indicator is recorded'
+    end
+
+    context 'saves more in their goals than average' do
+      before { subject.update(total_goal_balance: 101_00) }
+
+      it_behaves_like 'is happy unless a negative indicator is recorded'
     end
   end
 end
