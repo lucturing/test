@@ -86,11 +86,11 @@ module Engagement
         .count
     end
 
-    private
-
     def engagement_record
       @engagement_record ||= ::EngagementProfile.find_or_create_by(source: user)
     end
+
+    private
 
     def successful_wire_xfers
       ::Transfer
