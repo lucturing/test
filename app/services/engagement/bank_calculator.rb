@@ -35,7 +35,7 @@ module Engagement
     end
 
     def monthly_avg_card_spend
-      card_txes.sum(&:amount_in_cents).abs / SPEND_AVG_THRESHOLD_MONTHS
+      (card_txes.sum(:amount_in_cents).abs * 1.0) / SPEND_AVG_THRESHOLD_MONTHS
     end
 
     def engagement_record
