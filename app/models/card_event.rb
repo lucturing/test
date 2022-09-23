@@ -92,6 +92,7 @@ class CardEvent < ApplicationRecord
   scope :atm, -> { where.not(atm_network_fee_in_cents: nil) }
   scope :out_of_network_atm, -> { where('atm_network_fee_in_cents > 0') }
   scope :in_network_atm, -> { where(atm_network_fee_in_cents: 0) }
+  scope :declined, -> { where.not(decline_reason: nil) }
 
   before_create :set_fee_type
   after_create :assess_fee
