@@ -27,7 +27,6 @@ module Engagement
     end
 
     def avg_bill_reserve_balance
-      puts accounts.count
       recorded_date = BalanceSnapshot.maximum(:recorded_at)
       BalanceSnapshot
         .for_accounts
