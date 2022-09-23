@@ -96,6 +96,7 @@ class CardEvent < ApplicationRecord
 
   before_create :set_fee_type
   after_create :assess_fee
+  after_create :recalculate_user_engagement_profile, if: :decline?
 
   delegate :account, to: :card
 
@@ -103,6 +104,10 @@ class CardEvent < ApplicationRecord
     define_method "#{code}?" do
       status == key
     end
+  end
+
+  def decline?
+    decline_reason.present?
   end
 
   def set_fee_type
@@ -129,5 +134,13 @@ class CardEvent < ApplicationRecord
     return if eligible_fee_type == Fee::NONE_KEY || skip_fees
     fee = InternalAdjustments::ChargeCreator.new(source: self).process
     fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
+  end
+
+  private
+
+  def recalculate_user_engagement_profile
+    if card&.user.present?
+      Engagement::UserProfileUpdaterJob.perform_later(user_id: card.user_id)
+    end
   end
 end

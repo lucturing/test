@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_09_21_160215) do
+ActiveRecord::Schema.define(version: 2022_09_23_170224) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1135,7 +1135,7 @@ ActiveRecord::Schema.define(version: 2022_09_21_160215) do
     t.string "source_type"
     t.bigint "source_id"
     t.integer "monthly_avg_card_spend", default: 0
-    t.integer "monthly_avg_tx_count", default: 0
+    t.float "monthly_avg_tx_count", default: 0.0
     t.integer "current_bill_reserve_balance", default: 0
     t.integer "dd_tx_30_day_count", default: 0
     t.integer "sent_wire_count", default: 0

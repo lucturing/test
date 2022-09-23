@@ -124,4 +124,42 @@ RSpec.describe CardEvent, type: :model do
       subject.assess_fee
     end
   end
+
+  describe 'after_save callback' do
+    let(:user) { create :user, :with_partner, :with_account }
+    let(:account) { user.accounts.first }
+    let(:card) { create :card, user: user, account: account }
+    subject { build :card_event, decline_reason: decline_reason, card: card }
+
+    describe '#recalculate_user_engagement_profile' do
+      include ActiveJob::TestHelper
+
+      context 'card event is decline-related' do
+        let(:decline_reason) { 'Transfer Not Permitted' }
+
+        it 'kicks off an engagement profile recalc job for the card user' do
+          expect { subject.save }.to(
+            have_enqueued_job(Engagement::UserProfileUpdaterJob).with(
+              user_id: user.id
+            )
+          )
+        end
+      end
+
+      context 'card event is not decline-related' do
+        let(:decline_reason) { nil }
+
+        it 'does not kick off an engagement profile recalc job' do
+          expect { subject.save }.to_not(
+            have_enqueued_job(Engagement::UserProfileUpdaterJob)
+          )
+        end
+      end
+
+      after do
+        clear_enqueued_jobs
+        clear_performed_jobs
+      end
+    end
+  end
 end

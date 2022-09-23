@@ -84,6 +84,7 @@ class Bank < ApplicationRecord
     ].map(&:to_sym)
 
   has_many :accounts
+  has_one :engagement_profile, as: :source
 
   # after_commit :update_account_feature_gates, if: :saved_change_to_features?
   scope :active, -> { where(active: true) }
