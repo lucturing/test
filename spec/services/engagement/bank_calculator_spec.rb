@@ -111,17 +111,25 @@ RSpec.describe Engagement::BankCalculator do
       end
     end
 
+    before do
+      Account
+        .where.not(id: [account_1.id, account_2.id, account_3.id, account_4.id])
+        .destroy_all
+    end
+
     describe '#monthly_avg_card_volume' do
-      it 'returns the average card volume over the past 6 months' do
-        # (1 + 4 + 2 + 4 + 1 + 1)/6 = 2.1666
-        expect(subject.monthly_avg_card_volume).to eq(2.17)
+      it 'returns the average card volume per account over the past 6 months' do
+        # ((1 + 4 + 2 + 4 + 1 + 1) / 6 months) / 4 accounts = 0.54
+        expect(subject.monthly_avg_card_volume).to eq(0.54)
       end
     end
 
     describe '#monthly_avg_card_spend' do
-      it 'returns the average card spend over the past 6 months' do
-        # (10_00 + (4 * 3_00) + (2 * 100_00) + (4 * 22_00) + 44_00 + 6_00) / 6 => 60_00
-        expect(subject.monthly_avg_card_spend).to eq 60_00
+      it 'returns the average card spend per account over the past 6 months' do
+        puts Account.count
+
+        # ((10_00 + (4 * 3_00) + (2 * 100_00) + (4 * 22_00) + 44_00 + 6_00) / 6 months) / 4 accounts => 60_00
+        expect(subject.monthly_avg_card_spend).to eq 15_00
       end
     end
   end

@@ -8,7 +8,7 @@
 #  dd_tx_30_day_count           :integer          default(0)
 #  first_vip_interest_paid_at   :datetime
 #  monthly_avg_card_spend       :integer          default(0)
-#  monthly_avg_tx_count         :integer          default(0)
+#  monthly_avg_tx_count         :float            default(0.0)
 #  sent_wire_count              :integer          default(0)
 #  source_type                  :string
 #  spend_from_tx_count          :integer          default(0)
