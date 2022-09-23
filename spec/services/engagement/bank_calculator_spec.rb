@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Engagement::BankCalculator do
+RSpec.describe Engagement::BankCalculator, :include_vault_client do
   let(:bank) { create :bank }
   let!(:account_1) { create :account, bank: bank }
   let!(:account_2) { create :account, bank: bank }
@@ -14,21 +14,23 @@ RSpec.describe Engagement::BankCalculator do
   let!(:card_3) { create :card, account: account_3 }
   let!(:card_4) { create :card, account: account_4 }
 
-  let(:fake_balances) do
-    instance_double('Accounts::BalancePresenter').tap do |bal|
-      allow(bal).to receive(:bill_reserve_balance).and_return(
-        100_00,
-        0,
-        0,
-        100_00
+  let!(:old_snapshots) do
+    [account_1, account_2, account_3, account_4].each do |acc|
+      acc.balance_snapshots.create(
+        recorded_at: 2.days.ago.beginning_of_day,
+        bill_reserve_balance: 3_00
       )
     end
   end
 
-  before do
-    allow_any_instance_of(Account).to receive(:balances).and_return(
-      fake_balances
-    )
+  let!(:newer_snapshots) do
+    [account_1, account_2, account_3, account_4].each_with_index do |acc, i|
+      bal = i % 2 == 0 ? 0 : 100_00
+      acc.balance_snapshots.create(
+        recorded_at: 1.day.ago.beginning_of_day,
+        bill_reserve_balance: bal
+      )
+    end
   end
 
   subject { described_class.new(bank: bank) }
@@ -39,9 +41,9 @@ RSpec.describe Engagement::BankCalculator do
     end
   end
 
-  describe '#bill_reserve_balance' do
+  describe '#avg_bill_reserve_balance' do
     it 'returns the average of open accounts bill reserve balances' do
-      expect(subject.bill_reserve_balance).to eq 50_00
+      expect(subject.avg_bill_reserve_balance).to eq 50_00
     end
   end
 
@@ -126,8 +128,6 @@ RSpec.describe Engagement::BankCalculator do
 
     describe '#monthly_avg_card_spend' do
       it 'returns the average card spend per account over the past 6 months' do
-        puts Account.count
-
         # ((10_00 + (4 * 3_00) + (2 * 100_00) + (4 * 22_00) + 44_00 + 6_00) / 6 months) / 4 accounts => 60_00
         expect(subject.monthly_avg_card_spend).to eq 15_00
       end

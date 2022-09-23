@@ -13,7 +13,7 @@ module Engagement
 
     def update_params
       {
-        current_bill_reserve_balance: bill_reserve_balance,
+        current_bill_reserve_balance: avg_bill_reserve_balance,
         monthly_avg_card_spend: monthly_avg_card_spend,
         monthly_avg_tx_count: monthly_avg_card_volume,
         total_goal_balance: avg_goal_balance
@@ -26,8 +26,13 @@ module Engagement
       total_goal_bal / accounts.count
     end
 
-    def bill_reserve_balance
-      accounts.map { |a| a.balances.bill_reserve_balance }.sum / accounts.count
+    def avg_bill_reserve_balance
+      puts accounts.count
+      recorded_date = BalanceSnapshot.maximum(:recorded_at)
+      BalanceSnapshot
+        .for_accounts
+        .where(obj_id: accounts.select(:id), recorded_at: recorded_date)
+        .sum(:bill_reserve_balance) / accounts.count
     end
 
     def monthly_avg_card_volume

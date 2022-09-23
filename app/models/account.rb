@@ -125,6 +125,10 @@ class Account < ApplicationRecord
   has_many :bill_payments
   has_many :bill_counterparties
   has_many :balance_snapshots, dependent: :destroy, as: :obj
+  has_one :latest_balance_snapshot,
+          -> { order(recorded_at: :desc) },
+          class_name: 'BalanceSnapshot',
+          as: :obj
   has_many :cards, dependent: :destroy
   has_many :check_deposits
   has_many :trans
