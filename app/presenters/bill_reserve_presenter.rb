@@ -65,6 +65,8 @@ class BillReservePresenter
           .includes(:bill_payments)
           .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
           .flat_map do |bill|
+            statuses_by_date = date_statuses_for(bill)
+
             bill.schedule.map do |date|
               if !app_version_supports_past_bill_payments? &&
                    date.to_date < Date.current
@@ -74,7 +76,7 @@ class BillReservePresenter
                 bill_id: bill.id,
                 due_date: date,
                 emoji: bill.emoji,
-                status: status_for(bill, date)
+                status: statuses_by_date[date.to_s]
               }
             end
           end
@@ -122,9 +124,13 @@ class BillReservePresenter
         BillPayment.none
   end
 
-  def status_for(bill, date)
-    bill.bill_payments.not_canceled.find_by(due_date: date)&.status ||
-      'not_yet_created'
+  def date_statuses_for(bill)
+    bill
+      .bill_payments
+      .not_canceled
+      .each_with_object(Hash.new('not_yet_created')) do |bp, memo|
+        memo[bp.due_date.to_s] = bp.status
+      end
   end
 
   def has_payment_in_window?(bill)
