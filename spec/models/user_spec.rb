@@ -32,6 +32,7 @@
 #  rotate_ivr_keys_at            :datetime
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
+#  store_review_prompted_at      :datetime
 #  team_name                     :string
 #  temp_email                    :string
 #  timezone                      :string
@@ -530,6 +531,61 @@ RSpec.describe User, type: :model do
     context 'user has no referral link' do
       it 'returns nil' do
         expect(user.referral_share_link).to eq nil
+      end
+    end
+  end
+
+  describe 'prompt_store_review?' do
+    let(:user) { create :user }
+
+    context 'user has not been prompted and has no engagement data' do
+      it 'returns false' do
+        expect(user.prompt_store_review?).to be false
+      end
+    end
+
+    context 'user has not been prompted and has unhappy engagement data' do
+      let!(:engagement_profile) do
+        create :engagement_profile,
+               source: user,
+               sent_wire_count: 1,
+               support_comment_30_day_count: 15
+      end
+
+      it 'returns false' do
+        expect(user.prompt_store_review?).to be false
+      end
+    end
+
+    context 'user has not been prompted and has happy engagement data' do
+      let!(:engagement_profile) do
+        create :engagement_profile, source: user, sent_wire_count: 1
+      end
+
+      it 'returns true' do
+        expect(user.prompt_store_review?).to be true
+      end
+    end
+
+    context 'user has been prompted recently and has happy engagement data' do
+      let!(:engagement_profile) do
+        create :engagement_profile, source: user, sent_wire_count: 1
+      end
+      before { user.update(store_review_prompted_at: 30.days.ago) }
+
+      it 'returns false' do
+        expect(user.prompt_store_review?).to be false
+      end
+    end
+
+    context 'user has been prompted a while ago and has happy engagement data' do
+      let!(:engagement_profile) do
+        create :engagement_profile, source: user, sent_wire_count: 1
+      end
+      before { user.update(store_review_prompted_at: 60.days.ago) }
+
+      it 'returns true' do
+        expect(user.prompt_store_review?).to be true
       end
     end
   end

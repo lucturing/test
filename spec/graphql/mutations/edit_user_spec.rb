@@ -619,6 +619,33 @@ describe Mutations::EditUser do
                       }
       end
     end
+
+    context 'store review prompt recorded' do
+      let(:args) { { store_review_prompted: true } }
+      it 'updates the related timestamp' do
+        expect { subject.resolve(args) }.to change {
+            user.reload.store_review_prompted_at
+          }
+          .from(nil)
+          .to(a_kind_of(Time))
+      end
+
+      context 'when timestamp is already set' do
+        let(:existing_timestamp) { 3.days.ago.beginning_of_minute }
+
+        before { user.update(store_review_prompted_at: existing_timestamp) }
+
+        it 'overrides the related timestamp' do
+          Timecop.freeze(Time.current.beginning_of_minute) do
+            expect { subject.resolve(args) }.to change {
+                user.reload.store_review_prompted_at
+              }
+              .from(existing_timestamp)
+              .to(Time.current)
+          end
+        end
+      end
+    end
   end
 
   describe '#args_includes_address?' do

@@ -2477,6 +2477,7 @@ ActiveRecord::Schema.define(version: 2022_09_23_170224) do
     t.datetime "fraud_synced_at"
     t.string "temp_email"
     t.datetime "first_name_updated_at"
+    t.datetime "store_review_prompted_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
