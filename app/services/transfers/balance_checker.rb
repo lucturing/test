@@ -84,7 +84,11 @@ module Transfers
     end
 
     def is_nsf?
-      from.last_current_balance < amount_in_cents
+      if from.last_current_balance < amount_in_cents
+        true if from.last_available_balance < amount_in_cents
+      else
+        false
+      end
     end
 
     def eligible_for_checking?
