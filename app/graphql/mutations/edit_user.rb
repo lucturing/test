@@ -55,6 +55,7 @@ module Mutations
     argument :dec_2021_attested, Boolean, required: false
     argument :rdc_jan_2022_attested, Boolean, required: false
     argument :june_2022_attested, Boolean, required: false
+    argument :store_review_prompted, Boolean, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -98,6 +99,11 @@ module Mutations
       if args[:last_name].present?
         to_update[:last_name] = convert_quotes(args[:last_name].strip)
       end
+
+      if args[:store_review_prompted]
+        current_user.update(store_review_prompted_at: Time.current)
+      end
+
       if args[:preferences]
         prefs =
           begin

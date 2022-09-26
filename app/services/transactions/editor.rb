@@ -54,6 +54,9 @@ module Transactions
           tx.bill_payment.update(transaction_appeared_at: nil)
           tx.update(bill_payment_id: nil, spend_from_editor: editor)
         end
+        if tx.subaccount&.active?
+          revert_from_subaccount(subaccount: tx.subaccount)
+        end
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
         tx.remove_rule(applied_rule) if applied_rule
       end
@@ -158,7 +161,7 @@ module Transactions
       reverter.revert
 
       if reverter.errors.present?
-        @errors << reverter.errors
+        handle_adjuster_error(reverter)
         false
       else
         true
@@ -170,7 +173,7 @@ module Transactions
         Transactions::SubaccountAdjuster.new(tx: tx, subaccount: subaccount)
       applier.apply
       if applier.errors.present?
-        @errors << applier.errors
+        handle_adjuster_error(applier)
         false
       else
         true
@@ -196,6 +199,25 @@ module Transactions
       return false if @errors.present?
 
       ActiveRecord::Base.transaction do
+        tag_it = true
+        bill = new_payment.bill
+
+        if bill&.manual_reserve? && bill&.bill_reserve&.active?
+          adjuster =
+            Transactions::SubaccountAdjuster.new(
+              tx: tx,
+              subaccount: bill.bill_reserve
+            )
+          applied = adjuster.apply(allow_credit: true)
+
+          tag_it = false unless applied
+        end
+
+        unless tag_it
+          handle_adjuster_error(adjuster)
+          return
+        end
+
         if tx.update(bill_payment_id: new_payment.id)
           new_payment.update(transaction_appeared_at: tx.occurred_at)
         end
@@ -212,6 +234,10 @@ module Transactions
         }
       end
       return false if @errors.present?
+
+      if tx.subaccount&.active?
+        revert_from_subaccount(subaccount: tx.subaccount)
+      end
 
       tx.bill_payment.update(transaction_appeared_at: nil)
       handle_new_payment_assignment
@@ -293,6 +319,16 @@ module Transactions
 
     def rule_type
       tx.subaccount.is_a?(Goal) ? 'spend_from_goal' : 'spend_from_subaccount'
+    end
+
+    def handle_adjuster_error(adjuster)
+      adjuster.errors.each do |error|
+        if error.is_a?(Hash)
+          error.each { |key, value| @errors << { field: key, error: value } }
+        else
+          @errors << error
+        end
+      end
     end
   end
 end

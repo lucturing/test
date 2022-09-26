@@ -2,6 +2,23 @@ module Helpers
   module TransferHelper
     def transfer_type_and_frequency(transfer)
       freq = transfer.frequency&.humanize&.downcase
+      method = transfer_type(transfer)
+      "#{freq} #{method}"
+    end
+
+    def payment_type(transfer)
+      method =
+        case transfer.provider
+        when Transfer::CHECK_ISSUE_KEY
+          'check'
+        when Transfer::WIRE_KEY
+          'wire'
+        else
+          'transfer'
+        end
+    end
+
+    def transfer_type(transfer)
       method =
         case transfer.provider
         when Transfer::CHECK_ISSUE_KEY
@@ -13,8 +30,6 @@ module Helpers
         else
           'transfer'
         end
-
-      "#{freq} #{method}"
     end
 
     def paysomeone_recipient(transfer)

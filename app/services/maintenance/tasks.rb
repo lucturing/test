@@ -8,6 +8,7 @@ module Maintenance
     TRANSFER_STANDARD_HOUR = 11
     TRANSFER_SAMEDAY_HOUR = 7
     STATUS_UPDATE_HOURS = [0, 4, 8, 12, 16, 20]
+    ENGAGEMENT_UPDATE_HOURS = [1, 5, 9, 13, 17, 21]
     TRANSFER_DIGEST_HOUR = TRANSFER_STANDARD_HOUR + 1
     PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
     RISK_ASSESSMENT_STANDARD_HOUR = TRANSFER_STANDARD_HOUR - 1
@@ -17,6 +18,7 @@ module Maintenance
     DOC_REQ_REMINDER_HOUR = 8 # 8a PT, 11a ET
     FEE_REPORT_DAY = 1
     STATEMENTS_DAY = 3
+    ENGAGEMENT_CALC_DAY = 1
 
     DAY_ROLLOVER_HOUR = 21 # 9p PT, 12a ET
 
@@ -81,6 +83,11 @@ module Maintenance
         Transfers::UpdaterJob.perform_later
         Cards::UpdateJob.perform_later
       end
+
+      if p_time.hour.in?(ENGAGEMENT_UPDATE_HOURS)
+        Engagement::UserProfileUpdaterJob.perform_later
+      end
+
       Users::IvrKeyExpiryJob.perform_later
       CheckDeposits::UpdaterJob.perform_later
       Predictive::CullJob.perform_later
@@ -145,7 +152,9 @@ module Maintenance
       # Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
       Statements::GenerateJob.perform_later if p_time.day == STATEMENTS_DAY
-
+      if p_time.day == ENGAGEMENT_CALC_DAY
+        Engagement::BankProfileUpdaterJob.perform_later
+      end
       if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
         Fraud::CounterpartySyncJob.perform_later
       end

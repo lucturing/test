@@ -111,6 +111,12 @@ module Types
       nil
     end
 
+    field :prompt_store_review,
+          Boolean,
+          null: true,
+          method: :prompt_store_review?,
+          description: 'User is eligible to be prompted for an app-store review'
+
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
     field :universal_id, String, null: true
     field :active_product_tests, [Types::ProductTestAssignmentType], null: true

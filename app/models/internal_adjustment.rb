@@ -36,17 +36,17 @@
 #
 class InternalAdjustment < ApplicationRecord
   CHARGE_OFF_CODE = 'account_close_charge_off'
-
+  INTEREST_DISBURSEMENT_CODE = 'interest_disbursement'
   LIST =
     (
       %w[
         other
         account_close_charge_off
-        interest_disbursement
         referral_conversion_referrer
         referral_conversion_referred
         marketing_promo
       ] + [
+        INTEREST_DISBURSEMENT_CODE,
         Fee::WIRE_KEY,
         Fee::WIRE_RETURN_KEY,
         Fee::OUT_OF_NETWORK_ATM_KEY,

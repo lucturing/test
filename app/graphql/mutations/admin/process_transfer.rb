@@ -73,6 +73,7 @@ module Mutations
           )
         end
 
+        xfer.update(process_on: Date.today)
         processor = Transfers::Processor.new(transfer: xfer)
         processor.process
 

@@ -42,13 +42,21 @@ RSpec.describe Transfers::BalanceChecker do
 
     context 'when from is a counterparty' do
       context 'with sufficient funds' do
-        it 'returns true' do
+        it 'returns true if last_current_balance is >= the amount' do
+          cp.update(last_current_balance: 12_000, last_available_balance: 10)
+          expect(subject.should_cancel?).to eq false
+        end
+
+        it 'returns true if last_available_balance is >= the amount' do
+          cp.update(last_current_balance: 10, last_available_balance: 12_000)
           expect(subject.should_cancel?).to eq false
         end
       end
 
       context 'with insufficient funds' do
-        before { cp.update(last_current_balance: 10) }
+        before do
+          cp.update(last_current_balance: 10, last_available_balance: 10)
+        end
 
         context 'and institution is in denylist' do
           before do

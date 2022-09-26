@@ -27,7 +27,9 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
       account_api:
         instance_double(
           'Vault::Interfaces::Treasury::Account',
-          get: account_get_response
+          get: account_get_response,
+          request_close: account_get_response,
+          daily_balance: account_balances_response
         ),
       card_api:
         instance_double(
@@ -158,6 +160,26 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
             bankdata: {
               'kyc_person_status' => Treasury::Utils::APPROVED_STATUS
             }
+          }.to_json
+        }
+      )
+    )
+  end
+
+  let(:account_balances_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        {
+          status: 200,
+          body: {
+            data: [
+              { date: Date.yesterday.iso8601, balance: '100.00' },
+              {
+                date: Date.current.iso8601,
+                balance:
+                  defined?(tp_account_balance) ? tp_account_balance : '0.00'
+              }
+            ]
           }.to_json
         }
       )
