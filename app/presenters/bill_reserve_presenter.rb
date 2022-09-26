@@ -89,7 +89,10 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.smart_reserve_balance,
       account&.balances&.smart_reserve_target,
-      smart_bills.select { |b| has_payment_in_window?(b) }
+      smart_bills.merge(
+        ::BillPayment.for_reserve_target(timezone: timezone),
+        rewhere: true
+      )
     )
   end
 
@@ -97,7 +100,7 @@ class BillReservePresenter
     Reserve.new(
       account&.balances&.manual_reserve_balance,
       account&.balances&.manual_reserve_target,
-      bills.manual.select { |b| has_payment_in_window?(b) }
+      bills.manual.merge(::BillPayment.for_reserve_target(timezone: timezone))
     )
   end
 
@@ -131,10 +134,6 @@ class BillReservePresenter
       .each_with_object(Hash.new('not_yet_created')) do |bp, memo|
         memo[bp.due_date.to_s] = bp.status
       end
-  end
-
-  def has_payment_in_window?(bill)
-    bill.bill_payments.next_in_window(timezone: timezone).present?
   end
 
   def app_version_supports_past_bill_payments?
