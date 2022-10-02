@@ -4,7 +4,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '2.6.6'
 
 gem 'dotenv-rails', groups: %i[development test]
-gem 'rails', '~> 6.1.4.1'
+gem 'rails', '~> 6.1.3.1'
 gem 'apollo_upload_server'
 gem 'aws-sdk-s3'
 gem 'bootsnap', '>= 1.4.2', require: false
