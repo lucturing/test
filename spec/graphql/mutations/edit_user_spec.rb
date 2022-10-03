@@ -204,6 +204,52 @@ describe Mutations::EditUser do
         args.map { |k, v| expect(pfm_user.send(k)).to eq v }
       end
 
+      it 'disallows very long emails' do
+        expect(
+          pfm_user.email
+        ).to_not eq 'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+        expect(
+          subject.resolve(
+            email:
+              'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+          )
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes email],
+                 message: 'Email cannot be longer than 50 characters.'
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.email
+        ).to_not eq 'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+      end
+
+      it 'disallows very long first names' do
+        expect(
+          pfm_user.first_name
+        ).to_not eq 'Apples and Cinnamon and Welsh Rarebit'
+        expect(
+          subject.resolve(first_name: 'Apples and Cinnamon and Welsh Rarebit')
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes firstName],
+                 message:
+                   "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.first_name
+        ).to_not eq 'Apples and Cinnamon and Welsh Rarebit'
+      end
+
       it 'disallows first names with numbers' do
         expect(pfm_user.first_name).to_not eq 'Zeta 1'
         expect(subject.resolve(first_name: 'Zeta 1')).to eq OpenStruct.new(
@@ -234,6 +280,30 @@ describe Mutations::EditUser do
            )
         pfm_user.reload
         expect(pfm_user.last_name).to_not eq 'Zeta 1'
+      end
+
+      it 'disallows very long last names' do
+        expect(
+          pfm_user.last_name
+        ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
+        expect(
+          subject.resolve(
+            last_name: 'Caramel Apples and very very Spooooky Ghosts'
+          )
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes lastName],
+                 message:
+                   "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.last_name
+        ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
       end
 
       it 'disallows team names with an empty string' do

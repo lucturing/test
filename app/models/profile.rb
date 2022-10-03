@@ -42,6 +42,8 @@
 
 class Profile < ApplicationRecord
   MAX_CITY_LENGTH = 18
+  MAX_NAME_LENGTH = 35
+  MAX_STREET_LENGTH = 35
 
   encrypt_with_public_key :ssn, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
   belongs_to :user

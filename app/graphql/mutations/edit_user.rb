@@ -93,10 +93,37 @@ module Mutations
 
       to_update = {}
       if args[:first_name].present?
+        if args[:first_name].to_s.length > ::Profile::MAX_NAME_LENGTH
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'first_name',
+                  "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                )
+              ]
+            )
+          )
+        end
+
         to_update[:first_name] = convert_quotes(args[:first_name].strip)
       end
 
       if args[:last_name].present?
+        if args[:last_name].to_s.length > ::Profile::MAX_NAME_LENGTH
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'last_name',
+                  "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                )
+              ]
+            )
+          )
+        end
         to_update[:last_name] = convert_quotes(args[:last_name].strip)
       end
 
@@ -115,6 +142,20 @@ module Mutations
       end
 
       if args[:email].present? && args[:email] != current_user.email
+        if args[:email].to_s.length > 50
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'email',
+                  'Email cannot be longer than 50 characters.'
+                )
+              ]
+            )
+          )
+        end
+
         if PfmUser
              .where(email: args[:email])
              .where.not(id: current_user.pfm_user.id)
@@ -199,16 +240,25 @@ module Mutations
       end
 
       if args_includes_address?(args)
-        if args[:city].to_s.length > Profile::MAX_CITY_LENGTH
+        if args[:city].to_s.length > ::Profile::MAX_CITY_LENGTH
           return(
             OpenStruct.new(
               user: current_user,
               errors: [
                 error_response(
                   'city',
-                  "City names must be #{Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
+                  "City names must be #{::Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
                 )
               ]
+            )
+          )
+        end
+
+        if args[:city].to_s.blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [error_response('city', 'City name cannot be blank.')]
             )
           )
         end
@@ -227,11 +277,16 @@ module Mutations
           )
         end
 
-        if args[:city].to_s.blank?
+        if args[:street_address_1].to_s.length > ::Profile::MAX_STREET_LENGTH
           return(
             OpenStruct.new(
               user: current_user,
-              errors: [error_response('city', 'City name cannot be blank.')]
+              errors: [
+                error_response(
+                  'street_address_1',
+                  "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
+                )
+              ]
             )
           )
         end
@@ -283,6 +338,17 @@ module Mutations
           )
         end
 
+        if args[:mailing_city].blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response('mailing_city', 'City name cannot be blank.')
+              ]
+            )
+          )
+        end
+
         if args[:mailing_street_address_1].blank?
           return(
             OpenStruct.new(
@@ -297,12 +363,16 @@ module Mutations
           )
         end
 
-        if args[:mailing_city].blank?
+        if args[:mailing_street_address_1].to_s.length >
+             ::Profile::MAX_STREET_LENGTH
           return(
             OpenStruct.new(
               user: current_user,
               errors: [
-                error_response('mailing_city', 'City name cannot be blank.')
+                error_response(
+                  'street_address_1',
+                  "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
+                )
               ]
             )
           )
