@@ -213,12 +213,35 @@ module Mutations
           )
         end
 
+        if args[:street_address_1].blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'street_address_1',
+                  'Street address cannot be blank.'
+                )
+              ]
+            )
+          )
+        end
+
+        if args[:city].to_s.blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [error_response('city', 'City name cannot be blank.')]
+            )
+          )
+        end
+
         if args[:skip_address_verify].to_s != 'true'
           verified =
             Address::Verifier.new(
               street_address_one:
-                (args[:street_address_1] || args[:street_address1]),
-              city: args[:city],
+                (args[:street_address_1] || args[:street_address1])&.strip,
+              city: args[:city]&.strip,
               state: args[:state],
               zipcode: args[:zipcode]
             ).verified?
@@ -246,7 +269,7 @@ module Mutations
       end
 
       if args_includes_mailing_address?(args)
-        if args[:mailing_city].to_s.length > Profile::MAX_CITY_LENGTH
+        if args[:mailing_city].strip.to_s.length > Profile::MAX_CITY_LENGTH
           return(
             OpenStruct.new(
               user: current_user,
@@ -260,6 +283,31 @@ module Mutations
           )
         end
 
+        if args[:mailing_street_address_1].blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'mailing_street_address_1',
+                  'Street address cannot be blank.'
+                )
+              ]
+            )
+          )
+        end
+
+        if args[:mailing_city].blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response('mailing_city', 'City name cannot be blank.')
+              ]
+            )
+          )
+        end
+
         if args[:skip_address_verify].to_s != 'true'
           verified =
             Address::Verifier.new(
@@ -267,8 +315,8 @@ module Mutations
                 (
                   args[:mailing_street_address_1] ||
                     args[:mailing_street_address1]
-                ),
-              city: args[:mailing_city],
+                )&.strip,
+              city: args[:mailing_city]&.strip,
               state: args[:mailing_state],
               zipcode: args[:mailing_zipcode]
             ).verified?
@@ -394,8 +442,8 @@ module Mutations
     end
 
     def args_includes_address?(args)
-      (args[:street_address_1].present? || args[:street_address1].present?) &&
-        args[:city].present? && args[:state].present? && args[:zipcode].present?
+      (args.has_key?(:street_address_1) || args.has_key?(:street_address1)) &&
+        args.has_key?(:city) && args.has_key?(:state) && args.has_key?(:zipcode)
     end
 
     def args_includes_mailing_address?(args)
