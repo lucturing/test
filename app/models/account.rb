@@ -20,7 +20,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
-#  default_interest_rate                     :decimal(5, 5)    default(0.0029), not null
+#  default_interest_rate                     :decimal(5, 5)    default(0.0039), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
@@ -93,8 +93,8 @@ class Account < ApplicationRecord
   include ProductTestable
   include FeatureAdoptionLevelable
 
-  DEFAULT_INTEREST_RATE = 0.002 # 0.20%
-  DD_TIER_INTEREST_RATE = 0.0118 # 1.18%
+  DEFAULT_INTEREST_RATE = 0.0039 # 0.39%
+  DD_TIER_INTEREST_RATE = 0.0156 # 1.56%
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
