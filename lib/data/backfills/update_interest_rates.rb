@@ -11,6 +11,6 @@ Account.fbo.not_closed.not_pending_closure.update_all(
     .where(month: month, year: 2022, dd_payroll: true)
     .update_all(interest_rate: Account::DD_TIER_INTEREST_RATE)
   MonthlyAccountSnapshot
-    .where(month: month, year: 2022, dd_payroll: false)
+    .where(month: month, year: 2022, dd_payroll: [false, nil])
     .update_all(interest_rate: Account::DEFAULT_INTEREST_RATE)
 end
