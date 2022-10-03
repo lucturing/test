@@ -483,12 +483,41 @@ module Mutations
       if args[:pending_partner_first_name] &&
            args[:pending_partner_first_name].gsub(/[^^A-Za-z\s\&,-]/, '') ==
              args[:pending_partner_first_name]
+        if args[:pending_partner_first_name].to_s.length >
+             ::Profile::MAX_NAME_LENGTH
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'pending_partner_first_name',
+                  "Sorry, your partner's first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                )
+              ]
+            )
+          )
+        end
         current_user.pending_partner_first_name =
           args[:pending_partner_first_name]
       end
+
       if args[:pending_partner_last_name] &&
            args[:pending_partner_last_name].gsub(/[^^A-Za-z\s\&,-]/, '') ==
              args[:pending_partner_last_name]
+        if args[:pending_partner_last_name].to_s.length >
+             ::Profile::MAX_NAME_LENGTH
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'pending_partner_last_name',
+                  "Sorry, your partner's last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                )
+              ]
+            )
+          )
+        end
         current_user.pending_partner_last_name =
           args[:pending_partner_last_name]
       end

@@ -480,6 +480,46 @@ describe Mutations::EditUser do
         )
       end
 
+      context 'with a very long pending partner first name' do
+        it 'returns an error' do
+          expect(
+            subject.resolve(
+              pending_partner_first_name:
+                'Licorice twizzlers red vines good n plenty'
+            )
+          ).to have_attributes(
+            user: nil,
+            errors: [
+              {
+                message:
+                  "Sorry, your partner's first name cannot be longer than 35 characters.",
+                path: %w[attributes pendingPartnerFirstName]
+              }
+            ]
+          )
+        end
+      end
+
+      context 'with a very long pending partner first name' do
+        it 'returns an error' do
+          expect(
+            subject.resolve(
+              pending_partner_last_name:
+                'Reeses puffs boo berry count chocula capn crunch'
+            )
+          ).to have_attributes(
+            user: nil,
+            errors: [
+              {
+                message:
+                  "Sorry, your partner's last name cannot be longer than 35 characters.",
+                path: %w[attributes pendingPartnerLastName]
+              }
+            ]
+          )
+        end
+      end
+
       context 'legal_first_name is already set' do
         let(:legal_first_name) { 'Charles' }
         before do
