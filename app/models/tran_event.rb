@@ -31,6 +31,7 @@
 # Indexes
 #
 #  index_tran_events_on_account_id   (account_id)
+#  index_tran_events_on_check_id     (check_id)
 #  index_tran_events_on_external_id  (external_id) UNIQUE
 #  index_tran_events_on_trace_id     (trace_id)
 #  index_tran_events_on_tran_id      (tran_id)
