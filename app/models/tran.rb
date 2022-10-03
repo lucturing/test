@@ -89,6 +89,7 @@
 #  index_trans_on_tp_book_id                   (tp_book_id)
 #  index_trans_on_tp_id                        (tp_id) UNIQUE
 #  index_trans_on_tp_type                      (tp_type)
+#  index_trans_on_transfer_id                  (transfer_id)
 #  index_trans_on_type_source                  (type_source)
 #  index_trans_on_vendor_matcher_id            (vendor_matcher_id)
 #

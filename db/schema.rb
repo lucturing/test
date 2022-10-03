@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_09_23_170224) do
+ActiveRecord::Schema.define(version: 2022_10_02_155428) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2182,6 +2182,7 @@ ActiveRecord::Schema.define(version: 2022_09_23_170224) do
     t.datetime "processed_at"
     t.datetime "sardine_synced_at"
     t.index ["account_id"], name: "index_tran_events_on_account_id"
+    t.index ["check_id"], name: "index_tran_events_on_check_id"
     t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
     t.index ["trace_id"], name: "index_tran_events_on_trace_id"
     t.index ["tran_id"], name: "index_tran_events_on_tran_id"
@@ -2271,6 +2272,7 @@ ActiveRecord::Schema.define(version: 2022_09_23_170224) do
     t.index ["tp_book_id"], name: "index_trans_on_tp_book_id"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
     t.index ["tp_type"], name: "index_trans_on_tp_type"
+    t.index ["transfer_id"], name: "index_trans_on_transfer_id"
     t.index ["type_source"], name: "index_trans_on_type_source"
     t.index ["vendor_matcher_id"], name: "index_trans_on_vendor_matcher_id"
   end
