@@ -448,10 +448,10 @@ module Mutations
 
     def args_includes_mailing_address?(args)
       (
-        args[:mailing_street_address_1].present? ||
-          args[:mailing_street_address1].present?
-      ) && args[:mailing_city].present? && args[:mailing_state].present? &&
-        args[:mailing_zipcode].present?
+        args.has_key?(:mailing_street_address_1) ||
+          args.has_key?(:mailing_street_address1)
+      ) && args.has_key?(:mailing_city) && args.has_key?(:mailing_state) &&
+        args.has_key?(:mailing_zipcode)
     end
 
     def fields_changed_to_notify(args)
