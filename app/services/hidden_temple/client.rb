@@ -14,7 +14,7 @@ module HiddenTemple
         req.headers['Content-Type'] = 'application/json'
         req.body = data.to_json
       end
-    rescue Faraday::ConnectionFailed => e
+    rescue Faraday::ConnectionFailed, Faraday::SSLError => e
       OpenStruct.new(status: 443, body: { error: e }.to_json)
     end
 
@@ -24,7 +24,7 @@ module HiddenTemple
         req.headers['Content-Type'] = 'application/json'
         req.body = data.to_json
       end
-    rescue Faraday::ConnectionFailed => e
+    rescue Faraday::ConnectionFailed, Faraday::SSLError => e
       OpenStruct.new(status: 443, body: { error: e }.to_json)
     end
 
