@@ -166,7 +166,6 @@ class AccountMailer < ApplicationMailer
   def interest_rate_change(user:)
     @user = user
     @cta_url = overview_url
-    @show_dd_disclosure = true
 
     headers['X-MC-Tags'] = 'interest-rate-change'
     if user.is_a?(User) && user&.persisted?
@@ -179,8 +178,8 @@ class AccountMailer < ApplicationMailer
     end
     mail(
       to: user.email,
-      from: 'Team Zeta  <hello@askzeta.com>',
-      subject: 'Become a VIP. Unlock a 4x interest rate boost.'
+      from: 'Team Zeta <hello@askzeta.com>',
+      subject: 'You can now earn up to 1.56% on your Zeta Account!'
     )
   end
 

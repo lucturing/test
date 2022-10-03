@@ -1,0 +1,16 @@
+# When the new interest rate goes into effect, you will need to update:
+
+- the two constants in Accounts model for default vs vip.
+- Account#default_interest_rate's default value in the db
+- MonthlyAccountSnapshot#interest_rate default value in the db
+- Any MonthlyAccountSnapshots that are already generated for the month that the new rate goes into affect.
+
+These values is what impacts what the user sees in-app, what gets paid out, and whats included in emails.
+
+# Sending the mailer
+After updating and deploying these changes, you can send the mailer:
+
+```ruby
+Account.fbo.not_closed.not_pending_closure.pluck(:id).map{|id| Accounts::InterestChangeNotifierJob.perform_later(id: id)}; nil
+
+```

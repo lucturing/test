@@ -20,7 +20,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
-#  default_interest_rate                     :decimal(5, 5)    default(0.0029), not null
+#  default_interest_rate                     :decimal(5, 5)    default(0.0039), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
@@ -438,16 +438,16 @@ RSpec.describe Account, type: :model do
     let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the % number version of the interest rate' do
-      expect(account.apy).to eq 0.2
+      expect(account.apy).to eq 0.39
     end
 
     it 'returns the correct percent when the account is on dd tier' do
       account.monthly_account_snapshots.create(
         month: Date.today.month,
         year: Date.today.year,
-        interest_rate: 0.01
+        interest_rate: 0.0159
       )
-      expect(account.apy).to eq 1.0
+      expect(account.apy).to eq 1.59
     end
   end
 
@@ -455,7 +455,7 @@ RSpec.describe Account, type: :model do
     let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the stringified % with 2 decimal places of the apy' do
-      expect(account.apy_string).to eq '0.20'
+      expect(account.apy_string).to eq '0.39'
     end
   end
 

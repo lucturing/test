@@ -81,7 +81,6 @@ describe Resolvers::Accounts do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
-        puts
         expect(response.data['accounts']).to eq(
           [
             {
@@ -102,8 +101,8 @@ describe Resolvers::Accounts do
               'bankClient' => account.bank_client,
               'virtualCards' => [],
               'teamId' => nil,
-              'apy' => '0.20',
-              'maxEarnableApy' => '1.18'
+              'apy' => '0.39',
+              'maxEarnableApy' => '1.56'
             }
           ]
         )
