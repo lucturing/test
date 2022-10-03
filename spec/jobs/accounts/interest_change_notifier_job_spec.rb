@@ -6,7 +6,7 @@ RSpec.describe Accounts::InterestChangeNotifierJob, type: :job do
   let(:user) { account.users.first }
   let(:partner) { account.users.second }
 
-  let(:perform) { described_class.new.perform(account_id: account.id) }
+  let(:perform) { described_class.new.perform(id: account.id) }
 
   it 'enqueues the job' do
     expect { described_class.perform_later }.to change(
