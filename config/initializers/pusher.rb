@@ -3,5 +3,4 @@ if ENV['PUSHER_APP_ID'].present?
   Pusher.key = ENV['PUSHER_KEY']
   Pusher.secret = ENV['PUSHER_SECRET']
   Pusher.cluster = ENV['PUSHER_CLUSTER']
-  Pusher.use_tls = true
 end
