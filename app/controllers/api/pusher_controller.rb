@@ -23,15 +23,43 @@ class Api::PusherController < Api::BaseController
 
   def authorize_channel?(channel_name)
     if channel_name.include?('private-fundingOptions')
-      user_id = channel_name.gsub('private-fundingOptions-', '')
-      return true if current_user.id.to_s == user_id
-    elsif channel_name.include?('private-accountUpdate')
-      account_id = channel_name.gsub('private-accountUpdate-', '')
-      if current_user.accounts.pluck(:id).map(&:to_s).include?(account_id)
-        return true
-      end
+      return(
+        current_user.id.to_s == channel_name.gsub('private-fundingOptions-', '')
+      )
+    end
+    if channel_name.include?('private-accountUpdate')
+      return(
+        user_can_access_account?(
+          channel_name.gsub('private-accountUpdate-', '')
+        )
+      )
+    end
+
+    if channel_name.include?('private-accountFeatures')
+      return(
+        user_can_access_account?(
+          channel_name.gsub('private-accountFeatures-', '')
+        )
+      )
+    end
+
+    if channel_name.include?('private-conversations')
+      return(
+        current_user.id.to_s == channel_name.gsub('private-conversations-', '')
+      )
+    end
+
+    if channel_name.include?('private-conversation-')
+      convo =
+        Conversation.find_by(id: channel_name.gsub('private-conversation-', ''))
+      return false unless convo
+      return convo.users.map(&:id).include?(current_user.id)
     end
 
     return false
+  end
+
+  def user_can_access_account?(account_id)
+    current_user.accounts.pluck(:id).map(&:to_s).include?(account_id)
   end
 end
