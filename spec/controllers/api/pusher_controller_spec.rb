@@ -1,0 +1,77 @@
+require 'rails_helper'
+
+RSpec.describe Api::PusherController, type: :controller do
+  let!(:api_client) { create(:api_client) }
+  let!(:account) { create(:account) }
+  let(:user) { account.users.first }
+
+  describe 'POST #auth' do
+    context 'Channel private-accountUpdate' do
+      it 'authorizes Pusher if the user has access to the account' do
+        expect(Pusher).to receive(:authenticate).with(
+          "private-accountUpdate-#{account.id}",
+          '123'
+        ).and_return true
+        post :auth,
+             {
+               params: {
+                 channel_name: "private-accountUpdate-#{account.id}",
+                 socket_id: '123',
+                 user_token: user.email
+               }
+             }
+        expect(response.status).to eq 200
+        expect(response.body).to eq({ ok: true }.to_json)
+      end
+
+      it 'does not authorize if the user does not have access to the account' do
+        u2 = create(:user)
+        expect(Pusher).to_not receive(:authenticate)
+        post :auth,
+             {
+               params: {
+                 channel_name: "private-accountUpdate-#{account.id}",
+                 socket_id: '123',
+                 user_token: u2.email
+               }
+             }
+        expect(response.status).to eq 403
+        expect(response.body).to eq({ ok: false }.to_json)
+      end
+    end
+
+    context 'Channel private-fundingOptions' do
+      it 'authorizes Pusher if the channel id matches the user id' do
+        expect(Pusher).to receive(:authenticate).with(
+          "private-fundingOptions-#{user.id}",
+          '123'
+        ).and_return true
+        post :auth,
+             {
+               params: {
+                 channel_name: "private-fundingOptions-#{user.id}",
+                 socket_id: '123',
+                 user_token: user.email
+               }
+             }
+        expect(response.status).to eq 200
+        expect(response.body).to eq({ ok: true }.to_json)
+      end
+
+      it 'does not authorize if the user id does not match the channel id' do
+        u2 = create(:user)
+        expect(Pusher).to_not receive(:authenticate)
+        post :auth,
+             {
+               params: {
+                 channel_name: "private-fundingOptions-#{user.id}",
+                 socket_id: '123',
+                 user_token: u2.email
+               }
+             }
+        expect(response.status).to eq 403
+        expect(response.body).to eq({ ok: false }.to_json)
+      end
+    end
+  end
+end

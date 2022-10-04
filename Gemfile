@@ -40,6 +40,7 @@ gem 'pg'
 # Stylesheet inlining for email **
 gem 'premailer-rails'
 gem 'puma'
+gem 'pusher'
 gem 'rack-cors'
 gem 'redcarpet'
 gem 'sass-rails'
