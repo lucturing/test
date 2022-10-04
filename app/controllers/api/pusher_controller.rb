@@ -9,13 +9,15 @@ class Api::PusherController < Api::BaseController
 
     if current_user
       if authorize_channel?(params[:channel_name])
-        Pusher.authenticate(params[:channel_name], params[:socket_id])
-        render json: { ok: true }
+        client = PusherClient.new.client
+        response =
+          client.authenticate(params[:channel_name], params[:socket_id])
+        render json: response
       else
-        render json: { ok: false }, status: '403'
+        render json: { auth: nil }, status: '403'
       end
     else
-      render json: { ok: false }, status: '403'
+      render json: { auth: nil }, status: '403'
     end
   end
 
