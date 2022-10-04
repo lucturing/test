@@ -20,6 +20,7 @@ class Types::MutationType < Types::BaseObject
   field :create_goals, mutation: Mutations::CreateGoals
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_link_log, mutation: Mutations::CreateLinkLog
+  field :create_note, mutation: Mutations::CreateNote
   field :create_pin, mutation: Mutations::CreatePin
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
   field :create_rule, mutation: Mutations::CreateRule

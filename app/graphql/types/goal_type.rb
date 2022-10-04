@@ -40,5 +40,9 @@ module Types
     field :funded_half_at, GraphQL::Types::ISO8601DateTime, null: true
     field :funded_three_quarters_at, GraphQL::Types::ISO8601DateTime, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :notes,
+          [Types::NoteType],
+          null: true,
+          description: 'Notes about the goal'
   end
 end

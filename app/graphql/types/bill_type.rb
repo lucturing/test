@@ -110,5 +110,9 @@ module Types
     field :schedule, [GraphQL::Types::ISO8601Date], null: true
     field :reserve_mode, String, null: true
     field :bill_reserve, Types::BillReserveType, null: true
+    field :user_notes,
+          [Types::NoteType],
+          null: true,
+          description: 'Notes about the bill made by either user'
   end
 end

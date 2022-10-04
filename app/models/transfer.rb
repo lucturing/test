@@ -159,6 +159,7 @@ class Transfer < ApplicationRecord
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
   has_many :fee_adjustments, class_name: 'InternalAdjustment', as: :source
+  has_many :user_notes, as: :source, class_name: 'Note'
 
   validates_presence_of :from_id,
                         :from_type,
