@@ -8,7 +8,7 @@ module Resolvers
       return nil unless current_user
       team = current_user.teams.find_by(id: id)
 
-      Teams::FeatureAdoptionLevel.code(team&.feature_adoption_level)
+      ::Teams::FeatureAdoptionLevel.code(team&.feature_adoption_level)
     end
   end
 end
