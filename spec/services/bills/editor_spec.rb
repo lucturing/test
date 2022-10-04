@@ -5,13 +5,14 @@ RSpec.describe Bills::Editor do
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let(:cp) { create :counterparty, :ach, creator: user }
+  let(:day_of_month) { Date.current.day }
   let(:bill) do
     create(
       :bill,
       account: account,
       creator: user,
       starts_on: Date.current,
-      day_one: 1,
+      day_one: day_of_month,
       amount_in_cents: 100_00,
       frequency: 'monthly'
     )
@@ -49,8 +50,8 @@ RSpec.describe Bills::Editor do
                 bill.bill_payments.first.canceled_at
               ]
             end
-            .from([1, 1, nil])
-            .to([31, Date.current.next_month.end_of_month.day, a_kind_of(Time)])
+            .from([day_of_month, day_of_month, nil])
+            .to([31, Date.current.end_of_month.day, a_kind_of(Time)])
         )
       end
 

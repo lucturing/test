@@ -15,7 +15,7 @@ RSpec.describe Bills::ReserveTargets do
       account: account,
       creator: user,
       starts_on: Date.current,
-      day_one: 1.day.from_now.wday,
+      day_one: 1.day.from_now.day,
       amount_in_cents: 100_00,
       frequency: 'monthly',
       reserve_mode: 'smart'
@@ -41,7 +41,7 @@ RSpec.describe Bills::ReserveTargets do
       account: account,
       creator: user,
       starts_on: Date.current,
-      day_one: 1.day.from_now.wday,
+      day_one: 1.day.from_now.day,
       amount_in_cents: 100_00,
       frequency: 'monthly',
       reserve_mode: 'manual'
@@ -54,7 +54,7 @@ RSpec.describe Bills::ReserveTargets do
       account: account,
       creator: user,
       starts_on: 3.months.from_now,
-      day_one: 1.day.from_now.wday,
+      day_one: 1.day.from_now.day,
       amount_in_cents: 1000_00,
       frequency: 'monthly',
       reserve_mode: 'manual'
