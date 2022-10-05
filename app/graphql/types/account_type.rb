@@ -113,6 +113,8 @@ module Types
 
     field :over_age_threshold, Boolean, null: true, method: :over_age_threshold?
     field :transfer_hold_days, Int, null: true
+
+    field :status, String, null: true
     field :closed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :possible_close_date, GraphQL::Types::ISO8601Date, null: true
     field :close_requested_at, GraphQL::Types::ISO8601DateTime, null: true
