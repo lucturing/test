@@ -204,6 +204,52 @@ describe Mutations::EditUser do
         args.map { |k, v| expect(pfm_user.send(k)).to eq v }
       end
 
+      it 'disallows very long emails' do
+        expect(
+          pfm_user.email
+        ).to_not eq 'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+        expect(
+          subject.resolve(
+            email:
+              'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+          )
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes email],
+                 message: 'Email cannot be longer than 50 characters.'
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.email
+        ).to_not eq 'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+      end
+
+      it 'disallows very long first names' do
+        expect(
+          pfm_user.first_name
+        ).to_not eq 'Apples and Cinnamon and Welsh Rarebit'
+        expect(
+          subject.resolve(first_name: 'Apples and Cinnamon and Welsh Rarebit')
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes firstName],
+                 message:
+                   "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.first_name
+        ).to_not eq 'Apples and Cinnamon and Welsh Rarebit'
+      end
+
       it 'disallows first names with numbers' do
         expect(pfm_user.first_name).to_not eq 'Zeta 1'
         expect(subject.resolve(first_name: 'Zeta 1')).to eq OpenStruct.new(
@@ -234,6 +280,30 @@ describe Mutations::EditUser do
            )
         pfm_user.reload
         expect(pfm_user.last_name).to_not eq 'Zeta 1'
+      end
+
+      it 'disallows very long last names' do
+        expect(
+          pfm_user.last_name
+        ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
+        expect(
+          subject.resolve(
+            last_name: 'Caramel Apples and very very Spooooky Ghosts'
+          )
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes lastName],
+                 message:
+                   "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.last_name
+        ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
       end
 
       it 'disallows team names with an empty string' do
@@ -410,6 +480,46 @@ describe Mutations::EditUser do
         )
       end
 
+      context 'with a very long pending partner first name' do
+        it 'returns an error' do
+          expect(
+            subject.resolve(
+              pending_partner_first_name:
+                'Licorice twizzlers red vines good n plenty'
+            )
+          ).to have_attributes(
+            user: nil,
+            errors: [
+              {
+                message:
+                  "Sorry, your partner's first name cannot be longer than 35 characters.",
+                path: %w[attributes pendingPartnerFirstName]
+              }
+            ]
+          )
+        end
+      end
+
+      context 'with a very long pending partner first name' do
+        it 'returns an error' do
+          expect(
+            subject.resolve(
+              pending_partner_last_name:
+                'Reeses puffs boo berry count chocula capn crunch'
+            )
+          ).to have_attributes(
+            user: nil,
+            errors: [
+              {
+                message:
+                  "Sorry, your partner's last name cannot be longer than 35 characters.",
+                path: %w[attributes pendingPartnerLastName]
+              }
+            ]
+          )
+        end
+      end
+
       context 'legal_first_name is already set' do
         let(:legal_first_name) { 'Charles' }
         before do
@@ -427,22 +537,12 @@ describe Mutations::EditUser do
       it 'wont update the profile with blank values' do
         args = {
           legal_first_name: '',
-          street_address_1: '',
-          street_address_2: '',
-          city: '',
-          state: '',
-          zipcode: '',
           date_of_birth: '',
           occupation: '',
           source_of_income: '',
           individual_annual_income: '',
           pay_frequency: '',
-          ssn: '',
-          mailing_street_address_1: '',
-          mailing_street_address_2: '',
-          mailing_city: '',
-          mailing_state: '',
-          mailing_zipcode: ''
+          ssn: ''
         }
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
@@ -479,25 +579,11 @@ describe Mutations::EditUser do
       it 'wont update the profile with null values' do
         user.profile.update(
           legal_first_name: 'David',
-          street_address_1: '123 My Rd',
-          street_address_2: 'Apt 2',
-          city: 'San Francisco',
-          state: 'CA',
-          zipcode: '94350',
           date_of_birth: Date.current.to_s,
           ssn: '111-11-1111'
         )
 
-        args = {
-          legal_first_name: nil,
-          street_address_1: nil,
-          street_address_2: nil,
-          city: nil,
-          state: nil,
-          zipcode: nil,
-          date_of_birth: nil,
-          ssn: nil
-        }
+        args = { legal_first_name: nil, date_of_birth: nil, ssn: nil }
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
         expect(subject.resolve(args)).to eq OpenStruct.new(
@@ -540,6 +626,44 @@ describe Mutations::EditUser do
              )
         end
 
+        it 'returns an error if the street address is blank' do
+          expect(
+            subject.resolve(
+              city: 'Seedy',
+              state: 'NY',
+              street_address_1: '   ',
+              zipcode: '11231'
+            )
+          ).to eq OpenStruct.new(
+               user: user,
+               errors: [
+                 {
+                   path: %w[attributes streetAddress1],
+                   message: 'Street address cannot be blank.'
+                 }
+               ]
+             )
+        end
+
+        it 'returns an error if the city is blank' do
+          expect(
+            subject.resolve(
+              city: ' ',
+              state: 'NY',
+              street_address_1: '123 Street',
+              zipcode: '11231'
+            )
+          ).to eq OpenStruct.new(
+               user: user,
+               errors: [
+                 {
+                   path: %w[attributes city],
+                   message: 'City name cannot be blank.'
+                 }
+               ]
+             )
+        end
+
         it 'doesnt try to verify if all address fields are not present' do
           expect(Address::Verifier).to_not receive(:new)
           expect(subject).to receive(:args_includes_address?).and_return false
@@ -557,7 +681,7 @@ describe Mutations::EditUser do
           expect(verifier).to receive(:verified?).and_return true
           expect(Address::Verifier).to receive(:new).and_return verifier
           expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve
+          subject.resolve(city: '123', street_address_1: '456')
         end
 
         it 'doesnt try and verify all address fields are present but its being skipped' do
@@ -666,20 +790,19 @@ describe Mutations::EditUser do
     end
 
     %i[street_address_1 city state zipcode].map do |attr|
-      it "returns false if the #{attr} is null or empty" do
-        args[attr] = nil
-        expect(subject.args_includes_address?(args)).to eq false
-        args[attr] = ''
-        expect(subject.args_includes_address?(args)).to eq false
+      it "returns false if the #{attr} is missing from the args" do
+        test_args = args.except(attr.to_sym)
+        expect(subject.args_includes_address?(test_args)).to eq false
+        test_args[attr] = ''
+        expect(subject.args_includes_address?(test_args)).to eq true
       end
     end
 
-    it 'returns false if street address1 is null or empty' do
+    it 'returns false if street address1 is missing from the args' do
       args.delete(:street_address_1)
-      args[:street_address1] = nil
       expect(subject.args_includes_address?(args)).to eq false
       args[:street_address1] = ''
-      expect(subject.args_includes_address?(args)).to eq false
+      expect(subject.args_includes_address?(args)).to eq true
     end
   end
 end

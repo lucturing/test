@@ -93,10 +93,37 @@ module Mutations
 
       to_update = {}
       if args[:first_name].present?
+        if args[:first_name].to_s.length > ::Profile::MAX_NAME_LENGTH
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'first_name',
+                  "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                )
+              ]
+            )
+          )
+        end
+
         to_update[:first_name] = convert_quotes(args[:first_name].strip)
       end
 
       if args[:last_name].present?
+        if args[:last_name].to_s.length > ::Profile::MAX_NAME_LENGTH
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'last_name',
+                  "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                )
+              ]
+            )
+          )
+        end
         to_update[:last_name] = convert_quotes(args[:last_name].strip)
       end
 
@@ -115,6 +142,20 @@ module Mutations
       end
 
       if args[:email].present? && args[:email] != current_user.email
+        if args[:email].to_s.length > 50
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'email',
+                  'Email cannot be longer than 50 characters.'
+                )
+              ]
+            )
+          )
+        end
+
         if PfmUser
              .where(email: args[:email])
              .where.not(id: current_user.pfm_user.id)
@@ -199,14 +240,51 @@ module Mutations
       end
 
       if args_includes_address?(args)
-        if args[:city].to_s.length > Profile::MAX_CITY_LENGTH
+        if args[:city].to_s.length > ::Profile::MAX_CITY_LENGTH
           return(
             OpenStruct.new(
               user: current_user,
               errors: [
                 error_response(
                   'city',
-                  "City names must be #{Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
+                  "City names must be #{::Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
+                )
+              ]
+            )
+          )
+        end
+
+        if args[:city].to_s.blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [error_response('city', 'City name cannot be blank.')]
+            )
+          )
+        end
+
+        if args[:street_address_1].blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'street_address_1',
+                  'Street address cannot be blank.'
+                )
+              ]
+            )
+          )
+        end
+
+        if args[:street_address_1].to_s.length > ::Profile::MAX_STREET_LENGTH
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'street_address_1',
+                  "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
                 )
               ]
             )
@@ -217,8 +295,8 @@ module Mutations
           verified =
             Address::Verifier.new(
               street_address_one:
-                (args[:street_address_1] || args[:street_address1]),
-              city: args[:city],
+                (args[:street_address_1] || args[:street_address1])&.strip,
+              city: args[:city]&.strip,
               state: args[:state],
               zipcode: args[:zipcode]
             ).verified?
@@ -246,7 +324,7 @@ module Mutations
       end
 
       if args_includes_mailing_address?(args)
-        if args[:mailing_city].to_s.length > Profile::MAX_CITY_LENGTH
+        if args[:mailing_city].strip.to_s.length > Profile::MAX_CITY_LENGTH
           return(
             OpenStruct.new(
               user: current_user,
@@ -260,6 +338,46 @@ module Mutations
           )
         end
 
+        if args[:mailing_city].blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response('mailing_city', 'City name cannot be blank.')
+              ]
+            )
+          )
+        end
+
+        if args[:mailing_street_address_1].blank?
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'mailing_street_address_1',
+                  'Street address cannot be blank.'
+                )
+              ]
+            )
+          )
+        end
+
+        if args[:mailing_street_address_1].to_s.length >
+             ::Profile::MAX_STREET_LENGTH
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'street_address_1',
+                  "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
+                )
+              ]
+            )
+          )
+        end
+
         if args[:skip_address_verify].to_s != 'true'
           verified =
             Address::Verifier.new(
@@ -267,8 +385,8 @@ module Mutations
                 (
                   args[:mailing_street_address_1] ||
                     args[:mailing_street_address1]
-                ),
-              city: args[:mailing_city],
+                )&.strip,
+              city: args[:mailing_city]&.strip,
               state: args[:mailing_state],
               zipcode: args[:mailing_zipcode]
             ).verified?
@@ -365,12 +483,41 @@ module Mutations
       if args[:pending_partner_first_name] &&
            args[:pending_partner_first_name].gsub(/[^^A-Za-z\s\&,-]/, '') ==
              args[:pending_partner_first_name]
+        if args[:pending_partner_first_name].to_s.length >
+             ::Profile::MAX_NAME_LENGTH
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'pending_partner_first_name',
+                  "Sorry, your partner's first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                )
+              ]
+            )
+          )
+        end
         current_user.pending_partner_first_name =
           args[:pending_partner_first_name]
       end
+
       if args[:pending_partner_last_name] &&
            args[:pending_partner_last_name].gsub(/[^^A-Za-z\s\&,-]/, '') ==
              args[:pending_partner_last_name]
+        if args[:pending_partner_last_name].to_s.length >
+             ::Profile::MAX_NAME_LENGTH
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'pending_partner_last_name',
+                  "Sorry, your partner's last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                )
+              ]
+            )
+          )
+        end
         current_user.pending_partner_last_name =
           args[:pending_partner_last_name]
       end
@@ -394,16 +541,16 @@ module Mutations
     end
 
     def args_includes_address?(args)
-      (args[:street_address_1].present? || args[:street_address1].present?) &&
-        args[:city].present? && args[:state].present? && args[:zipcode].present?
+      (args.has_key?(:street_address_1) || args.has_key?(:street_address1)) &&
+        args.has_key?(:city) && args.has_key?(:state) && args.has_key?(:zipcode)
     end
 
     def args_includes_mailing_address?(args)
       (
-        args[:mailing_street_address_1].present? ||
-          args[:mailing_street_address1].present?
-      ) && args[:mailing_city].present? && args[:mailing_state].present? &&
-        args[:mailing_zipcode].present?
+        args.has_key?(:mailing_street_address_1) ||
+          args.has_key?(:mailing_street_address1)
+      ) && args.has_key?(:mailing_city) && args.has_key?(:mailing_state) &&
+        args.has_key?(:mailing_zipcode)
     end
 
     def fields_changed_to_notify(args)
