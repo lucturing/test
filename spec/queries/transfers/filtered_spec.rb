@@ -3,10 +3,9 @@ require 'rails_helper'
 RSpec.describe Transfers::Filtered do
   let!(:user) { create :user, :with_partner }
   let(:account) { create(:account, :miser, owners: [user, user.partner]) }
-  let(:other_account) { create(:account, owners: [user, user.partner]) }
   let(:filter) { 'current_and_future' }
 
-  subject { described_class.new(user: user, filter: filter) }
+  subject { described_class.new(user: user, filter: filter, account: account) }
 
   describe '#transfers' do
     context 'with no data' do
@@ -91,16 +90,19 @@ RSpec.describe Transfers::Filtered do
         let(:filter) { 'history' }
 
         it 'includes processed or errored transfers' do
-          expect(subject.transfers).to contain_exactly(bad_check, cleared_check)
+          expect(subject.transfers).to contain_exactly(
+            sent_check,
+            bad_check,
+            cleared_check
+          )
         end
       end
 
       context 'pending' do
         let(:filter) { 'pending' }
 
-        it 'includes sent check transfers with TXes associated' do
+        it 'includes processed transfers with no transaction' do
           expect(subject.transfers).to contain_exactly(
-            sent_check,
             sent_but_pending_tx_check
           )
         end
