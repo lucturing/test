@@ -155,10 +155,11 @@ module AccountApplications
         Accounts::OwnerAssigner.new(account: account, user: user).process
       end
 
+      Teams::AccountApplicationHandler.new(account_application, account).assign!
+
       account.issue_cards if should_instant_issue_cards?
       account.issue_virtual_cards
 
-      Teams::AccountApplicationHandler.new(account_application, account).assign!
       carry_over_bill_reserve(account) if account.migrated_from.present?
       HiddenTemple::Account.new(account: @account).upsert
       perform_post_approval_tasks
