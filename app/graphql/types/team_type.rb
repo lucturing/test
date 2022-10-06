@@ -5,6 +5,8 @@ module Types
     field :feature_limited, Boolean, null: true
     field :members, [Types::UserType], null: true
     field :accounts, [Types::AccountType], null: true
+    field :avatar, Types::AssetType, null: true
+
     def accounts
       @object.accounts.open
     end
