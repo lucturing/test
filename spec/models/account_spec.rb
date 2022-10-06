@@ -106,6 +106,10 @@ RSpec.describe Account, type: :model do
     subject { create :account }
   end
 
+  before do
+    allow_any_instance_of(Pusher::Client).to receive(:trigger).and_return true
+  end
+
   describe '#set_default_interest_rate' do
     let(:account) { build(:account, default_interest_rate: nil) }
 

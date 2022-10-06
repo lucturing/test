@@ -48,6 +48,10 @@ RSpec.describe Card, type: :model do
     create(:card, status: 'unactivated', account: account, bank_client: 'fbo')
   end
 
+  before do
+    allow_any_instance_of(Pusher::Client).to receive(:trigger).and_return true
+  end
+
   context 'after_save' do
     include ActiveJob::TestHelper
 

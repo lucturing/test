@@ -648,6 +648,11 @@ class Account < ApplicationRecord
   end
 
   def instrument_update
+    PusherClient.new.client.trigger(
+      "private-accountUpdate-#{id}",
+      'account updated',
+      {}
+    )
     users.each do |user|
       Notifications::Event.instrument(
         Notifications::Event::ACCOUNT_UPDATED,

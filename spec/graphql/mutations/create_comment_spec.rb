@@ -19,6 +19,10 @@ describe Mutations::CreateComment do
     }
   end
 
+  before do
+    allow_any_instance_of(Pusher::Client).to receive(:trigger).and_return true
+  end
+
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
 

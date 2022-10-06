@@ -35,12 +35,8 @@ class Api::PusherController < Api::BaseController
       )
     end
 
-    if channel_name.include?('private-accountFeatures')
-      return(
-        user_can_access_account?(
-          channel_name.gsub('private-accountFeatures-', '')
-        )
-      )
+    if channel_name.include?('private-teamFeatures')
+      return user_on_team?(channel_name.gsub('private-teamFeatures-', ''))
     end
 
     if channel_name.include?('private-conversations')
@@ -56,10 +52,20 @@ class Api::PusherController < Api::BaseController
       return convo.users.map(&:id).include?(current_user.id)
     end
 
+    if channel_name.include?('private-comingUp-')
+      return current_user.id.to_s == channel_name.gsub('private-comingUp-', '')
+    end
+
     return false
   end
 
   def user_can_access_account?(account_id)
     current_user.accounts.pluck(:id).map(&:to_s).include?(account_id)
+  end
+
+  def user_on_team?(team_id)
+    team = Team.find_by(id: team_id)
+    return false unless team
+    team.members.map(&:id).include?(current_user.id)
   end
 end
