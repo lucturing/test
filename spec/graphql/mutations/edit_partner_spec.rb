@@ -59,6 +59,30 @@ describe Mutations::EditPartner do
         args.map { |k, v| expect(pfm_user.send(k)).to eq v }
       end
 
+      it 'disallows very long emails' do
+        expect(
+          pfm_user.email
+        ).to_not eq 'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+        expect(
+          subject.resolve(
+            email:
+              'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+          )
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes email],
+                 message: 'Email cannot be longer than 50 characters.'
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.email
+        ).to_not eq 'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
+      end
+
       it 'allows hyphenated names' do
         args = { first_name: 'Zeta-Multiname', last_name: 'User-Multiname' }
 
@@ -69,6 +93,28 @@ describe Mutations::EditPartner do
            )
         pfm_user.reload
         args.map { |k, v| expect(pfm_user.send(k)).to eq v }
+      end
+
+      it 'disallows very long first names' do
+        expect(
+          pfm_user.first_name
+        ).to_not eq 'Apples and Cinnamon and Welsh Rarebit'
+        expect(
+          subject.resolve(first_name: 'Apples and Cinnamon and Welsh Rarebit')
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes firstName],
+                 message:
+                   "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.first_name
+        ).to_not eq 'Apples and Cinnamon and Welsh Rarebit'
       end
 
       it 'disallows first names with numbers' do
@@ -85,6 +131,30 @@ describe Mutations::EditPartner do
            )
         pfm_user.reload
         expect(pfm_user.first_name).to_not eq 'Zeta 1'
+      end
+
+      it 'disallows very long last names' do
+        expect(
+          pfm_user.last_name
+        ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
+        expect(
+          subject.resolve(
+            last_name: 'Caramel Apples and very very Spooooky Ghosts'
+          )
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes lastName],
+                 message:
+                   "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+               }
+             ]
+           )
+        pfm_user.reload
+        expect(
+          pfm_user.last_name
+        ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
       end
 
       it 'disallows last names with numbers' do
@@ -189,22 +259,12 @@ describe Mutations::EditPartner do
       it 'wont update the profile with blank values' do
         args = {
           legal_first_name: '',
-          street_address_1: '',
-          street_address_2: '',
-          city: '',
-          state: '',
-          zipcode: '',
           date_of_birth: '',
           occupation: '',
           source_of_income: '',
           individual_annual_income: '',
           pay_frequency: '',
-          ssn: '',
-          mailing_street_address_1: '',
-          mailing_street_address_2: '',
-          mailing_city: '',
-          mailing_state: '',
-          mailing_zipcode: ''
+          ssn: ''
         }
 
         args.map { |k, v| expect(partner.profile.send(k)).to_not eq v }
@@ -213,11 +273,7 @@ describe Mutations::EditPartner do
              errors: []
            )
         partner.profile.reload
-        args.map do |k, v|
-          unless k.in?(%i[street_address_2 mailing_street_address_2])
-            expect(partner.profile.send(k)).to_not eq v
-          end
-        end
+        args.map { |k, v| expect(partner.profile.send(k)).to_not eq v }
       end
 
       it 'returns an error for a restricted SSN' do
@@ -238,11 +294,6 @@ describe Mutations::EditPartner do
       it 'wont update the profile with null values' do
         partner.profile.update(
           legal_first_name: 'David',
-          street_address_1: '123 My Rd',
-          street_address_2: 'Apt 2',
-          city: 'San Francisco',
-          state: 'CA',
-          zipcode: '94350',
           date_of_birth: Date.current.to_s,
           occupation: 'dev',
           source_of_income: 'paycheck',
@@ -253,11 +304,6 @@ describe Mutations::EditPartner do
 
         args = {
           legal_first_name: nil,
-          street_address_1: nil,
-          street_address_2: nil,
-          city: nil,
-          state: nil,
-          zipcode: nil,
           date_of_birth: nil,
           occupation: nil,
           source_of_income: nil,
@@ -276,6 +322,62 @@ describe Mutations::EditPartner do
       end
 
       context 'address verification' do
+        it 'returns an error if the city is too long' do
+          expect(
+            subject.resolve(
+              args.merge(
+                for_fbo_opt_in: false,
+                city: 'this is one long city that is longer than the limit'
+              )
+            )
+          ).to eq OpenStruct.new(
+               user: user,
+               errors: [
+                 {
+                   path: %w[attributes city],
+                   message:
+                     'City names must be 18 characters or less. Please use the shortened version.'
+                 }
+               ]
+             )
+        end
+        it 'returns an error if the street address is blank' do
+          expect(
+            subject.resolve(
+              city: 'Seedy',
+              state: 'NY',
+              street_address_1: '   ',
+              zipcode: '11231'
+            )
+          ).to eq OpenStruct.new(
+               user: user,
+               errors: [
+                 {
+                   path: %w[attributes streetAddress1],
+                   message: 'Street address cannot be blank.'
+                 }
+               ]
+             )
+        end
+
+        it 'returns an error if the city is blank' do
+          expect(
+            subject.resolve(
+              city: ' ',
+              state: 'NY',
+              street_address_1: '123 Street',
+              zipcode: '11231'
+            )
+          ).to eq OpenStruct.new(
+               user: user,
+               errors: [
+                 {
+                   path: %w[attributes city],
+                   message: 'City name cannot be blank.'
+                 }
+               ]
+             )
+        end
         it 'doesnt try to verify if all address fields are not present' do
           expect(Address::Verifier).to_not receive(:new)
           expect(subject).to receive(:args_includes_address?).and_return false
@@ -293,19 +395,17 @@ describe Mutations::EditPartner do
           expect(verifier).to receive(:verified?).and_return true
           expect(Address::Verifier).to receive(:new).and_return verifier
           expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve
+          subject.resolve(city: '123', street_address_1: '456')
         end
 
         it 'doesnt try and verify all address fields are present but its being skipped' do
           expect(Address::Verifier).to_not receive(:new)
           expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve(skip_address_verify: true)
-        end
-
-        it 'doesnt try and verify all address fields are present but its being skipped (as a string)' do
-          expect(Address::Verifier).to_not receive(:new)
-          expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve(skip_address_verify: 'true')
+          subject.resolve(
+            city: '123',
+            street_address_1: '456',
+            skip_address_verify: true
+          )
         end
       end
     end
@@ -329,20 +429,19 @@ describe Mutations::EditPartner do
     end
 
     %i[street_address_1 city state zipcode].map do |attr|
-      it "returns false if the #{attr} is null or empty" do
-        args[attr] = nil
+      it "returns false if the #{attr} is missing" do
+        args.delete(attr)
         expect(subject.args_includes_address?(args)).to eq false
         args[attr] = ''
-        expect(subject.args_includes_address?(args)).to eq false
+        expect(subject.args_includes_address?(args)).to eq true
       end
     end
 
-    it 'returns false if street address1 is null or empty' do
+    it 'returns false if street address1 is missing' do
       args.delete(:street_address_1)
-      args[:street_address1] = nil
       expect(subject.args_includes_address?(args)).to eq false
       args[:street_address1] = ''
-      expect(subject.args_includes_address?(args)).to eq false
+      expect(subject.args_includes_address?(args)).to eq true
     end
   end
 end

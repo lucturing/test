@@ -687,13 +687,11 @@ describe Mutations::EditUser do
         it 'doesnt try and verify all address fields are present but its being skipped' do
           expect(Address::Verifier).to_not receive(:new)
           expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve(skip_address_verify: true)
-        end
-
-        it 'doesnt try and verify all address fields are present but its being skipped (as a string)' do
-          expect(Address::Verifier).to_not receive(:new)
-          expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve(skip_address_verify: 'true')
+          subject.resolve(
+            city: '123',
+            street_address_1: '456',
+            skip_address_verify: true
+          )
         end
       end
 
