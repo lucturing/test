@@ -515,6 +515,16 @@ class Transfer < ApplicationRecord
     context == 'paysomeone'
   end
 
+  def owner
+    return nil if recurring_transfer_id
+    return nil unless creator.is_a?(User)
+    creator
+  end
+
+  def owner_avatar_url(size: 120)
+    owner&.profile&.avatar&.url(width: size, height: size)
+  end
+
   private
 
   def update_bill_payment

@@ -81,5 +81,8 @@ module Types
       return unless @object.source_type == BillPayment.name
       @object.source
     end
+
+    field :owner_avatar_url, String, null: true, method: :owner_avatar_url
+    field :owner, Types::UserType, null: true, method: :owner
   end
 end
