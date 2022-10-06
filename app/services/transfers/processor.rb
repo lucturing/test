@@ -104,6 +104,9 @@ module Transfers
         end
       end
 
+      # ensure that every transfer (including instant books) have a process on
+      transfer.update(process_on: Date.today) unless transfer.process_on
+
       if transfer.account.locked? && !transfer.bypass_account_locked
         transfer.cancel!(by_user: false, error_message: 'account is locked')
         notify_user_of_cancellation
