@@ -650,7 +650,7 @@ class Account < ApplicationRecord
   def instrument_update
     PusherClient.new.client.trigger(
       "private-accountUpdate-#{id}",
-      'account updated',
+      'account instrumented update',
       {}
     )
     users.each do |user|

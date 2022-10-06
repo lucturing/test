@@ -31,7 +31,7 @@ module Notifications
       if account
         PusherClient.new.client.trigger(
           "private-accountUpdate-#{account.id}",
-          'account updated',
+          'general bill update',
           {}
         )
         account.users.map do |user|
@@ -44,7 +44,7 @@ module Notifications
       if payload.affects_bill_reserve?
         PusherClient.new.client.trigger(
           "private-accountUpdate-#{payload.account_id}",
-          'account updated',
+          'bill payment saved',
           {}
         )
         trigger_accounts_update(payload.user_id, payload.account_id)
@@ -56,7 +56,7 @@ module Notifications
       if payload.amount_changed?
         PusherClient.new.client.trigger(
           "private-accountUpdate-#{payload.account_id}",
-          'account updated',
+          'ledger item saved',
           {}
         )
         trigger_accounts_update(payload.user_id, payload.account_id)
@@ -66,7 +66,7 @@ module Notifications
     subscribe to: Notifications::Event::CARD_UPDATED do |payload|
       PusherClient.new.client.trigger(
         "private-accountUpdate-#{payload.account_id}",
-        'account updated',
+        'card updated',
         {}
       )
       trigger_accounts_update payload.user_id, payload.account_id
@@ -75,7 +75,7 @@ module Notifications
     subscribe to: Notifications::Event::POSSIBLE_TRAN_MODIFIED do |payload|
       PusherClient.new.client.trigger(
         "private-comingUp-#{payload.user_id}",
-        'account updated',
+        'possible tran modified',
         {}
       )
 
@@ -135,7 +135,7 @@ module Notifications
                 Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED do |payload|
       PusherClient.new.client.trigger(
         "private-teamFeatures-#{payload.team_id}",
-        'account updated',
+        'feature level updated',
         {}
       )
       WasabiSchema.subscriptions.trigger(
