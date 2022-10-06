@@ -81,10 +81,13 @@ module Types
       return unless @object.source_type == BillPayment.name
       @object.source
     end
-
+    
     field :user_notes,
           [Types::NoteType],
           null: true,
           description: 'Notes about the transfer made by either user'
+          
+    field :owner_avatar_url, String, null: true, method: :owner_avatar_url
+    field :owner, Types::UserType, null: true, method: :owner
   end
 end
