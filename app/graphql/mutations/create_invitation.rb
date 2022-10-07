@@ -48,6 +48,38 @@ module Mutations
         )
       end
 
+      if pending_partner_first_name &&
+           pending_partner_first_name.to_s.match(/\d/).present?
+        return(
+          OpenStruct.new(
+            invitation: nil,
+            pending_invitation_token: nil,
+            errors: [
+              error_response(
+                'first_name',
+                'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+              )
+            ]
+          )
+        )
+      end
+
+      if pending_partner_last_name &&
+           pending_partner_last_name.to_s.match(/\d/).present?
+        return(
+          OpenStruct.new(
+            invitation: nil,
+            pending_invitation_token: nil,
+            errors: [
+              error_response(
+                'last_name',
+                'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+              )
+            ]
+          )
+        )
+      end
+
       if phone_number.empty?
         log_event(
           name: 'invitation-creation-failed',
@@ -290,12 +322,12 @@ module Mutations
 
       if pending_partner_first_name.present?
         current_user.update(
-          pending_partner_first_name: pending_partner_first_name
+          pending_partner_first_name: convert_quotes(pending_partner_first_name)
         )
       end
       if pending_partner_last_name.present?
         current_user.update(
-          pending_partner_last_name: pending_partner_last_name
+          pending_partner_last_name: convert_quotes(pending_partner_last_name)
         )
       end
       if pending_relationship_status.present?
