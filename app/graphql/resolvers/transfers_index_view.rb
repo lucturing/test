@@ -26,7 +26,8 @@ module Resolvers
       return Transfer.none if account.blank?
 
       if version == 2
-        if current_user.last_app_version <= 444 &&
+        if current_user.last_app_version &&
+             current_user.last_app_version <= 444 &&
              filter == 'current_and_future'
           # current_and_future needs to include pending and future b/c tech debt
           return(
