@@ -36,6 +36,28 @@ describe Resolvers::Alerts do
           [alert.title, 'New Messages']
         )
       end
+
+      context 'when pagination params are provided' do
+        let!(:oldest_alert) do
+          create :alert, user: user, created_at: 10.days.ago
+        end
+        let!(:old_alert_1) { create :alert, user: user, created_at: 9.days.ago }
+        let!(:old_alert_2) { create :alert, user: user, created_at: 8.days.ago }
+        let!(:old_alert_3) { create :alert, user: user, created_at: 7.days.ago }
+        let!(:old_alert_4) { create :alert, user: user, created_at: 6.days.ago }
+        let!(:today_alert) do
+          create :alert, user: user, created_at: Time.current
+        end
+        let!(:today_alert_2) do
+          create :alert, user: user, created_at: Time.current
+        end
+
+        it 'returns the correct records' do
+          expect(
+            subject.resolve(page: 1, per_page: 2).to_a.map { |a| a[:id] }
+          ).to match_array([today_alert_2.id, today_alert.id])
+        end
+      end
     end
   end
 

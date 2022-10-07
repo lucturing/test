@@ -151,6 +151,40 @@ RSpec.describe AlertsPresenter do
 
         expect(presenter.present).to eq(expected)
       end
+
+      context 'pagination' do
+        it 'returns the expected alerts' do
+          expect(
+            described_class
+              .new(user: user, page: 1, per_page: 3, app_version: app_version)
+              .present
+              .map { |a| a[:title] }
+          ).to eq(
+            [read_informative_alert, informative_alert, read_alert].map { |a|
+              expected_presentation[a][:title]
+            }
+          )
+
+          expect(
+            described_class
+              .new(user: user, page: 2, per_page: 3, app_version: app_version)
+              .present
+              .map { |a| a[:title] }
+          ).to eq(
+            [actioned_alert, dismissed_alert, alert].map { |a|
+              expected_presentation[a][:title]
+            }
+          )
+          expect(
+            described_class.new(
+              user: user,
+              page: 3,
+              per_page: 3,
+              app_version: app_version
+            ).present
+          ).to be_empty
+        end
+      end
     end
   end
 end
