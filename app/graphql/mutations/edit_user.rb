@@ -142,14 +142,14 @@ module Mutations
       end
 
       if args[:email].present? && args[:email] != current_user.email
-        if args[:email].to_s.length > 50
+        if args[:email].to_s.length > ::Profile::MAX_EMAIL_LENGTH
           return(
             OpenStruct.new(
               user: nil,
               errors: [
                 error_response(
                   'email',
-                  'Email cannot be longer than 50 characters.'
+                  "Email cannot be longer than #{::Profile::MAX_EMAIL_LENGTH} characters."
                 )
               ]
             )
