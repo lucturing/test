@@ -128,8 +128,8 @@ class AlertsPresenter
           .preload(:source)
           .todo
           .or(user.alerts.fyi)
-          .where('updated_at > ?', 90.days.ago)
-          .order(updated_at: :desc)
+          .where('created_at > ?', 90.days.ago)
+          .order(created_at: :desc)
       else
         user.alerts.preload(:source).active
       end
