@@ -26,12 +26,31 @@ module Resolvers
       return Transfer.none if account.blank?
 
       if version == 2
-        return(
-          ::Transfers::Filtered
-            .new(user: current_user, account: account, filter: filter)
-            .transfers
-            .where(context: 'transfer')
-        )
+        if current_user.last_app_version <= 444 &&
+             filter == 'current_and_future'
+          # current_and_future needs to include pending and future b/c tech debt
+          return(
+            ::Transfers::Filtered
+              .new(
+                user: current_user,
+                account: account,
+                filter: 'current_and_future'
+              )
+              .transfers
+              .where(context: 'transfer') +
+              ::Transfers::Filtered
+                .new(user: current_user, account: account, filter: 'pending')
+                .transfers
+                .where(context: 'transfer')
+          )
+        else
+          return(
+            ::Transfers::Filtered
+              .new(user: current_user, account: account, filter: filter)
+              .transfers
+              .where(context: 'transfer')
+          )
+        end
       end
 
       user_ids = [current_user.id, current_user.partner&.id].compact
