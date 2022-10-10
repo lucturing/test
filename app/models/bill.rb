@@ -72,6 +72,7 @@ class Bill < ApplicationRecord
   belongs_to :counterparty, optional: true
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
+  has_many :user_notes, as: :source, class_name: 'Note'
 
   # @TODO - remove this once 4.0.3 is the dominant version
   belongs_to :bill_counterparty,
