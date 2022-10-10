@@ -43,6 +43,7 @@ class Goal < Subaccount
   alias_attribute :goal_type, :purpose
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
+  has_many :notes, as: :source
 
   after_create :dismiss_better_together_alert
 
