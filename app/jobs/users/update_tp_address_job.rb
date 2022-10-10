@@ -18,6 +18,8 @@ module Users
           .where(accounts: { bank_client: :fbo })
           .pluck(:tp_owner_id)
       params = {
+        email: user.email,
+        phone_number: user.phone_number,
         physical_address:
           Address::Domestic.new(
             city: profile.city,

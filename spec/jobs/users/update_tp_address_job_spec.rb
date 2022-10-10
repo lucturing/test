@@ -23,6 +23,8 @@ RSpec.describe Users::UpdateTpAddressJob, type: :job do
         expect(vault_client.person_api).to receive(:update).with(
           id: tp_id,
           params: {
+            email: user.email,
+            phone_number: user.phone_number,
             mailing_address: {
               city: nil,
               postal_code: nil,
@@ -61,6 +63,8 @@ RSpec.describe Users::UpdateTpAddressJob, type: :job do
           expect(vault_client.person_api).to receive(:update).with(
             id: tp_id,
             params: {
+              email: user.email,
+              phone_number: user.phone_number,
               physical_address: {
                 city: 'Los Angeles',
                 postal_code: '93210',
@@ -85,6 +89,8 @@ RSpec.describe Users::UpdateTpAddressJob, type: :job do
         expect(vault_client.person_api).to receive(:update).with(
           id: tp_id,
           params: {
+            email: user.email,
+            phone_number: user.phone_number,
             mailing_address: {
               city: nil,
               postal_code: nil,

@@ -250,6 +250,10 @@ module Mutations
 
           if to_update_pfm_user.keys.present?
             unless user.pfm_user.update(to_update_pfm_user)
+              if to_update_pfm_user.has_key?(:phone_number) ||
+                   to_update_pfm_user.has_key?(:email)
+                user.profile.sync_with_upstream
+              end
               return OpenStruct.new(user: user, errors: model_errors(user))
             end
           end

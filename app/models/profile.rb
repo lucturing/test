@@ -144,6 +144,10 @@ class Profile < ApplicationRecord
 
   def update_address_timestamp
     update(address_updated_at: Time.current)
+    sync_with_upstream
+  end
+
+  def sync_with_upstream
     Users::UpdateTpAddressJob.perform_later(user_id: user.id)
   end
 
