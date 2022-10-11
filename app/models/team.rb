@@ -28,6 +28,11 @@ class Team < ApplicationRecord
 
   attribute :group_type, :string, default: 'couple'
 
+  has_one :avatar,
+          -> { where(deleted_at: nil) },
+          class_name: 'Asset',
+          as: :parent
+
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id
   belongs_to :archiver, polymorphic: true, optional: true
 

@@ -109,6 +109,7 @@ RSpec.describe AlertsPresenter do
           source: alert.source,
           cta: ::Alerts::Todo.cta_for(alert),
           alert_context: alert.todo? ? 'todo' : 'fyi',
+          team: alert.team,
           team_id: nil
         }
       end

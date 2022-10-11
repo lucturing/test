@@ -50,6 +50,11 @@ describe Resolvers::Alerts do
           subtitle
           title
           status
+          team {
+            id
+            name
+            avatar { url }
+          }
           source {
             ... on Model {
               id
@@ -91,6 +96,7 @@ describe Resolvers::Alerts do
                  'event' => a.event,
                  'title' => a.title,
                  'subtitle' => a.subtitle,
+                 'team' => nil,
                  'source' => nil,
                  'status' => 'active'
                }
@@ -122,6 +128,7 @@ describe Resolvers::Alerts do
                  'event' => a.event,
                  'title' => a.title,
                  'subtitle' => a.subtitle,
+                 'team' => nil,
                  'source' => {
                    'id' => goal.id.to_s,
                    'nickname' => goal.nickname,

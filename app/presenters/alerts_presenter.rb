@@ -56,6 +56,7 @@ class AlertsPresenter
       status: alert.status,
       ids: [alert.id],
       source: alert.source,
+      team: alert.team,
       cta: alert.cta,
       alert_context: alert.alert_context
     )
