@@ -92,6 +92,7 @@ class Conversation < ApplicationRecord
   scope :for_chat, -> { where(chat_enabled: true) }
 
   before_commit :ensure_code_is_set
+  validate :users_are_on_right_team
 
   def ensure_code_is_set
     self.code = LOCKED_CODE if subject == LOCKED_SUBJECT
@@ -142,5 +143,16 @@ class Conversation < ApplicationRecord
 
   def user_names
     users.map(&:full_name).join(' & ')
+  end
+
+  def users_are_on_right_team
+    return unless team_id.present?
+
+    if users.any? { |u| !u.team_ids.include?(team_id) }
+      errors.add(
+        :users,
+        message: "must be all must be members of this conversation's team."
+      )
+    end
   end
 end
