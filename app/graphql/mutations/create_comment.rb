@@ -54,6 +54,11 @@ module Mutations
              Types::Input::AssetInputType,
              required: false,
              description: 'An image to attach to this comment'
+    argument :team_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the team this user is creating a conversation for'
 
     def resolve(
       source_id: nil,
@@ -66,7 +71,8 @@ module Mutations
       subject: nil,
       link_target: nil,
       link_message: nil,
-      asset: OpenStruct.new
+      asset: OpenStruct.new,
+      team_id: nil
     )
       @body = body
       @link_target = link_target
@@ -150,6 +156,7 @@ module Mutations
               chat_enabled: chat_enabled || body.include?('@'),
               subject: source.convo_title,
               helpdesk: helpdesk,
+              team_id: team_id,
               code:
                 if helpdesk
                   Conversation::SUPPORT_CODE
@@ -164,6 +171,9 @@ module Mutations
         elsif convo
           # escalates it to the messaging center & makes sure both users can see it
           convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
+          if team_id.present? && convo.team_id != team_id
+            convo.update(team_id: team_id)
+          end
         end
 
         create_comments(convo)
@@ -189,6 +199,9 @@ module Mutations
           )
         end
 
+        if team_id.present? && convo.team_id != team_id
+          convo.update(team_id: team_id)
+        end
         create_comments(convo)
 
         # escalates it to the messaging center & makes sure both users can see it
@@ -205,6 +218,7 @@ module Mutations
             chat_enabled: true,
             subject: subject || 'Hey...',
             helpdesk: helpdesk,
+            team_id: team_id,
             code:
               helpdesk ? Conversation::SUPPORT_CODE : Conversation::GENERAL_CODE
           )

@@ -23,6 +23,7 @@
 #  assigned_admin_id              :integer
 #  resolved_by_id                 :integer
 #  source_id                      :integer
+#  team_id                        :bigint
 #
 # Indexes
 #
@@ -40,6 +41,7 @@
 #  index_conversations_on_resolved_by_id             (resolved_by_id)
 #  index_conversations_on_source_type_and_source_id  (source_type,source_id)
 #  index_conversations_on_status                     (status)
+#  index_conversations_on_team_id                    (team_id)
 #
 
 FactoryBot.define do
