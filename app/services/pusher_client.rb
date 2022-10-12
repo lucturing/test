@@ -4,8 +4,8 @@ class PusherClient
   end
 
   def trigger(channel:, message:, data: {})
-    if ENV['PUSHER_APP_ID']
-      channel_data = pusher.channel_info(channel, {})
+    if ENV['PUSHER_APP_ID'].present?
+      channel_data = client.channel_info(channel, {})
       if channel_data[:occupied]
         client.trigger(channel, message, data)
         return true
