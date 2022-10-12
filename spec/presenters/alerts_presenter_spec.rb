@@ -1,7 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe AlertsPresenter do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_team) }
+  let(:active_team) { account.team }
+  let(:inactive_team) do
+    create :team, members: [user], archived_at: Time.current
+  end
   let!(:user) { account.users.first }
   let!(:alert) { create :alert, :actionable, user: user, title: 'alert' }
   let!(:deleted_alert) do
@@ -29,30 +33,59 @@ RSpec.describe AlertsPresenter do
            source: create(:tran, account: account)
   end
   let!(:expired_alert) do
-    create :alert, :actionable, :expired, user: user, title: 'expired'
+    create :alert,
+           :actionable,
+           :expired,
+           user: user,
+           title: 'expired',
+           team: active_team
   end
   let!(:read_alert) do
-    create :alert, :actionable, :read, user: user, title: 'read'
+    create :alert,
+           :actionable,
+           :read,
+           user: user,
+           title: 'read',
+           team: active_team
   end
   let!(:informative_alert) do
-    create :alert, :informative, user: user, title: 'informative'
+    create :alert,
+           :informative,
+           user: user,
+           title: 'informative',
+           team: active_team
   end
   let!(:read_informative_alert) do
-    create :alert, :informative, :read, user: user, title: 'read_informative'
+    create :alert,
+           :informative,
+           :read,
+           user: user,
+           title: 'read_informative',
+           team: active_team
+  end
+  let!(:archived_team_alert) do
+    create :alert,
+           :informative,
+           :read,
+           user: user,
+           title: 'archived_team',
+           team: inactive_team
   end
   let!(:expired_informative_alert) do
     create :alert,
            :informative,
            :expired,
            user: user,
-           title: 'expired_informative'
+           title: 'expired_informative',
+           team: active_team
   end
   let!(:deleted_informative_alert) do
     create :alert,
            :informative,
            :deleted,
            user: user,
-           title: 'deleted_informative'
+           title: 'deleted_informative',
+           team: active_team
   end
 
   let!(:other_user) { create :user, :with_partner }
@@ -110,7 +143,7 @@ RSpec.describe AlertsPresenter do
           cta: ::Alerts::Todo.cta_for(alert),
           alert_context: alert.todo? ? 'todo' : 'fyi',
           team: alert.team,
-          team_id: nil
+          team_id: alert.team&.id
         }
       end
     end

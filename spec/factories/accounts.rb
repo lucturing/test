@@ -179,7 +179,7 @@ FactoryBot.define do
     end
 
     trait :with_team do
-      team { create :team }
+      team { create :team, members: owners || users }
     end
 
     trait :miser do

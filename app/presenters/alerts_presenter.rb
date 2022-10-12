@@ -127,11 +127,12 @@ class AlertsPresenter
           .alerts
           .preload(:source)
           .todo
-          .or(user.alerts.fyi)
-          .where('created_at > ?', 90.days.ago)
+          .without_archived_team
+          .or(user.alerts.without_archived_team.fyi)
+          .where(created_at: 90.days.ago..Time.current)
           .order(created_at: :desc)
       else
-        user.alerts.preload(:source).active
+        user.alerts.without_archived_team.preload(:source).active
       end
 
     if page && per_page
