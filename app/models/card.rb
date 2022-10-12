@@ -99,10 +99,9 @@ class Card < ApplicationRecord
   end
 
   def instrument_update
-    PusherClient.new.client.trigger(
-      "private-accountUpdate-#{account_id}",
-      'card instrumented update',
-      {}
+    PusherClient.new.trigger(
+      channel: "private-accountUpdate-#{account_id}",
+      message: 'card instrumented update'
     )
     Notifications::Event.instrument(
       Notifications::Event::ACCOUNT_UPDATED,

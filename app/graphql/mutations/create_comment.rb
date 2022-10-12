@@ -326,10 +326,9 @@ module Mutations
 
         # ONLY trigger subscription update for 1 of the multiple comments potentially created
         convo.user_ids.map do |user_id|
-          PusherClient.new.client.trigger(
-            "private-conversations-#{user_id}",
-            'comment created',
-            {}
+          PusherClient.new.trigger(
+            channel: "private-conversations-#{user_id}",
+            message: 'comment created'
           )
           Notifications::Event.instrument(
             Notifications::Event::COMMENT_CREATED,

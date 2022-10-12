@@ -29,10 +29,9 @@ module Notifications
     subscribe to: Notifications::Event::GENERAL_BILL_UPDATE do |payload|
       account = Bill.find_by(id: payload.id)&.account
       if account
-        PusherClient.new.client.trigger(
-          "private-accountUpdate-#{account.id}",
-          'general bill update',
-          {}
+        PusherClient.new.trigger(
+          channel: "private-accountUpdate-#{account.id}",
+          message: 'general bill update'
         )
         account.users.map do |user|
           trigger_accounts_update(user.id, account.id)
@@ -42,10 +41,9 @@ module Notifications
 
     subscribe to: Notifications::Event::BILL_PAYMENT_SAVED do |payload|
       if payload.affects_bill_reserve?
-        PusherClient.new.client.trigger(
-          "private-accountUpdate-#{payload.account_id}",
-          'bill payment saved',
-          {}
+        PusherClient.new.trigger(
+          channel: "private-accountUpdate-#{payload.account_id}",
+          message: 'bill payment saved'
         )
         trigger_accounts_update(payload.user_id, payload.account_id)
       end
@@ -54,29 +52,26 @@ module Notifications
     subscribe to:
                 Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED do |payload|
       if payload.amount_changed?
-        PusherClient.new.client.trigger(
-          "private-accountUpdate-#{payload.account_id}",
-          'ledger item saved',
-          {}
+        PusherClient.new.trigger(
+          channel: "private-accountUpdate-#{payload.account_id}",
+          message: 'ledger item saved'
         )
         trigger_accounts_update(payload.user_id, payload.account_id)
       end
     end
 
     subscribe to: Notifications::Event::CARD_UPDATED do |payload|
-      PusherClient.new.client.trigger(
-        "private-accountUpdate-#{payload.account_id}",
-        'card updated',
-        {}
+      PusherClient.new.trigger(
+        channel: "private-accountUpdate-#{payload.account_id}",
+        message: 'card updated'
       )
       trigger_accounts_update payload.user_id, payload.account_id
     end
 
     subscribe to: Notifications::Event::POSSIBLE_TRAN_MODIFIED do |payload|
-      PusherClient.new.client.trigger(
-        "private-comingUp-#{payload.user_id}",
-        'possible tran modified',
-        {}
+      PusherClient.new.trigger(
+        channel: "private-comingUp-#{payload.user_id}",
+        message: 'possible tran modified'
       )
 
       WasabiSchema.subscriptions.trigger(
@@ -108,10 +103,9 @@ module Notifications
     end
 
     subscribe to: Notifications::Event::FUNDING_OPTIONS_UPDATED do |payload|
-      PusherClient.new.client.trigger(
-        "private-fundingOptions-#{payload.user_id}",
-        'funding options updated',
-        {}
+      PusherClient.new.trigger(
+        channel: "private-fundingOptions-#{payload.user_id}",
+        message: 'funding options updated'
       )
       if payload.async?
         ::Graphql::SubscriptionUpdaterJob.perform_later(
@@ -133,10 +127,9 @@ module Notifications
 
     subscribe to:
                 Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED do |payload|
-      PusherClient.new.client.trigger(
-        "private-teamFeatures-#{payload.team_id}",
-        'feature level updated',
-        {}
+      PusherClient.new.trigger(
+        channel: "private-teamFeatures-#{payload.team_id}",
+        message: 'feature level updated'
       )
       WasabiSchema.subscriptions.trigger(
         'teamFeatureAdoptionLevel',

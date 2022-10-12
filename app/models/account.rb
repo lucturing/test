@@ -654,10 +654,9 @@ class Account < ApplicationRecord
         saved_change_to_bill_reserve_window_days?
 
     if balance_changed
-      PusherClient.new.client.trigger(
-        "private-accountUpdate-#{id}",
-        'account instrumented update',
-        {}
+      PusherClient.new.trigger(
+        channel: "private-accountUpdate-#{id}",
+        message: 'account instrumented update'
       )
     end
     users.each do |user|
