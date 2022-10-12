@@ -71,6 +71,30 @@ describe Mutations::CreateComment do
            )
       end
 
+      context 'when creating a comment for with a team ID' do
+        let(:solo_team) { create :team, members: [user] }
+        it "returns an error if the conversation's users & team's user don't overlap" do
+          expect(
+            subject.resolve(
+              {
+                user_ids: [user.id, partner.id],
+                body: 'a comment',
+                team_id: solo_team.id
+              }
+            )
+          ).to eq OpenStruct.new(
+               comments: [],
+               errors: [
+                 {
+                   path: %w[attributes users],
+                   message:
+                     "must be all must be members of this conversation's team."
+                 }
+               ]
+             )
+        end
+      end
+
       context 'with a link message & target' do
         it 'associates a team to the conversation if provided' do
           expect do
