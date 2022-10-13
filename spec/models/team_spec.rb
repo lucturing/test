@@ -7,7 +7,6 @@
 #  archiver_type          :string
 #  feature_adoption_level :integer          default(0), not null
 #  feature_limited        :boolean          default(FALSE)
-#  group_type             :string
 #  name                   :string           not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -32,6 +31,24 @@ RSpec.describe Team, type: :model do
   let!(:account_2) { create :account, owners: [user, partner] }
   let!(:team) do
     build :team, accounts: [account_1, account_2], members: account_1.users
+  end
+
+  describe '#group_type' do
+    context 'when only individual accounts are on the team' do
+      let!(:team) do
+        create :team, accounts: [create(:account, account_type: :individual)]
+      end
+
+      it 'returns "individual"' do
+        expect(team.group_type).to eq('individual')
+      end
+    end
+
+    context 'when no individual accounts exist' do
+      it 'returns "couple"' do
+        expect(team.group_type).to eq('couple')
+      end
+    end
   end
 
   describe '#instrument_update' do
@@ -83,7 +100,7 @@ RSpec.describe Team, type: :model do
           user_id: user.id
         )
       )
-      team.update!(group_type: 'engaged')
+      team.update!(feature_limited: true)
     end
   end
 

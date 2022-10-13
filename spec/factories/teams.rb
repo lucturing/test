@@ -7,7 +7,6 @@
 #  archiver_type          :string
 #  feature_adoption_level :integer          default(0), not null
 #  feature_limited        :boolean          default(FALSE)
-#  group_type             :string
 #  name                   :string           not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -29,6 +28,5 @@ FactoryBot.define do
       "#{Faker::Games::DnD.alignment} #{Faker::Games::DnD.monster.pluralize}"
     end
     association(:creator, factory: :user)
-    group_type { 'couple' }
   end
 end
