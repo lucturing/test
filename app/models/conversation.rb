@@ -23,6 +23,7 @@
 #  assigned_admin_id              :integer
 #  resolved_by_id                 :integer
 #  source_id                      :integer
+#  team_id                        :bigint
 #
 # Indexes
 #
@@ -40,6 +41,7 @@
 #  index_conversations_on_resolved_by_id             (resolved_by_id)
 #  index_conversations_on_source_type_and_source_id  (source_type,source_id)
 #  index_conversations_on_status                     (status)
+#  index_conversations_on_team_id                    (team_id)
 #
 
 class Conversation < ApplicationRecord
@@ -73,6 +75,7 @@ class Conversation < ApplicationRecord
        }
 
   belongs_to :source, polymorphic: true, optional: true
+  belongs_to :team, optional: true
   has_many :comments
   has_many :user_conversations
   has_many :users, through: :user_conversations
@@ -89,6 +92,7 @@ class Conversation < ApplicationRecord
   scope :for_chat, -> { where(chat_enabled: true) }
 
   before_commit :ensure_code_is_set
+  validate :users_are_on_right_team
 
   def ensure_code_is_set
     self.code = LOCKED_CODE if subject == LOCKED_SUBJECT
@@ -139,5 +143,16 @@ class Conversation < ApplicationRecord
 
   def user_names
     users.map(&:full_name).join(' & ')
+  end
+
+  def users_are_on_right_team
+    return unless team_id.present?
+
+    if users.any? { |u| !u.team_ids.include?(team_id) }
+      errors.add(
+        :users,
+        message: "must be all must be members of this conversation's team."
+      )
+    end
   end
 end
