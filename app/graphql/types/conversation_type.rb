@@ -10,6 +10,7 @@ class Types::ConversationType < Types::BaseObject
   field :user_ids, [ID], null: true
   field :comments, [Types::CommentType], null: true
   field :created_at, String, null: true
+  field :team_id, ID, null: true
 
   def created_at
     @object.created_at.iso8601

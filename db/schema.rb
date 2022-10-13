@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_10_03_172009) do
+ActiveRecord::Schema.define(version: 2022_10_11_212945) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -887,6 +887,7 @@ ActiveRecord::Schema.define(version: 2022_10_03_172009) do
     t.string "status", default: "unread", null: false
     t.boolean "is_welcome", default: false
     t.date "reminder_date"
+    t.bigint "team_id"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
@@ -901,6 +902,7 @@ ActiveRecord::Schema.define(version: 2022_10_03_172009) do
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
     t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
     t.index ["status"], name: "index_conversations_on_status"
+    t.index ["team_id"], name: "index_conversations_on_team_id"
   end
 
   create_table "counterparties", force: :cascade do |t|

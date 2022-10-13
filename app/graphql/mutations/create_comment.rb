@@ -54,6 +54,11 @@ module Mutations
              Types::Input::AssetInputType,
              required: false,
              description: 'An image to attach to this comment'
+    argument :team_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the team this user is creating a conversation for'
 
     def resolve(
       source_id: nil,
@@ -66,32 +71,21 @@ module Mutations
       subject: nil,
       link_target: nil,
       link_message: nil,
-      asset: OpenStruct.new
+      asset: OpenStruct.new,
+      team_id: nil
     )
       @body = body
       @link_target = link_target
       @link_message = link_message
       @asset = asset
 
-      unless current_user
-        return(
-          OpenStruct.new(
-            comments: [],
-            errors: [error_response('user', 'must be signed in')]
-          )
-        )
-      end
+      return respond_with_error('user', 'must be signed in') unless current_user
 
       unless link_params_both_present_or_absent
         return(
-          OpenStruct.new(
-            comments: [],
-            errors: [
-              error_response(
-                link_target.blank? ? 'link_target' : 'link_message',
-                'cannot be blank when creating a link'
-              )
-            ]
+          respond_with_error(
+            link_target.blank? ? 'link_target' : 'link_message',
+            'cannot be blank when creating a link'
           )
         )
       end
@@ -100,14 +94,9 @@ module Mutations
         source = source_type.constantize.find_by(id: source_id)
         unless source
           return(
-            OpenStruct.new(
-              comments: [],
-              errors: [
-                error_response(
-                  'source_id',
-                  "could not be found for #{source_type}"
-                )
-              ]
+            respond_with_error(
+              'source_id',
+              "could not be found for #{source_type}"
             )
           )
         end
@@ -115,12 +104,7 @@ module Mutations
         unless source.respond_to?(:can_be_commented_on_by?) &&
                  source.can_be_commented_on_by?(current_user)
           return(
-            OpenStruct.new(
-              comments: [],
-              errors: [
-                error_response('source_type', 'is not eligible for comments')
-              ]
-            )
+            respond_with_error('source_type', 'is not eligible for comments')
           )
         end
 
@@ -133,12 +117,7 @@ module Mutations
 
         if convo && !convo.user_ids.include?(current_user.id)
           return(
-            OpenStruct.new(
-              comments: [],
-              errors: [
-                error_response('user', 'cannot participate in the conversation')
-              ]
-            )
+            respond_with_error('user', 'cannot participate in the conversation')
           )
         end
 
@@ -150,6 +129,8 @@ module Mutations
               chat_enabled: chat_enabled || body.include?('@'),
               subject: source.convo_title,
               helpdesk: helpdesk,
+              team_id: team_id,
+              users: [current_user, *User.where(id: user_ids)].uniq,
               code:
                 if helpdesk
                   Conversation::SUPPORT_CODE
@@ -157,38 +138,56 @@ module Mutations
                   Conversation::GENERAL_CODE
                 end
             )
-          (user_ids.map(&:to_i) + [current_user.id]).uniq
-            .map do |participant_id|
-            convo.user_conversations.create(user_id: participant_id)
+          if !convo.valid?
+            return(
+              respond_with_error(
+                convo.errors.first.attribute,
+                convo.errors.first.message
+              )
+            )
           end
         elsif convo
           # escalates it to the messaging center & makes sure both users can see it
           convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
+          if team_id.present? && convo.team_id != team_id
+            convo.update(team_id: team_id)
+
+            if !convo.valid?
+              return(
+                respond_with_error(
+                  convo.errors.first.attribute,
+                  convo.errors.first.message
+                )
+              )
+            end
+          end
         end
 
         create_comments(convo)
       elsif conversation_id.present?
         convo = Conversation.find_by(id: conversation_id)
         unless convo
-          return(
-            OpenStruct.new(
-              comments: [],
-              errors: [error_response('conversation_id', 'could not be found.')]
-            )
-          )
+          return respond_with_error('conversation_id', 'could not be found.')
         end
 
         if convo && !convo.user_ids.include?(current_user.id)
           return(
-            OpenStruct.new(
-              comments: [],
-              errors: [
-                error_response('user', 'cannot participate in the conversation')
-              ]
-            )
+            respond_with_error('user', 'cannot participate in the conversation')
           )
         end
 
+        if team_id.present? && convo.team_id != team_id
+          convo.update(team_id: team_id)
+
+          if !convo.valid?
+            return(
+              respond_with_error(
+                convo.errors.first.attribute,
+                convo.errors.first.message
+              )
+            )
+          end
+        end
         create_comments(convo)
 
         # escalates it to the messaging center & makes sure both users can see it
@@ -205,11 +204,19 @@ module Mutations
             chat_enabled: true,
             subject: subject || 'Hey...',
             helpdesk: helpdesk,
+            team_id: team_id,
+            users: [current_user, *User.where(id: user_ids)].uniq,
             code:
               helpdesk ? Conversation::SUPPORT_CODE : Conversation::GENERAL_CODE
           )
-        (user_ids.map(&:to_i) + [current_user.id]).uniq.map do |participant_id|
-          convo.user_conversations.create(user_id: participant_id)
+
+        if !convo.valid?
+          return(
+            respond_with_error(
+              convo.errors.first.attribute,
+              convo.errors.first.message
+            )
+          )
         end
         create_comments(convo)
       end
@@ -380,6 +387,10 @@ module Mutations
 
     def link_params_both_present_or_absent
       link_target.blank? == link_message.blank?
+    end
+
+    def respond_with_error(field, message)
+      OpenStruct.new(comments: [], errors: [error_response(field, message)])
     end
   end
 end
