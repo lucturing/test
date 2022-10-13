@@ -9,15 +9,15 @@ module Activity
       end
 
       def process
-        return if user.id == deposit.creator.id
-
         deposit
           .account
           .users
           .each do |u|
             CheckDepositMailer.submitted(check_deposit: deposit, user: u)
               .deliver
-            if deposit.creator_id != u.id && u.push_partner_alerts
+
+            next if user.id == deposit.creator.id
+            if u.push_partner_alerts
               title = "#{deposit.creator.first_name} deposited a check 🏦"
               body =
                 "We'll let you know when it arrives (usually around 3 business days)."
