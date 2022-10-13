@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateComment do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_team) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:relationship) do
@@ -15,7 +15,8 @@ describe Mutations::CreateComment do
     {
       source_id: source.id,
       source_type: source.class.to_s,
-      body: 'This is my comment!'
+      body: 'This is my comment!',
+      team_id: account.team.id
     }
   end
 
@@ -70,7 +71,49 @@ describe Mutations::CreateComment do
            )
       end
 
+      context 'when creating a comment for with a team ID' do
+        let(:solo_team) { create :team, members: [user] }
+        it "returns an error if the conversation's users & team's user don't overlap" do
+          expect(
+            subject.resolve(
+              {
+                user_ids: [user.id, partner.id],
+                body: 'a comment',
+                team_id: solo_team.id
+              }
+            )
+          ).to eq OpenStruct.new(
+               comments: [],
+               errors: [
+                 {
+                   path: %w[attributes users],
+                   message:
+                     "must be all must be members of this conversation's team."
+                 }
+               ]
+             )
+        end
+      end
+
       context 'with a link message & target' do
+        it 'associates a team to the conversation if provided' do
+          expect do
+            expect(
+              subject.resolve(
+                {
+                  source_id: source.id,
+                  source_type: source.class.to_s,
+                  body: 'a comment',
+                  user_ids: [user.id, user.partner.id],
+                  link_message: 'Migrate to FBO',
+                  link_target: 'zeta:fbo_opt_in',
+                  team_id: account.team.id
+                }
+              ).errors
+            ).to eq []
+          end.to change { Conversation.last&.team }.from(nil).to(account.team)
+        end
+
         it 'creates a new conversation, associated comment, and link comment' do
           response =
             subject.resolve(
@@ -83,6 +126,7 @@ describe Mutations::CreateComment do
                 link_target: 'zeta:fbo_opt_in'
               }
             )
+
           expect(response.errors).to eq []
           expect(response.comments.first).to have_attributes(
             body: 'a comment',
@@ -151,6 +195,22 @@ describe Mutations::CreateComment do
       end
 
       context 'without a mention' do
+        it 'associates a team to the conversation if provided' do
+          expect do
+            expect(
+              subject.resolve(
+                {
+                  source_id: source.id,
+                  source_type: source.class.to_s,
+                  body: 'a comment',
+                  user_ids: [user.id, user.partner.id],
+                  team_id: account.team.id
+                }
+              ).errors
+            ).to eq []
+          end.to change { Conversation.last&.team }.from(nil).to(account.team)
+        end
+
         it 'creates a new conversation and associated comment' do
           response =
             subject.resolve(
@@ -174,6 +234,22 @@ describe Mutations::CreateComment do
       end
 
       context 'with a mention' do
+        it 'associates a team to the conversation if provided' do
+          expect do
+            expect(
+              subject.resolve(
+                {
+                  source_id: source.id,
+                  source_type: source.class.to_s,
+                  body: "what is this @#{partner.first_name}",
+                  user_ids: [user.id, user.partner.id],
+                  team_id: account.team.id
+                }
+              ).errors
+            ).to eq []
+          end.to change { Conversation.last&.team }.from(nil).to(account.team)
+        end
+
         it 'creates a new conversation and associated comment' do
           response =
             subject.resolve(
@@ -208,6 +284,19 @@ describe Mutations::CreateComment do
         conversation.user_conversations.create(user: partner)
       end
 
+      it 'associates a team to the conversation if provided' do
+        expect do
+          expect(
+            subject.resolve(
+              source_id: source.id,
+              source_type: source.class.to_s,
+              body: "what is this @#{partner.first_name}",
+              team_id: account.team.id
+            ).errors
+          ).to eq []
+        end.to change { conversation.reload.team }.from(nil).to(account.team)
+      end
+
       it 'creates a comment for the existing conversation' do
         expect(conversation.comments.count).to eq 0
         response =
@@ -234,13 +323,27 @@ describe Mutations::CreateComment do
       end
     end
 
-    describe 'for a source with an existing conversation, but a provided conversation_id' do
+    describe 'for a source with an existing conversation and a provided conversation_id' do
       let!(:conversation) { create(:conversation, source: source) }
       let!(:user_conversation) do
         conversation.user_conversations.create(user: user)
       end
       let!(:partner_conversation) do
         conversation.user_conversations.create(user: partner)
+      end
+
+      it 'associates a team to the conversation if provided' do
+        expect do
+          expect(
+            subject.resolve(
+              source_id: source.id,
+              source_type: source.class.to_s,
+              body: "what is this @#{partner.first_name}",
+              conversation_id: conversation.id,
+              team_id: account.team.id
+            ).errors
+          ).to eq []
+        end.to change { conversation.reload.team }.from(nil).to(account.team)
       end
 
       it 'creates a comment for the existing conversation' do
@@ -294,13 +397,23 @@ describe Mutations::CreateComment do
         conversation.user_conversations.create(user: partner)
       end
 
+      it 'associates a team to the conversation if provided' do
+        expect do
+          expect(
+            subject.resolve(
+              body: "what is this @#{partner.first_name}",
+              conversation_id: conversation.id,
+              team_id: account.team.id
+            ).errors
+          ).to eq []
+        end.to change { conversation.reload.team }.from(nil).to(account.team)
+      end
+
       it 'creates the comment for the provided conversation' do
         expect(conversation.comments.count).to eq 0
         response =
           subject.resolve(
             {
-              source_id: source.id,
-              source_type: source.class.to_s,
               body: "what is this @#{partner.first_name}",
               conversation_id: conversation.id
             }
@@ -358,6 +471,14 @@ describe Mutations::CreateComment do
         expect(response.comments[0].conversation.chat_enabled).to eq true
         expect(response.comments[0].conversation.helpdesk).to eq false
       end
+    end
+
+    it 'associates a team to the conversation if provided' do
+      expect do
+        expect(
+          subject.resolve(body: 'hihi', team_id: account.team.id).errors
+        ).to eq []
+      end.to change { Conversation.last&.team }.from(nil).to(account.team)
     end
 
     describe 'auto replies' do
@@ -542,6 +663,7 @@ describe Mutations::CreateComment do
                 id
                 sourceId
                 sourceType
+                teamId
               }
               linkTarget
             }
@@ -562,6 +684,7 @@ describe Mutations::CreateComment do
               source_id: source.id,
               source_type: source.class.to_s,
               body: '',
+              team_id: account.team.id,
               asset: {
                 key: 'dog.jpg',
                 type: 'image'
@@ -596,6 +719,7 @@ describe Mutations::CreateComment do
         expect(comment['linkTarget']).to eq nil
         expect(comment['conversation']['sourceId']).to eq source.id.to_s
         expect(comment['conversation']['sourceType']).to eq source.class.to_s
+        expect(comment['conversation']['teamId']).to eq account.team.id.to_s
       end
     end
 

@@ -23,6 +23,7 @@
 #  assigned_admin_id              :integer
 #  resolved_by_id                 :integer
 #  source_id                      :integer
+#  team_id                        :bigint
 #
 # Indexes
 #
@@ -40,10 +41,39 @@
 #  index_conversations_on_resolved_by_id             (resolved_by_id)
 #  index_conversations_on_source_type_and_source_id  (source_type,source_id)
 #  index_conversations_on_status                     (status)
+#  index_conversations_on_team_id                    (team_id)
 #
 
 require 'rails_helper'
 
 RSpec.describe Conversation, type: :model do
   pending "add some examples to (or delete) #{__FILE__}"
+
+  describe 'validations' do
+    let(:user) { create :user, :with_partner }
+    let(:partner) { user.partners.first }
+    let!(:joint_team) { create :team, members: [user, partner] }
+    let!(:solo_team) { create :team, members: [user] }
+
+    describe 'team validation' do
+      let(:convo) do
+        build :conversation, users: [user, partner], team: solo_team
+      end
+
+      it 'is invalid when not all users are on the specified team' do
+        expect(convo.valid?).to be false
+        expect(convo.errors.full_messages).to eq [
+             "Users must be all must be members of this conversation's team."
+           ]
+        convo.team = joint_team
+        expect(convo.valid?).to be true
+      end
+
+      it 'is valid when no team is provided' do
+        expect(
+          build :conversation, users: [user, partner, create(:user)]
+        ).to be_valid
+      end
+    end
+  end
 end
