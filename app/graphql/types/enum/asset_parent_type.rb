@@ -6,6 +6,7 @@ module Types
 
       value 'Profile'
       value 'Tran'
+      value 'Team'
     end
   end
 end
