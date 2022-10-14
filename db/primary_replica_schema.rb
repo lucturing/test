@@ -2152,7 +2152,6 @@ ActiveRecord::Schema.define(version: 2022_10_14_034748) do
 
   create_table "teams", force: :cascade do |t|
     t.string "name", null: false
-    t.string "group_type"
     t.bigint "creator_id"
     t.boolean "feature_limited", default: false
     t.datetime "created_at", precision: 6, null: false

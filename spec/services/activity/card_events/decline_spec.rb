@@ -83,6 +83,7 @@ RSpec.describe Activity::CardEvents::Decline do
         body: subject.body,
         event: 'card_declined',
         no_rollup: true,
+        deliver_now: true,
         meta: {
           grouping: subject.grouping,
           alert_id: a_kind_of(Integer)

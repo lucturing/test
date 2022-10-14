@@ -7,7 +7,8 @@ module PushNotifications
                   :deliver_at,
                   :no_rollup,
                   :meta,
-                  :priority
+                  :priority,
+                  :deliver_now
 
     def initialize(
       user:,
@@ -17,7 +18,8 @@ module PushNotifications
       deliver_at: nil,
       no_rollup: false,
       meta: {},
-      priority: 'default'
+      priority: 'default',
+      deliver_now: false
     )
       @user = user
       @title = title
@@ -27,6 +29,7 @@ module PushNotifications
       @no_rollup = no_rollup
       @meta = meta
       @priority = priority
+      @deliver_now = deliver_now
     end
 
     def create
@@ -44,7 +47,10 @@ module PushNotifications
           push_rollup: push_rollup,
           meta: meta
         )
-      push_rollup.enqueue_for_delivery(deliver_at: deliver_at)
+      push_rollup.enqueue_for_delivery(
+        deliver_at: deliver_at,
+        deliver_now: deliver_now
+      )
       push_event
     end
 

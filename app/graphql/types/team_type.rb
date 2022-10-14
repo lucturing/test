@@ -6,6 +6,7 @@ module Types
     field :members, [Types::UserType], null: true
     field :accounts, [Types::AccountType], null: true
     field :avatar, Types::AssetType, null: true
+    field :group_type, String, null: true
 
     def accounts
       @object.accounts.open

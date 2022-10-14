@@ -86,7 +86,7 @@ RSpec.describe PushNotifications::Creator do
       it 'enqueus the new push rollup for delivery at the specified time if provided' do
         t = 10.minutes.from_now
         expect_any_instance_of(PushRollup).to receive(:enqueue_for_delivery)
-          .with(deliver_at: t)
+          .with(deliver_at: t, deliver_now: false)
         subject.deliver_at = t
         subject.create
       end
