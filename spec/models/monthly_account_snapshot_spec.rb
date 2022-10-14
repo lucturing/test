@@ -26,5 +26,26 @@
 require 'rails_helper'
 
 RSpec.describe MonthlyAccountSnapshot, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:account) { create(:account) }
+  let(:subject) do
+    create(
+      :monthly_account_snapshot,
+      account: account,
+      month: Date.today.month,
+      year: Date.today.year
+    )
+  end
+
+  describe '#zero_interest_if_interest_disabled' do
+    it 'doesnt zero out if the account is interest eligible' do
+      expect(subject.update(interest_rate: 0.100)).to eq true
+      expect(subject.interest_rate).to eq 0.100
+    end
+
+    it 'zeroes out interest if account is interest ineligible' do
+      account.update(interest_eligible: false)
+      expect(subject.update(interest_rate: 0.100)).to eq true
+      expect(subject.interest_rate).to eq 0
+    end
+  end
 end

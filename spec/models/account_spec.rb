@@ -33,6 +33,8 @@
 #  first_transfer_scheduled_at               :datetime
 #  funding_transfer_completed                :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
+#  interest_disabled_at                      :datetime
+#  interest_eligible                         :boolean          default(TRUE), not null
 #  last_available_balance                    :integer          default(0), not null
 #  last_balance_updates_at                   :datetime
 #  last_current_balance                      :integer          default(0), not null
@@ -117,6 +119,12 @@ RSpec.describe Account, type: :model do
       expect(account.default_interest_rate).to eq nil
       account.save
       expect(account.default_interest_rate).to eq Account::DEFAULT_INTEREST_RATE
+    end
+
+    it 'sets interest to 0% if ineligible' do
+      account.interest_eligible = false
+      account.save
+      expect(account.default_interest_rate).to eq 0
     end
   end
 

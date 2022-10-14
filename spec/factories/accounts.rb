@@ -33,6 +33,8 @@
 #  first_transfer_scheduled_at               :datetime
 #  funding_transfer_completed                :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
+#  interest_disabled_at                      :datetime
+#  interest_eligible                         :boolean          default(TRUE), not null
 #  last_available_balance                    :integer          default(0), not null
 #  last_balance_updates_at                   :datetime
 #  last_current_balance                      :integer          default(0), not null

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_10_11_212945) do
+ActiveRecord::Schema.define(version: 2022_10_14_010531) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -150,6 +150,8 @@ ActiveRecord::Schema.define(version: 2022_10_11_212945) do
     t.string "tier"
     t.string "account_type", default: "joint", null: false
     t.jsonb "notification_meta", default: {}, null: false
+    t.boolean "interest_eligible", default: true, null: false
+    t.datetime "interest_disabled_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -1525,6 +1527,7 @@ ActiveRecord::Schema.define(version: 2022_10_11_212945) do
     t.decimal "interest_rate", precision: 5, scale: 5, default: "0.0039", null: false
     t.boolean "dd_payroll"
     t.datetime "dd_payroll_set_at"
+    t.date "range_start"
     t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
   end
 

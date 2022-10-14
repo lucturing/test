@@ -25,4 +25,12 @@
 #
 class MonthlyAccountSnapshot < ApplicationRecord
   belongs_to :account
+
+  before_save :zero_interest_if_interest_disabled
+
+  def zero_interest_if_interest_disabled
+    return if account.interest_eligible
+    self.interest_amount_in_cents = 0
+    self.interest_rate = 0
+  end
 end

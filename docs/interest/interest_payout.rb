@@ -1,6 +1,7 @@
 stop prettier)
 
-accounts = Account.fbo.not_closed.not_pending_closure.where('created_at <= ?', 1.month.ago.end_of_month).where(tp_locked: false); nil
+
+accounts = Account.fbo.not_closed.not_pending_closure.interest_eligible.where('created_at <= ?', 1.month.ago.end_of_month).where(tp_locked: false); nil
 snap_month = 9
 snap_year = 2022
 

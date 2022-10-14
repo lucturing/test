@@ -51,8 +51,8 @@ describe Resolvers::Recommendations do
         query(query_string, variables: { teamId: team.id }, context: context)
       end
 
-      it 'should return the expected response' do
-        dd_tier = {
+      let(:dd_tier) do
+        {
           'title' => 'Earn 4x APY on your account',
           'body' => 'Tap to add Direct Deposit to Zeta.',
           'ctaLocation' => 'direct_deposit',
@@ -61,7 +61,9 @@ describe Resolvers::Recommendations do
           'backgroundColor' => '#B0E6F2',
           'position' => 1
         }
-        setup = {
+      end
+      let(:setup) do
+        {
           'title' => 'Need help getting setup?',
           'body' =>
             'Tap to schedule a free 1:1 help session with your Concierge.',
@@ -71,7 +73,9 @@ describe Resolvers::Recommendations do
           'backgroundColor' => '#B0E6F2',
           'position' => 3
         }
-        sync = {
+      end
+      let(:sync) do
+        {
           'title' => 'Want to stay in sync?',
           'body' =>
             'Tap here to turn on notifications to stay up-to-date on your account.',
@@ -81,8 +85,17 @@ describe Resolvers::Recommendations do
           'backgroundColor' => '#B0E6F2',
           'position' => 2
         }
+      end
+
+      it 'should return the expected response' do
         recos = response.data.dig('recommendations')
         expect(recos).to eq([dd_tier, sync, setup])
+      end
+
+      it 'doesnt return DD reco if team has an ineligible interest account' do
+        account.update(interest_eligible: false)
+        recos = response.data.dig('recommendations')
+        expect(recos).to eq([sync, setup])
       end
     end
   end

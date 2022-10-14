@@ -33,6 +33,8 @@
 #  first_transfer_scheduled_at               :datetime
 #  funding_transfer_completed                :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
+#  interest_disabled_at                      :datetime
+#  interest_eligible                         :boolean          default(TRUE), not null
 #  last_available_balance                    :integer          default(0), not null
 #  last_balance_updates_at                   :datetime
 #  last_current_balance                      :integer          default(0), not null
@@ -176,6 +178,7 @@ class Account < ApplicationRecord
   after_commit :update_user_trackers
   after_save :trigger_card_sync, if: :locked_or_closed_status_changed?
   before_create :set_default_interest_rate
+  before_save :zero_out_interest_rate, unless: :interest_eligible?
 
   ################
   #### SCOPES ####
@@ -197,6 +200,8 @@ class Account < ApplicationRecord
         -> {
           open.where(initially_funded_at: nil, first_transfer_scheduled_at: nil)
         }
+  scope :interest_ineligible, -> { where(interest_eligible: false) }
+  scope :interest_eligible, -> { where(interest_eligible: true) }
 
   ###############
   #### SETUP ####
@@ -207,7 +212,12 @@ class Account < ApplicationRecord
   attr_accessor :skip_environment_setup
 
   def set_default_interest_rate
-    self.default_interest_rate = DEFAULT_INTEREST_RATE
+    self.default_interest_rate =
+      interest_eligible == false ? 0 : DEFAULT_INTEREST_RATE
+  end
+
+  def zero_out_interest_rate
+    self.default_interest_rate = 0
   end
 
   #############
@@ -363,6 +373,7 @@ class Account < ApplicationRecord
   end
 
   def max_earnable_apy
+    return 0 unless interest_eligible
     DD_TIER_INTEREST_RATE * 100
   end
 
