@@ -1,19 +1,17 @@
 class AlertsPresenter
-  attr_accessor :user, :app_version, :team
+  attr_accessor :user, :app_version, :team, :page, :per_page
 
-  def initialize(user:, app_version: nil, team: nil)
+  def initialize(user:, app_version: nil, team: nil, page: nil, per_page: nil)
     @user = user
     @app_version = app_version
     @team = team
+    @page = page
+    @per_page = per_page
   end
 
   def present
     if alerts_v2_supported?
-      return(
-        scoped_alerts
-          .order(updated_at: :desc)
-          .map { |alert| present_single(alert) }
-      )
+      return scoped_alerts.map { |alert| present_single(alert) }
     end
 
     obj = []
@@ -129,11 +127,17 @@ class AlertsPresenter
           .alerts
           .preload(:source)
           .todo
-          .or(user.alerts.fyi)
-          .where('updated_at > ?', 90.days.ago)
+          .without_archived_team
+          .or(user.alerts.without_archived_team.fyi)
+          .where(created_at: 90.days.ago..Time.current)
+          .order(created_at: :desc)
       else
-        user.alerts.preload(:source).active
+        user.alerts.without_archived_team.preload(:source).active
       end
+
+    if page && per_page
+      @scoped_alerts = @scoped_alerts.paginate(page: page, per_page: per_page)
+    end
     if team
       # all responses yield alerts for the team, or 'global' alerts where team is nil
       @scoped_alerts = @scoped_alerts.where(team: [team, nil])

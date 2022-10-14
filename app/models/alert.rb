@@ -53,6 +53,8 @@ class Alert < ApplicationRecord
   scope :dismissed, -> { where.not(dismissed_at: nil) }
   scope :actioned, -> { where.not(actioned_at: nil) }
   scope :expired, -> { where.not(expired_at: nil) }
+  scope :without_archived_team,
+        -> { left_joins(:team).where(team: { archived_at: nil }) }
 
   scope :to_expire, -> { active.where('expires_at < ?', Time.current) }
 
