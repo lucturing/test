@@ -109,6 +109,7 @@ class Counterparty < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
   scope :visible, -> { where.not(context: :internal) }
+  scope :high_risk, -> { where(risk_score: HIGH_RISK_SCORE) }
   scope :eligible_for_ach_update,
         -> {
           where(linked: true, plaid_verification_expired_at: nil)
