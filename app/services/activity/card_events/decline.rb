@@ -43,6 +43,7 @@ module Activity
           body: body,
           event: EVENT,
           no_rollup: true,
+          deliver_now: true,
           meta: {
             grouping: grouping,
             alert_id: alert.id
