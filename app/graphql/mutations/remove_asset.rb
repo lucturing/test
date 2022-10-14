@@ -8,7 +8,7 @@ module Mutations
              required: true,
              description: 'The ID of the parent object to delete asset from'
 
-    field :parent, :parent_type, Types::Enum::AssetParentType, null: true
+    field :parent, Types::Union::AssetParent, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(parent_type:, parent_id:)

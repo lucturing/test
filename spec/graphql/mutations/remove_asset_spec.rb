@@ -22,6 +22,7 @@ describe Mutations::RemoveAsset do
       removeAsset(input: $input) {
         parent {
           ... on Profile { id }
+          ... on Team { id }
         }
         errors {
           path
