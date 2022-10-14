@@ -105,9 +105,10 @@ module Counterparties
           )
       else
         if counterparty.reload.linked
-          Counterparties::PlaidIdReconcilerJob.perform_later(
-            id: counterparty.id
-          )
+          # disable for now
+          # Counterparties::PlaidIdReconcilerJob.perform_later(
+          #   id: counterparty.id
+          # )
         end
         nil
       end
