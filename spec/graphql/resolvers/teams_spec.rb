@@ -69,6 +69,7 @@ describe Resolvers::Teams do
           id
           name
           featureLimited
+          groupType
           members {
             firstName
           }
@@ -88,6 +89,7 @@ describe Resolvers::Teams do
         'id' => team.id.to_s,
         'name' => team.name,
         'featureLimited' => false,
+        'groupType' => 'couple',
         'members' => [
           { 'firstName' => user.first_name },
           { 'firstName' => user.partner.first_name }
@@ -99,6 +101,7 @@ describe Resolvers::Teams do
         'id' => limited_team.id.to_s,
         'name' => limited_team.name,
         'featureLimited' => true,
+        'groupType' => 'couple',
         'bankClient' => 'miser',
         'members' => [{ 'firstName' => user.first_name }],
         'accounts' => [{ 'id' => user.accounts.miser.first.id.to_s }]

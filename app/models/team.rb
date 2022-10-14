@@ -7,7 +7,6 @@
 #  archiver_type          :string
 #  feature_adoption_level :integer          default(0), not null
 #  feature_limited        :boolean          default(FALSE)
-#  group_type             :string
 #  name                   :string           not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -25,8 +24,7 @@
 #
 class Team < ApplicationRecord
   include Migratable
-
-  attribute :group_type, :string, default: 'couple'
+  GROUP_TYPES = { INDIVIDUAL: 'individual', COUPLE: 'couple' }.freeze
 
   has_one :avatar,
           -> { where(deleted_at: nil) },
@@ -53,6 +51,11 @@ class Team < ApplicationRecord
               greater_than_or_equal_to: 0,
               less_than_or_equal_to: 3
             }
+
+  def group_type
+    return GROUP_TYPES[:INDIVIDUAL] if accounts.individual.exists?
+    GROUP_TYPES[:COUPLE]
+  end
 
   def instrument_update
     if saved_change_to_name?
