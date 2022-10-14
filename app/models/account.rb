@@ -659,15 +659,23 @@ class Account < ApplicationRecord
   end
 
   def instrument_update
+    balance_changed =
+      saved_change_to_last_available_balance? ||
+        saved_change_to_last_current_balance? ||
+        saved_change_to_bill_reserve_window_days?
+
+    if balance_changed
+      PusherClient.new.trigger(
+        channel: "private-accountUpdate-#{id}",
+        message: 'account instrumented update'
+      )
+    end
     users.each do |user|
       Notifications::Event.instrument(
         Notifications::Event::ACCOUNT_UPDATED,
         id: id,
         user_id: user.id,
-        balance_changed?:
-          saved_change_to_last_available_balance? ||
-            saved_change_to_last_current_balance? ||
-            saved_change_to_bill_reserve_window_days?
+        balance_changed?: balance_changed
       )
       if saved_change_to_last_available_balance? ||
            saved_change_to_last_current_balance?

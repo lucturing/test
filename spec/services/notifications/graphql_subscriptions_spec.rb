@@ -4,6 +4,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
   let(:subscriptions) { double('WasabiSchema.subscriptions', trigger: nil) }
   before do
     allow(WasabiSchema).to receive(:subscriptions).and_return(subscriptions)
+    allow_any_instance_of(Pusher::Client).to receive(:trigger).and_return true
     described_class.init
   end
 

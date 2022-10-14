@@ -44,6 +44,10 @@ RSpec.describe Comment, type: :model do
   end
   let(:comment) { build(:comment, conversation: conversation, creator: user) }
 
+  before do
+    allow_any_instance_of(Pusher::Client).to receive(:trigger).and_return true
+  end
+
   describe '#instrument_create' do
     it 'is called on create' do
       expect(comment).to receive(:instrument_create)

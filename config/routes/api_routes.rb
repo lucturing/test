@@ -25,6 +25,8 @@ module ApiRoutes
         resources :accounts, only: %i[index show]
         resources :transactions, only: %i[index]
         resource :account_webhook_enrollments, only: %i[create destroy]
+
+        post '/pusher/auth', to: 'pusher#auth'
       end
 
       mount ActionCable.server, at: '/cable'

@@ -217,6 +217,7 @@ GEM
     http-accept (1.7.0)
     http-cookie (1.0.3)
       domain_name (~> 0.5)
+    httpclient (2.8.3)
     i18n (1.8.10)
       concurrent-ruby (~> 1.0)
     i18n_data (0.11.0)
@@ -306,6 +307,11 @@ GEM
     public_suffix (4.0.6)
     puma (5.6.5)
       nio4r (~> 2.0)
+    pusher (2.0.3)
+      httpclient (~> 2.8)
+      multi_json (~> 1.15)
+      pusher-signature (~> 0.1.8)
+    pusher-signature (0.1.8)
     racc (1.6.0)
     rack (2.2.3.1)
     rack-cors (1.1.1)
@@ -554,6 +560,7 @@ DEPENDENCIES
   pry-byebug
   pry-rails
   puma
+  pusher
   rack-cors
   rack-timeout
   rails (~> 6.1.7)
