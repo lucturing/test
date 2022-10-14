@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_10_14_010531) do
+ActiveRecord::Schema.define(version: 2022_10_14_034748) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1528,6 +1528,10 @@ ActiveRecord::Schema.define(version: 2022_10_14_010531) do
     t.boolean "dd_payroll"
     t.datetime "dd_payroll_set_at"
     t.date "range_start"
+    t.datetime "interest_processed_at"
+    t.string "interest_payment_status"
+    t.integer "internal_adjustment_id"
+    t.string "interest_payment_errors"
     t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
   end
 
