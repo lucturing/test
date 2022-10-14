@@ -22,7 +22,10 @@ module Tasks
         .active
         .visible
         .map do |cp|
-          Counterparties::PlaidBalanceUpdaterJob.perform_later(id: cp.id)
+          if cp.last_balance_updates_at.nil? ||
+               cp.last_balance_updates_at < 24.hours.ago
+            Counterparties::PlaidBalanceUpdaterJob.perform_later(id: cp.id)
+          end
         end
       ExternalAccount
         .not_deleted
