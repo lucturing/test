@@ -1,6 +1,6 @@
 stop prettier)
 
-account_ids = Account.fbo.not_closed.not_pending_closure.where('created_at <= ?', 1.month.ago.end_of_month).where(tp_locked: false).pluck(:id)
+account_ids = Account.fbo.not_closed.not_pending_closure.interest_eligible.where('created_at <= ?', 1.month.ago.end_of_month).where(tp_locked: false).pluck(:id)
 
 accounts_owed_in_cents = {}
 account_ids.map do |id|

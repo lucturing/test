@@ -58,11 +58,13 @@ module Tiers
         snapshot.update(
           dd_payroll: true,
           dd_payroll_set_at: Time.current,
-          interest_rate: Account::DD_TIER_INTEREST_RATE
+          interest_rate:
+            obj.interest_eligible ? Account::DD_TIER_INTEREST_RATE : 0
         )
       end
 
       def notify_owners
+        return false if !obj.interest_eligible
         last_signal_id = obj.trans.credit.direct_deposit.last&.id
         return unless obj.team && last_signal_id
 

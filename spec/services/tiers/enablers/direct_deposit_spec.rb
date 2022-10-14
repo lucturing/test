@@ -27,6 +27,19 @@ RSpec.describe Tiers::Enablers::DirectDeposit do
       ).to eq Account::DD_TIER_INTEREST_RATE
     end
 
+    it 'creates a new account snapshot for next month and flags it but with no interest' do
+      account.update(interest_eligible: false)
+      expect { subject.process }.to change(
+        account.monthly_account_snapshots,
+        :count
+      ).by(1)
+      expect(subject.snapshot.month).to eq (tx.occurred_at + 1.month).month
+      expect(subject.snapshot.year).to eq (tx.occurred_at + 1.month).year
+      expect(subject.snapshot.dd_payroll).to eq true
+      expect(subject.snapshot.dd_payroll_set_at).to_not eq nil
+      expect(subject.snapshot.interest_rate).to eq 0
+    end
+
     it 'enables the expected features' do
       account.bank_features.map(&:disable!)
       expect(account.bank_features.find_by(name: 'mrdc').active?).to eq false
@@ -59,6 +72,12 @@ RSpec.describe Tiers::Enablers::DirectDeposit do
         year: tx.occurred_at.year,
         dd_payroll: true
       )
+
+      expect { subject.process }.to_not change(ActivityEvent, :count)
+    end
+
+    it 'doesnt notify the owners if the account is interest ineligible' do
+      account.update(interest_eligible: false)
 
       expect { subject.process }.to_not change(ActivityEvent, :count)
     end

@@ -45,6 +45,7 @@ class Recommendation
     end
 
     def needs_dd_tier?(team:)
+      return false if team.accounts.interest_ineligible.present?
       if team.on_dd_tier_for_month?(
            month: Date.today.month,
            year: Date.today.year

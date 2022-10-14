@@ -35,6 +35,12 @@ RSpec.describe Accounts::InterestChangeNotifierJob, type: :job do
     perform
   end
 
+  it 'wont deliver if the account is ineligible for interest' do
+    account.update(interest_eligible: false)
+    expect(AccountMailer).to_not receive(:interest_rate_change)
+    perform
+  end
+
   after do
     clear_enqueued_jobs
     clear_performed_jobs
