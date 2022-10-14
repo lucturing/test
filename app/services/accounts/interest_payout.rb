@@ -2,8 +2,6 @@ module Accounts
   class InterestPayoutError < StandardError
   end
   class InterestPayout
-    TYPE_CODE = 'interest_disbursement'
-
     attr_reader :account, :amount_in_cents, :errors, :month, :year, :subcode
 
     def initialize(
@@ -66,10 +64,10 @@ module Accounts
           to: account,
           amount_in_cents: amount_in_cents,
           creator: Admin.system_account,
-          code: TYPE_CODE,
+          code: InternalAdjustment::INTEREST_DISBURSEMENT_CODE,
           subcode: subcode,
           idempotency_key:
-            "#{TYPE_CODE}-#{account.class}-#{account.id}-#{month}-#{year}"
+            "#{InternalAdjustment::INTEREST_DISBURSEMENT_CODE}-#{account.class}-#{account.id}-#{month}-#{year}"
         )
     end
 
