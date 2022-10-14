@@ -29,7 +29,7 @@ module Accounts
     end
 
     def interest_rate
-      @interest_rate ||= snapshot.interst_rate || account.default_interest_rate
+      @interest_rate ||= snapshot.interest_rate || account.default_interest_rate
     end
 
     def daily_interest
