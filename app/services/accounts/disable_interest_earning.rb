@@ -8,7 +8,7 @@ module Accounts
 
     def process
       account.update(
-        interest_eligible: true,
+        interest_eligible: false,
         interest_disabled_at: Time.current,
         default_interest_rate: 0
       )
