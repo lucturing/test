@@ -9,6 +9,9 @@
 #  ending_current_balance_in_cents     :integer
 #  ending_recorded_at                  :datetime
 #  interest_amount_in_cents            :integer          default(0), not null
+#  interest_payment_errors             :string
+#  interest_payment_status             :string
+#  interest_processed_at               :datetime
 #  interest_rate                       :decimal(5, 5)    default(0.0039), not null
 #  month                               :integer          not null
 #  range_start                         :date
@@ -19,13 +22,18 @@
 #  created_at                          :datetime         not null
 #  updated_at                          :datetime         not null
 #  account_id                          :integer          not null
+#  internal_adjustment_id              :integer
 #
 # Indexes
 #
 #  month_snap_uniqueness  (month,year,account_id) UNIQUE
 #
 class MonthlyAccountSnapshot < ApplicationRecord
+  COMPLETED_INTEREST_STATUS = 'sent'
+  ERRORED_INTEREST_STATUS = 'error'
+
   belongs_to :account
+  belogns_to :internal_adjustment, optional: true
 
   before_save :zero_interest_if_interest_disabled
   before_create :set_range_start
@@ -38,5 +46,10 @@ class MonthlyAccountSnapshot < ApplicationRecord
 
   def set_range_start
     self.range_start = Date.parse("#{year}-#{month}-01")
+  end
+
+  def interest_subcode
+    return InternalAdjustment::VIP_SUBCODE if dd_payroll
+    InternalAdjustment::STD_SUBCODE
   end
 end

@@ -54,6 +54,9 @@ class InternalAdjustment < ApplicationRecord
       ]
     ).map(&:freeze)
 
+  VIP_SUBCODE = 'vip'
+  STD_SUBCODE = 'std'
+
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true
   belongs_to :to, polymorphic: true

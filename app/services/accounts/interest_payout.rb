@@ -32,6 +32,7 @@ module Accounts
         message = 'Interest could not be paid out'
         ErrorLog.create(
           location: "#{self.class}#process",
+          source: account,
           message: message,
           escalation: ErrorLog::SRE_ESCALATION,
           data: {
@@ -54,7 +55,7 @@ module Accounts
       end
 
       ia.process
-      ia
+      ia.reload.completed_processing?
     end
 
     def ia

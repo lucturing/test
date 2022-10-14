@@ -9,6 +9,9 @@
 #  ending_current_balance_in_cents     :integer
 #  ending_recorded_at                  :datetime
 #  interest_amount_in_cents            :integer          default(0), not null
+#  interest_payment_errors             :string
+#  interest_payment_status             :string
+#  interest_processed_at               :datetime
 #  interest_rate                       :decimal(5, 5)    default(0.0039), not null
 #  month                               :integer          not null
 #  range_start                         :date
@@ -19,6 +22,7 @@
 #  created_at                          :datetime         not null
 #  updated_at                          :datetime         not null
 #  account_id                          :integer          not null
+#  internal_adjustment_id              :integer
 #
 # Indexes
 #
