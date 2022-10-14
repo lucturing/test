@@ -11,6 +11,7 @@
 #  interest_amount_in_cents            :integer          default(0), not null
 #  interest_rate                       :decimal(5, 5)    default(0.0039), not null
 #  month                               :integer          not null
+#  range_start                         :date
 #  starting_available_balance_in_cents :integer
 #  starting_current_balance_in_cents   :integer
 #  starting_recorded_at                :datetime
@@ -27,10 +28,15 @@ class MonthlyAccountSnapshot < ApplicationRecord
   belongs_to :account
 
   before_save :zero_interest_if_interest_disabled
+  before_create :set_range_start
 
   def zero_interest_if_interest_disabled
     return if account.interest_eligible
     self.interest_amount_in_cents = 0
     self.interest_rate = 0
+  end
+
+  def set_range_start
+    self.range_start = Date.parse("#{year}-#{month}-01")
   end
 end

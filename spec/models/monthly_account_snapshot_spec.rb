@@ -11,6 +11,7 @@
 #  interest_amount_in_cents            :integer          default(0), not null
 #  interest_rate                       :decimal(5, 5)    default(0.0039), not null
 #  month                               :integer          not null
+#  range_start                         :date
 #  starting_available_balance_in_cents :integer
 #  starting_current_balance_in_cents   :integer
 #  starting_recorded_at                :datetime
