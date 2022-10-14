@@ -54,6 +54,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
         event: Activity::Transactions::NewTransaction::EVENT,
         no_rollup: true,
         priority: 'high',
+        deliver_now: true,
         meta: {
           'id' => transaction.id,
           'account_id' => account.id,

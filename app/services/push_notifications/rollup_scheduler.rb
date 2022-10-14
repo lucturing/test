@@ -27,8 +27,8 @@ module PushNotifications
       @push_rollup = push_rollup
     end
 
-    def enqueue(deliver_at: nil)
-      if in_delivery_window?
+    def enqueue(deliver_at: nil, deliver_now: false)
+      if deliver_now || in_delivery_window?
         enqueue_at = deliver_at.present? ? deliver_at : 5.seconds.from_now # little time buffer to allow the db commits to process
       else
         enqueue_at = next_delivery_time

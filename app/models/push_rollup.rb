@@ -30,12 +30,12 @@ class PushRollup < ApplicationRecord
 
   attr_accessor :deliveries
 
-  def enqueue_for_delivery(deliver_at: nil)
+  def enqueue_for_delivery(deliver_at: nil, deliver_now: false)
     return if enqueued_at.present?
     update(status: 'scheduling')
     PushNotifications::RollupScheduler
       .new(push_rollup: self)
-      .enqueue(deliver_at: deliver_at)
+      .enqueue(deliver_at: deliver_at, deliver_now: deliver_now)
   end
 
   def deliver

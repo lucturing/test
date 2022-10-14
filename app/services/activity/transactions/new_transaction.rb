@@ -27,7 +27,8 @@ module Activity
                 team_id: transaction.account&.team&.id
               ),
             no_rollup: true,
-            priority: 'high'
+            priority: 'high',
+            deliver_now: true
           ).create
         end
 
