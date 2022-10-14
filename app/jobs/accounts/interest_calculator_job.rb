@@ -15,6 +15,7 @@ module Accounts
           .fbo
           .not_closed
           .not_pending_closure
+          .interest_eligible
           .where('created_at <= ?', start_range.end_of_month)
           .where(tp_locked: [nil, false])
           .pluck(:id)

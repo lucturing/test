@@ -20,6 +20,7 @@ module Accounts
     end
 
     def save
+      return false unless account.interest_eligible
       snapshot&.update(interest_amount_in_cents: earned_amount_in_cents)
     end
 
