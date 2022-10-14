@@ -33,7 +33,7 @@ class MonthlyAccountSnapshot < ApplicationRecord
   ERRORED_INTEREST_STATUS = 'error'
 
   belongs_to :account
-  belogns_to :internal_adjustment, optional: true
+  belongs_to :internal_adjustment, optional: true
 
   before_save :zero_interest_if_interest_disabled
   before_create :set_range_start
