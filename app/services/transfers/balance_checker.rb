@@ -26,7 +26,13 @@ module Transfers
       return false unless eligible_for_checking?
 
       unless use_cached_balance
-        from.update_balances(realtime_balances: true) if from.linked?
+        if from.linked? &&
+             (
+               from.last_balance_updates_at.nil? ||
+                 from.last_balance_updates_at < 6.hours.ago
+             )
+          from.update_balances(realtime_balances: true)
+        end
       end
 
       unless from.plaid_provided_balance
