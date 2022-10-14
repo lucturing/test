@@ -129,9 +129,8 @@ class Counterparty < ApplicationRecord
             .where(risk_score: HIGH_RISK_SCORE, context: 'transfer')
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
-  scope :high_risk, -> { where(risk_score: HIGH_RISK_SCORE) }
 
-  after_save :update_funding_options
+  after_save :update_funding_options, if: :should_notify_subscriptions?
   before_save :normalize_email
 
   alias_attribute :nickname, :name
@@ -358,7 +357,11 @@ class Counterparty < ApplicationRecord
     end
   end
 
-  private
+  def should_notify_subscriptions?
+    saved_change_to_created_at? || saved_change_to_last_available_balance? ||
+      saved_change_to_deleted_at? || saved_change_to_name? ||
+      saved_change_to_plaid_institution_name?
+  end
 
   def update_funding_options
     creator.accounts.map do |a|

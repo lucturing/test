@@ -551,4 +551,32 @@ RSpec.describe Counterparty, type: :model do
       expect(cp.process_holds).to eq false
     end
   end
+
+  describe '#update_funding_options' do
+    it 'triggers on create' do
+      cp = build(:counterparty, creator: user)
+      expect(cp).to receive(:update_funding_options)
+      cp.save
+    end
+
+    it 'triggers on balance update' do
+      expect(cp).to receive(:update_funding_options)
+      cp.update(last_available_balance: 100)
+    end
+
+    it 'triggers on name' do
+      expect(cp).to receive(:update_funding_options)
+      cp.update(name: 'lame account')
+    end
+
+    it 'triggers on plaid institution' do
+      expect(cp).to receive(:update_funding_options)
+      cp.update(plaid_institution_name: 'lame bank')
+    end
+
+    it 'triggers on deletion' do
+      expect(cp).to receive(:update_funding_options)
+      cp.update(deleted_at: Time.current)
+    end
+  end
 end
