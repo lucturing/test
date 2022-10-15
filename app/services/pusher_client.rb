@@ -24,6 +24,8 @@ class PusherClient
     else
       return false
     end
+  rescue Pusher::HTTPError
+    return false
   end
 
   def client
