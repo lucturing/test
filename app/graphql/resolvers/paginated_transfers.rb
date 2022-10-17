@@ -8,7 +8,7 @@ module Resolvers
     argument :page, Integer, required: false
     argument :per_page, Integer, required: false
 
-    def resolve(obj_id:, obj_type:, filter:, page: 1, per_page: 20)
+    def resolve(obj_id:, obj_type:, filter:, page: 1, per_page: 50)
       return ::Transfer.none unless current_user && obj_type == 'Account'
 
       account = current_user.accounts.find_by(id: obj_id)
