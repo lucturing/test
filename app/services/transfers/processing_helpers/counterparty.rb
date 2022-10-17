@@ -26,7 +26,7 @@ module Transfers
           if plaid?
             process_plaid_verification
           else
-            cancel!(msg: DEFAULT_CANCEL_MESSAGE, will_retry: false)
+            cancel!(msg: DEFAULT_CANCEL_MESSAGE)
             raise Transfers::ProcessingError.new(msg)
           end
         end
