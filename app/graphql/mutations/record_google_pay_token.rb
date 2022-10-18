@@ -113,6 +113,11 @@ module Mutations
             card_id: card.id,
             user_id: current_user.id,
             response_data: response.data
+            card_tp_id: card.tp_id,
+            device_type: device_type,
+            provisioning_app_version: provisioning_app_version,
+            wallet_account_id: wallet_account_id,
+            device_id: device_id
           }
         )
 
