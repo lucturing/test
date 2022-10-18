@@ -112,7 +112,7 @@ module Mutations
           data: {
             card_id: card.id,
             user_id: current_user.id,
-            response_data: response.data
+            response_data: response.data,
             card_tp_id: card.tp_id,
             device_type: device_type,
             provisioning_app_version: provisioning_app_version,
