@@ -27,7 +27,9 @@ module Transfers
             process_plaid_verification
           else
             cancel!(msg: DEFAULT_CANCEL_MESSAGE)
-            raise Transfers::ProcessingError.new(msg)
+            raise Transfers::ProcessingError.new(
+                    'The linked account has not been able to register for transfers as some data is missing. Please contact your concierge for help.'
+                  )
           end
         end
 
