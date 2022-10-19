@@ -159,6 +159,22 @@ RSpec.describe Accounts::BalancePresenter do
     end
   end
 
+  describe '#smart_reserve_balance' do
+    it 'returns 0 if the checking balance is 0' do
+      expect(subject).to receive(:checking_balance)
+        .at_least(1)
+        .times.and_return 0
+      expect(subject.smart_reserve_balance).to eq 0
+    end
+
+    it 'returns 0 if the checking balance is in overdraft' do
+      expect(subject).to receive(:checking_balance)
+        .at_least(1)
+        .times.and_return -1_00
+      expect(subject.smart_reserve_balance).to eq 0
+    end
+  end
+
   describe '#bill_reserve_balance' do
     context 'if the account doesnt have any bill targets or bill reserves' do
       before do
@@ -180,18 +196,18 @@ RSpec.describe Accounts::BalancePresenter do
       end
     end
 
-    it 'returns 0 if the checking balance is 0' do
+    it 'returns flex reserve balance if the checking balance is 0' do
       expect(subject).to receive(:checking_balance)
         .at_least(1)
         .times.and_return 0
-      expect(subject.bill_reserve_balance).to eq 0
+      expect(subject.bill_reserve_balance).to eq bill_reserve.balance_in_cents
     end
 
-    it 'returns 0 if the checking balance is in overdraft' do
+    it 'returns flex reserve balance if the checking balance is in overdraft' do
       expect(subject).to receive(:checking_balance)
         .at_least(1)
         .times.and_return -1_00
-      expect(subject.bill_reserve_balance).to eq 0
+      expect(subject.bill_reserve_balance).to eq bill_reserve.balance_in_cents
     end
 
     it 'returns the max target amount if the checking balance is greater than the target' do
