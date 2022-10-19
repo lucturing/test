@@ -81,7 +81,6 @@ module Accounts
 
     def bill_reserve_balance
       return bill_reserve_manual_balance if total_bill_reserve_target == 0
-      return 0 if checking_balance <= 0
 
       bill_reserve_manual_balance + smart_reserve_balance
     end
