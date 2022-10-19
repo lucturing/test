@@ -268,8 +268,7 @@ module Mutations
 
           if creator && !convo.received_helpdesk_autoresponse
             legal_name_change = convo.subject.match? /legal name change/i
-            close_account =
-              convo.subject.match? /close our zeta joint card account/i
+            close_account = convo.subject.match? /^close .+ account$/i
 
             auto_msg =
               if legal_name_change
