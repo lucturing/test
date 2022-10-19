@@ -92,7 +92,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
         it_behaves_like 'an activity that creates an alert' do
           let(:title) { 'New transfer to My Goal' }
           let(:body) { "From Available to Spend \n$123.45" }
-          let(:source) { goal }
+          let(:source) { transfer }
           let(:meta) { event.meta.merge(grouping: 'goals') }
           let(:team) { account.team }
         end
@@ -137,7 +137,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
         it_behaves_like 'an activity that creates an alert' do
           let(:title) { 'New transfer to Available to Spend' }
           let(:body) { "From My Goal \n$123.45" }
-          let(:source) { goal }
+          let(:source) { transfer }
           let(:meta) { event.meta.merge(grouping: 'goals') }
           let(:team) { account.team }
         end

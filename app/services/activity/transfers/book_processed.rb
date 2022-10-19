@@ -20,7 +20,7 @@ module Activity
             title: title,
             subtitle: body,
             event: EVENT,
-            source: subaccount,
+            source: transfer,
             meta: meta.merge(grouping: 'goals'),
             team: transfer.account.team
           )
