@@ -36,9 +36,12 @@ RSpec.describe Counterparties::PlaidCreator do
   end
 
   let(:subject) { described_class.new(params: params, user: user) }
-
+  let(:webhook_mock) { double('webhook API') }
   before do
-    allow(subject.webhook_api).to receive(:update).and_return(
+    allow_any_instance_of(PlaidApi::Base).to receive(:webhook_api).and_return(
+      webhook_mock
+    )
+    allow(webhook_mock).to receive(:update).and_return(
       { 'item' => { 'item_id' => '1234' } }
     )
     allow_any_instance_of(HiddenTemple::Counterparty).to receive(
@@ -237,7 +240,7 @@ RSpec.describe Counterparties::PlaidCreator do
 
   describe '#access_token' do
     it 'calls the TokenExchanger with expected arguments' do
-      te = PlaidApi::TokenExchanger.new
+      te = PlaidApi::TokenExchanger.new(keyset: 'zeta')
       expect(te).to receive(:exchange_public_token).with(
         public_token: 'public-sandbox-940bfab7-29bd-4ac6-9c94-d11e48e9ff40'
       ).and_return 'abc123'
