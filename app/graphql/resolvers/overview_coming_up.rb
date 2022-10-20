@@ -26,6 +26,12 @@ module Resolvers
           current_user.main_account
         end
 
+      if account.blank?
+        return(
+          OpenStruct.new(transfers: [], possible_transactions: [], errors: [])
+        )
+      end
+
       range =
         if days_of_lookout
           Date.current..days_of_lookout.days.from_now.end_of_day

@@ -536,7 +536,7 @@ describe Mutations::CreateComment do
             {
               body: 'hi',
               helpdesk: true,
-              subject: 'Close our Zeta Joint Card Account'
+              subject: 'Close my Team Noodles Account'
             }
           )
         expect(response.comments.count).to eq 2

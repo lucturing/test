@@ -11,7 +11,7 @@ describe Mutations::AttachAsset do
 
   context 'when parent is a profile' do
     context 'profile has other attached asset' do
-      before { create(:asset, creator: user, parent: parent) }
+      let!(:preexisting) { create(:asset, creator: user, parent: parent) }
 
       it 'deletes old assets' do
         expect do
@@ -20,7 +20,29 @@ describe Mutations::AttachAsset do
             parent_type: Profile.name,
             parent_id: parent.id
           )
-        end
+        end.to change { preexisting.reload.deleted_at }
+          .from(nil)
+          .to(a_kind_of(Time))
+      end
+    end
+  end
+
+  context 'when parent is a team' do
+    let(:parent) { create(:team, members: [user]) }
+
+    context 'team has other attached asset' do
+      let!(:preexisting) { create(:asset, creator: user, parent: parent) }
+
+      it 'deletes old assets' do
+        expect do
+          subject.resolve(
+            asset: asset,
+            parent_type: Team.name,
+            parent_id: parent.id
+          )
+        end.to change { preexisting.reload.deleted_at }
+          .from(nil)
+          .to(a_kind_of(Time))
       end
     end
   end
