@@ -4,8 +4,7 @@ module Types
       graphql_name 'AssetParentType'
       description 'A type of object that can have an asset attached to it'
 
-      value 'Profile'
-      value 'Tran'
+      Asset::VALID_PARENT_TYPES.each { |parent_type| value parent_type }
     end
   end
 end

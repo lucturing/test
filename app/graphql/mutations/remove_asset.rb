@@ -8,8 +8,7 @@ module Mutations
              required: true,
              description: 'The ID of the parent object to delete asset from'
 
-    # TODO: Update this to include memories, not just profiles, when they exist
-    field :parent, Types::ProfileType, null: true
+    field :parent, Types::Union::AssetParent, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(parent_type:, parent_id:)
