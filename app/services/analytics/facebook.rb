@@ -1,6 +1,7 @@
 module Analytics
   class Facebook
     def log_event(event_name:, user:)
+      return true # turn this off.
       return false unless fb_pixel_id
       user_data =
         FacebookAds::ServerSide::UserData.new(
