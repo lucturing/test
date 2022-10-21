@@ -21,7 +21,7 @@ module Activity
 
       def body
         if push_part == 'pt_1'
-          "You're just steps away from your shiny new Zeta joint account - built specifically for couples."
+          "You're just steps away from your shiny new Zeta joint account - built specifically for families."
         elsif push_part == 'pt_2'
           'Submit your Zeta app and take the stress out of managing your shared finances.'
         elsif push_part == 'pt_3'
