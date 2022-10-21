@@ -1,8 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Transactions::NewTransaction do
-  let(:account) { create(:account, team: create(:team), name: 't34m') }
-  let(:user) { account.users.first }
+  let(:team) { create(:team, name: 'booyah') }
+  let(:account) { create(:account, team: team, name: 't34m') }
+  let(:user) do
+    u = account.users.first
+    team.team_memberships.create(user: u)
+    u
+  end
   let(:partner) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
@@ -65,22 +70,6 @@ RSpec.describe Activity::Transactions::NewTransaction do
       ).and_return creator
       subject.process
     end
-
-    # it 'triggers the category tracking tracker' do
-    #   tr =
-    #     CategoryTrackings::Tracker.new(
-    #       user: user,
-    #       category: category,
-    #       account: account
-    #     )
-    #   expect(tr).to receive(:process)
-    #   expect(CategoryTrackings::Tracker).to receive(:new).with(
-    #     user: user,
-    #     category: category,
-    #     account: account
-    #   ).and_return tr
-    #   subject.process
-    # end
   end
 
   describe '#process_async' do
@@ -101,32 +90,42 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
   describe '#title' do
     it 'returns the correct title' do
-      expect(subject.title).to eq "Team #{account.team.name} transaction"
-    end
-
-    context 'with an individual account' do
-      before { account.update(account_type: 'individual') }
-      it 'returns the correct title' do
-        expect(subject.title).to eq 'New transaction'
-      end
+      expect(subject.title).to eq transaction.name
     end
   end
 
   describe '#body' do
     it 'returns the correct body for a debit' do
       expect(subject.body).to eq <<~EOF.chomp
-        Bojangles
         - $1.23
-        #{Date.today.strftime('%b %d')}
       EOF
     end
 
     it 'returns the correct body for a credit' do
       transaction.update(amount_in_cents: 123)
       expect(subject.body).to eq <<~EOF.chomp
-        Bojangles
         + $1.23
-        #{Date.today.strftime('%b %d')}
+      EOF
+    end
+
+    it 'returns the correct body if the user has multiple teams' do
+      team2 = create(:team)
+      team2.team_memberships.create(user: user)
+      user.reload
+      expect(subject.body).to eq <<~EOF.chomp
+        - $1.23
+        (Team booyah)
+      EOF
+    end
+
+    it 'returns the correct body if the user has multiple teams and this account is individual' do
+      team2 = create(:team)
+      team2.team_memberships.create(user: user)
+      account.update(account_type: 'individual')
+      user.reload
+      expect(subject.body).to eq <<~EOF.chomp
+        - $1.23
+        (Personal account)
       EOF
     end
   end

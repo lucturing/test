@@ -31,14 +31,6 @@ module Activity
             deliver_now: true
           ).create
         end
-
-        # if user.push_balance_updates
-        #   ::CategoryTrackings::Tracker.new(
-        #     user: user,
-        #     account: transaction.account,
-        #     category: transaction.category
-        #   ).process
-        # end
       end
 
       def process_async
@@ -56,19 +48,17 @@ module Activity
       end
 
       def title
-        if transaction.account.joint?
-          "Team #{transaction.account.team.name} transaction"
-        elsif transaction.account.individual?
-          'New transaction'
-        end
+        transaction.name
       end
 
       def body
-        body = <<~EOF.chomp
-        #{transaction.name}
-        #{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}
-        #{transaction.display_date.strftime('%b %d')}
-        EOF
+        name =
+          if transaction.account.individual?
+            'Personal account'
+          else
+            "Team #{transaction.account.team.name}"
+          end
+        "#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}#{user.teams.active.count > 1 ? "\n(#{name})" : nil}"
       end
     end
   end
