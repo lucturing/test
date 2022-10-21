@@ -164,7 +164,7 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_referral_link, mutation: Mutations::Admin::EditReferralLink
 
   field :admin_process_transfer, mutation: Mutations::Admin::ProcessTransfer
-  field :admin_issue_cards, mutation: Mutations::Admin::IssueCards
+  field :admin_issue_new_card, mutation: Mutations::Admin::IssueNewCard
 
   field :admin_login, mutation: Mutations::Admin::LoginAdmin
 
