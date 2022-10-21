@@ -95,7 +95,7 @@ RSpec.describe Activity::AccountApplications::Reminder do
     it 'returns the correct copy for pt_1' do
       expect(
         subject.body
-      ).to eq "You're just steps away from your shiny new Zeta joint account - built specifically for couples."
+      ).to eq "You're just steps away from your shiny new Zeta joint account - built specifically for families."
     end
 
     it 'returns the correct copy for pt_2' do
