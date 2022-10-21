@@ -32,34 +32,37 @@ module Fraud
         return false
       end
 
-      transactions_client.get_in_batches(
-        access_token: counterparty.plaid_access_token,
-        account_id: counterparty.plaid_account_id,
-        from: full_sync ? 2.years.ago : 2.days.ago,
-        to: Time.current
-      ) do |tx_data|
-        response = submit_to_sardine(tx_data.to_h)
+      response = submit_to_sardine
 
-        if response&.data.respond_to?(:status) &&
-             response.data.status == 'Success'
-          counterparty.update(
-            sardine_initially_synced_at:
-              counterparty.sardine_initially_synced_at || Time.current,
-            sardine_synced_at: Time.current,
-            sardine_status: 'complete'
-          )
-        else
-          ErrorLog.create(
-            location: "#{self.class}#process",
-            source: counterparty,
-            message: 'Received error from Sardine bank/transactions API',
-            data: {
-              error: response.to_h
-            }
-          )
-          counterparty.update(sardine_status: 'failed')
-        end
+      if response&.data.respond_to?(:status) &&
+           response.data.status == 'Success'
+        counterparty.update(
+          sardine_initially_synced_at:
+            counterparty.sardine_initially_synced_at || Time.current,
+          sardine_synced_at: Time.current,
+          sardine_status: 'complete'
+        )
+      else
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          source: counterparty,
+          message: 'Received error from Sardine bank/transactions API',
+          data: {
+            error: response.to_h
+          }
+        )
+        counterparty.update(sardine_status: 'failed')
       end
+
+      ## disabling transaction sync for now.
+      # transactions_client.get_in_batches(
+      #   access_token: counterparty.plaid_access_token,
+      #   account_id: counterparty.plaid_account_id,
+      #   from: full_sync ? 2.years.ago : 2.days.ago,
+      #   to: Time.current
+      # ) do |tx_data|
+
+      # end
     end
 
     private
@@ -69,7 +72,7 @@ module Fraud
         PlaidApi::Transactions.new(keyset: counterparty.plaid_client)
     end
 
-    def submit_to_sardine(tx_data)
+    def submit_to_sardine(tx_data = {})
       client.submit_plaid_transaction_data(
         params: {
           user_id: counterparty.creator_id.to_s,

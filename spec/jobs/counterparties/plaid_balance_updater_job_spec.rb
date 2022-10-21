@@ -39,18 +39,6 @@ RSpec.describe Counterparties::PlaidBalanceUpdaterJob, type: :job do
 
       perform
     end
-
-    it 'enqueues a Fraud::CounterpartySyncJob' do
-      expect(counterparty).to receive(:update_balances)
-      expect(Counterparty).to receive(:find_by).with(
-        id: counterparty.id
-      ).and_return counterparty
-      Timecop.freeze do
-        expect { perform }.to have_enqueued_job(Fraud::CounterpartySyncJob)
-          .at(5.minutes.from_now)
-          .with(id: counterparty.id)
-      end
-    end
   end
 
   after do
