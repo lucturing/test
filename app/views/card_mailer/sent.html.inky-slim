@@ -9,7 +9,7 @@ container
       spacer{size="16"}
 
       p
-        | Your Zeta Joint Card has been shipped to the address below. Expect it to arrive within the next 7-10 days.
+        | Your Zeta Joint Card has been shipped to the address below. Expect it to arrive within the next 7-10 business days.
         br
         br
         | #{@user.cards_delivery_address_obj.street_address_1}, #{@user.cards_delivery_address_obj.street_address_2}
