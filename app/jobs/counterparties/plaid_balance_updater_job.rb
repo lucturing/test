@@ -8,7 +8,6 @@ module Counterparties
         return if cp.blank?
 
         cp.update_balances(realtime_balances: realtime)
-        Fraud::CounterpartySyncJob.set(wait: 5.minutes).perform_later(id: cp.id)
       else
         (
           Counterparty

@@ -132,6 +132,8 @@ class Counterparty < ApplicationRecord
   scope :plaid, -> { where.not(plaid_access_token: nil) }
 
   after_save :update_funding_options, if: :should_notify_subscriptions?
+  after_save :update_fraud_systems, if: :should_update_fraud?
+
   before_save :normalize_email
 
   alias_attribute :nickname, :name
@@ -360,8 +362,8 @@ class Counterparty < ApplicationRecord
 
   def should_notify_subscriptions?
     saved_change_to_created_at? || saved_change_to_last_available_balance? ||
-      saved_change_to_deleted_at? || saved_change_to_name? ||
-      saved_change_to_plaid_institution_name?
+      saved_change_to_last_current_balance? || saved_change_to_deleted_at? ||
+      saved_change_to_name? || saved_change_to_plaid_institution_name?
   end
 
   def update_funding_options
@@ -373,5 +375,14 @@ class Counterparty < ApplicationRecord
         async?: true
       )
     end
+  end
+
+  def should_update_fraud?
+    saved_change_to_last_available_balance? ||
+      saved_change_to_last_current_balance?
+  end
+
+  def update_fraud_systems
+    Fraud::CounterpartySyncJob.perform_later(id: id)
   end
 end

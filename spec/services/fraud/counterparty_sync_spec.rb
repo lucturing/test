@@ -55,7 +55,8 @@ RSpec.describe Fraud::CounterpartySync do
             routing_number: '987654321',
             account_type: 'checking',
             balanceCurrencyCode: 'USD',
-            transactions: mocked_plaid_transactions_response.to_h,
+            # transactions: mocked_plaid_transactions_response.to_h,
+            transactions: {},
             auth: nil,
             identity: nil,
             balances: mocked_plaid_balance_response
@@ -138,7 +139,8 @@ RSpec.describe Fraud::CounterpartySync do
               routing_number: '987654321',
               account_type: 'checking',
               balanceCurrencyCode: 'USD',
-              transactions: mocked_plaid_transactions_response,
+              # transactions: mocked_plaid_transactions_response,
+              transactions: {},
               auth: mocked_plaid_auth_response,
               identity: mocked_plaid_identity_response,
               balances: mocked_plaid_balance_response

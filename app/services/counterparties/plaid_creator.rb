@@ -63,7 +63,8 @@ module Counterparties
           .update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
       cp.update(plaid_webhook_id: response['item']['item_id'])
 
-      Counterparties::PlaidTransactionSyncJob.perform_later(id: cp.id)
+      # Disabling
+      # Counterparties::PlaidTransactionSyncJob.perform_later(id: cp.id)
 
       if cp.plaid_verification_status.nil?
         # might be authed, try and get creds
