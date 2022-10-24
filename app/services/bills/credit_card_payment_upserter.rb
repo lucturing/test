@@ -44,13 +44,18 @@ module Bills
       if payment
         update
       else
-        @payment =
-          bill.bill_payments.create(
-            account: bill.account,
-            amount_in_cents: payment_amount,
-            due_date: adjusted_date,
-            source_synced_at: source_in_sync? ? Time.current : nil
-          ) if source_in_sync? || payment_amount_positive?
+        begin
+          @payment =
+            bill.bill_payments.create(
+              account: bill.account,
+              amount_in_cents: payment_amount,
+              due_date: adjusted_date,
+              source_synced_at: source_in_sync? ? Time.current : nil
+            ) if source_in_sync? || payment_amount_positive?
+        rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+          @payment = nil # make sure its unset so that `payment` can re-find
+          update
+        end
       end
     end
 
