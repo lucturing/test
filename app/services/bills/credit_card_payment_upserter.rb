@@ -153,7 +153,7 @@ module Bills
     end
 
     def update_payment(bp, new_date:)
-      return unless bp.editable?
+      return unless bp&.editable?
 
       if source_in_sync?
         bp.update(source_synced_at: Time.current) unless bp.source_synced_at
