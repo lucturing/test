@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::Admin::IssueNewCard do
+describe Mutations::Admin::IssueNewCard, :include_vault_client do
   let!(:account) { create(:account) }
   let!(:admin) { create(:admin) }
   let!(:user) { account.users.first }
@@ -9,6 +9,8 @@ describe Mutations::Admin::IssueNewCard do
   let!(:user2) { account2.users.first }
   let!(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  let!(:phys_card_product) { create(:card_product, modality: 'physical') }
 
   let(:resolve) do
     subject.resolve(
@@ -72,7 +74,7 @@ describe Mutations::Admin::IssueNewCard do
            )
       end
 
-      it 'calls the cards issuance recorder service' do
+      it 'creates a new card issue record' do
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           account: account,
           user: user,
@@ -80,61 +82,90 @@ describe Mutations::Admin::IssueNewCard do
           override_active_check: true
         ).and_return issuance_recorder
 
-        subject.resolve(
-          account_id: account.id,
-          user_id: user.id,
-          skip_notifications: true,
-          override_active_check: true
-        )
+        expect { resolve }.to change(CardIssueRecord, :count).by(1)
+      end
+
+      it 'issues a new card when theres a current active card' do
+        existing_card =
+          create(
+            :card,
+            account: account,
+            user: user,
+            status: 'active',
+            tp_id: 'tp1234',
+            bank_client: 'fbo'
+          )
+
+        expect { resolve }.to change(CardIssueRecord, :count).by(1)
+        expect(user.card_issue_records.last.card_id).to_not eq nil
+        expect(user.cards.last.tp_id).to_not eq nil
+        expect(user.cards.last).to_not eq existing_card
+      end
+
+      it 'does not cancel the existing card' do
+        existing_card =
+          create(
+            :card,
+            account: account,
+            user: user,
+            status: 'active',
+            tp_id: 'tp1234',
+            bank_client: 'fbo'
+          )
+
+        resolve
+        expect(existing_card.status).to eq 'active'
       end
     end
   end
 
-  # describe 'integration' do
-  #   let(:query_string) { <<-GRAPHQL }
-  #       mutation adminIssueNewCard($input: IssueNewCardInput!) {
-  #         adminIssueNewCard(input: $input) {
-  #           cardRecord {
-  #             id
-  #             accountId
-  #             createdAt
-  #             processedAt
-  #             cardId
-  #             userId
-  #           }
-  #           errors {
-  #             path
-  #             message
-  #           }
-  #         }
-  #       }
-  #     GRAPHQL
+  describe 'integration' do
+    let(:query_string) { <<-GRAPHQL }
+        mutation adminIssueNewCard($input: IssueNewCardInput!) {
+          adminIssueNewCard(input: $input) {
+            cardRecord {
+              id
+              accountId
+              cardId
+              userId
+            }
+            errors {
+              path
+              message
+            }
+          }
+        }
+      GRAPHQL
 
-  #   context 'success' do
-  #     let(:response) do
-  #       mutation(
-  #         query_string,
-  #         variables: {
-  #           input: {
-  #             account_id: account.id,
-  #             user_id: user.id,
-  #             override_active_check: true,
-  #             skip_notifications: true
-  #           }
-  #         },
-  #         context: {
-  #           current_admin: admin
-  #         }
-  #       )
-  #     end
+    context 'success' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: {
+            input: {
+              account_id: account.id,
+              user_id: user.id,
+              override_active_check: true,
+              skip_notifications: true
+            }
+          },
+          context: {
+            current_admin: admin
+          }
+        )
+      end
 
-  #     it 'should return the expected response' do
-  #       binding.pry
-  #       account.update(cards_issued_at: Date.current)
-  #       expect(response.data['adminIssueNewCard']['errors']).to eq []
-  #       # expect(response.data['adminIssueNewCard']['cardRecord']).to eq account
-  #       #      .card_issue_records
-  #     end
-  #   end
-  # end
+      it 'should return the expected response' do
+        expect(response.data['adminIssueNewCard']['errors']).to eq []
+        expect(response.data['adminIssueNewCard']['cardRecord']).to eq(
+          {
+            'accountId' => account.id.to_s,
+            'id' => user.card_issue_records.last.id.to_s,
+            'userId' => user.id.to_s,
+            'cardId' => user.cards.last.id.to_s
+          }
+        )
+      end
+    end
+  end
 end
