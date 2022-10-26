@@ -8,9 +8,7 @@ Rails.application.eager_load!
 # This lines will make Karafka print to stdout like puma or unicorn
 if Rails.env.development?
   Rails.logger.extend(
-    ActiveSupport::Logger.broadcast(
-      ActiveSupport::Logger.new($stdout)
-    )
+    ActiveSupport::Logger.broadcast(ActiveSupport::Logger.new($stdout))
   )
 end
 
@@ -27,6 +25,7 @@ class KarafkaApp < Karafka::App
   # listen to only what you really need for given environment.
   Karafka.monitor.subscribe(WaterDrop::Instrumentation::StdoutListener.new)
   Karafka.monitor.subscribe(Karafka::Instrumentation::StdoutListener.new)
+
   # Karafka.monitor.subscribe(Karafka::Instrumentation::ProctitleListener.new)
 
   # Uncomment that in order to achieve code reload in development mode
@@ -41,25 +40,21 @@ class KarafkaApp < Karafka::App
   # )
 
   consumer_groups.draw do
-    # topic :example do
-    #   consumer ExampleConsumer
-    # end
+    topic :plaid do
+      consumer PlaidConsumer
+    end
 
-    # consumer_group :bigger_group do
-    #   topic :test do
-    #     consumer TestConsumer
-    #   end
-    #
-    #   topic :test2 do
-    #     consumer Test2Consumer
-    #   end
-    # end
+    topic :tp do
+      consumer TpConsumer
+    end
   end
 end
 
-Karafka.monitor.subscribe('app.initialized') do
-  # Put here all the things you want to do after the Karafka framework
-  # initialization
-end
+Karafka
+  .monitor
+  .subscribe('app.initialized') do
+    # Put here all the things you want to do after the Karafka framework
+    # initialization
+  end
 
 KarafkaApp.boot!
