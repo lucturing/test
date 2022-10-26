@@ -59,7 +59,7 @@ module Mutations
           )
         end
 
-        user = ::User.find_by(id: user_id)
+        user = account.users.find_by(id: user_id)
 
         unless user.present?
           return(
@@ -76,7 +76,8 @@ module Mutations
               user: user,
               account: account,
               skip_notifications: true,
-              override_active_check: override_active_check
+              override_active_check: override_active_check,
+              skip_auto_enqueue: true
             )
 
           cir = recorder.issue_new_card

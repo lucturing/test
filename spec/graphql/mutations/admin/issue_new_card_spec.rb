@@ -26,7 +26,8 @@ describe Mutations::Admin::IssueNewCard, :include_vault_client do
       user: user,
       account: account,
       skip_notifications: true,
-      override_active_check: true
+      override_active_check: true,
+      skip_auto_enqueue: true
     )
   end
 
@@ -79,7 +80,8 @@ describe Mutations::Admin::IssueNewCard, :include_vault_client do
           account: account,
           user: user,
           skip_notifications: true,
-          override_active_check: true
+          override_active_check: true,
+          skip_auto_enqueue: true
         ).and_return issuance_recorder
 
         expect { resolve }.to change(CardIssueRecord, :count).by(1)
