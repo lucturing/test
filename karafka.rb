@@ -47,6 +47,10 @@ class KarafkaApp < Karafka::App
     topic :tp do
       consumer TpConsumer
     end
+
+    topic :test do
+      consumer TestConsumer
+    end
   end
 end
 
