@@ -9,13 +9,11 @@ RSpec.describe Api::AccountWebhookEnrollmentsController, type: :controller do
     it 'creates a tracking for the specified account' do
       expect(account.api_client_trackings.count).to eq 0
       post :create,
-           {
-             params: {
-               client_id: api_client.client_id,
-               client_secret: api_client.client_secret,
-               user_token: user.email,
-               id: account.id
-             }
+           params: {
+             client_id: api_client.client_id,
+             client_secret: api_client.client_secret,
+             user_token: user.email,
+             id: account.id
            }
       expect(response.status).to eq 200
       expect(response.body).to eq({ ok: true }.to_json)
@@ -28,13 +26,11 @@ RSpec.describe Api::AccountWebhookEnrollmentsController, type: :controller do
       account.api_client_trackings.create(api_client: api_client)
       expect {
         post :create,
-             {
-               params: {
-                 client_id: api_client.client_id,
-                 client_secret: api_client.client_secret,
-                 user_token: user.email,
-                 id: account.id
-               }
+             params: {
+               client_id: api_client.client_id,
+               client_secret: api_client.client_secret,
+               user_token: user.email,
+               id: account.id
              }
       }.to_not change(ApiClientTracking, :count)
       expect(response.status).to eq 200
@@ -50,13 +46,11 @@ RSpec.describe Api::AccountWebhookEnrollmentsController, type: :controller do
       account.api_client_trackings.create(api_client: api_client)
       expect {
         delete :destroy,
-               {
-                 params: {
-                   client_id: api_client.client_id,
-                   client_secret: api_client.client_secret,
-                   user_token: user.email,
-                   id: account.id
-                 }
+               params: {
+                 client_id: api_client.client_id,
+                 client_secret: api_client.client_secret,
+                 user_token: user.email,
+                 id: account.id
                }
       }.to_not change(ApiClientTracking, :count)
       expect(response.status).to eq 200

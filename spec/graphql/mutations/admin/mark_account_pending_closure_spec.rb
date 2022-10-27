@@ -50,7 +50,7 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
     let(:ctx) { { current_admin: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            account: nil,
            errors: [
              { path: %w[attributes admin], message: 'must be signed in' }
@@ -61,7 +61,7 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
 
   context 'with a valid admin' do
     it 'returns an error response if the account cant be found' do
-      expect(subject.resolve(args.merge(id: 1234))).to eq OpenStruct.new(
+      expect(subject.resolve(**args.merge(id: 1234))).to eq OpenStruct.new(
            account: nil,
            errors: [{ path: %w[attributes id], message: 'could not be found' }]
          )
@@ -82,14 +82,16 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
         conversation_id: conversation.id,
         cx_admin: admin
       ).and_return closer
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            account: account.reload,
            errors: []
          )
     end
 
     context 'recording losses' do
-      let(:response) { subject.resolve(args.merge(losses: loss_record_params)) }
+      let(:response) do
+        subject.resolve(**args.merge(losses: loss_record_params))
+      end
 
       it 'creates loss records' do
         closer =
@@ -114,7 +116,7 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
       let!(:account) { create(:account, last_current_balance: 100_000) }
 
       it 'returns an error if admin_confirms_balance_adjustment is not passed in' do
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              account: nil,
              errors: [
                {
@@ -143,7 +145,9 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
         ).and_return closer
         Timecop.freeze(Time.current.beginning_of_minute) do
           res =
-            subject.resolve(args.merge(admin_confirms_balance_adjustment: true))
+            subject.resolve(
+              **args.merge(admin_confirms_balance_adjustment: true)
+            )
           # @todo - revisit because multiple stubbing is causing errors
 
           # expect(res.account.close_requester).to eq user
@@ -159,7 +163,7 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
 
     it 'errors if the account doesnt match the convo participants' do
       conversation.user_conversations.destroy_all
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            account: nil,
            errors: [
              {

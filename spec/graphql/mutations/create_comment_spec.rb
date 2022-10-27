@@ -28,7 +28,7 @@ describe Mutations::CreateComment do
     let(:ctx) { { current_user: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            comments: [],
            errors: [{ path: %w[attributes user], message: 'must be signed in' }]
          )
@@ -40,7 +40,9 @@ describe Mutations::CreateComment do
       it 'returns an error if the source could not be found' do
         expect(
           subject.resolve(
-            { source_id: '1234', source_type: 'Tran', body: 'a comment' }
+            source_id: '1234',
+            source_type: 'Tran',
+            body: 'a comment'
           )
         ).to eq OpenStruct.new(
              comments: [],
@@ -58,11 +60,9 @@ describe Mutations::CreateComment do
         expect(Tran).to receive(:find_by).with(id: source.id).and_return source
         expect(
           subject.resolve(
-            {
-              source_id: source.id,
-              source_type: source.class.to_s,
-              body: 'a comment'
-            }
+            source_id: source.id,
+            source_type: source.class.to_s,
+            body: 'a comment'
           )
         ).to eq OpenStruct.new(
              comments: [],
@@ -80,11 +80,9 @@ describe Mutations::CreateComment do
         it "returns an error if the conversation's users & team's user don't overlap" do
           expect(
             subject.resolve(
-              {
-                user_ids: [user.id, partner.id],
-                body: 'a comment',
-                team_id: solo_team.id
-              }
+              user_ids: [user.id, partner.id],
+              body: 'a comment',
+              team_id: solo_team.id
             )
           ).to eq OpenStruct.new(
                comments: [],
@@ -104,15 +102,13 @@ describe Mutations::CreateComment do
           expect do
             expect(
               subject.resolve(
-                {
-                  source_id: source.id,
-                  source_type: source.class.to_s,
-                  body: 'a comment',
-                  user_ids: [user.id, user.partner.id],
-                  link_message: 'Migrate to FBO',
-                  link_target: 'zeta:fbo_opt_in',
-                  team_id: account.team.id
-                }
+                source_id: source.id,
+                source_type: source.class.to_s,
+                body: 'a comment',
+                user_ids: [user.id, user.partner.id],
+                link_message: 'Migrate to FBO',
+                link_target: 'zeta:fbo_opt_in',
+                team_id: account.team.id
               ).errors
             ).to eq []
           end.to change { Conversation.last&.team }.from(nil).to(account.team)
@@ -121,14 +117,12 @@ describe Mutations::CreateComment do
         it 'creates a new conversation, associated comment, and link comment' do
           response =
             subject.resolve(
-              {
-                source_id: source.id,
-                source_type: source.class.to_s,
-                body: 'a comment',
-                user_ids: [user.id, user.partner.id],
-                link_message: 'Migrate to FBO',
-                link_target: 'zeta:fbo_opt_in'
-              }
+              source_id: source.id,
+              source_type: source.class.to_s,
+              body: 'a comment',
+              user_ids: [user.id, user.partner.id],
+              link_message: 'Migrate to FBO',
+              link_target: 'zeta:fbo_opt_in'
             )
 
           expect(response.errors).to eq []
@@ -158,13 +152,11 @@ describe Mutations::CreateComment do
           it 'returns an error' do
             response =
               subject.resolve(
-                {
-                  source_id: source.id,
-                  source_type: source.class.to_s,
-                  body: 'a comment',
-                  user_ids: [user.id, user.partner.id],
-                  link_target: 'zeta:fbo_opt_in'
-                }
+                source_id: source.id,
+                source_type: source.class.to_s,
+                body: 'a comment',
+                user_ids: [user.id, user.partner.id],
+                link_target: 'zeta:fbo_opt_in'
               )
             expect(response.errors).to eq [
                  {
@@ -178,14 +170,12 @@ describe Mutations::CreateComment do
             it 'returns an error' do
               response =
                 subject.resolve(
-                  {
-                    source_id: source.id,
-                    source_type: source.class.to_s,
-                    body: 'a comment',
-                    user_ids:
-                      a_collection_containing_exactly(user.id, user.partner.id),
-                    link_message: 'oh hi'
-                  }
+                  source_id: source.id,
+                  source_type: source.class.to_s,
+                  body: 'a comment',
+                  user_ids:
+                    a_collection_containing_exactly(user.id, user.partner.id),
+                  link_message: 'oh hi'
                 )
               expect(response.errors).to eq [
                    {
@@ -203,13 +193,11 @@ describe Mutations::CreateComment do
           expect do
             expect(
               subject.resolve(
-                {
-                  source_id: source.id,
-                  source_type: source.class.to_s,
-                  body: 'a comment',
-                  user_ids: [user.id, user.partner.id],
-                  team_id: account.team.id
-                }
+                source_id: source.id,
+                source_type: source.class.to_s,
+                body: 'a comment',
+                user_ids: [user.id, user.partner.id],
+                team_id: account.team.id
               ).errors
             ).to eq []
           end.to change { Conversation.last&.team }.from(nil).to(account.team)
@@ -218,12 +206,10 @@ describe Mutations::CreateComment do
         it 'creates a new conversation and associated comment' do
           response =
             subject.resolve(
-              {
-                source_id: source.id,
-                source_type: source.class.to_s,
-                body: 'a comment',
-                user_ids: [user.id, user.partner.id]
-              }
+              source_id: source.id,
+              source_type: source.class.to_s,
+              body: 'a comment',
+              user_ids: [user.id, user.partner.id]
             )
           expect(response.errors).to eq []
           expect(response.comments[0].id).to_not eq nil
@@ -242,13 +228,11 @@ describe Mutations::CreateComment do
           expect do
             expect(
               subject.resolve(
-                {
-                  source_id: source.id,
-                  source_type: source.class.to_s,
-                  body: "what is this @#{partner.first_name}",
-                  user_ids: [user.id, user.partner.id],
-                  team_id: account.team.id
-                }
+                source_id: source.id,
+                source_type: source.class.to_s,
+                body: "what is this @#{partner.first_name}",
+                user_ids: [user.id, user.partner.id],
+                team_id: account.team.id
               ).errors
             ).to eq []
           end.to change { Conversation.last&.team }.from(nil).to(account.team)
@@ -257,12 +241,10 @@ describe Mutations::CreateComment do
         it 'creates a new conversation and associated comment' do
           response =
             subject.resolve(
-              {
-                source_id: source.id,
-                source_type: source.class.to_s,
-                body: "what is this @#{partner.first_name}",
-                user_ids: [user.id, user.partner.id]
-              }
+              source_id: source.id,
+              source_type: source.class.to_s,
+              body: "what is this @#{partner.first_name}",
+              user_ids: [user.id, user.partner.id]
             )
           expect(response.errors).to eq []
           expect(response.comments[0].id).to_not eq nil
@@ -305,11 +287,9 @@ describe Mutations::CreateComment do
         expect(conversation.comments.count).to eq 0
         response =
           subject.resolve(
-            {
-              source_id: source.id,
-              source_type: source.class.to_s,
-              body: "what is this @#{partner.first_name}"
-            }
+            source_id: source.id,
+            source_type: source.class.to_s,
+            body: "what is this @#{partner.first_name}"
           )
         expect(conversation.reload.comments.count).to eq 1
       end
@@ -317,11 +297,9 @@ describe Mutations::CreateComment do
       it 'updates the chat_enabled setting if the body contains a mention' do
         expect(conversation.chat_enabled).to eq false
         subject.resolve(
-          {
-            source_id: source.id,
-            source_type: source.class.to_s,
-            body: "what is this @#{partner.first_name}"
-          }
+          source_id: source.id,
+          source_type: source.class.to_s,
+          body: "what is this @#{partner.first_name}"
         )
         expect(conversation.reload.chat_enabled).to eq true
       end
@@ -354,12 +332,10 @@ describe Mutations::CreateComment do
         expect(conversation.comments.count).to eq 0
         response =
           subject.resolve(
-            {
-              source_id: source.id,
-              source_type: source.class.to_s,
-              body: "what is this @#{partner.first_name}",
-              conversation_id: conversation.id
-            }
+            source_id: source.id,
+            source_type: source.class.to_s,
+            body: "what is this @#{partner.first_name}",
+            conversation_id: conversation.id
           )
         expect(conversation.reload.comments.count).to eq 1
       end
@@ -368,12 +344,10 @@ describe Mutations::CreateComment do
         expect(conversation.chat_enabled).to eq false
         response =
           subject.resolve(
-            {
-              source_id: source.id,
-              source_type: source.class.to_s,
-              body: "what is this @#{partner.first_name}",
-              conversation_id: conversation.id
-            }
+            source_id: source.id,
+            source_type: source.class.to_s,
+            body: "what is this @#{partner.first_name}",
+            conversation_id: conversation.id
           )
         expect(conversation.reload.chat_enabled).to eq true
       end
@@ -381,12 +355,10 @@ describe Mutations::CreateComment do
       it 'undeletes the user conversation if one of the users has deleted it' do
         partner_conversation.update(deleted_at: Time.now.utc)
         subject.resolve(
-          {
-            source_id: source.id,
-            source_type: source.class.to_s,
-            body: "what is this @#{partner.first_name}",
-            conversation_id: conversation.id
-          }
+          source_id: source.id,
+          source_type: source.class.to_s,
+          body: "what is this @#{partner.first_name}",
+          conversation_id: conversation.id
         )
         expect(partner_conversation.reload.deleted_at).to eq nil
       end
@@ -417,10 +389,8 @@ describe Mutations::CreateComment do
         expect(conversation.comments.count).to eq 0
         response =
           subject.resolve(
-            {
-              body: "what is this @#{partner.first_name}",
-              conversation_id: conversation.id
-            }
+            body: "what is this @#{partner.first_name}",
+            conversation_id: conversation.id
           )
         expect(conversation.reload.comments.count).to eq 1
         expect(response.comments[0].conversation.id).to eq conversation.id
@@ -437,10 +407,8 @@ describe Mutations::CreateComment do
               field: nil
             )
             .resolve(
-              {
-                body: "what is this @#{partner.first_name}",
-                conversation_id: conversation.id
-              }
+              body: "what is this @#{partner.first_name}",
+              conversation_id: conversation.id
             )
         expect(response.comment).to eq nil
         expect(response.errors).to eq(
@@ -457,10 +425,8 @@ describe Mutations::CreateComment do
       it 'undeletes the user conversation if one of the users has deleted it' do
         partner_conversation.update(deleted_at: Time.now.utc)
         subject.resolve(
-          {
-            body: "what is this @#{partner.first_name}",
-            conversation_id: conversation.id
-          }
+          body: "what is this @#{partner.first_name}",
+          conversation_id: conversation.id
         )
         expect(partner_conversation.reload.deleted_at).to eq nil
       end
@@ -468,7 +434,7 @@ describe Mutations::CreateComment do
 
     describe 'when no source or conversation is provided' do
       it 'creates a new conversation and the comment' do
-        response = subject.resolve({ body: 'hi' })
+        response = subject.resolve(body: 'hi')
         expect(response.errors).to eq []
         expect(response.comments[0].body).to eq 'hi'
         expect(response.comments[0].conversation.subject).to eq 'Hey...'
@@ -492,7 +458,7 @@ describe Mutations::CreateComment do
 
       it 'creates an auto-reply comment for a helpdesk convo but doesnt notify' do
         user.activity_events.delete_all
-        response = subject.resolve({ body: 'hi', helpdesk: true })
+        response = subject.resolve(body: 'hi', helpdesk: true)
         expect(response.comments.count).to eq 3
         cmt = response.comments.second
         expect(cmt.body).to eq "Thanks for your message #{
@@ -513,7 +479,9 @@ describe Mutations::CreateComment do
       it 'creates an auto reply with the correct message for a legal name change request' do
         response =
           subject.resolve(
-            { body: 'hi', helpdesk: true, subject: 'Legal Name Change' }
+            body: 'hi',
+            helpdesk: true,
+            subject: 'Legal Name Change'
           )
 
         expect(response.comments.count).to eq 2
@@ -533,11 +501,9 @@ describe Mutations::CreateComment do
       it 'creates an auto reply with the correct message for an account closure request' do
         response =
           subject.resolve(
-            {
-              body: 'hi',
-              helpdesk: true,
-              subject: 'Close my Team Noodles Account'
-            }
+            body: 'hi',
+            helpdesk: true,
+            subject: 'Close my Team Noodles Account'
           )
         expect(response.comments.count).to eq 2
         cmt = response.comments.second
@@ -554,7 +520,9 @@ describe Mutations::CreateComment do
 
         response =
           subject.resolve(
-            { body: 'hi', helpdesk: true, conversation_id: conversation.id }
+            body: 'hi',
+            helpdesk: true,
+            conversation_id: conversation.id
           )
         expect(response.comments.count).to eq 1
         cmt = response.comments.last
@@ -562,7 +530,7 @@ describe Mutations::CreateComment do
       end
 
       it 'doesnt auto-reply for a non-helpdesk convo' do
-        response = subject.resolve({ body: 'hi', helpdesk: false })
+        response = subject.resolve(body: 'hi', helpdesk: false)
         expect(response.comments.count).to eq 1
         cmt = response.comments.last
         expect(cmt.body).to eq 'hi'
@@ -588,7 +556,9 @@ describe Mutations::CreateComment do
 
         response =
           subject.resolve(
-            { body: 'hi', helpdesk: false, conversation_id: convo.id }
+            body: 'hi',
+            helpdesk: false,
+            conversation_id: convo.id
           )
         expect(response.comments.length).to eq 1
         expect(response.comments.first.body).to eq 'hi'
@@ -615,7 +585,9 @@ describe Mutations::CreateComment do
 
         response =
           subject.resolve(
-            { body: 'hi', helpdesk: false, conversation_id: convo.id }
+            body: 'hi',
+            helpdesk: false,
+            conversation_id: convo.id
           )
         expect(response.comments.count).to eq 3
         expect(response.comments.first.body).to eq 'hi'
@@ -638,12 +610,12 @@ describe Mutations::CreateComment do
       it 'reopens a resolved convo' do
         convo =
           subject
-            .resolve({ body: 'hi', helpdesk: true })
+            .resolve(body: 'hi', helpdesk: true)
             .comments
             .first
             .conversation
         convo.update(resolved_at: Time.now.utc)
-        subject.resolve({ body: 'hi again', conversation_id: convo.id })
+        subject.resolve(body: 'hi again', conversation_id: convo.id)
         expect(convo.reload.resolved_at).to eq nil
       end
     end

@@ -12,7 +12,7 @@ describe Mutations::EditPartner do
       let(:ctx) { {} }
 
       it 'returns an error response' do
-        expect(subject.resolve(args: {})).to eq OpenStruct.new(
+        expect(subject.resolve).to eq OpenStruct.new(
              user: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
@@ -51,7 +51,7 @@ describe Mutations::EditPartner do
         }
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
@@ -87,7 +87,7 @@ describe Mutations::EditPartner do
         args = { first_name: 'Zeta-Multiname', last_name: 'User-Multiname' }
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
@@ -177,7 +177,7 @@ describe Mutations::EditPartner do
         args = { email: '', first_name: '', last_name: '', phone_number: '' }
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
@@ -194,7 +194,7 @@ describe Mutations::EditPartner do
         }
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
@@ -211,7 +211,7 @@ describe Mutations::EditPartner do
       #     zipcode: '94350'
       #   }
       #   expect(
-      #     subject.resolve(args.merge(skip_address_verify: true))
+      #     subject.resolve(**args.merge(skip_address_verify: true))
       #   ).to eq OpenStruct.new(user: partner, errors: [])
 
       #   partner.profile.reload
@@ -268,27 +268,12 @@ describe Mutations::EditPartner do
         }
 
         args.map { |k, v| expect(partner.profile.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
         partner.profile.reload
         args.map { |k, v| expect(partner.profile.send(k)).to_not eq v }
-      end
-
-      it 'returns an error for a restricted SSN' do
-        allow(Trackers::AnalyticsEventJob).to receive(
-          :perform_later
-        ).and_return true
-        expect(ENV).to receive(:[])
-          .with('RESTRICTED_SSNS')
-          .at_least(1)
-          .times.and_return '123-12-1234,123-12-1235'
-        r = subject.resolve({ ssn: '123-12-1234' })
-        expect(r.user).to_not eq nil
-        expect(r.errors).to eq [
-             { path: %w[attributes ssn], message: 'Is not a valid SSN' }
-           ]
       end
 
       it 'wont update the profile with null values' do
@@ -313,7 +298,7 @@ describe Mutations::EditPartner do
         }
 
         args.map { |k, v| expect(partner.profile.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
@@ -325,7 +310,7 @@ describe Mutations::EditPartner do
         it 'returns an error if the city is too long' do
           expect(
             subject.resolve(
-              args.merge(
+              **args.merge(
                 for_fbo_opt_in: false,
                 city: 'this is one long city that is longer than the limit'
               )

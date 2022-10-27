@@ -50,25 +50,6 @@ describe Mutations::EditUser do
         }
       end
 
-      context 'submitting ssn' do
-        let(:ssn) { '123456789' }
-        let(:response) { subject.resolve(ssn: ssn) }
-
-        it 'sets the SSN fields correctly' do
-          expect { response }.to(
-            change do
-                [
-                  user.profile.decrypted_ssn(decrypter: user),
-                  user.profile.ssn_token,
-                  user.profile.ssn_last_4
-                ]
-              end
-              .from([nil, nil, nil])
-              .to([ssn, nil, '6789'])
-          )
-        end
-      end
-
       context 'using ssn token' do
         let(:token) { 'tkn_lolhiitsamemario' }
         let(:last_4) { '0123' }
@@ -76,15 +57,9 @@ describe Mutations::EditUser do
 
         it 'sets the SSN fields correctly' do
           expect { response }.to(
-            change do
-                [
-                  user.profile.decrypted_ssn(decrypter: user),
-                  user.profile.ssn_token,
-                  user.profile.ssn_last_4
-                ]
-              end
-              .from([nil, nil, nil])
-              .to([nil, token, last_4])
+            change { [user.profile.ssn_token, user.profile.ssn_last_4] }
+              .from([nil, nil])
+              .to([token, last_4])
           )
         end
       end
@@ -184,7 +159,7 @@ describe Mutations::EditUser do
         }
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: user,
              errors: []
            )
@@ -196,7 +171,7 @@ describe Mutations::EditUser do
         args = { first_name: 'Zeta-Multiname', last_name: 'User-Multiname' }
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: user,
              errors: []
            )
@@ -358,7 +333,7 @@ describe Mutations::EditUser do
         }
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: user,
              errors: []
            )
@@ -400,7 +375,7 @@ describe Mutations::EditUser do
         it 'updates the legal_first_name on the user profile and updates the name on pfm_user' do
           args = { legal_first_name: 'Jeffrey', first_name: 'Jeff' }
           expect(
-            subject.resolve(args.merge(skip_address_verify: true))
+            subject.resolve(**args.merge(skip_address_verify: true))
           ).to eq OpenStruct.new(user: user, errors: [])
           expect(user.reload.profile.legal_first_name).to eq args[
                :legal_first_name
@@ -419,7 +394,6 @@ describe Mutations::EditUser do
           state: 'CA',
           zipcode: '94350',
           date_of_birth: Date.current.to_s,
-          ssn: '111-11-1111',
           pending_partner_date_of_birth: '2000-01-01',
           pending_partner_first_name: 'Hello',
           pending_partner_last_name: 'There',
@@ -450,20 +424,17 @@ describe Mutations::EditUser do
                             )
 
         expect(
-          subject.resolve(args.merge(skip_address_verify: true))
+          subject.resolve(**args.merge(skip_address_verify: true))
         ).to eq OpenStruct.new(user: user, errors: [])
 
         user.profile.reload
 
         expect(user.profile.legal_first_name).to eq args[:legal_first_name]
         expect(user.profile.date_of_birth.to_s).to eq args[:date_of_birth]
-        expect(user.profile.decrypted_ssn(decrypter: user)).to eq args[:ssn]
-        expect(user.profile.ssn_last_4).to eq '1111'
         expect(user.profile).to have_attributes(
           args.except(
             :first_name,
             :date_of_birth,
-            :ssn,
             :pending_partner_date_of_birth,
             :pending_partner_first_name,
             :pending_partner_last_name
@@ -541,12 +512,11 @@ describe Mutations::EditUser do
           occupation: '',
           source_of_income: '',
           individual_annual_income: '',
-          pay_frequency: '',
-          ssn: ''
+          pay_frequency: ''
         }
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: user,
              errors: []
            )
@@ -558,35 +528,16 @@ describe Mutations::EditUser do
         end
       end
 
-      it 'returns an error for a restricted SSN' do
-        allow(Trackers::AnalyticsEventJob).to receive(
-          :perform_later
-        ).and_return true
-        allow(Trackers::ProfileSyncJob).to receive(
-          :perform_later
-        ).and_return true
-        expect(ENV).to receive(:[])
-          .with('RESTRICTED_SSNS')
-          .at_least(1)
-          .times.and_return '123-12-1234,123-12-1235'
-        r = subject.resolve({ ssn: '123-12-1234' })
-        expect(r.user).to_not eq nil
-        expect(r.errors).to eq [
-             { path: %w[attributes ssn], message: 'Is not a valid SSN' }
-           ]
-      end
-
       it 'wont update the profile with null values' do
         user.profile.update(
           legal_first_name: 'David',
-          date_of_birth: Date.current.to_s,
-          ssn: '111-11-1111'
+          date_of_birth: Date.current.to_s
         )
 
-        args = { legal_first_name: nil, date_of_birth: nil, ssn: nil }
+        args = { legal_first_name: nil, date_of_birth: nil }
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: user,
              errors: []
            )
@@ -609,7 +560,7 @@ describe Mutations::EditUser do
         it 'returns an error if the city is too long' do
           expect(
             subject.resolve(
-              args.merge(
+              **args.merge(
                 for_fbo_opt_in: false,
                 city: 'this is one long city that is longer than the limit'
               )
@@ -712,7 +663,7 @@ describe Mutations::EditUser do
         let(:args) { { timezone: 'America/Halifax' } }
 
         it 'updates the timzone when valid' do
-          subject.resolve(args)
+          subject.resolve(**args)
           expect(user.timezone).to eq('America/Halifax')
         end
 
@@ -729,7 +680,7 @@ describe Mutations::EditUser do
       let(:args) { { dec_2021_attested: true } }
 
       it 'updates the attestation' do
-        subject.resolve(args)
+        subject.resolve(**args)
         expect(user.reload.profile.dec_2021_attestation_at).to_not eq nil
       end
 
@@ -745,7 +696,7 @@ describe Mutations::EditUser do
     context 'store review prompt recorded' do
       let(:args) { { store_review_prompted: true } }
       it 'updates the related timestamp' do
-        expect { subject.resolve(args) }.to change {
+        expect { subject.resolve(**args) }.to change {
             user.reload.store_review_prompted_at
           }
           .from(nil)
@@ -759,7 +710,7 @@ describe Mutations::EditUser do
 
         it 'overrides the related timestamp' do
           Timecop.freeze(Time.current.beginning_of_minute) do
-            expect { subject.resolve(args) }.to change {
+            expect { subject.resolve(**args) }.to change {
                 user.reload.store_review_prompted_at
               }
               .from(existing_timestamp)

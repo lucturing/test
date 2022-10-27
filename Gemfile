@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '2.6.6'
+ruby '2.7.1'
 
 gem 'dotenv-rails', groups: %i[development test]
 gem 'rails', '~> 6.1.7'
@@ -30,7 +30,7 @@ gem 'lob'
 gem 'lograge'
 gem 'jaro_winkler'
 gem 'jwt'
-gem 'karafka'
+gem 'karafka', '2.0.15'
 gem 'mailgun-ruby'
 gem 'MailchimpMarketing'
 gem 'mixpanel-ruby'

@@ -108,7 +108,6 @@ describe Mutations::CreateTxReport do
     end
 
     it 'should return the expected response' do
-      puts response.inspect
       c = response.data.dig('createTxReport')
       expect(c['ok']).to eq true
       expect(c['errors']).to eq []

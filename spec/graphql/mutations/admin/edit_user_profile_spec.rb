@@ -12,7 +12,7 @@ describe Mutations::Admin::EditUserProfile do
       let(:ctx) { {} }
 
       it 'returns an error response' do
-        expect(subject.resolve(args: {})).to eq OpenStruct.new(
+        expect(subject.resolve).to eq OpenStruct.new(
              user: nil,
              errors: [
                { path: %w[attributes admin], message: 'must be signed in' }
@@ -134,7 +134,7 @@ describe Mutations::Admin::EditUserProfile do
         }
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
 
-        expect(subject.resolve(args.merge(id: user.id))).to eq OpenStruct.new(
+        expect(subject.resolve(**args.merge(id: user.id))).to eq OpenStruct.new(
              user: user,
              errors: []
            )
@@ -165,7 +165,7 @@ describe Mutations::Admin::EditUserProfile do
         }
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
-        expect(subject.resolve(args.merge(id: user.id))).to eq OpenStruct.new(
+        expect(subject.resolve(**args.merge(id: user.id))).to eq OpenStruct.new(
              user: user,
              errors: []
            )
@@ -207,7 +207,7 @@ describe Mutations::Admin::EditUserProfile do
         }
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
-        expect(subject.resolve(args.merge(id: user.id))).to eq OpenStruct.new(
+        expect(subject.resolve(**args.merge(id: user.id))).to eq OpenStruct.new(
              user: user,
              errors: []
            )

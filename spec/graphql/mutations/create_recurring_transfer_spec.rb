@@ -30,7 +30,7 @@ describe Mutations::CreateRecurringTransfer do
       let(:ctx) { { current_user: nil } }
 
       it 'returns an empty response' do
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              recurring_transfer: nil,
              first_transfer: nil,
              errors: [
@@ -42,7 +42,7 @@ describe Mutations::CreateRecurringTransfer do
 
     context 'with a logged in user' do
       it 'returns the expected recurring transfer if valid and persisted' do
-        resp = subject.resolve(args)
+        resp = subject.resolve(**args)
         expect(resp.errors).to be_empty
         expect(resp.recurring_transfer).to_not be_nil
         expect(resp.first_transfer).to eq resp.recurring_transfer.transfers
@@ -50,7 +50,7 @@ describe Mutations::CreateRecurringTransfer do
       end
 
       it 'returns formatted errors if theyre present' do
-        resp = subject.resolve(args.merge(day_one: 32))
+        resp = subject.resolve(**args.merge(day_one: 32))
         expect(resp.recurring_transfer).to eq nil
         expect(resp.first_transfer).to eq nil
         expect(resp.errors).to eq [
@@ -63,10 +63,10 @@ describe Mutations::CreateRecurringTransfer do
 
       context 'with an optional idempotency key' do
         it 'aborts the recurring transfer creation process if a dupe ikey is used' do
-          subject.resolve(args.merge(idempotency_key: 'abc123'))
+          subject.resolve(**args.merge(idempotency_key: 'abc123'))
 
           expect(
-            subject.resolve(args.merge(idempotency_key: 'abc123'))
+            subject.resolve(**args.merge(idempotency_key: 'abc123'))
           ).to eq OpenStruct.new(
                recurring_transfer: nil,
                first_transfer: nil,
@@ -94,7 +94,7 @@ describe Mutations::CreateRecurringTransfer do
         end
 
         it 'returns the expected recurring transfer if valid and persisted' do
-          resp = subject.resolve(args)
+          resp = subject.resolve(**args)
           expect(resp.errors).to be_empty
           expect(resp.recurring_transfer).to_not be_nil
           expect(resp.first_transfer).to eq resp.recurring_transfer.transfers
@@ -128,7 +128,7 @@ describe Mutations::CreateRecurringTransfer do
         end
 
         it 'returns the expected error and doesnt safe the recurring transfer' do
-          resp = subject.resolve(args)
+          resp = subject.resolve(**args)
           expect(resp.errors).to eq [
                {
                  message:

@@ -5,7 +5,7 @@ module PaySomeone
 
     attr_reader :user, :filter, :account
 
-    def initialize(user:, account: user.accounts, filter: 'upcoming')
+    def initialize(user:, account: user.accounts.open.first, filter: 'upcoming')
       @user = user
       @account = account
       @filter = filter

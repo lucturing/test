@@ -90,10 +90,10 @@ class PushRollup < ApplicationRecord
       }
       @deliveries << if token.include?('Exponent')
         # send via Expo
-        ExpoAdapter.new.deliver(args)
+        ExpoAdapter.new.deliver(**args)
       else
         # send via FCM
-        FcmAdapter.new(args).deliver
+        FcmAdapter.new(**args).deliver
       end
     end
     if @deliveries.empty?

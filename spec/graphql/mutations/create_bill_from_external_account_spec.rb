@@ -36,7 +36,7 @@ describe Mutations::CreateBillFromExternalAccount do
       let(:ctx) { { current_user: nil } }
 
       it 'returns an empty response' do
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              bill: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
@@ -47,7 +47,7 @@ describe Mutations::CreateBillFromExternalAccount do
 
     context 'with a logged in user' do
       it 'returns the expected bill if valid and persisted' do
-        resp = subject.resolve(args)
+        resp = subject.resolve(**args)
         expect(resp.errors).to be_empty
         expect(resp.bill).to_not be_nil
         expect(resp.bill.split_data).to eq [
@@ -58,7 +58,7 @@ describe Mutations::CreateBillFromExternalAccount do
 
       it 'allows the creation of a credit card bill currently with a $0 balance' do
         external_account.update(balance_in_cents: 0)
-        resp = subject.resolve(args)
+        resp = subject.resolve(**args)
         expect(resp.errors).to be_empty
         expect(resp.bill).to_not be_nil
         expect(resp.bill.bill_payments.first.amount_in_cents).to eq 0
@@ -67,7 +67,7 @@ describe Mutations::CreateBillFromExternalAccount do
       it 'returns formatted errors if theyre present' do
         args2 = args
         args2[:account_id] = create(:account).id
-        resp = subject.resolve(args2)
+        resp = subject.resolve(**args2)
         expect(resp.bill).to eq nil
         expect(resp.errors).to eq [
              {
@@ -79,7 +79,7 @@ describe Mutations::CreateBillFromExternalAccount do
 
       it 'returns an error if a custom amount is specified but not provided' do
         args[:amount_basis] = 'other'
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              bill: nil,
              errors: [
                {
@@ -94,7 +94,7 @@ describe Mutations::CreateBillFromExternalAccount do
       it 'returns an error if a custom amount is specified but not valid' do
         args[:amount_basis] = 'other'
         args[:amount_in_cents] = -12_345
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              bill: nil,
              errors: [
                {
@@ -119,7 +119,7 @@ describe Mutations::CreateBillFromExternalAccount do
         end
 
         it 'returns an error if a custom date is not specified' do
-          expect(subject.resolve(args)).to eq OpenStruct.new(
+          expect(subject.resolve(**args)).to eq OpenStruct.new(
                bill: nil,
                errors: [
                  {
