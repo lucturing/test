@@ -14,8 +14,19 @@ end
 
 class KarafkaApp < Karafka::App
   setup do |config|
-    config.kafka.seed_brokers = %w[kafka://127.0.0.1:9092]
-    config.client_id = 'example_app'
+    if ENV['SERVER_ENV'] == 'development'
+      config.kafka = { 'bootstrap.servers': ENV['KAFKA_URL'] }
+      config.client_id = ENV['KAFKA_CLIENT_ID']
+    else
+      config.kafka = {
+        'bootstrap.servers': ENV['KAFKA_URL'].gsub('kafka+ssl://', ''),
+        'security.protocol': 'ssl',
+        'client.id': ENV['KAFKA_CLIENT_ID'],
+        'ssl.certificate.pem': ENV['KAFKA_CLIENT_CERT'],
+        'ssl.key.pem': ENV['KAFKA_CLIENT_CERT_KEY'],
+        'ssl.ca.pem': ENV['KAFKA_TRUSTED_CERT']
+      }
+    end
     config.logger = Rails.logger
   end
 
