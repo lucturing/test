@@ -10,7 +10,8 @@
 #  name            :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
-#  relationship_id :integer          not null
+#  relationship_id :integer
+#  team_id         :bigint
 #
 # Indexes
 #
@@ -20,6 +21,7 @@
 #  index_categories_on_name_and_relationship_id             (name,relationship_id) UNIQUE
 #  index_categories_on_relationship_id                      (relationship_id)
 #  index_categories_on_relationship_id_and_frequently_used  (relationship_id,frequently_used)
+#  index_categories_on_team_id                              (team_id)
 #
 class Category < ApplicationRecord
   GROUPINGS = %w[spend deposit transfer]
@@ -63,7 +65,8 @@ class Category < ApplicationRecord
 
   has_many :category_trackings
 
-  belongs_to :relationship
+  belongs_to :relationship, optional: true
+  belongs_to :team, optional: true
 
   before_create :ensure_hashtag
   before_save :ensure_hashtag
@@ -78,18 +81,19 @@ class Category < ApplicationRecord
   scope :custom, -> { where(custom: true) }
   scope :frequent, -> { where(frequently_used: true) }
 
-  def self.generate_for_relationship(rel)
-    unless rel && rel.id
-      raise Exception.new('Must have a relationship to generate categories for')
+  def self.generate_for_team(team)
+    unless team && team.id
+      raise Exception.new('Must have a team to generate categories for')
     end
+
     SOURCE_CATEGORIES.map do |group, cats|
       cats.map do |cat_name|
         begin
-          Category.create(
+          Category.create!(
             name: cat_name,
             grouping: group,
             custom: false,
-            relationship_id: rel.id
+            team: team
           )
         rescue ActiveRecord::RecordNotUnique
           next

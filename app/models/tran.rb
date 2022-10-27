@@ -257,18 +257,8 @@ class Tran < ApplicationRecord
 
   def ensure_category
     return if category_id
-    default_category =
-      account.users.first.categories.find_by(name: DEFAULT_CATEGORY)
-    if !default_category
-      return unless account.users.first.relationships.first
-      Category.generate_for_relationship(
-        account.users.first.relationships.first
-      )
-      default_category =
-        account.users.first.categories.find_by(name: DEFAULT_CATEGORY)
-    end
 
-    self.category_id = default_category.id
+    self.category_id = account.team&.default_category&.id
   end
 
   def eligible_for_enrichment

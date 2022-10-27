@@ -3,12 +3,9 @@ require 'rails_helper'
 RSpec.describe Categories::Destroyer do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let!(:rel) do
-    Relationship.create_couple(user: user, partner: account.users.last)
-  end
-  let(:custom) { create(:category, relationship: rel, custom: true) }
+  let!(:custom) { create(:category, team: account.team, custom: true) }
   let!(:matching_trans) { create(:tran, category: custom, account: account) }
-  let(:category) { user.categories.first }
+  let!(:category) { account.team.default_category }
   let!(:not_matching_trans) do
     create(:tran, category: category, account: account)
   end
@@ -22,9 +19,9 @@ RSpec.describe Categories::Destroyer do
     end
   end
 
-  describe '#primary_relationship_user_account_ids' do
+  describe '#account_ids' do
     it 'returns the expected ids' do
-      expect(subject.primary_relationship_user_account_ids).to eq [account.id]
+      expect(subject.account_ids).to eq [account.id]
     end
   end
 
@@ -40,7 +37,7 @@ RSpec.describe Categories::Destroyer do
       expect(not_matching_trans.category).to eq category
       subject.process
       expect(matching_trans.reload.category).to eq user.categories.find_by(
-           name: Tran::DEFAULT_CATEGORY
+           name: Team::DEFAULT_CATEGORY
          )
       expect(not_matching_trans.reload.category).to eq category
     end

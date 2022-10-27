@@ -23,6 +23,7 @@
 #  fk_rails_...  (creator_id => users.id)
 #
 class Team < ApplicationRecord
+  DEFAULT_CATEGORY = 'other expense'
   include Migratable
   GROUP_TYPES = { INDIVIDUAL: 'individual', COUPLE: 'couple' }.freeze
 
@@ -40,8 +41,11 @@ class Team < ApplicationRecord
   has_many :team_memberships, dependent: :destroy
   has_many :members, through: :team_memberships, source: :user
 
-  after_commit :instrument_update
-  after_commit :update_user_trackers
+  has_many :categories
+
+  after_save :instrument_update
+  after_save :update_user_trackers
+  after_create :generate_categories
 
   scope :active, -> { where(archived_at: nil) }
   scope :inactive, -> { where.not(archived_at: nil) }
@@ -55,6 +59,14 @@ class Team < ApplicationRecord
   def group_type
     return GROUP_TYPES[:INDIVIDUAL] if accounts.individual.exists?
     GROUP_TYPES[:COUPLE]
+  end
+
+  def generate_categories
+    Category.generate_for_team(self)
+  end
+
+  def default_category
+    categories.find_or_create_by(name: DEFAULT_CATEGORY)
   end
 
   def instrument_update

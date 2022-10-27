@@ -42,12 +42,15 @@ module Teams
       if team.save
         team.members << members if members.present?
         team.accounts << accounts if accounts.present?
+        generate_categories
         true
       else
         errors << team.errors.messages
         false
       end
     end
+
+    def generate_categories; end
 
     def assign_default_team_ids
       team.members.each do |user|

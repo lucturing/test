@@ -125,6 +125,7 @@ class User < ApplicationRecord
   has_many :goals, through: :accounts
   has_many :team_memberships, dependent: :destroy
   has_many :teams, through: :team_memberships
+  has_many :categories, through: :teams
   has_many :created_teams,
            foreign_key: :creator_id,
            class_name: 'Team',
@@ -331,10 +332,6 @@ class User < ApplicationRecord
 
   def all_external_accounts
     ExternalAccount.where(account_id: accounts.pluck(:id))
-  end
-
-  def categories
-    relationships.active.first&.categories || Category.none
   end
 
   def locked?

@@ -100,6 +100,8 @@ FactoryBot.define do
     bank_client { Vault::Client::TP_FBO_KEY }
     skip_environment_setup { true }
     tp_type { 'checking' }
+    team { create :team }
+
     bank do
       Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
         unless b.persisted?
@@ -150,6 +152,7 @@ FactoryBot.define do
             bank_client: a.bank_client,
             user_ids: owners.map(&:id)
           )
+        a.team.update!(members: owners)
       end
     end
 
@@ -181,8 +184,6 @@ FactoryBot.define do
     end
 
     trait :with_team do
-      team { create :team }
-      after(:create) { |a| a.team.update!(members: a.users) }
     end
 
     trait :miser do
