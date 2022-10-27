@@ -22,9 +22,7 @@ class KarafkaApp < Karafka::App
       }
 
       # config.consumer_mapper = CustomConsumerMapper.new
-      config.consumer_mapper = ->(rgn) do
-        "#{ENV['HOOK_KAFKA_PREFIX']}_#{Karafka::App.config.client_id}_#{rgn}"
-      end
+      config.consumer_mapper = ->(rgn) { "#{ENV['HOOK_KAFKA_PREFIX']}_#{rgn}" }
     end
 
     # Recreate consumers with each batch. This will allow Rails code reload to work in the
