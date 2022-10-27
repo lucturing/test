@@ -7,12 +7,12 @@ class KarafkaApp < Karafka::App
       config.client_id = ENV['KAFKA_CLIENT_ID']
     else
       config.kafka = {
-        'bootstrap.servers': ENV['KAFKA_URL'].gsub('kafka+ssl://', ''),
+        'bootstrap.servers': ENV['HOOK_KAFKA_URL'].gsub('kafka+ssl://', ''),
         'security.protocol': 'ssl',
-        'client.id': ENV['KAFKA_CLIENT_ID'],
-        'ssl.certificate.pem': ENV['KAFKA_CLIENT_CERT'],
-        'ssl.key.pem': ENV['KAFKA_CLIENT_CERT_KEY'],
-        'ssl.ca.pem': ENV['KAFKA_TRUSTED_CERT']
+        'client.id': ENV['HOOK_KAFKA_CLIENT_ID'],
+        'ssl.certificate.pem': ENV['HOOK_KAFKA_CLIENT_CERT'],
+        'ssl.key.pem': ENV['HOOK_KAFKA_CLIENT_CERT_KEY'],
+        'ssl.ca.pem': ENV['HOOK_KAFKA_TRUSTED_CERT']
       }
     end
 
