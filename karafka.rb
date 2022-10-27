@@ -44,17 +44,5 @@ class KarafkaApp < Karafka::App
     topic "#{ENV['HOOK_KAFKA_PREFIX']}test" do
       consumer TestConsumer
     end
-
-    topic 'plaid'.to_sym do
-      consumer PlaidConsumer
-    end
-
-    topic 'tp'.to_sym do
-      consumer TpConsumer
-    end
-
-    topic 'test'.to_sym do
-      consumer TestConsumer
-    end
   end
 end
