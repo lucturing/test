@@ -33,15 +33,15 @@ class KarafkaApp < Karafka::App
     # Uncomment this if you use Karafka with ActiveJob
     # You ned to define the topic per each queue name you use
     # active_job_topic :default
-    topic "#{ENV['KAFKA_PREFIX']}plaid".to_sym do
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}plaid".to_sym do
       consumer PlaidConsumer
     end
 
-    topic "#{ENV['KAFKA_PREFIX']}tp".to_sym do
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}tp".to_sym do
       consumer TpConsumer
     end
 
-    topic "#{ENV['KAFKA_PREFIX']}test".to_sym do
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}test".to_sym do
       consumer TestConsumer
     end
   end
