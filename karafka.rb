@@ -1,11 +1,5 @@
 # frozen_string_literal: true
 
-class CustomConsumerMapper
-  def call(raw_consumer_group_name)
-    "#{ENV['HOOK_KAFKA_PREFIX']}#{raw_consumer_group_name}"
-  end
-end
-
 class KarafkaApp < Karafka::App
   setup do |config|
     if ENV['SERVER_ENV'] == 'development'
@@ -42,16 +36,17 @@ class KarafkaApp < Karafka::App
     # Uncomment this if you use Karafka with ActiveJob
     # You ned to define the topic per each queue name you use
     # active_job_topic :default
-    # topic "#{ENV['HOOK_KAFKA_PREFIX']}plaid" do
-    #   consumer PlaidConsumer
-    # end
-
-    # topic "#{ENV['HOOK_KAFKA_PREFIX']}tp" do
-    #   consumer TpConsumer
-    # end
 
     topic "#{ENV['HOOK_KAFKA_PREFIX']}test" do
       consumer TestConsumer
+    end
+
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}tp" do
+      consumer TpConsumer
+    end
+
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}plaid" do
+      consumer PlaidConsumer
     end
   end
 end
