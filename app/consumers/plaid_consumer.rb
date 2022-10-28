@@ -4,7 +4,8 @@ class PlaidConsumer < ApplicationConsumer
   def consume
     messages.each do |message|
       PlaidApi::WebhookHandler.new(
-        record: WebhookRecord.create(source: 'hook', params: message.payload)
+        record:
+          WebhookRecord.create(source: 'hook.plaid', params: message.payload)
       ).process
       mark_as_consumed(message)
     end
