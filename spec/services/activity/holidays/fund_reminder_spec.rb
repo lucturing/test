@@ -5,12 +5,7 @@ RSpec.describe Activity::Holidays::FundReminder do
   let(:user) { create :user, :with_partner }
   let(:partner) { user.partner }
   let!(:account) do
-    create(
-      :account,
-      :with_team,
-      account_type: 'individual',
-      owners: [user, partner]
-    )
+    create(:account, account_type: 'individual', owners: [user, partner])
   end
   let(:team) { account.team }
   let(:event) do

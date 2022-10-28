@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Vip::Disabled do
-  let!(:account) { create(:account, :with_team) }
+  let!(:account) { create(:account) }
   let!(:tx) do
     create(
       :tran,

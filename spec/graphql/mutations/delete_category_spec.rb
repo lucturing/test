@@ -2,15 +2,13 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::DeleteCategory do
-  let(:user) { create(:user) }
-  let(:partner) { create(:user) }
-  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
-  let(:custom) { create(:category, relationship: rel, custom: true) }
+  let(:account) { create :account }
+  let(:user) { account.users.first }
+  let(:partner) { user.partner }
+  let(:custom) { create(:category, team: account.team, custom: true) }
   let(:other_custom) { create(:category, custom: true) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-
-  before { Category.generate_for_relationship(rel) }
 
   describe '#resolve' do
     context 'without an authenticated user' do
@@ -53,15 +51,15 @@ describe Mutations::DeleteCategory do
         ).and_return dest
 
         expect(subject.resolve(id: custom)).to eq OpenStruct.new(
-             ok: true, errors: []
+             ok: true,
+             errors: []
            )
       end
     end
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation deleteCategory($input: DeleteCategoryInput!) {
         deleteCategory(input: $input) {
           ok
@@ -73,12 +71,16 @@ describe Mutations::DeleteCategory do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { id: custom.id.to_s } }, context: ctx
+        variables: {
+          input: {
+            id: custom.id.to_s
+          }
+        },
+        context: ctx
       )
     end
 

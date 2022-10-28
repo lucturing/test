@@ -12,7 +12,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            category: nil, errors: [error_response('user', 'must be signed in')]
+            category: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -21,7 +22,8 @@ module Mutations
         unless val.present?
           return(
             OpenStruct.new(
-              category: nil, errors: [error_response(attr, 'must be present')]
+              category: nil,
+              errors: [error_response(attr, 'must be present')]
             )
           )
         end
@@ -31,7 +33,8 @@ module Mutations
       unless category
         return(
           OpenStruct.new(
-            category: nil, errors: [error_response('id', "can't be found")]
+            category: nil,
+            errors: [error_response('id', "can't be found")]
           )
         )
       end
@@ -39,7 +42,8 @@ module Mutations
       unless category.custom
         return(
           OpenStruct.new(
-            category: nil, errors: [error_response('id', "can't be edited")]
+            category: nil,
+            errors: [error_response('id', "can't be edited")]
           )
         )
       end
@@ -47,7 +51,12 @@ module Mutations
       clean_name =
         name.include?('#') ? Hashtag.from_hashtag(name) : name.downcase
 
-      if current_user.categories.exists?(name: clean_name)
+      begin
+        category.update(
+          name: clean_name,
+          hashtag: Hashtag.to_hashtag(clean_name)
+        )
+      rescue ActiveRecord::RecordNotUnique
         return(
           OpenStruct.new(
             category: nil,
@@ -55,8 +64,6 @@ module Mutations
           )
         )
       end
-
-      category.update(name: clean_name, hashtag: Hashtag.to_hashtag(clean_name))
 
       OpenStruct.new(category: category, errors: [])
     end

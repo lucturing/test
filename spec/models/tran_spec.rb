@@ -97,7 +97,7 @@
 require 'rails_helper'
 
 RSpec.describe Tran, type: :model do
-  let(:account) { create(:account, :with_team) }
+  let(:account) { create(:account) }
 
   before do
     Relationship.create_couple(

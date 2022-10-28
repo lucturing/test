@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateComment do
-  let(:account) { create(:account, :with_team) }
+  let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:relationship) do

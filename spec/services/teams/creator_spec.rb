@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Teams::Creator do
   describe '#create' do
-    let(:account) { create :account }
+    let(:account) { create :account, :without_team }
     let(:user) { account.users.first }
     subject do
       described_class.new(

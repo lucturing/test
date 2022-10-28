@@ -152,7 +152,7 @@ FactoryBot.define do
             bank_client: a.bank_client,
             user_ids: owners.map(&:id)
           )
-        a.team.update!(members: owners)
+        a.team&.update!(members: owners)
       end
     end
 
@@ -183,7 +183,8 @@ FactoryBot.define do
       end
     end
 
-    trait :with_team do
+    trait :without_team do
+      team { nil }
     end
 
     trait :miser do

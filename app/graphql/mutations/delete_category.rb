@@ -7,24 +7,24 @@ module Mutations
     field :ok, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
 
+    attr_reader :id
+
     def resolve(id:)
+      @id = id
       unless current_user
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be signed in')]
+            ok: false,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
-      category =
-        Category.find_by(
-          id: id, relationship_id: current_user.relationships.map(&:id)
-        )
-
       unless category
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('id', 'could not be found')]
+            ok: false,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -32,7 +32,8 @@ module Mutations
       unless category.custom?
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('id', "can't be removed")]
+            ok: false,
+            errors: [error_response('id', "can't be removed")]
           )
         )
       end
@@ -42,6 +43,14 @@ module Mutations
       else
         OpenStruct.new(ok: false, errors: model_errors(category))
       end
+    end
+
+    def category
+      category =
+        Category
+          .where(id: id, relationship_id: current_user.relationships.map(&:id))
+          .or(Category.where(id: id, team_id: current_user.teams.pluck(:id)))
+          .first
     end
   end
 end

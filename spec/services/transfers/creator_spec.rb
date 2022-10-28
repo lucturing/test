@@ -724,12 +724,8 @@ RSpec.describe Transfers::Creator do
   describe 'Cross-team, cross account transfers where creator is on both accounts' do
     let(:team_a) { create(:team) }
     let(:team_b) { create(:team) }
-    let!(:account) do
-      create(:account, :with_limits, :with_team, tp_id: 'abc123')
-    end
-    let!(:account2) do
-      create(:account, :with_limits, :with_team, tp_id: '321cba')
-    end
+    let!(:account) { create(:account, :with_limits, tp_id: 'abc123') }
+    let!(:account2) { create(:account, :with_limits, tp_id: '321cba') }
     let(:user) { account.users.first }
 
     let(:params) do
@@ -811,12 +807,8 @@ RSpec.describe Transfers::Creator do
   describe 'Cross-team, cross account transfers where creator is on one of two accounts' do
     let(:team_a) { create(:team) }
     let(:team_b) { create(:team) }
-    let!(:account) do
-      create(:account, :with_limits, :with_team, tp_id: 'abc123')
-    end
-    let!(:account2) do
-      create(:account, :with_limits, :with_team, tp_id: '321cba')
-    end
+    let!(:account) { create(:account, :with_limits, tp_id: 'abc123') }
+    let!(:account2) { create(:account, :with_limits, tp_id: '321cba') }
 
     let(:user) { account.users.first }
 

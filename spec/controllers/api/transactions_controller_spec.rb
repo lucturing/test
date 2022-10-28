@@ -27,7 +27,7 @@ RSpec.describe Api::TransactionsController, type: :controller do
               name: tx.name,
               description: tx.description,
               occurred_at: tx.occurred_at,
-              category: nil,
+              category: 'other expense',
               pending: false
             }
           ],

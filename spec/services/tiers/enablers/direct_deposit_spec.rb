@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Tiers::Enablers::DirectDeposit do
-  let!(:account) { create(:account, :with_team) }
+  let!(:account) { create(:account) }
   let!(:tx) do
     create(
       :tran,

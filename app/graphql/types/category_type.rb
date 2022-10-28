@@ -9,6 +9,7 @@ module Types
     field :hashtag, String, null: true
     field :custom, Boolean, null: true
     field :relationship_id, ID, null: true
+    field :team_id, ID, null: true
     field :relationship, Types::RelationshipType, null: true
 
     field :category_trackings, [Types::CategoryTrackingType], null: true

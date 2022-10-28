@@ -22,6 +22,7 @@
 #  index_categories_on_relationship_id                      (relationship_id)
 #  index_categories_on_relationship_id_and_frequently_used  (relationship_id,frequently_used)
 #  index_categories_on_team_id                              (team_id)
+#  index_categories_on_team_id_and_name                     (team_id,name) UNIQUE
 #
 FactoryBot.define do
   factory :category do
