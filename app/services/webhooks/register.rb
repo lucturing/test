@@ -56,7 +56,7 @@ module Webhooks
     end
 
     def client
-      @client ||= Vault::Client.new(context: 'fbo').adapter
+      @client ||= Vault::Client.new(context: 'fbo').treasury_adapter
     end
   end
 end
