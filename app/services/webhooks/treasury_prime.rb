@@ -58,6 +58,7 @@ module Webhooks
       if event == 'transaction.update'
         a = Account.find_by(tp_id: obj_id)
         Accounts::UpdaterJob.perform_later(account_id: a.id) if a
+        record.update(processed_at: Time.current)
         return true
       end
 
@@ -65,6 +66,7 @@ module Webhooks
 
       if updatable_object.is_a?(Account) && updatable_object.last_updated_at &&
            updatable_object.last_updated_at >= 5.minutes.ago
+        record.update(processed_at: Time.current)
         return true
       elsif updatable_object.is_a?(Account)
         updatable_object.update_from_tp(async: true)

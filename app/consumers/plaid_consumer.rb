@@ -6,6 +6,7 @@ class PlaidConsumer < ApplicationConsumer
       PlaidApi::WebhookHandler.new(
         record: WebhookRecord.create(source: 'hook', params: message.payload)
       ).process
+      mark_as_consumed(message)
     end
   end
 end
