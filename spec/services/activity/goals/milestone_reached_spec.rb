@@ -3,11 +3,8 @@ require 'support/shared_examples/an_activity'
 include ApplicationHelper
 
 RSpec.describe Activity::Goals::MilestoneReached do
-  let(:user_team) { create(:team) }
+  let(:user_team) { account.team }
   let!(:account) { create(:account) }
-  let!(:team_account) do
-    create(:account_team, account: account, team: user_team)
-  end
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:third_partner) { create(:user, pfm_user: create(:pfm_user)) }
