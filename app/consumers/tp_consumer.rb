@@ -5,7 +5,7 @@ class TpConsumer < ApplicationConsumer
     messages.each do |message|
       begin
         Webhooks::TreasuryPrime.new(
-          record: OpenStruct.new(params: message.payload)
+          record: WebhookRecord.create(source: 'hook', params: message.payload)
         ).process
       end
     end
