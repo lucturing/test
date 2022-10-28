@@ -9,7 +9,9 @@ module Resolvers
         return ::CategoryTracking.none unless current_admin && user_id
         AdminLog.create(
           action: 'Resolvers::Admin::AdminCategoryTrackings',
-          params: { user_id: user_id },
+          params: {
+            user_id: user_id
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
@@ -20,7 +22,7 @@ module Resolvers
 
         CategoryTracking.where(
           creator_id: [user.id, user.partner&.id].compact,
-          category_id: user.categories.pluck(:id)
+          category_id: Category.for_user(user).pluck(:id)
         )
       end
     end

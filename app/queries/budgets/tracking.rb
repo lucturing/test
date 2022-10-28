@@ -64,7 +64,12 @@ module Budgets
     end
 
     def categories
-      @categories ||= user.categories.send(grouping.to_sym)
+      @categories ||=
+        if account.present?
+          account.team&.categories || []
+        else
+          Category.for_user(user).send(grouping.to_sym)
+        end
     end
 
     def trans_amount_for(category)

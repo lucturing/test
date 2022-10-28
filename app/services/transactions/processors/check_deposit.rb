@@ -9,7 +9,7 @@ module Transactions
         @tx = tx
         @category =
           category ||
-            tx.account.users.first.categories.find_by(
+            tx.account.team.categories.find_by(
               name: ::Transactions::Enricher::OTHER_INCOME_CAT_NAME
             )
       end

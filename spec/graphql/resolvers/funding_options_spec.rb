@@ -5,9 +5,7 @@ describe Resolvers::FundingOptions do
   let!(:account) { create(:account) }
   let!(:other_account) { create(:account) }
   let!(:user) { account.users.first }
-
   let!(:team) { account.team }
-
   let!(:goal) do
     create(:goal, account: account, creator: user, user_ids: account.user_ids)
   end

@@ -5,7 +5,7 @@ module Resolvers
     def resolve
       return OpenStruct.new(id: nil, month: [], week: []) unless current_user
 
-      ids = current_user.categories.pluck(:id)
+      ids = Category.for_user(current_user).pluck(:id)
       OpenStruct.new(
         id: SecureRandom.hex,
         month: CategoryTracking.where(scope: 'month', category_id: ids),

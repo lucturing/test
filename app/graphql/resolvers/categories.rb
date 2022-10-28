@@ -4,7 +4,7 @@ module Resolvers
 
     def resolve
       return Category.none unless current_user
-      current_user.categories
+      Category.for_user(current_user)
     end
   end
 end

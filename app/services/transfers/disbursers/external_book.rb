@@ -67,7 +67,8 @@ module Transfers
           processed_data_at: Time.current,
           code: 'subaccount_disbursement',
           original_category: 'transfer',
-          category: transfer.creator.categories.find_by(name: 'transfer'),
+          category:
+            transfer.account&.team&.categories&.find_by(name: 'transfer'),
           pending: true,
           release_hold_on: Date.today,
           parent: tx,

@@ -16,7 +16,7 @@ module Transactions
     end
 
     def categories
-      @categories ||= account.users.first.categories
+      @categories ||= account.team.categories
     end
 
     def transfer_category

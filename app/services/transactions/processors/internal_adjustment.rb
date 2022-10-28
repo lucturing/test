@@ -7,7 +7,7 @@ module Transactions
         @tx = tx
         @category =
           category ||
-            tx.account.users.first.categories.find_by(
+            tx.account.team.categories.find_by(
               name: ::Transactions::Enricher::TRANSFER_CAT_NAME
             )
         @transfer = tx.transfer

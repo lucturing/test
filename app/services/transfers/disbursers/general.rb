@@ -36,7 +36,8 @@ module Transfers
           code: 'subaccount_disbursement',
           account: tx.account,
           original_category: 'transfer',
-          category: transfer.creator.categories.find_by(name: 'transfer'),
+          category:
+            transfer.account&.team&.categories&.find_by(name: 'transfer'),
           pending: true,
           release_hold_on: transfer.completion_estimate,
           parent: tx,
