@@ -283,7 +283,7 @@ describe Mutations::ClaimInvitation do
             duuid: 'new_duuid'
           }
         end
-        let(:resolve) { subject.resolve(args) }
+        let(:resolve) { subject.resolve(**args) }
 
         let(:params) do
           { platform: 'android', device_name: "dave's galaxy s9000" }
@@ -298,7 +298,7 @@ describe Mutations::ClaimInvitation do
         end
 
         it 'stores the device_name and platform' do
-          subject.resolve(args.merge(params))
+          subject.resolve(**args.merge(params))
           expect(
             user.partner.reload&.device_registrations.last
           ).to have_attributes(

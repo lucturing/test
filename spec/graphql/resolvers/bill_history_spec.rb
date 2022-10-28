@@ -35,7 +35,7 @@ describe Resolvers::BillHistory do
   describe '#resolve' do
     let(:params) { { bill_id: bill.id } }
     subject { described_class.new(object: nil, field: nil, context: ctx) }
-    let(:result) { subject.resolve(params) }
+    let(:result) { subject.resolve(**params) }
 
     context 'no signed in user' do
       let(:ctx) { {} }

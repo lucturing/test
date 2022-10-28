@@ -38,7 +38,7 @@ describe Mutations::CreateGoals do
       let(:ctx) { { current_user: nil } }
 
       it 'returns an empty response' do
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              goals: [],
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
@@ -49,7 +49,7 @@ describe Mutations::CreateGoals do
 
     context 'with a logged in user' do
       it 'returns the expected goals when theyre valid and created' do
-        resp = subject.resolve(args)
+        resp = subject.resolve(**args)
         expect(resp.goals).to_not be_empty
         expect(resp.errors).to be_empty
       end

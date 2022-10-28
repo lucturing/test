@@ -8,8 +8,9 @@ describe Mutations::AbandonPassPhone do
   subject { described_class.new(object: nil, context: ctx, field: nil) }
 
   before do
-    Mutations::InitiatePassPhone.new(object: nil, context: ctx, field: nil)
-      .resolve({ claim_token: '123abc' })
+    Mutations::InitiatePassPhone
+      .new(object: nil, context: ctx, field: nil)
+      .resolve(claim_token: '123abc')
   end
 
   it "deletes the user's partner" do

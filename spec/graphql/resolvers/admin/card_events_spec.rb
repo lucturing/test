@@ -22,7 +22,7 @@ describe Resolvers::Admin::CardEvents do
     described_class.new(object: nil, context: context, field: nil)
   end
 
-  let(:resolve) { subject.resolve args }
+  let(:resolve) { subject.resolve(**args) }
 
   describe '#resolve' do
     context 'without an authenticated admin' do
@@ -37,7 +37,7 @@ describe Resolvers::Admin::CardEvents do
 
     context 'with an authenticated admin' do
       it 'returns the card events that belong to that card' do
-        expect(subject.resolve(args.merge(page: 1))).to have_attributes(
+        expect(subject.resolve(**args.merge(page: 1))).to have_attributes(
           card_events: [card_event],
           page_count: 1
         )

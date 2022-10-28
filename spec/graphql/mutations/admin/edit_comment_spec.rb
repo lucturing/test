@@ -22,7 +22,7 @@ describe Mutations::Admin::AdminEditComment do
     let(:ctx) { { current_admin: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            comment: nil,
            errors: []
          )
@@ -32,7 +32,7 @@ describe Mutations::Admin::AdminEditComment do
   context 'with a logged in admin' do
     it 'expects arguments' do
       expect { subject.resolve }.to raise_error ArgumentError
-      expect { subject.resolve(args) }.to_not raise_error
+      expect { subject.resolve(**args) }.to_not raise_error
     end
 
     it 'returns an error if the comment cannot be found' do
@@ -45,7 +45,7 @@ describe Mutations::Admin::AdminEditComment do
     end
 
     it 'updates the asset type with valid args provided' do
-      res = subject.resolve(args)
+      res = subject.resolve(**args)
       expect(res.comment.asset_type).to eq 'deleted'
     end
 

@@ -13,7 +13,7 @@ describe Mutations::Admin::EditConversation do
     let(:ctx) { { current_admin: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            conversation: nil,
            errors: [
              { path: %w[attributes admin], message: 'must be signed in' }
@@ -25,7 +25,7 @@ describe Mutations::Admin::EditConversation do
   context 'with valid arguments' do
     it 'sets the assigned admin id if provided' do
       expect(convo.assigned_admin_id).to eq nil
-      subject.resolve(args)
+      subject.resolve(**args)
       expect(convo.reload.assigned_admin_id).to eq admin.id
     end
 

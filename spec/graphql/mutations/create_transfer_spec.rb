@@ -40,7 +40,7 @@ describe Mutations::CreateTransfer do
       let(:ctx) { { current_user: nil } }
 
       it 'returns an empty response' do
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              transfer: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
@@ -51,7 +51,7 @@ describe Mutations::CreateTransfer do
 
     context 'with a logged in user' do
       it 'returns the expected recurring transfer if valid and persisted' do
-        resp = subject.resolve(args)
+        resp = subject.resolve(**args)
         expect(resp.transfer).to_not be_nil
         expect(resp.transfer).to have_attributes(
           amount_in_cents: 10_000,
@@ -73,7 +73,7 @@ describe Mutations::CreateTransfer do
       it 'accepts process_at when process_on is blank' do
         resp =
           subject.resolve(
-            args.merge(process_on: nil, process_at: 2.days.from_now)
+            **args.merge(process_on: nil, process_at: 2.days.from_now)
           )
         expect(resp.transfer.process_on).to eq 2.days.from_now.to_date
         expect(resp.errors).to be_empty
@@ -82,14 +82,17 @@ describe Mutations::CreateTransfer do
       it 'ignores process_at when process_on is present' do
         resp =
           subject.resolve(
-            args.merge(process_on: 1.day.from_now, process_at: 2.days.from_now)
+            **args.merge(
+              process_on: 1.day.from_now,
+              process_at: 2.days.from_now
+            )
           )
         expect(resp.transfer.process_on).to eq 1.day.from_now.to_date
         expect(resp.errors).to be_empty
       end
 
       it 'returns formatted errors if theyre present' do
-        resp = subject.resolve(args.merge(amount_in_cents: 0))
+        resp = subject.resolve(**args.merge(amount_in_cents: 0))
         expect(resp.transfer.persisted?).to eq false
         expect(resp.errors).to eq [
              { path: %w[attributes amountInCents], message: "can't be zero" }
@@ -103,12 +106,12 @@ describe Mutations::CreateTransfer do
           user: user,
           data: args
         ).and_return creator
-        subject.resolve(args)
+        subject.resolve(**args)
       end
 
       it 'calls to the creator with the correct arguments for a transfer thats not the first' do
         # create the first transfer
-        subject.resolve(args)
+        subject.resolve(**args)
 
         creator = Transfers::Creator.new(data: args, user: user)
         expect(creator).to receive(:create)
@@ -116,11 +119,11 @@ describe Mutations::CreateTransfer do
           user: user,
           data: args
         ).and_return creator
-        subject.resolve(args)
+        subject.resolve(**args)
       end
 
       it 'returns the expected successful response' do
-        resp = subject.resolve(args)
+        resp = subject.resolve(**args)
         expect(resp.transfer).to be_a Transfer
         expect(resp.errors).to be_empty
       end
@@ -133,14 +136,14 @@ describe Mutations::CreateTransfer do
             user: user,
             data: args
           ).and_return creator
-          subject.resolve(args.merge(idempotency_key: 'abc123'))
+          subject.resolve(**args.merge(idempotency_key: 'abc123'))
         end
 
         it 'aborts the transfer creation process if a dupe ikey is used' do
-          subject.resolve(args.merge(idempotency_key: 'abc123'))
+          subject.resolve(**args.merge(idempotency_key: 'abc123'))
 
           expect(
-            subject.resolve(args.merge(idempotency_key: 'abc123'))
+            subject.resolve(**args.merge(idempotency_key: 'abc123'))
           ).to eq OpenStruct.new(
                transfer: nil,
                errors: [
@@ -178,7 +181,7 @@ describe Mutations::CreateTransfer do
             context: 'paysomeone',
             notes: 'Hello darkness my old friend'
           }
-          resp = subject.resolve(args2)
+          resp = subject.resolve(**args2)
           expect(resp.transfer).to be_a Transfer
           expect(resp.transfer.from).to eq partner_from
           expect(resp.transfer.from.creator).to eq partner
@@ -218,7 +221,7 @@ describe Mutations::CreateTransfer do
             process_now: false
           }
 
-          resp = subject.resolve(args2)
+          resp = subject.resolve(**args2)
           xf = resp.transfer
           expect(xf).to be_a Transfer
           expect(xf.from).to eq account

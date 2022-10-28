@@ -9,7 +9,7 @@ describe Mutations::Admin::CreateRevenueData do
     described_class.new(object: nil, field: nil, context: context)
   end
   let(:this_month) { Date.current.beginning_of_month }
-  let(:resolve) { subject.resolve(params) }
+  let(:resolve) { subject.resolve(**params) }
   let(:params) do
     {
       reporting_month: this_month.iso8601,
@@ -47,13 +47,13 @@ describe Mutations::Admin::CreateRevenueData do
     context 'with a logged in admin' do
       context 'new record' do
         it 'creates new record' do
-          expect { subject.resolve(params) }.to(
+          expect { subject.resolve(**params) }.to(
             change { RevenueData.count }.by(1)
           )
         end
 
         it 'returns expected response' do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             errors: [],
             revenue_data:
               an_object_having_attributes(
@@ -78,14 +78,14 @@ describe Mutations::Admin::CreateRevenueData do
         end
 
         it 'does not create a new record' do
-          expect { subject.resolve(params) }.to_not(
+          expect { subject.resolve(**params) }.to_not(
             change { RevenueData.count }
           )
         end
 
         it 'returns expected response' do
           expect(
-            subject.resolve(params.merge(interest_in_cents: 999))
+            subject.resolve(**params.merge(interest_in_cents: 999))
           ).to have_attributes(
             errors: [],
             revenue_data:
@@ -109,7 +109,7 @@ describe Mutations::Admin::CreateRevenueData do
       context 'invalid data' do
         it 'returns errors' do
           expect(
-            subject.resolve(params.merge(reporting_month: nil))
+            subject.resolve(**params.merge(reporting_month: nil))
           ).to have_attributes(
             errors: [
               { message: "can't be blank", path: %w[attributes reportingMonth] }

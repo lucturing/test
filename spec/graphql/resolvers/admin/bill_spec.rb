@@ -30,18 +30,18 @@ describe Resolvers::Admin::Bill do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         context.update(current_admin: nil)
-        expect(subject.resolve(args)).to eq nil
+        expect(subject.resolve(**args)).to eq nil
       end
     end
 
     context 'with an authenticated user' do
       it 'expects arguments' do
         expect { subject.resolve }.to raise_error ArgumentError
-        expect { subject.resolve(args) }.to_not raise_error
+        expect { subject.resolve(**args) }.to_not raise_error
       end
 
       it 'returns bills an account has' do
-        expect(subject.resolve(args)).to eq bill
+        expect(subject.resolve(**args)).to eq bill
       end
     end
   end

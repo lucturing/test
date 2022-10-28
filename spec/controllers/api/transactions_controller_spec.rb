@@ -9,13 +9,11 @@ RSpec.describe Api::TransactionsController, type: :controller do
   describe 'GET #index' do
     it 'returns the expected response' do
       get :index,
-          {
-            params: {
-              client_id: api_client.client_id,
-              client_secret: api_client.client_secret,
-              user_token: user.email,
-              account_id: account.id
-            }
+          params: {
+            client_id: api_client.client_id,
+            client_secret: api_client.client_secret,
+            user_token: user.email,
+            account_id: account.id
           }
       expect(response.status).to eq 200
       expect(response.body).to eq(
@@ -39,14 +37,12 @@ RSpec.describe Api::TransactionsController, type: :controller do
     it 'respects the provided from date' do
       tx.update(occurred_at: 1.day.ago)
       get :index,
-          {
-            params: {
-              client_id: api_client.client_id,
-              client_secret: api_client.client_secret,
-              user_token: user.email,
-              account_id: account.id,
-              from: Date.current.iso8601
-            }
+          params: {
+            client_id: api_client.client_id,
+            client_secret: api_client.client_secret,
+            user_token: user.email,
+            account_id: account.id,
+            from: Date.current.iso8601
           }
       expect(response.status).to eq 200
       expect(response.body).to eq({ transactions: [], error: nil }.to_json)
@@ -54,14 +50,12 @@ RSpec.describe Api::TransactionsController, type: :controller do
 
     it 'respects the provided to date' do
       get :index,
-          {
-            params: {
-              client_id: api_client.client_id,
-              client_secret: api_client.client_secret,
-              user_token: user.email,
-              account_id: account.id,
-              to: 1.day.ago.iso8601
-            }
+          params: {
+            client_id: api_client.client_id,
+            client_secret: api_client.client_secret,
+            user_token: user.email,
+            account_id: account.id,
+            to: 1.day.ago.iso8601
           }
       expect(response.status).to eq 200
       expect(response.body).to eq({ transactions: [], error: nil }.to_json)
@@ -69,14 +63,12 @@ RSpec.describe Api::TransactionsController, type: :controller do
 
     it 'gracefully handles a bad from formatting' do
       get :index,
-          {
-            params: {
-              client_id: api_client.client_id,
-              client_secret: api_client.client_secret,
-              user_token: user.email,
-              account_id: account.id,
-              from: '2020-02-31'
-            }
+          params: {
+            client_id: api_client.client_id,
+            client_secret: api_client.client_secret,
+            user_token: user.email,
+            account_id: account.id,
+            from: '2020-02-31'
           }
       expect(response.status).to eq 404
       expect(response.body).to eq(
@@ -89,14 +81,12 @@ RSpec.describe Api::TransactionsController, type: :controller do
 
     it 'gracefully handles a bad from formatting' do
       get :index,
-          {
-            params: {
-              client_id: api_client.client_id,
-              client_secret: api_client.client_secret,
-              user_token: user.email,
-              account_id: account.id,
-              to: '2020-02-31'
-            }
+          params: {
+            client_id: api_client.client_id,
+            client_secret: api_client.client_secret,
+            user_token: user.email,
+            account_id: account.id,
+            to: '2020-02-31'
           }
       expect(response.status).to eq 404
       expect(response.body).to eq(

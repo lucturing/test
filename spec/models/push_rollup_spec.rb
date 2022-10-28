@@ -46,7 +46,7 @@ RSpec.describe PushRollup, type: :model do
       t = 10.minutes.from_now
       expect_any_instance_of(PushNotifications::RollupScheduler).to receive(
         :enqueue
-      ).with(deliver_at: t)
+      ).with(deliver_at: t, deliver_now: false)
       rollup.enqueue_for_delivery(deliver_at: t)
     end
   end
@@ -86,7 +86,7 @@ RSpec.describe PushRollup, type: :model do
             },
             priority: rollup.priority
           }
-          fcm = FcmAdapter.new(args)
+          fcm = FcmAdapter.new(**args)
           expect(fcm).to receive(:deliver)
           expect(FcmAdapter).to receive(:new).with(args).and_return fcm
           rollup.deliver

@@ -58,7 +58,6 @@ describe Mutations::MarkAsyncClientEvents do
     end
 
     it 'should return the expected response' do
-      puts response.inspect
       r = response.data['markAsyncClientEvents']
       expect(r['ok']).to eq true
     end

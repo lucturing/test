@@ -14,7 +14,7 @@ describe Mutations::Admin::EditCohort do
     let(:ctx) { { current_admin: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            cohort: nil,
            errors: [
              { path: %w[attributes admin], message: 'must be signed in' }
@@ -70,8 +70,7 @@ describe Mutations::Admin::EditCohort do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation adminEditCohort($input: EditCohortInput!) {
           adminEditCohort(input: $input) {
             cohort {
@@ -86,16 +85,20 @@ describe Mutations::Admin::EditCohort do
           }
         }
       GRAPHQL
-    end
 
     context 'cohort type' do
       let(:response) do
         mutation(
           query_string,
           variables: {
-            input: { id: cohort.id, features: %w[overview_charts] }
+            input: {
+              id: cohort.id,
+              features: %w[overview_charts]
+            }
           },
-          context: { current_admin: admin }
+          context: {
+            current_admin: admin
+          }
         )
       end
 
