@@ -46,7 +46,7 @@ RSpec.describe PushRollup, type: :model do
       t = 10.minutes.from_now
       expect_any_instance_of(PushNotifications::RollupScheduler).to receive(
         :enqueue
-      ).with(deliver_at: t)
+      ).with(deliver_at: t, deliver_now: false)
       rollup.enqueue_for_delivery(deliver_at: t)
     end
   end

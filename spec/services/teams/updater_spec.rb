@@ -17,7 +17,9 @@ RSpec.describe Teams::Updater do
     subject do
       described_class.new(
         team,
-        accounts: [new_account], members: [new_user], name: 'Alpaca Backpackers'
+        accounts: [new_account],
+        members: [new_user],
+        name: 'Alpaca Backpackers'
       )
     end
 

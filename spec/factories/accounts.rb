@@ -152,7 +152,6 @@ FactoryBot.define do
             bank_client: a.bank_client,
             user_ids: owners.map(&:id)
           )
-        a.team&.update!(members: owners)
       end
     end
 
@@ -166,6 +165,7 @@ FactoryBot.define do
             user: owner,
             async_owner_sync: true
           ).process
+          a.team.members << owner if a.team.present?
         end
       Accounts::FeatureGate::Updater.new(account: a).process
       a.reload

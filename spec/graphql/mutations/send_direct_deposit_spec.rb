@@ -2,7 +2,7 @@ require 'rails_helper'
 
 describe Mutations::SendDirectDeposit do
   let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let!(:user) { account.users.first }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -24,13 +24,15 @@ describe Mutations::SendDirectDeposit do
 
   context 'with an authenticated user' do
     it 'returns an error if the user has no accounts' do
-      account.destroy
+      account.account_team.destroy
+      account.account_ownerships.destroy_all
       response = resolve
       expect(response[:ok]).to eq false
       expect(response[:errors]).to eq [
            { path: %w[attributes currentUser], message: 'has no accounts' }
          ]
     end
+
     it 'triggers the digest mailer' do
       allow(account).to receive(:account_number)
         .at_least(1)

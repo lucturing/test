@@ -2,11 +2,8 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::FirstDepositFundsAvailable do
-  let(:user_team) { create(:team, name: 'batman1') }
+  let(:user_team) { account.team.tap { |t| t.update(name: 'batman1') } }
   let(:account) { create(:account) }
-  let!(:team_account) do
-    create(:account_team, account: account, team: user_team)
-  end
   let!(:user) { account.users.first }
   let!(:transfer) do
     create :transfer,

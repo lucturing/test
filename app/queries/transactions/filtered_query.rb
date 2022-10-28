@@ -67,7 +67,9 @@ module Transactions
           elsif search.include?('#')
             query.where(
               category_id:
-                user.categories.find_by(name: Hashtag.from_hashtag(search))
+                Category
+                  .for_user(user)
+                  .find_by(name: Hashtag.from_hashtag(search))
             )
           else
             query.where(

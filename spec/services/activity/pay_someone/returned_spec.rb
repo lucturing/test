@@ -2,11 +2,9 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::PaySomeone::Returned do
-  let!(:user_team) { create(:team, name: 'zone lord') }
+  let!(:user_team) { account.team.tap { |t| t.update(name: 'zone lord') } }
   let(:account) { create(:account, :miser) }
-  let!(:team_account) do
-    create(:account_team, account: account, team: user_team)
-  end
+
   let!(:user) { account.users.first }
   let!(:rel) do
     Relationship.create_couple(user: user, partner: account.users.last)

@@ -5,18 +5,8 @@ describe Resolvers::FundingOptions do
   let!(:account) { create(:account) }
   let!(:other_account) { create(:account) }
   let!(:user) { account.users.first }
-  let(:team_creator) do
-    Teams::Creator.new(
-      accounts: [account],
-      members: account.users,
-      name: 'Bojangles',
-      creator: user
-    )
-  end
-  let!(:team) do
-    team_creator.create
-    team_creator.result
-  end
+
+  let!(:team) { account.team }
 
   let!(:goal) do
     create(:goal, account: account, creator: user, user_ids: account.user_ids)

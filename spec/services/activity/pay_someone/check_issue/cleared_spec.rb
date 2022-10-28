@@ -5,14 +5,7 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Cleared do
   let!(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:user_team) do
-    create(
-      :team,
-      name: 'spaghetti',
-      members: [user, partner],
-      accounts: [account]
-    )
-  end
+  let!(:user_team) { account.team.tap { |t| t.update(name: 'spaghetti') } }
   let(:event) do
     build :activity_event,
           user: user,

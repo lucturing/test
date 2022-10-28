@@ -33,10 +33,11 @@ RSpec.describe Holidays::NewYearsJob, type: :job do
     it 'creates an activity event for each user for all accounts' do
       acct1 = create(:account)
       acct2 = create(:account)
-      users = User.all
+      users = User.joins(:accounts)
       users.map do |user|
         expect(ActivityEvent).to receive(:create).with(
-          user: user, event: Activity::Holidays::NewYearsDay::EVENT
+          user: user,
+          event: Activity::Holidays::NewYearsDay::EVENT
         )
       end
       perform

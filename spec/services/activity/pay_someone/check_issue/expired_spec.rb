@@ -5,9 +5,7 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Expired do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:user_team) do
-    create(:team, members: [user, partner], accounts: [account])
-  end
+  let!(:user_team) { account.team }
   let(:event) do
     build :activity_event,
           user: user,

@@ -4,9 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::Admin::Teams do
   describe '#resolve' do
     let!(:account) { create(:account) }
-    let!(:team) do
-      create :team, members: user.main_account.users, accounts: user.accounts
-    end
+    let!(:team) { account.team }
     let(:user) { account.users.first }
     let(:admin) { create(:admin) }
     let(:ctx) { { current_admin: admin } }

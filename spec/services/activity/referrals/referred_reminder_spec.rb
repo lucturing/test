@@ -4,7 +4,7 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Referrals::ReferredReminder do
   let!(:user) { create :user, :with_partner, :with_account }
   let!(:referrer) { create(:user, :with_account) }
-  let!(:account_team) { create :team, members: [user], accounts: user.accounts }
+  let!(:account_team) { user.accounts.first.team }
   let(:offer) { create :referral_offer, referred_payout_in_cents: 8_88 }
   let(:link) { create :referral_link, owner: referrer, referral_offer: offer }
   let(:account) { create :account }

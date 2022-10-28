@@ -117,7 +117,7 @@ class Account < ApplicationRecord
   belongs_to :bank, optional: true
 
   has_one :bill_info
-  has_one :account_team
+  has_one :account_team, dependent: :destroy
   has_one :team, through: :account_team
   has_one :internal_counterparty, -> { internal }, class_name: 'Counterparty'
   belongs_to :funding_transfer, class_name: 'Transfer', optional: true

@@ -20,10 +20,9 @@ describe Resolvers::Teams do
                :with_partner,
                account_bank_client: Vault::Client::TP_MISER_KEY
       end
+      let(:account) { user.accounts.first }
       let(:ctx) { { current_user: user } }
-      let!(:team) do
-        create :team, members: user.main_account.users, accounts: user.accounts
-      end
+      let!(:team) { account.team }
 
       it 'returns the users team' do
         expect(subject.resolve).to eq [team]
@@ -45,23 +44,16 @@ describe Resolvers::Teams do
   end
 
   describe 'integration' do
-    let(:fbo_account) { create :account, bank_client: 'fbo', owners: [user] }
-    let!(:user) do
-      create :user,
-             :with_account,
-             :with_partner,
-             account_bank_client: Vault::Client::TP_MISER_KEY
+    let!(:user) { create :user, :with_partner }
+    let(:fbo_account) do
+      create :account, bank_client: 'fbo', owners: [user, user.partner]
+    end
+    let(:miser_account) { create :account, :miser, owners: [user] }
+    let!(:team) { fbo_account.team }
+    let!(:limited_team) do
+      miser_account.team.tap { |t| t.update(feature_limited: true) }
     end
     let(:ctx) { { current_user: user } }
-    let!(:team) do
-      create :team, members: [user, user.partner], accounts: [fbo_account]
-    end
-    let!(:limited_team) do
-      create :team,
-             feature_limited: true,
-             members: [user],
-             accounts: user.accounts.miser
-    end
 
     let(:query_string) { <<-GRAPHQL }
       query teams {
@@ -104,8 +96,9 @@ describe Resolvers::Teams do
         'groupType' => 'couple',
         'bankClient' => 'miser',
         'members' => [{ 'firstName' => user.first_name }],
-        'accounts' => [{ 'id' => user.accounts.miser.first.id.to_s }]
+        'accounts' => [{ 'id' => limited_team.accounts.first.id.to_s }]
       }
+
       expect(teams).to match_array([team1, team2])
     end
   end

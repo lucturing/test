@@ -3,18 +3,22 @@ include GraphQL::TestHelpers
 
 describe Resolvers::Admin::AdminCategoryTrackings do
   let(:admin) { create(:admin) }
-
-  let(:rel) { create(:relationship) }
-  let(:user) { rel.primary_user }
+  let(:user) { create(:user, :with_account) }
   let(:category) { user.categories.spend.first }
   let!(:month_tracking) do
     category.category_trackings.create(
-      creator: user, last_editor: user, amount_in_cents: 100, scope: 'month'
+      creator: user,
+      last_editor: user,
+      amount_in_cents: 100,
+      scope: 'month'
     )
   end
   let!(:week_tracking) do
     category.category_trackings.create(
-      creator: user, last_editor: user, amount_in_cents: 20, scope: 'week'
+      creator: user,
+      last_editor: user,
+      amount_in_cents: 20,
+      scope: 'week'
     )
   end
 
@@ -27,9 +31,10 @@ describe Resolvers::Admin::AdminCategoryTrackings do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            user_id: user.id
-          ).count
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(user_id: user.id)
+            .count
         ).to eq 0
       end
     end
@@ -45,8 +50,7 @@ describe Resolvers::Admin::AdminCategoryTrackings do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query adminCategoryTrackings($userId: ID!) {
           adminCategoryTrackings(userId: $userId) {
             id
@@ -58,7 +62,6 @@ describe Resolvers::Admin::AdminCategoryTrackings do
           }
         }
       GRAPHQL
-    end
 
     context 'category trackings type' do
       let(:response) do
@@ -70,7 +73,10 @@ describe Resolvers::Admin::AdminCategoryTrackings do
           {
             'id' => month_tracking.id.to_s,
             'amountInCents' => month_tracking.amount_in_cents,
-            'category' => { 'id' => category.id.to_s, 'name' => category.name }
+            'category' => {
+              'id' => category.id.to_s,
+              'name' => category.name
+            }
           }
         )
       end

@@ -135,7 +135,22 @@ describe Subscriptions::FundingOptions do
                  { 'id' => counterparty.id.to_s },
                  { 'id' => other_counterparty.id.to_s }
                ],
-               'teams' => [],
+               'teams' => [
+                 {
+                   'id' => account.team.id.to_s,
+                   'name' => account.team.name,
+                   'accounts' => [
+                     {
+                       'id' => account.id.to_s,
+                       'counterparties' => [
+                         { 'id' => counterparty.id.to_s },
+                         { 'id' => other_counterparty.id.to_s }
+                       ],
+                       'goals' => [{ 'id' => goal.id.to_s }]
+                     }
+                   ]
+                 }
+               ],
                'errors' => [],
                'goals' => [{ 'id' => goal.id.to_s }]
              }

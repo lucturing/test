@@ -2,18 +2,23 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::SegmentedCategoryTrackings do
-  let(:rel) { create(:relationship) }
-  let(:user) { rel.primary_user }
+  let(:user) { create :user, :with_account }
   let(:context) { { current_user: user } }
   let(:category) { user.categories.spend.first }
   let!(:month_tracking) do
     category.category_trackings.create(
-      creator: user, last_editor: user, amount_in_cents: 100, scope: 'month'
+      creator: user,
+      last_editor: user,
+      amount_in_cents: 100,
+      scope: 'month'
     )
   end
   let!(:week_tracking) do
     category.category_trackings.create(
-      creator: user, last_editor: user, amount_in_cents: 20, scope: 'week'
+      creator: user,
+      last_editor: user,
+      amount_in_cents: 20,
+      scope: 'week'
     )
   end
 
@@ -40,8 +45,7 @@ describe Resolvers::SegmentedCategoryTrackings do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query segmentedCategoryTrackings {
           segmentedCategoryTrackings {
             month {
@@ -55,7 +59,6 @@ describe Resolvers::SegmentedCategoryTrackings do
           }
         }
       GRAPHQL
-    end
 
     context 'category trackings view type' do
       let(:response) { query(query_string, variables: {}, context: context) }
