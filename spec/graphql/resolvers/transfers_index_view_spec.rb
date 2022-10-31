@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Resolvers::TransfersIndexView do
   let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let(:user) { account.users.first.tap { |u| u.last_app_version = '4.4.5' } }
   let(:other_account) { create(:account, owners: [user]) }
 
   let(:cp) { create(:counterparty, creator_id: user.id) }
@@ -72,7 +72,7 @@ describe Resolvers::TransfersIndexView do
         creator: user,
         amount_in_cents: 10_000,
         status: 'sent',
-        transaction_appeared_at: Time.now.utc,
+        transaction_appeared_at: nil,
         process_on: 4.days.ago,
         processed_at: 4.days.ago
       )
@@ -125,7 +125,7 @@ describe Resolvers::TransfersIndexView do
     xfer
   end
 
-  let(:context) { { current_user: user } }
+  let(:context) { { current_user: user, app_version: '4.4.5' } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end
@@ -159,7 +159,13 @@ describe Resolvers::TransfersIndexView do
       context 'using version 2' do
         it 'returns all current_and_future transfers for the user' do
           resolved = subject.resolve(filter: 'current_and_future', version: 2)
-          expected = [pending_xfer, pending_book_xfer, processing_xfer]
+          expected = [pending_xfer, pending_book_xfer]
+          expect(resolved).to match_array expected
+        end
+
+        it 'returns pending transfers for the user' do
+          expected = [processing_xfer, almost_completed_xfer]
+          resolved = subject.resolve(filter: 'pending', version: 2)
           expect(resolved).to match_array expected
         end
 
@@ -174,7 +180,7 @@ describe Resolvers::TransfersIndexView do
             expected = [other_account_xfer]
             resolved =
               subject.resolve(
-                filter: 'current_and_future',
+                filter: 'pending',
                 version: 2,
                 account_id: other_account.id
               )
@@ -230,7 +236,7 @@ describe Resolvers::TransfersIndexView do
 
     it 'should return the expected response' do
       expected =
-        [pending_xfer, pending_book_xfer, processing_xfer].map do |xfer|
+        [pending_xfer, pending_book_xfer].map do |xfer|
           {
             'id' => xfer.id.to_s,
             'from' => {

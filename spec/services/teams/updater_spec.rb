@@ -2,16 +2,11 @@ require 'rails_helper'
 
 RSpec.describe Teams::Updater do
   describe '#update' do
-    let(:user) { create :user, :with_partner, :with_account }
-    let(:existing_account) { user.accounts.first }
-    let!(:team) do
-      create :team,
-             creator: user,
-             members: existing_account.users,
-             accounts: [existing_account]
-    end
+    let!(:user) { create :user, :with_partner }
+    let!(:existing_account) { create :account, owners: [user, user.partner] }
+    let!(:team) { existing_account.team }
 
-    let(:new_account) { create :account }
+    let(:new_account) { create :account, :without_team }
     let(:new_user) { create :user }
 
     subject do

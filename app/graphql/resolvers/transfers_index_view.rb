@@ -26,9 +26,7 @@ module Resolvers
       return Transfer.none if account.blank?
 
       if version == 2
-        if current_user.last_app_version &&
-             current_user.last_app_version <= 444 &&
-             filter == 'current_and_future'
+        if insufficient_app_version && filter == 'current_and_future'
           # current_and_future needs to include pending and future b/c tech debt
           return(
             ::Transfers::Filtered
@@ -80,6 +78,13 @@ module Resolvers
           .pluck(:id)
 
       ::Transfer.where(id: ids.flatten, context: 'transfer')
+    end
+
+    def insufficient_app_version
+      !Users::AppVersionGate.new(
+        required_version: '4.4.5',
+        user_version: current_app_version
+      ).access_permitted?
     end
   end
 end
