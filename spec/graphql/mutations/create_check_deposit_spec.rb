@@ -29,7 +29,7 @@ describe Mutations::CreateCheckDeposit do
       let(:ctx) { { current_user: nil } }
 
       it 'returns an empty response' do
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              check_deposit: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
@@ -45,7 +45,7 @@ describe Mutations::CreateCheckDeposit do
 
       it 'raises an error if the amount is over the limit' do
         args[:amount_in_cents] = account.bank.standard_day_mrdc_limit + 1
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              check_deposit: nil,
              errors: [
                {

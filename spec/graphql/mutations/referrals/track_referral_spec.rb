@@ -34,7 +34,8 @@ describe Mutations::Referrals::TrackReferral do
           referrer_name: existing.referral_link.owner.first_name,
           referral_token: 'tokeneroni',
           referred_amount_in_cents:
-            existing.referral_offer.referred_payout_in_cents
+            existing.referral_offer.referred_payout_in_cents,
+          referrer_type: 'User'
         )
       end
 
@@ -44,7 +45,8 @@ describe Mutations::Referrals::TrackReferral do
           expect(result).to have_attributes(
             referrer_name: user.first_name,
             referral_token: a_kind_of(String),
-            referred_amount_in_cents: 30_000
+            referred_amount_in_cents: 30_000,
+            referrer_type: 'User'
           )
           expect(result.referral_token).to_not eq(existing.token)
         end
@@ -62,7 +64,8 @@ describe Mutations::Referrals::TrackReferral do
         expect(subject.resolve(slug: link.slug)).to have_attributes(
           referrer_name: user.first_name,
           referral_token: a_kind_of(String),
-          referred_amount_in_cents: 30_000
+          referred_amount_in_cents: 30_000,
+          referrer_type: 'User'
         )
       end
     end
@@ -82,7 +85,8 @@ describe Mutations::Referrals::TrackReferral do
         expect(subject.resolve(slug: link.slug)).to have_attributes(
           referrer_name: affiliate.name,
           referral_token: a_kind_of(String),
-          referred_amount_in_cents: 30_000
+          referred_amount_in_cents: 30_000,
+          referrer_type: 'Affiliate'
         )
       end
     end
@@ -124,6 +128,7 @@ describe Mutations::Referrals::TrackReferral do
             path
             message
           }
+          referrerType
         }
       }
       GRAPHQL
@@ -151,6 +156,7 @@ describe Mutations::Referrals::TrackReferral do
             referrerName: user.first_name,
             referralToken: 'a-valid-uuid',
             referredAmountInCents: 30_000,
+            referrerType: 'User',
             errors: []
           }
         }.as_json

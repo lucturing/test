@@ -5,7 +5,7 @@ describe Mutations::Admin::SendNotification do
   let(:admin) { create(:admin) }
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:mutate) { subject.resolve(params) }
+  let(:mutate) { subject.resolve(**params) }
   let(:event_name) { 'upgrade_app' }
 
   let!(:user) { create(:user, last_app_version: 303) }

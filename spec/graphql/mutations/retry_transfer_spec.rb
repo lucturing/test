@@ -27,7 +27,7 @@ describe Mutations::RetryTransfer, :include_vault_client do
       let(:ctx) { {} }
 
       it 'returns an error response' do
-        expect(subject.resolve(params)).to have_attributes(
+        expect(subject.resolve(**params)).to have_attributes(
           ok: false,
           errors: [{ path: %w[attributes user], message: 'must be signed in' }]
         )
@@ -36,7 +36,10 @@ describe Mutations::RetryTransfer, :include_vault_client do
 
     context 'with an authenticated user' do
       it 'returns the expected response if successful' do
-        expect(subject.resolve(params)).to have_attributes(ok: true, errors: [])
+        expect(subject.resolve(**params)).to have_attributes(
+          ok: true,
+          errors: []
+        )
       end
 
       context 'if the transfer belongs to the users partner' do
@@ -51,7 +54,7 @@ describe Mutations::RetryTransfer, :include_vault_client do
         end
 
         it 'returns the expected response if successful' do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             ok: true,
             errors: []
           )
@@ -70,7 +73,7 @@ describe Mutations::RetryTransfer, :include_vault_client do
         end
 
         it 'returns failure response' do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             ok: false,
             errors: [
               {
@@ -94,7 +97,7 @@ describe Mutations::RetryTransfer, :include_vault_client do
         end
 
         it 'returns failure response' do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             ok: false,
             errors: [
               {

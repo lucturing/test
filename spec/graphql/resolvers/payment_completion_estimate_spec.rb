@@ -29,7 +29,7 @@ describe Resolvers::PaymentCompletionEstimate do
 
       it 'responds correctly' do
         Timecop.freeze(a_monday) do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             adjusted_send_on: Date.current,
             start_date: 2.days.from_now.to_date,
             end_date: 3.days.from_now.to_date,
@@ -55,7 +55,7 @@ describe Resolvers::PaymentCompletionEstimate do
 
       it 'responds correctly' do
         Timecop.freeze(a_monday) do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             adjusted_send_on: Date.current,
             start_date: Date.current,
             end_date: 2.days.from_now.to_date,
@@ -82,7 +82,7 @@ describe Resolvers::PaymentCompletionEstimate do
 
       it 'responds correctly' do
         Timecop.freeze(a_monday) do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             adjusted_send_on: Date.current,
             start_date: 7.days.from_now.to_date,
             end_date: 14.days.from_now.to_date,
@@ -108,7 +108,7 @@ describe Resolvers::PaymentCompletionEstimate do
 
       it 'responds correctly' do
         Timecop.freeze(a_monday) do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             adjusted_send_on: Date.current,
             start_date: Date.current,
             end_date: 1.day.from_now.to_date,
@@ -133,7 +133,7 @@ describe Resolvers::PaymentCompletionEstimate do
 
       it 'populates errors' do
         Timecop.freeze(a_monday) do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             adjusted_send_on: nil,
             start_date: nil,
             end_date: nil,
@@ -160,7 +160,7 @@ describe Resolvers::PaymentCompletionEstimate do
 
       it 'populates errors' do
         Timecop.freeze(a_monday) do
-          expect(subject.resolve(params)).to have_attributes(
+          expect(subject.resolve(**params)).to have_attributes(
             adjusted_send_on: nil,
             start_date: nil,
             end_date: nil,

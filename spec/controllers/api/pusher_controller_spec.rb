@@ -12,12 +12,10 @@ RSpec.describe Api::PusherController, type: :controller do
           .with("private-accountUpdate-#{account.id}", '123')
           .and_return({ auth: 'abc123' })
         post :auth,
-             {
-               params: {
-                 channel_name: "private-accountUpdate-#{account.id}",
-                 socket_id: '123',
-                 user_token: user.email
-               }
+             params: {
+               channel_name: "private-accountUpdate-#{account.id}",
+               socket_id: '123',
+               user_token: user.email
              }
         expect(response.status).to eq 200
         expect(response.body).to eq({ auth: 'abc123' }.to_json)
@@ -27,12 +25,10 @@ RSpec.describe Api::PusherController, type: :controller do
         u2 = create(:user)
         expect_any_instance_of(Pusher::Client).to_not receive(:authenticate)
         post :auth,
-             {
-               params: {
-                 channel_name: "private-accountUpdate-#{account.id}",
-                 socket_id: '123',
-                 user_token: u2.email
-               }
+             params: {
+               channel_name: "private-accountUpdate-#{account.id}",
+               socket_id: '123',
+               user_token: u2.email
              }
         expect(response.status).to eq 403
         expect(response.body).to eq({ auth: nil }.to_json)
@@ -45,12 +41,10 @@ RSpec.describe Api::PusherController, type: :controller do
           .with("private-fundingOptions-#{user.id}", '123')
           .and_return({ auth: 'abc123' })
         post :auth,
-             {
-               params: {
-                 channel_name: "private-fundingOptions-#{user.id}",
-                 socket_id: '123',
-                 user_token: user.email
-               }
+             params: {
+               channel_name: "private-fundingOptions-#{user.id}",
+               socket_id: '123',
+               user_token: user.email
              }
         expect(response.status).to eq 200
         expect(response.body).to eq({ auth: 'abc123' }.to_json)
@@ -60,12 +54,10 @@ RSpec.describe Api::PusherController, type: :controller do
         u2 = create(:user)
         expect_any_instance_of(Pusher::Client).to_not receive(:authenticate)
         post :auth,
-             {
-               params: {
-                 channel_name: "private-fundingOptions-#{user.id}",
-                 socket_id: '123',
-                 user_token: u2.email
-               }
+             params: {
+               channel_name: "private-fundingOptions-#{user.id}",
+               socket_id: '123',
+               user_token: u2.email
              }
         expect(response.status).to eq 403
         expect(response.body).to eq({ auth: nil }.to_json)
@@ -78,12 +70,10 @@ RSpec.describe Api::PusherController, type: :controller do
           .with("private-comingUp-#{user.id}", '123')
           .and_return({ auth: 'abc123' })
         post :auth,
-             {
-               params: {
-                 channel_name: "private-comingUp-#{user.id}",
-                 socket_id: '123',
-                 user_token: user.email
-               }
+             params: {
+               channel_name: "private-comingUp-#{user.id}",
+               socket_id: '123',
+               user_token: user.email
              }
         expect(response.status).to eq 200
         expect(response.body).to eq({ auth: 'abc123' }.to_json)
@@ -93,12 +83,10 @@ RSpec.describe Api::PusherController, type: :controller do
         u2 = create(:user)
         expect_any_instance_of(Pusher::Client).to_not receive(:authenticate)
         post :auth,
-             {
-               params: {
-                 channel_name: "private-comingUp-#{user.id}",
-                 socket_id: '123',
-                 user_token: u2.email
-               }
+             params: {
+               channel_name: "private-comingUp-#{user.id}",
+               socket_id: '123',
+               user_token: u2.email
              }
         expect(response.status).to eq 403
         expect(response.body).to eq({ auth: nil }.to_json)
@@ -113,12 +101,10 @@ RSpec.describe Api::PusherController, type: :controller do
           .with("private-teamFeatures-#{team.id}", '123')
           .and_return({ auth: 'abc123' })
         post :auth,
-             {
-               params: {
-                 channel_name: "private-teamFeatures-#{team.id}",
-                 socket_id: '123',
-                 user_token: user.email
-               }
+             params: {
+               channel_name: "private-teamFeatures-#{team.id}",
+               socket_id: '123',
+               user_token: user.email
              }
         expect(response.status).to eq 200
         expect(response.body).to eq({ auth: 'abc123' }.to_json)
@@ -128,12 +114,10 @@ RSpec.describe Api::PusherController, type: :controller do
         u2 = create(:user)
         expect_any_instance_of(Pusher::Client).to_not receive(:authenticate)
         post :auth,
-             {
-               params: {
-                 channel_name: "private-teamFeatures-#{team.id}",
-                 socket_id: '123',
-                 user_token: u2.email
-               }
+             params: {
+               channel_name: "private-teamFeatures-#{team.id}",
+               socket_id: '123',
+               user_token: u2.email
              }
         expect(response.status).to eq 403
         expect(response.body).to eq({ auth: nil }.to_json)
@@ -146,12 +130,10 @@ RSpec.describe Api::PusherController, type: :controller do
           .with("private-conversations-#{user.id}", '123')
           .and_return({ auth: 'abc123' })
         post :auth,
-             {
-               params: {
-                 channel_name: "private-conversations-#{user.id}",
-                 socket_id: '123',
-                 user_token: user.email
-               }
+             params: {
+               channel_name: "private-conversations-#{user.id}",
+               socket_id: '123',
+               user_token: user.email
              }
         expect(response.status).to eq 200
         expect(response.body).to eq({ auth: 'abc123' }.to_json)
@@ -161,12 +143,10 @@ RSpec.describe Api::PusherController, type: :controller do
         u2 = create(:user)
         expect_any_instance_of(Pusher::Client).to_not receive(:authenticate)
         post :auth,
-             {
-               params: {
-                 channel_name: "private-conversations-#{user.id}",
-                 socket_id: '123',
-                 user_token: u2.email
-               }
+             params: {
+               channel_name: "private-conversations-#{user.id}",
+               socket_id: '123',
+               user_token: u2.email
              }
         expect(response.status).to eq 403
         expect(response.body).to eq({ auth: nil }.to_json)
@@ -181,12 +161,10 @@ RSpec.describe Api::PusherController, type: :controller do
           .with("private-conversation-#{convo.id}", '123')
           .and_return({ auth: 'abc123' })
         post :auth,
-             {
-               params: {
-                 channel_name: "private-conversation-#{convo.id}",
-                 socket_id: '123',
-                 user_token: user.email
-               }
+             params: {
+               channel_name: "private-conversation-#{convo.id}",
+               socket_id: '123',
+               user_token: user.email
              }
         expect(response.status).to eq 200
         expect(response.body).to eq({ auth: 'abc123' }.to_json)
@@ -196,12 +174,10 @@ RSpec.describe Api::PusherController, type: :controller do
         u2 = create(:user)
         expect_any_instance_of(Pusher::Client).to_not receive(:authenticate)
         post :auth,
-             {
-               params: {
-                 channel_name: "private-conversation-#{convo.id}",
-                 socket_id: '123',
-                 user_token: u2.email
-               }
+             params: {
+               channel_name: "private-conversation-#{convo.id}",
+               socket_id: '123',
+               user_token: u2.email
              }
         expect(response.status).to eq 403
         expect(response.body).to eq({ auth: nil }.to_json)

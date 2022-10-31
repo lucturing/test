@@ -18,7 +18,7 @@ describe Mutations::DismissNotification do
     let(:ctx) { { current_user: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            ok: false,
            errors: [{ path: %w[attributes user], message: 'must be signed in' }]
          )
@@ -27,17 +27,17 @@ describe Mutations::DismissNotification do
 
   context 'with valid arguments' do
     it 'returns an error-free "ok" response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(ok: true, errors: [])
+      expect(subject.resolve(**args)).to eq OpenStruct.new(ok: true, errors: [])
     end
 
     it 'dismisses alerts related to the rollup' do
       right_about_now = Time.current.beginning_of_minute
       Timecop.freeze(right_about_now) do
-        expect { subject.resolve(args) }.to change {
-          alerts.map { |a| a.reload.dismissed_at }
-        }.from([nil, nil, nil, nil]).to(
-          [right_about_now, right_about_now, right_about_now, nil]
-        )
+        expect { subject.resolve(**args) }.to change {
+            alerts.map { |a| a.reload.dismissed_at }
+          }
+          .from([nil, nil, nil, nil])
+          .to([right_about_now, right_about_now, right_about_now, nil])
       end
     end
 
@@ -45,11 +45,12 @@ describe Mutations::DismissNotification do
       let(:args) { { id: 654_321 } }
 
       it 'returns an error response' do
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              ok: false,
              errors: [
                {
-                 path: %w[attributes pushRollup], message: 'could not be found'
+                 path: %w[attributes pushRollup],
+                 message: 'could not be found'
                }
              ]
            )
@@ -58,20 +59,23 @@ describe Mutations::DismissNotification do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<~GRAPHQL
+    let(:mutation_string) { <<~GRAPHQL }
         mutation dismissNotification($input: DismissNotificationInput!) {
           dismissNotification(input: $input) {
             ok
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { id: rollup.id } }, context: ctx
+        variables: {
+          input: {
+            id: rollup.id
+          }
+        },
+        context: ctx
       )
     end
 

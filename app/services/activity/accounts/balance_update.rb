@@ -125,7 +125,7 @@ module Activity
             if p.account.individual?
               "Your personal account's balance is under $40. Top up your account."
             else
-              "Team #{p.account.team.name.possessive} balance is under $40. Top up your account."
+              "Team #{p.account.team&.name&.possessive || ''} balance is under $40. Top up your account."
             end
 
           @push_events <<

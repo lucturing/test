@@ -45,7 +45,6 @@ describe Resolvers::ContentBlocks do
       end
 
       it 'should return the expected response' do
-        puts response.inspect
         o = OpenStruct.new(response.data['contentBlocks'][0])
         expect(o.id).to eq block.id.to_s
         expect(o.content).to eq block.content

@@ -19,7 +19,7 @@ describe Mutations::Admin::CreateContentUpdate do
     let(:ctx) { { current_admin: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            content_update: nil,
            errors: [
              { path: %w[attributes admin], message: 'must be signed in' }
@@ -30,7 +30,7 @@ describe Mutations::Admin::CreateContentUpdate do
 
   context 'with valid arguments' do
     it 'creates a content update with expected params' do
-      resp = subject.resolve(args)
+      resp = subject.resolve(**args)
       expect(resp.errors).to eq []
       expect(resp.content_update.id).to_not eq nil
       expect(resp.content_update.title).to eq 'Whats up!'
@@ -41,8 +41,7 @@ describe Mutations::Admin::CreateContentUpdate do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation adminCreateContentUpdate($input: CreateContentUpdateInput!) {
           adminCreateContentUpdate(input: $input) {
             contentUpdate {
@@ -59,13 +58,17 @@ describe Mutations::Admin::CreateContentUpdate do
           }
         }
       GRAPHQL
-    end
 
     context 'adminContentUpdate type' do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: args }, context: { current_admin: admin }
+          variables: {
+            input: args
+          },
+          context: {
+            current_admin: admin
+          }
         )
       end
 

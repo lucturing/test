@@ -174,7 +174,7 @@ describe Mutations::CreateUser do
 
           it 'stores the device_name and platform' do
             subject.resolve(
-              args.merge(
+              **args.merge(
                 { os_platform: 'android', device_name: "dave's galaxy s9000" }
               )
             )

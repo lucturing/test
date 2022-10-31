@@ -18,6 +18,7 @@ module PlaidApi
       when 'ITEM'
         handle_item_update
       end
+      record.update(processed_at: Time.current)
     end
 
     def counterparty
