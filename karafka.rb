@@ -2,7 +2,7 @@
 
 class KarafkaApp < Karafka::App
   setup do |config|
-    if ENV['SERVER_ENV'] == 'development'
+    if ENV['SERVER_ENV'].in?(%w[development test])
       config.kafka = { 'bootstrap.servers': ENV['KAFKA_URL'] }
       config.client_id = ENV['KAFKA_CLIENT_ID']
     else
