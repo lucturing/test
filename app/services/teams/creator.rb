@@ -50,7 +50,9 @@ module Teams
       end
     end
 
-    def generate_categories; end
+    def generate_categories
+      Category.generate_for_team(team)
+    end
 
     def assign_default_team_ids
       team.members.each do |user|

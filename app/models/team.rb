@@ -49,6 +49,10 @@ class Team < ApplicationRecord
 
   scope :active, -> { where(archived_at: nil) }
   scope :inactive, -> { where.not(archived_at: nil) }
+  scope :joint,
+        -> { joins(:accounts).where(accounts: { account_type: 'joint' }) }
+  scope :individual,
+        -> { joins(:accounts).where(accounts: { account_type: 'individual' }) }
 
   validates :feature_adoption_level,
             numericality: {
