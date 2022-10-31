@@ -1,13 +1,11 @@
 module Transfers
   class Filtered
-    attr_reader :user, :filter, :account
-
-    delegate :user_ids, to: :account
+    attr_reader :user, :filter, :account_ids
 
     def initialize(user:, filter:, account:)
       @user = user
       @filter = filter
-      @account = account
+      @account_ids = [*account].map(&:id)
     end
 
     def transfers
@@ -26,7 +24,7 @@ module Transfers
 
     def unprocessed_future_xfers
       Transfer.where(
-        account: account,
+        account_id: account_ids,
         creator_id: user_ids,
         status: %w[hold pending processing]
       )
@@ -35,7 +33,7 @@ module Transfers
     def completed_transfers
       ::Transfer
         .where(
-          account: account,
+          account_id: account_ids,
           creator_id: user_ids,
           status: Transfer::FAILED_STATUSES
         )
@@ -43,7 +41,7 @@ module Transfers
           ::Transfer
             .where(
               creator_id: user_ids,
-              account: account,
+              account_id: account_ids,
               status: %w[sent cleared]
             )
             .where.not(transaction_appeared_at: nil)
@@ -53,10 +51,14 @@ module Transfers
     def pending_transfers
       ::Transfer.where(
         creator_id: user_ids,
-        account: account,
+        account_id: account_ids,
         status: %w[sent],
         transaction_appeared_at: nil
       )
+    end
+
+    def user_ids
+      AccountOwnership.where(account_id: account_ids).pluck(:user_id).uniq
     end
   end
 end

@@ -2,8 +2,8 @@ require 'rails_helper'
 
 RSpec.describe PaySomeone::Query do
   let!(:user) { create :user, :with_partner }
-  let(:account) { create(:account, :miser, owners: [user, user.partner]) }
-  let(:other_account) { create(:account, owners: [user, user.partner]) }
+  let!(:account) { create(:account, :miser, owners: [user, user.partner]) }
+  let!(:other_account) { create(:account, owners: [user, user.partner]) }
   let(:filter) { 'upcoming' }
 
   subject { described_class.new(user: user, filter: filter) }
@@ -26,6 +26,7 @@ RSpec.describe PaySomeone::Query do
           account: account,
           to: account,
           creator: user,
+          status: 'hold',
           amount_in_cents: 10_000,
           completion_estimate: 5.days.from_now,
           context: PaySomeone::Query::CONTEXT
@@ -41,6 +42,7 @@ RSpec.describe PaySomeone::Query do
           creator: user,
           process_on: 1.day.from_now,
           amount_in_cents: 20_000,
+          status: 'hold',
           context: PaySomeone::Query::CONTEXT
         ).reload
       end
