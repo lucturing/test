@@ -49,6 +49,8 @@ class Team < ApplicationRecord
 
   scope :active, -> { where(archived_at: nil) }
   scope :inactive, -> { where.not(archived_at: nil) }
+  scope :with_open_accounts,
+        -> { joins(:accounts).where(accounts: { status: 'open' }) }
   scope :joint,
         -> { joins(:accounts).where(accounts: { account_type: 'joint' }) }
   scope :individual,

@@ -20,8 +20,6 @@ module Backfill
     end
 
     def backfill_categories
-      time_a = Time.current
-
       relationships.find_each do |rel|
         teams =
           Team
@@ -62,14 +60,9 @@ module Backfill
           problem_teams << team.id
         end
       end
-      time_b = Time.current
-      puts "@#@#@#@#
-      DONEZO: #{time_b - time_a} seconds
-      @#@#@#@#"
     end
 
     def update_transaction_categorization
-      time_a = Time.current
       Tran
         .includes(:category, account: { team: :categories })
         .joins(:category, account: :team)
@@ -85,9 +78,6 @@ module Backfill
           tran.update_columns(category_id: correct_cat&.id)
         end
       time_b = Time.current
-      puts "@#@#@#@#
-      DONEZO: #{time_b - time_a} seconds
-      @#@#@#@#"
     end
   end
 end

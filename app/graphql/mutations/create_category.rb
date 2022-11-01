@@ -5,11 +5,17 @@ module Mutations
     argument :name, String, required: true
     argument :grouping, String, required: true
     argument :relationship_id, ID, required: false
+    argument :team_id, ID, required: false
 
     field :category, Types::CategoryType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(name:, grouping:, relationship_id: nil)
+    attr_reader :team_id, :relationship_id
+
+    def resolve(name:, grouping:, relationship_id: nil, team_id: nil)
+      @relationship_id = relationship_id
+      @team_id = team_id
+
       unless current_user
         return(
           OpenStruct.new(
@@ -44,29 +50,14 @@ module Mutations
         )
       end
 
-      rel_id =
-        if relationship_id
-          current_user.relationships.active.find_by(id: relationship_id)
-        else
-          current_user.relationships.active.first&.id
-        end
-
-      unless rel_id
-        return(
-          OpenStruct.new(
-            category: nil,
-            errors: [error_response('user', 'must have a relationship')]
-          )
-        )
-      end
       clean_name =
         name.include?('#') ? Hashtag.from_hashtag(name) : name.downcase
-      category = Category.find_by(name: clean_name, relationship_id: rel_id)
+      pre_existing = Category.find_by(name: clean_name, team: team)
 
-      if category
+      if pre_existing
         return(
           OpenStruct.new(
-            category: category,
+            category: pre_existing,
             errors: [
               error_response('name', "already exists in #{grouping.capitalize}")
             ]
@@ -78,7 +69,6 @@ module Mutations
         Category.create(
           name: clean_name,
           grouping: grouping.downcase,
-          relationship_id: rel_id,
           custom: true
         )
 
@@ -86,6 +76,14 @@ module Mutations
         OpenStruct.new(category: category, errors: [])
       else
         OpenStruct.new(category: nil, errors: model_errors(category))
+      end
+    end
+
+    def team
+      if team_id.present?
+        Team.find_by(id: team_id)
+      elsif relationship_id.present?
+        current_user.teams.active.with_open_accounts.first
       end
     end
   end
