@@ -15,7 +15,7 @@ describe Mutations::Admin::MarkAccountClosed, :include_vault_client do
     let(:ctx) { { current_admin: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            account: nil,
            errors: [
              { path: %w[attributes admin], message: 'must be signed in' }
@@ -33,7 +33,7 @@ describe Mutations::Admin::MarkAccountClosed, :include_vault_client do
     end
 
     it 'closes the account successfully' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            account: account.reload,
            errors: []
          )

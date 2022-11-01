@@ -15,7 +15,10 @@ module Mutations
     argument :preferences, String, required: false
     argument :relationship_status, String, required: false
     argument :source_of_income, String, required: false
-    argument :ssn, String, required: false
+    argument :ssn,
+             String,
+             required: false,
+             description: 'deprecated - do not use'
     argument :team_name, String, required: false
     argument :timezone, String, required: false
     argument :seen_ftes, [String], required: false
@@ -636,15 +639,6 @@ module Mutations
       end
 
       if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
-        list = ENV['RESTRICTED_SSNS'].to_s.split(',')
-        if list.include?(args[:ssn].to_s)
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [error_response('ssn', 'Is not a valid SSN')]
-            )
-          )
-        end
       end
     end
   end

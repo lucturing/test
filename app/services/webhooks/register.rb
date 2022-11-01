@@ -35,10 +35,6 @@ module Webhooks
       wire.update
     ]
 
-    def webhook_url
-      @webhook_url ||= "https://#{ENV['HOST']}/webhooks/tp"
-    end
-
     def enroll
       ALL_EVENTS.map do |evt|
         Rails.logger.debug("Enrolling #{evt}")
@@ -46,7 +42,7 @@ module Webhooks
           resource: RESOURCE,
           data: {
             event: evt,
-            url: webhook_url,
+            url: ENV['TP_WEBHOOK_URL'],
             basic_user: ENV['TP_BASIC_UN'],
             basic_secret: ENV['TP_BASIC_PW']
           }
@@ -55,8 +51,23 @@ module Webhooks
       end
     end
 
+    def update_hooks
+      hooks = client.get(resource: RESOURCE).data.data
+      hooks.map do |hook|
+        id = hook['id']
+        client.patch(
+          resource: "#{RESOURCE}/#{id}",
+          data: {
+            url: ENV['TP_WEBHOOK_URL'],
+            basic_user: ENV['TP_BASIC_UN'],
+            basic_secret: ENV['TP_BASIC_PW']
+          }
+        )
+      end
+    end
+
     def client
-      @client ||= Vault::Client.new(context: 'fbo').adapter
+      @client ||= Vault::Client.new(context: 'fbo').treasury_adapter
     end
   end
 end

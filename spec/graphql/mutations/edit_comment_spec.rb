@@ -20,7 +20,7 @@ describe Mutations::EditComment do
     let(:ctx) { { current_user: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(args)).to eq OpenStruct.new(
+      expect(subject.resolve(**args)).to eq OpenStruct.new(
            comment: nil,
            errors: []
          )
@@ -30,12 +30,12 @@ describe Mutations::EditComment do
   context 'with valid arguments' do
     it 'edits the comment' do
       expect(comment.body).to_not eq args[:body]
-      expect { subject.resolve(args) }.to change(Comment, :count).by(0)
+      expect { subject.resolve(**args) }.to change(Comment, :count).by(0)
       expect(comment.reload.body).to eq args[:body]
     end
 
     it 'returns the comment' do
-      response = subject.resolve(args)
+      response = subject.resolve(**args)
       expect(response[:comment].class).to eq Comment
       expect(response[:comment].id).to eq args[:id]
     end

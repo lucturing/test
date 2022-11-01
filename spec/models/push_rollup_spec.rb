@@ -86,7 +86,7 @@ RSpec.describe PushRollup, type: :model do
             },
             priority: rollup.priority
           }
-          fcm = FcmAdapter.new(args)
+          fcm = FcmAdapter.new(**args)
           expect(fcm).to receive(:deliver)
           expect(FcmAdapter).to receive(:new).with(args).and_return fcm
           rollup.deliver

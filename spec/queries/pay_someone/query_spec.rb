@@ -6,7 +6,7 @@ RSpec.describe PaySomeone::Query do
   let!(:other_account) { create(:account, owners: [user, user.partner]) }
   let(:filter) { 'upcoming' }
 
-  subject { described_class.new(user: user, filter: filter) }
+  subject { described_class.new(user: user, filter: filter, account: account) }
 
   describe '#results' do
     context 'with no data' do
@@ -66,7 +66,7 @@ RSpec.describe PaySomeone::Query do
 
       context 'upcoming' do
         it 'returns the upcoming results of the pay someone query' do
-          expect(subject.results).to match_array [xfer, other_xfer]
+          expect(subject.results).to match_array [xfer]
         end
       end
 

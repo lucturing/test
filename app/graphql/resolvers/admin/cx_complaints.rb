@@ -4,23 +4,25 @@ module Resolvers
       PER_PAGE = 30
       argument :search, String, required: false
       argument :page, Integer, required: false
-      argument :user_id, ID, required: false
+      argument :ids, [ID], required: false
       argument :filter, Types::Enum::CxComplaintFilterType, required: false
 
       type Types::AdminCxComplaintPaginationType, null: true
 
-      def resolve(search: nil, page: 1, user_id: nil, filter: 'all')
+      def resolve(search: nil, page: 1, ids: nil, filter: 'all')
         unless current_admin
           return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
         end
 
-        if user_id.present?
-          user = ::User.find_by(id: user_id)
-          unless user.present?
+        if ids.present?
+          users = ::User.where(id: ids)
+
+          unless users.present?
             return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
           end
 
-          complaints = user.cx_complaints
+          complaints = ::CxComplaint.where(requester_id: users.map { |u| u.id })
+
           return(
             OpenStruct.new(
               complaints:

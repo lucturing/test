@@ -9,12 +9,10 @@ RSpec.describe Api::AccountsController, type: :controller do
     it 'returns the expected response if the user has no accounts' do
       user2 = create(:user, pfm_user: create(:pfm_user))
       get :index,
-          {
-            params: {
-              client_id: api_client.client_id,
-              client_secret: api_client.client_secret,
-              user_token: user2.email
-            }
+          params: {
+            client_id: api_client.client_id,
+            client_secret: api_client.client_secret,
+            user_token: user2.email
           }
       expect(response.status).to eq 200
       expect(response.body).to eq({ accounts: [] }.to_json)
@@ -22,12 +20,10 @@ RSpec.describe Api::AccountsController, type: :controller do
 
     it 'returns the expected response if the user has accounts' do
       get :index,
-          {
-            params: {
-              client_id: api_client.client_id,
-              client_secret: api_client.client_secret,
-              user_token: user.email
-            }
+          params: {
+            client_id: api_client.client_id,
+            client_secret: api_client.client_secret,
+            user_token: user.email
           }
       expect(response.status).to eq 200
       expect(response.body).to eq(
@@ -49,13 +45,11 @@ RSpec.describe Api::AccountsController, type: :controller do
   describe 'GET #show' do
     it 'returns the expected data' do
       get :show,
-          {
-            params: {
-              client_id: api_client.client_id,
-              client_secret: api_client.client_secret,
-              user_token: user.email,
-              id: account.id
-            }
+          params: {
+            client_id: api_client.client_id,
+            client_secret: api_client.client_secret,
+            user_token: user.email,
+            id: account.id
           }
       expect(response.status).to eq 200
       expect(response.body).to eq(

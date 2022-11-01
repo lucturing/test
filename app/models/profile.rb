@@ -46,7 +46,7 @@ class Profile < ApplicationRecord
   MAX_STREET_LENGTH = 35
   MAX_EMAIL_LENGTH = 50
 
-  encrypt_with_public_key :ssn, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
+  # encrypt_with_public_key :ssn, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
   belongs_to :user
   has_many :decryption_logs, as: :source
   has_one :avatar,

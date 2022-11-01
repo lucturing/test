@@ -33,7 +33,7 @@ describe Mutations::CreateBill do
       let(:ctx) { { current_user: nil } }
 
       it 'returns an empty response' do
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              bill: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
@@ -45,14 +45,14 @@ describe Mutations::CreateBill do
 
     context 'with a logged in user' do
       it 'returns the expected bill if valid and persisted' do
-        resp = subject.resolve(args)
+        resp = subject.resolve(**args)
         expect(resp.bill).to_not be_nil
         expect(resp.bill.bill_reserve).to be_present
         expect(resp.errors).to be_empty
       end
 
       it 'allows a zero dollar bill to get created' do
-        resp = subject.resolve(args.merge(amount_in_cents: 0))
+        resp = subject.resolve(**args.merge(amount_in_cents: 0))
         expect(resp.bill).to_not be_nil
         expect(resp.bill.bill_payments).to_not be_empty
         expect(resp.errors).to be_empty
@@ -61,7 +61,7 @@ describe Mutations::CreateBill do
       it 'returns formatted errors if theyre present' do
         args2 = args
         args2[:day_one] = 32
-        resp = subject.resolve(args2)
+        resp = subject.resolve(**args2)
         expect(resp.bill).to eq nil
         expect(resp.errors).to eq [
              {
@@ -75,7 +75,7 @@ describe Mutations::CreateBill do
         tx = create(:tran, account: account)
         args2 = args
         args[:original_trans_id] = tx.id
-        resp = subject.resolve(args2)
+        resp = subject.resolve(**args2)
         expect(resp.bill.source).to eq tx
         expect(resp.errors).to eq []
         expect(resp.source_tx).to eq tx

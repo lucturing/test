@@ -6,7 +6,7 @@ RSpec.describe Mailers::WireMailerJob, type: :job do
   let(:account) { user.accounts.first }
   let(:xfer) { create :transfer, :wire, creator: user, account: account }
   let(:params) { { transfer_id: xfer.id, event: event } }
-  let(:perform) { described_class.new.perform(params) }
+  let(:perform) { described_class.new.perform(**params) }
   let(:event) { :wire_created }
 
   it 'enqueues the job' do

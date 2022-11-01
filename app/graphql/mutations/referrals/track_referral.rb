@@ -12,6 +12,7 @@ module Mutations
       field :referrer_name, String, null: true
       field :referral_token, String, null: true
       field :referred_amount_in_cents, Integer, null: true
+      field :referrer_type, String, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(slug: nil)
@@ -34,6 +35,7 @@ module Mutations
               referrer_name: nil,
               referral_token: nil,
               referred_amount_in_cents: nil,
+              referrer_type: nil,
               errors: [error_response(:referral_link, 'Could not be found')]
             )
           )
@@ -45,6 +47,7 @@ module Mutations
               referrer_name: nil,
               referral_token: nil,
               referred_amount_in_cents: nil,
+              referrer_type: nil,
               errors: [error_response(:referral_link, 'Is invalid')]
             )
           )
@@ -58,6 +61,7 @@ module Mutations
               referral_token: existing_log.token,
               referred_amount_in_cents:
                 existing_log.referral_offer.referred_payout_in_cents,
+              referrer_type: owner.class.to_s,
               errors: []
             )
           )
@@ -77,6 +81,7 @@ module Mutations
             referral_token: log.token,
             referred_amount_in_cents:
               link.referral_offer.referred_payout_in_cents,
+            referrer_type: log.referral_link.owner&.class.to_s,
             errors: []
           )
         else
@@ -84,6 +89,7 @@ module Mutations
             referrer_name: nil,
             referral_token: nil,
             referred_amount_in_cents: nil,
+            referrer_type: nil,
             errors: [error_response(:referral_link, 'Something went wrong')]
           )
         end

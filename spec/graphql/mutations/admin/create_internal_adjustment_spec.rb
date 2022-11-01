@@ -28,7 +28,7 @@ describe Mutations::Admin::CreateInternalAdjustment do
     context 'without an authenticated admin' do
       it 'returns an error' do
         ctx.update(current_admin: nil)
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              internal_adjustment: nil,
              errors: [path: %w[attributes admin], message: 'must be signed in']
            )
@@ -40,7 +40,7 @@ describe Mutations::Admin::CreateInternalAdjustment do
 
       it 'requires args' do
         expect { subject.resolve }.to raise_error ArgumentError
-        expect { subject.resolve(args) }.to_not raise_error
+        expect { subject.resolve(**args) }.to_not raise_error
       end
 
       it 'returns an error if the account cannot be found' do
@@ -61,7 +61,7 @@ describe Mutations::Admin::CreateInternalAdjustment do
 
       it 'returns an error if a negative amount is received' do
         args.update(amount_in_cents: -3000)
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              internal_adjustment: nil,
              errors: [
                path: %w[attributes amount],
@@ -72,7 +72,7 @@ describe Mutations::Admin::CreateInternalAdjustment do
 
       it 'returns an error if the account is closed' do
         account.update(closed_at: 1.days.ago)
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              internal_adjustment: nil,
              errors: [
                path: %w[attributes account],
@@ -84,7 +84,7 @@ describe Mutations::Admin::CreateInternalAdjustment do
       context 'internal account cannot be found' do
         let!(:internal_account) { {} }
         it 'returns an error' do
-          expect(subject.resolve(args)).to eq OpenStruct.new(
+          expect(subject.resolve(**args)).to eq OpenStruct.new(
                internal_adjustment: nil,
                errors: [
                  path: %w[attributes internalAccount],
@@ -96,7 +96,7 @@ describe Mutations::Admin::CreateInternalAdjustment do
 
       it 'returns an error both accounts dont have the same bank client' do
         account.update(bank_client: 'pokemon')
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
              internal_adjustment: nil,
              errors: [
                path: %w[attributes incompatible],

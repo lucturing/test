@@ -47,14 +47,14 @@ describe Mutations::CreateManualCounterparty do
     it 'requires arguments' do
       expect { subject.resolve }.to raise_error ArgumentError
       treasury_success
-      expect { subject.resolve(params) }.to_not raise_error
+      expect { subject.resolve(**params) }.to_not raise_error
     end
 
     it 'returns an error response if the user isnt signed in' do
       response =
         described_class
           .new(object: nil, field: nil, context: {})
-          .resolve(params)
+          .resolve(**params)
       expect(response.counterparty).to eq nil
       expect(response.errors).to eq [
            { path: %w[attributes user], message: 'must be signed in' }
@@ -62,7 +62,7 @@ describe Mutations::CreateManualCounterparty do
     end
 
     it 'returns the expected error for a bad email' do
-      r = subject.resolve(params.merge(email: 'badbad.com'))
+      r = subject.resolve(**params.merge(email: 'badbad.com'))
       expect(r.counterparty).to eq nil
       expect(r.errors).to eq [
            { path: %w[attributes email], message: 'Email must be valid' }
@@ -70,7 +70,7 @@ describe Mutations::CreateManualCounterparty do
     end
 
     it 'returns the expected error for a bad account number' do
-      r = subject.resolve(params.merge(account_number: ''))
+      r = subject.resolve(**params.merge(account_number: ''))
       expect(r.counterparty).to eq nil
       expect(r.errors).to eq [
            {
@@ -81,7 +81,7 @@ describe Mutations::CreateManualCounterparty do
     end
 
     it 'returns the expected error for a missing routing number' do
-      r = subject.resolve(params.merge(routing_number: ''))
+      r = subject.resolve(**params.merge(routing_number: ''))
       expect(r.counterparty).to eq nil
       expect(r.errors).to eq [
            {
@@ -92,7 +92,7 @@ describe Mutations::CreateManualCounterparty do
     end
 
     it 'returns the expected error for a bad routing number' do
-      r = subject.resolve(params.merge(routing_number: '123123'))
+      r = subject.resolve(**params.merge(routing_number: '123123'))
       expect(r.counterparty).to eq nil
       expect(r.errors).to eq [
            {
@@ -108,7 +108,7 @@ describe Mutations::CreateManualCounterparty do
         before { treasury_success }
 
         it 'returns the counterparties with expected attributes' do
-          response = subject.resolve(params)
+          response = subject.resolve(**params)
           expect(response.errors).to eq []
           c = response.counterparty
           expect(c.persisted?).to be true
@@ -124,7 +124,7 @@ describe Mutations::CreateManualCounterparty do
         before { treasury_failure }
 
         it 'returns the eror' do
-          response = subject.resolve(params)
+          response = subject.resolve(**params)
           expect(response.counterparty).to eq nil
           expect(response.errors).to eq [
                {
@@ -154,7 +154,7 @@ describe Mutations::CreateManualCounterparty do
 
       it 'returns the counterparties with expected attributes' do
         VCR.use_cassette('lob/deliverable_address') do
-          response = subject.resolve(params)
+          response = subject.resolve(**params)
           expect(response.errors).to eq []
           c = response.counterparty
           expect(c.persisted?).to be true
@@ -194,7 +194,7 @@ describe Mutations::CreateManualCounterparty do
       before { treasury_success }
 
       it 'returns the counterparties with expected attributes' do
-        response = subject.resolve(params)
+        response = subject.resolve(**params)
         expect(response.errors).to eq []
         c = response.counterparty
 
@@ -219,7 +219,7 @@ describe Mutations::CreateManualCounterparty do
       before { treasury_failure }
 
       it 'returns the error' do
-        response = subject.resolve(params)
+        response = subject.resolve(**params)
         expect(response.counterparty).to eq nil
         expect(response.errors).to eq [
              {

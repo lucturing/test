@@ -1,3 +1,5 @@
+### DEPRECATED ###
+##################
 module Resolvers
   class TransfersIndexView < BaseResolver
     argument :filter,

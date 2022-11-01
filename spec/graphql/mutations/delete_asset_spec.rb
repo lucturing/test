@@ -96,7 +96,6 @@ describe Mutations::DeleteAsset do
     end
 
     it 'should return the expected response' do
-      puts response.inspect
       expect(response.data).to eq(
         'deleteAsset' => {
           'parent' => {
