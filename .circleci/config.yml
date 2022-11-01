@@ -19,11 +19,12 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Install pkg-config
-          command: sudo apt-get install pkg-config
-      - run:
           name: Install bundler
           command: gem install bundler
+
+      - run:
+          name: Install pkg-config
+          command: sudo apt-get update; sudo apt-get install pkg-config
 
       - run:
           name: Bundle Install
