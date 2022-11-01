@@ -24,7 +24,7 @@ jobs:
 
       - run:
           name: Install pkg-config & imagemagick
-          command: sudo apt-get update; sudo apt-get install imagemagick pkg-config
+          command: sudo apt-get update; sudo apt-get install libmagick++-dev pkg-config
 
       - run:
           name: Bundle Install
