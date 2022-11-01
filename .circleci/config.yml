@@ -23,8 +23,8 @@ jobs:
           command: gem install bundler
 
       - run:
-          name: Install pkg-config
-          command: sudo apt-get update; sudo apt-get install libmagickcore-6.q16-6 pkg-config
+          name: Install pkg-config & imagemagick
+          command: sudo apt-get update; sudo apt-get install imagemagick pkg-config
 
       - run:
           name: Bundle Install
