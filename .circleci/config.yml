@@ -24,7 +24,7 @@ jobs:
 
       - run:
           name: Install pkg-config
-          command: sudo apt-get update; sudo apt-get install pkg-config
+          command: sudo apt-get update; sudo apt-get install libmagickcore-6.q16-6 pkg-config
 
       - run:
           name: Bundle Install
