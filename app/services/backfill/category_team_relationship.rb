@@ -17,16 +17,12 @@ module Backfill
     def process
       backfill_categories
       update_transaction_categorization
+      update_rules
     end
 
     def backfill_categories
       relationships.find_each do |rel|
-        teams =
-          Team
-            .active
-            .joins(:members, :accounts)
-            .where(members: { id: rel.user_ids })
-            .where(accounts: { status: 'open' })
+        teams = valid_teams.where(members: { id: rel.user_ids })
         team_id = teams.joint.last&.id || teams.last&.id
         next if team_id.nil?
 
@@ -77,7 +73,46 @@ module Backfill
           end
           tran.update_columns(category_id: correct_cat&.id)
         end
-      time_b = Time.current
+    end
+
+    def update_rules
+      Rule
+        .where(rule_type: 'category', deleted_at: nil)
+        .find_each do |rule|
+          accounts = rule.accounts.includes(:team).open
+          next if accounts.blank?
+
+          original_category = rule.result_object
+
+          if original_category.blank?
+            # Bad rule, go away
+            rule.update(deleted_at: Time.current)
+            next
+          end
+
+          team = accounts.first.team
+          next if original_category.team == team
+
+          new_category =
+            team.categories.find_by(
+              name: original_category.name,
+              grouping: original_category.grouping
+            )
+
+          next if new_category.blank?
+
+          rule.update(effect: { category_id: new_category.id })
+        end
+    end
+
+    private
+
+    def valid_teams
+      @valid_teams ||=
+        Team
+          .active
+          .joins(:members, :accounts)
+          .where(accounts: { status: 'open' })
     end
   end
 end
