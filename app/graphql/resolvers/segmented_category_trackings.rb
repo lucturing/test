@@ -7,13 +7,16 @@ module Resolvers
 
     type Types::CategoryTrackingsFilteredView, null: true
 
-    # Category trackings also need to take a team ID
-    # Need to update trackings to exist for only one team/both teams?
-    # Check to make sure trackings one one team exist for both
     def resolve(team_id: nil)
       return OpenStruct.new(id: nil, month: [], week: []) unless current_user
+      team =
+        if team_id.present?
+          current_user.teams.active.with_open_accounts.find_by(id: team_id)
+        else
+          current_user.teams.active.with_open_accounts.first
+        end
 
-      ids = Category.for_user(current_user).pluck(:id)
+      ids = team.categories.pluck(:id)
       OpenStruct.new(
         id: SecureRandom.hex,
         month: CategoryTracking.where(scope: 'month', category_id: ids),

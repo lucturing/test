@@ -4,8 +4,9 @@ module Resolvers
       type [Types::CategoryTrackingType], null: true
 
       argument :user_id, ID, required: true
+      argument :team_id, ID, required: false
 
-      def resolve(user_id:)
+      def resolve(user_id:, team_id: nil)
         return ::CategoryTracking.none unless current_admin && user_id
         AdminLog.create(
           action: 'Resolvers::Admin::AdminCategoryTrackings',
@@ -19,10 +20,16 @@ module Resolvers
         )
 
         user = ::User.find_by(id: user_id)
+        category_ids =
+          if team_id.present?
+            Category.where(team_id: team_id).pluck(:id)
+          else
+            Category.for_user(user).pluck(:id)
+          end
 
         CategoryTracking.where(
           creator_id: [user.id, user.partner&.id].compact,
-          category_id: Category.for_user(user).pluck(:id)
+          category_id: category_ids
         )
       end
     end

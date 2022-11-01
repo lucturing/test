@@ -68,6 +68,7 @@ class Category < ApplicationRecord
 
   belongs_to :relationship, optional: true
   belongs_to :team, optional: true
+  has_many :accounts, through: :team
 
   before_create :ensure_hashtag
   before_save :ensure_hashtag
