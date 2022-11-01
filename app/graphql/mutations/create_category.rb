@@ -10,10 +10,9 @@ module Mutations
     field :category, Types::CategoryType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    attr_reader :team_id, :relationship_id
+    attr_reader :team_id
 
     def resolve(name:, grouping:, relationship_id: nil, team_id: nil)
-      @relationship_id = relationship_id
       @team_id = team_id
 
       unless current_user
@@ -78,6 +77,7 @@ module Mutations
         Category.create(
           name: clean_name,
           grouping: grouping.downcase,
+          team: team,
           custom: true
         )
 
@@ -91,7 +91,7 @@ module Mutations
     def team
       if team_id.present?
         current_user.teams.active.with_open_accounts.find_by(id: team_id)
-      elsif relationship_id.present?
+      else
         current_user.teams.active.with_open_accounts.first
       end
     end
