@@ -2,8 +2,9 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateCategory do
-  let(:user) { create(:user) }
-  let(:partner) { create(:user) }
+  let!(:account) { create :account, owners: [user, partner] }
+  let(:user) { create(:user, :with_partner) }
+  let(:partner) { user.partner }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -56,18 +57,14 @@ describe Mutations::CreateCategory do
            )
       end
 
-      it 'expects the provided relationship id to exist for the user' do
-        rel2 = create(:relationship)
+      it 'expects the provided team id to exist for the user' do
+        team2 = create(:team)
         expect(
-          subject.resolve(
-            name: 'test', grouping: 'spend', relationship_id: rel2.id
-          )
+          subject.resolve(name: 'test', grouping: 'spend', team_id: team2.id)
         ).to eq OpenStruct.new(
              category: nil,
              errors: [
-               {
-                 path: %w[attributes user], message: 'must have a relationship'
-               }
+               { path: %w[attributes team], message: 'could not be found' }
              ]
            )
       end
@@ -75,7 +72,9 @@ describe Mutations::CreateCategory do
       it 'wont create a duplicate category' do
         cat =
           Category.create!(
-            name: 'test', grouping: 'spend', relationship_id: rel.id
+            name: 'test',
+            grouping: 'spend',
+            relationship_id: rel.id
           )
         expect(
           subject.resolve(name: 'test', grouping: 'spend')
@@ -112,8 +111,7 @@ describe Mutations::CreateCategory do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createCategory($input: CreateCategoryInput!) {
         createCategory(input: $input) {
           category {
@@ -132,12 +130,17 @@ describe Mutations::CreateCategory do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { name: 'test', grouping: 'spend' } }, context: ctx
+        variables: {
+          input: {
+            name: 'test',
+            grouping: 'spend'
+          }
+        },
+        context: ctx
       )
     end
 

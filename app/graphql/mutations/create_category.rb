@@ -50,6 +50,15 @@ module Mutations
         )
       end
 
+      unless team.present?
+        return(
+          OpenStruct.new(
+            category: nil,
+            errors: [error_response('team', 'could not be found')]
+          )
+        )
+      end
+
       clean_name =
         name.include?('#') ? Hashtag.from_hashtag(name) : name.downcase
       pre_existing = Category.find_by(name: clean_name, team: team)
@@ -81,7 +90,7 @@ module Mutations
 
     def team
       if team_id.present?
-        Team.find_by(id: team_id)
+        current_user.teams.active.with_open_accounts.find_by(id: team_id)
       elsif relationship_id.present?
         current_user.teams.active.with_open_accounts.first
       end
