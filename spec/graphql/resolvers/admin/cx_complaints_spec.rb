@@ -123,7 +123,7 @@ describe Resolvers::Admin::CxComplaints do
       end
 
       it 'returns complaints for a given user if user_id present' do
-        expect(subject.resolve(user_id: brick.id)).to eq OpenStruct.new(
+        expect(subject.resolve(ids: [brick.id])).to eq OpenStruct.new(
              complaints: brick.cx_complaints,
              page_count: 1
            )
