@@ -29,7 +29,7 @@ module Mutations
         end
       end
 
-      category = Category.for_user(curren_user).find_by(id: id)
+      category = Category.for_user(current_user).find_by(id: id)
       unless category
         return(
           OpenStruct.new(

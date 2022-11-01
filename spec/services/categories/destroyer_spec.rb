@@ -36,16 +36,17 @@ RSpec.describe Categories::Destroyer do
       expect(matching_trans.category).to eq custom
       expect(not_matching_trans.category).to eq category
       subject.process
-      expect(matching_trans.reload.category).to eq user.categories.find_by(
-           name: Team::DEFAULT_CATEGORY
-         )
+      expect(matching_trans.reload.category).to eq Category
+           .for_user(user)
+           .find_by(name: Team::DEFAULT_CATEGORY)
       expect(not_matching_trans.reload.category).to eq category
     end
 
     it 'deletes the category object' do
-      expect { subject.process }.to change(user.categories.custom, :count).by(
-        -1
-      )
+      expect { subject.process }.to change(
+        Category.for_user(user).custom,
+        :count
+      ).by(-1)
       expect(Category.find_by(id: custom.id)).to eq nil
     end
   end

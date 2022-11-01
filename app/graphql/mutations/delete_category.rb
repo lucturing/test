@@ -46,11 +46,7 @@ module Mutations
     end
 
     def category
-      category =
-        Category
-          .where(id: id, relationship_id: current_user.relationships.map(&:id))
-          .or(Category.where(id: id, team_id: current_user.teams.pluck(:id)))
-          .first
+      @category ||= Category.for_user(current_user).find_by(id: id)
     end
   end
 end

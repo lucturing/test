@@ -76,7 +76,7 @@ describe Mutations::EditCategory do
 
       it 'returns the correct error when editing a non custom' do
         expect(
-          subject.resolve(id: user.categories.first, name: 'nope')
+          subject.resolve(id: Category.for_user(user).first, name: 'nope')
         ).to eq OpenStruct.new(
              category: nil,
              errors: [{ path: %w[attributes id], message: "can't be edited" }]

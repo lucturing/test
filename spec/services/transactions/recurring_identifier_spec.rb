@@ -7,7 +7,9 @@ RSpec.describe Transactions::RecurringIdentifier do
   let!(:rel) do
     Relationship.create_couple(user: user, partner: account.users.last)
   end
-  let!(:category) { rel.categories.find_or_create_by(name: 'utilities') }
+  let!(:category) do
+    account.team.categories.find_or_create_by(name: 'utilities')
+  end
 
   let!(:tx1) do
     create(

@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::SegmentedCategoryTrackings do
   let(:user) { create :user, :with_account }
   let(:context) { { current_user: user } }
-  let(:category) { user.categories.spend.first }
+  let(:category) { Category.for_user(user).spend.first }
   let!(:month_tracking) do
     category.category_trackings.create(
       creator: user,

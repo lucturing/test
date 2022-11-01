@@ -36,7 +36,7 @@ describe Mutations::DeleteCategory do
 
       it 'wont delete a system category' do
         expect(
-          subject.resolve(id: user.categories.not_custom.first.id)
+          subject.resolve(id: Category.for_user(user).not_custom.first.id)
         ).to eq OpenStruct.new(
              ok: false,
              errors: [{ path: %w[attributes id], message: "can't be removed" }]

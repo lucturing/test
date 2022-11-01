@@ -4,7 +4,8 @@ RSpec.describe Budgets::Tracking do
   let(:account) { create(:account) }
   let!(:rel) do
     Relationship.create_couple(
-      user: account.users.first, partner: account.users.last
+      user: account.users.first,
+      partner: account.users.last
     )
   end
   let(:user) { account.users.first }
@@ -20,18 +21,26 @@ RSpec.describe Budgets::Tracking do
       range_start: range_start,
       range_end: range_end,
       grouping: 'spend',
-      appended_opts: { frequency: frequency }
+      appended_opts: {
+        frequency: frequency
+      }
     )
   end
 
   describe '#data' do
     before do
-      @category = user.categories.spend.last
+      @category = Category.for_user(user).spend.last
       @category.category_trackings.create(
-        scope: 'month', amount_in_cents: 100, creator: user, last_editor: user
+        scope: 'month',
+        amount_in_cents: 100,
+        creator: user,
+        last_editor: user
       )
       @category.category_trackings.create(
-        scope: 'week', amount_in_cents: 150, creator: user, last_editor: user
+        scope: 'week',
+        amount_in_cents: 150,
+        creator: user,
+        last_editor: user
       )
     end
 

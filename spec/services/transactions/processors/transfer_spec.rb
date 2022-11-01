@@ -48,7 +48,9 @@ RSpec.describe Transactions::Processors::Transfer do
       recurring_transfer_id: nil
     )
   end
-  let(:other_expense_cat) { user.categories.find_by(name: 'other expense') }
+  let(:other_expense_cat) do
+    Category.for_user(user).find_by(name: 'other expense')
+  end
   let(:tx) do
     create(
       :tran,
@@ -59,7 +61,7 @@ RSpec.describe Transactions::Processors::Transfer do
     )
   end
 
-  let(:transfer_cat) { user.categories.find_by(name: 'transfer') }
+  let(:transfer_cat) { Category.for_user(user).find_by(name: 'transfer') }
 
   let(:subject) { described_class.new(category: nil, tx: tx) }
 
