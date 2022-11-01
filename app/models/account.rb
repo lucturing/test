@@ -97,6 +97,9 @@ class Account < ApplicationRecord
 
   DEFAULT_INTEREST_RATE = 0.0039 # 0.39%
   DD_TIER_INTEREST_RATE = 0.0156 # 1.56%
+  JOINT_TYPE = 'joint'
+  INDIVIDUAL_TYPE = 'individual'
+  ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
@@ -196,7 +199,7 @@ class Account < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
-  scope :individual, -> { where(account_type: 'individual') }
+  scope :individual, -> { where(account_type: INDIVIDUAL_TYPE) }
 
   scope :needs_funding,
         -> {
@@ -265,11 +268,11 @@ class Account < ApplicationRecord
   end
 
   def individual?
-    account_type == 'individual'
+    account_type == INDIVIDUAL
   end
 
   def joint?
-    account_type == 'joint'
+    account_type == JOINT_TYPE
   end
 
   def tp_data(force_refresh: false)

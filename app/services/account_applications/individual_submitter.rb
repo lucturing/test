@@ -73,7 +73,7 @@ module AccountApplications
           skip_notifications: skip_notifications,
           automatically_issue_cards: automatically_issue_cards,
           idempotency_key: @override_ikey ? nil : SecureRandom.hex,
-          account_type: 'individual'
+          account_type: Account::INDIVIDUAL_TYPE
         )
     end
 

@@ -38,7 +38,7 @@ RSpec.describe Categories::Destroyer do
       subject.process
       expect(matching_trans.reload.category).to eq Category
            .for_user(user)
-           .find_by(name: Team::DEFAULT_CATEGORY)
+           .find_by(name: Tran::DEFAULT_CATEGORY)
       expect(not_matching_trans.reload.category).to eq category
     end
 

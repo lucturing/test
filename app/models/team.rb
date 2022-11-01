@@ -23,7 +23,6 @@
 #  fk_rails_...  (creator_id => users.id)
 #
 class Team < ApplicationRecord
-  DEFAULT_CATEGORY = 'other expense'
   include Migratable
   GROUP_TYPES = { INDIVIDUAL: 'individual', COUPLE: 'couple' }.freeze
 
@@ -52,9 +51,21 @@ class Team < ApplicationRecord
   scope :with_open_accounts,
         -> { joins(:accounts).where(accounts: { status: 'open' }) }
   scope :joint,
-        -> { joins(:accounts).where(accounts: { account_type: 'joint' }) }
+        -> {
+          joins(:accounts).where(
+            accounts: {
+              account_type: Account::JOINT_TYPE
+            }
+          )
+        }
   scope :individual,
-        -> { joins(:accounts).where(accounts: { account_type: 'individual' }) }
+        -> {
+          joins(:accounts).where(
+            accounts: {
+              account_type: Account::INDIVIDUAL_TYPE
+            }
+          )
+        }
 
   validates :feature_adoption_level,
             numericality: {
@@ -72,7 +83,12 @@ class Team < ApplicationRecord
   end
 
   def default_category
-    categories.find_or_create_by(name: DEFAULT_CATEGORY)
+    @default_category ||=
+      begin
+        categories.create_or_find_by!(name: Tran::DEFAULT_CATEGORY)
+      rescue ActiveRecord::RecordNotUnique
+        categories.find_by(name: Tran::DEFAULT_CATEGORY)
+      end
   end
 
   def instrument_update

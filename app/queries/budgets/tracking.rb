@@ -66,9 +66,10 @@ module Budgets
     def categories
       @categories ||=
         if account.present?
-          account.team&.categories || []
+          account.team&.categories || Category.none
         else
-          user.teams.active.with_open_accounts.first&.categories || []
+          user.teams.active.with_open_accounts.first&.categories ||
+            Category.none
         end
     end
 

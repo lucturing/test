@@ -42,16 +42,11 @@ module Teams
       if team.save
         team.members << members if members.present?
         team.accounts << accounts if accounts.present?
-        generate_categories
         true
       else
         errors << team.errors.messages
         false
       end
-    end
-
-    def generate_categories
-      Category.generate_for_team(team)
     end
 
     def assign_default_team_ids
