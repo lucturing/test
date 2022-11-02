@@ -104,7 +104,7 @@ module Mutations
       if relationship_id.present?
         current_user.relationships.active.find_by(id: relationship_id)
       else
-        current_user.relationships.active.first&.id
+        current_user.relationships.active.first
       end
     end
 
