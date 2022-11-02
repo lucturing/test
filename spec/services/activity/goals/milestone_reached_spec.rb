@@ -63,7 +63,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
     "Congrats Team #{user_team.name} you're super savers! 👏"
   end
   let(:joint_push_body) do
-    "You & #{partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
+    "You & #{partner.first_name} have saved #{goal.funded_perc}% of your #{goal.nickname} goal."
   end
 
   let(:subject) { described_class.new(activity_event: event) }
@@ -116,7 +116,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
         partners = [partner, third_partner]
 
         expect(subject.push_body).to eq(
-          "You, #{partner.first_name} & #{third_partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
+          "You, #{partner.first_name} & #{third_partner.first_name} have saved #{goal.funded_perc}% of your #{goal.nickname} goal."
         )
       end
     end
@@ -132,7 +132,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
         partners = [partner, third_partner, fourth_partner]
 
         expect(subject.push_body).to eq(
-          "You, #{partner.first_name}, #{third_partner.first_name} & #{fourth_partner.first_name} have saved #{goal.funded_perc} of your #{goal.nickname} goal."
+          "You, #{partner.first_name}, #{third_partner.first_name} & #{fourth_partner.first_name} have saved #{goal.funded_perc}% of your #{goal.nickname} goal."
         )
       end
     end
