@@ -83,12 +83,11 @@ class Team < ApplicationRecord
   end
 
   def default_category
-    @default_category ||=
-      begin
-        categories.create_or_find_by!(name: Tran::DEFAULT_CATEGORY)
-      rescue ActiveRecord::RecordNotUnique
-        categories.find_by(name: Tran::DEFAULT_CATEGORY)
-      end
+    @default_category ||= new_or_existing_category(name: Tran::DEFAULT_CATEGORY)
+  end
+
+  def new_or_existing_category(params)
+    Category.create_new_or_find_existing(params.merge(team: self))
   end
 
   def instrument_update

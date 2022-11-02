@@ -49,7 +49,7 @@ module Backfill
                     name: n
                   )
                 rescue ActiveRecord::RecordNotUnique
-                  team.categories.find_by(name: n)
+                  team.new_or_existing_category(name: n)
                 end
           end
         if teams.map { |t| t.categories.count }.uniq.length != 1
@@ -66,7 +66,7 @@ module Backfill
         .where(accounts: { status: 'open' })
         .find_each do |tran|
           name = tran.category.name
-          correct_cat = tran.account.team.categories.find_by(name: name)
+          correct_cat = tran.account.team.new_or_existing_category(name: name)
           if correct_cat.nil?
             problem_teams << tran.id
             next
@@ -94,7 +94,7 @@ module Backfill
           next if original_category.team == team
 
           new_category =
-            team.categories.find_by(
+            team.new_or_existing_category(
               name: original_category.name,
               grouping: original_category.grouping
             )

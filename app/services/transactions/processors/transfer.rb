@@ -9,7 +9,7 @@ module Transactions
         @tx = tx
         @category =
           category ||
-            tx.account.team.categories.find_by(
+            tx.account.team.new_or_existing_category(
               name: ::Transactions::Enricher::TRANSFER_CAT_NAME
             )
         @transfer = tx.transfer
@@ -43,9 +43,11 @@ module Transactions
       def usable_category
         return tx.category if tx.category_editor_id
         if transfer.check?
-          tx.account.team.categories.find_by(name: 'other expense') || category
+          tx.account.team.new_or_existing_category(name: 'other expense') ||
+            category
         elsif is_interest?
-          tx.account.team.categories.find_by(name: 'other income') || category
+          tx.account.team.new_or_existing_category(name: 'other income') ||
+            category
         else
           category
         end

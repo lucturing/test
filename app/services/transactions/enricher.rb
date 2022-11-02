@@ -15,16 +15,22 @@ module Transactions
       @account = account
     end
 
+    def team
+      @team ||= account.team
+    end
+
     def categories
-      @categories ||= account.team.categories
+      @categories ||= team.categories
     end
 
     def transfer_category
-      @transfer_category ||= categories.find_by(name: TRANSFER_CAT_NAME)
+      @transfer_category ||=
+        team.new_or_existing_category(name: TRANSFER_CAT_NAME)
     end
 
     def other_income_category
-      @other_income_category ||= categories.find_by(name: OTHER_INCOME_CAT_NAME)
+      @other_income_category ||=
+        team.new_or_existing_category(name: OTHER_INCOME_CAT_NAME)
     end
 
     def process
@@ -134,9 +140,13 @@ module Transactions
         next unless to_update
 
         new_category =
-          categories.select do |cat|
-            cat.name.downcase == t_data.category.downcase
-          end.first || to_update.category
+          if Category::DEFAULT_CATEGORY_NAMES.include?(t_data.category.downcase)
+            # If category is one of our system defaults, find or create it
+            team.new_or_existing_category(name: t_data.category.downcase)
+          else
+            # If category is NOT one of our system defaults, just use what's already there
+            to_update.category
+          end
 
         new_name =
           if to_update.name_editor_id.present?

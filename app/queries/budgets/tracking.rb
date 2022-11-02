@@ -68,8 +68,10 @@ module Budgets
         if account.present?
           account.team&.categories || Category.none
         else
-          user.teams.active.with_open_accounts.first&.categories ||
-            Category.none
+          # TODO: revert to commented-out code once final migrations have been run
+          user.relationships.active.first&.categories || Category.none
+          # user.teams.active.with_open_accounts.first&.categories ||
+          #   Category.none
         end
     end
 

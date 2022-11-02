@@ -64,6 +64,8 @@ class Category < ApplicationRecord
     transfer: %w[transfer]
   }
 
+  DEFAULT_CATEGORY_NAMES = SOURCE_CATEGORIES.values.flatten.freeze
+
   has_many :category_trackings
 
   belongs_to :relationship, optional: true
@@ -105,6 +107,20 @@ class Category < ApplicationRecord
           next
         end
       end
+    end
+  end
+
+  def self.grouping_for_category_name(name)
+    Category::SOURCE_CATEGORIES.find { |(k, v)| name.in?(v) }&.first || :spend
+  end
+
+  def self.create_new_or_find_existing(params)
+    begin
+      grouping =
+        params[:grouping] || grouping_for_category_name(params[:grouping])
+      create_or_find_by!(params.merge(grouping: grouping))
+    rescue ActiveRecord::RecordNotFound
+      find_by(params.except(:grouping))
     end
   end
 

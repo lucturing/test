@@ -90,10 +90,12 @@ RSpec.describe Transactions::Processors::Transfer do
       expect(subject.process).to eq false
     end
 
-    it 'does nothing if the category doesnt exist' do
+    it 'creates the category if it doesnt exist' do
       transfer_cat.destroy
-      expect(tx).to_not receive(:update)
-      expect(subject.process).to eq false
+      expect(tx).to receive(:update)
+      expect { expect(subject.process).to_not be false }.to change {
+        account.team.categories.count
+      }.by(1)
     end
 
     it 'updates the category' do

@@ -68,7 +68,7 @@ module Transactions
             query.where(
               category_id:
                 if account.present?
-                  account.team.categories.find_by(
+                  account.team.new_or_existing_category(
                     name: Hashtag.from_hashtag(search)
                   )
                 else

@@ -37,7 +37,9 @@ module Transfers
           account: tx.account,
           original_category: 'transfer',
           category:
-            transfer.account&.team&.categories&.find_by(name: 'transfer'),
+            transfer.account&.team&.new_or_existing_category(
+              name: ::Transactions::Enricher::TRANSFER_CAT_NAME
+            ),
           pending: true,
           release_hold_on: transfer.completion_estimate,
           parent: tx,
