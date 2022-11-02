@@ -12,7 +12,7 @@ module Categories
                 .select(:account_id)
           )
         )
-        .map { |id| FrequentlyUsedUpdaterJob.perform_later(team_id: id) }
+        .map { |team| FrequentlyUsedUpdaterJob.perform_later(team_id: team.id) }
     end
 
     attr_reader :team

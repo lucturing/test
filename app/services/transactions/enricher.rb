@@ -19,10 +19,6 @@ module Transactions
       @team ||= account.team
     end
 
-    def categories
-      @categories ||= team.categories
-    end
-
     def transfer_category
       @transfer_category ||=
         team.new_or_existing_category(name: TRANSFER_CAT_NAME)
