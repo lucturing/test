@@ -32,7 +32,7 @@ module Transactions
         if tx.account.team.id == requested_category.team_id
           requested_category
         else
-          tx.account.team.categories.new_or_existing_category(
+          tx.account.team.new_or_existing_category(
             name: requested_category.name,
             grouping: requested_category.grouping
           )
