@@ -268,7 +268,7 @@ class Account < ApplicationRecord
   end
 
   def individual?
-    account_type == INDIVIDUAL
+    account_type == INDIVIDUAL_TYPE
   end
 
   def joint?

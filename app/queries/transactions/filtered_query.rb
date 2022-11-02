@@ -66,16 +66,10 @@ module Transactions
             query.where(amount_in_cents: [amount, -amount])
           elsif search.include?('#')
             query.where(
-              category_id:
-                if account.present?
-                  account.team.new_or_existing_category(
-                    name: Hashtag.from_hashtag(search)
-                  )
-                else
-                  Category
-                    .for_user(user)
-                    .find_by(name: Hashtag.from_hashtag(search))
-                end
+              category:
+                Category
+                  .for_user(user)
+                  .where(name: Hashtag.from_hashtag(search))
             )
           else
             query.where(
