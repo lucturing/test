@@ -8,10 +8,12 @@ module Resolvers
              description: 'The day number being queried (necessary for weekly)'
     argument :month,
              Integer,
-             required: true, description: 'The month number being queried'
+             required: true,
+             description: 'The month number being queried'
     argument :year,
              Integer,
-             required: true, description: 'The year number being queried'
+             required: true,
+             description: 'The year number being queried'
     argument :frequency, String, required: true, description: 'week or month'
     argument :grouping,
              String,
@@ -21,7 +23,12 @@ module Resolvers
     argument :account_id, ID, required: false
 
     def resolve(
-      day: 1, month:, year:, grouping: 'spend', frequency:, account_id: nil
+      day: 1,
+      month:,
+      year:,
+      grouping: 'spend',
+      frequency:,
+      account_id: nil
     )
       return nil unless current_user
       account =
@@ -75,7 +82,10 @@ module Resolvers
         range_start: range_start,
         range_end: range_end,
         grouping: grouping,
-        appended_opts: { frequency: frequency }
+        appended_opts: {
+          frequency: frequency
+        },
+        account: account
       ).data
     end
   end

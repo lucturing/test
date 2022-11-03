@@ -161,7 +161,7 @@ module Accounts
           .where(
             created_at: 75.days.ago.beginning_of_day..75.days.ago.end_of_day,
             initially_funded_at: nil,
-            account_type: 'joint'
+            account_type: Account::JOINT_TYPE
           )
           .each do |account|
             account.owners.each do |user|

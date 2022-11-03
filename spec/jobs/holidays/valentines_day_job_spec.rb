@@ -23,7 +23,7 @@ RSpec.describe Holidays::ValentinesDayJob, type: :job do
     end
   end
 
-  context 'on new years' do
+  context 'on valentines' do
     let(:perform) do
       Timecop.freeze(Time.now.utc.beginning_of_year + 1.month + 13.days) do
         described_class.new.perform
@@ -31,15 +31,18 @@ RSpec.describe Holidays::ValentinesDayJob, type: :job do
     end
 
     it 'creates an activity event for each user for all accounts' do
-      acct1 = create(:account)
-      acct2 = create(:account)
-      users = User.all
-      users.map do |user|
-        expect(ActivityEvent).to receive(:create).with(
-          user: user, event: Activity::Holidays::ValentinesDay::EVENT
-        )
+      Timecop.freeze(Time.current.change(month: 2, day: 14)) do
+        acct1 = create(:account)
+        acct2 = create(:account)
+        users = User.joins(:accounts)
+        users.map do |user|
+          expect(ActivityEvent).to receive(:create).with(
+            user: user,
+            event: Activity::Holidays::ValentinesDay::EVENT
+          )
+        end
+        perform
       end
-      perform
     end
   end
 

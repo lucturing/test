@@ -7,7 +7,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
   let!(:user_token) { create(:device_token, user: user) }
   let!(:partner_token) { create(:device_token, user: partner) }
 
-  let(:team) { create(:team, name: 'Honeybadgers', members: [user, partner]) }
+  let(:team) { create(:team, name: 'Honeybadgers') }
   let!(:joint) do
     create(
       :account,
@@ -107,7 +107,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
     end
 
     context 'user with an ind. account and a joint account' do
-      let(:solo_team) { create(:team, members: [user], name: "It's a-me!") }
+      let(:solo_team) { create(:team, name: "It's a-me!") }
       let!(:individual) do
         create(
           :account,

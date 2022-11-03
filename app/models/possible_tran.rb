@@ -83,9 +83,8 @@ class PossibleTran < ApplicationRecord
   def ensure_category
     return if category_id
     return unless primary_user.present?
-    default_category =
-      primary_user.categories.find_by(name: Tran::DEFAULT_CATEGORY)
-    self.category_id = default_category&.id
+
+    self.category_id = account&.team&.default_category&.id
   end
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####

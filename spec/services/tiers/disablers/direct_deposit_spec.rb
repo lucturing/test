@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Tiers::Disablers::DirectDeposit do
-  let!(:account) { create(:account, :with_team) }
+  let!(:account) { create(:account) }
   let(:subject) { described_class.new(obj: account) }
 
   describe '#process' do

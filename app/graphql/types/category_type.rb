@@ -8,8 +8,15 @@ module Types
     field :grouping, String, null: true
     field :hashtag, String, null: true
     field :custom, Boolean, null: true
-    field :relationship_id, ID, null: true
-    field :relationship, Types::RelationshipType, null: true
+    field :team_id, ID, null: true
+    field :relationship_id,
+          ID,
+          null: true,
+          deprecation_reason: 'Categories now belong to Teams.'
+    field :relationship,
+          Types::RelationshipType,
+          null: true,
+          deprecation_reason: 'Categories now belong to Teams.'
 
     field :category_trackings, [Types::CategoryTrackingType], null: true
   end

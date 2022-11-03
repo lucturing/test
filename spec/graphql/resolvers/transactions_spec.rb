@@ -312,7 +312,12 @@ describe Resolvers::Transactions do
           category:
             (
               {
-                'id' => user.categories.find_by(name: 'other expense').id.to_s,
+                'id' =>
+                  Category
+                    .for_user(user)
+                    .find_by(name: 'other expense')
+                    .id
+                    .to_s,
                 'name' => 'other expense'
               }
             ),

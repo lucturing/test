@@ -40,7 +40,7 @@
 require 'rails_helper'
 
 RSpec.describe Goal, type: :model do
-  let(:account) { create(:account, :with_team) }
+  let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let(:goal) { create(:goal, account: account, creator: user) }

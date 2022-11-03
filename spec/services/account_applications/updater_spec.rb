@@ -20,6 +20,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
     describe 'success', :mock_sardine do
       let(:account) do
         create :account,
+               :without_team,
                :without_features,
                owners: [primary_user, partner],
                account_application: account_application

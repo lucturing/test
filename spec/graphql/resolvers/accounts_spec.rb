@@ -100,7 +100,7 @@ describe Resolvers::Accounts do
               'productName' => account.account_application.product,
               'bankClient' => account.bank_client,
               'virtualCards' => [],
-              'teamId' => nil,
+              'teamId' => account.team.id.to_s,
               'apy' => '0.39',
               'maxEarnableApy' => '1.56'
             }

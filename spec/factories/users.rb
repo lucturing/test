@@ -90,20 +90,11 @@ FactoryBot.define do
     trait :with_account do
       after(:create) do |u, e|
         account =
-          create(:account, { bank_client: e.account_bank_client }.compact)
-        account.account_ownerships.destroy_all
-        Accounts::OwnerAssigner.new(
-          account: account,
-          user: u,
-          async_owner_sync: true
-        ).process
-        if u.partner.present?
-          Accounts::OwnerAssigner.new(
-            account: account,
-            user: u.partner,
-            async_owner_sync: true
-          ).process
-        end
+          create(
+            :account,
+            owners: [u, u.partner].compact,
+            **{ bank_client: e.account_bank_client }.compact
+          )
       end
     end
   end

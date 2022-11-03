@@ -2,10 +2,10 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Referrals::ReferralConverted do
-  let!(:user) { create(:user, :with_account) }
-  let!(:account_team) { create :team, members: [user], accounts: user.accounts }
+  let!(:user) { create(:user, :with_partner, :with_account) }
+  let(:account) { user.accounts.first }
+  let!(:account_team) { account.team }
   let(:link) { create :referral_link, owner: user }
-  let(:account) { create :account }
   let(:log) do
     create :referral_log,
            :converted,

@@ -6,7 +6,7 @@ RSpec.describe Activity::Referrals::ReferrerConvertedFull do
   let(:referred) { create :user, :with_partner, :with_account }
   let(:partner) { referred.partner }
   let(:account) { referred.accounts.first }
-  let!(:account_team) { create :team, members: [user], accounts: user.accounts }
+  let!(:account_team) { user.accounts.first.team }
   let(:offer) do
     create :referral_offer,
            referred_payout_in_cents: 20_00,

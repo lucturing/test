@@ -33,6 +33,19 @@ RSpec.describe Team, type: :model do
     build :team, accounts: [account_1, account_2], members: account_1.users
   end
 
+  describe '#default_category' do
+    let!(:team) { create :team }
+
+    it 'has the expected attrs' do
+      expect(team.default_category.name).to eq Tran::DEFAULT_CATEGORY
+    end
+
+    it 'has the expected attrs when no categories exist' do
+      team.categories.destroy_all
+      expect(team.reload.default_category.name).to eq Tran::DEFAULT_CATEGORY
+    end
+  end
+
   describe '#group_type' do
     context 'when only individual accounts are on the team' do
       let!(:team) do

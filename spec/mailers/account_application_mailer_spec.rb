@@ -3,10 +3,8 @@ require 'rails_helper'
 RSpec.describe AccountApplicationMailer, type: :mailer do
   describe '#approved' do
     let(:user) { create :user, :with_partner, :with_account }
-    let!(:team) do
-      create :team, members: [user, user.partner], accounts: user.accounts
-    end
     let(:account) { user.accounts.first.reload }
+    let!(:team) { account.team }
     let(:mail) { described_class.approved(user, account: account) }
     let(:body) { Nokogiri.HTML(mail.body.encoded) }
     let(:paragraph_copy) do

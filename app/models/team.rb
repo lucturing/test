@@ -40,11 +40,32 @@ class Team < ApplicationRecord
   has_many :team_memberships, dependent: :destroy
   has_many :members, through: :team_memberships, source: :user
 
-  after_commit :instrument_update
-  after_commit :update_user_trackers
+  has_many :categories
+
+  after_save :instrument_update
+  after_save :update_user_trackers
+  after_create :generate_categories
 
   scope :active, -> { where(archived_at: nil) }
   scope :inactive, -> { where.not(archived_at: nil) }
+  scope :with_open_accounts,
+        -> { joins(:accounts).where(accounts: { status: 'open' }) }
+  scope :joint,
+        -> {
+          joins(:accounts).where(
+            accounts: {
+              account_type: Account::JOINT_TYPE
+            }
+          )
+        }
+  scope :individual,
+        -> {
+          joins(:accounts).where(
+            accounts: {
+              account_type: Account::INDIVIDUAL_TYPE
+            }
+          )
+        }
 
   validates :feature_adoption_level,
             numericality: {
@@ -55,6 +76,18 @@ class Team < ApplicationRecord
   def group_type
     return GROUP_TYPES[:INDIVIDUAL] if accounts.individual.exists?
     GROUP_TYPES[:COUPLE]
+  end
+
+  def generate_categories
+    Category.generate_for_team(self)
+  end
+
+  def default_category
+    @default_category ||= new_or_existing_category(name: Tran::DEFAULT_CATEGORY)
+  end
+
+  def new_or_existing_category(params)
+    Category.create_new_or_find_existing(params.merge(team: self))
   end
 
   def instrument_update

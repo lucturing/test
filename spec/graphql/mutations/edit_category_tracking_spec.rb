@@ -2,10 +2,11 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditCategoryTracking do
-  let(:user) { create(:user) }
-  let!(:rel) { Relationship.create_couple(user: user, partner: create(:user)) }
+  let(:user) { create(:user, :with_partner, :with_account) }
+  let(:team) { user.accounts.first.team }
+
   let!(:custom) do
-    Category.create(name: 'custom', relationship_id: rel.id, custom: true)
+    Category.create(name: 'custom', team_id: team.id, custom: true)
   end
 
   let(:ctx) { { current_user: user } }
@@ -55,7 +56,9 @@ describe Mutations::EditCategoryTracking do
           expect(
             subject.resolve(id: custom.id, amount_in_cents: 100, scope: 'month')
           ).to eq OpenStruct.new(
-               category: custom, errors: [], category_tracking: tracking.reload
+               category: custom,
+               errors: [],
+               category_tracking: tracking.reload
              )
           expect(tracking.reload.amount_in_cents).to eq 100
           expect(tracking.creator).to eq user
@@ -82,8 +85,7 @@ describe Mutations::EditCategoryTracking do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation editCategoryTracking($input: EditCategoryTrackingInput!) {
         editCategoryTracking(input: $input) {
           category {
@@ -107,13 +109,16 @@ describe Mutations::EditCategoryTracking do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
         variables: {
-          input: { id: custom.id.to_s, amount_in_cents: 100, scope: 'month' }
+          input: {
+            id: custom.id.to_s,
+            amount_in_cents: 100,
+            scope: 'month'
+          }
         },
         context: ctx
       )

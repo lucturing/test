@@ -100,6 +100,8 @@ FactoryBot.define do
     bank_client { Vault::Client::TP_FBO_KEY }
     skip_environment_setup { true }
     tp_type { 'checking' }
+    team { create :team }
+
     bank do
       Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
         unless b.persisted?
@@ -163,6 +165,7 @@ FactoryBot.define do
             user: owner,
             async_owner_sync: true
           ).process
+          a.team.members << owner if a.team.present?
         end
       Accounts::FeatureGate::Updater.new(account: a).process
       a.reload
@@ -180,9 +183,8 @@ FactoryBot.define do
       end
     end
 
-    trait :with_team do
-      team { create :team }
-      after(:create) { |a| a.team.update!(members: a.users) }
+    trait :without_team do
+      team { nil }
     end
 
     trait :miser do

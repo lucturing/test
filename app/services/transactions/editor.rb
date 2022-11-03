@@ -25,9 +25,22 @@ module Transactions
     end
 
     def update_category
-      new_category = editor.categories.find_by(id: params.category_id)
-      return false unless new_category
+      requested_category =
+        Category.for_user(editor).find_by(id: params.category_id)
+
+      new_category =
+        if tx.account.team.id == requested_category.team_id
+          requested_category
+        else
+          tx.account.team.new_or_existing_category(
+            name: requested_category.name,
+            grouping: requested_category.grouping
+          )
+        end
+      return false unless new_category&.persisted?
+
       tx.update(category: new_category, category_editor_id: editor.id)
+
       applied_rule = tx.applied_rules.find_by(rule_type: 'category')
       if applied_rule && applied_rule.result_object&.id != new_category.id
         tx.remove_rule(applied_rule)

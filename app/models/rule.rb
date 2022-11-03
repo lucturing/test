@@ -33,6 +33,7 @@ class Rule < ApplicationRecord
     spend_from_subaccount
   ]
   belongs_to :source, polymorphic: true, optional: true
+  belongs_to :team, optional: true
   belongs_to :creator, class_name: 'User'
   has_many :transaction_rules
   has_many :trans, through: :transaction_rules

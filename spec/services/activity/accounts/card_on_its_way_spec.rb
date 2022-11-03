@@ -2,11 +2,8 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::CardOnItsWay do
-  let(:user_team) { create(:team) }
-  let(:account) { create(:account, :miser) }
-  let!(:team_account) do
-    create(:account_team, account: account, team: user_team)
-  end
+  let(:user_team) { account.team }
+  let(:account) { create(:account) }
 
   let!(:user) { create(:user) }
   let(:event) do

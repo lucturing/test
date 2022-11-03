@@ -333,10 +333,6 @@ class User < ApplicationRecord
     ExternalAccount.where(account_id: accounts.pluck(:id))
   end
 
-  def categories
-    relationships.active.first&.categories || Category.none
-  end
-
   def locked?
     locked_at.present?
   end

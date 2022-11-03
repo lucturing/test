@@ -150,9 +150,9 @@ RSpec.describe Transfers::Disbursers::General do
         expect(child_tx.code).to eq 'subaccount_disbursement'
         expect(child_tx.account).to eq account
         expect(child_tx.original_category).to eq 'transfer'
-        expect(child_tx.category).to eq user.categories.find_by(
-             name: 'transfer'
-           )
+        expect(child_tx.category).to eq Category
+             .for_user(user)
+             .find_by(name: 'transfer')
         expect(child_tx.pending).to eq true
         expect(child_tx.release_hold_on).to eq transfer.completion_estimate
       end
@@ -209,9 +209,9 @@ RSpec.describe Transfers::Disbursers::General do
         expect(child_tx.code).to eq 'subaccount_disbursement'
         expect(child_tx.account).to eq account
         expect(child_tx.original_category).to eq 'transfer'
-        expect(child_tx.category).to eq user.categories.find_by(
-             name: 'transfer'
-           )
+        expect(child_tx.category).to eq Category
+             .for_user(user)
+             .find_by(name: 'transfer')
         expect(child_tx.pending).to eq true
         expect(child_tx.release_hold_on).to eq transfer.completion_estimate
       end
@@ -250,9 +250,9 @@ RSpec.describe Transfers::Disbursers::General do
         expect(child_tx.code).to eq 'subaccount_disbursement'
         expect(child_tx.account).to eq account
         expect(child_tx.original_category).to eq 'transfer'
-        expect(child_tx.category).to eq user.categories.find_by(
-             name: 'transfer'
-           )
+        expect(child_tx.category).to eq Category
+             .for_user(user)
+             .find_by(name: 'transfer')
         expect(child_tx.pending).to eq false
         expect(child_tx.release_hold_on).to eq transfer.completion_estimate
       end
@@ -291,9 +291,9 @@ RSpec.describe Transfers::Disbursers::General do
         expect(child_tx.code).to eq 'subaccount_disbursement'
         expect(child_tx.account).to eq account
         expect(child_tx.original_category).to eq 'transfer'
-        expect(child_tx.category).to eq user.categories.find_by(
-             name: 'transfer'
-           )
+        expect(child_tx.category).to eq Category
+             .for_user(user)
+             .find_by(name: 'transfer')
         expect(child_tx.pending).to eq false
         expect(child_tx.release_hold_on).to eq transfer.completion_estimate
       end
@@ -359,9 +359,9 @@ RSpec.describe Transfers::Disbursers::General do
         expect(child_tx.code).to eq 'subaccount_disbursement'
         expect(child_tx.account).to eq account
         expect(child_tx.original_category).to eq 'transfer'
-        expect(child_tx.category).to eq user.categories.find_by(
-             name: 'transfer'
-           )
+        expect(child_tx.category).to eq Category
+             .for_user(user)
+             .find_by(name: 'transfer')
         expect(child_tx.pending).to eq false
         expect(child_tx.release_hold_on).to eq transfer.completion_estimate
       end

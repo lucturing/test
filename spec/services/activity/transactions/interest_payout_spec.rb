@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transactions::InterestPayout do
-  let(:account) { create(:account, :with_team) }
+  let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:ia) do
     build(:internal_adjustment, code: 'interest_disbursement', subcode: 'vip')

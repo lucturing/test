@@ -27,7 +27,6 @@ class Relationship < ApplicationRecord
 
   before_create :set_gin_user_ids
   before_save :set_gin_user_ids
-  after_create :generate_categories
   after_commit :hive_subscribe, if: :should_update_hive?
   after_commit :touch_users
 
@@ -52,10 +51,6 @@ class Relationship < ApplicationRecord
 
   def users
     @users ||= User.where(id: user_ids)
-  end
-
-  def generate_categories
-    Category.generate_for_relationship(self)
   end
 
   def should_update_hive?

@@ -131,7 +131,10 @@ module Transfers
           account: from.is_a?(Account) ? from : to,
           amount_in_cents: amount_in_cents * -1,
           original_category: 'transfer',
-          category: transfer.creator.categories.find_by(name: 'transfer'),
+          category:
+            transfer.account&.team&.new_or_existing_category(
+              name: ::Transactions::Enricher::TRANSFER_CAT_NAME
+            ),
           recurring_transfer_frequency: namer.recurring_transfer_frequency,
           zeta_ownership: transfer.recurring_transfer_id.present? # if zeta did it from recurring, we own it
         }

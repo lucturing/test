@@ -6,25 +6,25 @@ module Categories
       @category = category
     end
 
-    def primary_relationship_user_account_ids
-      @primary_relationship_user_account_ids ||=
-        category.relationship.primary_user.accounts.map(&:id)
+    def account_ids
+      # TODO: revert to commented-out code once final migrations have been run
+      @account_ids ||= category.relationship.primary_user.accounts.map(&:id)
+      # @account_ids ||= category.team&.account_ids
     end
 
     def trans_to_reset
-      Tran.where(
-        account_id: primary_relationship_user_account_ids,
-        category_id: category.id
-      )
+      Tran.where(account_id: account_ids, category_id: category.id)
     end
 
     def process
-      trans_to_reset.distinct(:account_id).map do |t|
-        other_expense =
-          t.account.users.first.categories.find_by(name: Tran::DEFAULT_CATEGORY)
-        Tran.where(account_id: t.account_id, category_id: category.id)
-          .update_all(category_id: other_expense&.id)
-      end
+      trans_to_reset
+        .distinct(:account_id)
+        .map do |t|
+          other_expense = t.account.team.default_category
+          Tran
+            .where(account_id: t.account_id, category_id: category.id)
+            .update_all(category_id: other_expense&.id)
+        end
       category.destroy
     end
   end

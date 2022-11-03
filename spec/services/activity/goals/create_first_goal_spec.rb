@@ -4,11 +4,8 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Goals::CreateFirstGoal do
   include ActiveJob::TestHelper
 
-  let(:user_team) { create(:team, name: 'Aardvark') }
+  let(:user_team) { account.team.tap { |t| t.update(name: 'Aardvark') } }
   let(:account) { create(:account, :miser) }
-  let!(:team_account) do
-    create(:account_team, account: account, team: user_team)
-  end
   let!(:user) { account.users.first }
 
   let(:event) do

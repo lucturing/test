@@ -1,6 +1,7 @@
 module Teams
   class Updater
-    class UpdateError < StandardError; end
+    class UpdateError < StandardError
+    end
     attr_reader :errors
 
     def initialize(team, accounts: [], members: [], name: nil)

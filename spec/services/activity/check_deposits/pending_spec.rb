@@ -1,11 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Activity::CheckDeposits::Pending do
-  let(:user_team) { create(:team) }
-  let(:account) { create(:account, :miser) }
-  let!(:team_account) do
-    create(:account_team, account: account, team: user_team)
-  end
+  let(:user_team) { account.team }
+  let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:user) { account.users.last }
   let(:event) do

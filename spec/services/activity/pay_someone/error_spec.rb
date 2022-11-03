@@ -2,11 +2,9 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::PaySomeone::Error do
-  let(:user_team) { create(:team, name: 'flamingler') }
+  let(:user_team) { account.team }
   let(:account) { create(:account, :miser) }
-  let!(:team_account) do
-    create(:account_team, account: account, team: user_team)
-  end
+
   let!(:user) { account.users.first }
   let(:event) do
     build :activity_event,

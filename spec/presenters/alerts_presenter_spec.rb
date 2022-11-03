@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe AlertsPresenter do
-  let(:account) { create(:account, :with_team) }
+  let(:account) { create(:account) }
   let(:active_team) { account.team }
   let(:inactive_team) do
     create :team, members: [user], archived_at: Time.current

@@ -2,8 +2,9 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditCategory do
-  let(:user) { create(:user) }
-  let(:partner) { create(:user) }
+  let(:account) { create :account }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let!(:custom) do
     Category.create(name: 'custom', relationship_id: rel.id, custom: true)
@@ -11,6 +12,13 @@ describe Mutations::EditCategory do
   let!(:custom2) do
     Category.create(name: 'custom2', relationship_id: rel.id, custom: true)
   end
+  let!(:custom3) do
+    Category.create(name: 'custom3', team_id: account.team.id, custom: true)
+  end
+  let!(:custom4) do
+    Category.create(name: 'custom4', team_id: account.team.id, custom: true)
+  end
+
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -37,9 +45,20 @@ describe Mutations::EditCategory do
            )
       end
 
-      it 'wont edit and create a duplicate name' do
+      it 'wont edit and create a duplicate name for a relationship' do
         expect(
           subject.resolve(id: custom.id, name: custom2.name)
+        ).to eq OpenStruct.new(
+             category: nil,
+             errors: [
+               { path: %w[attributes name], message: 'has already been used' }
+             ]
+           )
+      end
+
+      it 'wont edit and create a duplicate name for a team' do
+        expect(
+          subject.resolve(id: custom3.id, name: custom4.name)
         ).to eq OpenStruct.new(
              category: nil,
              errors: [
@@ -57,7 +76,7 @@ describe Mutations::EditCategory do
 
       it 'returns the correct error when editing a non custom' do
         expect(
-          subject.resolve(id: user.categories.first, name: 'nope')
+          subject.resolve(id: Category.for_user(user).first, name: 'nope')
         ).to eq OpenStruct.new(
              category: nil,
              errors: [{ path: %w[attributes id], message: "can't be edited" }]
@@ -89,8 +108,7 @@ describe Mutations::EditCategory do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation editCategory($input: EditCategoryInput!) {
         editCategory(input: $input) {
           category {
@@ -99,6 +117,7 @@ describe Mutations::EditCategory do
             grouping
             hashtag
             relationshipId
+            teamId
             custom
           }
 
@@ -109,12 +128,17 @@ describe Mutations::EditCategory do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { id: custom.id.to_s, name: 'test' } }, context: ctx
+        variables: {
+          input: {
+            id: custom.id.to_s,
+            name: 'test'
+          }
+        },
+        context: ctx
       )
     end
 

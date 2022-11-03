@@ -13,7 +13,8 @@ module Mutations
                'The time-based scope of the tracking, e.g. month or week'
     argument :amount_in_cents,
              Integer,
-             required: true, description: 'The amount to track to'
+             required: true,
+             description: 'The amount to track to'
 
     field :category, Types::CategoryType, null: true
     field :category_tracking, Types::CategoryTrackingType, null: true
@@ -30,7 +31,7 @@ module Mutations
         )
       end
 
-      category = current_user.categories.find_by(id: id)
+      category = Category.for_user(current_user).find_by(id: id)
 
       unless category
         return(
@@ -46,7 +47,8 @@ module Mutations
 
       if tracking
         tracking.update(
-          amount_in_cents: amount_in_cents, last_editor: current_user
+          amount_in_cents: amount_in_cents,
+          last_editor: current_user
         )
       else
         tracking =
@@ -59,7 +61,9 @@ module Mutations
       end
 
       OpenStruct.new(
-        category_tracking: tracking, category: category.reload, errors: []
+        category_tracking: tracking,
+        category: category.reload,
+        errors: []
       )
     end
   end

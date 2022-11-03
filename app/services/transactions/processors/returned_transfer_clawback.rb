@@ -15,7 +15,7 @@ module Transactions
           return false
         end
         category =
-          tx.account.users.first.categories.find_by(
+          tx.account.team.new_or_existing_category(
             name: Enricher::TRANSFER_CAT_NAME
           )
         tx.update(category_id: category.id) if category

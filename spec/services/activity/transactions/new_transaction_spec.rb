@@ -3,11 +3,7 @@ require 'rails_helper'
 RSpec.describe Activity::Transactions::NewTransaction do
   let(:team) { create(:team, name: 'booyah') }
   let(:account) { create(:account, team: team, name: 't34m') }
-  let(:user) do
-    u = account.users.first
-    team.team_memberships.create(user: u)
-    u
-  end
+  let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)

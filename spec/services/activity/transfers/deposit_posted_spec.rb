@@ -3,11 +3,8 @@ require 'support/shared_examples/an_activity'
 include ApplicationHelper
 
 RSpec.describe Activity::Transfers::DepositPosted do
-  let(:user_team) { create(:team) }
+  let(:user_team) { account.team }
   let(:account) { create(:account) }
-  let!(:team_account) do
-    create(:account_team, account: account, team: user_team)
-  end
   let!(:user) { account.users.first }
 
   let!(:counterparty) do
