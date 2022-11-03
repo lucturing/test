@@ -12,7 +12,7 @@ module Mutations
 
     attr_reader :team_id
 
-    def resolve(name:, grouping:, relationship_id: nil, team_id: nil)
+    def resolve(name:, grouping:, team_id: nil, **deprecated)
       @team_id = team_id
 
       unless current_user

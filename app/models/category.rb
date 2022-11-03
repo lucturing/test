@@ -64,7 +64,6 @@ class Category < ApplicationRecord
 
   has_many :category_trackings
 
-  belongs_to :relationship, optional: true
   belongs_to :team, optional: true
   has_many :accounts, through: :team
 
@@ -80,10 +79,7 @@ class Category < ApplicationRecord
   scope :not_custom, -> { where(custom: false) }
   scope :custom, -> { where(custom: true) }
   scope :frequent, -> { where(frequently_used: true) }
-  scope :for_user,
-        ->(user) {
-          where(relationship: user.relationships).or(where(team: user.teams))
-        }
+  scope :for_user, ->(user) { where(team: user.teams) }
 
   def self.generate_for_team(team)
     unless team && team.id

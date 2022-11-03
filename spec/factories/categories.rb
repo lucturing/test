@@ -24,7 +24,7 @@ FactoryBot.define do
   factory :category do
     name { Faker::Name.first_name }
     hashtag { Hashtag.to_hashtag(name) }
-    relationship { create(:relationship) }
+    team { create(:team) }
     grouping { 'spend' }
     custom { false }
   end
