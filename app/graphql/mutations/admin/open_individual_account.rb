@@ -27,7 +27,7 @@ module Mutations
           )
         end
 
-        oia = Users::OpenIndividualAccount.new(user: u)
+        oia = Users::OpenIndividualAccount.new(user: user)
         unless oia.person_application.present?
           return(
             OpenStruct.new(
