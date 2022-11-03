@@ -1,4 +1,5 @@
 class Types::AdminAccountType < Types::BaseObject
+  field :account_type, String, null: true
   field :apy, String, null: true, method: :apy_string
   field :next_month_apy, String, null: true, method: :next_month_apy_string
   field :max_earnable_apy, String, null: true, method: :max_earnable_apy_string
