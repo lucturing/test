@@ -51,7 +51,9 @@ RSpec.describe Bills::Editor do
               ]
             end
             .from([day_of_month, day_of_month, nil])
-            .to([31, Date.current.end_of_month.day, a_kind_of(Time)])
+            .to(
+              [31, (Date.current + 1.month).end_of_month.day, a_kind_of(Time)]
+            )
         )
       end
 
