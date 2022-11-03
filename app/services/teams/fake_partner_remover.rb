@@ -7,7 +7,8 @@ module Teams
     end
 
     def fp
-      @fp ||= team.members.select { |m| m.email.includes?('fake-partner-') }
+      @fp ||=
+        team.members.select { |m| m.email.include?('fake-partner-') }.first
     end
 
     # This severs all the data connections to the fake partner
