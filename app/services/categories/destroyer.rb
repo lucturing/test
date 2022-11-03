@@ -7,9 +7,7 @@ module Categories
     end
 
     def account_ids
-      # TODO: revert to commented-out code once final migrations have been run
-      @account_ids ||= category.relationship.primary_user.accounts.map(&:id)
-      # @account_ids ||= category.team&.account_ids
+      @account_ids ||= category.team&.account_ids
     end
 
     def trans_to_reset

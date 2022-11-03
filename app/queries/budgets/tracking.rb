@@ -66,13 +66,10 @@ module Budgets
     def categories
       @categories ||=
         if account.present?
-          account.team&.categories || Category.none
+          account.team&.categories
         else
-          # TODO: revert to commented-out code once final migrations have been run
-          user.relationships.active.first&.categories || Category.none
-          # user.teams.active.with_open_accounts.first&.categories ||
-          #   Category.none
-        end
+          user.teams.active.with_open_accounts.first&.categories
+        end || Category.none
     end
 
     def trans_amount_for(category)

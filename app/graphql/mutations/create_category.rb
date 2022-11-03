@@ -10,11 +10,10 @@ module Mutations
     field :category, Types::CategoryType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    attr_reader :team_id, :relationship_id
+    attr_reader :team_id
 
     def resolve(name:, grouping:, relationship_id: nil, team_id: nil)
       @team_id = team_id
-      @relationship_id = relationship_id
 
       unless current_user
         return(
@@ -50,28 +49,18 @@ module Mutations
         )
       end
 
-      if team.blank? && relationship.blank?
+      if team.blank?
         return(
           OpenStruct.new(
             category: nil,
-            errors: [
-              error_response(
-                team_id.present? ? 'team' : 'relationship',
-                'could not be found'
-              )
-            ]
+            errors: [error_response('team', 'could not be found')]
           )
         )
       end
 
       clean_name =
         name.include?('#') ? Hashtag.from_hashtag(name) : name.downcase
-      pre_existing =
-        if team.present?
-          Category.find_by(name: clean_name, team: team)
-        else
-          Category.find_by(name: clean_name, relationship: relationship) # TODO: remove once migrations have been run
-        end
+      pre_existing = Category.find_by(name: clean_name, team: team)
 
       if pre_existing
         return(
@@ -89,7 +78,6 @@ module Mutations
           name: clean_name,
           grouping: grouping.downcase,
           team: team,
-          relationship: relationship, # TODO: remove once migrations have been run
           custom: true
         )
 
@@ -97,14 +85,6 @@ module Mutations
         OpenStruct.new(category: category, errors: [])
       else
         OpenStruct.new(category: nil, errors: model_errors(category))
-      end
-    end
-
-    def relationship # TODO: remove once migrations have been run
-      if relationship_id.present?
-        current_user.relationships.active.find_by(id: relationship_id)
-      else
-        current_user.relationships.active.first
       end
     end
 
