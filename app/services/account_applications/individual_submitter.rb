@@ -5,8 +5,7 @@ module AccountApplications
                 :response,
                 :person_application,
                 :skip_notifications,
-                :automatically_issue_cards,
-                :fake_partner
+                :automatically_issue_cards
 
     delegate :user, to: :person_application
     delegate :status, :tp_id, to: :account_application
@@ -15,14 +14,12 @@ module AccountApplications
       person_application:,
       skip_notifications: true,
       override_ikey: false,
-      automatically_issue_cards: false,
-      fake_partner: nil
+      automatically_issue_cards: false
     )
       @person_application = person_application
       @skip_notifications = skip_notifications
       @override_ikey = override_ikey
       @automatically_issue_cards = automatically_issue_cards
-      @fake_partner = fake_partner
       @errors = []
       validate
     end
@@ -65,7 +62,7 @@ module AccountApplications
     def account_application
       @account_application ||=
         AccountApplication.new(
-          user_ids: [user.id, fake_partner&.id].compact,
+          user_ids: [user.id].compact,
           status: 'pending',
           product: AccountApplication::PRODUCT,
           bank_client: person_application.bank_client,
