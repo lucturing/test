@@ -14,7 +14,7 @@ module AccountApplications
       person_application:,
       skip_notifications: true,
       override_ikey: false,
-      automatically_issue_cards: false,
+      automatically_issue_cards: false
     )
       @person_application = person_application
       @skip_notifications = skip_notifications
