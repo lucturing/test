@@ -78,7 +78,7 @@ module Types
 
     field :counterparties, [Types::CounterpartyType], null: true
     def counterparties
-      @object.counterparties.for_user(@context[:current_user])
+      @context[:current_user].counterparties
     end
 
     field :goals, [Types::GoalType], null: true
