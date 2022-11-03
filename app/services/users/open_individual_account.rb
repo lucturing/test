@@ -46,36 +46,9 @@ module Users
               )
       end
 
-      fake_identity =
-        PfmUser.create(
-          first_name: 'Fake',
-          last_name: 'Partner',
-          phone_number: nil,
-          email: "fake-partner-#{user.id}-#{Time.current.to_i}@askzeta.com",
-          password: SecureRandom.hex
-        )
-
-      unless fake_identity.persisted?
-        Rails.logger.debug fake_identity.errors.full_messages
-        raise Exception.new('fake identity could not be saved')
-      end
-
-      fake_partner = User.create(pfm_user: fake_identity)
-
-      unless fake_partner.persisted?
-        raise Exception.new('fake partner could not be generated')
-      end
-
-      Relationship.create_couple(
-        user: user,
-        partner: fake_partner,
-        status: 'other'
-      )
-
       submitter =
         AccountApplications::IndividualSubmitter.new(
           person_application: person_application,
-          fake_partner: fake_partner,
           automatically_issue_cards: true
         )
       submitter.process
