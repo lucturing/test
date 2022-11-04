@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_10_27_205233) do
+ActiveRecord::Schema.define(version: 2022_11_04_164711) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2148,6 +2148,9 @@ ActiveRecord::Schema.define(version: 2022_10_27_205233) do
     t.string "role", null: false
     t.bigint "user_id"
     t.bigint "team_id"
+    t.boolean "push_balance_updates", default: false, null: false
+    t.boolean "push_new_charges", default: false, null: false
+    t.boolean "push_partner_alerts", default: false, null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"
