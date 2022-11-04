@@ -55,7 +55,7 @@ class RecurringSchedule
     d = starts_on_base
 
     return d if frequency.in?(%w[onetime daily])
-    if frequency.in? %w[daily weekly every_other_week]
+    if frequency.in? %w[weekly every_other_week]
       # day one is 1-7. wday is 0-6
       d += 1.day while d.wday != (day_one - 1)
     elsif frequency.in?(%w[monthly semi_monthly])
