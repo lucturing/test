@@ -1,4 +1,14 @@
 module SchedulingValidations
+  def validate_frequency
+    if obj.frequency == 'daily' && from_type == 'Counterparty' ||
+         to_type == 'Counterparty'
+      @errors << {
+        field: 'frequency',
+        error: 'You cant have a daily transfer with a linked account.'
+      }
+    end
+  end
+
   def validate_schedule
     freq = obj.frequency
 
@@ -29,11 +39,10 @@ module SchedulingValidations
   def validate_range(field:, range_start:, range_end:)
     if obj.send(field).present?
       unless obj.send(field).between?(range_start, range_end)
-        @errors <<
-          {
-            field: field.to_s,
-            error: "must be between #{range_start} and #{range_end}"
-          }
+        @errors << {
+          field: field.to_s,
+          error: "must be between #{range_start} and #{range_end}"
+        }
       end
     else
       @errors << { field: field.to_s, error: 'must be present' }
