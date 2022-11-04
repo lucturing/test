@@ -9,11 +9,19 @@ RSpec.describe Budgets::Tracking do
     )
   end
   let(:user) { account.users.first }
-  let!(:pending) { create(:pending_tran, account: account) }
-  let!(:posted) { create(:posted_tran, account: account) }
+  let!(:pending) { create(:pending_tran, account: account, category: category) }
+  let!(:posted) { create(:posted_tran, account: account, category: category) }
   let(:range_start) { 1.month.ago.iso8601 }
   let(:range_end) { Time.now.utc.iso8601 }
   let(:frequency) { 'month' }
+
+  let(:category) do
+    create :category,
+           relationship: rel,
+           team: account.team,
+           grouping: 'spend',
+           name: 'something'
+  end
 
   subject do
     described_class.new(
@@ -29,14 +37,13 @@ RSpec.describe Budgets::Tracking do
 
   describe '#data' do
     before do
-      @category = Category.for_user(user).spend.last
-      @category.category_trackings.create(
+      category.category_trackings.create(
         scope: 'month',
         amount_in_cents: 100,
         creator: user,
         last_editor: user
       )
-      @category.category_trackings.create(
+      category.category_trackings.create(
         scope: 'week',
         amount_in_cents: 150,
         creator: user,
@@ -57,8 +64,9 @@ RSpec.describe Budgets::Tracking do
       expect(obj.amount_in_cents).to eq pending.amount_in_cents +
            posted.amount_in_cents
       expect(obj.segments.present?).to eq true
-      seg = obj.segments.select { |s| s[:category][:name] == @category.name }[0]
-      expect(seg[:amount_in_cents]).to eq 0
+      seg = obj.segments.select { |s| s[:category][:name] == category.name }[0]
+      expect(seg[:amount_in_cents]).to eq pending.amount_in_cents +
+           posted.amount_in_cents
       expect(seg[:budget_amount_in_cents]).to eq 100
       expect(seg[:budget_set_by_user]).to eq true
     end
