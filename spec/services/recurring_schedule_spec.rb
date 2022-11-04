@@ -50,6 +50,29 @@ RSpec.describe RecurringSchedule do
       end
     end
 
+    context 'daily frequency' do
+      let(:xfer) do
+        create(
+          :recurring_transfer,
+          #friday
+          from: counterparty,
+          to: account,
+          creator: user,
+          frequency: 'daily',
+          day_one: 6
+        )
+      end
+      it 'doesnt care about the month_one value' do
+        xfer.month_one = nil
+        expect(subject.date_one).to_not eq nil
+      end
+
+      it 'returns the expected date' do
+        d = Date.parse('2020-06-18')
+        Timecop.freeze(d) { expect(subject.date_one).to eq d }
+      end
+    end
+
     context 'every other week frequency' do
       let(:xfer) do
         create(
@@ -187,6 +210,12 @@ RSpec.describe RecurringSchedule do
       xfer.frequency = 'onetime'
       expect(subject.modifier).to eq nil
     end
+
+    it 'returns the correct modifier for weekly' do
+      xfer.frequency = 'daily'
+      expect(subject.modifier).to eq 1.day
+    end
+
     it 'returns the correct modifier for weekly' do
       xfer.frequency = 'weekly'
       expect(subject.modifier).to eq 1.week
@@ -247,6 +276,32 @@ RSpec.describe RecurringSchedule do
       it 'returns empty if the date was in the past' do
         Timecop.freeze(Date.parse('2020-06-06')) do
           expect(subject.list).to eq []
+        end
+      end
+    end
+
+    context 'daily' do
+      let(:xfer) do
+        create(
+          :recurring_transfer,
+          from: counterparty,
+          to: account,
+          creator: user,
+          frequency: 'daily',
+          day_one: 4,
+          starts_at: Date.parse('2022-11-04')
+        )
+      end
+
+      it 'returns the expected dates' do
+        Timecop.freeze(Date.parse('2022-11-05')) do
+          list = []
+          d = Time.current.to_date
+          while d <= 1.year.from_now.to_date
+            list << d
+            d += 1.day
+          end
+          expect(subject.list).to eq list
         end
       end
     end

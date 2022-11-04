@@ -18,6 +18,8 @@ class RecurringSchedule
       case frequency
       when 'weekly'
         1.week
+      when 'daily'
+        1.day
       when 'every_other_week'
         2.weeks
       when 'semi_monthly'
@@ -52,8 +54,8 @@ class RecurringSchedule
   def date_one
     d = starts_on_base
 
-    return d if frequency == 'onetime'
-    if frequency.in? %w[weekly every_other_week]
+    return d if frequency.in?(%w[onetime daily])
+    if frequency.in? %w[daily weekly every_other_week]
       # day one is 1-7. wday is 0-6
       d += 1.day while d.wday != (day_one - 1)
     elsif frequency.in?(%w[monthly semi_monthly])
@@ -172,6 +174,12 @@ class RecurringSchedule
       end
     elsif frequency == 'onetime'
       dates << date_one
+    elsif frequency == 'daily'
+      d = date_one
+      while d <= adjusted_limit
+        dates << d
+        d += 1.day
+      end
     else
       d = date_one
       while modifier && d <= adjusted_limit
