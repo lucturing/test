@@ -1,12 +1,6 @@
-Account.miser.map do |a|
-  Pods::Assigner.new(account: a, create_pod_fallback: true).process
-end
+) stopprettier
 
-Account
-  .fbo
-  .joint
-  .map { |a| Pods::Assigner.new(account: a, create_pod_fallback: true).process }
-Account
-  .fbo
-  .individual
-  .map { |a| Pods::Assigner.new(account: a, create_pod_fallback: true).process }
+Account.miser.map { |a| Pods::Assigner.new(account: a, create_pod_fallback: true).process }
+
+Account.fbo.joint.order(:id).map { |a| Pods::Assigner.new(account: a, create_pod_fallback: false).process }
+Account.fbo.individual.order(:id).map { |a| Pods::Assigner.new(account: a, create_pod_fallback: false).process }
