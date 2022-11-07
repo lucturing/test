@@ -27,23 +27,15 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '.send_push_to?' do
-    let!(:user_push_updates) { create :user, push_balance_updates: true }
-    let!(:user_with_goal) do
-      create :user, :with_account, push_balance_updates: true
-    end
+    let!(:user_with_goal) { create :user, :with_account }
     let!(:goal) { create(:goal, account: user_with_goal.main_account) }
-    let!(:user_no_updates) { create :user, push_balance_updates: false }
 
-    it 'returns true if user has no goals and wants balance updates' do
-      expect(described_class.send_push_to?(user: user_push_updates)).to be true
+    it 'returns true if user has no goals' do
+      expect(described_class.send_push_to?(user: user)).to be true
     end
 
     it 'returns false if user already has a goal' do
       expect(described_class.send_push_to?(user: user_with_goal)).to be false
-    end
-
-    it 'returns false if user does not want balance updates' do
-      expect(described_class.send_push_to?(user: user_no_updates)).to be false
     end
   end
 

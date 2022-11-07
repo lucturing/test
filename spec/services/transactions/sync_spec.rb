@@ -72,8 +72,8 @@ RSpec.describe Transactions::Sync do
   let(:data) { [hold_data, hold_release_data, clearance_data, non_card_data] }
 
   before do
-    user.update(push_new_charges: true)
-    partner.update(push_new_charges: true)
+    user.team_memberships.update_all(push_new_charges: true)
+    partner.team_memberships.update_all(push_new_charges: true)
   end
 
   describe '#new' do

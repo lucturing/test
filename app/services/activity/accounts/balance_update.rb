@@ -40,7 +40,7 @@ module Activity
 
       def process
         collect_objects
-        return unless user.push_balance_updates && balance_presenters.present?
+        return unless balance_presenters.present?
 
         send_overdrawns if overdrawn_presenters.present?
         send_low_balances if low_balance_presenters.present?
@@ -67,7 +67,14 @@ module Activity
         @low_br_presenters = []
         @overdrawn_presenters = []
         @normal_presenters = []
+
         balance_presenters.map do |bp|
+          unless bp.account.team.push_updates_to?(
+                   user: user,
+                   type: :push_balance_updates
+                 )
+            next
+          end
           s = bp.balance_state
           if s == 'overdrawn'
             @overdrawn_presenters << bp

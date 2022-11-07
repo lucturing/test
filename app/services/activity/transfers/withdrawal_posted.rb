@@ -15,7 +15,7 @@ module Activity
       def body
         if account.joint?
           <<~BODY
-          Team #{account.team.name}
+          Team #{team.name}
           #{transfer.to.nickname}
           #{cents_to_dollars_string(transfer.amount_in_cents)}
           #{transfer.cleared_at ? "#{transfer.cleared_at.strftime('%b %d')}" : ''}
@@ -31,24 +31,29 @@ module Activity
       end
 
       def process
-        return unless transfer.present? && user.push_new_charges
+        unless transfer.present? &&
+                 team.push_updates_to?(user: user, type: :push_new_charges)
+          return
+        end
 
         PushNotifications::Creator.new(
           user: user,
           title: 'Withdrawal notification',
           body: body,
           event: EVENT,
-          meta:
-            meta.merge(
-              grouping: 'transfers',
-              team_id: transfer&.account&.team&.id
-            ),
+          meta: meta.merge(grouping: 'transfers', team_id: team.id),
           no_rollup: true
         ).create
       end
 
       def process_async
         process
+      end
+
+      private
+
+      def team
+        @team ||= transfer.account.team
       end
     end
   end

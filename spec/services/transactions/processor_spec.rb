@@ -177,7 +177,7 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'creates an activity event for each transaction if the user is enrolled in pushes' do
-      partner.update(push_new_charges: false)
+      partner.team_memberships.update_all(push_new_charges: false)
       account.reload # needed to update the cached users
       expect { subject.handle_notifications }.to change(ActivityEvent, :count)
         .by(2)
@@ -194,7 +194,7 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'creates an activity event for each transaction if the partner is enrolled in pushes' do
-      user.update(push_new_charges: false)
+      user.team_memberships.update_all(push_new_charges: false)
       account.reload # needed to update the cached users
       expect { subject.handle_notifications }.to change(ActivityEvent, :count)
         .by(2)
@@ -316,7 +316,7 @@ RSpec.describe Transactions::Processor do
 
       it 'creates an event for the first deposit-related transaction if not notified before',
          :aggregate_failures do
-        partner.update(push_new_charges: false)
+        partner.team_memberships.update_all(push_new_charges: false)
         account.reload # needed to update cached users
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
           .by(5)
@@ -332,7 +332,7 @@ RSpec.describe Transactions::Processor do
 
       it 'only creates an event for the first deposit-related transaction if not notified before',
          :aggregate_failures do
-        partner.update(push_new_charges: false)
+        partner.team_memberships.update_all(push_new_charges: false)
         account.update(first_ach_deposit_posted_at: Time.current)
 
         account.users.reload # needed to update cached users

@@ -24,8 +24,8 @@ RSpec.describe Transactions::Enricher do
   end
 
   before do
-    user.update(push_new_charges: true)
-    partner.update(push_new_charges: true)
+    user.team_memberships.update_all(push_new_charges: true)
+    partner.team_memberships.update_all(push_new_charges: true)
     allow(account).to receive(:issue_cards).and_return true
     allow_any_instance_of(Transactions::Bureau).to receive(
       :enrich

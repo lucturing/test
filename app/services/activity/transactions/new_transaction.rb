@@ -15,7 +15,7 @@ module Activity
                  transaction.occurred_at > 24.hours.ago
           return
         end
-        if user.push_new_charges
+        if team.push_updates_to?(user: user, type: :push_new_charges)
           PushNotifications::Creator.new(
             user: user,
             title: title,
@@ -49,6 +49,10 @@ module Activity
 
       def title
         transaction.name
+      end
+
+      def team
+        @team ||= transaction.account.team
       end
 
       def body

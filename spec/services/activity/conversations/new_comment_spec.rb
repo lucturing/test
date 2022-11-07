@@ -1,8 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Conversations::NewComment do
-  let!(:user) { create(:user, pfm_user: create(:pfm_user, first_name: 'Dave')) }
-  let!(:partner) { create(:user) }
+  let!(:user) do
+    create(
+      :user,
+      :with_partner,
+      :with_account,
+      pfm_user: create(:pfm_user, first_name: 'Dave')
+    )
+  end
+  let!(:partner) { user.partner }
   let!(:conversation) { create(:conversation, subject: 'Family Goal') }
   let!(:user_convo) do
     create(:user_conversation, conversation: conversation, user: user)
@@ -67,7 +74,7 @@ RSpec.describe Activity::Conversations::NewComment do
     end
 
     context 'message digest' do
-      before { partner.update(push_partner_alerts: false) }
+      before { partner.team_memberships.update_all(push_partner_alerts: false) }
 
       it 'creates a new message digest if the user is not enrolled in push notifications' do
         Timecop.freeze do

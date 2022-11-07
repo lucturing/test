@@ -165,7 +165,16 @@ FactoryBot.define do
             user: owner,
             async_owner_sync: true
           ).process
-          a.team.members << owner if a.team.present?
+          if a.team.present?
+            a.team.members << owner
+
+            # Default to all notifications opted-in since specs assume it
+            a.team.team_memberships.update_all(
+              push_balance_updates: true,
+              push_partner_alerts: true,
+              push_new_charges: true
+            )
+          end
         end
       Accounts::FeatureGate::Updater.new(account: a).process
       a.reload

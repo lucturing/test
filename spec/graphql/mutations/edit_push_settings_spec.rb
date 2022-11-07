@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Mutations::EditPushSettings do
   let!(:user) { create(:user, :with_partner, :with_account) }
-  let(:team) { user.accounts.first.team }
+  let!(:team) { user.accounts.first.team }
   let!(:other_team) do
     create(
       :team,
@@ -25,6 +25,14 @@ describe Mutations::EditPushSettings do
   end
 
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  before do
+    TeamMembership.update_all(
+      push_new_charges: false,
+      push_balance_updates: false,
+      push_partner_alerts: false
+    )
+  end
 
   describe '#resolve' do
     context 'without an authenticated user' do

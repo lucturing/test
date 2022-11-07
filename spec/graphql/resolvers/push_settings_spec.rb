@@ -31,9 +31,9 @@ describe Resolvers::PushSettings do
 
     it 'should return the expected response' do
       expect(response.data['pushSettings']).to match(
-        'pushBalanceUpdates' => false,
-        'pushNewCharges' => false,
-        'pushPartnerAlerts' => false
+        'pushBalanceUpdates' => true,
+        'pushNewCharges' => true,
+        'pushPartnerAlerts' => true
       )
     end
   end

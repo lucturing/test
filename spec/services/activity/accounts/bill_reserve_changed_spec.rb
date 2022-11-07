@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::BillReserveChanged do
-  let(:user_team) { account.team }
+  let!(:user_team) do
+    account.team.tap do |t|
+      t.team_memberships.update_all(push_balance_updates: true)
+    end
+  end
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
@@ -18,7 +22,7 @@ RSpec.describe Activity::Accounts::BillReserveChanged do
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  describe 'contants' do
+  describe 'constants' do
     it 'has the correct value for EVENT' do
       expect(
         Activity::Accounts::BillReserveChanged::EVENT

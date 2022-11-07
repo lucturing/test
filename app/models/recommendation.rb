@@ -40,8 +40,9 @@ class Recommendation
     def should_show_stay_in_sync?(user:)
       return true unless user.push_tokens.present?
 
-      !user.push_balance_updates && !user.push_new_charges &&
-        !user.push_partner_alerts
+      !team.push_updates_to?(user: user, type: :push_balance_updates) &&
+        !team.push_updates_to?(user: user, type: :push_new_charges) &&
+        !team.push_updates_to?(user: user, type: :push_partner_alerts)
     end
 
     def needs_dd_tier?(team:)

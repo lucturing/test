@@ -18,7 +18,7 @@ module Activity
 
       def process
         return unless comment
-        if user.push_partner_alerts
+        if user.team_memberships.any?(&:push_partner_alerts?)
           PushNotifications::Creator.new(
             user: user,
             title: title,
