@@ -63,18 +63,16 @@ module Pods
     def best_existing_pod
       # best pod is one where account owners are the only owners on a matching pod,
       # sorted by creation order - oldest wins
-      if full_owner_pods.present?
-        return full_owner_pods.sort_by(&:created_at).first
-      end
+      return full_owner_pods.sort_by(&:id).first if full_owner_pods.present?
 
       # if there are pods where this account's owners are already on the pod,
       # but there may be other people present
       if all_owners_included_pods.present?
-        return all_owners_included_pods.sort_by(&:created_at).first
+        return all_owners_included_pods.sort_by(&:id).first
       end
 
       # if there are no matching pods previously, then we select the oldest
-      existing_pods.sort_by(&:created_at).first
+      existing_pods.sort_by(&:id).first
     end
 
     # all pods that owners on this account are members in.
