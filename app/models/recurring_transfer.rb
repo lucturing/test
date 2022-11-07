@@ -54,6 +54,7 @@ class RecurringTransfer < ApplicationRecord
 
   FREQUENCY_OPTIONS = %w[
     onetime
+    daily
     weekly
     every_other_week
     semi_monthly

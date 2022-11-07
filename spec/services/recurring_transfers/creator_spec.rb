@@ -45,6 +45,19 @@ RSpec.describe RecurringTransfers::Creator do
     end
   end
 
+  describe '#validate_frequency' do
+    it 'returns errors if the from is a counterparty' do
+      c = described_class.new(user: user, data: data.merge(frequency: 'daily'))
+      expect { c.create }.to_not change(RecurringTransfer, :count)
+      expect(c.errors).to eq [
+           {
+             field: 'frequency',
+             error: 'You cant have a daily transfer with a linked account.'
+           }
+         ]
+    end
+  end
+
   describe '#validate_amount' do
     context 'external transfer' do
       let(:data) do
