@@ -2,12 +2,6 @@ require 'rails_helper'
 
 RSpec.describe Budgets::Tracking do
   let(:account) { create(:account) }
-  let!(:rel) do
-    Relationship.create_couple(
-      user: account.users.first,
-      partner: account.users.last
-    )
-  end
   let(:user) { account.users.first }
   let!(:pending) { create(:pending_tran, account: account, category: category) }
   let!(:posted) { create(:posted_tran, account: account, category: category) }
@@ -16,11 +10,7 @@ RSpec.describe Budgets::Tracking do
   let(:frequency) { 'month' }
 
   let(:category) do
-    create :category,
-           relationship: rel,
-           team: account.team,
-           grouping: 'spend',
-           name: 'something'
+    create :category, team: account.team, grouping: 'spend', name: 'something'
   end
 
   subject do
