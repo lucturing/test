@@ -40,10 +40,9 @@ module Pods
     # if any of the owners on this account have no other accounts
     # then there is a new owner in Zeta.
     def net_new_owner?
-      account
-        .owners
-        .map { |owner| owner.accounts.where.not(id: account.id).empty? }
-        .include?(true)
+      account.owners.any? do |owner|
+        owner.accounts.where.not(id: account.id).empty?
+      end
     end
 
     def existing_accounts_for_owners
@@ -90,9 +89,8 @@ module Pods
     def full_owner_pods
       @full_owner_pods ||=
         existing_pods.select do |pod|
-          pod.account_owners.length == account.user_ids.length &&
-            pod.account_owners.map(&:id).map(&:to_i) -
-              account.user_ids.map(&:to_i) == []
+          pod.owners.length == account.user_ids.length &&
+            pod.owners.pluck(:id).sort == account.user_ids.sort
         end
     end
 
@@ -101,11 +99,8 @@ module Pods
     def all_owners_included_pods
       @all_owners_included_pods ||=
         existing_pods.select do |pod|
-          pod
-            .account_owners
-            .map(&:id)
-            .map(&:to_i)
-            .all? { |e| account.user_ids.map(&:to_i).include?(e) }
+          (pod.owners.pluck(:id) & account.user_ids).sort ==
+            account.user_ids.sort
         end
     end
   end

@@ -8,8 +8,5 @@
 #
 class Pod < ApplicationRecord
   has_many :accounts
-
-  def account_owners
-    accounts.map(&:owners).flatten.compact
-  end
+  has_many :owners, through: :accounts
 end

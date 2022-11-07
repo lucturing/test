@@ -67,7 +67,7 @@ RSpec.describe Pods::Assigner do
         end
 
         expect(existing_account.owners.length).to eq 4
-        expect(existing_account.pod.account_owners.map(&:id)).to match_array(
+        expect(existing_account.pod.owners.map(&:id)).to match_array(
           existing_account.users.map(&:id)
         )
       end
