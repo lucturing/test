@@ -150,6 +150,7 @@ module AccountApplications
       end
 
       account_application.update(account_id: account.id)
+      Pods::Assigner.new(account: account).process
       account_application.users.map do |user|
         Fraud::SubmitOnboardingDataJob.perform_later(user_id: user.id)
         Accounts::OwnerAssigner.new(account: account, user: user).process

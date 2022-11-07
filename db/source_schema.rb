@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_04_164711) do
+ActiveRecord::Schema.define(version: 2022_11_07_180453) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -152,6 +152,7 @@ ActiveRecord::Schema.define(version: 2022_11_04_164711) do
     t.jsonb "notification_meta", default: {}, null: false
     t.boolean "interest_eligible", default: true, null: false
     t.datetime "interest_disabled_at"
+    t.integer "pod_id"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -164,6 +165,7 @@ ActiveRecord::Schema.define(version: 2022_11_04_164711) do
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
     t.index ["lock_type"], name: "index_accounts_on_lock_type"
+    t.index ["pod_id"], name: "index_accounts_on_pod_id"
     t.index ["risk_score"], name: "index_accounts_on_risk_score"
     t.index ["tier"], name: "index_accounts_on_tier"
     t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
@@ -1657,6 +1659,11 @@ ActiveRecord::Schema.define(version: 2022_11_04_164711) do
     t.string "phone_numbers"
     t.jsonb "confidence_scores", default: {}, null: false
     t.index ["counterparty_id"], name: "index_plaid_identity_owners_on_counterparty_id"
+  end
+
+  create_table "pods", force: :cascade do |t|
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "possible_trans", force: :cascade do |t|
