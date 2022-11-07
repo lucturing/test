@@ -1,8 +1,5 @@
 module Pods
   class Assigner
-    class AssignmentError < StandardError
-    end
-
     attr_reader :account, :pod
 
     def initialize(account:)
@@ -22,7 +19,13 @@ module Pods
         end
 
       unless pod
-        raise AssignmentError.new('Pod could not be created or matched')
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          message: 'Pod could not be created or assigned',
+          data: {
+            account_id: account.id
+          }
+        )
       end
       account.update(pod: pod)
     end
