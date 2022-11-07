@@ -202,14 +202,13 @@ class Account < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
-  scope :individual, -> { where(account_type: INDIVIDUAL_TYPE) }
-
   scope :needs_funding,
         -> {
           open.where(initially_funded_at: nil, first_transfer_scheduled_at: nil)
         }
   scope :interest_ineligible, -> { where(interest_eligible: false) }
   scope :interest_eligible, -> { where(interest_eligible: true) }
+
   scope :joint, -> { where(account_type: JOINT_TYPE) }
   scope :individual, -> { where(account_type: INDIVIDUAL_TYPE) }
 
