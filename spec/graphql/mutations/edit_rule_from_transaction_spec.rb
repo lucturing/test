@@ -8,10 +8,10 @@ describe Mutations::EditRuleFromTransaction do
     Relationship.create_couple(user: user, partner: account.users.last)
   end
   let(:category) do
-    create(:category, name: 'test', grouping: 'spend', relationship: rel)
+    create(:category, name: 'test', grouping: 'spend', team: account.team)
   end
   let(:new_category) do
-    create(:category, name: 'test2', grouping: 'spend', relationship: rel)
+    create(:category, name: 'test2', grouping: 'spend', team: account.team)
   end
   let(:tx) { create(:tran, account: account, category_id: category.id) }
   let!(:rule) do
@@ -20,7 +20,9 @@ describe Mutations::EditRuleFromTransaction do
       account_ids: [account.id],
       creator: user,
       source: tx,
-      effect: { 'category_id' => category.id },
+      effect: {
+        'category_id' => category.id
+      },
       rule_type: 'category'
     )
   end
@@ -174,8 +176,7 @@ describe Mutations::EditRuleFromTransaction do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation editRuleFromTransaction($input: EditRuleFromTransactionInput!) {
         editRuleFromTransaction(input: $input) {
           rule {
@@ -195,7 +196,6 @@ describe Mutations::EditRuleFromTransaction do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(

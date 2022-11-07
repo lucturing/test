@@ -28,6 +28,8 @@ module Transactions
       requested_category =
         Category.for_user(editor).find_by(id: params.category_id)
 
+      return false unless requested_category.present?
+
       # This remains for backward-compatibility - if a user tries to apply Team A's category
       # to Team B's transaction, we either find or create that category on Team B. Will be
       # obsolete after the mobile category migration work is completed & universally adopted.

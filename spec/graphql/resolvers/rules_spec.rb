@@ -8,10 +8,10 @@ describe Resolvers::Rules do
     Relationship.create_couple(user: user, partner: account.users.last)
   end
   let(:category) do
-    create(:category, name: 'test', grouping: 'spend', relationship: rel)
+    create(:category, name: 'test', grouping: 'spend', team: account.team)
   end
   let(:new_category) do
-    create(:category, name: 'test2', grouping: 'spend', relationship: rel)
+    create(:category, name: 'test2', grouping: 'spend', team: account.team)
   end
   let(:tx) { create(:tran, account: account, category_id: category.id) }
   let!(:rule) do
@@ -20,7 +20,9 @@ describe Resolvers::Rules do
       account_ids: [account.id],
       creator: user,
       source: tx,
-      effect: { 'category_id' => category.id }
+      effect: {
+        'category_id' => category.id
+      }
     )
   end
 
@@ -34,7 +36,9 @@ describe Resolvers::Rules do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve
             .count
         ).to eq 0
       end
@@ -53,15 +57,13 @@ describe Resolvers::Rules do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query rules {
           rules {
             id
           }
         }
       GRAPHQL
-    end
 
     context 'rule type' do
       let(:response) { query(query_string, variables: {}, context: context) }
