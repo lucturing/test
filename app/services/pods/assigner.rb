@@ -11,16 +11,15 @@ module Pods
 
     def process
       return false if account.pod
-      if existing_accounts_for_owners.empty?
-        # if this is the first for all owners on the account
-        # instant new pod
-        @pod = Pod.create
-      elsif net_new_owner?
-        # If an account owner is a new owner to Zeta, new pod
-        @pod = Pod.create
-      else
-        @pod = best_existing_pod
-      end
+      @pod =
+        if existing_accounts_for_owners.empty? || net_new_owner?
+          # if this is the first for all owners on the account
+          # instant new pod
+          # If an account owner is a new owner to Zeta, new pod
+          Pod.create
+        else
+          best_existing_pod
+        end
 
       unless pod
         raise AssignmentError.new('Pod could not be created or matched')
