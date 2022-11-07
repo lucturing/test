@@ -65,16 +65,13 @@ module Budgets
 
     def categories
       @categories ||=
-        if account.present?
-          (account.team&.categories || Category.none).send(grouping.to_sym)
-        else
-          # TODO: revert to commented-out code once final migrations have been run
-          (user.relationships.active.first&.categories || Category.none).send(
-            grouping.to_sym
-          )
-          # user.teams.active.with_open_accounts.first&.categories ||
-          #   Category.none
-        end
+        (
+          if account.present?
+            account.team&.categories
+          else
+            user.teams.active.with_open_accounts.first&.categories
+          end || Category.none
+        ).send(grouping.to_sym)
     end
 
     def trans_amount_for(category)

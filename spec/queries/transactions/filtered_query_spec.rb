@@ -2,12 +2,6 @@ require 'rails_helper'
 
 RSpec.describe Transactions::FilteredQuery do
   let(:account) { create(:account) }
-  let!(:relationship) do
-    Relationship.create_couple(
-      user: account.users.first,
-      partner: account.users.last
-    )
-  end
   let(:user) { account.users.first }
   let!(:pending) { create(:pending_tran, account: account) }
   let!(:posted) { create(:posted_tran, account: account) }
@@ -86,7 +80,7 @@ RSpec.describe Transactions::FilteredQuery do
           :category,
           name: 'booyah',
           hashtag: '#Booyah',
-          relationship: relationship
+          team: account.team
         )
       end
       it 'returns the expected results' do

@@ -4,16 +4,8 @@ RSpec.describe Transactions::Enricher do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
-  let!(:relationship) do
-    Relationship.create_couple(user: user, partner: partner)
-  end
   let(:category) do
-    create(
-      :category,
-      name: 'test',
-      grouping: 'spend',
-      relationship: relationship
-    )
+    create(:category, name: 'test', grouping: 'spend', team: account.team)
   end
   let!(:card) { create(:card, account: account, status: 'active') }
   let(:t1) { create(:tran, account: account, amount_in_cents: 10_000) }
