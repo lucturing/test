@@ -1,9 +1,10 @@
 module Pods
   class Assigner
-    attr_reader :account, :pod
+    attr_reader :account, :pod, :create_pod_fallback
 
-    def initialize(account:)
+    def initialize(account:, create_pod_fallback: false)
       @account = account
+      @create_pod_fallback = create_pod_fallback
     end
 
     def process
@@ -18,17 +19,23 @@ module Pods
           best_existing_pod
         end
 
-      unless pod
-        ErrorLog.create(
-          location: "#{self.class}#process",
-          message: 'Pod could not be created or assigned',
-          data: {
-            account_id: account.id
-          }
-        )
+      if create_pod_fallback
+        @pod = Pod.create
+      else
+        unless pod
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            message: 'Pod could not be created or assigned',
+            data: {
+              account_id: account.id
+            }
+          )
+        end
       end
       account.update(pod: pod)
     end
+
+    private
 
     # if any of the owners on this account have no other accounts
     # then there is a new owner in Zeta.
