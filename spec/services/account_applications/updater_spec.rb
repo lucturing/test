@@ -90,6 +90,17 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         end
       end
 
+      describe 'pod assignment' do
+        it 'handles pod assigning' do
+          assigner = Pods::Assigner.new(account: account)
+          expect(assigner).to receive(:process)
+          expect(Pods::Assigner).to receive(:new).with(
+            account: account
+          ).and_return assigner
+          subject.process
+        end
+      end
+
       describe 'team assignment' do
         context 'no team specified on account application' do
           it 'creates a new team for this account' do
