@@ -20,6 +20,39 @@
 
 CardProduct.sync_upstream
 
+existing_physical =
+  CardProduct.find_by(external_id: 'cdpt_11gja3y1cxgrhc') ||
+    CardProduct.find_by(external_id: 'cdpt_11ghafjw2xr2bh')
+existing_virtual =
+  CardProduct.find_by(external_id: 'cdpt_11gja3w0cxgphx') ||
+    CardProduct.find_by(external_id: 'cdpt_11ghafjv2xr2bc')
+
+# keep colors, is default, eligible for joint, eligible for individual
+existing_physical.update(
+  primary_color: 'EBF7F1',
+  secondary_color: '3FB579',
+  eligible_joint: true,
+  eligible_individual: true,
+  default: true,
+  internal_name: 'Original Joint Physical Card',
+  bank_client: 'fbo',
+  modality: 'physical'
+)
+
+existing_virtual.update(
+  primary_color: 'B0E6F2',
+  secondary_color: '6EDAF2',
+  eligible_joint: true,
+  eligible_individual: true,
+  default: true,
+  internal_name: 'Original Joint Virtual Card',
+  bank_client: 'fbo',
+  modality: 'virtual',
+  icon_top_color: '0D342D',
+  icon_bottom_color: 'FFFFFF'
+)
+
+# new card products - none are default. rest of config is normal
 CardProduct
   .find_by(id: 'cdpt_11hmk5gs10qcn9m')
   &.update(
@@ -27,7 +60,7 @@ CardProduct
     secondary_color: '0D342D',
     eligible_joint: true,
     eligible_individual: false,
-    default: true,
+    default: false,
     internal_name: 'Joint Virtual Dark Green - Nov 2022',
     bank_client: 'fbo',
     modality: 'virtual'
@@ -40,6 +73,7 @@ CardProduct
     secondary_color: '0D342D',
     eligible_joint: true,
     eligible_individual: false,
+    default: false,
     internal_name: 'Joint Virtual Light Green - Nov 2022',
     bank_client: 'fbo',
     modality: 'virtual'
@@ -52,6 +86,7 @@ CardProduct
     secondary_color: '0D342D',
     eligible_joint: true,
     eligible_individual: false,
+    default: false,
     internal_name: 'Joint Virtual Pale Green - Nov 2022',
     bank_client: 'fbo',
     modality: 'virtual'
@@ -64,55 +99,24 @@ CardProduct
     secondary_color: '0D342D',
     eligible_joint: true,
     eligible_individual: false,
+    default: false,
     internal_name: 'Joint Virtual Trans Green - Nov 2022',
     bank_client: 'fbo',
     modality: 'virtual'
   )
 
+# the new individual card - leave off until the mobile UI is updated.
 CardProduct
   .find_by(id: 'cdpt_11hmk5h010qcnaz')
   &.update(
     primary_color: 'F1E08A',
     secondary_color: '665422',
+    icon_top_color: '0D342D',
+    icon_bottom_color: 'FFFFFF',
     eligible_joint: false,
     eligible_individual: true,
+    default: false,
     internal_name: 'Individual Virtual Yellow - Nov 2022',
     bank_client: 'fbo',
     modality: 'virtual'
   )
-
-existing_physical =
-  CardProduct.find_by(external_id: 'cdpt_11gja3y1cxgrhc') ||
-    CardProduct.find_by(external_id: 'cdpt_11ghafjw2xr2bh')
-existing_virtual =
-  CardProduct.find_by(external_id: 'cdpt_11gja3w0cxgphx') ||
-    CardProduct.find_by(external_id: 'cdpt_11ghafjv2xr2bc')
-
-existing_physical.update(
-  primary_color: 'EBF7F1',
-  secondary_color: '3FB579',
-  eligible_joint: true,
-  eligible_individual: false,
-  default: true,
-  internal_name: 'Original Joint Physical Card',
-  bank_client: 'fbo',
-  modality: 'physical'
-)
-
-existing_virtual.update(
-  primary_color: 'B0E6F2',
-  secondary_color: '6EDAF2',
-  eligible_joint: true,
-  eligible_individual: false,
-  default: true,
-  internal_name: 'Original Joint Virtual Card',
-  bank_client: 'fbo',
-  modality: 'virtual',
-  icon_top_color: '0D342D',
-  icon_bottom_color: 'FFFFFF'
-)
-
-if existing_virtual.external_id == 'cdpt_11gja3w0cxgphx'
-  existing_virtual.update(default: false)
-  CardProduct.find_by(id: 'cdpt_11hmk5gs10qcn9m').update(default: true)
-end

@@ -33,6 +33,7 @@ class CardProduct < ApplicationRecord
 
   scope :active, -> { where(status: ACTIVE_KEY) }
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
+  scope :defaults, -> { where(default: true) }
 
   class << self
     def sync_upstream
@@ -56,18 +57,30 @@ class CardProduct < ApplicationRecord
         end
     end
 
-    def default_physical(bank_client: Vault::Client::TP_FBO_KEY)
-      all.active.find_by(
+    def default_physical(
+      bank_client: Vault::Client::TP_FBO_KEY,
+      account_type: Account::JOINT_TYPE
+    )
+      if account_type == Account::JOINT_TYPE
+        where(eligible_joint: true)
+      else
+        where(eligible_individual: true)
+      end.active.defaults.find_by(
         modality: PHYSICAL_KEY,
-        default: true,
         bank_client: bank_client
       )
     end
 
-    def default_virtual(bank_client: Vault::Client::TP_FBO_KEY)
-      all.active.find_by(
+    def default_virtual(
+      bank_client: Vault::Client::TP_FBO_KEY,
+      account_type: Account::JOINT_TYPE
+    )
+      if account_type == Account::JOINT_TYPE
+        where(eligible_joint: true)
+      else
+        where(eligible_individual: true)
+      end.active.defaults.find_by(
         modality: VIRTUAL_KEY,
-        default: true,
         bank_client: bank_client
       )
     end

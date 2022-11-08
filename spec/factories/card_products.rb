@@ -33,5 +33,7 @@ FactoryBot.define do
     external_id { SecureRandom.hex }
     bank_client { Vault::Client::TP_FBO_KEY }
     default { true }
+    eligible_joint { true }
+    eligible_individual { true }
   end
 end
