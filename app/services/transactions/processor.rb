@@ -26,7 +26,6 @@ module Transactions
       update_account_timestamps
       trigger_webhooks
       handle_notifications
-      update_app_access
       transactions
         .where(processed_data_at: nil)
         .update_all(processed_data_at: Time.now.utc)
@@ -175,20 +174,6 @@ module Transactions
             api_client_id: api_client_id
           )
         end
-    end
-
-    def update_app_access
-      if transactions.present? &&
-           account.product_test_participant?(
-             test_name: ProductTests::Name::FUNDING_FLOW_V6,
-             variant: 'test_a'
-           )
-        account.users.each do |u|
-          unless u.seen_ftes.include?('funding')
-            u.update(seen_ftes: u.seen_ftes + ['funding'])
-          end
-        end
-      end
     end
 
     # should 'instant' update for direct deposits,
