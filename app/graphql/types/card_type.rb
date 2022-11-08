@@ -19,6 +19,14 @@ module Types
           null: true,
           description:
             'The secondary matching color of the card. Hexcode without the prefixed #'
+    field :icon_top_color,
+          String,
+          null: true,
+          description: 'The Heart icon top color. Hex without the #'
+    field :icon_bottom_color,
+          String,
+          null: true,
+          description: 'The Heart icon bottom color. Hex without the #'
     field :created_at, GraphQL::Types::ISO8601Date, null: true
     field :estimated_arrives_on, GraphQL::Types::ISO8601Date, null: true
     field :last_four, String, null: true

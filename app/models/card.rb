@@ -60,7 +60,11 @@ class Card < ApplicationRecord
   has_many :trans
 
   delegate :vault_client, to: :account
-  delegate :primary_color, :secondary_color, to: :card_product
+  delegate :primary_color,
+           :secondary_color,
+           :icon_top_color,
+           :icon_bottom_color,
+           to: :card_product
 
   after_create :generate_limit_restriction
   after_save :instrument_account_update
