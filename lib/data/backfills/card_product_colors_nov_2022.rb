@@ -11,6 +11,8 @@
 # any new virtual issued to joint is n9m product
 # any new virtual issues to individual is naz
 
+CardProduct.sync_upstream
+
 existing_physical =
   CardProduct.find_by(external_id: 'cdpt_11gja3y1cxgrhc') ||
     CardProduct.find_by(external_id: 'cdpt_11ghafjw2xr2bh')
