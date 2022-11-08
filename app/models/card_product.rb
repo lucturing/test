@@ -38,12 +38,14 @@ class CardProduct < ApplicationRecord
         .data
         .data
         .map do |tp_cp|
-          create(
-            external_id: tp_cp['id'],
-            modality: CardProduct::VIRTUAL_KEY,
-            status: 'active',
-            bank_client: Vault::Client::TP_FBO_KEY
-          )
+          unless exists?(external_id: tp_cp['id'])
+            create(
+              external_id: tp_cp['id'],
+              modality: CardProduct::VIRTUAL_KEY,
+              status: 'active',
+              bank_client: Vault::Client::TP_FBO_KEY
+            )
+          end
         end
     end
 
