@@ -57,6 +57,7 @@ module Activity
           user
             .accounts
             .not_closed
+            .open
             .map do |account|
               ::Accounts::BalancePresenter.new(
                 account: account,
