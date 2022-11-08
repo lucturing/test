@@ -39,7 +39,9 @@ existing_virtual.update(
   default: false,
   internal_name: 'Original Joint Virtual Card',
   bank_client: 'fbo',
-  modality: 'virtual'
+  modality: 'virtual',
+  icon_top_color: '0D342D',
+  icon_bottom_color: 'FFFFFF'
 )
 
 CardProduct
