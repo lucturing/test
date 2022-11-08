@@ -21,7 +21,7 @@ existing_virtual =
     CardProduct.find_by(external_id: 'cdpt_11ghafjv2xr2bc')
 
 existing_physical.update(
-  primary_color: '3EB579',
+  primary_color: 'C8E8D7',
   secondary_color: '0D342D',
   eligible_joint: true,
   eligible_individual: false,
