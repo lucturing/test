@@ -690,10 +690,11 @@ ActiveRecord::Schema.define(version: 2022_11_08_180308) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.string "primary_color"
-    t.string "secondary_color"
     t.boolean "eligible_joint", default: false
     t.boolean "eligible_individual", default: false
+    t.string "primary_color"
+    t.string "secondary_color"
+    t.string "internal_name"
     t.index ["default", "modality", "bank_client"], name: "index_card_products_on_default_and_modality_and_bank_client"
     t.index ["external_id"], name: "index_card_products_on_external_id", unique: true
     t.index ["status"], name: "index_card_products_on_status"
