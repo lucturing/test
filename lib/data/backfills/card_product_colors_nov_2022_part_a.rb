@@ -11,38 +11,14 @@
 # any new virtual issued to joint is n9m product
 # any new virtual issues to individual is naz
 
+##### Sequence #####
+# Sync card products with TP
+# Set all the colors and configuration needed
+
+# if the card id is the production id, turn off default on the
+# existing virtual card product and move default to the new n9m
+
 CardProduct.sync_upstream
-
-existing_physical =
-  CardProduct.find_by(external_id: 'cdpt_11gja3y1cxgrhc') ||
-    CardProduct.find_by(external_id: 'cdpt_11ghafjw2xr2bh')
-existing_virtual =
-  CardProduct.find_by(external_id: 'cdpt_11gja3w0cxgphx') ||
-    CardProduct.find_by(external_id: 'cdpt_11ghafjv2xr2bc')
-
-existing_physical.update(
-  primary_color: 'EBF7F1',
-  secondary_color: '3FB579',
-  eligible_joint: true,
-  eligible_individual: false,
-  default: true,
-  internal_name: 'Original Joint Physical Card',
-  bank_client: 'fbo',
-  modality: 'physical'
-)
-
-existing_virtual.update(
-  primary_color: '3EB579',
-  secondary_color: '0D342D',
-  eligible_joint: true,
-  eligible_individual: false,
-  default: false,
-  internal_name: 'Original Joint Virtual Card',
-  bank_client: 'fbo',
-  modality: 'virtual',
-  icon_top_color: '0D342D',
-  icon_bottom_color: 'FFFFFF'
-)
 
 CardProduct
   .find_by(id: 'cdpt_11hmk5gs10qcn9m')
@@ -104,3 +80,39 @@ CardProduct
     bank_client: 'fbo',
     modality: 'virtual'
   )
+
+existing_physical =
+  CardProduct.find_by(external_id: 'cdpt_11gja3y1cxgrhc') ||
+    CardProduct.find_by(external_id: 'cdpt_11ghafjw2xr2bh')
+existing_virtual =
+  CardProduct.find_by(external_id: 'cdpt_11gja3w0cxgphx') ||
+    CardProduct.find_by(external_id: 'cdpt_11ghafjv2xr2bc')
+
+existing_physical.update(
+  primary_color: 'EBF7F1',
+  secondary_color: '3FB579',
+  eligible_joint: true,
+  eligible_individual: false,
+  default: true,
+  internal_name: 'Original Joint Physical Card',
+  bank_client: 'fbo',
+  modality: 'physical'
+)
+
+existing_virtual.update(
+  primary_color: 'B0E6F2',
+  secondary_color: '6EDAF2',
+  eligible_joint: true,
+  eligible_individual: false,
+  default: true,
+  internal_name: 'Original Joint Virtual Card',
+  bank_client: 'fbo',
+  modality: 'virtual',
+  icon_top_color: '0D342D',
+  icon_bottom_color: 'FFFFFF'
+)
+
+if existing_virtual.external_id == 'cdpt_11gja3w0cxgphx'
+  existing_virtual.update(default: false)
+  CardProduct.find_by(id: 'cdpt_11hmk5gs10qcn9m').update(default: true)
+end
