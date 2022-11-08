@@ -12,7 +12,8 @@ module Types
           String,
           null: true,
           description:
-            'The background color of the card to display. Hexcode without the prefixed #'
+            'The background color of the card to display. Hexcode without the prefixed #',
+          method: :primary_color
     field :secondary_color,
           String,
           null: true,
