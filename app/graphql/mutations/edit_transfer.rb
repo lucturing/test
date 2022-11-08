@@ -24,7 +24,8 @@ module Mutations
         )
       end
 
-      xfer = ::Transfer.find_by(creator_id: current_user.id, id: id)
+      xfer =
+        ::Transfer.find_by(id: id, account_id: current_user.accounts.pluck(:id))
 
       unless xfer
         return(
@@ -33,6 +34,17 @@ module Mutations
             errors: [error_response('id', 'could not be found')]
           )
         )
+      end
+
+      if xfer.from_type == 'Counterparty' || xfer.to_type == 'Counterparty'
+        unless xfer.creator_id == current_user.id
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [error_response('id', 'could not be found')]
+            )
+          )
+        end
       end
 
       if amount_in_cents.present?
