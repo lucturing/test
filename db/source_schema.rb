@@ -733,17 +733,13 @@ ActiveRecord::Schema.define(version: 2022_11_07_180453) do
     t.string "hashtag", null: false
     t.string "grouping", default: "spend", null: false
     t.boolean "custom", default: false, null: false
-    t.integer "relationship_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "frequently_used", default: false
     t.bigint "team_id"
     t.index ["custom"], name: "index_categories_on_custom"
     t.index ["grouping"], name: "index_categories_on_grouping"
-    t.index ["name", "relationship_id"], name: "index_categories_on_name_and_relationship_id", unique: true
     t.index ["name"], name: "index_categories_on_name"
-    t.index ["relationship_id", "frequently_used"], name: "index_categories_on_relationship_id_and_frequently_used"
-    t.index ["relationship_id"], name: "index_categories_on_relationship_id"
     t.index ["team_id", "name"], name: "index_categories_on_team_id_and_name", unique: true
     t.index ["team_id"], name: "index_categories_on_team_id"
   end

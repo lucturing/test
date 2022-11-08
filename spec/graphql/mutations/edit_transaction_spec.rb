@@ -5,12 +5,8 @@ describe Mutations::EditTransaction do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
-  let!(:relationship) do
-    Relationship.create_couple(user: user, partner: partner)
-  end
-  let!(:new_cat) do
-    create(:category, relationship_id: relationship.id, name: 'Bojangles')
-  end
+
+  let!(:new_cat) { create(:category, team: account.team, name: 'Bojangles') }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:tx) { create(:tran, account: account, amount_in_cents: -1234) }

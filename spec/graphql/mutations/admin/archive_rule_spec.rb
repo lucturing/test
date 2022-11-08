@@ -5,11 +5,8 @@ describe Mutations::Admin::ArchiveRule do
   let(:account) { create(:account) }
   let(:admin) { create(:admin) }
   let(:user) { account.users.first }
-  let!(:rel) do
-    Relationship.create_couple(user: user, partner: account.users.last)
-  end
   let(:category) do
-    create(:category, name: 'test', grouping: 'spend', relationship: rel)
+    create(:category, name: 'test', grouping: 'spend', team: account.team)
   end
   let(:tx) { create(:tran, account: account, category_id: category.id) }
   let(:rule) do
@@ -18,7 +15,9 @@ describe Mutations::Admin::ArchiveRule do
       account_ids: [account.id],
       creator: user,
       source: tx,
-      effect: { 'category_id' => category.id }
+      effect: {
+        'category_id' => category.id
+      }
     )
   end
 
@@ -69,8 +68,7 @@ describe Mutations::Admin::ArchiveRule do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation adminArchiveRule($input: ArchiveRuleInput!) {
         adminArchiveRule(input: $input) {
           rule {
@@ -87,12 +85,16 @@ describe Mutations::Admin::ArchiveRule do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { id: rule.id } }, context: context
+        variables: {
+          input: {
+            id: rule.id
+          }
+        },
+        context: context
       )
     end
 

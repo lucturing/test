@@ -4,11 +4,8 @@ include GraphQL::TestHelpers
 describe Mutations::CreateRule do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let!(:rel) do
-    Relationship.create_couple(user: user, partner: account.users.last)
-  end
   let(:category) do
-    create(:category, name: 'test', grouping: 'spend', relationship: rel)
+    create(:category, name: 'test', grouping: 'spend', team: account.team)
   end
   let(:tx) { create(:tran, account: account, category_id: category.id) }
 

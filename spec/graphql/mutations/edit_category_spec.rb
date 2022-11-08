@@ -3,20 +3,12 @@ include GraphQL::TestHelpers
 
 describe Mutations::EditCategory do
   let(:account) { create :account }
+  let(:team) { account.team }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
-  let!(:custom) do
-    Category.create(name: 'custom', relationship_id: rel.id, custom: true)
-  end
+  let!(:custom) { Category.create(name: 'custom', team: team, custom: true) }
   let!(:custom2) do
-    Category.create(name: 'custom2', relationship_id: rel.id, custom: true)
-  end
-  let!(:custom3) do
-    Category.create(name: 'custom3', team_id: account.team.id, custom: true)
-  end
-  let!(:custom4) do
-    Category.create(name: 'custom4', team_id: account.team.id, custom: true)
+    Category.create(name: 'custom2', team_id: account.team.id, custom: true)
   end
 
   let(:ctx) { { current_user: user } }
@@ -45,20 +37,9 @@ describe Mutations::EditCategory do
            )
       end
 
-      it 'wont edit and create a duplicate name for a relationship' do
-        expect(
-          subject.resolve(id: custom.id, name: custom2.name)
-        ).to eq OpenStruct.new(
-             category: nil,
-             errors: [
-               { path: %w[attributes name], message: 'has already been used' }
-             ]
-           )
-      end
-
       it 'wont edit and create a duplicate name for a team' do
         expect(
-          subject.resolve(id: custom3.id, name: custom4.name)
+          subject.resolve(id: custom2.id, name: custom.name)
         ).to eq OpenStruct.new(
              category: nil,
              errors: [
@@ -90,7 +71,6 @@ describe Mutations::EditCategory do
         expect(response.category.name).to eq 'test'
         expect(response.category.grouping).to eq 'spend'
         expect(response.category.hashtag).to eq '#Test'
-        expect(response.category.relationship_id).to eq rel.id
         expect(response.category.custom).to eq true
       end
 
@@ -101,7 +81,6 @@ describe Mutations::EditCategory do
         expect(response.category.name).to eq 'test expense'
         expect(response.category.grouping).to eq 'spend'
         expect(response.category.hashtag).to eq '#TestExpense'
-        expect(response.category.relationship_id).to eq rel.id
         expect(response.category.custom).to eq true
       end
     end
@@ -148,7 +127,7 @@ describe Mutations::EditCategory do
       expect(cat['name']).to eq 'test'
       expect(cat['grouping']).to eq 'spend'
       expect(cat['hashtag']).to eq '#Test'
-      expect(cat['relationshipId']).to eq rel.id.to_s
+      expect(cat['relationshipId']).to eq nil
       expect(cat['custom']).to eq true
     end
   end
