@@ -3,11 +3,9 @@ require 'rails_helper'
 RSpec.describe Rules::Matcher do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let!(:rel) do
-    Relationship.create_couple(user: user, partner: account.users.last)
-  end
+
   let(:category) do
-    create(:category, name: 'test', grouping: 'spend', relationship: rel)
+    create(:category, name: 'test', grouping: 'spend', team: account.team)
   end
   let(:tx) do
     create(:tran, account: account, amount_in_cents: 1234, name: 'Apple')
@@ -18,7 +16,9 @@ RSpec.describe Rules::Matcher do
       account_ids: [account.id],
       creator: user,
       source: tx,
-      effect: { 'category_id' => category.id },
+      effect: {
+        'category_id' => category.id
+      },
       rule_type: 'category',
       created_at: 1.day.ago
     )

@@ -13,10 +13,16 @@ module Types
           ID,
           null: true,
           deprecation_reason: 'Categories now belong to Teams.'
+    def relationship_id
+      nil
+    end
     field :relationship,
           Types::RelationshipType,
           null: true,
           deprecation_reason: 'Categories now belong to Teams.'
+    def relationship
+      nil
+    end
 
     field :category_trackings, [Types::CategoryTrackingType], null: true
   end

@@ -18,10 +18,8 @@ module Resolvers
           .find_by(id: team_id)
           .categories || Category.none
       else
-        # TODO: revert to commented-out code once final migrations have been run
-        current_user.relationships.active.first&.categories || Category.none
-        # current_user.teams.active.with_open_accounts.first&.categories ||
-        #   Category.none
+        current_user.teams.active.with_open_accounts.first&.categories ||
+          Category.none
       end
     end
   end
