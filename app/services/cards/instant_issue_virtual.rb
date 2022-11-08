@@ -51,7 +51,8 @@ module Cards
           user: user,
           account: account,
           skip_notifications: true,
-          card_product: CardProduct.virtual_fbo_card_product,
+          card_product:
+            CardProduct.default_virtual(bank_client: account.bank_client),
           skip_auto_enqueue: true
         )
     end

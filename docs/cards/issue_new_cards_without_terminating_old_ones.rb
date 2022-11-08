@@ -1,5 +1,4 @@
 # cirs = []
-# card_product = CardProduct.first #physical
 # [USER_IDS_GO_HERE].map do |id|
 #   u = User.find(id)
 #   account = u.accounts.fbo.open.first
@@ -8,7 +7,7 @@
 #       user: u,
 #       account: account,
 #       skip_notifications: true,
-#       card_product: card_product,
+#       card_product: CardProduct.default_physical(bank_client: account.bank_client),
 #       skip_auto_enqueue: true,
 #       override_active_check: true
 #     ).issue_new_card
