@@ -7,7 +7,7 @@
 #       user: u,
 #       account: account,
 #       skip_notifications: true,
-#       card_product: CardProduct.default_physical(bank_client: account.bank_client),
+#       card_product: CardProduct.default_physical(bank_client: account.bank_client, account_type: account.account_type),
 #       skip_auto_enqueue: true,
 #       override_active_check: true
 #     ).issue_new_card

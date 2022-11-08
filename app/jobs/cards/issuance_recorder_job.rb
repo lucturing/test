@@ -54,7 +54,10 @@ module Cards
           account: account,
           skip_notifications: skip_notifications,
           card_product:
-            CardProduct.default_physical(bank_client: account.bank_client)
+            CardProduct.default_physical(
+              bank_client: account.bank_client,
+              account_type: account.account_type
+            )
         ).issue_first_card
       end
 

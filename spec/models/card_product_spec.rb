@@ -5,7 +5,14 @@
 #  id                       :bigint           not null, primary key
 #  bank_client              :string           default("fbo"), not null
 #  default                  :boolean          default(FALSE), not null
+#  eligible_individual      :boolean          default(FALSE)
+#  eligible_joint           :boolean          default(FALSE)
+#  icon_bottom_color        :string           default("0D342D"), not null
+#  icon_top_color           :string           default("3EB579"), not null
+#  internal_name            :string
 #  modality                 :string           default("physical"), not null
+#  primary_color            :string
+#  secondary_color          :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
