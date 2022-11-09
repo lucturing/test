@@ -14,19 +14,14 @@ module Cards
     def initialize(
       user:,
       account:,
+      card_product:,
       skip_notifications: false,
-      card_product: nil,
       skip_auto_enqueue: false,
       override_active_check: false
     )
       @user = user
       @account = account
-      @card_product =
-        card_product || if account.bank_client == Vault::Client::TP_FBO_KEY
-          CardProduct.physical_fbo_card_product
-        else
-          nil
-        end
+      @card_product = card_product
       @skip_notifications = skip_notifications
       @skip_auto_enqueue = skip_auto_enqueue
       @override_active_check = override_active_check
@@ -40,13 +35,7 @@ module Cards
               )
       end
       @idempotency_key ||=
-        if card_product
-          # we dont need to base64 these.
-          "card-issuance-#{card_product.id}-#{owner_id}-#{count}"
-        else
-          # keep this as base64 so we dont interrupt miser idempotency
-          Base64.encode64("card-issuance-#{owner_id}-#{count}")
-        end
+        "card-issuance-#{card_product.id}-#{owner_id}-#{count}"
     end
 
     def issue_first_card

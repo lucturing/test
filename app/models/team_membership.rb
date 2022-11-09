@@ -2,10 +2,13 @@
 #
 # Table name: team_memberships
 #
-#  id      :bigint           not null, primary key
-#  role    :string           not null
-#  team_id :bigint
-#  user_id :bigint
+#  id                   :bigint           not null, primary key
+#  push_balance_updates :boolean          default(FALSE), not null
+#  push_new_charges     :boolean          default(FALSE), not null
+#  push_partner_alerts  :boolean          default(FALSE), not null
+#  role                 :string           not null
+#  team_id              :bigint
+#  user_id              :bigint
 #
 # Indexes
 #

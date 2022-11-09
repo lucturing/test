@@ -27,7 +27,8 @@ describe Mutations::Admin::IssueNewCard, :include_vault_client do
       account: account,
       skip_notifications: true,
       override_active_check: true,
-      skip_auto_enqueue: true
+      skip_auto_enqueue: true,
+      card_product: phys_card_product
     )
   end
 
@@ -81,7 +82,8 @@ describe Mutations::Admin::IssueNewCard, :include_vault_client do
           user: user,
           skip_notifications: true,
           override_active_check: true,
-          skip_auto_enqueue: true
+          skip_auto_enqueue: true,
+          card_product: phys_card_product
         ).and_return issuance_recorder
 
         expect { resolve }.to change(CardIssueRecord, :count).by(1)
@@ -95,7 +97,8 @@ describe Mutations::Admin::IssueNewCard, :include_vault_client do
             user: user,
             status: 'active',
             tp_id: 'tp1234',
-            bank_client: 'fbo'
+            bank_client: 'fbo',
+            card_product: phys_card_product
           )
 
         expect { resolve }.to change(CardIssueRecord, :count).by(1)
@@ -112,7 +115,8 @@ describe Mutations::Admin::IssueNewCard, :include_vault_client do
             user: user,
             status: 'active',
             tp_id: 'tp1234',
-            bank_client: 'fbo'
+            bank_client: 'fbo',
+            card_product: phys_card_product
           )
 
         resolve

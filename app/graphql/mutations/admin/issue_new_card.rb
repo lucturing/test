@@ -77,7 +77,12 @@ module Mutations
               account: account,
               skip_notifications: true,
               override_active_check: override_active_check,
-              skip_auto_enqueue: true
+              skip_auto_enqueue: true,
+              card_product:
+                CardProduct.default_physical(
+                  bank_client: account.bank_client,
+                  account_type: account.account_type
+                )
             )
 
           cir = recorder.issue_new_card

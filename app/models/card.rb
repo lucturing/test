@@ -5,7 +5,6 @@
 #  id                   :bigint           not null, primary key
 #  activated_at         :datetime
 #  bank_client          :string           default("miser"), not null
-#  color                :string
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
 #  fulfillment_status   :string
@@ -15,7 +14,6 @@
 #  modality             :string           default("physical"), not null
 #  name                 :string
 #  pin_is_set           :boolean          default(FALSE), not null
-#  secondary_color      :string
 #  shipped_on           :date
 #  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
@@ -62,6 +60,11 @@ class Card < ApplicationRecord
   has_many :trans
 
   delegate :vault_client, to: :account
+  delegate :primary_color,
+           :secondary_color,
+           :icon_top_color,
+           :icon_bottom_color,
+           to: :card_product
 
   after_create :generate_limit_restriction
   after_save :instrument_account_update
@@ -79,7 +82,6 @@ class Card < ApplicationRecord
   scope :virtual, -> { where(modality: CardProduct::VIRTUAL_KEY) }
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
 
-  before_create :set_color
   after_commit :instrument_update
 
   def virtual?
@@ -109,21 +111,6 @@ class Card < ApplicationRecord
       user_id: user_id,
       card_updated?: true
     )
-  end
-
-  def set_color
-    return if color.present? && secondary_color.present?
-    if physical?
-      self.color = PHYSICAL_COLORS[:primary]
-      self.secondary_color = PHYSICAL_COLORS[:secondary]
-    else
-      idx =
-        (
-          user.cards.not_canceled.where(card_product_id: card_product_id).count
-        ) % VIRTUAL_COLORS.length
-      self.color = VIRTUAL_COLORS[idx][:primary]
-      self.secondary_color = VIRTUAL_COLORS[idx][:secondary]
-    end
   end
 
   def generate_limit_restriction

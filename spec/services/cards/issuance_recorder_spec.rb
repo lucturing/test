@@ -6,7 +6,13 @@ RSpec.describe Cards::IssuanceRecorder do
   let(:owner_id) { 'abc123' }
   let!(:phy_card_product) { create(:card_product, modality: 'physical') }
   let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
-  let(:subject) { described_class.new(account: account, user: user) }
+  let(:subject) do
+    described_class.new(
+      account: account,
+      user: user,
+      card_product: phy_card_product
+    )
+  end
 
   before do
     account.account_ownerships.find_by(user: user).update(tp_owner_id: 'abc123')
@@ -18,31 +24,14 @@ RSpec.describe Cards::IssuanceRecorder do
       expect { subject }.to_not raise_error
     end
 
-    context 'miser' do
-      let(:account) { create(:account, :miser) }
-
-      it 'sets card product to nil for miser accounts' do
-        expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
-        expect(subject.card_product).to eq nil
-      end
-    end
-
-    context 'fbo' do
-      let(:account) { create(:account) }
-
-      it 'sets card product to the physical card for fbo accounts where product isnt specified' do
-        expect(subject.card_product).to eq phy_card_product
-      end
-
-      it 'sets card product to the one specified' do
-        subj =
-          described_class.new(
-            account: account,
-            user: user,
-            card_product: virtual_card_product
-          )
-        expect(subj.card_product).to eq virtual_card_product
-      end
+    it 'sets card product to the one specified' do
+      subj =
+        described_class.new(
+          account: account,
+          user: user,
+          card_product: virtual_card_product
+        )
+      expect(subj.card_product).to eq virtual_card_product
     end
   end
 
@@ -54,39 +43,25 @@ RSpec.describe Cards::IssuanceRecorder do
       }.to raise_error MissingRequiredFieldError
     end
 
-    context 'for miser' do
-      let(:account) { create(:account, :miser) }
-
-      it 'returns an encoded key as expected' do
-        expect(user).to receive(:owner_id_for_account).and_return owner_id
-        expect(subject.issuance_idempotency_key(count: 0)).to eq Base64
-             .encode64('card-issuance-abc123-0')
-      end
-    end
-
-    context 'for fbo' do
-      it 'returns a key as expected' do
-        expect(user).to receive(:owner_id_for_account).and_return owner_id
-        expect(
-          subject.issuance_idempotency_key(count: 0)
-        ).to eq "card-issuance-#{phy_card_product.id}-abc123-0"
-      end
+    it 'returns a key as expected' do
+      expect(user).to receive(:owner_id_for_account).and_return owner_id
+      expect(
+        subject.issuance_idempotency_key(count: 0)
+      ).to eq "card-issuance-#{phy_card_product.id}-abc123-0"
     end
   end
 
   describe '#issue_first_card' do
     context 'when the user has an owner id stored' do
-      let(:account) { create(:account, :miser) }
-
       it 'creates a card issue record with the appropriate idem key' do
         expect { subject.issue_first_card }.to change(CardIssueRecord, :count)
           .by(1)
         cir = CardIssueRecord.last
         expect(cir.user).to eq user
         expect(cir.account).to eq account
-        expect(cir.idempotency_key).to eq Base64.encode64(
-             'card-issuance-abc123-0'
-           )
+        expect(
+          cir.idempotency_key
+        ).to eq "card-issuance-#{phy_card_product.id}-abc123-0"
       end
 
       context 'user with existing physical card' do
@@ -141,7 +116,8 @@ RSpec.describe Cards::IssuanceRecorder do
           described_class.new(
             account: account,
             user: user,
-            skip_notifications: true
+            skip_notifications: true,
+            card_product: phy_card_product
           )
         end
 

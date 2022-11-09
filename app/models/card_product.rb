@@ -3,8 +3,16 @@
 # Table name: card_products
 #
 #  id                       :bigint           not null, primary key
-#  bank_client              :string           default("miser"), not null
+#  bank_client              :string           default("fbo"), not null
+#  default                  :boolean          default(FALSE), not null
+#  eligible_individual      :boolean          default(FALSE)
+#  eligible_joint           :boolean          default(FALSE)
+#  icon_bottom_color        :string           default("0D342D"), not null
+#  icon_top_color           :string           default("3EB579"), not null
+#  internal_name            :string
 #  modality                 :string           default("physical"), not null
+#  primary_color            :string
+#  secondary_color          :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -14,22 +22,68 @@
 #
 # Indexes
 #
-#  index_card_products_on_external_id  (external_id) UNIQUE
-#  index_card_products_on_status       (status)
+#  index_card_products_on_default_and_modality_and_bank_client  (default,modality,bank_client)
+#  index_card_products_on_external_id                           (external_id) UNIQUE
+#  index_card_products_on_status                                (status)
 #
 class CardProduct < ApplicationRecord
   PHYSICAL_KEY = 'physical'
   VIRTUAL_KEY = 'virtual'
+  ACTIVE_KEY = 'active'
 
-  scope :active, -> { where(status: 'active') }
+  scope :active, -> { where(status: ACTIVE_KEY) }
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
+  scope :defaults, -> { where(default: true) }
 
-  def self.physical_fbo_card_product
-    all.active.fbo.find_by(modality: 'physical')
-  end
+  class << self
+    def sync_upstream
+      response =
+        Vault::Client
+          .new(context: Vault::Client::TP_FBO_KEY)
+          .card_product_api
+          .all
+      response
+        .data
+        .data
+        .map do |tp_cp|
+          unless exists?(external_id: tp_cp['id'])
+            create(
+              external_id: tp_cp['id'],
+              modality: CardProduct::VIRTUAL_KEY,
+              status: 'active',
+              bank_client: Vault::Client::TP_FBO_KEY
+            )
+          end
+        end
+    end
 
-  def self.virtual_fbo_card_product
-    all.active.fbo.find_by(modality: 'virtual')
+    def default_physical(
+      bank_client: Vault::Client::TP_FBO_KEY,
+      account_type: Account::JOINT_TYPE
+    )
+      if account_type == Account::JOINT_TYPE
+        where(eligible_joint: true)
+      else
+        where(eligible_individual: true)
+      end.active.defaults.find_by(
+        modality: PHYSICAL_KEY,
+        bank_client: bank_client
+      )
+    end
+
+    def default_virtual(
+      bank_client: Vault::Client::TP_FBO_KEY,
+      account_type: Account::JOINT_TYPE
+    )
+      if account_type == Account::JOINT_TYPE
+        where(eligible_joint: true)
+      else
+        where(eligible_individual: true)
+      end.active.defaults.find_by(
+        modality: VIRTUAL_KEY,
+        bank_client: bank_client
+      )
+    end
   end
 
   def virtual?

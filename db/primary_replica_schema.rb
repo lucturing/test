@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_07_180453) do
+ActiveRecord::Schema.define(version: 2022_11_08_185319) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -686,9 +686,18 @@ ActiveRecord::Schema.define(version: 2022_11_07_180453) do
     t.string "status", null: false
     t.string "modality", default: "physical", null: false
     t.string "external_id", null: false
-    t.string "bank_client", default: "miser", null: false
+    t.string "bank_client", default: "fbo", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "default", default: false, null: false
+    t.boolean "eligible_joint", default: false
+    t.boolean "eligible_individual", default: false
+    t.string "primary_color"
+    t.string "secondary_color"
+    t.string "internal_name"
+    t.string "icon_top_color", default: "3EB579", null: false
+    t.string "icon_bottom_color", default: "0D342D", null: false
+    t.index ["default", "modality", "bank_client"], name: "index_card_products_on_default_and_modality_and_bank_client"
     t.index ["external_id"], name: "index_card_products_on_external_id", unique: true
     t.index ["status"], name: "index_card_products_on_status"
   end
@@ -712,11 +721,9 @@ ActiveRecord::Schema.define(version: 2022_11_07_180453) do
     t.datetime "first_transaction_at"
     t.string "fulfillment_status"
     t.date "shipped_on"
-    t.string "color"
     t.string "modality", default: "physical", null: false
     t.string "name"
     t.datetime "locked_by_account_at"
-    t.string "secondary_color"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
@@ -2151,6 +2158,9 @@ ActiveRecord::Schema.define(version: 2022_11_07_180453) do
     t.string "role", null: false
     t.bigint "user_id"
     t.bigint "team_id"
+    t.boolean "push_balance_updates", default: false, null: false
+    t.boolean "push_new_charges", default: false, null: false
+    t.boolean "push_partner_alerts", default: false, null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"
