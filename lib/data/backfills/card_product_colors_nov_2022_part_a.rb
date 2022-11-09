@@ -54,8 +54,8 @@ existing_virtual.update(
 
 # new card products - none are default. rest of config is normal
 CardProduct
-  .find_by(id: 'cdpt_11hmk5gs10qcn9m')
-  &.update(
+  .find_by(external_id: 'cdpt_11hmk5gs10qcn9m')
+  .update(
     primary_color: '195F53',
     secondary_color: '0D342D',
     eligible_joint: true,
@@ -67,7 +67,7 @@ CardProduct
   )
 
 CardProduct
-  .find_by(id: 'cdpt_11hmk5f410qcm8n')
+  .find_by(external_id: 'cdpt_11hmk5f410qcm8n')
   &.update(
     primary_color: '9ED9BB',
     secondary_color: '0D342D',
@@ -80,7 +80,7 @@ CardProduct
   )
 
 CardProduct
-  .find_by(id: 'cdpt_11hmk5g410qcn2d')
+  .find_by(external_id: 'cdpt_11hmk5g410qcn2d')
   &.update(
     primary_color: 'C8E8D7',
     secondary_color: '0D342D',
@@ -93,7 +93,7 @@ CardProduct
   )
 
 CardProduct
-  .find_by(id: 'cdpt_11hmk5gg10qcn83')
+  .find_by(external_id: 'cdpt_11hmk5gg10qcn83')
   &.update(
     primary_color: 'EBF7F1',
     secondary_color: '0D342D',
@@ -107,7 +107,7 @@ CardProduct
 
 # the new individual card - leave off until the mobile UI is updated.
 CardProduct
-  .find_by(id: 'cdpt_11hmk5h010qcnaz')
+  .find_by(external_id: 'cdpt_11hmk5h010qcnaz')
   &.update(
     primary_color: 'F1E08A',
     secondary_color: '665422',
