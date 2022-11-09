@@ -90,9 +90,9 @@ module Mutations
 
     def team
       if team_id.present?
-        current_user.teams.active.with_open_accounts.find_by(id: team_id)
+        current_user.active_teams.find_by(id: team_id)
       else
-        current_user.teams.active.with_open_accounts.first
+        current_user.earliest_active_team
       end
     end
   end

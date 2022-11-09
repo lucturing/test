@@ -48,6 +48,10 @@ class Rule < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
 
+  def self.for_team(team)
+    where('account_ids @> ?::TEXT[]', "{#{team.account_ids.join(',')}}")
+  end
+
   def self.for_account(account)
     where('account_ids @> ?', "{#{account.id}}")
   end
