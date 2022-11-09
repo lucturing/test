@@ -1,7 +1,7 @@
 module SchedulingValidations
   def validate_frequency
-    if obj.frequency == 'daily' && from_type == 'Counterparty' ||
-         to_type == 'Counterparty'
+    if obj.frequency == 'daily' &&
+         (from_type == 'Counterparty' || to_type == 'Counterparty')
       @errors << {
         field: 'frequency',
         error: 'You cant have a daily transfer with a linked account.'
