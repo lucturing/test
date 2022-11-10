@@ -49,7 +49,11 @@ describe Resolvers::Admin::Users do
       let(:context) { { current_admin: nil } }
 
       it 'returns an empty response' do
-        expect(subject.resolve).to have_attributes(users: [], page_count: 1)
+        expect(subject.resolve).to have_attributes(
+          users: [],
+          page_count: 1,
+          user_count: 0
+        )
       end
     end
 
@@ -57,8 +61,14 @@ describe Resolvers::Admin::Users do
       it 'returns all users without filter' do
         expect(subject.resolve).to have_attributes(
           users: a_collection_containing_exactly(bob, carl, dave),
-          page_count: 1
+          page_count: 1,
+          users_count: 3
         )
+      end
+
+      it 'returns the total user count' do
+        response = subject.resolve
+        expect(response[:users_count]).to eq [bob, carl, dave].count
       end
 
       context 'fuzzy search' do

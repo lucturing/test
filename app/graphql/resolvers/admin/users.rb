@@ -17,7 +17,9 @@ module Resolvers
         primary_only: false
       )
         unless current_admin
-          return OpenStruct.new(users: ::User.none, page_count: 1)
+          return(
+            OpenStruct.new(users: ::User.none, page_count: 1, user_count: 0)
+          )
         end
         AdminLog.create(
           action: 'Resolvers::Admin::Users',
@@ -30,11 +32,15 @@ module Resolvers
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
+
+        user_count = ::User.count
+
         if ids.present?
           return(
             OpenStruct.new(
               users: ::User.where(id: ids).order(created_at: :desc),
-              page_count: 1
+              page_count: 1,
+              user_count: user_count
             )
           )
         end
@@ -89,7 +95,8 @@ module Resolvers
             users
               .order(created_at: :desc)
               .paginate(page: page, per_page: PER_PAGE),
-          page_count: (users.count.to_f / PER_PAGE).ceil
+          page_count: (users.count.to_f / PER_PAGE).ceil,
+          users_count: user_count
         )
       end
     end
