@@ -13,7 +13,7 @@ module PlaidApi
 
     def retrieve(access_token:, plaid_client: 'lcb')
       auth_api.get(access_token)
-    rescue Plaid::ItemError => e
+    rescue Plaid::ItemError, Plaid::InvalidInputError => e
       return OpenStruct.new
     end
 
