@@ -4,6 +4,13 @@ module Hive
       @connection ||=
         Faraday.new(url: ENV['HIVE_URL']) do |conn|
           conn.adapter Faraday.default_adapter
+          conn.options[:open_timeout] = 4
+          conn.options[:read_timeout] = 12
+          conn.options[:timeout] = 12
+          conn.request(
+            :retry,
+            { methods: %i[post], exceptions: [Faraday::TimeoutError] }
+          )
         end
     end
 
