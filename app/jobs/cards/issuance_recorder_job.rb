@@ -15,6 +15,9 @@ module Cards
         return true
       end
 
+      # important to leave this separate as in the joint case, if any of the
+      # array values is nil, we want the gate logic in the block below to trip.
+      # compacting at this stage would stop that fail-safe
       owner_ids =
         if account.joint?
           account.account_ownerships.pluck(:tp_owner_id)
@@ -49,7 +52,12 @@ module Cards
         Cards::IssuanceRecorder.new(
           user: user,
           account: account,
-          skip_notifications: skip_notifications
+          skip_notifications: skip_notifications,
+          card_product:
+            CardProduct.default_physical(
+              bank_client: account.bank_client,
+              account_type: account.account_type
+            )
         ).issue_first_card
       end
 

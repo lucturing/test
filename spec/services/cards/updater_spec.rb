@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Cards::Updater do
   let(:account) { create(:account) }
+  let!(:phy_card_product) { create(:card_product, modality: 'physical') }
   let!(:user) { account.users.first }
   let(:card) do
     create(
@@ -9,7 +10,8 @@ RSpec.describe Cards::Updater do
       account: account,
       user: user,
       tp_id: 'abc123',
-      status: 'unactivated'
+      status: 'unactivated',
+      card_product: phy_card_product
     )
   end
 
@@ -90,12 +92,17 @@ RSpec.describe Cards::Updater do
         expect(user).to receive(:owner_id_for_account).with(
           account
         ).and_return 'abc1234'
-        issuer = Cards::IssuanceRecorder.new(user: user, account: account)
+        issuer =
+          Cards::IssuanceRecorder.new(
+            user: user,
+            account: account,
+            card_product: card.card_product
+          )
         expect(issuer).to receive(:issue_new_card).and_call_original
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
           account: account,
-          card_product: nil
+          card_product: card.card_product
         ).and_return issuer
         expect {
           subject.terminate(reason: 'lost', issue_new_card: true)
@@ -114,13 +121,18 @@ RSpec.describe Cards::Updater do
               )
             )
           )
-        issuer = Cards::IssuanceRecorder.new(user: user, account: account)
+        issuer =
+          Cards::IssuanceRecorder.new(
+            user: user,
+            account: account,
+            card_product: card.card_product
+          )
         expect(issuer).to receive(:issue_new_card).and_return CardIssueRecord
                                               .new
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
           account: account,
-          card_product: nil
+          card_product: card.card_product
         ).and_return issuer
         expect {
           subject.terminate(reason: 'lost', issue_new_card: true)

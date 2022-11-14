@@ -7,7 +7,7 @@ class CanaryMailer < ApplicationMailer
       if ENV['SERVER_ENV'] == 'production'
         to || NOTIFY_EMAIL
       else
-        to || "test+canary+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+        to || "test+canary.#{ENV['SERVER_ENV'].downcase}@askzeta.com"
       end
     @message = message
 
@@ -27,7 +27,7 @@ class CanaryMailer < ApplicationMailer
       if ENV['SERVER_ENV'] == 'production'
         to || ESCALATE_EMAIL
       else
-        to || "test+canary+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+        to || "test+canary.#{ENV['SERVER_ENV'].downcase}@askzeta.com"
       end
     @message = message
     mail(

@@ -8,7 +8,9 @@ module PlaidApi
 
     def get_public_token(access_token:)
       public_token_api.create(access_token)['public_token']
-    rescue ::Plaid::InvalidRequestError, ::Plaid::ItemError => e
+    rescue ::Plaid::InvalidInputError,
+           ::Plaid::InvalidRequestError,
+           ::Plaid::ItemError => e
       # notify_sentry(e) unless e.error_code == 'INVALID_FIELD' && access_token.to_s.empty?
       nil
     end
