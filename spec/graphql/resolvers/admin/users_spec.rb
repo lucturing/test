@@ -81,4 +81,49 @@ describe Resolvers::Admin::Users do
       end
     end
   end
+
+  describe '#integration' do
+    let(:query_string) { <<-GRAPHQL }
+        query adminUsers($search: String) {
+          adminUsers(search: $search) {
+            users {
+              id
+              firstName
+              lastName
+            }
+            pageCount
+            usersCount
+          }
+        }
+     GRAPHQL
+
+    context 'user type' do
+      let(:response) do
+        query(query_string, variables: { search: 'bob' }, context: context)
+      end
+
+      it 'returns all users named bob' do
+        expect(response.data['adminUsers']['users']).to eq(
+          [
+            {
+              'id' => bob.id.to_s,
+              'firstName' => bob.first_name,
+              'lastName' => bob.last_name
+            }
+          ]
+        )
+      end
+
+      it 'returns the total user count and page count' do
+        expect(response.data['adminUsers']).to include(
+          'pageCount' => 1,
+          'usersCount' => 1
+        )
+      end
+
+      it 'returns an empty array for errors' do
+        expect(response.errors).to be_nil
+      end
+    end
+  end
 end
