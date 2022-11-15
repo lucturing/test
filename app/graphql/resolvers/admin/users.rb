@@ -62,9 +62,9 @@ module Resolvers
               ::User.where(
                 id: ::AccountApplication.find_by(tp_id: search)&.user_ids
               )
-          elsif search == 'closed' || search == 'open'
-            users = User.all
-            users.joins(:accounts).where(accounts: { status: search })
+            # elsif search == 'closed' || search == 'open'
+            #   users = User.all
+            #   users.joins(:accounts).where(accounts: { status: search })
           elsif search.is_a?(Integer)
             users = User.find_by(id: search)
           else
@@ -72,8 +72,7 @@ module Resolvers
             pfm_user_ids =
               PfmUser
                 .where(
-                  'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ? or first_name || ' \
-                    ' || last_name ILIKE ?',
+                  'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ? or first_name || \' \' || last_name ILIKE ?',
                   search_param,
                   search_param,
                   search_param,
