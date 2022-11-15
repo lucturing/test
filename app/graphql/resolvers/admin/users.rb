@@ -36,11 +36,12 @@ module Resolvers
         user_count = ::User.count
 
         if ids.present?
+          users = ::User.where(id: ids)
           return(
             OpenStruct.new(
-              users: ::User.where(id: ids).order(created_at: :desc),
+              users: users.order(created_at: :desc),
               page_count: 1,
-              user_count: user_count
+              user_count: users.count
             )
           )
         end
@@ -65,8 +66,8 @@ module Resolvers
           elsif search == 'closed' || search == 'open'
             users = ::User.all
             users.joins(:accounts).where(accounts: { status: search })
-            # elsif search !~ /\D/
-            #   users = ::User.find_by(id: search)
+          elsif search !~ /\D/
+            users = ::User.where(id: search)
           else
             search_param = "%#{search}%"
             pfm_user_ids =
@@ -102,7 +103,7 @@ module Resolvers
               .order(created_at: :desc)
               .paginate(page: page, per_page: PER_PAGE),
           page_count: (users.count.to_f / PER_PAGE).ceil,
-          users_count: user_count
+          users_count: users.count
         )
       end
     end
