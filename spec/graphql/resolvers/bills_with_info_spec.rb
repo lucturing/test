@@ -52,6 +52,9 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
     allow(ENV).to receive(:fetch)
       .with('APP_VERSION_WITH_SKIP_SUPPORT', nil)
       .and_return('4.1.5')
+    allow(ENV).to receive(:fetch)
+      .with('BILL_HISTORY_MINIMUM_APP_VERSION', '4.3.2')
+      .and_return('4.3.2')
   end
 
   describe '#resolve' do
@@ -98,7 +101,8 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
               source: nil,
               schedule: nil,
               transfer: nil,
-              upcoming_or_uncashed_bill_payments: [bp]
+              upcoming_or_uncashed_bill_payments: [bp],
+              bill_payments_for_reserve_list: BillPayment.none
             )
           )
         expect(subject.resolve.to_a).to(
@@ -137,6 +141,9 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
           allow(ENV).to receive(:fetch)
             .with('APP_VERSION_WITH_SKIP_SUPPORT', nil)
             .and_return(nil)
+          allow(ENV).to receive(:fetch)
+            .with('BILL_HISTORY_MINIMUM_APP_VERSION', '4.3.2')
+            .and_return('4.3.2')
         end
 
         it 'does not return bills with only skipped payments' do
@@ -249,6 +256,9 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
             }
             startsOn
             upcomingOrUncashedBillPayments {
+              id
+            }
+            billPaymentsForReserveList {
               id
             }
           }

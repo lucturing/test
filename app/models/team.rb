@@ -74,7 +74,7 @@ class Team < ApplicationRecord
             }
 
   def push_updates_to?(user:, type:)
-    user.team_memberships.find_by(team_id: id).send(type)
+    user.team_memberships.find_by(team_id: id)&.send(type) || false
   end
 
   def group_type
