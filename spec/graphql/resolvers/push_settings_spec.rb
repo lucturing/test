@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Resolvers::PushSettings do
   let(:user) { create :user, :with_account }
-  let(:team) { user.teams.first }
+  let!(:team) { user.teams.first }
   let(:ctx) { { current_user: user } }
 
   subject { described_class.new(object: nil, context: ctx, field: nil) }
