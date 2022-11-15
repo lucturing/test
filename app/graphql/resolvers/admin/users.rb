@@ -64,11 +64,7 @@ module Resolvers
                 id: ::AccountApplication.find_by(tp_id: search)&.user_ids
               )
           elsif search == 'closed' || search == 'open'
-            users = ::User.all
-
-            # users.joins(:accounts).where(accounts: { status: search })
-            users =
-              ::User.where(id: ::Account.where(status: search).pluck(:user_id))
+            users = ::User.joins(:accounts).where(accounts: { status: search })
           elsif search !~ /\D/
             users = ::User.where(id: search)
           else
