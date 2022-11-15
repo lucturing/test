@@ -37,11 +37,12 @@ class Recommendation
       }
     end
 
-    def should_show_stay_in_sync?(user:)
+    def should_show_stay_in_sync?(user:, team:)
       return true unless user.push_tokens.present?
 
-      !user.push_balance_updates && !user.push_new_charges &&
-        !user.push_partner_alerts
+      !team.push_updates_to?(user: user, type: :push_balance_updates) &&
+        !team.push_updates_to?(user: user, type: :push_new_charges) &&
+        !team.push_updates_to?(user: user, type: :push_partner_alerts)
     end
 
     def needs_dd_tier?(team:)
@@ -62,7 +63,9 @@ class Recommendation
     def all_for_team(team:, user:)
       recommendations = []
       recommendations << need_dd_tier if needs_dd_tier?(team: team)
-      recommendations << stay_in_sync if should_show_stay_in_sync?(user: user)
+      if should_show_stay_in_sync?(user: user, team: team)
+        recommendations << stay_in_sync
+      end
 
       recommendations << get_help
 

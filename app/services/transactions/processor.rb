@@ -114,7 +114,7 @@ module Transactions
               event: :wire_processed
             )
           end
-          if user.push_new_charges
+          if account.team.push_updates_to?(user: user, type: :push_new_charges)
             @activity_events +=
               ActivityEvent.create(
                 other_new_txs.map do |t|

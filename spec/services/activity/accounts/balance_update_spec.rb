@@ -32,7 +32,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
 
   before { user.update(pfm_user: create(:pfm_user, first_name: 'Simon')) }
 
-  describe 'contants' do
+  describe 'constants' do
     it 'has the correct value for EVENT' do
       expect(Activity::Accounts::BalanceUpdate::EVENT).to eq 'balance_update'
     end
@@ -119,7 +119,6 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
           last_current_balance: 200_00
         )
       end
-
       context 'and the joint is healthy and the individual is healthy' do
         it 'creates the proper notification' do
           expect { subject.process }.to change(PushEvent, :count).by(1)

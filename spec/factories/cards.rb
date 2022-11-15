@@ -40,6 +40,7 @@
 
 FactoryBot.define do
   factory :card do
+    association(:card_product)
     sequence :last_four do |n|
       "#{n}#{n}#{n}#{n}"
     end

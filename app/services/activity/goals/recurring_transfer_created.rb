@@ -27,9 +27,9 @@ module Activity
             event: EVENT,
             meta: meta.merge(grouping: 'goals'),
             source: goal,
-            team: goal.account.team
+            team: team
           )
-        if user.push_partner_alerts
+        if team.push_updates_to?(user: user, type: :push_partner_alerts)
           title = "#{rt.creator.first_name} set up an auto-save 🏦"
           body =
             "#{rt.creator.first_name} set up an auto-save for #{
@@ -45,7 +45,7 @@ module Activity
               meta.merge(
                 grouping: 'goals',
                 alert_id: alert.id,
-                team_id: goal&.account&.team&.id
+                team_id: team&.id
               )
           ).create
         end
@@ -53,6 +53,12 @@ module Activity
 
       def process_async
         process
+      end
+
+      private
+
+      def team
+        @team ||= goal.account.team
       end
     end
   end

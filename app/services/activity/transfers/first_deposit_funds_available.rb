@@ -27,10 +27,10 @@ module Activity
             event: EVENT,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
-            team: transfer.account.team
+            team: team
           )
 
-        if user.push_new_charges
+        if team.push_updates_to?(user: user, type: :push_new_charges)
           PushNotifications::Creator.new(
             user: user,
             title: title,
@@ -53,6 +53,10 @@ module Activity
       end
 
       private
+
+      def team
+        @team ||= transfer.account.team
+      end
 
       def previously_alerted?
         Alert.where(user: user, event: EVENT).exists?

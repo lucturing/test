@@ -38,7 +38,12 @@ module Activity
 
       def process
         return unless goal
-        return unless user.partner.push_partner_alerts
+        unless account.team.push_updates_to?(
+                 user: user,
+                 type: :push_partner_alerts
+               )
+          return
+        end
 
         alert =
           Alert.create(

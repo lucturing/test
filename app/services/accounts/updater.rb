@@ -5,6 +5,7 @@ module Accounts
       Account
         .not_demo
         .not_closed
+        .open
         .where(last_updated_at: nil)
         .select(:id)
         .pluck(:id)
@@ -14,6 +15,7 @@ module Accounts
       Account
         .not_demo
         .not_closed
+        .open
         .where('last_updated_at <= ?', 8.hours.ago)
         .order(:last_updated_at)
         .select(:id)

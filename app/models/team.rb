@@ -73,6 +73,10 @@ class Team < ApplicationRecord
               less_than_or_equal_to: 3
             }
 
+  def push_updates_to?(user:, type:)
+    user.team_memberships.find_by(team_id: id).send(type)
+  end
+
   def group_type
     return GROUP_TYPES[:INDIVIDUAL] if accounts.individual.exists?
     GROUP_TYPES[:COUPLE]

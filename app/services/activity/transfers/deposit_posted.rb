@@ -38,7 +38,13 @@ module Activity
       end
 
       def process
-        return unless transfer.present? && user.push_new_charges
+        unless transfer.present? &&
+                 account.team.push_updates_to?(
+                   user: user,
+                   type: :push_new_charges
+                 )
+          return
+        end
 
         to_name = transfer.to.try(:nickname) || transfer.to.name
 

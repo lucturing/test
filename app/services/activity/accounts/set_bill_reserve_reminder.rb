@@ -23,7 +23,10 @@ module Activity
             meta: meta.merge(grouping: 'bill_reserve')
           )
 
-        if user.push_balance_updates
+        if account.team.push_updates_to?(
+             user: user,
+             type: :push_balance_updates
+           )
           PushNotifications::Creator.new(
             user: user,
             title: title,

@@ -16,7 +16,10 @@ module Activity
       def process
         return if previously_alerted?
 
-        if user.push_balance_updates
+        if account&.team&.push_updates_to?(
+             user: user,
+             type: :push_balance_updates
+           )
           body =
             "#{
               user.partner&.first_name || 'Your partner'

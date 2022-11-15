@@ -9,6 +9,12 @@ module Activity
       end
 
       def process
+        unless account.team.push_updates_to?(
+                 user: user,
+                 type: :push_balance_updates
+               )
+          return
+        end
         return if user.goals.exists?
         return if Alert.where(user: user, event: EVENT, meta: meta).exists?
 
@@ -34,7 +40,7 @@ module Activity
       end
 
       def self.send_push_to?(user:)
-        user.push_balance_updates && !user.goals.exists?
+        !user.goals.exists?
       end
 
       def title

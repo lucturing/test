@@ -30,10 +30,10 @@ module Activity
             source: transfer,
             event: EVENT,
             meta: meta.merge(grouping: 'transfers'),
-            team: account.team
+            team: team
           )
 
-        if user.push_new_charges
+        if team.push_updates_to?(user: user, type: :push_new_charges)
           PushNotifications::Creator.new(
             user: user,
             title: title,
@@ -44,7 +44,7 @@ module Activity
                 grouping: 'transfers',
                 transfer_id: transfer.id,
                 alert_id: alert.id,
-                team_id: account.team&.id
+                team_id: team&.id
               ),
             no_rollup: true,
             priority: 'high'
@@ -54,6 +54,12 @@ module Activity
 
       def process_async
         process
+      end
+
+      private
+
+      def team
+        @team ||= account.team
       end
     end
   end
