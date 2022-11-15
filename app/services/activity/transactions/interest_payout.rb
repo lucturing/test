@@ -31,7 +31,7 @@ module Activity
             team: transaction.account&.team
           )
 
-        if user.push_new_charges
+        if team.push_updates_to?(user: user, type: :push_new_charges)
           PushNotifications::Creator.new(
             user: user,
             title: title,
@@ -40,7 +40,7 @@ module Activity
             meta:
               meta.merge(
                 grouping: 'transaction',
-                team_id: transaction.account&.team&.id,
+                team_id: team&.id,
                 alert_id: alert.id
               ),
             no_rollup: true,
@@ -51,6 +51,10 @@ module Activity
 
       def process_async
         process
+      end
+
+      def team
+        @team ||= transaction.account.team
       end
 
       def body

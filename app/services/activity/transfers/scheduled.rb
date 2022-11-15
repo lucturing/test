@@ -10,7 +10,10 @@ module Activity
       end
 
       def process
-        return unless transfer && user.push_partner_alerts
+        unless transfer &&
+                 team.push_updates_to?(user: user, type: :push_partner_alerts)
+          return
+        end
 
         # Pay Someone transfers have their own alerts
         return if transfer.context == ::PaySomeone::Query::CONTEXT
@@ -32,7 +35,7 @@ module Activity
             event: event,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
-            team: transfer.account.team
+            team: team
           )
 
         PushNotifications::Creator.new(
@@ -44,7 +47,7 @@ module Activity
             meta.merge(
               alert_id: alert.id,
               grouping: 'transfers',
-              team_id: transfer.account.team&.id
+              team_id: team&.id
             )
         ).create
       end
@@ -61,6 +64,12 @@ module Activity
 
       def process_async
         Activity::AsyncProcessJob.perform_later(activity_event_id: id)
+      end
+
+      private
+
+      def team
+        @team ||= transfer.account.team
       end
     end
   end

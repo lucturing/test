@@ -10,7 +10,9 @@ module Activity
       end
 
       def process
-        return false unless user.push_partner_alerts
+        unless team.push_updates_to?(user: user, type: :push_partner_alerts)
+          return false
+        end
         return false unless transfer && transfer.internal_book? && subaccount
         return false if transfer.creator.id == user.id
 
@@ -22,7 +24,7 @@ module Activity
             event: EVENT,
             source: transfer,
             meta: meta.merge(grouping: 'goals'),
-            team: transfer.account.team
+            team: team
           )
 
         PushNotifications::Creator.new(
@@ -33,7 +35,7 @@ module Activity
           no_rollup: true,
           meta: {
             id: subaccount.id,
-            team_id: subaccount.account.team&.id,
+            team_id: team&.id,
             grouping: 'goals',
             alert_id: alert.id
           }
@@ -59,6 +61,12 @@ module Activity
 
       def process_async
         process
+      end
+
+      private
+
+      def team
+        @team ||= transfer.account.team
       end
     end
   end

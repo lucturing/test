@@ -18,7 +18,15 @@ module Activity
 
       def process
         return unless comment
-        if user.push_partner_alerts
+
+        send_notification =
+          if team.present?
+            team.push_updates_to?(user: user, type: :push_partner_alerts)
+          else
+            user.team_memberships.any?(&:push_partner_alerts?)
+          end
+
+        if send_notification
           PushNotifications::Creator.new(
             user: user,
             title: title,
@@ -51,6 +59,12 @@ module Activity
 
       def process_async
         Activity::AsyncProcessJob.perform_later(activity_event_id: id)
+      end
+
+      private
+
+      def team
+        @team ||= comment.conversation.team
       end
     end
   end

@@ -14,6 +14,13 @@ class ApplicationController < ActionController::Base
 
   def set_raven_context
     Raven.user_context(id: session[:current_user_id]) # or anything else in session
-    Raven.extra_context(params: params.to_unsafe_h, url: request.url)
+    begin
+      Raven.extra_context(params: params.as_json, url: request.url)
+    rescue JSON::ParserError
+      Raven.extra_context(
+        params: 'Could not include params; JSON parser error',
+        url: request.url
+      )
+    end
   end
 end

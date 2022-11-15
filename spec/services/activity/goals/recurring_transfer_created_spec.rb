@@ -35,10 +35,8 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
-    before { partner.update(push_partner_alerts: true) }
-
     it 'doesnt notify if the user doesnt receive partner alerts' do
-      partner.update(push_partner_alerts: false)
+      partner.team_memberships.update_all(push_partner_alerts: false)
       expect(PushNotifications::Creator).to_not receive(:new)
       subject.process
     end

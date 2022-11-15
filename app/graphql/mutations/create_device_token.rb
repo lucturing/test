@@ -32,7 +32,7 @@ module Mutations
             platform: platform,
             name: name
           )
-        current_user.update(
+        current_user.team_memberships.update_all(
           push_balance_updates: true,
           push_new_charges: true,
           push_partner_alerts: true

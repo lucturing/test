@@ -22,10 +22,10 @@ module Activity
             event: EVENT,
             source: transfer,
             meta: meta,
-            team: transfer.account.team
+            team: team
           )
 
-        if user.push_new_charges
+        if team.push_updates_to?(user: user, type: :push_new_charges)
           PushNotifications::Creator.new(
             user: user,
             title: title,
@@ -44,6 +44,12 @@ module Activity
 
       def process_async
         process
+      end
+
+      private
+
+      def team
+        @team ||= transfer.account.team
       end
     end
   end

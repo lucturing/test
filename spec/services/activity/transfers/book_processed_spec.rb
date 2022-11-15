@@ -54,14 +54,12 @@ RSpec.describe Activity::Transfers::BookProcessed do
     end
 
     it 'returns false if the user doesnt have new charge notifs turned on' do
-      user.update(push_partner_alerts: false)
+      user.team_memberships.update_all(push_partner_alerts: false)
       expect(PushNotifications::Creator).to_not receive(:new)
       expect(event.process).to eq false
     end
 
     context 'when the user wants to receive new charges' do
-      before { user.update(push_partner_alerts: true) }
-
       context 'book transfer to goal' do
         it 'sends a push notification with expected args' do
           pn =

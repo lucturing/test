@@ -17,7 +17,8 @@ module Activity
               .deliver
 
             next if user.id == deposit.creator.id
-            if u.push_partner_alerts
+            team = deposit&.account&.team
+            if team.push_updates_to?(user: u, type: :push_partner_alerts)
               title = "#{deposit.creator.first_name} deposited a check 🏦"
               body =
                 "We'll let you know when it arrives (usually around 3 business days)."
@@ -30,7 +31,7 @@ module Activity
                   source: deposit,
                   event: EVENT,
                   meta: meta.merge(grouping: 'check_deposit'),
-                  team: deposit&.account&.team
+                  team: team
                 )
 
               PushNotifications::Creator.new(
@@ -41,7 +42,7 @@ module Activity
                 meta:
                   meta.merge(
                     grouping: 'check_deposit',
-                    team_id: deposit&.account&.team&.id,
+                    team_id: team&.id,
                     alert_id: alert.id
                   )
               ).create

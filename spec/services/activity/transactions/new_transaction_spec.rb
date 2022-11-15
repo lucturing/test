@@ -1,8 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Transactions::NewTransaction do
-  let(:team) { create(:team, name: 'booyah') }
-  let(:account) { create(:account, team: team, name: 't34m') }
+  let!(:team) do
+    account.team.tap do |t|
+      t.update(name: 'booyah')
+      t.team_memberships.update_all(push_new_charges: true)
+    end
+  end
+  let(:account) { create(:account, name: 't34m') }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
