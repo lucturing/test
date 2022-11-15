@@ -40,11 +40,6 @@ describe Resolvers::Admin::Users do
   end
 
   describe '#resolve' do
-    before do
-      bob.profile.update!(legal_first_name: 'Robert')
-      bob.reload
-    end
-
     context 'without an authenticated user' do
       let(:context) { { current_admin: nil } }
 
@@ -58,7 +53,7 @@ describe Resolvers::Admin::Users do
     end
 
     context 'with an authenticated user' do
-      it 'returns all users without filter' do
+      it 'returns all users without search params' do
         expect(subject.resolve).to have_attributes(
           users: a_collection_containing_exactly(bob, carl, dave),
           page_count: 1,
@@ -71,27 +66,17 @@ describe Resolvers::Admin::Users do
         expect(response[:users_count]).to eq [bob, carl, dave].count
       end
 
-      context 'fuzzy search' do
-        it 'finds users that match by PfmUser#first_name' do
-          expect(subject.resolve(search: 'Bo').users).to contain_exactly(bob)
+      context 'search' do
+        it 'calls the user finder service' do
+          expect(::Users::Finder).to receive(:new)
+            .with(search_criteria: 'bob')
+            .and_call_original
+          subject.resolve(search: 'bob')
         end
 
-        it 'finds users that match by PfmUser#last_name' do
-          expect(subject.resolve(search: 'Carlov').users).to contain_exactly(
-            carl
-          )
-        end
-
-        it 'finds users that match by PfmUser#email' do
-          expect(subject.resolve(search: 'davids.on').users).to contain_exactly(
-            dave
-          )
-        end
-
-        it 'finds users that match by User#profile\'s legal_first_name' do
-          expect(subject.resolve(search: 'Robert').users).to contain_exactly(
-            bob
-          )
+        it 'doesnt call the user finder service if no search criteria' do
+          expect(::Users::Finder).not_to receive(:new)
+          subject.resolve
         end
       end
     end

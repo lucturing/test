@@ -33,8 +33,6 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
 
-        user_count = ::User.count
-
         if ids.present?
           users = ::User.where(id: ids)
           return(
@@ -48,47 +46,7 @@ module Resolvers
 
         users = ::User.none
         if search.present?
-          if search.include?('acct_')
-            # account search
-            users = ::User.where(id: ::Account.find_by(tp_id: search)&.user_ids)
-          elsif search.include?('psn_')
-            # person search
-            users =
-              ::User.where(
-                id: AccountOwnership.find_by(tp_owner_id: search)&.user_id
-              )
-          elsif search.include?('aact_')
-            # account application search
-            users =
-              ::User.where(
-                id: ::AccountApplication.find_by(tp_id: search)&.user_ids
-              )
-          elsif search == 'closed' || search == 'open'
-            users = ::User.joins(:accounts).where(accounts: { status: search })
-          elsif search !~ /\D/
-            users = ::User.where(id: search)
-          else
-            search_param = "%#{search}%"
-            pfm_user_ids =
-              PfmUser
-                .where(
-                  'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ? or first_name || \' \' || last_name ILIKE ?',
-                  search_param,
-                  search_param,
-                  search_param,
-                  search_param
-                )
-                .pluck(:id)
-
-            user_ids =
-              Profile
-                .where('legal_first_name ILIKE ?', search_param)
-                .pluck(:user_id)
-            users =
-              ::User
-                .where(pfm_user_id: pfm_user_ids)
-                .or(::User.where(id: user_ids))
-          end
+          users = ::Users::Finder.new(search_criteria: search).search
         else
           users = ::User.all
         end
