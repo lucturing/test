@@ -4,17 +4,19 @@ module Resolvers
 
     type [Types::RuleType], null: true
 
-    def resolve(account_id: nil)
+    def resolve(account_id: nil, team_id: nil)
       return Rule.none unless current_user
 
-      account =
-        if account_id
-          current_user.accounts.find_by(id: account_id)
+      results =
+        if team_id.present?
+          Rule.for_team(current_user.teams.find_by(id: team_id))
+        elsif account_id.present?
+          Rule.for_account(current_user.accounts.find_by(id: account_id))
         else
-          current_user.main_account
+          Rule.for_team(current_user.earliest_active_team)
         end
 
-      Rule.for_account(account).active
+      results.active
     end
   end
 end

@@ -11,14 +11,10 @@ module Resolvers
       return OpenStruct.new(id: nil, month: [], week: []) unless current_user
       categories =
         if team_id.present?
-          current_user
-            .teams
-            .active
-            .with_open_accounts
-            .find_by(id: team_id)
-            &.categories || Category.none
+          current_user.active_teams.find_by(id: team_id)&.categories ||
+            Category.none
         else
-          current_user.teams.active.with_open_accounts.first&.categories
+          current_user.earliest_active_team&.categories
         end
 
       OpenStruct.new(

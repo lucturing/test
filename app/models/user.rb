@@ -125,6 +125,10 @@ class User < ApplicationRecord
   has_many :goals, through: :accounts
   has_many :team_memberships, dependent: :destroy
   has_many :teams, through: :team_memberships
+  has_many :active_teams,
+           -> { active.with_open_accounts },
+           through: :team_memberships,
+           source: :team
   has_many :created_teams,
            foreign_key: :creator_id,
            class_name: 'Team',
@@ -584,6 +588,10 @@ class User < ApplicationRecord
         .joins(:accounts)
         .find_by(accounts: { bank_client: Vault::Client::TP_MISER_KEY })
     (miser_team || teams.first)&.id
+  end
+
+  def earliest_active_team
+    @earliest_active_team ||= active_teams.order(id: :asc).first
   end
 
   def zeta_anniversary

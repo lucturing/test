@@ -11,15 +11,10 @@ module Resolvers
       return Category.none unless current_user
 
       if team_id.present?
-        current_user
-          .teams
-          .active
-          .with_open_accounts
-          .find_by(id: team_id)
-          .categories || Category.none
-      else
-        current_user.teams.active.with_open_accounts.first&.categories ||
+        current_user.active_teams.find_by(id: team_id).categories ||
           Category.none
+      else
+        current_user.earliest_active_team&.categories || Category.none
       end
     end
   end

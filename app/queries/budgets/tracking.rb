@@ -69,7 +69,7 @@ module Budgets
           if account.present?
             account.team&.categories
           else
-            user.teams.active.with_open_accounts.first&.categories
+            user.earliest_active_team&.categories
           end || Category.none
         ).send(grouping.to_sym)
     end
