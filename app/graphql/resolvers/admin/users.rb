@@ -65,7 +65,10 @@ module Resolvers
               )
           elsif search == 'closed' || search == 'open'
             users = ::User.all
-            users.joins(:accounts).where(accounts: { status: search })
+
+            # users.joins(:accounts).where(accounts: { status: search })
+            users =
+              ::User.where(id: ::Account.where(status: search).pluck(:user_id))
           elsif search !~ /\D/
             users = ::User.where(id: search)
           else
