@@ -132,5 +132,74 @@ RSpec.describe Users::Finder do
         ).to include(user_with_closed_account)
       end
     end
+
+    context 'when searching by tp account id' do
+      let!(:account) { create(:account, tp_id: 'acct_123') }
+      let!(:user_with_account) { account.users.first }
+
+      it 'returns the correct users' do
+        expect(
+          described_class.new(search_criteria: account.tp_id).search
+        ).to include(user_with_account)
+      end
+
+      it 'returns an empty array when no users are found' do
+        expect(described_class.new(search_criteria: 'acct_456').search).to eq(
+          []
+        )
+      end
+    end
+
+    context 'when searching by person id' do
+      let(:account) { create(:account) }
+      let!(:spiderman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:ownership) do
+        create(
+          :account_ownership,
+          account: account,
+          user: spiderman,
+          tp_owner_id: 'psn_1337'
+        )
+      end
+
+      it 'returns the correct users' do
+        expect(
+          described_class.new(search_criteria: 'psn_1337').search
+        ).to include(spiderman)
+      end
+
+      it 'returns an empty array when no users are found' do
+        expect(described_class.new(search_criteria: 'person_456').search).to eq(
+          []
+        )
+      end
+    end
+
+    context 'when searching by account application id' do
+      let!(:spiderman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:pa) do
+        create :person_application,
+               user: spiderman,
+               awaiting_documentation: false
+      end
+
+      let!(:aa) do
+        create :account_application,
+               person_application_ids: [pa],
+               tp_id: 'aact_123'
+      end
+
+      it 'returns the correct users' do
+        expect(described_class.new(search_criteria: 'aact_123').search).to eq(
+          aa.users
+        )
+      end
+
+      it 'returns an empty array when no users are found' do
+        expect(described_class.new(search_criteria: 'aact_456').search).to eq(
+          []
+        )
+      end
+    end
   end
 end

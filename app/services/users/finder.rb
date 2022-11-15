@@ -6,23 +6,19 @@ module Users
       @search_criteria = search_criteria
     end
 
-    def strip_criteria(type)
-      search_criteria.gsub("#{type}: ", '').gsub("#{type}:", '')
-    end
-
     def search
       if search_criteria.include?('acct_')
-        # account search
+        # tp account search
         users =
-          ::User.where(id: ::Account.find_by(tp_id: search_criteria)&.user_ids)
+          ::User.joins(:accounts).where(accounts: { tp_id: search_criteria })
       elsif search_criteria.include?('psn_')
-        # person search
+        # tp person search
         users =
-          ::User.where(
-            id: AccountOwnership.find_by(tp_owner_id: search_criteria)&.user_id
-          )
+          ::User
+            .joins(:account_ownerships)
+            .where(account_ownerships: { tp_owner_id: search_criteria })
       elsif search_criteria.include?('aact_')
-        # account application search
+        # tp account application search
         users =
           ::User.where(
             id: ::AccountApplication.find_by(tp_id: search_criteria)&.user_ids
@@ -37,7 +33,7 @@ module Users
         pfm_user_ids =
           PfmUser
             .where(
-              'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ? or first_name || \' \' || last_name ILIKE ?',
+              "email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ? or first_name || ' ' || last_name ILIKE ?",
               search_param,
               search_param,
               search_param,
