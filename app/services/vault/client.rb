@@ -27,6 +27,10 @@ module Vault
       @box_adapter ||= Adapters::Box.adapter
     end
 
+    def alloy_adapter
+      @alloy_adapter ||= Adapters::AlloyApi.adapter
+    end
+
     def sardine_adapter
       @sardine_adapter ||= Adapters::SardineApi.adapter
     end
