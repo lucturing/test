@@ -62,11 +62,11 @@ module Resolvers
               ::User.where(
                 id: ::AccountApplication.find_by(tp_id: search)&.user_ids
               )
-            # elsif search == 'closed' || search == 'open'
-            #   users = ::User.all
-            #   users.joins(:accounts).where(accounts: { status: search })
-          elsif search !~ /\D/
-            users = ::User.find_by(id: search)
+          elsif search == 'closed' || search == 'open'
+            users = ::User.all
+            users.joins(:accounts).where(accounts: { status: search })
+            # elsif search !~ /\D/
+            #   users = ::User.find_by(id: search)
           else
             search_param = "%#{search}%"
             pfm_user_ids =
