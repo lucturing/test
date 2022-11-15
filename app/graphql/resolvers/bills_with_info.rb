@@ -94,7 +94,8 @@ module Resolvers
                   counterparty: nil,
                   upcoming_or_uncashed_bill_payments: [bp],
                   schedule: nil,
-                  transfer: nil
+                  transfer: nil,
+                  bill_payments_for_reserve_list: ::BillPayment.none
                 )
               )
           end
