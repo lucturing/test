@@ -121,7 +121,8 @@ module Maintenance
       AccountApplications::ReminderJob.perform_later
       AccountApplications::ManualReview::DocumentationNeededJob.perform_later
 
-      Accounts::StatementSyncJob.perform_later
+      # StatementSyncJob is not needed for Piermont as we generate our own statements.
+      # Accounts::StatementSyncJob.perform_later
       Accounts::FundAccountJob.perform_later
       Accounts::RiskUpdaterJob.perform_later
 
