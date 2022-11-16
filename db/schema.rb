@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_08_223955) do
+ActiveRecord::Schema.define(version: 2022_11_16_152051) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1519,6 +1519,21 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
     t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 
+  create_table "monitoring_enrollments", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "client"
+    t.string "enrollment_id"
+    t.datetime "enrolled_at"
+    t.string "monitor_type"
+    t.string "ref_type", null: false
+    t.bigint "ref_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
+    t.index ["user_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
+    t.index ["user_id"], name: "index_monitoring_enrollments_on_user_id"
+  end
+
   create_table "monthly_account_snapshots", force: :cascade do |t|
     t.integer "month", null: false
     t.integer "year", null: false
@@ -2557,6 +2572,7 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
 
   add_foreign_key "account_teams", "accounts"
   add_foreign_key "account_teams", "teams"
+  add_foreign_key "monitoring_enrollments", "users"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
