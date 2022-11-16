@@ -149,6 +149,22 @@ module AccountApplications
         return false
       end
 
+      # account_application.person_applications.each do |pa|
+      #   Alloy::OfacEnrollmentJob.perform_later(person_application_id: pa.id)
+      # end
+
+      account_application.users.each do |user|
+        next unless user.monitoring_enrollment.enrolled_at.nil?
+        pa = account_application.person_applications.find_by(id: user.id)
+        Alloy::OfacEnrollmentJob.perform_later(person_application_id: pa.id)
+
+        MonitoringEnrollment.find_or_create_by!(
+          user: user,
+          monitor_type: 'ofac',
+          client: 'tp'
+        )
+      end
+
       account_application.update(account_id: account.id)
       Pods::Assigner.new(account: account).process
       account_application.users.map do |user|

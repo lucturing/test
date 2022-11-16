@@ -19,5 +19,10 @@ RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
       )
       subject.enroll(person_application_id: pa_id)
     end
+
+    it 'returns the response' do
+      allow(mock_adapter).to receive(:post).and_return('response')
+      expect(subject.enroll(person_application_id: pa_id)).to eq 'response'
+    end
   end
 end
