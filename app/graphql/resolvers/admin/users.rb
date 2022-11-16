@@ -17,7 +17,9 @@ module Resolvers
         primary_only: false
       )
         unless current_admin
-          return OpenStruct.new(users: ::User.none, page_count: 1)
+          return(
+            OpenStruct.new(users: ::User.none, page_count: 1, user_count: 0)
+          )
         end
         AdminLog.create(
           action: 'Resolvers::Admin::Users',
@@ -30,53 +32,21 @@ module Resolvers
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
+
         if ids.present?
+          users = ::User.where(id: ids)
           return(
             OpenStruct.new(
-              users: ::User.where(id: ids).order(created_at: :desc),
-              page_count: 1
+              users: users.order(created_at: :desc),
+              page_count: 1,
+              user_count: users.count
             )
           )
         end
 
         users = ::User.none
         if search.present?
-          if search.include?('acct_')
-            # account search
-            users = ::User.where(id: ::Account.find_by(tp_id: search)&.user_ids)
-          elsif search.include?('psn_')
-            # person search
-            users =
-              ::User.where(
-                id: AccountOwnership.find_by(tp_owner_id: search)&.user_id
-              )
-          elsif search.include?('aact_')
-            # account application search
-            users =
-              ::User.where(
-                id: ::AccountApplication.find_by(tp_id: search)&.user_ids
-              )
-          else
-            search_param = "%#{search}%"
-            pfm_user_ids =
-              PfmUser
-                .where(
-                  'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ?',
-                  search_param,
-                  search_param,
-                  search_param
-                )
-                .pluck(:id)
-
-            user_ids =
-              Profile
-                .where('legal_first_name ILIKE ?', search_param)
-                .pluck(:user_id)
-            users =
-              ::User
-                .where(pfm_user_id: pfm_user_ids)
-                .or(::User.where(id: user_ids))
-          end
+          users = ::Users::Finder.new(search_criteria: search).search
         else
           users = ::User.all
         end
@@ -89,7 +59,8 @@ module Resolvers
             users
               .order(created_at: :desc)
               .paginate(page: page, per_page: PER_PAGE),
-          page_count: (users.count.to_f / PER_PAGE).ceil
+          page_count: (users.count.to_f / PER_PAGE).ceil,
+          users_count: users.count
         )
       end
     end
