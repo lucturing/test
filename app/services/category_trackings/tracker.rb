@@ -23,7 +23,7 @@ module CategoryTrackings
 
     def process
       return false
-      # unless user && user.features.include?('category_threshold_notif')
+      # unless user && user.cohort_features.include?('category_threshold_notif')
       #   return false
       # end
       # if weekly_tracking

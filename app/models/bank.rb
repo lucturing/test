@@ -71,7 +71,6 @@ class Bank < ApplicationRecord
   PHYSICAL_CARDS_FEATURE = 'physical_cards'
   VIRTUAL_CARD_FEATURE = 'virtual_cards'
   WIRES_FEATURE = 'wires'
-  PERSONAL_ACCOUNT = 'personal_account'
 
   FEATURES =
     [
@@ -81,8 +80,7 @@ class Bank < ApplicationRecord
       MRDC_FEATURE,
       PHYSICAL_CARDS_FEATURE,
       VIRTUAL_CARD_FEATURE,
-      WIRES_FEATURE,
-      PERSONAL_ACCOUNT
+      WIRES_FEATURE
     ].map(&:to_sym)
 
   has_many :accounts

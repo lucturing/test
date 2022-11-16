@@ -11,8 +11,7 @@ class Feature
     'fbo_opt_in' => false,
     'fbo_migration' => false,
     'extended_liablities' => false,
-    'mail_a_check_v2' => false,
-    'personal_account' => false
+    'mail_a_check_v2' => false
   }
 
   def self.all
