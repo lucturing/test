@@ -5,7 +5,6 @@ module Vault
         RESOURCE = '/v1/evaluations'
 
         def enroll(person_application_id:)
-          params = OpenStruct.new(params)
           client.post(
             resource: RESOURCE,
             username: ENV.fetch('OFAC_WORKFLOW_TOKEN'),

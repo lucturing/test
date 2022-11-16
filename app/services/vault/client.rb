@@ -121,6 +121,11 @@ module Vault
         Vault::Interfaces::Treasury::Kyc.new(client: treasury_adapter)
     end
 
+    def ofac_screening_api
+      @ofac_screening_api ||=
+        Vault::Interfaces::Alloy::OfacScreening.new(client: alloy_adapter)
+    end
+
     def merchant_api
       @merchant_api ||=
         Interfaces::Treasury::Merchant.new(client: treasury_adapter)
