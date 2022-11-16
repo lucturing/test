@@ -97,8 +97,8 @@ class Account < ApplicationRecord
   include ProductTestable
   include FeatureAdoptionLevelable
 
-  DEFAULT_INTEREST_RATE = 0.0039 # 0.39%
-  DD_TIER_INTEREST_RATE = 0.0156 # 1.56%
+  DEFAULT_INTEREST_RATE = 0.0048 # 0.48%
+  DD_TIER_INTEREST_RATE = 0.0193 # 1.93%
   JOINT_TYPE = 'joint'
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
