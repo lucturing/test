@@ -36,8 +36,11 @@ module CheckDeposits
       end
 
       def is_lockable_situation?
-        check_deposit.tp_status == 'error' &&
-          check_deposit.tp_error&.downcase&.include?(THE_FED)
+        false
+        # No longer necessary to lock the account now that check deposit is behind the VIP/DD tier gate.
+        # https://askzeta.atlassian.net/browse/ENG-2266
+        # check_deposit.tp_status == 'error' &&
+        #   check_deposit.tp_error&.downcase&.include?(THE_FED)
       end
 
       def reason
