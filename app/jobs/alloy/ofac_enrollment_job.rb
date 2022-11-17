@@ -34,7 +34,7 @@ module Alloy
           person_application_id: person_application.id
         )
 
-      binding.pry
+      return unless response
 
       return unless response.data['status_code'] == 201
 
