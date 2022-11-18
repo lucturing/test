@@ -10,7 +10,7 @@ module Vault
             username: ENV.fetch('OFAC_WORKFLOW_TOKEN'),
             password: ENV.fetch('OFAC_WORKFLOW_SECRET'),
             headers: {
-              'alloy-external-entity-id' => person_application_id
+              'alloy-external-entity-id' => person_application_id.to_s
             }
           )
         end

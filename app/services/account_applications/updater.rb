@@ -149,8 +149,10 @@ module AccountApplications
         return false
       end
 
+      # can also gate here for ofac enrollment checking instead of only relying on job to do it
       account_application.users.each do |user|
         pa = account_application.person_applications.find_by(id: user.id)
+        next unless pa.present?
         Alloy::OfacEnrollmentJob.perform_later(person_application_id: pa.id)
       end
 

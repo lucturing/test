@@ -88,6 +88,19 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
             end
           end
         end
+
+        # context 'ofac enrollment' do
+        #   it 'enrolls users in ofac' do
+        #     expect(Alloy::OfacEnrollmentJob).to receive(:perform_later).with(
+        #       person_application_id: primary_user.person_application.id
+        #     )
+        #     expect(Alloy::OfacEnrollmentJob).to receive(:perform_later).with(
+        #       person_application_id: partner.person_application.id
+        #     )
+
+        #     subject.process
+        #   end
+        # end
       end
 
       describe 'pod assignment' do

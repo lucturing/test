@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Alloy::OfacEnrollmentJob, type: :job do
+RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
   include ActiveJob::TestHelper
 
   let(:pa) { create(:person_application) }
@@ -18,15 +18,44 @@ RSpec.describe Alloy::OfacEnrollmentJob, type: :job do
   end
 
   it 'enrolls the person application in ofac screening' do
-    expect(Vault::Interfaces::Alloy::OfacScreening).to receive_message_chain(
-      :new,
-      :enroll
-    ).with(person_application_id: pa.id)
-    perform
+    client = Vault::Client.new(context: nil)
+    expect(client).to receive_message_chain(:ofac_screening_api, :enroll).with(
+      person_application_id: pa.id
+    )
+    expect { perform }.to change(MonitoringEnrollment, :count).by(1)
   end
 
-  it 'does not enroll the person application in ofac screening if it does not exist' do
-    expect(Vault::Interfaces::Alloy::OfacScreening).to_not receive(:new)
+  it 'exists gracefully if enrolled_at is not nil' do
+    enrollment =
+      create(
+        :monitoring_enrollment,
+        ref: pa,
+        enrolled_at: 1.minutes.ago,
+        user: pa.user,
+        client: 'alloy',
+        monitor_type: 'ofac'
+      )
+    expect(enrollment).to_not receive(:update)
+    expect { perform }.to_not change(MonitoringEnrollment, :count)
+  end
+
+  it 'updates the existing enrollment if it exists and enrolled_at is nil' do
+    enrollment =
+      create(
+        :monitoring_enrollment,
+        ref: pa,
+        user: pa.user,
+        enrolled_at: nil,
+        client: 'alloy',
+        monitor_type: 'ofac'
+      )
+    expect(enrollment.enrolled_at).to be_nil
+    perform
+    expect(enrollment.reload.enrolled_at).to_not be_nil
+  end
+
+  it 'does not enroll the person application in ofac screening if the pa does not exist' do
+    expect(Vault::Client).to_not receive(:new)
     described_class.new.perform(person_application_id: 123)
   end
 
@@ -39,7 +68,7 @@ RSpec.describe Alloy::OfacEnrollmentJob, type: :job do
       monitor_type: 'ofac',
       enrolled_at: Time.now.utc
     )
-    expect(Vault::Interfaces::Alloy::OfacScreening).to_not receive(:new)
+    expect(Vault::Client).to_not receive(:new)
     perform
   end
 

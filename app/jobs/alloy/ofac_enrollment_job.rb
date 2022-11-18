@@ -3,38 +3,30 @@ module Alloy
     queue_as :low
 
     def perform(person_application_id:)
-      person_application = PersonApplication.find_by(id: person_application_id)
+      person_application =
+        ::PersonApplication.find_by(id: person_application_id)
       return unless person_application.present?
 
       user = ::User.find_by(id: person_application.user_id)
       return unless user.present?
 
-      existing_enrollment =
-        user
-          .monitoring_enrollments
-          .where(client: 'alloy', ref: person_application)
-          .first
-
-      if existing_enrollment.present?
-        return unless existing_enrollment.enrolled_at.nil?
-      end
-
       enrollment =
-        user.monitoring_enrollments.find_or_create_by!(
+        user.monitoring_enrollments.find_or_create_by(
           user: user,
           client: 'alloy',
           ref: person_application,
           monitor_type: 'ofac'
         )
 
-      return unless enrollment.present?
+      return unless enrollment.enrolled_at.nil?
 
       response =
-        Vault::Interfaces::Alloy::OfacScreening.new.enroll(
-          person_application_id: person_application.id
-        )
+        ::Vault::Client
+          .new(context: nil)
+          .ofac_screening_api
+          .enroll(person_application_id: person_application_id)
 
-      return unless response&.data&.dig('status_code') == 201
+      return unless [200, 201].include? response&.data&.dig('status_code')
 
       enrollment.update(
         enrolled_at: Time.now.utc,
