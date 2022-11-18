@@ -34,9 +34,7 @@ module Alloy
           person_application_id: person_application.id
         )
 
-      return unless response
-
-      return unless response.data['status_code'] == 201
+      return unless response&.data&.dig('status_code') == 201
 
       enrollment.update(
         enrolled_at: Time.now.utc,
