@@ -26,7 +26,7 @@ module Alloy
           .ofac_screening_api
           .enroll(person_application_id: person_application_id)
 
-      return unless [200, 201].include? response&.data&.dig('status_code')
+      return unless response&.data&.dig('status_code') == 201
 
       enrollment.update(
         enrolled_at: Time.now.utc,

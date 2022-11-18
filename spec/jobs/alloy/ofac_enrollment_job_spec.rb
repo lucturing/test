@@ -49,6 +49,7 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
         client: 'alloy',
         monitor_type: 'ofac'
       )
+
     expect(enrollment.enrolled_at).to be_nil
     perform
     expect(enrollment.reload.enrolled_at).to_not be_nil

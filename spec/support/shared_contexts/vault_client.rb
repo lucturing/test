@@ -77,9 +77,9 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
     Vault::Responses::Generic.new(
       OpenStruct.new(
         {
-          status: 200,
+          status: 201,
           body: {
-            status_code: 200,
+            status_code: 201,
             evaluation_token: 'S-wltdlT3X7YvcPGlg3kMp',
             error: nil,
             timestamp: 1_668_611_579_049,
