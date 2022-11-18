@@ -22,6 +22,7 @@ module Counterparties
             existing = Counterparty.find_by(plaid_account_id: plaid_id)
             existing ? update(existing: existing, data: data) : create(data)
           end
+          .compact
           .select(&:persisted?)
       wr.update(processed_at: Time.current)
 
