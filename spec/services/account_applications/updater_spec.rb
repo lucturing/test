@@ -10,10 +10,13 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
   let(:subject) do
     described_class.new(account_application: account_application)
   end
+  let(:person_application) { create(:person_application, user: primary_user) }
+
   let(:account_application) do
     create :account_application,
            tp_id: 'tp123',
-           user_ids: [primary_user.id, partner.id]
+           user_ids: [primary_user.id, partner.id],
+           person_application_ids: [person_application.id]
   end
 
   describe '#process' do
@@ -89,18 +92,14 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           end
         end
 
-        # context 'ofac enrollment' do
-        #   it 'enrolls users in ofac' do
-        #     expect(Alloy::OfacEnrollmentJob).to receive(:perform_later).with(
-        #       person_application_id: primary_user.person_application.id
-        #     )
-        #     expect(Alloy::OfacEnrollmentJob).to receive(:perform_later).with(
-        #       person_application_id: partner.person_application.id
-        #     )
-
-        #     subject.process
-        #   end
-        # end
+        context 'ofac enrollment' do
+          it 'enqueues the ofac enrollment job' do
+            expect(Alloy::OfacEnrollmentJob).to receive(:perform_later).with(
+              person_application_id: person_application.id
+            )
+            subject.process
+          end
+        end
       end
 
       describe 'pod assignment' do

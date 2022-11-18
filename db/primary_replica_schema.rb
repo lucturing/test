@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_16_152051) do
+ActiveRecord::Schema.define(version: 2022_11_18_203249) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -690,10 +690,10 @@ ActiveRecord::Schema.define(version: 2022_11_16_152051) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.boolean "eligible_joint", default: false
-    t.boolean "eligible_individual", default: false
     t.string "primary_color"
     t.string "secondary_color"
+    t.boolean "eligible_joint", default: false
+    t.boolean "eligible_individual", default: false
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1525,8 +1525,8 @@ ActiveRecord::Schema.define(version: 2022_11_16_152051) do
     t.string "enrollment_id"
     t.datetime "enrolled_at"
     t.string "monitor_type"
-    t.string "ref_type", null: false
-    t.bigint "ref_id", null: false
+    t.string "ref_type"
+    t.bigint "ref_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
@@ -2176,8 +2176,8 @@ ActiveRecord::Schema.define(version: 2022_11_16_152051) do
     t.boolean "push_balance_updates", default: false, null: false
     t.boolean "push_new_charges", default: false, null: false
     t.boolean "push_partner_alerts", default: false, null: false
-    t.datetime "created_at", precision: 6, default: "2022-11-08 22:42:35", null: false
-    t.datetime "updated_at", precision: 6, default: "2022-11-08 22:42:35", null: false
+    t.datetime "created_at", precision: 6, default: "2022-11-16 20:40:21", null: false
+    t.datetime "updated_at", precision: 6, default: "2022-11-16 20:40:21", null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"

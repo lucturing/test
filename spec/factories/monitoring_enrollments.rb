@@ -6,11 +6,11 @@
 #  client        :string
 #  enrolled_at   :datetime
 #  monitor_type  :string
-#  ref_type      :string           not null
+#  ref_type      :string
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  enrollment_id :string
-#  ref_id        :bigint           not null
+#  ref_id        :bigint
 #  user_id       :bigint           not null
 #
 # Indexes

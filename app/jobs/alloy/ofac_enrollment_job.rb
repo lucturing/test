@@ -11,14 +11,13 @@ module Alloy
       return unless user.present?
 
       enrollment =
-        user.monitoring_enrollments.find_or_create_by(
+        user.monitoring_enrollments.create_or_find_by(
           user: user,
           client: 'alloy',
-          ref: person_application,
           monitor_type: 'ofac'
         )
 
-      return unless enrollment.enrolled_at.nil?
+      return if enrollment.enrolled_at?
 
       response =
         ::Vault::Client
@@ -30,7 +29,8 @@ module Alloy
 
       enrollment.update(
         enrolled_at: Time.now.utc,
-        enrollment_id: response.data['evaluation_token']
+        enrollment_id: response.data['evaluation_token'],
+        ref: person_application
       )
     end
   end
