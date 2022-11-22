@@ -46,7 +46,8 @@ module Bills
       account
         .bill_payments
         .for_reserve_target(timezone: timezone)
-        .where.not(bill_id: nil)
+        .joins(:bill)
+        .merge(Bill.active)
     end
   end
 end
