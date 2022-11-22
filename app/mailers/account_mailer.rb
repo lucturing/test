@@ -30,9 +30,10 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def monthly_statement(user:, statement:)
+  def monthly_statement(user:)
     @user = user
-    @statement = statement
+    @joint_team_name = user.active_teams.joint.first.name
+    @has_multiple_active_teams = user.active_teams > 1
     @cta_url = statements_url
     headers['X-MC-Tags'] = 'monthly-statement'
     EmailLog.create(
@@ -47,7 +48,7 @@ class AccountMailer < ApplicationMailer
       subject:
         "#{
           statement.date.strftime('%B')
-        } Monthly Statement for your Zeta Joint Card"
+        } Month Statement for your Zeta #{@has_multiple_active_teams ? 'accounts' : 'account'}"
     )
   end
 

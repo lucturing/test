@@ -33,7 +33,10 @@ class Statement < ApplicationRecord
     skip_notifications: false
   )
     start_of_cycle = Date.parse("#{year}-#{month}-01")
-    Account
+
+    Team
+      .active
+      .with_open_accounts
       .fbo
       .where('created_at <= ?', start_of_cycle.end_of_month)
       .where(
@@ -49,14 +52,6 @@ class Statement < ApplicationRecord
           skip_notifications: skip_notifications
         )
       end
-  end
-
-  def notify_owners
-    return if processed_notifications_at
-    account.users.map do |user|
-      AccountMailer.monthly_statement(user: user, statement: self).deliver
-    end
-    update(processed_notifications_at: Time.now.utc)
   end
 
   def set_access_token

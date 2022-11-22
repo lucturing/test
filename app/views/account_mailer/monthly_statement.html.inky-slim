@@ -11,7 +11,9 @@ container
       spacer{size="16"}
 
       p
-        | It’s time for your money date. You can find all the transactions from your joint account in your monthly statement.
+        | It's time for your money date. You can find all the transactions for Team
+        | #{@has_multiple_active_teams ? "#{@joint_team_name}, and your personal account" : "#{@joint_team_name}" } 
+        | on your monthly #{@has_multiple_active_teams ? "statements" : "statement"}.
         br
         br
         = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Access Statements"}
