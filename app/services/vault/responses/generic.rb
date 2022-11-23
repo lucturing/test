@@ -23,6 +23,10 @@ module Vault
         status.in?([200, 201])
       end
 
+      def alloy_success?
+        status == 201
+      end
+
       def to_h
         { status: status, data: data }
       end

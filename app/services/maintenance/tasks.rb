@@ -172,7 +172,6 @@ module Maintenance
 
     def canary_daily
       %w[
-        account_applications.enrollment_checker
         check_deposits.stalled_checker
         check_deposits.failed_submit_checker
         check_deposits.upstream_parity_checker

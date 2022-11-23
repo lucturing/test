@@ -7,7 +7,7 @@ module Alloy
         ::PersonApplication.find_by(id: person_application_id)
       return unless person_application.present?
 
-      user = ::User.find_by(id: person_application.user_id)
+      user = person_application.user
       return unless user.present?
 
       enrollment =
@@ -25,13 +25,21 @@ module Alloy
           .ofac_screening_api
           .enroll(person_application_id: person_application_id)
 
-      return unless response&.data&.dig('status_code') == 201
-
-      enrollment.update(
-        enrolled_at: Time.now.utc,
-        enrollment_id: response.data['evaluation_token'],
-        ref: person_application
-      )
+      if response.alloy_success?
+        enrollment.update(
+          enrolled_at: Time.current,
+          enrollment_id: response.data['evaluation_token'],
+          ref: person_application
+        )
+      else
+        ErrorLog.create(
+          data: {
+            person_application_id: person_application.id
+          },
+          location: self.class,
+          message: 'Did not receive a 201 response from Alloy'
+        )
+      end
     end
   end
 end

@@ -7,10 +7,11 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
   let(:perform) { described_class.new.perform(person_application_id: pa.id) }
 
   it 'enqueues the job' do
-    expect { described_class.perform_later }.to change(
-      ActiveJob::Base.queue_adapter.enqueued_jobs,
-      :size
-    ).by(1)
+    expect { described_class.perform_later }.to have_enqueued_job(
+        described_class
+      )
+      .once
+      .on_queue('low')
   end
 
   it 'is in low queue' do
@@ -18,10 +19,6 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
   end
 
   it 'enrolls the person application in ofac screening' do
-    client = Vault::Client.new(context: nil)
-    expect(client).to receive_message_chain(:ofac_screening_api, :enroll).with(
-      person_application_id: pa.id
-    )
     expect { perform }.to change(MonitoringEnrollment, :count).by(1)
   end
 
@@ -49,10 +46,7 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
         client: 'alloy',
         monitor_type: 'ofac'
       )
-
-    expect(enrollment.enrolled_at).to be_nil
-    perform
-    expect(enrollment.reload.enrolled_at).to_not be_nil
+    expect { perform }.to change { enrollment.reload.enrolled_at }.from(nil)
   end
 
   it 'does not enroll the person application in ofac screening if the pa does not exist' do
@@ -65,9 +59,9 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
       :monitoring_enrollment,
       client: 'alloy',
       ref: pa,
-      user: User.find_by(id: pa.user_id),
+      user: pa.user,
       monitor_type: 'ofac',
-      enrolled_at: Time.now.utc
+      enrolled_at: Time.current
     )
     expect(Vault::Client).to_not receive(:new)
     perform
