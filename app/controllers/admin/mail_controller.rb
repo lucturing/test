@@ -53,11 +53,7 @@ class Admin::MailController < AdminController
           )
         end
       elsif params[:t] == 'monthly_statement'
-        AccountMailer.monthly_statement(
-          user: user,
-          statement:
-            Statement.new(date: Date.current, url: 'https://www.askzeta.com')
-        )
+        AccountMailer.monthly_statement(user: user, date: Date.current)
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'
@@ -156,7 +152,7 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'card_sent'
-        CardMailer.sent(user: user)
+        CardMailer.sent(user: user, account: user.accounts.first)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           pfm_user:

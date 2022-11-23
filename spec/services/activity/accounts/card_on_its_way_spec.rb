@@ -21,9 +21,12 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
   context 'no account found' do
     it 'sends them an email their card is on the way' do
-      mail_obj = CardMailer.sent(user: user)
+      mail_obj = CardMailer.sent(user: user, account: account)
       expect(mail_obj).to receive(:deliver)
-      expect(CardMailer).to receive(:sent).with(user: user).and_return mail_obj
+      expect(CardMailer).to receive(:sent).with(
+        user: user,
+        account: account
+      ).and_return mail_obj
       subject.process
     end
 
@@ -80,10 +83,13 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
   context 'miser account' do
     let(:user) { account.users.first }
 
-    it 'sends them an email their card is on the way' do
-      mail_obj = CardMailer.sent(user: user)
+    it 'sends them an email that their card is on the way' do
+      mail_obj = CardMailer.sent(user: user, account: account)
       expect(mail_obj).to receive(:deliver)
-      expect(CardMailer).to receive(:sent).with(user: user).and_return mail_obj
+      expect(CardMailer).to receive(:sent).with(
+        user: user,
+        account: account
+      ).and_return mail_obj
       subject.process
     end
 

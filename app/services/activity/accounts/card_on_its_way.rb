@@ -34,7 +34,7 @@ module Activity
           ).create
         end
 
-        CardMailer.sent(user: user).deliver
+        CardMailer.sent(user: user, account: account).deliver
       end
 
       def title

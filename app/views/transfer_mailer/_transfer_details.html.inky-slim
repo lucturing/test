@@ -37,4 +37,9 @@ p
     br
     span{style="font-size: 12px"}
       ' (To maximize your security, incoming transfers will be held for #{transfer.involved_account&.transfer_hold_days || 5} business days.)
+  
+  span
+  |  Team #{transfer.account.team.name}
+  br
+
   spacer{size="16"}

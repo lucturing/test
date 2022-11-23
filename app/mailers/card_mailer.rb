@@ -1,6 +1,7 @@
 class CardMailer < ApplicationMailer
-  def sent(user:)
+  def sent(user:, account:)
     @user = user
+    @team_name = account.team.name
     headers['X-MC-Tags'] = 'card-use-reminder'
     EmailLog.create(
       user: user,
