@@ -128,7 +128,7 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def overdrawn_reminder(user:)
+  def overdrawn_reminder(user:, account:)
     @user = user
     headers['X-MC-Tags'] = 'overdrawn-reminder'
     EmailLog.create(
@@ -139,7 +139,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge  <vip@askzeta.com>',
+      from: 'Zeta Concierge  <concierge@askzeta.com>',
       subject: 'Your account balance is below $0'
     )
   end

@@ -23,10 +23,12 @@ RSpec.describe Accounts::OverdrawnReminderJob, type: :job do
   it 'delivers an overdrawn reminder if 3 days overdrawn' do
     account.update(consecutive_overdraft_days: 3)
     expect(AccountMailer).to receive(:overdrawn_reminder).with(
-      user: user
+      user: user,
+      account: account
     ).and_return double(deliver: true)
     expect(AccountMailer).to receive(:overdrawn_reminder).with(
-      user: partner
+      user: partner,
+      account: account
     ).and_return double(deliver: true)
     perform
   end
@@ -40,10 +42,12 @@ RSpec.describe Accounts::OverdrawnReminderJob, type: :job do
   it 'delivers an overdrawn reminder mailer if 14 days overdrawn' do
     account.update(consecutive_overdraft_days: 14)
     expect(AccountMailer).to receive(:overdrawn_reminder).with(
-      user: user
+      user: user,
+      account: account
     ).and_return double(deliver: true)
     expect(AccountMailer).to receive(:overdrawn_reminder).with(
-      user: partner
+      user: partner,
+      account: account
     ).and_return double(deliver: true)
     perform
   end

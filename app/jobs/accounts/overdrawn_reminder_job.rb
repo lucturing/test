@@ -11,14 +11,16 @@ module Accounts
         .map do |account|
           if account.consecutive_overdraft_days == 14
             account.users.map do |user|
-              AccountMailer.overdrawn_reminder(user: user).deliver
+              AccountMailer.overdrawn_reminder(user: user, account: account)
+                .deliver
             end
             next
           end
 
           if account.consecutive_overdraft_days == 3
             account.users.map do |user|
-              AccountMailer.overdrawn_reminder(user: user).deliver
+              AccountMailer.overdrawn_reminder(user: user, account: account)
+                .deliver
             end
           end
         end
