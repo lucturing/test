@@ -23,12 +23,9 @@ module Statements
                 year: year,
                 skip_notifications: skip_notifications
               ).process
-
-            Statements::SendStatementNotification.new(
-              account: account,
-              statement: statement
-            ).process
           end
+
+        team.members.each { |user| Statements::Notifier.new(user: user) }
       else
         Statement.enqueue_all_account_monthly_statements(
           month: month,
