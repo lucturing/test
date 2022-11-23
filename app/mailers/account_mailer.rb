@@ -130,6 +130,7 @@ class AccountMailer < ApplicationMailer
 
   def overdrawn_reminder(user:, account:)
     @user = user
+    @account = account
     headers['X-MC-Tags'] = 'overdrawn-reminder'
     EmailLog.create(
       user: user,
