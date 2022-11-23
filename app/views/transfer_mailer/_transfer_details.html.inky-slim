@@ -30,6 +30,12 @@ p
     span
       |  #{to_name}
   br
+
+  br
+  span{style="font-weight:500;"}
+  |  Team #{transfer.account.team.name}
+  br
+
   span{style="font-weight:500;"} Transfer Date:
   span
     |  #{transfer.processed_at&.strftime('%m/%d/%Y')}
@@ -37,9 +43,5 @@ p
     br
     span{style="font-size: 12px"}
       ' (To maximize your security, incoming transfers will be held for #{transfer.involved_account&.transfer_hold_days || 5} business days.)
-  
-  span
-  |  Team #{transfer.account.team.name}
-  br
 
   spacer{size="16"}
