@@ -12,7 +12,7 @@ container
 
       p
         | It's time for your money date. You can find all the transactions for Team
-        | #{@has_multiple_active_teams ? "#{@joint_team_name}, and your personal account" : "#{@joint_team_name}" } 
+        | #{@has_multiple_active_teams ? " #{@joint_team_name}, and your personal account" : "#{@joint_team_name}" } 
         | on your monthly #{@has_multiple_active_teams ? "statements" : "statement"}.
         br
         br
