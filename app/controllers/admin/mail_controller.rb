@@ -18,6 +18,7 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'user_tx_download'
         UserReportMailer.user_tx_download(
+          account: OpenStruct.new(team: OpenStruct.new(name: 'bobs')),
           report:
             OpenStruct.new(
               requester:
@@ -57,7 +58,7 @@ class Admin::MailController < AdminController
           )
         end
       elsif params[:t] == 'monthly_statement'
-        AccountMailer.monthly_statement(user: user, date: Date.current)
+        AccountMailer.monthly_statement(user: User.last, date: Date.current)
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'
@@ -65,12 +66,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'direct-deposit-form'
         AccountMailer.direct_deposit(
           user: user,
-          account:
-            if params[:account_id]
-              Account.find_by(id: params[:account_id])
-            else
-              Account.first
-            end
+          account: OpenStruct.new(team: OpenStruct.new(name: 'bobs'))
         )
       elsif params[:t] == 'account_locked'
         AccountMailer.locked(user: user)
@@ -203,7 +199,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'direct_deposit'
         AccountMailer.direct_deposit(
           user: user,
-          account: nil,
+          account: OpenStruct.new(team: OpenStruct.new(name: 'bobs')),
           no_attachment: true
         )
       elsif params[:t] == 'check_deposit_pending'
