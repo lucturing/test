@@ -33,7 +33,11 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'vip_enabled'
         AccountMailer.vip_enabled(
           user: user,
-          account: OpenStruct.new(next_month_apy_string: '1.18%')
+          account:
+            OpenStruct.new(
+              next_month_apy_string: '1.18%',
+              team: OpenStruct.new(name: 'bobs')
+            )
         )
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(user)
@@ -53,10 +57,7 @@ class Admin::MailController < AdminController
           )
         end
       elsif params[:t] == 'monthly_statement'
-        AccountMailer.monthly_statement(
-          user: Team.first.members.first,
-          date: Date.current
-        )
+        AccountMailer.monthly_statement(user: user, date: Date.current)
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'

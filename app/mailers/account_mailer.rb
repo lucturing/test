@@ -32,7 +32,8 @@ class AccountMailer < ApplicationMailer
 
   def monthly_statement(user:, date:)
     @user = user
-    @joint_team_name = user.active_teams.joint.first.name
+    @joint_team_name =
+      user.active_teams.where(accounts: { account_type: 'joint' }).first.name
     @has_multiple_active_teams = user.active_teams.count > 1
     @cta_url = statements_url
     headers['X-MC-Tags'] = 'monthly-statement'
