@@ -53,7 +53,10 @@ class Admin::MailController < AdminController
           )
         end
       elsif params[:t] == 'monthly_statement'
-        AccountMailer.monthly_statement(user: user, date: Date.current)
+        AccountMailer.monthly_statement(
+          user: Team.first.members.first,
+          date: Date.current
+        )
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'

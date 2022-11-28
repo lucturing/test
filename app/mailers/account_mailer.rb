@@ -4,7 +4,6 @@ class AccountMailer < ApplicationMailer
   def direct_deposit(user:, account:, no_attachment: false, admin: nil)
     @user = user
     @account = account
-    @team_name = account.team.name
     headers['X-MC-Tags'] = 'direct-deposit-form'
     EmailLog.create(
       user: user,
@@ -209,7 +208,6 @@ class AccountMailer < ApplicationMailer
   def vip_enabled(user:, account:)
     @user = user
     @account = account
-    @team_name = account.team.name
     headers['X-MC-Tags'] = 'vip_enabled'
     if user.is_a?(User) && user.persisted?
       EmailLog.create(

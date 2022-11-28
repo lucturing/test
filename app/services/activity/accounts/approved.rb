@@ -8,8 +8,6 @@ module Activity
       end
 
       def process
-        return if account.account_type == 'individual'
-
         PushNotifications::Creator.new(
           user: user,
           title: title,

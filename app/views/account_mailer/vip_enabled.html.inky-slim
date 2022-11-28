@@ -9,7 +9,7 @@ container
         br
         br
       p
-        ' Congratulations - you’ve been upgraded to a Zeta VIP! That means you’ll get even more out of your #{@team_name} Zeta account moving forward. Here are a few things you’ll get along with your VIP status:
+        ' Congratulations - you’ve been upgraded to a Zeta VIP! That means you’ll get even more out of your #{@account.team.name} Zeta account moving forward. Here are a few things you’ll get along with your VIP status:
 
       spacer{size="4"}
       
