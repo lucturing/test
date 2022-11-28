@@ -10,6 +10,8 @@ module AccountApplications
     delegate :user, to: :person_application
     delegate :status, :tp_id, to: :account_application
 
+    KYC_EXEMPT_ACCOUNT_PRODUCT_ID = 'apt_11hqfzv412pry80'
+
     def initialize(
       person_application:,
       skip_notifications: true,
@@ -140,7 +142,8 @@ module AccountApplications
         product: account_application.product,
         person_applications: [
           { id: person_application.external_id, roles: %w[owner signer] }
-        ]
+        ],
+        account_product_id: KYC_EXEMPT_ACCOUNT_PRODUCT_ID
       }
     end
   end
