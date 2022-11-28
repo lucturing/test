@@ -69,6 +69,7 @@ class Types::MutationType < Types::BaseObject
   field :expire_possible_tran, mutation: Mutations::ExpirePossibleTran
   field :generate_presigned_url, mutation: Mutations::GeneratePresignedUrl
   field :initiate_pass_phone, mutation: Mutations::InitiatePassPhone
+  field :issue_card, mutation: Mutations::IssueCard
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_alerts_read, mutation: Mutations::MarkAlertsRead
