@@ -15,4 +15,5 @@
 #  index_idempotency_keys_on_user_id  (user_id)
 #
 class IdempotencyKey < ApplicationRecord
+  belongs_to :user, optional: :true
 end
