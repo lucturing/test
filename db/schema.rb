@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_08_223955) do
+ActiveRecord::Schema.define(version: 2022_11_29_164300) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2467,9 +2467,6 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
     t.string "pending_relationship_status"
     t.string "user_type", default: "primary", null: false
     t.datetime "completed_onboarding_at"
-    t.boolean "push_new_charges", default: false, null: false
-    t.boolean "push_balance_updates", default: false, null: false
-    t.boolean "push_partner_alerts", default: false, null: false
     t.string "team_name"
     t.integer "reset_password_code"
     t.integer "verification_code"
