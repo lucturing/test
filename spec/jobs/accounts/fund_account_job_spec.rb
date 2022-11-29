@@ -120,6 +120,21 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
       expect(obj).to receive(:send_alerts).with(days_since_open: 60)
       obj.perform
     end
+
+    context 'with an individual account' do
+      it 'does not create an activity event 1 day after opening' do
+        user = create(:user, pfm_user: create(:pfm_user))
+        individual_account =
+          create(:account, account_type: 'individual', created_at: 1.days.ago)
+        ownership =
+          create(:account_ownership, account: individual_account, user: user)
+        individual_account.update(user_ids: [user.id])
+
+        expect {
+          described_class.new.send_alerts(days_since_open: 1)
+        }.to_not change { ActivityEvent.count }
+      end
+    end
   end
 
   describe '#send_alerts (2 days since account open)' do
