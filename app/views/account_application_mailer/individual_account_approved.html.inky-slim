@@ -1,0 +1,54 @@
+container
+  row
+    columns
+      img{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/personal_account.png"}
+      spacer{size="16"}
+
+      h1.bold Your Personal Account
+
+      spacer{size="16"}
+
+      p
+        ' Way to grow our relationship #{@user.first_name} 👋
+        br
+        br
+        ' Welcome to your new Zeta personal account. 
+        ' As always we're here to simplify <i>all</i> your finances 
+        ' whether they're joint or individual. Here are a few 
+        ' advantages to having both a personal and joint account with Zeta:
+      br
+      p 
+        ' ➜ CUSTOMIZE ZETA TO YOU
+        br
+        ' By offering both joint and personal accounts, Zeta let's you 
+        ' manage your finances the way you want. Whether you like to split 
+        ' some of your money into a personal account or just have an extra 
+        ' space to save or purchase a gift, Zeta adapts to you.
+      br
+      p 
+        ' ➜ INSTANT TRANSFERS BETWEEN YOUR ACCOUNTS
+        br
+        ' Want to move money seamlessly between your accounts? 
+        ' Transfer funds between your different Zeta accounts, 
+        ' and see the funds arrive within minutes.
+      br
+      p 
+        ' ➜ A CUSTOM PERSONAL CARD
+        br
+        ' Zeta let's you order a personal debit card for free. 
+        ' Our personal yellow debit card makes it easy to tell your 
+        ' cards apart and make purchases on your own.
+      br
+      p 
+        ' Thanks for trusting us with your finances.
+        br
+        br
+        ' Cheers,
+        br
+        ' Team Zeta
+      br
+      br
+      spacer{size="32"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund your account"}
+      
+
