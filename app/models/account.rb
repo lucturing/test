@@ -575,7 +575,7 @@ class Account < ApplicationRecord
       skip_notifications: skip_notifications
     )
     initial_user = users.order(:created_at).first
-    Analytics::Branch.track_custom(
+    Analytics::Clients::Branch.track_custom(
       global_id: initial_user.global_id,
       event: 'Funding_Initiated',
       ip:
@@ -585,7 +585,7 @@ class Account < ApplicationRecord
           .last
           &.ip_address
     )
-    Analytics::Branch.track_standard(
+    Analytics::Clients::Branch.track_standard(
       global_id: initial_user.global_id,
       event: 'PURCHASE',
       ip:
@@ -603,7 +603,7 @@ class Account < ApplicationRecord
     )
 
     if created_at >= 24.hours.ago
-      Analytics::Branch.track_custom(
+      Analytics::Clients::Branch.track_custom(
         global_id: initial_user.global_id,
         event: 'Funding_24_hours',
         ip:
@@ -613,11 +613,11 @@ class Account < ApplicationRecord
             .last
             &.ip_address
       )
-      Analytics::Facebook.new.log_event(
+      Analytics::Clients::Facebook.new.log_event(
         event_name: 'Funding_24_hours',
         user: initial_user
       )
-      Analytics::Ga.new.log_event(
+      Analytics::Clients::Ga.new.log_event(
         event_name: 'Funding_24_hours',
         user: initial_user
       )
@@ -738,7 +738,7 @@ class Account < ApplicationRecord
   def trigger_initially_funded
     initial_user = users.order(:created_at).first
     return unless initial_user
-    Analytics::Branch.track_custom(
+    Analytics::Clients::Branch.track_custom(
       global_id: initial_user.global_id,
       event: 'First_Time_Funding',
       ip:
@@ -748,11 +748,11 @@ class Account < ApplicationRecord
           .last
           &.ip_address
     )
-    Analytics::Facebook.new.log_event(
+    Analytics::Clients::Facebook.new.log_event(
       event_name: 'First_Time_Funding',
       user: initial_user
     )
-    Analytics::Ga.new.log_event(
+    Analytics::Clients::Ga.new.log_event(
       event_name: 'First_Time_Funding',
       user: initial_user
     )
@@ -819,7 +819,7 @@ class Account < ApplicationRecord
 
   def notify_branch_of_dir_dep
     return unless primary_user&.global_id
-    Analytics::Branch.track_custom(
+    Analytics::Clients::Branch.track_custom(
       global_id: primary_user.global_id,
       event: 'First_DD',
       ip:
@@ -829,11 +829,14 @@ class Account < ApplicationRecord
           .last
           &.ip_address
     )
-    Analytics::Facebook.new.log_event(
+    Analytics::Clients::Facebook.new.log_event(
       event_name: 'First_DD',
       user: primary_user
     )
-    Analytics::Ga.new.log_event(event_name: 'First_DD', user: primary_user)
+    Analytics::Clients::Ga.new.log_event(
+      event_name: 'First_DD',
+      user: primary_user
+    )
     AsyncClientEvent.create(
       user: primary_user,
       name: 'First_DD',

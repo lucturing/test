@@ -353,29 +353,12 @@ module Mutations
             id: invitation.id
           }
         )
-        Analytics::Branch.track_custom(
-          global_id: current_user.global_id,
-          event: 'P2_Invited',
-          ip:
-            current_user
-              .analytics_events
-              .where.not(ip_address: nil)
-              .last
-              &.ip_address
-        )
-        Analytics::Facebook.new.log_event(
-          event_name: 'P2_Invited',
-          user: current_user
-        )
-        Analytics::Ga.new.log_event(
-          event_name: 'P2_Invited',
-          user: current_user
-        )
-        AsyncClientEvent.create(
+
+        Analytics::Tracker.track_p2_invited(
           user: current_user,
-          name: 'P2_Invited',
-          target: 'firebase'
+          ip_address: request_ip
         )
+
         OpenStruct.new(
           invitation: invitation,
           errors: [],

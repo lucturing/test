@@ -80,7 +80,7 @@ module Accounts
 
       initial_user = account.users.order(:created_at).first
       if initial_user
-        Analytics::Branch.track_custom(
+        Analytics::Clients::Branch.track_custom(
           global_id: initial_user.global_id,
           event: 'Closed_Account',
           ip:
@@ -90,11 +90,11 @@ module Accounts
               .last
               &.ip_address
         )
-        Analytics::Facebook.new.log_event(
+        Analytics::Clients::Facebook.new.log_event(
           event_name: 'Closed_Account',
           user: initial_user
         )
-        Analytics::Ga.new.log_event(
+        Analytics::Clients::Ga.new.log_event(
           event_name: 'Closed_Account',
           user: initial_user
         )

@@ -18,16 +18,16 @@ module Activity
           return false
         end
 
-        Analytics::Branch.track_custom(
+        Analytics::Clients::Branch.track_custom(
           global_id: user.global_id,
           event: 'LinkedBalanceQualityHigh',
           ip: user.analytics_events.where.not(ip_address: nil).last&.ip_address
         )
-        Analytics::Facebook.new.log_event(
+        Analytics::Clients::Facebook.new.log_event(
           event_name: 'LinkedBalanceQualityHigh',
           user: user
         )
-        Analytics::Ga.new.log_event(
+        Analytics::Clients::Ga.new.log_event(
           event_name: 'LinkedBalanceQualityHigh',
           user: user
         )
