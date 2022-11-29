@@ -14,6 +14,11 @@ RSpec.describe Users::OwnerSync do
   end
   let(:subject) { described_class.new(account: account, user: user) }
 
+  before do
+    # Simulate pre-sync state
+    account.users.each { |u| u.account_ownerships.update_all(tp_owner_id: nil) }
+  end
+
   describe '#new' do
     it 'requires an account and user' do
       expect { described_class.new }.to raise_error ArgumentError
@@ -23,18 +28,10 @@ RSpec.describe Users::OwnerSync do
 
   describe '#account_owner_ids' do
     it 'gets the person_ids array from the account' do
-      expect(account.vault_client).to receive_message_chain(
-        :account_api,
-        :get
-      ).and_return OpenStruct.new(
-                                                            data:
-                                                              OpenStruct.new(
-                                                                person_ids: %w[
-                                                                  abc123
-                                                                  abc234
-                                                                ]
-                                                              )
-                                                          )
+      expect(account.vault_client).to receive_message_chain(:account_api, :get)
+        .and_return(
+        OpenStruct.new(data: OpenStruct.new(person_ids: %w[abc123 abc234]))
+      )
       expect(subject.account_owner_ids).to eq %w[abc123 abc234]
     end
   end
@@ -49,9 +46,10 @@ RSpec.describe Users::OwnerSync do
 
   describe '#process' do
     it 'doesnt do anything if the user already has an id' do
-      user.account_ownerships.find_by(account: account).update(
-        tp_owner_id: 'abc123'
-      )
+      user
+        .account_ownerships
+        .find_by(account: account)
+        .update(tp_owner_id: 'abc123')
       expect(account.vault_client).to_not receive(:person_application_api)
       expect(subject.process).to eq true
     end

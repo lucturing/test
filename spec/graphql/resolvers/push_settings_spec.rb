@@ -10,7 +10,9 @@ describe Resolvers::PushSettings do
 
   describe '#resolve' do
     it 'returns expected result' do
-      expect(subject.resolve).to eq(user.team_memberships.find_by(id: team.id))
+      expect(subject.resolve).to eq(
+        user.team_memberships.find_by(team_id: team.id)
+      )
     end
   end
 

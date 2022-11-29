@@ -69,7 +69,7 @@ describe Resolvers::BillHistory do
 
       context 'skipped bill payment & transaction in future' do
         let!(:skipped_payment) do
-          create :bill_payment, :skipped, due_date: 2.days.from_now, bill: bill
+          create :bill_payment, :skipped, due_date: 3.days.from_now, bill: bill
         end
         let!(:paid_tx) do
           paid_payment
