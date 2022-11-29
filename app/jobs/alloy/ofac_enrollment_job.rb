@@ -34,7 +34,8 @@ module Alloy
       else
         ErrorLog.create(
           data: {
-            person_application_id: person_application.id
+            person_application_id: person_application.id,
+            alloy_response: response.data.to_h
           },
           location: self.class,
           message: 'Did not receive a 201 response from Alloy'
