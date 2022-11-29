@@ -1,11 +1,11 @@
 module Analytics
   class Tracker
     class << self
-      def method_missing(method_name, *args)
-        initialization_args = args.slice(:user, :ip_address)
-        other_args = args.except(:user, :ip_address)
-        new(*initialization_args).send(method_name, other_args)
-      rescue StandardError
+      def method_missing(method_name, **kwargs)
+        initialization_args = kwargs.slice(:user, :ip_address)
+        other_args = kwargs.except(:user, :ip_address)
+        new(**initialization_args).send(method_name, **other_args)
+      rescue ArgumentError
         super
       end
     end
