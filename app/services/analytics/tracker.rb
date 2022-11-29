@@ -66,6 +66,129 @@ module Analytics
         end
       end
 
+      def track_funding_initiated(user:, account:, ip_address: nil)
+        ip = ip_address || last_ip_address(user)
+
+        Analytics::Clients::Branch.track_custom(
+          global_id: user.global_id,
+          event: 'Funding_Initiated',
+          ip: ip
+        )
+        Analytics::Clients::Branch.track_standard(
+          global_id: user.global_id,
+          event: 'PURCHASE',
+          ip: ip
+        )
+
+        AsyncClientEvent.create(
+          user: user,
+          name: 'Funding_Initiated',
+          target: 'firebase'
+        )
+
+        if account.created_at >= 24.hours.ago
+          Analytics::Clients::Branch.track_custom(
+            global_id: user.global_id,
+            event: 'Funding_24_hours',
+            ip: ip
+          )
+          Analytics::Clients::Facebook.new.log_event(
+            event_name: 'Funding_24_hours',
+            user: user
+          )
+          Analytics::Clients::Ga.new.log_event(
+            event_name: 'Funding_24_hours',
+            user: user
+          )
+          AsyncClientEvent.create(
+            user: user,
+            name: 'Funding_24_hours',
+            target: 'firebase'
+          )
+        end
+      end
+
+      def track_first_time_funded(user:, ip_address: nil)
+        Analytics::Clients::Branch.track_custom(
+          global_id: user.global_id,
+          event: 'First_Time_Funding',
+          ip: ip_address || last_ip_address(user)
+        )
+        Analytics::Clients::Facebook.new.log_event(
+          event_name: 'First_Time_Funding',
+          user: user
+        )
+        Analytics::Clients::Ga.new.log_event(
+          event_name: 'First_Time_Funding',
+          user: user
+        )
+        AsyncClientEvent.create(
+          user: user,
+          name: 'First_Time_Funding',
+          target: 'firebase'
+        )
+      end
+
+      def track_direct_deposit(user:, ip_address: nil)
+        Analytics::Clients::Branch.track_custom(
+          global_id: user.global_id,
+          event: 'First_DD',
+          ip: ip_address || last_ip_address(user)
+        )
+        Analytics::Clients::Facebook.new.log_event(
+          event_name: 'First_DD',
+          user: user
+        )
+        Analytics::Clients::Ga.new.log_event(event_name: 'First_DD', user: user)
+        AsyncClientEvent.create(
+          user: user,
+          name: 'First_DD',
+          target: 'firebase'
+        )
+      end
+
+      def track_account_closed(user:, ip_address: nil)
+        Analytics::Clients::Branch.track_custom(
+          global_id: user.global_id,
+          event: 'Closed_Account',
+          ip: ip_address || last_ip_address(user)
+        )
+        Analytics::Clients::Facebook.new.log_event(
+          event_name: 'Closed_Account',
+          user: user
+        )
+        Analytics::Clients::Ga.new.log_event(
+          event_name: 'Closed_Account',
+          user: user
+        )
+        AsyncClientEvent.create(
+          user: user,
+          name: 'Closed_Account',
+          target: 'firebase'
+        )
+      end
+
+      def track_linked_high_quality_account(user:, ip_address: nil)
+        Analytics::Clients::Branch.track_custom(
+          global_id: user.global_id,
+          event: 'LinkedBalanceQualityHigh',
+          ip: ip_address || last_ip_address(user)
+        )
+        Analytics::Clients::Facebook.new.log_event(
+          event_name: 'LinkedBalanceQualityHigh',
+          user: user
+        )
+        Analytics::Clients::Ga.new.log_event(
+          event_name: 'LinkedBalanceQualityHigh',
+          user: user
+        )
+        AsyncClientEvent.create(
+          user: user,
+          name: 'LinkedBalanceQualityHigh',
+          target: 'firebase'
+        )
+      end
+
       private
 
       def last_ip_address(user)
