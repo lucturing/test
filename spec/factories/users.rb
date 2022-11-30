@@ -69,10 +69,6 @@ FactoryBot.define do
     transient { account_bank_client { nil } }
 
     association(:pfm_user)
-
-    push_new_charges { true }
-    push_balance_updates { true }
-    push_partner_alerts { true }
     do_not_email_create { true }
 
     trait :with_partner do
