@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
-  let(:pa_id) { '123-person-id' }
+  let(:pa) { create(:person_application, external_id: '123-person-id') }
   let(:mock_adapter) { instance_double 'Adapters::Alloy' }
   subject { described_class.new(client: mock_adapter) }
 
@@ -11,18 +11,31 @@ RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
         {
           resource: '/v1/evaluations',
           headers: {
-            'alloy-external-entity-id' => '123-person-id'
+            'alloy-external-entity-id' => pa.id.to_s
           },
           password: ENV['OFAC_WORKFLOW_SECRET'],
-          username: ENV['OFAC_WORKFLOW_TOKEN']
+          username: ENV['OFAC_WORKFLOW_TOKEN'],
+          data: {
+            email_address: pa.user.email,
+            name_first: pa.user.first_name,
+            name_last: pa.user.last_name,
+            address_line_1: pa.user.profile.street_address_1,
+            address_line_2: pa.user.profile.street_address_2,
+            address_city: pa.user.profile.city,
+            address_state: pa.user.profile.state,
+            address_postal_code: pa.user.profile.zipcode,
+            document_ssn_last4: pa.user.profile.ssn_last_4,
+            birth_date: pa.user.profile.date_of_birth,
+            phone_number: pa.user.phone_number
+          }
         }
       )
-      subject.enroll(person_application_id: pa_id)
+      subject.enroll(person_application: pa)
     end
 
     it 'returns the response' do
       allow(mock_adapter).to receive(:post).and_return('response')
-      expect(subject.enroll(person_application_id: pa_id)).to eq 'response'
+      expect(subject.enroll(person_application: pa)).to eq 'response'
     end
   end
 end
