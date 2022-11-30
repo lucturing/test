@@ -27,6 +27,10 @@ module Vault
       @box_adapter ||= Adapters::Box.adapter
     end
 
+    def alloy_adapter
+      @alloy_adapter ||= Adapters::AlloyApi.adapter
+    end
+
     def sardine_adapter
       @sardine_adapter ||= Adapters::SardineApi.adapter
     end
@@ -115,6 +119,11 @@ module Vault
     def kyc_api
       @kyc_api ||=
         Vault::Interfaces::Treasury::Kyc.new(client: treasury_adapter)
+    end
+
+    def ofac_screening_api
+      @ofac_screening_api ||=
+        Vault::Interfaces::Alloy::OfacScreening.new(client: alloy_adapter)
     end
 
     def merchant_api

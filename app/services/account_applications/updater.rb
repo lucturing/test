@@ -149,6 +149,10 @@ module AccountApplications
         return false
       end
 
+      # account_application.person_applications.each do |pa|
+      #   Alloy::OfacEnrollmentJob.perform_later(person_application_id: pa.id)
+      # end
+
       account_application.update(account_id: account.id)
       Pods::Assigner.new(account: account).process
       account_application.users.map do |user|
