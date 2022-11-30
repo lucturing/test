@@ -1525,7 +1525,7 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.string "enrollment_id"
     t.datetime "enrolled_at"
     t.string "monitor_type"
-    t.string "ref_type", null: false
+    t.string "ref_type"
     t.bigint "ref_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
@@ -2176,8 +2176,8 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.boolean "push_balance_updates", default: false, null: false
     t.boolean "push_new_charges", default: false, null: false
     t.boolean "push_partner_alerts", default: false, null: false
-    t.datetime "created_at", precision: 6, default: "2022-11-16 20:40:43", null: false
-    t.datetime "updated_at", precision: 6, default: "2022-11-16 20:40:43", null: false
+    t.datetime "created_at", precision: 6, default: "2022-11-16 20:40:21", null: false
+    t.datetime "updated_at", precision: 6, default: "2022-11-16 20:40:21", null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"
