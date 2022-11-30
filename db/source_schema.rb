@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_16_152051) do
+ActiveRecord::Schema.define(version: 2022_11_18_203249) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1526,7 +1526,7 @@ ActiveRecord::Schema.define(version: 2022_11_16_152051) do
     t.datetime "enrolled_at"
     t.string "monitor_type"
     t.string "ref_type", null: false
-    t.bigint "ref_id", null: false
+    t.bigint "ref_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
