@@ -23,7 +23,7 @@ module Alloy
         ::Vault::Client
           .new(context: nil)
           .ofac_screening_api
-          .enroll(person_application_id: person_application_id)
+          .enroll(person_application: person_application)
 
       if response.alloy_success?
         enrollment.update(
