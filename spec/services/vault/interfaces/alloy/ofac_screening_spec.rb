@@ -11,7 +11,7 @@ RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
         {
           resource: '/v1/evaluations',
           headers: {
-            'alloy-external-entity-id' => pa.id.to_s
+            'alloy-external-entity-id' => pa.external_id.to_s
           },
           password: ENV['OFAC_WORKFLOW_SECRET'],
           username: ENV['OFAC_WORKFLOW_TOKEN'],
@@ -26,7 +26,8 @@ RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
             address_postal_code: pa.user.profile.zipcode,
             document_ssn_last4: pa.user.profile.ssn_last_4,
             birth_date: pa.user.profile.date_of_birth,
-            phone_number: pa.user.phone_number
+            phone_number: pa.user.phone_number,
+            address_country_code: 'US'
           }
         }
       )

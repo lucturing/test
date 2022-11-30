@@ -10,7 +10,7 @@ module Vault
             username: ENV.fetch('OFAC_WORKFLOW_TOKEN'),
             password: ENV.fetch('OFAC_WORKFLOW_SECRET'),
             headers: {
-              'alloy-external-entity-id' => person_application.id.to_s
+              'alloy-external-entity-id' => person_application.external_id.to_s
             },
             data: {
               email_address: person_application.user.email,
@@ -23,7 +23,8 @@ module Vault
               address_postal_code: person_application.user.profile.zipcode,
               document_ssn_last4: person_application.user.profile.ssn_last_4,
               birth_date: person_application.user.profile.date_of_birth,
-              phone_number: person_application.user.phone_number
+              phone_number: person_application.user.phone_number,
+              address_country_code: 'US'
             }
           )
         end
