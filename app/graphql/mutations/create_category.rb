@@ -67,7 +67,10 @@ module Mutations
           OpenStruct.new(
             category: pre_existing,
             errors: [
-              error_response('name', "already exists in #{grouping.capitalize}")
+              error_response(
+                'name',
+                "already exists in #{pre_existing.grouping.capitalize}"
+              )
             ]
           )
         )

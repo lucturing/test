@@ -22,12 +22,16 @@ class CommentReadReceipt < ApplicationRecord
   after_create :expire_active_alerts
 
   def expire_active_alerts
-    if user.features.include?('alert_rollups_v2')
+    if user.cohort_features.include?('alert_rollups_v2')
       ::Alerts::Comment.new(user: user, comment: comment).dismiss
     else
-      Alert.active.where(
-        user_id: user_id, event: Activity::Conversations::NewComment::EVENT
-      ).map(&:dismiss!)
+      Alert
+        .active
+        .where(
+          user_id: user_id,
+          event: Activity::Conversations::NewComment::EVENT
+        )
+        .map(&:dismiss!)
     end
   end
 end

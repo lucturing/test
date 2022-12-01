@@ -4,9 +4,7 @@ module Types
       graphql_name 'Waitlist'
       description 'waitlists the user can join'
 
-      value 'bills'
-      value 'savings_goals'
-      value 'mail_a_check'
+      ::Waitlist.names.values.each { |val| value val }
     end
   end
 end

@@ -61,7 +61,9 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
 
   context 'with a valid admin' do
     it 'returns an error response if the account cant be found' do
-      expect(subject.resolve(**args.merge(id: 1234))).to eq OpenStruct.new(
+      expect(
+        subject.resolve(**args.merge(id: Account.maximum(:id) + 10))
+      ).to eq OpenStruct.new(
            account: nil,
            errors: [{ path: %w[attributes id], message: 'could not be found' }]
          )

@@ -1,0 +1,129 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Mutations::IssueCard, :include_vault_client do
+  let(:user) { create(:user, :with_partner, :with_account) }
+  let(:account) { user.accounts.first }
+  let(:ctx) { { current_user: user } }
+  let(:params) { { account_id: account.id } }
+  let!(:card_product) { create :card_product }
+
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  describe '#resolve' do
+    context 'without an authenticated user' do
+      let(:ctx) { {} }
+
+      it 'returns an error response' do
+        expect(subject.resolve(**params)).to have_attributes(
+          card: nil,
+          errors: [{ path: %w[attributes user], message: 'must be signed in' }]
+        )
+      end
+    end
+
+    context 'with an authenticated user' do
+      it 'creates a new card record' do
+        expect { subject.resolve(**params) }.to(
+          change { user.cards.count }.by(1)
+        )
+      end
+
+      it 'returns the expected response if successful' do
+        expect(subject.resolve(**params)).to have_attributes(
+          card: user.cards.where(account: account).last,
+          errors: []
+        )
+      end
+
+      context 'user already has a card on this account' do
+        let!(:existing_card) do
+          create(
+            :card,
+            account: account,
+            user: user,
+            card_product: card_product,
+            modality: 'physical'
+          )
+        end
+
+        it 'does not issue a card to them' do
+          expect(subject.resolve(**params)).to have_attributes(
+            card: nil,
+            errors: [
+              {
+                message:
+                  'This account has already been issued its first physical card.',
+                path: %w[attributes accountId]
+              }
+            ]
+          )
+        end
+      end
+
+      context 'user does not own this account' do
+        let(:params) { { account_id: create(:account).id } }
+
+        it 'does not issue a card to them' do
+          expect(subject.resolve(**params)).to have_attributes(
+            card: nil,
+            errors: [
+              {
+                message: 'Could not issue a card for this account.',
+                path: %w[attributes accountId]
+              }
+            ]
+          )
+        end
+      end
+
+      context 'card issuance fails' do
+        let(:card_create_response) do
+          Vault::Responses::TreasuryPrime.new(
+            OpenStruct.new(status: 500, body: {}.to_json)
+          )
+        end
+
+        it 'respond with an error' do
+          expect(subject.resolve(**params)).to have_attributes(
+            card: nil,
+            errors: [
+              {
+                message:
+                  'Could not issue a card for this account. Please try again later.',
+                path: %w[attributes accountId]
+              }
+            ]
+          )
+        end
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:gql_string) { <<-GRAPHQL }
+      mutation issueCard($input: IssueCardInput!) {
+        issueCard(input: $input) {
+          card { id }
+          errors {
+            path
+            message
+          }
+        }
+      }
+    GRAPHQL
+
+    let(:response) do
+      mutation(gql_string, variables: { input: params }, context: ctx)
+    end
+
+    it 'should return the expected response' do
+      expect(response.data['issueCard']).to match(
+        'card' => {
+          'id' => user.cards.last.id.to_s
+        },
+        'errors' => []
+      )
+    end
+  end
+end

@@ -71,6 +71,8 @@ class User < ApplicationRecord
   include ProductTestable
   include ReferralOwnerable
 
+  alias_attribute :cohort_features, :features
+
   DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
   LOGIN_RETRY_LIMIT = 5
   TWO_FACTOR_EXPIRATION = 5
@@ -139,6 +141,14 @@ class User < ApplicationRecord
   has_many :risk_datum, as: :source
   has_many :link_logs
   has_many :monitoring_enrollments
+  has_many :user_feature_accesses
+  has_many :user_features, through: :user_feature_accesses
+  has_many :enabled_user_feature_accesses,
+           -> { enabled },
+           class_name: UserFeatureAccess.name
+  has_many :enabled_user_features,
+           through: :enabled_user_feature_accesses,
+           source: :user_feature
 
   %i[
     first_name
@@ -186,11 +196,11 @@ class User < ApplicationRecord
   end
 
   def enable_feature(feature)
-    update(features: (features + [feature.to_s]).uniq)
+    update(cohort_features: (cohort_features + [feature.to_s]).uniq)
   end
 
   def disable_feature(feature)
-    update(features: (features - [feature.to_s]).uniq)
+    update(cohort_features: (cohort_features - [feature.to_s]).uniq)
   end
 
   def zeta_onboarding_status
@@ -350,7 +360,7 @@ class User < ApplicationRecord
   def set_cohort
     active_cohort = Cohort.where(active: true).last
     self.cohort_id = active_cohort&.id
-    self.features = active_cohort&.features || []
+    self.cohort_features = active_cohort&.features || []
   end
 
   def main_account

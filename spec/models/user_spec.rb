@@ -73,6 +73,12 @@ require 'support/shared_examples/a_product_testable_model'
 RSpec.describe User, type: :model do
   let(:user) { build(:user) }
 
+  describe 'associations' do
+    subject { create :user }
+    it { should have_many(:user_features) }
+    it { should have_many(:enabled_user_features) }
+  end
+
   it_behaves_like 'a product testable model' do
     subject { create :user }
   end
@@ -268,7 +274,7 @@ RSpec.describe User, type: :model do
       expect(user).to receive(:set_cohort).and_call_original
       user.save
       expect(user.cohort).to eq cohort
-      expect(user.features).to eq cohort.features
+      expect(user.cohort_features).to eq cohort.features
     end
   end
 

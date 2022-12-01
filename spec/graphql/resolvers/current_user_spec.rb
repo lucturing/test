@@ -94,6 +94,7 @@ describe Resolvers::CurrentUser do
               name
               variant
             }
+            features
           }
         }
       GRAPHQL
@@ -114,6 +115,25 @@ describe Resolvers::CurrentUser do
       it 'returns the correct value for awaitingDocumentation' do
         expect(response.data['currentUser']['awaitingDocumentation']).to eq(
           true
+        )
+      end
+    end
+
+    context 'with cohort and user-level features' do
+      let!(:user_feature) { create :user_feature, name: 'c' }
+      let!(:user_feature_access) do
+        create :user_feature_access,
+               user_feature: user_feature,
+               user: user,
+               activated_at: Time.current
+      end
+      before { user.update(features: %w[a b]) }
+
+      it 'returns the correct information' do
+        expect(response.data['currentUser']['features']).to contain_exactly(
+          'a',
+          'b',
+          'c'
         )
       end
     end
@@ -183,7 +203,8 @@ describe Resolvers::CurrentUser do
           'zetaAnniversary' => nil,
           'activeProductTests' => [
             { 'name' => test.product_test.name, 'variant' => test.variant }
-          ]
+          ],
+          'features' => []
         }
       )
     end
