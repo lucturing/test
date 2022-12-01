@@ -14,14 +14,17 @@ module Analytics
 
     def initialize(user:, ip_address: nil)
       @user = user
-      @ip_address = ip_address
+      @ip_address = ip_address || last_ip_address(user)
     end
 
     def track_p2_claimed
+      # Do not fire this event if the user has already gone through onboarding
+      return unless user.accounts.count.zero?
+
       Analytics::BranchTrackEventJob.perform_later(
         global_id: user.global_id,
         event: 'P2_Claimed',
-        ip: ip_address || last_ip_address(user)
+        ip: ip_address
       )
       Analytics::Clients::Facebook.new.log_event(
         event_name: 'P2_Claimed',
@@ -31,10 +34,13 @@ module Analytics
     end
 
     def track_p2_invited
+      # Do not fire this event if the user has already gone through onboarding
+      return unless user.accounts.count.zero?
+
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
         event: 'P2_Invited',
-        ip: ip_address || last_ip_address(user)
+        ip: ip_address
       )
       Analytics::Clients::Facebook.new.log_event(
         event_name: 'P2_Invited',
@@ -49,44 +55,47 @@ module Analytics
     end
 
     def track_auto_transfer_created(recurring_transfer:)
-      is_first =
-        RecurringTransfer.where(account_id: recurring_transfer.account_id)
-          .count < 2
-      if is_first
-        initial_user = recurring_transfer.account.users.order(:created_at).first
-        Analytics::Clients::Branch.track_custom(
-          global_id: initial_user.global_id,
-          event: 'Auto_Transfer_Created',
-          ip: ip_address || last_ip_address(initial_user)
-        )
-        Analytics::Clients::Facebook.new.log_event(
-          event_name: 'Auto_Transfer_Created',
-          user: initial_user
-        )
-        Analytics::Clients::Ga.new.log_event(
-          event_name: 'Auto_Transfer_Created',
-          user: initial_user
-        )
-        AsyncClientEvent.create(
-          user: initial_user,
-          name: 'Auto_Transfer_Created',
-          target: 'firebase'
-        )
+      # Do not fire this event if user owns accounts with existing recurring transfers
+      if RecurringTransfer
+           .where.not(id: recurring_transfer.id)
+           .exists?(account: user.accounts)
+        return
       end
+
+      Analytics::Clients::Branch.track_custom(
+        global_id: user.global_id,
+        event: 'Auto_Transfer_Created',
+        ip: ip_address
+      )
+      Analytics::Clients::Facebook.new.log_event(
+        event_name: 'Auto_Transfer_Created',
+        user: user
+      )
+      Analytics::Clients::Ga.new.log_event(
+        event_name: 'Auto_Transfer_Created',
+        user: user
+      )
+      AsyncClientEvent.create(
+        user: user,
+        name: 'Auto_Transfer_Created',
+        target: 'firebase'
+      )
     end
 
     def track_funding_initiated(account:)
-      ip = ip_address || last_ip_address(user)
+      # Do not fire this event if user has accounts that have already had cards issued
+      # This clause is intended to eliminate previously-funded accounts (see Account#issue_cards)
+      return if user.accounts.where.not(cards_issued_at: nil).exists?
 
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
         event: 'Funding_Initiated',
-        ip: ip
+        ip: ip_address
       )
       Analytics::Clients::Branch.track_standard(
         global_id: user.global_id,
         event: 'PURCHASE',
-        ip: ip
+        ip: ip_address
       )
 
       AsyncClientEvent.create(
@@ -99,7 +108,7 @@ module Analytics
         Analytics::Clients::Branch.track_custom(
           global_id: user.global_id,
           event: 'Funding_24_hours',
-          ip: ip
+          ip: ip_address
         )
         Analytics::Clients::Facebook.new.log_event(
           event_name: 'Funding_24_hours',
@@ -121,7 +130,7 @@ module Analytics
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
         event: 'First_Time_Funding',
-        ip: ip_address || last_ip_address(user)
+        ip: ip_address
       )
       Analytics::Clients::Facebook.new.log_event(
         event_name: 'First_Time_Funding',
@@ -142,7 +151,7 @@ module Analytics
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
         event: 'First_DD',
-        ip: ip_address || last_ip_address(user)
+        ip: ip_address
       )
       Analytics::Clients::Facebook.new.log_event(
         event_name: 'First_DD',
@@ -156,7 +165,7 @@ module Analytics
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
         event: 'Closed_Account',
-        ip: ip_address || last_ip_address(user)
+        ip: ip_address
       )
       Analytics::Clients::Facebook.new.log_event(
         event_name: 'Closed_Account',
@@ -177,7 +186,7 @@ module Analytics
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
         event: 'LinkedBalanceQualityHigh',
-        ip: ip_address || last_ip_address(user)
+        ip: ip_address
       )
       Analytics::Clients::Facebook.new.log_event(
         event_name: 'LinkedBalanceQualityHigh',

@@ -8,48 +8,82 @@ RSpec.describe Analytics::Tracker do
   subject { described_class.new(user: user, ip_address: ip_address) }
 
   describe '#track_p2_claimed' do
-    it 'calls the right services to track this event' do
-      expect(Analytics::BranchTrackEventJob).to receive(:perform_later).with(
-        global_id: user.global_id,
-        event: 'P2_Claimed',
-        ip: ip_address
-      )
+    context 'this is the users first account' do
+      let!(:user) { create :user }
 
-      expect_any_instance_of(Analytics::Clients::Facebook).to(
-        receive(:log_event).with(user: user, event_name: 'P2_Claimed')
-      )
+      it 'calls the right services to track this event' do
+        expect(Analytics::BranchTrackEventJob).to receive(:perform_later).with(
+          global_id: user.global_id,
+          event: 'P2_Claimed',
+          ip: ip_address
+        )
 
-      expect_any_instance_of(Analytics::Clients::Ga).to(
-        receive(:log_event).with(user: user, event_name: 'P2_Claimed')
-      )
-      subject.track_p2_claimed
+        expect_any_instance_of(Analytics::Clients::Facebook).to(
+          receive(:log_event).with(user: user, event_name: 'P2_Claimed')
+        )
+
+        expect_any_instance_of(Analytics::Clients::Ga).to(
+          receive(:log_event).with(user: user, event_name: 'P2_Claimed')
+        )
+        subject.track_p2_claimed
+      end
+    end
+
+    context 'this is not the users first account' do
+      it 'does not track this event' do
+        expect(Analytics::BranchTrackEventJob).to_not receive(:perform_later)
+        expect_any_instance_of(Analytics::Clients::Facebook).to_not(
+          receive(:log_event)
+        )
+        expect_any_instance_of(Analytics::Clients::Ga).to_not(
+          receive(:log_event)
+        )
+        subject.track_p2_claimed
+      end
     end
   end
 
   describe '#track_p2_invited' do
-    it 'calls the right services to track this event' do
-      expect(Analytics::Clients::Branch).to receive(:track_custom).with(
-        global_id: user.global_id,
-        event: 'P2_Invited',
-        ip: ip_address
-      )
+    context 'this is the users first account' do
+      let!(:user) { create :user }
 
-      expect_any_instance_of(Analytics::Clients::Facebook).to(
-        receive(:log_event).with(user: user, event_name: 'P2_Invited')
-      )
-
-      expect_any_instance_of(Analytics::Clients::Ga).to(
-        receive(:log_event).with(user: user, event_name: 'P2_Invited')
-      )
-      expect { subject.track_p2_invited }.to change { AsyncClientEvent.last }
-        .from(nil)
-        .to(
-          an_object_having_attributes(
-            user: user,
-            name: 'P2_Invited',
-            target: 'firebase'
-          )
+      it 'calls the right services to track this event' do
+        expect(Analytics::Clients::Branch).to receive(:track_custom).with(
+          global_id: user.global_id,
+          event: 'P2_Invited',
+          ip: ip_address
         )
+
+        expect_any_instance_of(Analytics::Clients::Facebook).to(
+          receive(:log_event).with(user: user, event_name: 'P2_Invited')
+        )
+
+        expect_any_instance_of(Analytics::Clients::Ga).to(
+          receive(:log_event).with(user: user, event_name: 'P2_Invited')
+        )
+        expect { subject.track_p2_invited }.to change { AsyncClientEvent.last }
+          .from(nil)
+          .to(
+            an_object_having_attributes(
+              user: user,
+              name: 'P2_Invited',
+              target: 'firebase'
+            )
+          )
+      end
+    end
+
+    context 'this is not the users first account' do
+      it 'does not track this event' do
+        expect(Analytics::BranchTrackEventJob).to_not receive(:perform_later)
+        expect_any_instance_of(Analytics::Clients::Facebook).to_not(
+          receive(:log_event)
+        )
+        expect_any_instance_of(Analytics::Clients::Ga).to_not(
+          receive(:log_event)
+        )
+        subject.track_p2_invited
+      end
     end
   end
 
@@ -110,6 +144,9 @@ RSpec.describe Analytics::Tracker do
   end
 
   describe 'track_funding_initiated' do
+    context 'user has a preexisting account with cards issued' do
+    end
+
     context 'it has been more than 24 hours since account creation' do
       before { account.update(created_at: 25.hours.ago) }
 

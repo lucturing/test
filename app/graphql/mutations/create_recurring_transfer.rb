@@ -119,6 +119,7 @@ module Mutations
         rt = creator.recurring_transfer
 
         Analytics::Tracker.track_auto_transfer_created(
+          user: rt.account.primary_user,
           recurring_transfer: rt,
           ip_address: request_ip
         )
