@@ -19,7 +19,8 @@ module Alloy
 
       return if enrollment.enrolled_at?
 
-      entity_token = person_application.kyc_datum.alloy_full['entity_token']
+      entity_token =
+        person_application.kyc_datum&.alloy_full&.fetch('entity_token', nil)
       unless entity_token
         raise SafeJobRetryError, 'Entity token not yet available'
       end
