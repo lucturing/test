@@ -85,7 +85,13 @@ module Analytics
     def track_funding_initiated(account:)
       # Do not fire this event if user has accounts that have already had cards issued
       # This clause is intended to eliminate previously-funded accounts (see Account#issue_cards)
-      return if user.accounts.where.not(cards_issued_at: nil).exists?
+      if user
+           .accounts
+           .where.not(id: account.id)
+           .where.not(cards_issued_at: nil)
+           .exists?
+        return
+      end
 
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
@@ -126,7 +132,14 @@ module Analytics
       end
     end
 
-    def track_first_time_funded
+    def track_first_time_funded(account:)
+      if user
+           .accounts
+           .where.not(id: account.id)
+           .where.not(initially_funded_at: nil)
+           .exists?
+        return
+      end
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
         event: 'First_Time_Funding',
@@ -147,7 +160,15 @@ module Analytics
       )
     end
 
-    def track_direct_deposit
+    def track_direct_deposit(account:)
+      if user
+           .accounts
+           .where.not(id: account.id)
+           .where.not(first_direct_deposit_at: nil)
+           .exists?
+        return
+      end
+
       Analytics::Clients::Branch.track_custom(
         global_id: user.global_id,
         event: 'First_DD',

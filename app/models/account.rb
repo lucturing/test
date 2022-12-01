@@ -690,7 +690,10 @@ class Account < ApplicationRecord
   def trigger_initially_funded
     initial_user = users.order(:created_at).first
     return unless initial_user
-    Analytics::Tracker.track_first_time_funded(user: initial_user)
+    Analytics::Tracker.track_first_time_funded(
+      user: initial_user,
+      account: self
+    )
   end
 
   def eligible_for_adjustment?
@@ -749,7 +752,7 @@ class Account < ApplicationRecord
 
   def notify_branch_of_dir_dep
     return unless primary_user&.global_id
-    Analytics::Tracker.track_direct_deposit(user: primary_user)
+    Analytics::Tracker.track_direct_deposit(user: primary_user, account: self)
   end
 
   def update_trust_level

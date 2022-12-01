@@ -145,6 +145,17 @@ RSpec.describe Analytics::Tracker do
 
   describe 'track_funding_initiated' do
     context 'user has a preexisting account with cards issued' do
+      let!(:preexisting) do
+        create :account, cards_issued_at: 1.minute.ago, owners: [user]
+      end
+
+      it 'does not track this event' do
+        expect(Analytics::Clients::Branch).to_not receive(:track_custom)
+        expect(Analytics::Clients::Branch).to_not receive(:track_standard)
+        expect { subject.track_funding_initiated(account: account) }.to_not(
+          change { AsyncClientEvent.count }
+        )
+      end
     end
 
     context 'it has been more than 24 hours since account creation' do
@@ -244,7 +255,7 @@ RSpec.describe Analytics::Tracker do
       expect_any_instance_of(Analytics::Clients::Ga).to(
         receive(:log_event).with(user: user, event_name: 'First_Time_Funding')
       )
-      expect { subject.track_first_time_funded }.to change {
+      expect { subject.track_first_time_funded(account: account) }.to change {
           AsyncClientEvent.last
         }
         .from(nil)
@@ -255,6 +266,25 @@ RSpec.describe Analytics::Tracker do
             target: 'firebase'
           )
         )
+    end
+
+    context 'user has another funded account' do
+      let!(:preexisting) do
+        create :account, initially_funded_at: 1.minute.ago, owners: [user]
+      end
+
+      it 'does not track this event' do
+        expect(Analytics::Clients::Branch).to_not receive(:track_custom)
+        expect_any_instance_of(Analytics::Clients::Facebook).to_not(
+          receive(:log_event)
+        )
+        expect_any_instance_of(Analytics::Clients::Ga).to_not(
+          receive(:log_event)
+        )
+        expect { subject.track_first_time_funded(account: account) }.to_not(
+          change { AsyncClientEvent.count }
+        )
+      end
     end
   end
 
@@ -273,7 +303,7 @@ RSpec.describe Analytics::Tracker do
       expect_any_instance_of(Analytics::Clients::Ga).to(
         receive(:log_event).with(user: user, event_name: 'First_DD')
       )
-      expect { subject.track_direct_deposit }.to change {
+      expect { subject.track_direct_deposit(account: account) }.to change {
           AsyncClientEvent.last
         }
         .from(nil)
@@ -284,6 +314,25 @@ RSpec.describe Analytics::Tracker do
             target: 'firebase'
           )
         )
+    end
+
+    context 'user has another account w/DD' do
+      let!(:preexisting) do
+        create :account, first_direct_deposit_at: 1.minute.ago, owners: [user]
+      end
+
+      it 'does not track this event' do
+        expect(Analytics::Clients::Branch).to_not receive(:track_custom)
+        expect_any_instance_of(Analytics::Clients::Facebook).to_not(
+          receive(:log_event)
+        )
+        expect_any_instance_of(Analytics::Clients::Ga).to_not(
+          receive(:log_event)
+        )
+        expect { subject.track_direct_deposit(account: account) }.to_not(
+          change { AsyncClientEvent.count }
+        )
+      end
     end
   end
 
