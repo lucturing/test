@@ -6,6 +6,11 @@ module Vault
 
         def enroll(person_application:)
           entity_token = person_application.kyc_datum.alloy_full['entity_token']
+          if entity_token.blank?
+            raise ArgumentError,
+                  "Cannot enroll PersonApplication #{person_application.id} without an Alloy entity token"
+          end
+
           client.post(
             resource: RESOURCE,
             username: ENV.fetch('OFAC_WORKFLOW_TOKEN'),

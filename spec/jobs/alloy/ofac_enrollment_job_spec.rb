@@ -72,10 +72,9 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
     perform
   end
 
-  it 'exits safely if no entity_token is found' do
+  it 'retries if the entity token is not yet available' do
     pa.kyc_datum.update(alloy_full: {})
-    expect(Vault::Client).to_not receive(:new)
-    perform
+    expect { perform }.to raise_error(SafeJobRetryError)
   end
 
   after do
