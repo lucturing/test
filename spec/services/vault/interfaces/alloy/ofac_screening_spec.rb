@@ -1,7 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
-  let(:pa) { create(:person_application, external_id: '123-person-id') }
+  let(:pa) do
+    create(
+      :person_application,
+      kyc_datum: create(:kyc_datum, alloy_full: { entity_token: 'bananas' })
+    )
+  end
   let(:mock_adapter) { instance_double 'Adapters::Alloy' }
   subject { described_class.new(client: mock_adapter) }
 
@@ -11,7 +16,7 @@ RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
         {
           resource: '/v1/evaluations',
           headers: {
-            'alloy-external-entity-id' => pa.external_id.to_s
+            'alloy-entity-token' => 'bananas'
           },
           password: ENV['OFAC_WORKFLOW_SECRET'],
           username: ENV['OFAC_WORKFLOW_TOKEN'],

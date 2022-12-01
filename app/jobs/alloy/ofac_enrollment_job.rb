@@ -19,6 +19,9 @@ module Alloy
 
       return if enrollment.enrolled_at?
 
+      entity_token = person_application.kyc_datum.alloy_full['entity_token']
+      return unless entity_token
+
       response =
         ::Vault::Client
           .new(context: nil)
