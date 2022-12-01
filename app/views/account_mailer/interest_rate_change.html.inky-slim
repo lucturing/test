@@ -9,7 +9,7 @@ container
       p
         ' Some good news — as of December 1, 2022 you can now earn up to 1.93% APY<sup>1</sup> 
         ' with your Zeta Joint Account! Our standard account rate is now 0.48% APY and VIPs will earn 1.93%
-        a<>[href="https://askzeta.helpjuice.com/zeta-vip/what-is-zetas-vip-tier"] (here's how to get VIP status).
+        a<>[href="https://www.askzeta.com/help/what-is-zetas-vip-tier"] (here's how to get VIP status).
 
       p 
         ' Wondering why your rate has increased? The Federal Reserve recently raised the 
