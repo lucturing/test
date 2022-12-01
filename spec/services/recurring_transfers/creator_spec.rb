@@ -190,7 +190,7 @@ RSpec.describe RecurringTransfers::Creator do
     end
 
     it 'returns without doing anything if theres no first transfer for whatever reason' do
-      expect(creator.obj.reload.transfers.count).to eq 1
+      expect(creator.obj.reload.transfers.count).to be > 0
       creator.obj.transfers.destroy_all
       expect_any_instance_of(Transfers::Processor).to_not receive(:process)
       expect(creator.handle_instant_book_processing).to eq nil
