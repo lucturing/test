@@ -15,8 +15,15 @@ module Accounts
         )
       else
         User
-          .joins(:accounts)
-          .where(push_balance_updates: true, accounts: { closed_at: nil })
+          .joins(team_memberships: { team: :accounts })
+          .where(
+            team_memberships: {
+              push_balance_updates: true
+            },
+            accounts: {
+              closed_at: nil
+            }
+          )
           .distinct(:id)
           .find_each do |user|
             BalanceNotificationJob

@@ -25,9 +25,6 @@
 #  pending_relationship_status   :string
 #  preferences                   :jsonb            not null
 #  previously_recorded_tp_ids    :jsonb            not null
-#  push_balance_updates          :boolean          default(FALSE), not null
-#  push_new_charges              :boolean          default(FALSE), not null
-#  push_partner_alerts           :boolean          default(FALSE), not null
 #  reset_password_code           :integer
 #  rotate_ivr_keys_at            :datetime
 #  seen_ftes                     :text             default([]), is an Array
@@ -72,10 +69,6 @@ FactoryBot.define do
     transient { account_bank_client { nil } }
 
     association(:pfm_user)
-
-    push_new_charges { true }
-    push_balance_updates { true }
-    push_partner_alerts { true }
     do_not_email_create { true }
 
     trait :with_partner do
