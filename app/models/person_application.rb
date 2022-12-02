@@ -28,4 +28,8 @@ class PersonApplication < ApplicationRecord
   def account_application
     AccountApplication.find_by('person_application_ids @> ARRAY[?]::TEXT[]', id)
   end
+
+  def alloy_entity_token
+    kyc_datum&.alloy&.fetch('entity_token', nil)
+  end
 end
