@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_18_203249) do
+ActiveRecord::Schema.define(version: 2022_11_29_164300) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -145,7 +145,7 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.integer "consecutive_overdraft_days", default: 0, null: false
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
-    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0039", null: false
+    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0048", null: false
     t.datetime "ach_trusted_at"
     t.string "tier"
     t.string "account_type", default: "joint", null: false
@@ -1525,7 +1525,7 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.string "enrollment_id"
     t.datetime "enrolled_at"
     t.string "monitor_type"
-    t.string "ref_type", null: false
+    t.string "ref_type"
     t.bigint "ref_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
@@ -1547,7 +1547,7 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "interest_amount_in_cents", default: 0, null: false
-    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.0039", null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.0048", null: false
     t.boolean "dd_payroll"
     t.datetime "dd_payroll_set_at"
     t.date "range_start"
@@ -2176,8 +2176,8 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.boolean "push_balance_updates", default: false, null: false
     t.boolean "push_new_charges", default: false, null: false
     t.boolean "push_partner_alerts", default: false, null: false
-    t.datetime "created_at", precision: 6, default: "2022-11-16 20:40:43", null: false
-    t.datetime "updated_at", precision: 6, default: "2022-11-16 20:40:43", null: false
+    t.datetime "created_at", precision: 6, default: "2022-11-16 20:40:21", null: false
+    t.datetime "updated_at", precision: 6, default: "2022-11-16 20:40:21", null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"
@@ -2435,6 +2435,27 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
+  create_table "user_feature_accesses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "user_feature_id", null: false
+    t.datetime "activated_at"
+    t.bigint "admin_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["admin_id"], name: "index_user_feature_accesses_on_admin_id"
+    t.index ["user_feature_id"], name: "index_user_feature_accesses_on_user_feature_id"
+    t.index ["user_id", "user_feature_id"], name: "index_user_feature_accesses_on_user_id_and_user_feature_id", unique: true
+    t.index ["user_id"], name: "index_user_feature_accesses_on_user_id"
+  end
+
+  create_table "user_features", force: :cascade do |t|
+    t.string "name"
+    t.string "description"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["name"], name: "index_user_features_on_name", unique: true
+  end
+
   create_table "user_risk_scores", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "phone_number_score", default: 0, null: false
@@ -2482,9 +2503,6 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.string "pending_relationship_status"
     t.string "user_type", default: "primary", null: false
     t.datetime "completed_onboarding_at"
-    t.boolean "push_new_charges", default: false, null: false
-    t.boolean "push_balance_updates", default: false, null: false
-    t.boolean "push_partner_alerts", default: false, null: false
     t.string "team_name"
     t.integer "reset_password_code"
     t.integer "verification_code"
@@ -2577,6 +2595,8 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
+  add_foreign_key "user_feature_accesses", "user_features"
+  add_foreign_key "user_feature_accesses", "users"
 
   create_view "bill_history_items", sql_definition: <<-SQL
       SELECT b.id AS bill_id,
