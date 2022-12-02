@@ -37,14 +37,12 @@ module Kyc
     def process
       to_save = params
 
-      if kd.new_record?
-        # preserve initial payload response because the subsequent ones are garbage
-        to_save.merge(
-          outcome: kd.outcome.presence || outcome,
-          outcome_reasons: kd.outcome_reasons.presence || outcome_reasons,
-          alloy_full: kd.alloy_full || deep_redact(data.alloy_full)
-        )
-      end
+      # preserve initial payload response because the subsequent ones are garbage
+      to_save.merge(
+        outcome: kd.outcome.presence || outcome,
+        outcome_reasons: kd.outcome_reasons.presence || outcome_reasons,
+        alloy_full: kd.alloy_full || deep_redact(data.alloy_full)
+      )
 
       Kyc::ProcessorJob.perform_later(id: kd.id) if kd.update(params)
     rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
