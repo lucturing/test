@@ -20,7 +20,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
-#  default_interest_rate                     :decimal(5, 5)    default(0.0048), not null
+#  default_interest_rate                     :decimal(5, 5)    default(0.0039), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at                      :datetime
@@ -97,8 +97,6 @@ require 'support/shared_examples/a_product_testable_model'
 
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
-  let(:default_apy) { Account.new.apy.round(2) }
-  let(:default_max_apy) { Account.new.max_earnable_apy.round(2) }
 
   it { should have_one(:internal_counterparty) }
   it { should belong_to(:funding_transfer).optional }
@@ -282,15 +280,7 @@ RSpec.describe Account, type: :model do
     before { partner.destroy }
 
     context 'miser' do
-      let!(:miser_virtual_card_product) do
-        create :card_product,
-               bank_client: Vault::Client::TP_MISER_KEY,
-               modality: 'virtual'
-      end
-      before do
-        account.bank_features.find_by(name: 'virtual_cards').destroy
-        account.update(bank_client: Vault::Client::TP_MISER_KEY)
-      end
+      before { account.update(bank_client: Vault::Client::TP_MISER_KEY) }
 
       it 'doesnt issue cards' do
         expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
@@ -462,16 +452,16 @@ RSpec.describe Account, type: :model do
     let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the % number version of the interest rate' do
-      expect(account.apy).to eq account.default_interest_rate * 100
+      expect(account.apy).to eq 0.39
     end
 
     it 'returns the correct percent when the account is on dd tier' do
       account.monthly_account_snapshots.create(
         month: Date.today.month,
         year: Date.today.year,
-        interest_rate: default_max_apy / 100.0
+        interest_rate: 0.0159
       )
-      expect(account.apy).to eq default_max_apy
+      expect(account.apy).to eq 1.59
     end
   end
 
@@ -479,7 +469,7 @@ RSpec.describe Account, type: :model do
     let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the stringified % with 2 decimal places of the apy' do
-      expect(account.apy_string).to eq '%.2f' % account.apy
+      expect(account.apy_string).to eq '0.39'
     end
   end
 
