@@ -7,8 +7,8 @@
 #  push_new_charges     :boolean          default(FALSE), not null
 #  push_partner_alerts  :boolean          default(FALSE), not null
 #  role                 :string           not null
-#  created_at           :datetime         default(Wed, 16 Nov 2022 20:40:21.000000000 UTC +00:00), not null
-#  updated_at           :datetime         default(Wed, 16 Nov 2022 20:40:21.000000000 UTC +00:00), not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
 #  team_id              :bigint
 #  user_id              :bigint
 #
