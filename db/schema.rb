@@ -145,7 +145,7 @@ ActiveRecord::Schema.define(version: 2022_12_02_143352) do
     t.integer "consecutive_overdraft_days", default: 0, null: false
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
-    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0039", null: false
+    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0048", null: false
     t.datetime "ach_trusted_at"
     t.string "tier"
     t.string "account_type", default: "joint", null: false
@@ -690,10 +690,10 @@ ActiveRecord::Schema.define(version: 2022_12_02_143352) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.string "primary_color"
-    t.string "secondary_color"
     t.boolean "eligible_joint", default: false
     t.boolean "eligible_individual", default: false
+    t.string "primary_color"
+    t.string "secondary_color"
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1547,7 +1547,7 @@ ActiveRecord::Schema.define(version: 2022_12_02_143352) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "interest_amount_in_cents", default: 0, null: false
-    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.0039", null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.0048", null: false
     t.boolean "dd_payroll"
     t.datetime "dd_payroll_set_at"
     t.date "range_start"
