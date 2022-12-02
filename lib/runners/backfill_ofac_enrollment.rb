@@ -5,7 +5,7 @@ users =
       .left_joins(:monitoring_enrollments)
       .merge(::Account.open.not_demo)
       .where(monitoring_enrollments: { enrolled_at: nil })
-      .where("kyc_data.alloy_full->>'entity_token' IS NOT NULL")
+      .where("kyc_data.alloy->>'entity_token' IS NOT NULL")
       .distinct
   end
 
@@ -25,12 +25,12 @@ begin
             .person_applications
             .joins(:kyc_datum)
             .where.not(external_id: nil)
-            .where("kyc_data.alloy_full->>'entity_token' IS NOT NULL")
+            .where("kyc_data.alloy->>'entity_token' IS NOT NULL")
             .last
 
         Alloy::OfacEnrollmentJob.perform_later(person_application_id: pa.id)
       end
       puts "\n-- * going to sleep now for a second and a half * --\n"
-      sleep(2)
+      sleep(5)
     end
 end
