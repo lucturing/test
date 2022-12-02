@@ -30,7 +30,7 @@ begin
 
         Alloy::OfacEnrollmentJob.perform_later(person_application_id: pa.id)
       end
-      puts "\n-- * going to sleep now for a second and a half * --\n"
-      sleep(2)
+      puts "\n-- * going to sleep now for a bit * --\n"
+      sleep(5)
     end
 end
