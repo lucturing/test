@@ -6,7 +6,7 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
   let(:pa) do
     create(
       :person_application,
-      kyc_datum: create(:kyc_datum, alloy_full: { entity_token: 'bananas' })
+      kyc_datum: create(:kyc_datum, alloy: { entity_token: 'bananas' })
     )
   end
   let(:perform) { described_class.new.perform(person_application_id: pa.id) }
@@ -73,7 +73,7 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
   end
 
   it 'retries if the entity token is not yet available' do
-    pa.kyc_datum.update(alloy_full: {})
+    pa.kyc_datum.update(alloy: {})
     expect { perform }.to raise_error(SafeJobRetryError)
   end
 

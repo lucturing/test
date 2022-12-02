@@ -4,7 +4,7 @@ RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
   let(:pa) do
     create(
       :person_application,
-      kyc_datum: create(:kyc_datum, alloy_full: { entity_token: 'bananas' })
+      kyc_datum: create(:kyc_datum, alloy: { entity_token: 'bananas' })
     )
   end
   let(:mock_adapter) { instance_double 'Adapters::Alloy' }
@@ -40,7 +40,7 @@ RSpec.describe Vault::Interfaces::Alloy::OfacScreening do
     end
 
     it 'raises an error if the entity token is not present' do
-      pa.kyc_datum.update(alloy_full: { entity_token: nil })
+      pa.kyc_datum.update(alloy: { entity_token: nil })
       expect { subject.enroll(person_application: pa) }.to raise_error(
         ArgumentError,
         "Cannot enroll PersonApplication #{pa.id} without an Alloy entity token"
