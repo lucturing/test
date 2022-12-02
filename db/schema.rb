@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_18_203249) do
+ActiveRecord::Schema.define(version: 2022_12_02_143352) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2176,8 +2176,8 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.boolean "push_balance_updates", default: false, null: false
     t.boolean "push_new_charges", default: false, null: false
     t.boolean "push_partner_alerts", default: false, null: false
-    t.datetime "created_at", precision: 6, default: "2022-11-16 20:40:21", null: false
-    t.datetime "updated_at", precision: 6, default: "2022-11-16 20:40:21", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"
@@ -2503,9 +2503,6 @@ ActiveRecord::Schema.define(version: 2022_11_18_203249) do
     t.string "pending_relationship_status"
     t.string "user_type", default: "primary", null: false
     t.datetime "completed_onboarding_at"
-    t.boolean "push_new_charges", default: false, null: false
-    t.boolean "push_balance_updates", default: false, null: false
-    t.boolean "push_partner_alerts", default: false, null: false
     t.string "team_name"
     t.integer "reset_password_code"
     t.integer "verification_code"

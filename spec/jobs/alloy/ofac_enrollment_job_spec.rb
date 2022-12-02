@@ -3,7 +3,12 @@ require 'rails_helper'
 RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
   include ActiveJob::TestHelper
 
-  let(:pa) { create(:person_application) }
+  let(:pa) do
+    create(
+      :person_application,
+      kyc_datum: create(:kyc_datum, alloy_full: { entity_token: 'bananas' })
+    )
+  end
   let(:perform) { described_class.new.perform(person_application_id: pa.id) }
 
   it 'enqueues the job' do
@@ -65,6 +70,11 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
     )
     expect(Vault::Client).to_not receive(:new)
     perform
+  end
+
+  it 'retries if the entity token is not yet available' do
+    pa.kyc_datum.update(alloy_full: {})
+    expect { perform }.to raise_error(SafeJobRetryError)
   end
 
   after do

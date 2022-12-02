@@ -7,9 +7,9 @@ container
         | Hi #{@user.first_name},
         spacer{size="16"}
       p
-        ' Some good news — as of October 1, 2022 you can now earn up to 1.56% APY<sup>1</sup> 
-        ' with your Zeta Joint Account! Our standard account rate is now 0.39% APY and VIPs will earn 1.56%
-        a<>[href="https://www.askzeta.com/help/zeta-joint-account/will-the-money-in-our-zeta-joint-account-earn-interest"] (here's how to get VIP status).
+        ' Some good news — as of December 1, 2022 you can now earn up to 1.93% APY<sup>1</sup> 
+        ' with your Zeta Joint Account! Our standard account rate is now 0.48% APY and VIPs will earn 1.93%
+        a<>[href="https://www.askzeta.com/help/what-is-zetas-vip-tier"] (here's how to get VIP status).
 
       p 
         ' Wondering why your rate has increased? The Federal Reserve recently raised the 

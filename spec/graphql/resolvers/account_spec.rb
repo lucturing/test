@@ -80,7 +80,7 @@ describe Resolvers::Account do
       it 'should return the expected response' do
         expect(response.data['account']).to eq(
           'id' => account.id.to_s,
-          'apy' => '0.39',
+          'apy' => '%.2f' % account.apy,
           'mask' => account.mask,
           'balances' => {
             'totalBalance' => 0,

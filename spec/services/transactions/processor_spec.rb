@@ -19,8 +19,8 @@ RSpec.describe Transactions::Processor do
   end
 
   before do
-    user.update(push_new_charges: true)
-    partner.update(push_new_charges: true)
+    user.team_memberships.update_all(push_new_charges: true)
+    partner.team_memberships.update_all(push_new_charges: true)
     account.users.each(&:reload)
   end
 
