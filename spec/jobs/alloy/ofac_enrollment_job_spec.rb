@@ -68,7 +68,7 @@ RSpec.describe Alloy::OfacEnrollmentJob, :include_vault_client, type: :job do
       monitor_type: 'ofac',
       enrolled_at: Time.current
     )
-    expect(Vault::Client).to_not receive(:new)
+    expect(vault_client.ofac_screening_api).to_not receive(:enroll)
     perform
   end
 
