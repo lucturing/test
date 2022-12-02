@@ -16,7 +16,7 @@ container
       p 
         ' ➜ 4x HIGHER INTEREST
         br
-        ' Welcome to that high-yield life! Your VIP status earns you #{@account.next_month_apy_string} effective #{1.month.from_now.strftime('%b 1, %Y')}. This interest applies to your entire Zeta account balance across Available to Spend, Bill Reserve and Goals.
+        ' Welcome to that high-yield life! Your VIP status earns you #{@account.next_month_apy_string}% effective #{1.month.from_now.strftime('%b 1, %Y')}. This interest applies to your entire Zeta account balance across Available to Spend, Bill Reserve and Goals.
       br
       p 
         ' ➜ SPECIAL FEATURES
