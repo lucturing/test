@@ -32,9 +32,11 @@ class AccountMailer < ApplicationMailer
 
   def monthly_statement(user:, date:)
     @user = user
-    @joint_team_name =
-      user.active_teams.where(accounts: { account_type: 'joint' }).first.name
-    @has_multiple_active_teams = user.active_teams.count > 1
+    teams = user.active_teams.with_open_accounts
+    @team_count = teams.count
+    names = teams.joint.map { |t| "Team #{t.name}" }
+    names << 'your personal account' if teams.individual.exists?
+    @team_names = names.to_sentence
     @cta_url = statements_url
     headers['X-MC-Tags'] = 'monthly-statement'
     EmailLog.create(
