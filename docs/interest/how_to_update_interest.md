@@ -1,9 +1,9 @@
 # When the new interest rate goes into effect, you will need to update:
 
 - the two constants in Accounts model for default vs vip.
-- Account#default_interest_rate's default value in the db
+- Account#default_interest_rate's default value in the db and for every existing account with `Account.where(interest_eligible: true).update_all(default_interest_rate: RATE)`
 - MonthlyAccountSnapshot#interest_rate default value in the db
-- Any MonthlyAccountSnapshots that are already generated for the month that the new rate goes into affect.
+- Any MonthlyAccountSnapshots that are already generated for the month that the new rate goes into affect and the month after.
 
 These values is what impacts what the user sees in-app, what gets paid out, and whats included in emails.
 
