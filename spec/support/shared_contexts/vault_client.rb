@@ -59,6 +59,12 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
         instance_double(
           'Vault::Interfaces::Alloy::OfacScreening',
           enroll: ofac_screening_response
+        ),
+      kyc_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Kyc',
+          get: kyc_response,
+          all: kyc_response
         )
     )
   end
@@ -70,6 +76,34 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   let(:pa_create_response) do
     Vault::Responses::TreasuryPrime.new(
       OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
+    )
+  end
+
+  let(:kyc_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: {
+          data: [
+            {
+              'alloy': {
+                'status': 'pending',
+                'entity_token': 'entity_token'
+              },
+              'alloy_full': {},
+              'apply_true': nil,
+              'created_at': '2019-12-11T20:34:11Z',
+              'id': 'akyc_11f7av5311234',
+              'kyc_product_id': 'akpt_1209bga8she6',
+              'middesk': nil,
+              'middesk_full': nil,
+              'object_id': 'apsn_person_application_id',
+              'object_type': 'person',
+              'updated_at': '2020-01-08T17:31:50Z'
+            }
+          ]
+        }.to_json
+      )
     )
   end
 

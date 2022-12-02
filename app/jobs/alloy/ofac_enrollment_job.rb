@@ -20,6 +20,20 @@ module Alloy
       return if enrollment.enrolled_at?
 
       entity_token = person_application.alloy_entity_token
+
+      # If we don't yet have KYC data synced down, try querying for it
+      if entity_token.blank?
+        Kyc::Sync.new(person_application_id: person_application_id).process
+        count = 0
+
+        # wait a second, then check up to 5 times to see if the data synced
+        while entity_token.blank? && count < 5
+          sleep 1 unless Rails.env.test?
+          entity_token = person_application.reload.alloy_entity_token
+          count += 1
+        end
+      end
+
       unless entity_token
         raise SafeJobRetryError, 'Entity token not yet available'
       end

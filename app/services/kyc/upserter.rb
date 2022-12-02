@@ -38,8 +38,6 @@ module Kyc
       to_save = params
 
       if kd.new_record?
-        to_save.merge!(person_application: person_app)
-      else
         # preserve initial payload response because the subsequent ones are garbage
         to_save.merge(
           outcome: kd.outcome.presence || outcome,
@@ -66,7 +64,8 @@ module Kyc
           external_updated_at: data.updated_at,
           middesk: data.middesk,
           middesk_full: data.middesk_full,
-          object_id: person_application_id
+          object_id: person_application_id,
+          person_application_id: person_application_id
         }
     end
 

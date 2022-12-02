@@ -182,6 +182,7 @@ module Maintenance
         fraud_sync.counterparty_checker
         cards.limit_adjustment_checker
         cards.limit_sync_checker
+        account_applications.enrollment_checker
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 
