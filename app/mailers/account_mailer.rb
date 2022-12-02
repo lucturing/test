@@ -51,7 +51,7 @@ class AccountMailer < ApplicationMailer
       subject:
         "#{
           date.strftime('%B')
-        } Monthly Statement for your Zeta #{@has_multiple_active_teams ? 'accounts' : 'account'}"
+        } Monthly Statement for your Zeta #{'account'.pluralize(user.active_teams.with_open_accounts.count)}"
     )
   end
 
