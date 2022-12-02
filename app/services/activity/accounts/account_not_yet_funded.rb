@@ -11,7 +11,7 @@ module Activity
 
       def process
         if days_since_open == 1
-          return if account.account_type == 'individual'
+          return if account.individual?
           Mailchimp::Journeys.new(
             user: user,
             journey_name: 'welcome_pt_2_unfunded'
