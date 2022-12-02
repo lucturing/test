@@ -223,7 +223,7 @@ class AccountMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'concierge@askzeta.com',
+      from: 'Team Zeta <concierge@askzeta.com>',
       subject: "You've been upgraded to a Zeta VIP"
     )
   end
