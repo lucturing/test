@@ -90,6 +90,9 @@ describe Resolvers::Admin::Users do
               id
               firstName
               lastName
+              pushNewCharges
+              pushPartnerAlerts
+              pushBalanceUpdates
             }
             pageCount
             usersCount
@@ -108,7 +111,10 @@ describe Resolvers::Admin::Users do
             {
               'id' => bob.id.to_s,
               'firstName' => bob.first_name,
-              'lastName' => bob.last_name
+              'lastName' => bob.last_name,
+              'pushPartnerAlerts' => false,
+              'pushNewCharges' => false,
+              'pushBalanceUpdates' => false
             }
           ]
         )

@@ -15,4 +15,10 @@
 class Waitlist < ApplicationRecord
   has_many :user_waitlists
   has_many :users, through: :user_waitlists
+  enum name: {
+         savings_goals: 'savings_goals',
+         bills: 'bills',
+         mail_a_check: 'mail_a_check',
+         personal_account: 'personal_account'
+       }
 end

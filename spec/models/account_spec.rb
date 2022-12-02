@@ -97,6 +97,8 @@ require 'support/shared_examples/a_product_testable_model'
 
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
+  let(:default_apy) { Account.new.apy.round(2) }
+  let(:default_max_apy) { Account.new.max_earnable_apy.round(2) }
 
   it { should have_one(:internal_counterparty) }
   it { should belong_to(:funding_transfer).optional }
@@ -280,7 +282,15 @@ RSpec.describe Account, type: :model do
     before { partner.destroy }
 
     context 'miser' do
-      before { account.update(bank_client: Vault::Client::TP_MISER_KEY) }
+      let!(:miser_virtual_card_product) do
+        create :card_product,
+               bank_client: Vault::Client::TP_MISER_KEY,
+               modality: 'virtual'
+      end
+      before do
+        account.bank_features.find_by(name: 'virtual_cards').destroy
+        account.update(bank_client: Vault::Client::TP_MISER_KEY)
+      end
 
       it 'doesnt issue cards' do
         expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
@@ -452,16 +462,16 @@ RSpec.describe Account, type: :model do
     let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the % number version of the interest rate' do
-      expect(account.apy).to eq 0.39
+      expect(account.apy).to eq account.default_interest_rate * 100
     end
 
     it 'returns the correct percent when the account is on dd tier' do
       account.monthly_account_snapshots.create(
         month: Date.today.month,
         year: Date.today.year,
-        interest_rate: 0.0159
+        interest_rate: default_max_apy / 100.0
       )
-      expect(account.apy).to eq 1.59
+      expect(account.apy).to eq default_max_apy
     end
   end
 
@@ -469,7 +479,7 @@ RSpec.describe Account, type: :model do
     let(:account) { create :account, default_interest_rate: 0.002 }
 
     it 'returns the stringified % with 2 decimal places of the apy' do
-      expect(account.apy_string).to eq '0.39'
+      expect(account.apy_string).to eq '%.2f' % account.apy
     end
   end
 

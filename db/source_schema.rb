@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_11_08_223955) do
+ActiveRecord::Schema.define(version: 2022_11_29_164300) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -690,10 +690,10 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.boolean "eligible_joint", default: false
-    t.boolean "eligible_individual", default: false
     t.string "primary_color"
     t.string "secondary_color"
+    t.boolean "eligible_joint", default: false
+    t.boolean "eligible_individual", default: false
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1519,6 +1519,21 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
     t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 
+  create_table "monitoring_enrollments", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "client"
+    t.string "enrollment_id"
+    t.datetime "enrolled_at"
+    t.string "monitor_type"
+    t.string "ref_type"
+    t.bigint "ref_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
+    t.index ["user_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
+    t.index ["user_id"], name: "index_monitoring_enrollments_on_user_id"
+  end
+
   create_table "monthly_account_snapshots", force: :cascade do |t|
     t.integer "month", null: false
     t.integer "year", null: false
@@ -2161,8 +2176,8 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
     t.boolean "push_balance_updates", default: false, null: false
     t.boolean "push_new_charges", default: false, null: false
     t.boolean "push_partner_alerts", default: false, null: false
-    t.datetime "created_at", precision: 6, default: "2022-11-08 22:42:35", null: false
-    t.datetime "updated_at", precision: 6, default: "2022-11-08 22:42:35", null: false
+    t.datetime "created_at", precision: 6, default: "2022-11-16 20:40:21", null: false
+    t.datetime "updated_at", precision: 6, default: "2022-11-16 20:40:21", null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"
@@ -2420,6 +2435,27 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
+  create_table "user_feature_accesses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "user_feature_id", null: false
+    t.datetime "activated_at"
+    t.bigint "admin_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["admin_id"], name: "index_user_feature_accesses_on_admin_id"
+    t.index ["user_feature_id"], name: "index_user_feature_accesses_on_user_feature_id"
+    t.index ["user_id", "user_feature_id"], name: "index_user_feature_accesses_on_user_id_and_user_feature_id", unique: true
+    t.index ["user_id"], name: "index_user_feature_accesses_on_user_id"
+  end
+
+  create_table "user_features", force: :cascade do |t|
+    t.string "name"
+    t.string "description"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["name"], name: "index_user_features_on_name", unique: true
+  end
+
   create_table "user_risk_scores", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "phone_number_score", default: 0, null: false
@@ -2467,9 +2503,6 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
     t.string "pending_relationship_status"
     t.string "user_type", default: "primary", null: false
     t.datetime "completed_onboarding_at"
-    t.boolean "push_new_charges", default: false, null: false
-    t.boolean "push_balance_updates", default: false, null: false
-    t.boolean "push_partner_alerts", default: false, null: false
     t.string "team_name"
     t.integer "reset_password_code"
     t.integer "verification_code"
@@ -2557,10 +2590,13 @@ ActiveRecord::Schema.define(version: 2022_11_08_223955) do
 
   add_foreign_key "account_teams", "accounts"
   add_foreign_key "account_teams", "teams"
+  add_foreign_key "monitoring_enrollments", "users"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
+  add_foreign_key "user_feature_accesses", "user_features"
+  add_foreign_key "user_feature_accesses", "users"
 
   create_view "bill_history_items", sql_definition: <<-SQL
       SELECT b.id AS bill_id,

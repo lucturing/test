@@ -1,6 +1,7 @@
 module Mutations
   module Admin
     class OpenIndividualAccount < BaseMutation
+      graphql_name 'AdminOpenIndividualAccount'
       description 'Open an individual account for a user'
 
       argument :id, ID, required: true

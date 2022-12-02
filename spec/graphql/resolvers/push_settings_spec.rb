@@ -3,14 +3,16 @@ include GraphQL::TestHelpers
 
 describe Resolvers::PushSettings do
   let(:user) { create :user, :with_account }
-  let!(:team) { user.teams.first }
+  let!(:team) { user.accounts.first.team }
   let(:ctx) { { current_user: user } }
 
   subject { described_class.new(object: nil, context: ctx, field: nil) }
 
   describe '#resolve' do
     it 'returns expected result' do
-      expect(subject.resolve).to eq(user.team_memberships.find_by(id: team.id))
+      expect(subject.resolve).to eq(
+        user.team_memberships.find_by(team_id: team.id)
+      )
     end
   end
 

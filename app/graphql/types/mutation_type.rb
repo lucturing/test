@@ -69,11 +69,13 @@ class Types::MutationType < Types::BaseObject
   field :expire_possible_tran, mutation: Mutations::ExpirePossibleTran
   field :generate_presigned_url, mutation: Mutations::GeneratePresignedUrl
   field :initiate_pass_phone, mutation: Mutations::InitiatePassPhone
+  field :issue_card, mutation: Mutations::IssueCard
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_alerts_read, mutation: Mutations::MarkAlertsRead
   field :mark_async_client_events, mutation: Mutations::MarkAsyncClientEvents
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
+  field :open_individual_account, mutation: Mutations::OpenIndividualAccount
   field :record_apple_pay_token, mutation: Mutations::RecordApplePayToken
   field :record_google_pay_token, mutation: Mutations::RecordGooglePayToken
   field :retry_transfer, mutation: Mutations::RetryTransfer

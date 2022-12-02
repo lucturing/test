@@ -20,7 +20,7 @@ class Cohort < ApplicationRecord
   def update_features(features)
     return false unless features != nil
     update(features: features)
-    users.update_all(features: features)
+    users.update_all(cohort_features: features)
   end
 
   def add_user_by_email(email)
@@ -36,9 +36,10 @@ class Cohort < ApplicationRecord
       u = PfmUser.find_by(email: email)&.user
       return false unless u
       return true if u.cohort == self && u.partner.cohort == self
-      u.update(cohort: self, features: (u.features + features).uniq)
+      u.update(cohort: self, cohort_features: (u.cohort_features | features))
       u.partner.update(
-        cohort: self, features: (u.partner.features + features).uniq
+        cohort: self,
+        cohort_features: (u.partner.cohort_features | features)
       )
     end
   end

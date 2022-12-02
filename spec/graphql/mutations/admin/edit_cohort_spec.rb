@@ -46,9 +46,9 @@ describe Mutations::Admin::EditCohort do
     end
 
     it 'updates users in the cohort' do
-      expect(user.features).to eq []
+      expect(user.cohort_features).to eq []
       subject.resolve(id: cohort.id, features: %w[overview_charts])
-      expect(user.reload.features).to eq %w[overview_charts]
+      expect(user.reload.cohort_features).to eq %w[overview_charts]
     end
 
     it 'deactivates a cohort' do

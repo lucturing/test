@@ -1,5 +1,7 @@
 module Users
   class OpenIndividualAccount
+    class Error < StandardError
+    end
     attr_reader :user, :new_person_application
 
     def initialize(user:, new_person_application: false)
@@ -36,14 +38,11 @@ module Users
 
     def process
       unless person_application.present?
-        raise Exception.new(
-                'user doesnt have a valid existing person application'
-              )
+        raise Error, 'user doesnt have a valid existing person application'
       end
+
       unless person_application.external_id.present?
-        raise Exception.new(
-                'existing person application doesnt have an external id'
-              )
+        raise Error, 'existing person application doesnt have an external id'
       end
 
       submitter =

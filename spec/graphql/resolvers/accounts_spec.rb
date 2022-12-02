@@ -101,8 +101,8 @@ describe Resolvers::Accounts do
               'bankClient' => account.bank_client,
               'virtualCards' => [],
               'teamId' => account.team.id.to_s,
-              'apy' => '0.39',
-              'maxEarnableApy' => '1.56'
+              'apy' => account.apy.round(2).to_s,
+              'maxEarnableApy' => account.max_earnable_apy.round(2).to_s
             }
           ]
         )

@@ -16,8 +16,8 @@
 #
 FactoryBot.define do
   factory :cohort do
-    name { "MyString" }
-    features { "MyText" }
+    name { 'Team Cohort!' }
+    features { ['a'] }
     active { false }
   end
 end

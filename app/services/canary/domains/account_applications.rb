@@ -7,6 +7,10 @@ module Canary
           account_application: obj
         ).process
       end
+
+      def enrollment_checker
+        Monitors::AccountApplications::EnrollmentChecker.new.process
+      end
     end
   end
 end

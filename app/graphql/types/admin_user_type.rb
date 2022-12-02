@@ -16,7 +16,7 @@ module Types
     field :cohort, Types::CohortType, null: true
     field :device_tokens, [Types::DeviceTokenType], null: true
     field :email, String, null: true
-    field :features, [String], null: true
+    field :features, [String], null: true, method: :cohort_features
     field :first_name, String, null: true
     field :first_name_updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :legal_first_name, String, null: true
@@ -37,8 +37,19 @@ module Types
     field :pending_relationship_status, String, null: true
     field :phone_number, String, null: true
     field :push_balance_updates, Boolean, null: true
+    def push_balance_updates
+      @object.team_memberships.exists?(push_balance_updates: true)
+    end
+
     field :push_new_charges, Boolean, null: true
+    def push_new_charges
+      @object.team_memberships.exists?(push_new_charges: true)
+    end
+
     field :push_partner_alerts, Boolean, null: true
+    def push_partner_alerts
+      @object.team_memberships.exists?(push_partner_alerts: true)
+    end
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::AdminRelationshipType], null: true
     field :goals, [Types::GoalType], null: true

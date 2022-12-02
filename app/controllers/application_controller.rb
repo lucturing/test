@@ -16,7 +16,7 @@ class ApplicationController < ActionController::Base
     Raven.user_context(id: session[:current_user_id]) # or anything else in session
     begin
       Raven.extra_context(params: params.as_json, url: request.url)
-    rescue JSON::ParserError
+    rescue ActionDispatch::Http::Parameters::ParseError, JSON::ParserError
       Raven.extra_context(
         params: 'Could not include params; JSON parser error',
         url: request.url

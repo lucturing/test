@@ -15,7 +15,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            alert: nil, errors: [error_response('user', 'must be signed in')]
+            alert: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -25,7 +26,8 @@ module Mutations
       unless alerts.present?
         return(
           OpenStruct.new(
-            alert: nil, errors: [error_response('id', 'could not be found')]
+            alert: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -35,7 +37,9 @@ module Mutations
         alerts.each do |a|
           if is_for_conversation?(a)
             ::Alerts::Comment.new(
-              user: current_user, comment: a.source.comments.first, alert: a
+              user: current_user,
+              comment: a.source.comments.first,
+              alert: a
             ).dismiss
           else
             a.dismiss!
@@ -45,7 +49,9 @@ module Mutations
         alerts.each do |a|
           if is_for_conversation?(a)
             ::Alerts::Comment.new(
-              user: current_user, comment: a.source.comments.first, alert: a
+              user: current_user,
+              comment: a.source.comments.first,
+              alert: a
             ).action
           else
             a.action!
@@ -55,7 +61,9 @@ module Mutations
         alerts.each do |a|
           if is_for_conversation?(a)
             ::Alerts::Comment.new(
-              user: current_user, comment: a.source.comments.first, alert: a
+              user: current_user,
+              comment: a.source.comments.first,
+              alert: a
             ).delete
           else
             a.delete!
@@ -70,7 +78,7 @@ module Mutations
 
     def is_for_conversation?(alert)
       alert.source.is_a?(Conversation) &&
-        current_user.features.include?('alert_rollups_v2')
+        current_user.cohort_features.include?('alert_rollups_v2')
     end
   end
 end

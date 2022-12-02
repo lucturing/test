@@ -54,6 +54,11 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           'Vault::Interfaces::Treasury::Book',
           get: ach_get_response,
           create: ach_get_response
+        ),
+      ofac_screening_api:
+        instance_double(
+          'Vault::Interfaces::Alloy::OfacScreening',
+          enroll: ofac_screening_response
         )
     )
   end
@@ -65,6 +70,49 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   let(:pa_create_response) do
     Vault::Responses::TreasuryPrime.new(
       OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
+    )
+  end
+
+  let(:ofac_screening_response) do
+    Vault::Responses::Generic.new(
+      OpenStruct.new(
+        {
+          status: 201,
+          body: {
+            status_code: 201,
+            evaluation_token: 'S-wltdlT3X7YvcPGlg3kMp',
+            error: nil,
+            timestamp: 1_668_611_579_049,
+            application_token: 'PrXZNOKAN4uWmDGdD5Wdn8hZQQZRqsbN',
+            application_version_id: 1,
+            required: [],
+            optional: [
+              {
+                'key' => 'email_address',
+                'type' => 'string',
+                'description' => 'Primary email address'
+              }
+            ],
+            prompts: {},
+            or: {
+              'required' => [
+                {
+                  'key' => 'business_name',
+                  'type' => 'string',
+                  'description' => 'Business name',
+                  'regex' => '',
+                  'message' =>
+                    "\"value\" must contain at least one of [business_name, name_first]"
+                }
+              ]
+            },
+            supplied: {},
+            formatted: {
+              'age' => nil
+            }
+          }.to_json
+        }
+      )
     )
   end
 

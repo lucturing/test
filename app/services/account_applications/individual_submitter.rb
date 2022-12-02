@@ -10,6 +10,9 @@ module AccountApplications
     delegate :user, to: :person_application
     delegate :status, :tp_id, to: :account_application
 
+    # TODO: Need info from TP on where these come from/if we need them everywhere
+    KYC_EXEMPT_ACCOUNT_PRODUCT_ID = ENV.fetch('KYC_EXEMPT_ACCOUNT_PRODUCT_ID')
+
     def initialize(
       person_application:,
       skip_notifications: true,
@@ -140,7 +143,8 @@ module AccountApplications
         product: account_application.product,
         person_applications: [
           { id: person_application.external_id, roles: %w[owner signer] }
-        ]
+        ],
+        account_product_id: KYC_EXEMPT_ACCOUNT_PRODUCT_ID
       }
     end
   end

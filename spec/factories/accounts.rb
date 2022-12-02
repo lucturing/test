@@ -187,6 +187,7 @@ FactoryBot.define do
             user: owner,
             async_owner_sync: true
           ).process
+          owner.account_ownerships.last.update(tp_owner_id: SecureRandom.hex)
           if a.team.present?
             a.team.members << owner
 
