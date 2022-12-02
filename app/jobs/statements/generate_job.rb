@@ -25,7 +25,9 @@ module Statements
               ).process
           end
 
-        team.members.each { |user| Statements::Notifier.new(user: user) }
+        team.members.each do |user|
+          Statements::Notifier.new(user: user).process
+        end
       else
         Statement.enqueue_all_account_monthly_statements(
           month: month,

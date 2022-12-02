@@ -15,11 +15,22 @@ RSpec.describe AccountApplications::ApprovedMailerJob, type: :job do
   end
 
   context 'joint account' do
-    it 'triggers the mailer' do
+    it 'triggers the mailer when the account needs funding' do
       account = create(:account)
       account.users.each do |user|
         expect(AccountApplicationMailer).to receive(:approved)
-          .with(user, account: account)
+          .with(user, account: account, needs_funding: true)
+          .and_call_original
+      end
+      described_class.new.perform(id: account.id)
+    end
+
+    it 'triggers the mailer when the account doesnt need funding' do
+      account = create(:account)
+      account.update(first_transfer_scheduled_at: 1.minutes.ago)
+      account.users.each do |user|
+        expect(AccountApplicationMailer).to receive(:approved)
+          .with(user, account: account, needs_funding: false)
           .and_call_original
       end
       described_class.new.perform(id: account.id)
