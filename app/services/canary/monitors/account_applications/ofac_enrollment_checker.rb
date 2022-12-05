@@ -12,8 +12,8 @@ module Canary
         end
 
         def process
-          if users_to_enroll.exists?
-            ids = users_to_enroll.pluck(:id)
+          unless users_to_enroll.count.zero?
+            ids = users_to_enroll.map(&:id)
             ErrorLog.create(
               data: {
                 ids: ids
