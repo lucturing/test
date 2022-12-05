@@ -60,7 +60,7 @@ class AccountApplicationMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'concierge@askzeta.com',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Welcome to your Zeta Personal Account'
     )
   end
