@@ -261,10 +261,7 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'transfer_digest'
-        user =
-          User.new(
-            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
-          )
+        user = User.kevin
         account = Account.new
         TransferMailer.digest(
           digest:
@@ -290,12 +287,8 @@ class Admin::MailController < AdminController
           admin_preview: true
         )
       elsif params[:t] == 'transfer_cashed'
-        user =
-          User.new(
-            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
-          )
         TransferMailer.cashed(
-          user: user,
+          user: User.kevin,
           transfer:
             OpenStruct.new(
               id: 1,
@@ -419,11 +412,7 @@ class Admin::MailController < AdminController
       elsif params[:t].in?(%w[wire_created wire_processed])
         WireMailer.send(
           params[:t],
-          user:
-            OpenStruct.new(
-              email: 'admin@askzeta.com',
-              first_name: 'Party Parrot'
-            ),
+          user: User.kevin,
           transfer:
             OpenStruct.new(
               id: 1,
