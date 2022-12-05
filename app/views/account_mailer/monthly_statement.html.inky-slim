@@ -28,7 +28,7 @@ container
           | Give $25 and get $25 when you refer someone! 
           | Get started: click here if you're on your phone or 
           | share your unique referral link with your loved ones: 
-          | askzeta.com/#{active_referral_slug}
+          | askzeta.com/#{@active_referral_slug}
         br
         br
       p
