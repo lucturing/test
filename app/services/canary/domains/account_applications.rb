@@ -9,7 +9,7 @@ module Canary
       end
 
       def enrollment_checker
-        Monitors::AccountApplications::EnrollmentChecker.new.process
+        Monitors::AccountApplications::OfacEnrollmentChecker.new.process
       end
     end
   end
