@@ -8,6 +8,7 @@ module Canary
             .merge(Account.open.not_demo)
             .left_joins(:monitoring_enrollments)
             .where(monitoring_enrollments: { enrolled_at: nil })
+            .reject { |u| u.fake_partner? }
         end
 
         def process
