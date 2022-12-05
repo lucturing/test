@@ -69,6 +69,7 @@ FactoryBot.define do
     transient { account_bank_client { nil } }
 
     association(:pfm_user)
+
     do_not_email_create { true }
 
     trait :with_partner do
@@ -78,6 +79,10 @@ FactoryBot.define do
         partner = create(:user, user_type: 'partner')
         Relationship.create!(primary_user: u, user_ids: [u.id, partner.id])
       end
+    end
+
+    trait :with_profile do
+      association(:profile)
     end
 
     trait :with_account do

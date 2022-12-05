@@ -2,14 +2,33 @@ module Users
   class OpenIndividualAccount
     class Error < StandardError
     end
-    attr_reader :user, :new_person_application
+    attr_reader :user
 
-    def initialize(user:, new_person_application: false)
+    def initialize(user:)
       @user = user
-      @new_person_application = new_person_application
     end
 
+    def process
+      unless person_application.present?
+        raise Error, 'user doesnt have a valid existing person application'
+      end
+
+      unless person_application.external_id.present?
+        raise Error, 'existing person application doesnt have an external id'
+      end
+
+      submitter =
+        AccountApplications::IndividualSubmitter.new(
+          person_application: person_application
+        )
+      submitter.process
+      account_app = submitter.account_application
+    end
+
+    private
+
     def person_application
+      binding.pry
       return @person_application if @person_application
 
       if new_person_application
@@ -36,22 +55,15 @@ module Users
       @person_application
     end
 
-    def process
-      unless person_application.present?
-        raise Error, 'user doesnt have a valid existing person application'
-      end
+    def new_person_application
+      last_person_app_submitted_at =
+        user
+          .person_applications
+          .where.not(external_id: nil)
+          .maximum(:submitted_at)
+      return true if last_person_app_submitted_at.blank?
 
-      unless person_application.external_id.present?
-        raise Error, 'existing person application doesnt have an external id'
-      end
-
-      submitter =
-        AccountApplications::IndividualSubmitter.new(
-          person_application: person_application,
-          automatically_issue_cards: true
-        )
-      submitter.process
-      account_app = submitter.account_application
+      user.profile.address_updated_at > last_person_app_submitted_at
     end
   end
 end

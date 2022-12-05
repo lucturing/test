@@ -40,6 +40,7 @@ module PersonApplications
           proxy: needs_proxy?
         )
       if response.success? && response.data&.id
+        puts response.data.id
         pa.update(submitted_at: Time.current, external_id: response.data.id)
       else
         pa.update(submitted_at: Time.current)
