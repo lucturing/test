@@ -21,7 +21,8 @@ container
       p
         | If you ever want to access these statements, you can find them in the Zeta Joint Card app under Settings > Account Management > View Statements.
         br
-      
+        br
+
       - if @active_referral_slug
         p
           | P.S. Want to share the love and earn extra cash? 
@@ -32,7 +33,7 @@ container
           | share your unique referral link with your loved ones: 
           a<>[href="https://askzeta.com/#{@active_referral_slug}"] askzeta.com/#{@active_referral_slug}
           br
-      br
+          br
       p
         | Cheers,
         br
