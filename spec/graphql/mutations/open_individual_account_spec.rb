@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::OpenIndividualAccount, :include_vault_client do
-  let!(:user) { create(:user, :with_partner, :with_account) }
+  let!(:user) { create(:user, :with_profile, :with_partner, :with_account) }
   let(:ctx) { { current_user: user } }
   let(:params) { { idempotency_key: '123abc' } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }

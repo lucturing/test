@@ -249,11 +249,13 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     end
 
     it 'regenerates a cached schedule on the bill' do
-      expected = bill.schedule.map(&:to_s)
+      Timecop.freeze(Date.current.change(day: 4)) do
+        expected = bill.schedule.map(&:to_s)
 
-      expect { bill.save }.to(
-        change { bill.cached_schedule }.from([]).to(expected)
-      )
+        expect { bill.save }.to(
+          change { bill.cached_schedule }.from([]).to(expected)
+        )
+      end
     end
   end
 

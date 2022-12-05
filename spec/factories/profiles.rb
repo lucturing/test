@@ -53,7 +53,6 @@ FactoryBot.define do
     occupation { 'Software Developer' }
     source_of_income { 'Paycheck' }
     pay_frequency { 'semi-monthly' }
-    ssn_token { "tkn_#{SecureRandom.hex}" }
 
     after(:build) do |profile, e|
       if e.skip_ssn_revocation

@@ -82,7 +82,11 @@ FactoryBot.define do
     end
 
     trait :with_profile do
-      after(:create) { |u, e| u.profile.update!(attributes_for(:profile)) }
+      after(:create) do |u, e|
+        u.profile.update!(
+          attributes_for(:profile).merge(ssn_token: "tkn_#{SecureRandom.hex}")
+        )
+      end
     end
 
     trait :with_account do
