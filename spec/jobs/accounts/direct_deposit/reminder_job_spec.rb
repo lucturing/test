@@ -149,6 +149,32 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
     perform
   end
 
+  it 'sends a reminder email to applicants on a not submitted account 45 days after creation',
+     :focus do
+    user = create(:user)
+    app =
+      create(
+        :account_application,
+        bank_client: 'fbo',
+        status: 'pending',
+        created_at: 45.days.ago,
+        user_ids: [user.id]
+      )
+
+    mail_obj =
+      Mailchimp::Journeys.new(
+        user: user,
+        journey_name: 'application_not_yet_submitted_45days_vip_reminder'
+      )
+
+    expect(mail_obj).to receive(:process).and_call_original
+    expect(Mailchimp::Journeys).to receive(:new).with(
+      user: user,
+      journey_name: 'application_not_yet_submitted_45days_vip_reminder'
+    ).and_return mail_obj
+    perform
+  end
+
   it 'sends a reminder email to owners on an account 75 days after account open with no funding' do
     account.update(created_at: 75.days.ago.beginning_of_day)
 

@@ -173,21 +173,25 @@ module Accounts
           end
 
         # sends a reminde email to applicants on an account 45 application has been started but not submitted
-        AccountApplication
-          .fbo
-          .not_demo
-          .not_archived
-          .where(
-            created_at: 45.days.ago.beginning_of_day..45.days.ago.end_of_day,
-            status: 'pending'
-          )
-          .pluck(:user_ids)
-          .each do |id|
-            Mailchimp::Journeys.new(
-              user: User.find(id),
-              journey_name: 'application_not_yet_submitted_45days_vip_reminder'
-            ).process
-          end
+        ids =
+          AccountApplication
+            .fbo
+            .not_demo
+            .not_archived
+            .where(
+              created_at: 45.days.ago.beginning_of_day..45.days.ago.end_of_day,
+              status: 'pending'
+            )
+            .pluck(:user_ids)
+
+        users = User.find(ids)
+        users.each do |user|
+          next unless user
+          Mailchimp::Journeys.new(
+            user: user,
+            journey_name: 'application_not_yet_submitted_45days_vip_reminder'
+          ).process
+        end
       end
     end
   end
