@@ -11,7 +11,7 @@ container
       spacer{size="16"}
 
       p
-        | It’s time for your money date. You can find all the transactions from your joint account in your monthly statement.
+        | It's time for your money date. You can find all the transactions from your joint account in your monthly statement.
         br
         br
         = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Access Statements"}
@@ -19,6 +19,16 @@ container
         br
       p
         | If you ever want to access these statements, you can find them in the Zeta Joint Card app under Settings > Account Management > View Statements.
+        br
+        br
+      
+      - if @active_referral_slug
+        p
+          | P.S. Want to share the love and earn extra cash? 
+          | Give $25 and get $25 when you refer someone! 
+          | Get started: click here if you're on your phone or 
+          | share your unique referral link with your loved ones: 
+          | askzeta.com/#{active_referral_slug}
         br
         br
       p
