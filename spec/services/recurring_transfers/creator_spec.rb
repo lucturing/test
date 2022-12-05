@@ -246,6 +246,27 @@ RSpec.describe RecurringTransfers::Creator do
     before do
       allow_any_instance_of(Account).to receive(:issue_cards).and_return true
     end
+
+    describe 'card issuance' do
+      context 'joint account' do
+        before { account.update!(account_type: Account::JOINT_TYPE) }
+
+        it 'calls to issue cards' do
+          expect_any_instance_of(Account).to receive(:issue_cards) { true }
+          creator.create
+        end
+      end
+
+      context 'individual account' do
+        before { account.update!(account_type: Account::INDIVIDUAL_TYPE) }
+
+        it 'does not try to issue cards' do
+          expect_any_instance_of(Account).to_not receive(:issue_cards)
+          creator.create
+        end
+      end
+    end
+
     context 'external transfer' do
       it 'validates the necessary fields' do
         expect(creator).to receive(:validate_from)

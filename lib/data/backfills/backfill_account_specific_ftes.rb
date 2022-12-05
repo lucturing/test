@@ -1,5 +1,5 @@
 # Onboarding
-User.where('seen_ftes @> ?', '{onboardingConfetti}').update_all(<<~SQL)
+User.update_all(<<~SQL)
     seen_ftes = array_cat(seen_ftes, new_ftes)
   FROM (
     SELECT 
@@ -9,10 +9,11 @@ User.where('seen_ftes @> ?', '{onboardingConfetti}').update_all(<<~SQL)
     GROUP BY user_id
   ) ao
   WHERE ao.user_id = users.id
-  SQL
+  AND users.seen_ftes @> ARRAY['onboardingConfetti']
+SQL
 
 # Funding
-User.where('seen_ftes @> ?', '{funding}').update_all(<<~SQL)
+User.update_all(<<~SQL)
   seen_ftes = array_cat(seen_ftes, new_ftes)
 FROM (
   SELECT 
@@ -22,4 +23,5 @@ FROM (
   GROUP BY user_id
 ) ao
 WHERE ao.user_id = users.id
+AND users.seen_ftes @> ARRAY['funding']
 SQL

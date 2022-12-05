@@ -401,6 +401,7 @@ RSpec.describe Transfers::Creator do
             :issue_cards
           ).and_return true
         end
+
         it 'creates any expected disbursements' do
           expect { subject.create }.to change(Disbursement, :count).by(1)
           obj = subject.obj
@@ -691,10 +692,19 @@ RSpec.describe Transfers::Creator do
           subject.create
         end
 
-        it 'doesnt trigger card issuing if already issuedcreated' do
+        it 'doesnt trigger card issuing if already issued/created' do
           expect_any_instance_of(Account).to receive(
             :cards_issued?
           ).and_return true
+          expect_any_instance_of(Account).to_not receive(:issue_cards)
+          subject.create
+        end
+
+        it 'doesnt trigger card issuing if individual account' do
+          account.update!(account_type: Account::INDIVIDUAL_TYPE)
+          expect_any_instance_of(Account).to receive(
+            :cards_issued?
+          ).and_return false
           expect_any_instance_of(Account).to_not receive(:issue_cards)
           subject.create
         end

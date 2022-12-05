@@ -124,6 +124,14 @@ FactoryBot.define do
       pod { nil }
     end
 
+    trait :joint do
+      account_type { Account::JOINT_TYPE }
+    end
+
+    trait :individual do
+      account_type { Account::INDIVIDUAL_TYPE }
+    end
+
     bank do
       Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
         unless b.persisted?
