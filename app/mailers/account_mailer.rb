@@ -33,7 +33,8 @@ class AccountMailer < ApplicationMailer
   def monthly_statement(user:, statement:)
     @user = user
     @statement = statement
-    @active_referral_slug = user.referral_links.where(deactivated_at: nil).last
+    @active_referral_slug =
+      user.referral_links.where(deactivated_at: nil).last.slug
     @cta_url = statements_url
     headers['X-MC-Tags'] = 'monthly-statement'
     EmailLog.create(
