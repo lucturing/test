@@ -63,7 +63,7 @@ module Kyc
           middesk: data.middesk,
           middesk_full: data.middesk_full,
           object_id: person_application_id,
-          person_application_id: person_application_id
+          person_application_id: person_app&.id
         }
     end
 
