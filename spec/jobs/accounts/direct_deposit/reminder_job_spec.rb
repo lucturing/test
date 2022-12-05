@@ -149,8 +149,7 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
     perform
   end
 
-  it 'sends a reminder email to applicants on a not submitted account 45 days after creation',
-     :focus do
+  it 'sends a reminder email to applicants on a not submitted account 45 days after creation' do
     user = create(:user)
     app =
       create(
