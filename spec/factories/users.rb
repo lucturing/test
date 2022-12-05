@@ -82,7 +82,7 @@ FactoryBot.define do
     end
 
     trait :with_profile do
-      association(:profile)
+      after(:create) { |u, e| u.profile.update!(attributes_for(:profile)) }
     end
 
     trait :with_account do

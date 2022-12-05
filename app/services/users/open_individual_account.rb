@@ -28,7 +28,6 @@ module Users
     private
 
     def person_application
-      binding.pry
       return @person_application if @person_application
 
       if new_person_application

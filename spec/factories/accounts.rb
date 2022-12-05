@@ -172,7 +172,12 @@ FactoryBot.define do
           create(
             :account_application,
             bank_client: a.bank_client,
-            user_ids: owners.map(&:id)
+            user_ids: owners.map(&:id),
+            person_application_ids:
+              owners.map do |u|
+                create(:person_application, user: u, submitted_at: Time.current)
+                  .id
+              end
           )
       end
     end
