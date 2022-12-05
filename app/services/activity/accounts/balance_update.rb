@@ -70,7 +70,7 @@ module Activity
         @normal_presenters = []
 
         balance_presenters.map do |bp|
-          unless bp.account.team.push_updates_to?(
+          unless bp.account.team&.push_updates_to?(
                    user: user,
                    type: :push_balance_updates
                  )
