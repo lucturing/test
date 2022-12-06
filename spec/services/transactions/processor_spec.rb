@@ -362,7 +362,7 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'triggers the account to mark its first transaction if not set' do
-      allow(account).to receive(:issue_cards).and_return true
+      expect(account).to receive(:issue_cards).and_return true
       expect(subject.account.first_transaction_at).to eq nil
       expect(subject.account).to receive(:mark_first_transaction).with(
         transaction: t1
@@ -371,9 +371,15 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'doesnt trigger the account to mark its first if its been set' do
-      allow(account).to receive(:issue_cards).and_return true
+      expect(account).to receive(:issue_cards).and_return true
       account.update(first_transaction_at: 1.day.ago)
       expect(account).to_not receive(:mark_first_transaction)
+      subject.update_account_timestamps
+    end
+
+    it 'doesnt trigger for individual accounts' do
+      account.update!(account_type: Account::INDIVIDUAL_TYPE)
+      expect(account).to_not receive(:issue_cards)
       subject.update_account_timestamps
     end
 

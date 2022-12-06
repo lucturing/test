@@ -124,6 +124,14 @@ FactoryBot.define do
       pod { nil }
     end
 
+    trait :joint do
+      account_type { Account::JOINT_TYPE }
+    end
+
+    trait :individual do
+      account_type { Account::INDIVIDUAL_TYPE }
+    end
+
     bank do
       Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
         unless b.persisted?
@@ -172,7 +180,12 @@ FactoryBot.define do
           create(
             :account_application,
             bank_client: a.bank_client,
-            user_ids: owners.map(&:id)
+            user_ids: owners.map(&:id),
+            person_application_ids:
+              owners.map do |u|
+                create(:person_application, user: u, submitted_at: Time.current)
+                  .id
+              end
           )
       end
     end

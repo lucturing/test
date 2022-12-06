@@ -594,6 +594,7 @@ class BillPayment < ApplicationRecord
         .for_reserve_target(timezone: timezone)
         .joins(:bill)
         .where(bills: { reserve_mode: bill.reserve_mode })
+        .merge(Bill.active)
         .where('due_date <= ?', due_date)
   end
 

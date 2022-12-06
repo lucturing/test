@@ -69,6 +69,7 @@ FactoryBot.define do
     transient { account_bank_client { nil } }
 
     association(:pfm_user)
+
     do_not_email_create { true }
 
     trait :with_partner do
@@ -77,6 +78,14 @@ FactoryBot.define do
       after(:create) do |u|
         partner = create(:user, user_type: 'partner')
         Relationship.create!(primary_user: u, user_ids: [u.id, partner.id])
+      end
+    end
+
+    trait :with_profile do
+      after(:create) do |u, e|
+        u.profile.update!(
+          attributes_for(:profile).merge(ssn_token: "tkn_#{SecureRandom.hex}")
+        )
       end
     end
 

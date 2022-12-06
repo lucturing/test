@@ -10,6 +10,7 @@ module Transactions
              :mark_first_transaction,
              :api_client_trackings,
              :cards,
+             :eligible_for_automatic_card_issuance?,
              to: :account
 
     def initialize(transactions:, account:)
@@ -57,7 +58,7 @@ module Transactions
       if account.initially_funded_at.nil? &&
            transactions.not_microdeposit.count > 0
         account.update(initially_funded_at: Time.now.utc)
-        issue_cards unless cards_issued?
+        issue_cards if !cards_issued? && eligible_for_automatic_card_issuance?
 
         users.map do |user|
           AnalyticsEvent.create(
