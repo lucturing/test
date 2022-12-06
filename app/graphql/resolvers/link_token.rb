@@ -80,6 +80,7 @@ module Resolvers
           ErrorLog.create(
             location: "#{self.class}#resolve",
             message: 'Link Token Creation issue',
+            source: current_user,
             data: {
               obj_id: obj_id,
               obj_type: obj_type,
