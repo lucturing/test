@@ -28,7 +28,7 @@ module Users
     def person_application
       return @person_application if @person_application
 
-      if new_person_application
+      if needs_new_person_app?
         @person_application =
           user.person_applications.create(
             bank_client: Bank.default_bank.bank_client
@@ -54,7 +54,7 @@ module Users
 
     private
 
-    def new_person_application
+    def needs_new_person_app?
       last_person_app_submitted_at =
         user
           .person_applications
