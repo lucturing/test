@@ -43,7 +43,7 @@
 FactoryBot.define do
   factory :profile do
     transient { skip_ssn_revocation { true } }
-    date_of_birth { 10.years.ago }
+    date_of_birth { 18.years.ago }
     street_address_1 { Faker::Address.street_address }
     street_address_2 { Faker::Address.secondary_address }
     zipcode { Faker::Address.zip }

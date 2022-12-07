@@ -445,6 +445,10 @@ class Account < ApplicationRecord
     trans.direct_deposit.exists?
   end
 
+  def eligible_for_automatic_card_issuance?
+    joint?
+  end
+
   def cards_issued?
     cards_issued_at.present?
   end

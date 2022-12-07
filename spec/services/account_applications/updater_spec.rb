@@ -92,14 +92,14 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           end
         end
 
-        # context 'ofac enrollment' do
-        #   it 'enqueues the ofac enrollment job' do
-        #     expect(Alloy::OfacEnrollmentJob).to receive(:perform_later).with(
-        #       person_application_id: person_application.id
-        #     )
-        #     subject.process
-        #   end
-        # end
+        context 'ofac enrollment' do
+          it 'enqueues the ofac enrollment job' do
+            expect(Alloy::OfacEnrollmentJob).to receive(:perform_later).with(
+              person_application_id: person_application.id
+            )
+            subject.process
+          end
+        end
       end
 
       describe 'pod assignment' do
@@ -218,52 +218,6 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
                   ]
                 )
             )
-          end
-        end
-      end
-
-      context 'ProductTest funding_flow_v5.5' do
-        let!(:active_product_test) do
-          create :product_test,
-                 :active,
-                 scope: :account,
-                 assignment_method: :multivariant,
-                 name: ProductTests::Name::FUNDING_FLOW_V5_5
-        end
-        let!(:assignment) do
-          create :product_test_assignment,
-                 participant: account,
-                 product_test: active_product_test,
-                 variant: variant
-        end
-
-        context 'is participant in control' do
-          let(:variant) { 'control' }
-
-          it 'does not instantly issue physical cards' do
-            subject.account = account
-            expect(account).to_not receive(:issue_cards)
-            subject.process
-          end
-        end
-
-        context 'is participant in test_a' do
-          let(:variant) { 'test_a' }
-
-          it 'does not instantly issue physical cards' do
-            subject.account = account
-            expect(account).to_not receive(:issue_cards)
-            subject.process
-          end
-        end
-
-        context 'is participant in test_b' do
-          let(:variant) { 'test_b' }
-
-          it 'instantly issues physical cards' do
-            subject.account = account
-            expect(account).to receive(:issue_cards)
-            subject.process
           end
         end
       end

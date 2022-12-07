@@ -6,7 +6,7 @@ container
       img{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/direct_deposit.png"}
       spacer{size="16"}
 
-      h1.bold Your Direct Deposit Form for your Zeta Joint Account.
+      h1.bold Your Direct Deposit Form for your #{@account.joint? ? "Team #{account.team.name}" : "personal"} account is here.
 
       spacer{size="16"}
 

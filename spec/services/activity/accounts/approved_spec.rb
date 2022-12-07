@@ -23,7 +23,7 @@ RSpec.describe Activity::Accounts::Approved do
   let(:event) do
     ActivityEvent.new(
       user: user,
-      event: 'account_created_as_partner',
+      event: 'account_approved',
       meta: {
         id: account.id
       }
@@ -45,7 +45,7 @@ RSpec.describe Activity::Accounts::Approved do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Welcome to Team borksters 🎉' }
       let(:body) do
-        "We can’t wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
+        "We can't wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
       end
       let(:meta) do
         {

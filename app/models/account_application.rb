@@ -53,6 +53,11 @@ class AccountApplication < ApplicationRecord
 
   PRODUCT = 'personal_checking'
 
+  enum account_type: {
+         individual: Account::INDIVIDUAL_TYPE,
+         joint: Account::JOINT_TYPE
+       }
+
   has_one :account
   belongs_to :archiver, class_name: 'Admin', optional: true
   belongs_to :team, optional: true

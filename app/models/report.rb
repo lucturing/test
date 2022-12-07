@@ -79,7 +79,7 @@ class Report < ApplicationRecord
     when 'user_index_csv'
       AdminReportMailer.user_csv_report(report: self)
     when 'user_tx_download'
-      UserReportMailer.user_tx_download(report: self)
+      UserReportMailer.user_tx_download(report: self, account: handler.account)
     end
   end
 end

@@ -123,7 +123,10 @@ module Transfers
 
           if from_type == 'Counterparty'
             account = obj.account
-            account.issue_cards unless account.cards_issued?
+            if !account.cards_issued? &&
+                 account.eligible_for_automatic_card_issuance?
+              account.issue_cards
+            end
             unless account.first_transfer_scheduled_at
               account.update(first_transfer_scheduled_at: Time.current)
             end

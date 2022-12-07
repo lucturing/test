@@ -48,4 +48,20 @@ class AccountApplicationMailer < ApplicationMailer
       subject: 'Your Zeta Joint Card Application'
     )
   end
+
+  def individual_account_approved(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'individual-account-approved'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountApplicationMailer',
+      mailer: 'individual_account_approved'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Welcome to your Zeta Personal Account'
+    )
+  end
 end

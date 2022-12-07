@@ -29,13 +29,17 @@ module Accounts
         .map do |account|
           if account.attempted_funding? && days_since_open == 1
             account.users.map do |user|
+              next if account.account_type == 'individual'
               Mailchimp::Journeys.new(
                 user: user,
                 journey_name: 'welcome_pt_2_funded'
               ).process
             end
           else
-            next if account.attempted_funding?
+            if account.attempted_funding? ||
+                 account.account_type == 'individual'
+              next
+            end
             account.users.map do |user|
               ActivityEvent.create(
                 event: Activity::Accounts::AccountNotYetFunded::EVENT,

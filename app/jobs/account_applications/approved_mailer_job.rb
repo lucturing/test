@@ -6,14 +6,15 @@ module AccountApplications
       account = Account.find(id)
 
       account.users.map do |user|
-        if account.funding_initiated?
+        if account.account_type == 'joint'
           AccountApplicationMailer.approved(
             user,
             account: account,
-            needs_funding: false
+            needs_funding: !account.funding_initiated?
           ).deliver
         else
-          AccountApplicationMailer.approved(user, account: account).deliver
+          AccountApplicationMailer.individual_account_approved(user: user)
+            .deliver
         end
       end
     end

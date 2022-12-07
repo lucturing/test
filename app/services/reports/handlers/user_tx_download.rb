@@ -56,6 +56,7 @@ module Reports
           Transactions::FilteredQuery
             .new(
               user: user,
+              account: account,
               from: start_date,
               to: end_date,
               context: 'checking',
