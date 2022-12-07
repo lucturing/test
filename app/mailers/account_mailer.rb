@@ -30,9 +30,13 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def monthly_statement(user:, statement:)
+  def monthly_statement(user:, date:)
     @user = user
-    @statement = statement
+    teams = user.active_teams.with_open_accounts
+    @team_count = teams.count
+    names = teams.joint.map { |t| "Team #{t.name}" }
+    names << 'your personal account' if teams.individual.exists?
+    @team_names = names.to_sentence
     @cta_url = statements_url
     headers['X-MC-Tags'] = 'monthly-statement'
     EmailLog.create(
@@ -46,14 +50,15 @@ class AccountMailer < ApplicationMailer
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject:
         "#{
-          statement.date.strftime('%B')
-        } Monthly Statement for your Zeta Joint Card"
+          date.strftime('%B')
+        } Monthly Statement for your Zeta #{'account'.pluralize(user.active_teams.with_open_accounts.count)}"
     )
   end
 
   def close_account(user:, account:)
     @user = user
     @account = account
+    @team_name = account.team.name
     @closer_name =
       if account.close_requester&.id == user.id
         'your'
@@ -125,8 +130,9 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def overdrawn_reminder(user:)
+  def overdrawn_reminder(user:, account:)
     @user = user
+    @account = account
     headers['X-MC-Tags'] = 'overdrawn-reminder'
     EmailLog.create(
       user: user,
@@ -136,7 +142,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge  <vip@askzeta.com>',
+      from: 'Zeta Concierge  <concierge@askzeta.com>',
       subject: 'Your account balance is below $0'
     )
   end
@@ -217,7 +223,7 @@ class AccountMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'concierge@askzeta.com',
+      from: 'Team Zeta <concierge@askzeta.com>',
       subject: "You've been upgraded to a Zeta VIP"
     )
   end

@@ -1,6 +1,7 @@
 class UserReportMailer < ApplicationMailer
-  def user_tx_download(report:)
+  def user_tx_download(report:, account:)
     @report = report
+    @account = account
     headers['X-MC-Tags'] = 'user-tx-download'
     mail(
       to: @report.requester.delivery_email,

@@ -78,14 +78,14 @@ module Activity
       end
 
       def body
-        "We can’t wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
+        "We can't wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
       end
 
       def push_body
         if account.joint?
-          "We can’t wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
+          "We can't wait to make your life a whole lot easier. We'll keep you updated with important notifications here."
         elsif account.individual?
-          'Your very own personal Zeta Account. We can’t wait to make your life a whole lot easier.'
+          "Your very own personal Zeta Account. We can't wait to make your life a whole lot easier."
         end
       end
 

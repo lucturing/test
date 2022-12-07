@@ -30,11 +30,16 @@ p
     span
       |  #{to_name}
   br
+
   span{style="font-weight:500;"} Transfer Date:
   span
     |  #{transfer.processed_at&.strftime('%m/%d/%Y')}
+  br
+  span{style="font-weight:500;"} Team #{transfer.account.team.name}
+  
   - if transfer.from_type == 'Counterparty'
     br
     span{style="font-size: 12px"}
       ' (To maximize your security, incoming transfers will be held for #{transfer.involved_account&.transfer_hold_days || 5} business days.)
+
   spacer{size="16"}

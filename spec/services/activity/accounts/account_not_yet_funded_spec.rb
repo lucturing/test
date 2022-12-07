@@ -73,6 +73,15 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
 
         subject.process
       end
+
+      it 'does not send the journey, alerts or push notifs for individual accounts' do
+        account.update(account_type: 'individual')
+        expect(Alert).to_not receive(:create)
+        expect(PushNotifications::Creator).to_not receive(:new)
+        expect(Mailchimp::Journeys).to_not receive(:new)
+
+        subject.process
+      end
     end
 
     context '"days_since_open" == 2 in metadata' do

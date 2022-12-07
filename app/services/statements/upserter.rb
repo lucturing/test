@@ -40,9 +40,6 @@ module Statements
             url: file_name,
             name: statement_date.strftime('%b - %Y')
           )
-        unless skip_notifications
-          statement.notify_owners if statement.persisted?
-        end
       end
     end
 

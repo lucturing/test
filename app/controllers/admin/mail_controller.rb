@@ -18,6 +18,7 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'user_tx_download'
         UserReportMailer.user_tx_download(
+          account: OpenStruct.new(team: OpenStruct.new(name: 'bobs')),
           report:
             OpenStruct.new(
               requester:
@@ -33,7 +34,11 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'vip_enabled'
         AccountMailer.vip_enabled(
           user: user,
-          account: OpenStruct.new(next_month_apy_string: '1.18%')
+          account:
+            OpenStruct.new(
+              next_month_apy_string: '1.18%',
+              team: OpenStruct.new(name: 'bobs')
+            )
         )
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(user)
@@ -52,12 +57,10 @@ class Admin::MailController < AdminController
             needs_funding: params[:funded] == 'false'
           )
         end
+      elsif params[:t] == 'individual_account_approved'
+        AccountApplicationMailer.individual_account_approved(user: user)
       elsif params[:t] == 'monthly_statement'
-        AccountMailer.monthly_statement(
-          user: user,
-          statement:
-            Statement.new(date: Date.current, url: 'https://www.askzeta.com')
-        )
+        AccountMailer.monthly_statement(user: User.last, date: Date.current)
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'
@@ -65,19 +68,14 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'direct-deposit-form'
         AccountMailer.direct_deposit(
           user: user,
-          account:
-            if params[:account_id]
-              Account.find_by(id: params[:account_id])
-            else
-              Account.first
-            end
+          account: OpenStruct.new(team: OpenStruct.new(name: 'bobs'))
         )
       elsif params[:t] == 'account_locked'
         AccountMailer.locked(user: user)
       elsif params[:t] == 'account_unlocked'
         AccountMailer.unlocked(user: user)
       elsif params[:t] == 'overdrawn_reminder'
-        AccountMailer.overdrawn_reminder(user: user)
+        AccountMailer.overdrawn_reminder(user: user, account: Account.first)
       elsif params[:t] == 'doc_request'
         DocumentationRequestMailer.application_manual_review(
           user:
@@ -156,7 +154,7 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'card_sent'
-        CardMailer.sent(user: user)
+        CardMailer.sent(user: user, account: Account.first)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           pfm_user:
@@ -203,7 +201,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'direct_deposit'
         AccountMailer.direct_deposit(
           user: user,
-          account: nil,
+          account: OpenStruct.new(team: OpenStruct.new(name: 'bobs')),
           no_attachment: true
         )
       elsif params[:t] == 'check_deposit_pending'
