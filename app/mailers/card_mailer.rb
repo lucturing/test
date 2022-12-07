@@ -1,7 +1,13 @@
 class CardMailer < ApplicationMailer
   def sent(user:, account:)
     @user = user
-    @team_name = account.team.name
+    @account = account
+    subject =
+      if @account.joint?
+        'Your Zeta Joint Card is on its way!'
+      else
+        'Your Zeta Card is on its way!'
+      end
     headers['X-MC-Tags'] = 'card-use-reminder'
     EmailLog.create(
       user: user,
@@ -13,7 +19,7 @@ class CardMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Your Zeta Joint Card is on its way!'
+      subject: subject
     )
   end
 
