@@ -111,6 +111,24 @@ module Mutations
         )
       end
 
+      data = {
+        amount_in_cents: amount_in_cents,
+        from_type: from_type,
+        from_id: from_id,
+        to_type: to_type,
+        to_id: to_id,
+        process_on: process_on.presence || process_at,
+        process_now: process_now,
+        disbursements: disbursements,
+        context: context,
+        notes: notes,
+        memo: memo,
+        service: service,
+        original_transfer_id: original_transfer_id,
+        include_full_available_account_balance:
+          include_full_available_account_balance
+      }
+
       if idempotency_key.present?
         begin
           IdempotencyKey.create(
@@ -132,24 +150,6 @@ module Mutations
           )
         end
       end
-
-      data = {
-        amount_in_cents: amount_in_cents,
-        from_type: from_type,
-        from_id: from_id,
-        to_type: to_type,
-        to_id: to_id,
-        process_on: process_on.presence || process_at,
-        process_now: process_now,
-        disbursements: disbursements,
-        context: context,
-        notes: notes,
-        memo: memo,
-        service: service,
-        original_transfer_id: original_transfer_id,
-        include_full_available_account_balance:
-          include_full_available_account_balance
-      }
 
       creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create
