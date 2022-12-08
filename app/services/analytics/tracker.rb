@@ -12,45 +12,74 @@ module Analytics
 
     attr_reader :user, :ip_address
 
+    EVENTS = {
+      p2_claimed: 'P2_Claimed',
+      p2_invited: 'P2_Invited',
+      recurring_transfer_created: 'Auto_Transfer_Created',
+      funding_initiated: 'Funding_Initiated',
+      funding_initiated_within_24hr: 'Funding_24_hours',
+      funded: 'First_Time_Funding',
+      direct_deposit: 'First_DD',
+      closed_account: 'Closed_Account',
+      linked_high_quality_account: 'LinkedBalanceQualityHigh'
+    }.freeze
+
+    TRACKER_CLASSES = {
+      branch_async: Analytics::BranchTrackEventJob,
+      branch: Analytics::Clients::Branch,
+      facebook: Analytics::Clients::Facebook,
+      google_analytics: Analytics::Clients::Ga,
+      firebase: AsyncClientEvent
+    }.freeze
+
     def initialize(user:, ip_address: nil)
       @user = user
       @ip_address = ip_address || last_ip_address(user)
     end
 
+    # Can be used wherever you wish to track
+    def track(event_name, trackers: [])
+      trackers.each do |tracker_name|
+        tracker_class = TRACKER_CLASSES[tracker_name]
+        case tracker_name
+        when :branch_async
+          tracker_class.perform_later(
+            global_id: user.global_id,
+            event: event_name,
+            ip: ip_address
+          )
+        when :branch
+          tracker_class.track_custom(
+            global_id: user.global_id,
+            event: event_name,
+            ip: ip_address
+          )
+        when :facebook, :google_analytics
+          tracker_class.new.log_event(event_name: event_name, user: user)
+        when :firebase
+          tracker_class.create(user: user, name: event_name, target: 'firebase')
+        end
+      end
+    end
+
+    # Convenience methods & those with guard clauses ⬇
     def track_p2_claimed
       # Do not fire this event if the user has already gone through onboarding
       return unless user.accounts.count.zero?
 
-      Analytics::BranchTrackEventJob.perform_later(
-        global_id: user.global_id,
-        event: 'P2_Claimed',
-        ip: ip_address
+      track(
+        EVENTS.fetch(:p2_claimed),
+        trackers: %i[branch_async facebook google_analytics]
       )
-      Analytics::Clients::Facebook.new.log_event(
-        event_name: 'P2_Claimed',
-        user: user
-      )
-      Analytics::Clients::Ga.new.log_event(event_name: 'P2_Claimed', user: user)
     end
 
     def track_p2_invited
       # Do not fire this event if the user has already gone through onboarding
       return unless user.accounts.count.zero?
 
-      Analytics::Clients::Branch.track_custom(
-        global_id: user.global_id,
-        event: 'P2_Invited',
-        ip: ip_address
-      )
-      Analytics::Clients::Facebook.new.log_event(
-        event_name: 'P2_Invited',
-        user: user
-      )
-      Analytics::Clients::Ga.new.log_event(event_name: 'P2_Invited', user: user)
-      AsyncClientEvent.create(
-        user: user,
-        name: 'P2_Invited',
-        target: 'firebase'
+      track(
+        EVENTS.fetch(:p2_invited),
+        trackers: %i[branch facebook google_analytics firebase]
       )
     end
 
@@ -62,23 +91,9 @@ module Analytics
         return
       end
 
-      Analytics::Clients::Branch.track_custom(
-        global_id: user.global_id,
-        event: 'Auto_Transfer_Created',
-        ip: ip_address
-      )
-      Analytics::Clients::Facebook.new.log_event(
-        event_name: 'Auto_Transfer_Created',
-        user: user
-      )
-      Analytics::Clients::Ga.new.log_event(
-        event_name: 'Auto_Transfer_Created',
-        user: user
-      )
-      AsyncClientEvent.create(
-        user: user,
-        name: 'Auto_Transfer_Created',
-        target: 'firebase'
+      track(
+        EVENTS.fetch(:recurring_transfer_created),
+        trackers: %i[branch facebook google_analytics firebase]
       )
     end
 
@@ -93,46 +108,24 @@ module Analytics
         return
       end
 
-      Analytics::Clients::Branch.track_custom(
-        global_id: user.global_id,
-        event: 'Funding_Initiated',
-        ip: ip_address
-      )
+      track(EVENTS.fetch(:funding_initiated), trackers: %i[branch firebase])
+
       Analytics::Clients::Branch.track_standard(
         global_id: user.global_id,
         event: 'PURCHASE',
         ip: ip_address
       )
 
-      AsyncClientEvent.create(
-        user: user,
-        name: 'Funding_Initiated',
-        target: 'firebase'
-      )
-
       if account.created_at >= 24.hours.ago
-        Analytics::Clients::Branch.track_custom(
-          global_id: user.global_id,
-          event: 'Funding_24_hours',
-          ip: ip_address
-        )
-        Analytics::Clients::Facebook.new.log_event(
-          event_name: 'Funding_24_hours',
-          user: user
-        )
-        Analytics::Clients::Ga.new.log_event(
-          event_name: 'Funding_24_hours',
-          user: user
-        )
-        AsyncClientEvent.create(
-          user: user,
-          name: 'Funding_24_hours',
-          target: 'firebase'
+        track(
+          EVENTS.fetch(:funding_initiated_within_24hr),
+          trackers: %i[branch facebook google_analytics firebase]
         )
       end
     end
 
     def track_first_time_funded(account:)
+      # Do not fire this event if user already has funded accounts
       if user
            .accounts
            .where.not(id: account.id)
@@ -140,27 +133,15 @@ module Analytics
            .exists?
         return
       end
-      Analytics::Clients::Branch.track_custom(
-        global_id: user.global_id,
-        event: 'First_Time_Funding',
-        ip: ip_address
-      )
-      Analytics::Clients::Facebook.new.log_event(
-        event_name: 'First_Time_Funding',
-        user: user
-      )
-      Analytics::Clients::Ga.new.log_event(
-        event_name: 'First_Time_Funding',
-        user: user
-      )
-      AsyncClientEvent.create(
-        user: user,
-        name: 'First_Time_Funding',
-        target: 'firebase'
+
+      track(
+        EVENTS.fetch(:funded),
+        trackers: %i[branch facebook google_analytics firebase]
       )
     end
 
     def track_direct_deposit(account:)
+      # Do not fire this event if user already has accounts w/at least one direct deposit
       if user
            .accounts
            .where.not(id: account.id)
@@ -169,58 +150,23 @@ module Analytics
         return
       end
 
-      Analytics::Clients::Branch.track_custom(
-        global_id: user.global_id,
-        event: 'First_DD',
-        ip: ip_address
+      track(
+        EVENTS.fetch(:direct_deposit),
+        trackers: %i[branch facebook google_analytics firebase]
       )
-      Analytics::Clients::Facebook.new.log_event(
-        event_name: 'First_DD',
-        user: user
-      )
-      Analytics::Clients::Ga.new.log_event(event_name: 'First_DD', user: user)
-      AsyncClientEvent.create(user: user, name: 'First_DD', target: 'firebase')
     end
 
     def track_account_closed
-      Analytics::Clients::Branch.track_custom(
-        global_id: user.global_id,
-        event: 'Closed_Account',
-        ip: ip_address
-      )
-      Analytics::Clients::Facebook.new.log_event(
-        event_name: 'Closed_Account',
-        user: user
-      )
-      Analytics::Clients::Ga.new.log_event(
-        event_name: 'Closed_Account',
-        user: user
-      )
-      AsyncClientEvent.create(
-        user: user,
-        name: 'Closed_Account',
-        target: 'firebase'
+      track(
+        EVENTS.fetch(:closed_account),
+        trackers: %i[branch facebook google_analytics firebase]
       )
     end
 
     def track_linked_high_quality_account
-      Analytics::Clients::Branch.track_custom(
-        global_id: user.global_id,
-        event: 'LinkedBalanceQualityHigh',
-        ip: ip_address
-      )
-      Analytics::Clients::Facebook.new.log_event(
-        event_name: 'LinkedBalanceQualityHigh',
-        user: user
-      )
-      Analytics::Clients::Ga.new.log_event(
-        event_name: 'LinkedBalanceQualityHigh',
-        user: user
-      )
-      AsyncClientEvent.create(
-        user: user,
-        name: 'LinkedBalanceQualityHigh',
-        target: 'firebase'
+      track(
+        EVENTS.fetch(:linked_high_quality_account),
+        trackers: %i[branch facebook google_analytics firebase]
       )
     end
 
