@@ -127,6 +127,11 @@ module Mailchimp
         id: 223,
         step: 1455,
         server: 'us15'
+      },
+      'application_not_yet_submitted_45days_vip_reminder' => {
+        id: 259,
+        step: 1567,
+        server: 'us15'
       }
     }
 

@@ -4,6 +4,7 @@ class PaysomeoneMailer < ApplicationMailer
     @user = digest.user
     @cta_url = move_money_url
     @payments = digest.payments
+    @referral_url = digest.user.referral_share_link
     @mailer =
       if @user.persisted?
         EmailLog.create(

@@ -60,7 +60,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'individual_account_approved'
         AccountApplicationMailer.individual_account_approved(user: user)
       elsif params[:t] == 'monthly_statement'
-        AccountMailer.monthly_statement(user: User.last, date: Date.current)
+        AccountMailer.monthly_statement(user: User.kevin, date: Date.current)
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'
@@ -259,10 +259,7 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'transfer_digest'
-        user =
-          User.new(
-            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
-          )
+        user = User.kevin
         account = Account.new
         TransferMailer.digest(
           digest:
@@ -288,12 +285,8 @@ class Admin::MailController < AdminController
           admin_preview: true
         )
       elsif params[:t] == 'transfer_cashed'
-        user =
-          User.new(
-            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
-          )
         TransferMailer.cashed(
-          user: user,
+          user: User.kevin,
           transfer:
             OpenStruct.new(
               id: 1,
@@ -382,11 +375,11 @@ class Admin::MailController < AdminController
           admin_preview: true
         )
       elsif params[:t] == 'payment_digest'
+        user = User.kevin
         PaysomeoneMailer.digest(
           digest:
             OpenStruct.new(
-              user:
-                OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
+              user: user,
               payments: [
                 OpenStruct.new(
                   amount_in_cents: 55_000,
@@ -417,11 +410,7 @@ class Admin::MailController < AdminController
       elsif params[:t].in?(%w[wire_created wire_processed])
         WireMailer.send(
           params[:t],
-          user:
-            OpenStruct.new(
-              email: 'admin@askzeta.com',
-              first_name: 'Party Parrot'
-            ),
+          user: User.kevin,
           transfer:
             OpenStruct.new(
               id: 1,

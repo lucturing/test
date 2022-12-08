@@ -11,8 +11,13 @@ p
 spacer{size="16"}
 = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View #{'payment'.pluralize(@payments.length)}"}
 spacer{size="16"}
+
 p
   ' Cheers,
   br
   ' Zeta Concierge
 
+spacer{size="16"}
+
+- if @referral_url
+  = render partial: 'mailer_shared/referral_footer', locals: { referral_url: @referral_url }

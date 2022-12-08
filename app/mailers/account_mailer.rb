@@ -32,6 +32,7 @@ class AccountMailer < ApplicationMailer
 
   def monthly_statement(user:, date:)
     @user = user
+    @referral_url = user.referral_share_link
     teams = user.active_teams.with_open_accounts
     @team_count = teams.count
     names = teams.joint.map { |t| "Team #{t.name}" }

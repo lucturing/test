@@ -22,7 +22,13 @@ container
         | If you ever want to access these statements, you can find them in the Zeta Joint Card app under Settings > Account Management > View Statements.
         br
         br
+
       p
         | Cheers,
         br
         | Zeta Concierge
+
+      spacer{size="16"}
+
+      - if @referral_url
+        = render partial: 'mailer_shared/referral_footer', locals: { referral_url: @referral_url }

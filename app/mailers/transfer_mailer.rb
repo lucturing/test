@@ -78,6 +78,8 @@ class TransferMailer < ApplicationMailer
   def cashed(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer
+    @referral_url = digest.user.referral_share_link
+
     return false unless transfer.check?
     return false unless transfer.creator == user || admin_preview
     return false unless transfer.error_category || admin_preview
@@ -145,6 +147,7 @@ class TransferMailer < ApplicationMailer
     @digest = digest
     @user = digest.user
     @cta_url = transfers_url
+    @referral_url = digest.user.referral_share_link
 
     if @user.persisted?
       EmailLog.create(

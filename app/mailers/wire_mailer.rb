@@ -25,6 +25,7 @@ class WireMailer < ApplicationMailer
     @user = user
     @transfer = transfer
     @cta_url = show_transfer_url(transfer)
+    @referral_url = user.referral_share_link
     headers['X-MC-Tags'] = 'wire-processed'
     if user.is_a? User
       EmailLog.create(
