@@ -22,8 +22,7 @@ container
        br
        ' Zeta Concierge
       
-      br
-      br
+      spacer{size="16"}
 
       - if @referral_url
       p
