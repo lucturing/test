@@ -26,7 +26,7 @@ container
         a<>[href="https://card.askzeta.com/referral"] here
         | if you're on your phone or 
         | share your unique referral link with your loved ones: 
-        a<>[href="#{@referral_url}"] askzeta.com/#{@active_referral_slug}
+        a<>[href="#{@referral_url}"] #{@referral_url}
 
         br
         br
