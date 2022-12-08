@@ -147,8 +147,7 @@ class TransferMailer < ApplicationMailer
     @digest = digest
     @user = digest.user
     @cta_url = transfers_url
-    @active_referral_slug =
-      digest.user.referral_links.where(deactivated_at: nil).last.slug
+    @referral_url = digest.user.referral_share_link
 
     if @user.persisted?
       EmailLog.create(
