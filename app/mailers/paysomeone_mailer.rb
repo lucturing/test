@@ -4,6 +4,8 @@ class PaysomeoneMailer < ApplicationMailer
     @user = digest.user
     @cta_url = move_money_url
     @payments = digest.payments
+    @active_referral_slug =
+      digest.user.referral_links.where(deactivated_at: nil).last.slug
     @mailer =
       if @user.persisted?
         EmailLog.create(
