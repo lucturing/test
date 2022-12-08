@@ -375,11 +375,11 @@ class Admin::MailController < AdminController
           admin_preview: true
         )
       elsif params[:t] == 'payment_digest'
+        user = User.kevin
         PaysomeoneMailer.digest(
           digest:
             OpenStruct.new(
-              user:
-                OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
+              user: user,
               payments: [
                 OpenStruct.new(
                   amount_in_cents: 55_000,
