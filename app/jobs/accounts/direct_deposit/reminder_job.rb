@@ -174,15 +174,12 @@ module Accounts
 
         # sends a reminde email to applicants on an account 45 application has been started but not submitted
         ids =
-          AccountApplication
-            .fbo
-            .not_demo
-            .not_archived
+          User
             .where(
-              created_at: 45.days.ago.beginning_of_day..45.days.ago.end_of_day,
-              status: 'pending'
+              created_at: 45.days.ago.beginning_of_day..45.days.ago.end_of_day
             )
-            .pluck(:user_ids)
+            .select { |u| u.account_applications.empty? }
+            .pluck(:id)
 
         users = User.find(ids)
         users.each do |user|
