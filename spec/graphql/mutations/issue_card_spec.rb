@@ -2,8 +2,8 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::IssueCard, :include_vault_client do
-  let(:user) { create(:user, :with_partner, :with_account) }
-  let(:account) { user.accounts.first }
+  let(:user) { account.users.first }
+  let(:account) { create(:account, include_tp_owner_ids: true) }
   let(:ctx) { { current_user: user } }
   let(:params) { { account_id: account.id } }
   let!(:card_product) { create :card_product }

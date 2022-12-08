@@ -97,6 +97,7 @@ require 'support/shared_examples/a_product_testable_model'
 
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
+  let(:standard_apy) { Account.new.default_interest_rate * 100 }
 
   it { should have_one(:internal_counterparty) }
   it { should belong_to(:funding_transfer).optional }
@@ -451,25 +452,33 @@ RSpec.describe Account, type: :model do
   describe '#apy' do
     let(:account) { create :account, default_interest_rate: 0.002 }
 
-    it 'returns the % number version of the interest rate' do
-      expect(account.apy).to eq 0.39
-    end
-
-    it 'returns the correct percent when the account is on dd tier' do
+    let!(:snapshot) do
       account.monthly_account_snapshots.create(
         month: Date.today.month,
         year: Date.today.year,
-        interest_rate: 0.0159
+        interest_rate: apy
       )
-      expect(account.apy).to eq 1.59
     end
-  end
+    let(:apy) { standard_apy / 100 }
 
-  describe '#apy_string' do
-    let(:account) { create :account, default_interest_rate: 0.002 }
+    it 'returns the % number version of the interest rate' do
+      expect(account.apy).to eq standard_apy
+    end
 
-    it 'returns the stringified % with 2 decimal places of the apy' do
-      expect(account.apy_string).to eq '0.39'
+    context 'when the account is on dd tier' do
+      let(:apy) { 0.0159 }
+
+      it 'returns the correct percent' do
+        expect(account.apy).to eq 1.59
+      end
+    end
+
+    describe '#apy_string' do
+      let(:account) { create :account, default_interest_rate: 0.002 }
+
+      it 'returns the stringified % with 2 decimal places of the apy' do
+        expect(account.apy_string).to eq '%.2f' % standard_apy
+      end
     end
   end
 

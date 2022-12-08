@@ -93,7 +93,10 @@
 
 FactoryBot.define do
   factory :account do
-    transient { owners { [] } }
+    transient do
+      owners { [] }
+      include_tp_owner_ids { false }
+    end
     sequence :tp_id do |n|
       "tp_#{n}"
     end
@@ -200,6 +203,9 @@ FactoryBot.define do
             user: owner,
             async_owner_sync: true
           ).process
+          if e.include_tp_owner_ids
+            owner.account_ownerships.update_all(tp_owner_id: SecureRandom.hex)
+          end
           if a.team.present?
             a.team.members << owner
 

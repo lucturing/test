@@ -236,7 +236,8 @@ class Account < ApplicationRecord
   ## Indirect Associations ##
 
   def primary_user
-    @primary_user ||= users.find_by(user_type: 'primary')
+    # Personal accounts need to default to the first user on the account; user type may not be "primary"
+    @primary_user ||= users.find_by(user_type: 'primary') || users.first
   end
 
   def rules
