@@ -80,29 +80,7 @@ module Accounts
 
       initial_user = account.users.order(:created_at).first
       if initial_user
-        Analytics::Branch.track_custom(
-          global_id: initial_user.global_id,
-          event: 'Closed_Account',
-          ip:
-            initial_user
-              .analytics_events
-              .where.not(ip_address: nil)
-              .last
-              &.ip_address
-        )
-        Analytics::Facebook.new.log_event(
-          event_name: 'Closed_Account',
-          user: initial_user
-        )
-        Analytics::Ga.new.log_event(
-          event_name: 'Closed_Account',
-          user: initial_user
-        )
-        AsyncClientEvent.create(
-          user: initial_user,
-          name: 'Closed_Account',
-          target: 'firebase'
-        )
+        Analytics::Tracker.track_account_closed(user: initial_user)
       end
     end
 

@@ -224,13 +224,9 @@ module Mutations
 
       AppMetric.today.increment(metric: :new_user_count, amount: 1)
       AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
-      Analytics::BranchTrackEventJob.perform_later(
-        global_id: user.global_id,
-        event: 'P2_Claimed',
-        ip: context.dig(:log_params, :ip_address)
-      )
-      Analytics::Facebook.new.log_event(event_name: 'P2_Claimed', user: user)
-      Analytics::Ga.new.log_event(event_name: 'P2_Claimed', user: user)
+
+      Analytics::Tracker.track_p2_claimed(user: user, ip_address: request_ip)
+
       OpenStruct.new(
         errors: [],
         user: user,

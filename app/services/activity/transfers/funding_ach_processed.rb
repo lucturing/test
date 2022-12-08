@@ -18,24 +18,7 @@ module Activity
           return false
         end
 
-        Analytics::Branch.track_custom(
-          global_id: user.global_id,
-          event: 'LinkedBalanceQualityHigh',
-          ip: user.analytics_events.where.not(ip_address: nil).last&.ip_address
-        )
-        Analytics::Facebook.new.log_event(
-          event_name: 'LinkedBalanceQualityHigh',
-          user: user
-        )
-        Analytics::Ga.new.log_event(
-          event_name: 'LinkedBalanceQualityHigh',
-          user: user
-        )
-        AsyncClientEvent.create(
-          user: user,
-          name: 'LinkedBalanceQualityHigh',
-          target: 'firebase'
-        )
+        Analytics::Tracker.track_linked_high_quality_account(user: user)
       end
 
       def process_async

@@ -178,28 +178,9 @@ module Mutations
         AppMetric.today.increment(metric: :new_user_count, amount: 1)
         AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
 
-        Analytics::Branch.track_custom(
-          global_id: current_user.global_id,
-          event: 'P2_Claimed',
-          ip:
-            current_user
-              .analytics_events
-              .where.not(ip_address: nil)
-              .last
-              &.ip_address
-        )
-        Analytics::Facebook.new.log_event(
-          event_name: 'P2_Claimed',
-          user: current_user
-        )
-        Analytics::Ga.new.log_event(
-          event_name: 'P2_Claimed',
-          user: current_user
-        )
-        AsyncClientEvent.create(
+        Analytics::Tracker.track_p2_claimed(
           user: current_user,
-          name: 'P2_Claimed',
-          target: 'firebase'
+          ip_address: request_ip
         )
 
         OpenStruct.new(

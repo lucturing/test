@@ -117,33 +117,13 @@ module Mutations
           }
         )
         rt = creator.recurring_transfer
-        is_first = RecurringTransfer.where(account_id: rt.account_id).count < 2
-        if is_first
-          initial_user = rt.account.users.order(:created_at).first
-          Analytics::Branch.track_custom(
-            global_id: initial_user.global_id,
-            event: 'Auto_Transfer_Created',
-            ip:
-              initial_user
-                .analytics_events
-                .where.not(ip_address: nil)
-                .last
-                &.ip_address
-          )
-          Analytics::Facebook.new.log_event(
-            event_name: 'Auto_Transfer_Created',
-            user: initial_user
-          )
-          Analytics::Ga.new.log_event(
-            event_name: 'Auto_Transfer_Created',
-            user: initial_user
-          )
-          AsyncClientEvent.create(
-            user: initial_user,
-            name: 'Auto_Transfer_Created',
-            target: 'firebase'
-          )
-        end
+
+        Analytics::Tracker.track_auto_transfer_created(
+          user: rt.account.primary_user,
+          recurring_transfer: rt,
+          ip_address: request_ip
+        )
+
         OpenStruct.new(
           recurring_transfer: rt,
           first_transfer: rt.transfers.order(:process_on).first,

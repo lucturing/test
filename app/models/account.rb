@@ -580,58 +580,10 @@ class Account < ApplicationRecord
       skip_notifications: skip_notifications
     )
     initial_user = users.order(:created_at).first
-    Analytics::Branch.track_custom(
-      global_id: initial_user.global_id,
-      event: 'Funding_Initiated',
-      ip:
-        initial_user
-          .analytics_events
-          .where.not(ip_address: nil)
-          .last
-          &.ip_address
-    )
-    Analytics::Branch.track_standard(
-      global_id: initial_user.global_id,
-      event: 'PURCHASE',
-      ip:
-        initial_user
-          .analytics_events
-          .where.not(ip_address: nil)
-          .last
-          &.ip_address
-    )
-
-    AsyncClientEvent.create(
+    Analytics::Tracker.track_funding_initiated(
       user: initial_user,
-      name: 'Funding_Initiated',
-      target: 'firebase'
+      account: self
     )
-
-    if created_at >= 24.hours.ago
-      Analytics::Branch.track_custom(
-        global_id: initial_user.global_id,
-        event: 'Funding_24_hours',
-        ip:
-          initial_user
-            .analytics_events
-            .where.not(ip_address: nil)
-            .last
-            &.ip_address
-      )
-      Analytics::Facebook.new.log_event(
-        event_name: 'Funding_24_hours',
-        user: initial_user
-      )
-      Analytics::Ga.new.log_event(
-        event_name: 'Funding_24_hours',
-        user: initial_user
-      )
-      AsyncClientEvent.create(
-        user: initial_user,
-        name: 'Funding_24_hours',
-        target: 'firebase'
-      )
-    end
   end
 
   def issue_virtual_cards
@@ -743,28 +695,9 @@ class Account < ApplicationRecord
   def trigger_initially_funded
     initial_user = users.order(:created_at).first
     return unless initial_user
-    Analytics::Branch.track_custom(
-      global_id: initial_user.global_id,
-      event: 'First_Time_Funding',
-      ip:
-        initial_user
-          .analytics_events
-          .where.not(ip_address: nil)
-          .last
-          &.ip_address
-    )
-    Analytics::Facebook.new.log_event(
-      event_name: 'First_Time_Funding',
-      user: initial_user
-    )
-    Analytics::Ga.new.log_event(
-      event_name: 'First_Time_Funding',
-      user: initial_user
-    )
-    AsyncClientEvent.create(
+    Analytics::Tracker.track_first_time_funded(
       user: initial_user,
-      name: 'First_Time_Funding',
-      target: 'firebase'
+      account: self
     )
   end
 
@@ -824,26 +757,7 @@ class Account < ApplicationRecord
 
   def notify_branch_of_dir_dep
     return unless primary_user&.global_id
-    Analytics::Branch.track_custom(
-      global_id: primary_user.global_id,
-      event: 'First_DD',
-      ip:
-        primary_user
-          .analytics_events
-          .where.not(ip_address: nil)
-          .last
-          &.ip_address
-    )
-    Analytics::Facebook.new.log_event(
-      event_name: 'First_DD',
-      user: primary_user
-    )
-    Analytics::Ga.new.log_event(event_name: 'First_DD', user: primary_user)
-    AsyncClientEvent.create(
-      user: primary_user,
-      name: 'First_DD',
-      target: 'firebase'
-    )
+    Analytics::Tracker.track_direct_deposit(user: primary_user, account: self)
   end
 
   def update_trust_level
