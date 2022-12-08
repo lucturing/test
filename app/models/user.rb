@@ -474,7 +474,10 @@ class User < ApplicationRecord
   end
 
   def global_id
-    reportable_identity&.global_id
+    unless cached_global_id
+      update(cached_global_id: reportable_identity&.global_id)
+    end
+    cached_global_id
   end
 
   def team_member?
