@@ -27,7 +27,7 @@ container
         | if you're on your phone or 
         | share your unique referral link with your loved ones: 
         a<>[href="https://askzeta.com/#{@active_referral_slug}"] askzeta.com/#{@active_referral_slug}
-        | .
+        |.
         br
         br
 
