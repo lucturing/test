@@ -37,11 +37,4 @@ container
       spacer{size="16"}
 
       - if @referral_url
-      p
-        | P.S. Want to share the love and earn extra cash? 
-        | Give $25 and get $25 when you refer someone! 
-        | Get started: click 
-        a<>[href="https://card.askzeta.com/referral"] here
-        | if you're on your phone or 
-        | share your unique referral link with your loved ones: 
-        a<>[href="#{@referral_url}"] #{@referral_url}
+        = render partial: 'mailer_shared/referral_footer', locals: { referral_url: @referral_url }
