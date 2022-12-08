@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_12_02_143352) do
+ActiveRecord::Schema.define(version: 2022_12_08_202835) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2539,8 +2539,10 @@ ActiveRecord::Schema.define(version: 2022_12_02_143352) do
     t.string "temp_email"
     t.datetime "first_name_updated_at"
     t.datetime "store_review_prompted_at"
+    t.string "cached_global_id"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
+    t.index ["cached_global_id"], name: "index_users_on_cached_global_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin

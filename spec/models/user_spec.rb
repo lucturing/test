@@ -42,6 +42,7 @@
 #  updated_at                    :datetime         not null
 #  archived_tp_id                :string
 #  archived_tp_person_id         :string
+#  cached_global_id              :string
 #  cohort_id                     :integer
 #  concierge_id                  :integer
 #  last_seen_content_update_id   :integer
@@ -52,6 +53,7 @@
 #
 #  index_users_on_archived_tp_id         (archived_tp_id)
 #  index_users_on_archived_tp_person_id  (archived_tp_person_id)
+#  index_users_on_cached_global_id       (cached_global_id)
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
 #  index_users_on_features               (features) USING gin
