@@ -23,6 +23,14 @@ container
         br
         br
 
+      p
+        | Cheers,
+        br
+        | Zeta Concierge
+
+      br
+      br
+
       - if @referral_url
       p
         | P.S. Want to share the love and earn extra cash? 
@@ -32,10 +40,3 @@ container
         | if you're on your phone or 
         | share your unique referral link with your loved ones: 
         a<>[href="#{@referral_url}"] #{@referral_url}
-
-        br
-        br
-      p
-        | Cheers,
-        br
-        | Zeta Concierge

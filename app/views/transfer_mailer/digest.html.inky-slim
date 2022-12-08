@@ -17,6 +17,13 @@ container
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Transfers"}
       spacer{size="16"}
 
+      p
+       ' Cheers,
+       br
+       ' Zeta Concierge
+      
+      br
+      br
 
       - if @referral_url
       p
@@ -27,12 +34,3 @@ container
         | if you're on your phone or 
         | share your unique referral link with your loved ones: 
         a<>[href="#{@referral_url}"] #{@referral_url}
-
-        br
-        br
-
-      p
-       ' Cheers,
-       br
-       ' Zeta Concierge
-      
