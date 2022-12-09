@@ -78,7 +78,7 @@ class TransferMailer < ApplicationMailer
   def cashed(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer
-    @referral_url = digest.user.referral_share_link
+    @referral_url = user.referral_share_link
 
     return false unless transfer.check?
     return false unless transfer.creator == user || admin_preview
