@@ -14,6 +14,14 @@ describe Resolvers::PushSettings do
         user.team_memberships.find_by(team_id: team.id)
       )
     end
+
+    context 'user not logged in' do
+      let(:ctx) { {} }
+
+      it 'returns nil' do
+        expect(subject.resolve).to be nil
+      end
+    end
   end
 
   describe 'integration' do
