@@ -30,6 +30,13 @@ class UserFeature < ApplicationRecord
     record.update(activated_at: Time.current)
   end
 
+  def disable_for(user:)
+    return true if !enabled_for?(user: user)
+    record = user_feature_accesses.create_or_find_by(user: user)
+    return true unless record.enabled?
+    record.update(activated_at: nil)
+  end
+
   def enabled_for?(user:)
     enabled_users.exists?(id: user.id)
   end
