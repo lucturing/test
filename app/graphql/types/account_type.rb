@@ -3,6 +3,10 @@ module Types
     description 'An account record'
     implements Types::Interface::Model
 
+    field :account_type,
+          String,
+          null: true,
+          description: 'The type of account, e.g. individual vs joint'
     field :apy, String, null: true, method: :apy_string
     field :next_month_apy, String, null: true, method: :next_month_apy_string
     field :max_earnable_apy,
