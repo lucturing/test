@@ -10,7 +10,7 @@ module Engagement
     end
 
     def update_profile
-      engagement_record.update(update_params)
+      engagement_record.update(**update_params)
     end
 
     def update_params
