@@ -4,14 +4,7 @@ module Resolvers
     type Types::PushSettingsType, null: true
 
     def resolve(team_id: nil)
-      unless current_user
-        return(
-          OpenStruct.new(
-            errors: [error_response('user', 'must be signed in')],
-            push_settings: {}
-          )
-        )
-      end
+      return nil unless current_user
 
       if team_id.nil?
         current_user
