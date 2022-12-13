@@ -16,6 +16,7 @@ container
         br
         | #{@user.cards_delivery_address_obj.city}, #{@user.cards_delivery_address_obj.state} #{@user.cards_delivery_address_obj.zipcode}
         br
+        br
       p
         | If this isn't the right address, message us via the Zeta Card App.
       spacer{size="32"}
