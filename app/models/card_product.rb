@@ -23,7 +23,6 @@
 # Indexes
 #
 #  index_card_products_on_default_and_modality_and_bank_client  (default,modality,bank_client)
-#  index_card_products_on_external_id                           (external_id) UNIQUE
 #  index_card_products_on_status                                (status)
 #
 class CardProduct < ApplicationRecord

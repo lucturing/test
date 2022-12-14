@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_12_14_153256) do
+ActiveRecord::Schema.define(version: 2022_12_14_213809) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -708,7 +708,6 @@ ActiveRecord::Schema.define(version: 2022_12_14_153256) do
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
     t.index ["default", "modality", "bank_client"], name: "index_card_products_on_default_and_modality_and_bank_client"
-    t.index ["external_id"], name: "index_card_products_on_external_id", unique: true
     t.index ["status"], name: "index_card_products_on_status"
   end
 
