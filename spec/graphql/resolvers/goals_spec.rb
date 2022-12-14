@@ -81,12 +81,29 @@ describe Resolvers::Goals do
             creator {
               id
             }
+            conversation {
+              id
+            }
+            comments {
+              id
+              body
+              createdAt
+              strippedBody
+              format
+              asset {
+                url
+                type
+              }
+              linkTarget
+            }
           }
         }
       GRAPHQL
 
     context 'goal type' do
       let(:response) { query(query_string, variables: {}, context: context) }
+      let!(:convo) { create :conversation, source: goal }
+      let!(:comment) { create :comment, conversation: convo, body: 'hi there' }
 
       it 'should return the expected response' do
         t = Time.now.utc
@@ -106,6 +123,8 @@ describe Resolvers::Goals do
         expect(g.targetAmountInCents).to eq 123
         expect(g.targetDate.to_date).to eq t.to_date
         expect(g.creator['id']).to eq user.id.to_s
+        expect(g.conversation['id']).to eq(convo.id.to_s)
+        expect(g.comments.first['body']).to eq('hi there')
       end
     end
   end

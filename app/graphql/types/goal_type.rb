@@ -44,5 +44,14 @@ module Types
           [Types::NoteType],
           null: true,
           description: 'Notes about the goal'
+    field :conversation,
+          Types::ConversationType,
+          null: true,
+          description: 'The root conversation about this transaction.'
+
+    field :comments,
+          [Types::CommentType],
+          null: true,
+          description: 'Comments about a transaction'
   end
 end
