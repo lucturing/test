@@ -68,6 +68,7 @@ RSpec.describe Engagement::UserEngagementUpdater, :include_vault_client do
       end
 
       it 'creates a new app request if the user has not been prompted to review' do
+        user.app_review_requests.destroy_all
         expect { subject.process }.to change(AppReviewRequest, :count).by(1)
       end
 
