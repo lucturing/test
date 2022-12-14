@@ -11,7 +11,6 @@ module Reviews
         AppReviewRequest
           .where(processed_at: nil)
           .each do |request|
-            next if request.processed_at?
             Mailchimp::AppReviewRequester.new(user: request.user).process
           end
       end
