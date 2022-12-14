@@ -32,7 +32,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:body) do
-        "Get excited! We’re preparing your Zeta cards now.\nLook out for an envelope over the next 7 days."
+        "Get excited! We're preparing your Zeta cards now.\nLook out for an envelope over the next 7—10 business days."
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
@@ -40,7 +40,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) do
-        "Get excited! We’re preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
+        "Get excited! We're preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7—10 business days."
       end
       let(:meta) do
         {
@@ -62,7 +62,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it 'returns the correct push body' do
       expect(subject.push_body).to eq(
-        "Get excited! We’re preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
+        "Get excited! We're preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7—10 business days."
       )
     end
   end
@@ -75,7 +75,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it 'returns the correct push body' do
       expect(subject.push_body).to eq(
-        "Your personal account's debit card should arrive within the next 7 days. Keep an eye out for that white envelope."
+        "Your personal account's debit card should arrive within the next 7—10 business days. Keep an eye out for that white envelope."
       )
     end
   end
@@ -95,7 +95,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:body) do
-        "Get excited! We’re preparing your Zeta cards now.\nLook out for an envelope over the next 7 days."
+        "Get excited! We're preparing your Zeta cards now.\nLook out for an envelope over the next 7—10 business days."
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
@@ -103,7 +103,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) do
-        "Get excited! We’re preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
+        "Get excited! We're preparing team #{user_team.name.possessive} Zeta cards now. Look out for a white envelope over the next 7—10 business days."
       end
       let(:meta) do
         {
