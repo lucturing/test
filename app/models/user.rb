@@ -148,6 +148,7 @@ class User < ApplicationRecord
   has_many :enabled_user_features,
            through: :enabled_user_feature_accesses,
            source: :user_feature
+  has_many :app_review_requests
 
   %i[
     first_name

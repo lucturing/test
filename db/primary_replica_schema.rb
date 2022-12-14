@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_12_08_202835) do
+ActiveRecord::Schema.define(version: 2022_12_14_153256) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -347,6 +347,16 @@ ActiveRecord::Schema.define(version: 2022_12_08_202835) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["range", "starts_at", "ends_at"], name: "index_app_metrics_on_range_and_starts_at_and_ends_at"
+  end
+
+  create_table "app_review_requests", force: :cascade do |t|
+    t.datetime "processed_at"
+    t.string "processing_errors"
+    t.bigint "user_id", null: false
+    t.string "modality"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_app_review_requests_on_user_id", unique: true
   end
 
   create_table "assets", force: :cascade do |t|
@@ -690,10 +700,10 @@ ActiveRecord::Schema.define(version: 2022_12_08_202835) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.string "primary_color"
-    t.string "secondary_color"
     t.boolean "eligible_joint", default: false
     t.boolean "eligible_individual", default: false
+    t.string "primary_color"
+    t.string "secondary_color"
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false

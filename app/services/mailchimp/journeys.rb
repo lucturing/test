@@ -132,6 +132,11 @@ module Mailchimp
         id: 259,
         step: 1567,
         server: 'us15'
+      },
+      'app_review_request' => {
+        id: 247,
+        step: 1531,
+        server: 'us15'
       }
     }
 

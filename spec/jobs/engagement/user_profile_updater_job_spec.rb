@@ -45,52 +45,14 @@ RSpec.describe Engagement::UserProfileUpdaterJob,
 
     context 'with user ID' do
       subject { described_class.new(user_id: user.id) }
-      let!(:new_tx) do
-        create :tran,
-               card: create(:card, user: user, account: account),
-               account: account
-      end
-      it 'creates new engagement profiles' do
-        expect { subject.perform_now }.to change {
-            user.reload.engagement_profile
-          }
-          .from(nil)
-          .to(a_kind_of(EngagementProfile))
-      end
 
-      it 'updates existing engagement profiles' do
-        Timecop.freeze(2.days.ago.beginning_of_day) do
-          user.create_engagement_profile
-        end
-
-        Timecop.freeze(Time.current.beginning_of_minute) do
-          expect { subject.perform_now }.to(
-            change { user.engagement_profile.reload.updated_at }
-              .from(2.days.ago.beginning_of_day)
-              .to(Time.current)
-          )
-        end
-      end
-
-      context 'error updating engagement profile' do
-        before do
-          allow_any_instance_of(EngagementProfile).to receive(:update) { false }
-        end
-
-        it 'creates an error log' do
-          expect { subject.perform_now }.to(
-            change { ErrorLog.count }.from(0).to(1)
-          )
-          expect(ErrorLog.last).to have_attributes(
-            location: "#{described_class.name}#perform",
-            message: 'Could not update user EngagementProfile',
-            data: {
-              user_id: user.id,
-              engagement_profile_id: user.engagement_profile&.id,
-              errors: []
-            }.stringify_keys
-          )
-        end
+      it 'calls the engagement updater' do
+        upd = Engagement::UserEngagementUpdater.new(user: user)
+        expect(upd).to receive(:process)
+        expect(Engagement::UserEngagementUpdater).to receive(:new).with(
+          user: user
+        ).and_return upd
+        subject.perform_now
       end
     end
   end

@@ -8,10 +8,29 @@
 These values is what impacts what the user sees in-app, what gets paid out, and whats included in emails.
 
 # Sending the mailer
+
 After updating and deploying these changes, you can send the mailer. IMPORTANT: Before sending, be sure to verify the subject line % and the % and date in the email copy.
 
+```ruby
+Account
+  .fbo
+  .not_closed
+  .not_pending_closure
+  .pluck(:id)
+  .map { |id| Accounts::InterestChangeNotifierJob.perform_later(id: id) }
+nil
+```
+
+# Running the review request email job
+
+# Running every eligible user
 
 ```ruby
-Account.fbo.not_closed.not_pending_closure.pluck(:id).map{|id| Accounts::InterestChangeNotifierJob.perform_later(id: id)}; nil
+Reviews::SendReviewRequestEmailsJob.perform_later
+```
 
+# Running by individual AppReviewRequest ID
+
+```ruby
+Reviews::SendReviewRequestEmailsJob.perform_later(id: app_review_request.id)
 ```
