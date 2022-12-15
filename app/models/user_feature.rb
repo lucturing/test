@@ -23,11 +23,20 @@ class UserFeature < ApplicationRecord
            through: :enabled_user_feature_accesses,
            source: :user
 
+  enum name: { personal_account: 'personal_account' }
+
   def enable_for(user:)
     return true if enabled_for?(user: user)
     record = user_feature_accesses.create_or_find_by(user: user)
     return true if record.enabled?
     record.update(activated_at: Time.current)
+  end
+
+  def disable_for(user:)
+    return true if !enabled_for?(user: user)
+    record = user_feature_accesses.create_or_find_by(user: user)
+    return true unless record.enabled?
+    record.update(activated_at: nil)
   end
 
   def enabled_for?(user:)

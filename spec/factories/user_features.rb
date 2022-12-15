@@ -14,7 +14,7 @@
 #
 FactoryBot.define do
   factory :user_feature do
-    name { "MyString" }
-    description { "MyString" }
+    name { 'personal_account' }
+    description { 'Accounts, personalwise' }
   end
 end
