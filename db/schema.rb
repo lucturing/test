@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_12_14_213809) do
+ActiveRecord::Schema.define(version: 2022_12_15_194604) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -700,10 +700,10 @@ ActiveRecord::Schema.define(version: 2022_12_14_213809) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.boolean "eligible_joint", default: false
-    t.boolean "eligible_individual", default: false
     t.string "primary_color"
     t.string "secondary_color"
+    t.boolean "eligible_joint", default: false
+    t.boolean "eligible_individual", default: false
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -2298,6 +2298,7 @@ ActiveRecord::Schema.define(version: 2022_12_14_213809) do
     t.jsonb "status_timeline", default: [], null: false
     t.string "tp_card_id"
     t.boolean "zeta_ownership", default: false, null: false
+    t.boolean "name_is_stable", default: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"

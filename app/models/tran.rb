@@ -22,6 +22,7 @@
 #  merchant_hold_expires_at     :datetime
 #  merchant_location            :string
 #  name                         :string           not null
+#  name_is_stable               :boolean          default(FALSE)
 #  occurred_at                  :datetime
 #  original_category            :string           default("other expense"), not null
 #  original_description         :string
@@ -344,5 +345,9 @@ class Tran < ApplicationRecord
   def tp_data
     return nil unless tp_id
     account.vault_client.transaction_api.get(id: tp_id)
+  end
+
+  def machine_name_editable?
+    return false if name_editor_id || vendor_matcher_id || name_is_stable?
   end
 end

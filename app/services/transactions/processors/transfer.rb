@@ -27,6 +27,7 @@ module Transactions
           category: usable_category,
           original_category: tx.category.name,
           name: tx.name_editor_id.present? ? tx.name : name,
+          name_is_stable: true,
           original_name: tx.name,
           description: description,
           original_description: tx.description,

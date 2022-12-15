@@ -23,8 +23,8 @@ module Transactions
         unless tx.name_editor_id
           tx.name = check_deposit.derived_transaction_name
         end
+        tx.name_is_stable = true
         tx.owner_id = check_deposit.creator_id
-
         tx.save
 
         if tx.check_deposit&.memo && tx.notes.empty?

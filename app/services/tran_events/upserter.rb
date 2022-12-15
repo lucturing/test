@@ -129,9 +129,8 @@ module TranEvents
             data: data,
             bank_client: tx.account.bank_client
           )
-        unless tx.name_editor_id || tx.vendor_matcher_id
-          tx.name = tx_create_params[:name]
-        end
+        tx.name = tx_create_params[:name] if tx.machine_name_editable?
+
         tx.description = tx_create_params[:description]
       end
 

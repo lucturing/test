@@ -22,6 +22,7 @@
 #  merchant_hold_expires_at     :datetime
 #  merchant_location            :string
 #  name                         :string           not null
+#  name_is_stable               :boolean          default(FALSE)
 #  occurred_at                  :datetime
 #  original_category            :string           default("other expense"), not null
 #  original_description         :string

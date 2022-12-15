@@ -26,6 +26,7 @@ module Transactions
               tx.category.name
             end,
           name: tx.name_editor_id.present? ? tx.name : name,
+          name_is_stable: true,
           original_name: tx.name,
           description: description,
           original_description:
