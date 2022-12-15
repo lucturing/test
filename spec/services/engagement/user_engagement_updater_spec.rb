@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 RSpec.describe Engagement::UserEngagementUpdater, :include_vault_client do
   let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let!(:user) { account.users.first }
   let(:subject) { described_class.new(user: user) }
 
   describe '#process' do
@@ -52,7 +52,7 @@ RSpec.describe Engagement::UserEngagementUpdater, :include_vault_client do
     end
 
     context 'app review request' do
-      let(:bank) { account.bank }
+      let!(:bank) { account.bank }
       let!(:bank_profile) do
         create :engagement_profile,
                source: bank,
@@ -68,6 +68,7 @@ RSpec.describe Engagement::UserEngagementUpdater, :include_vault_client do
       end
 
       it 'creates a new app request if the user has not been prompted to review' do
+        user.app_review_requests.destroy_all
         expect { subject.process }.to change(AppReviewRequest, :count).by(1)
       end
 

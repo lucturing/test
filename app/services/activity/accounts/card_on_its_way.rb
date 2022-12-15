@@ -22,7 +22,7 @@ module Activity
           PushNotifications::Creator.new(
             user: user,
             title: title,
-            body: push_body,
+            body: body,
             event: EVENT,
             no_rollup: true,
             meta:
@@ -45,26 +45,16 @@ module Activity
         end
       end
 
-      def push_body
+      def body
         if account.joint?
-          "Get excited! We’re preparing team #{account&.team&.name&.possessive} Zeta cards now. Look out for a white envelope over the next 7 days."
+          "Get excited! We're preparing your team #{account&.team&.name} Zeta card now. Look out for a white envelope over the next 7–10 business days."
         elsif account.individual?
-          "Your personal account's debit card should arrive within the next 7 days. Keep an eye out for that white envelope."
+          "Your personal account's debit card should arrive within the next 7–10 business days. Keep an eye out for that white envelope."
         end
       end
 
       def process_async
         process
-      end
-
-      private
-
-      def body
-        msg = <<~MSG
-        Get excited! We’re preparing your Zeta cards now.
-        Look out for an envelope over the next 7 days.
-        MSG
-        msg.chomp
       end
     end
   end

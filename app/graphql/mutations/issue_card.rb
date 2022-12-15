@@ -75,6 +75,8 @@ module Mutations
         raise Error, 'Card issuance failed'
       end
 
+      account.update(cards_issued_at: Time.current)
+
       card_issue_record.card
     end
 
