@@ -120,7 +120,7 @@ describe Resolvers::CurrentUser do
     end
 
     context 'with cohort and user-level features' do
-      let!(:user_feature) { create :user_feature, name: 'c' }
+      let!(:user_feature) { create :user_feature }
       let!(:user_feature_access) do
         create :user_feature_access,
                user_feature: user_feature,
@@ -133,7 +133,7 @@ describe Resolvers::CurrentUser do
         expect(response.data['currentUser']['features']).to contain_exactly(
           'a',
           'b',
-          'c'
+          user_feature.name
         )
       end
     end
