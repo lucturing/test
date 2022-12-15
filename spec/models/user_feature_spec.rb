@@ -63,6 +63,46 @@ RSpec.describe UserFeature, type: :model do
     end
   end
 
+  describe '#disable_for' do
+    context 'user has an active user_feature_access' do
+      let!(:existing) do
+        create :user_feature_access,
+               user: user,
+               user_feature: subject,
+               activated_at: Time.current
+      end
+
+      it 'deactivates the record' do
+        expect { subject.disable_for(user: user) }.to(
+          change { existing.reload.activated_at }.from(a_kind_of(Time)).to(nil)
+        )
+      end
+    end
+
+    context 'user has an inactive user_feature_access' do
+      let!(:existing) do
+        create :user_feature_access,
+               user: user,
+               user_feature: subject,
+               activated_at: nil
+      end
+
+      it 'makes no changes' do
+        expect { subject.disable_for(user: user) }.to_not(
+          change { [UserFeatureAccess.count, existing.reload.attributes] }
+        )
+      end
+    end
+
+    context 'user has no user_feature_access' do
+      it 'makes no changes' do
+        expect { subject.disable_for(user: user) }.to_not(
+          change { UserFeatureAccess.count }
+        )
+      end
+    end
+  end
+
   describe '#enabled_for?' do
     it 'is true when the user has an active user_feature_access' do
       create :user_feature_access,
