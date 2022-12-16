@@ -16,7 +16,10 @@ module Types
     field :cohort, Types::CohortType, null: true
     field :device_tokens, [Types::DeviceTokenType], null: true
     field :email, String, null: true
-    field :features, [String], null: true, method: :cohort_features
+    field :features, [String], null: true
+    def features
+      @object.cohort_features | @object.enabled_user_features.map(&:name)
+    end
     field :first_name, String, null: true
     field :first_name_updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :legal_first_name, String, null: true
