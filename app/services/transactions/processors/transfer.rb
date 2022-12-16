@@ -22,7 +22,6 @@ module Transactions
         end
 
         Fraud::SubmitTransferJob.perform_later(transfer_id: transfer.id)
-
         tx.update(
           category: usable_category,
           original_category: tx.category.name,
@@ -55,7 +54,12 @@ module Transactions
       end
 
       def is_interest?
-        name == Namers::Transfers::InternalAdjustment::INTEREST_TX_NAME
+        name.in?(
+          [
+            Namers::Transfers::InternalAdjustment::INTEREST_TX_NAME,
+            Namers::Transfers::InternalAdjustment::VIP_TX_NAME
+          ]
+        )
       end
 
       def name

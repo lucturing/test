@@ -140,6 +140,43 @@ RSpec.describe Transactions::Processors::Transfer do
       end
     end
 
+    context 'for interest' do
+      let!(:xfer) do
+        create(
+          :transfer,
+          from: create(:internal_account),
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          recurring_transfer_id: nil,
+          root_adjustment:
+            create(
+              :internal_adjustment,
+              code: InternalAdjustment::INTEREST_DISBURSEMENT_CODE
+            )
+        )
+      end
+
+      describe 'standard interest' do
+        it 'categorizes appropriately' do
+          expect { subject.process }.to(
+            change { tx.category.name }.from('other expense').to('other income')
+          )
+        end
+      end
+
+      describe 'VIP interest' do
+        before do
+          xfer.root_adjustment.update(subcode: InternalAdjustment::VIP_SUBCODE)
+        end
+        it 'categorizes appropriately' do
+          expect { subject.process }.to(
+            change { tx.category.name }.from('other expense').to('other income')
+          )
+        end
+      end
+    end
+
     context 'for one-time xfers' do
       let(:xfer) do
         create(
