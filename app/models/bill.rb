@@ -257,7 +257,9 @@ class Bill < ApplicationRecord
   end
 
   def associatable_bill_payments
-    bill_payments.eligible_for_transaction_association
+    bill_payments.eligible_for_transaction_association.where(
+      due_date: 1.month.ago.to_date..6.months.from_now
+    )
   end
 
   # Keep around for the old stuff
