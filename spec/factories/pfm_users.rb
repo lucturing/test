@@ -111,5 +111,6 @@ FactoryBot.define do
     email
     phone_number
     password { 'Test1234@' }
+    universal_id { SecureRandom.uuid }
   end
 end
