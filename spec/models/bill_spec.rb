@@ -73,6 +73,29 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     )
   end
 
+  describe '#associatable_bill_payments' do
+    let!(:bill) do
+      create(
+        :bill,
+        :skip_payment_creation,
+        creator: user,
+        account: account,
+        frequency: 'yearly',
+        amount_in_cents: 12_345,
+        starts_on: 1.day.from_now,
+        month_one: 1.day.from_now.month,
+        day_one: 1.day.from_now.day
+      )
+    end
+
+    let(:bp1) { create :bill_payment, due_date: 2.weeks.ago, bill: bill }
+    let(:bp2) { create :bill_payment, due_date: 7.months.from_now, bill: bill }
+
+    it 'only returns bill payments less than six months away' do
+      expect(bill.associatable_bill_payments).to contain_exactly(bp1)
+    end
+  end
+
   describe '#mark_fte_seen' do
     it 'marks the proper FTE seen for a smart bill' do
       expect do
