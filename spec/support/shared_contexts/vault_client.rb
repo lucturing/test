@@ -79,6 +79,12 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           'Vault::Interfaces::Treasury::Kyc',
           get: kyc_response,
           all: kyc_response
+        ),
+      affirm_user_api:
+        instance_double(
+          'Vault::Interfaces::Affirm::User',
+          create: affirm_create_response,
+          get_status: affirm_get_status_response
         )
     )
   end
@@ -182,6 +188,32 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
       OpenStruct.new(
         status: 200,
         body: { id: 'good_treasury_id', status: 'pending' }.to_json
+      )
+    )
+  end
+
+  let(:affirm_create_response) do
+    Vault::Responses::Generic.new(
+      OpenStruct.new(
+        status: 200,
+        body: { account_creation_url: 'http://open.account.plz' }.to_json
+      )
+    )
+  end
+
+  let(:affirm_get_status_response) do
+    Vault::Responses::Generic.new(
+      OpenStruct.new(
+        status: 200,
+        body: {
+          state: Affirm::Status::NEEDS_CREATION,
+          call_to_action: {
+            title: 'Test',
+            action_url: 'https://cats.are.cool'
+          },
+          active_card: nil,
+          prequalified_amount: nil
+        }.to_json
       )
     )
   end

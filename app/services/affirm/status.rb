@@ -6,21 +6,32 @@ module Affirm
     CARD_ACTIVE = 'CARD_ACTIVE'
     DISQUALIFIED = 'DISQUALIFIED'
 
-    attr_reader :user
+    REFRESH_WINDOW_MINUTES = 30
 
-    delegate :state, :call_to_action, to: :opt_in_record, allow_nil: true
+    attr_reader :user, :data
+
+    delegate :state,
+             :call_to_action,
+             :opted_in_at?,
+             :opted_out_at?,
+             :last_update_at?,
+             :last_update_at,
+             to: :opt_in_record,
+             allow_nil: true
 
     def initialize(user:)
       @user = user
     end
 
     def needs_refresh?
-      return true unless opt_in_record.last_update_at?
-      opt_in_record.last_update_at < 30.minutes.ago
+      return false if opted_out_at? || disqualified?
+      return true unless last_update_at?
+
+      last_update_at < REFRESH_WINDOW_MINUTES.minutes.ago
     end
 
     def needs_opt_in?
-      return false if opt_in_record&.opted_in_at?
+      return false if opted_in_at? || opted_out_at?
 
       state == NEEDS_CREATION
     end
@@ -31,16 +42,31 @@ module Affirm
 
     def refresh
       if refresh_data.success?
-        data = OpenStruct.new(refresh_data.data)
+        @data = OpenStruct.new(refresh_data.data)
         opt_in_record.update(
           last_update_at: Time.current,
           integration_metadata: data.to_h
         )
+      else
+        ErrorLog.create(
+          source: user,
+          location: "#{self.class}#refresh",
+          message: 'Affirm data refresh failed',
+          data: {
+            user_id: user.id,
+            data_sharing_opt_in_id: opt_in_record&.id,
+            response_status: refresh_data.status,
+            response: refresh_data.data.to_h
+          }
+        )
+        false
       end
     end
 
+    private
+
     def refresh_data
-      affirm_api.get_status(user: user)
+      @refresh_data ||= affirm_api.get_status(user: user)
     end
 
     def affirm_api
