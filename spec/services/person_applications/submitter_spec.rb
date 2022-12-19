@@ -102,7 +102,7 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
     before do
       expect(vault_client.person_application_api).to receive(:create)
         .and_return(
-        Vault::Responses::TreasuryPrime.new(
+        Vault::Responses::Generic.new(
           OpenStruct.new(
             status: 500,
             body: { errors: 'who can say really' }.to_json

@@ -40,7 +40,7 @@ module Vault
         content_type: 'application/json',
         proxy: false
       )
-        ::Vault::Responses::TreasuryPrime.new(
+        ::Vault::Responses::Generic.new(
           (proxy ? proxy_connection : write_connection).post do |req|
             if proxy
               req.headers['Target-Url'] = "#{url}#{format_url(resource)}"
@@ -55,7 +55,7 @@ module Vault
           end
         )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
-        ::Vault::Responses::TreasuryPrime.new(
+        ::Vault::Responses::Generic.new(
           OpenStruct.new(
             status: 443,
             body: { error: "#{e.class.name} : #{e.message}" }.to_json
@@ -69,7 +69,7 @@ module Vault
         idempotency_key: nil,
         content_type: 'application/json'
       )
-        ::Vault::Responses::TreasuryPrime.new(
+        ::Vault::Responses::Generic.new(
           write_connection.patch do |req|
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
@@ -80,7 +80,7 @@ module Vault
           end
         )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
-        ::Vault::Responses::TreasuryPrime.new(
+        ::Vault::Responses::Generic.new(
           OpenStruct.new(
             status: 443,
             body: { error: "#{e&.class.name} : #{e&.message}" }.to_json
@@ -94,7 +94,7 @@ module Vault
         idempotency_key: nil,
         content_type: 'application/json'
       )
-        ::Vault::Responses::TreasuryPrime.new(
+        ::Vault::Responses::Generic.new(
           read_connection.get do |req|
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
@@ -105,7 +105,7 @@ module Vault
           end
         )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError
-        ::Vault::Responses::TreasuryPrime.new(
+        ::Vault::Responses::Generic.new(
           OpenStruct.new(status: 443, body: {}.to_json)
         )
       end

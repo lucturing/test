@@ -19,7 +19,7 @@ describe Mutations::RecordGooglePayToken do
   end
 
   let(:tp_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         body: {

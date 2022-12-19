@@ -33,7 +33,7 @@ RSpec.describe Transfers::Handlers::Check do
   describe '#process', :include_vault_client do
     context 'transfer is valid' do
       let(:success_response) do
-        Vault::Responses::TreasuryPrime.new(
+        Vault::Responses::Generic.new(
           OpenStruct.new(
             status: 200,
             body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -103,7 +103,7 @@ RSpec.describe Transfers::Handlers::Check do
       context 'with an idempotency response' do
         before do
           allow(xfer.vault_client.check_api).to receive(:create).and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(status: 202, body: { id: nil }.to_json)
             )
           )
@@ -123,7 +123,7 @@ RSpec.describe Transfers::Handlers::Check do
       context 'with an error response' do
         before do
           allow(xfer.vault_client.check_api).to receive(:create).and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(status: 500, body: { id: nil })
             )
           )
@@ -140,7 +140,7 @@ RSpec.describe Transfers::Handlers::Check do
       context 'with a timeout or other error' do
         before do
           allow(xfer.vault_client.check_api).to receive(:create).and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(status: nil, body: nil)
             )
           )

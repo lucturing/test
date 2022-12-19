@@ -32,7 +32,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
 
   let(:allow_lock_api) do
     allow(vault_client.account_api).to receive(:request_lock).and_return(
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(
           status: 200,
           body: { account: account, errors: [] }.to_json
@@ -85,7 +85,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
           expect(vault_client.account_api).to receive(:request_lock)
             .with({ id: account.tp_id, reason: bank_lock_reason })
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   status: 200,
                   body: { account: account, errors: [] }.to_json
@@ -100,7 +100,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
           expect(vault_client.account_api).to receive(:request_lock)
             .with({ id: account.tp_id, reason: bank_lock_reason })
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   status: 200,
                   body: { account: account, errors: [] }.to_json
@@ -115,7 +115,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
           expect(vault_client.account_api).to receive(:request_lock)
             .with({ id: account.tp_id, reason: bank_lock_reason })
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   status: 200,
                   body: { account: account, errors: [] }.to_json

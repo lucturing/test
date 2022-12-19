@@ -37,7 +37,7 @@ RSpec.describe Fraud::AssessTransactionRisk, :include_vault_client do
 
     #   context 'API failure' do
     #     let(:expected_sardine_risk_response) do
-    #       Vault::Responses::Sardine.new(
+    #       Vault::Responses::Generic.new(
     #         OpenStruct.new({ status: 500, body: { oh: :no } })
     #       )
     #     end

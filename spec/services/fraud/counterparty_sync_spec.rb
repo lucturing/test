@@ -82,7 +82,7 @@ RSpec.describe Fraud::CounterpartySync do
 
   #     context 'api weirdness/failure' do
   #       let(:expected_sardine_bank_tx_response) do
-  #         Vault::Responses::Sardine.new(
+  #         Vault::Responses::Generic.new(
   #           OpenStruct.new(
   #             status: 200,
   #             # Example taken from https://docs.sardine.ai/api/reference/operation/v1-bank/

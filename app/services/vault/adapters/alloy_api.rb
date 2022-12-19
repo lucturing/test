@@ -30,7 +30,7 @@ module Vault
         headers: {},
         content_type: 'application/json'
       )
-        ::Vault::Responses::Generic.new(
+        ::Vault::Responses::Alloy.new(
           write_connection.post do |req|
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
@@ -41,7 +41,7 @@ module Vault
           end
         )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
-        ::Vault::Responses::Generic.new(
+        ::Vault::Responses::Alloy.new(
           OpenStruct.new(
             status: 443,
             body: { error: "#{e.class.name} : #{e.message}" }.to_json
@@ -50,7 +50,7 @@ module Vault
       end
 
       def get(resource:, data: {}, content_type: 'application/json')
-        ::Vault::Responses::Generic.new(
+        ::Vault::Responses::Alloy.new(
           read_connection.get do |req|
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
@@ -58,7 +58,7 @@ module Vault
           end
         )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError
-        ::Vault::Responses::Generic.new(
+        ::Vault::Responses::Alloy.new(
           OpenStruct.new(status: 443, body: {}.to_json)
         )
       end

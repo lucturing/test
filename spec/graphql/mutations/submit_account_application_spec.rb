@@ -47,7 +47,7 @@ describe Mutations::SubmitAccountApplication do
           allow_any_instance_of(
             Vault::Interfaces::Treasury::Apply
           ).to receive_message_chain(:client, :post).and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(
                 {
                   status: 200,
@@ -79,7 +79,7 @@ describe Mutations::SubmitAccountApplication do
       allow_any_instance_of(
         Vault::Interfaces::Treasury::Apply
       ).to receive_message_chain(:client, :post).and_return(
-        Vault::Responses::TreasuryPrime.new(
+        Vault::Responses::Generic.new(
           OpenStruct.new(
             {
               status: 200,

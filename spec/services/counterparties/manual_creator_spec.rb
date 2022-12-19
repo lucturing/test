@@ -36,7 +36,7 @@ RSpec.describe Counterparties::ManualCreator do
       expect_any_instance_of(
         Vault::Interfaces::Treasury::Counterparty
       ).to receive(:create).and_return(
-        Vault::Responses::TreasuryPrime.new(
+        Vault::Responses::Generic.new(
           OpenStruct.new(
             { status: 200, body: { id: SecureRandom.hex }.to_json }
           )
@@ -49,7 +49,7 @@ RSpec.describe Counterparties::ManualCreator do
       expect_any_instance_of(
         Vault::Interfaces::Treasury::Counterparty
       ).to receive(:create).and_return(
-        Vault::Responses::TreasuryPrime.new(
+        Vault::Responses::Generic.new(
           OpenStruct.new({ status: 500, body: {}.to_json })
         )
       )

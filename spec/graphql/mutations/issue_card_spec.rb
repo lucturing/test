@@ -79,7 +79,7 @@ describe Mutations::IssueCard, :include_vault_client do
 
       context 'card issuance fails' do
         let(:card_create_response) do
-          Vault::Responses::TreasuryPrime.new(
+          Vault::Responses::Generic.new(
             OpenStruct.new(status: 500, body: {}.to_json)
           )
         end

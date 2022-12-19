@@ -13,7 +13,7 @@ module Vault
           temp_file = Tempfile.new([SecureRandom.hex, 'jpg'])
           temp_file.binmode
           temp_file.write(file_binary)
-          Vault::Responses::TreasuryPrime.new(
+          Vault::Responses::Generic.new(
             client.write_connection.post do |req|
               req.url client.format_url(RESOURCE)
               req.headers['Content-Type'] = content_type
