@@ -61,6 +61,9 @@ describe Resolvers::Accounts do
             virtualCards {
               id
             }
+            physicalCards {
+              id
+            }
             initiallyFundedAt
             productName
             bankClient
@@ -100,6 +103,7 @@ describe Resolvers::Accounts do
               'productName' => account.account_application.product,
               'bankClient' => account.bank_client,
               'virtualCards' => [],
+              'physicalCards' => [],
               'teamId' => account.team.id.to_s,
               'apy' => account.apy.round(2).to_s,
               'maxEarnableApy' => account.max_earnable_apy.round(2).to_s

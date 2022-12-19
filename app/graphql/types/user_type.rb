@@ -15,6 +15,14 @@ module Types
           method: :awaiting_documentation?
     field :completed_onboarding_at, GraphQL::Types::ISO8601DateTime, null: true
     field :email, String, null: true
+    field :physical_cards,
+          [Types::CardType],
+          null: true,
+          description:
+            'Collection of unterminated virtual cards the current user has for this account'
+    def physical_cards
+      @object.cards.physical.not_canceled
+    end
 
     # DEPRECATED
     field :fbo_pending_migration,

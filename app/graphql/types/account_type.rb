@@ -60,12 +60,26 @@ module Types
           [Types::CardType],
           null: true,
           description:
-            'Collection of virtual cards the current user has for this account'
+            'Collection of unterminated virtual cards the current user has for this account'
     def virtual_cards
       @object
         .cards
         .not_canceled
         .virtual
+        .where(user: current_user)
+        .order(created_at: :desc)
+    end
+
+    field :physical_cards,
+          [Types::CardType],
+          null: true,
+          description:
+            'Collection of unterminated physical cards the current user has for this account'
+    def physical_cards
+      @object
+        .cards
+        .not_canceled
+        .physical
         .where(user: current_user)
         .order(created_at: :desc)
     end
