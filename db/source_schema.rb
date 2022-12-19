@@ -1069,6 +1069,20 @@ ActiveRecord::Schema.define(version: 2023_01_09_212958) do
     t.index ["sender_type", "sender_id"], name: "index_cx_emails_on_sender_type_and_sender_id"
   end
 
+  create_table "data_sharing_opt_ins", force: :cascade do |t|
+    t.jsonb "integration_metadata", default: {}
+    t.datetime "last_update_at"
+    t.datetime "opted_in_at"
+    t.datetime "opted_out_at"
+    t.string "partner"
+    t.string "external_id"
+    t.bigint "user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "partner"], name: "index_data_sharing_opt_ins_on_user_id_and_partner", unique: true
+    t.index ["user_id"], name: "index_data_sharing_opt_ins_on_user_id"
+  end
+
   create_table "decryption_logs", force: :cascade do |t|
     t.integer "decrypter_id", null: false
     t.integer "source_id", null: false
