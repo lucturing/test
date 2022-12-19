@@ -7,7 +7,7 @@ describe Mutations::Admin::EditEnabledUserFeature do
 
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:feature) { 'applesauce' }
+  let(:feature) { 'personal_account' }
   let!(:user_feature) { create :user_feature, name: feature }
   let(:resolve) do
     subject.resolve(user_id: user.id, feature: feature, enabled: true)
