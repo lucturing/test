@@ -61,6 +61,9 @@ describe Resolvers::CurrentUser do
             pendingPartnerFirstName
             pendingPartnerLastName
             pendingRelationshipStatus
+            physicalCards {
+              id
+            }
             phoneNumber
             preferences
             profile {
@@ -115,6 +118,25 @@ describe Resolvers::CurrentUser do
       it 'returns the correct value for awaitingDocumentation' do
         expect(response.data['currentUser']['awaitingDocumentation']).to eq(
           true
+        )
+      end
+    end
+
+    context 'with physical and virtual cards' do
+      let!(:active_card) do
+        create :card, user: user, status: 'active', created_at: 6.months.ago
+      end
+      let!(:other_card) { create :card, user: user, created_at: 1.day.ago }
+      let!(:virtual_card) do
+        create :card, modality: :virtual, user: user, created_at: 1.day.ago
+      end
+
+      it 'returns the correct information' do
+        expect(
+          response.data['currentUser']['physicalCards']
+        ).to contain_exactly(
+          { 'id' => active_card.id.to_s },
+          { 'id' => other_card.id.to_s }
         )
       end
     end
@@ -175,6 +197,7 @@ describe Resolvers::CurrentUser do
           'pendingPartnerFirstName' => user.pending_partner_first_name,
           'pendingPartnerLastName' => user.pending_partner_last_name,
           'pendingRelationshipStatus' => user.pending_relationship_status,
+          'physicalCards' => [],
           'phoneNumber' => user.phone_number,
           'preferences' => { foo: 'bar' }.to_json,
           'profile' => {
