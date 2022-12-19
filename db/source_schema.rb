@@ -1070,7 +1070,7 @@ ActiveRecord::Schema.define(version: 2023_01_09_212958) do
   end
 
   create_table "data_sharing_opt_ins", force: :cascade do |t|
-    t.jsonb "integration_metadata", default: {}
+    t.jsonb "integration_metadata", default: {}, null: false
     t.datetime "last_update_at"
     t.datetime "opted_in_at"
     t.datetime "opted_out_at"

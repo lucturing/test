@@ -3,7 +3,7 @@
 # Table name: data_sharing_opt_ins
 #
 #  id                   :bigint           not null, primary key
-#  integration_metadata :jsonb
+#  integration_metadata :jsonb            not null
 #  last_update_at       :datetime
 #  opted_in_at          :datetime
 #  opted_out_at         :datetime
@@ -20,12 +20,8 @@
 #
 FactoryBot.define do
   factory :data_sharing_opt_in do
-    integration_metadata { "" }
-    last_update_at { "2022-12-19 14:45:44" }
-    opted_in_at { "2022-12-19 14:45:44" }
-    opted_out_at { "2022-12-19 14:45:44" }
-    partner { "MyString" }
-    external_id { "MyString" }
-    user { "" }
+    integration_metadata { {} }
+    partner { 'affirm' }
+    association(:user)
   end
 end

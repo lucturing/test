@@ -4,7 +4,7 @@ class Types::QueryType < Types::BaseObject
   field :account, resolver: Resolvers::Account
   field :accounts, resolver: Resolvers::Accounts
   field :account_application, resolver: Resolvers::AccountApplication
-  field :affirm_opt_in_status, resolver: Resolvers::AffirmOptInStatus
+  field :affirm_status, resolver: Resolvers::AffirmStatus
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
   field :async_client_events, resolver: Resolvers::AsyncClientEvents

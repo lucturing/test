@@ -33,7 +33,6 @@ RSpec.describe Affirm::Status do
       end
 
       it 'returns false' do
-        binding.pry
         expect(subject.needs_opt_in?).to eq false
       end
     end

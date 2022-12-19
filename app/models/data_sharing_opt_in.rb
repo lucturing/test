@@ -3,7 +3,7 @@
 # Table name: data_sharing_opt_ins
 #
 #  id                   :bigint           not null, primary key
-#  integration_metadata :jsonb
+#  integration_metadata :jsonb            not null
 #  last_update_at       :datetime
 #  opted_in_at          :datetime
 #  opted_out_at         :datetime
