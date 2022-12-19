@@ -22,10 +22,15 @@ class DataSharingOptIn < ApplicationRecord
   AFFIRM = 'affirm'
 
   belongs_to :user
-
   enum partner: { affirm: AFFIRM }
+  store_accessor :integration_metadata,
+                 %w[state account_creation_url call_to_action]
 
   def state
-    integration_metadata.fetch(:state, Affirm::Status::NEEDS_CREATION)
+    super || Affirm::Status::NEEDS_CREATION
+  end
+
+  def calls_to_action
+    [call_to_action].flatten.compact
   end
 end

@@ -11,6 +11,6 @@ module Types
     field :opted_out_at, GraphQL::Types::ISO8601DateTime, null: true
     field :state, String, null: true
     field :account_creation_url, String, null: true
-    field :call_to_action, [AffirmCtaType], null: true
+    field :calls_to_action, [AffirmCtaType], null: true
   end
 end

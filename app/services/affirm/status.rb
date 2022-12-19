@@ -24,7 +24,7 @@ module Affirm
     end
 
     def needs_refresh?
-      return false if opted_out_at? || disqualified?
+      return false if !opted_in_at? || opted_out_at? || disqualified?
       return true unless last_update_at?
 
       last_update_at < REFRESH_WINDOW_MINUTES.minutes.ago
@@ -45,7 +45,8 @@ module Affirm
         @data = OpenStruct.new(refresh_data.data)
         opt_in_record.update(
           last_update_at: Time.current,
-          integration_metadata: data.to_h
+          integration_metadata:
+            opt_in_record.integration_metadata.merge(data.to_h)
         )
       else
         ErrorLog.create(
@@ -63,6 +64,13 @@ module Affirm
       end
     end
 
+    def opt_in_record
+      @opt_in_record ||=
+        user.data_sharing_opt_ins.create_or_find_by(
+          partner: DataSharingOptIn.partners[:affirm]
+        )
+    end
+
     private
 
     def refresh_data
@@ -71,13 +79,6 @@ module Affirm
 
     def affirm_api
       @affirm_api ||= Vault::Client.new(context: nil).affirm_user_api
-    end
-
-    def opt_in_record
-      @opt_in_record ||=
-        user.data_sharing_opt_ins.create_or_find_by(
-          partner: DataSharingOptIn.partners[:affirm]
-        )
     end
   end
 end

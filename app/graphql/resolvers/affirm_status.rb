@@ -7,9 +7,9 @@ module Resolvers
     def resolve(force_refresh: false)
       return nil unless current_user
 
-      if force_refresh
-        # force a reload
-      end
+      status.refresh if force_refresh || status.needs_refresh?
+
+      status.opt_in_record
     end
 
     private

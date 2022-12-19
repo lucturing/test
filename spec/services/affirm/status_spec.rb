@@ -99,8 +99,8 @@ RSpec.describe Affirm::Status, :include_vault_client do
     end
 
     describe 'when user has not yet opted in' do
-      it 'returns true' do
-        expect(subject.needs_refresh?).to eq true
+      it 'returns false' do
+        expect(subject.needs_refresh?).to eq false
       end
     end
 
@@ -109,6 +109,7 @@ RSpec.describe Affirm::Status, :include_vault_client do
         create :data_sharing_opt_in,
                user: user,
                partner: 'affirm',
+               opted_in_at: 1.day.ago,
                last_update_at: 2.minutes.ago
       end
 
@@ -122,6 +123,7 @@ RSpec.describe Affirm::Status, :include_vault_client do
         create :data_sharing_opt_in,
                user: user,
                partner: 'affirm',
+               opted_in_at: 1.day.ago,
                last_update_at: 1.day.ago
       end
 

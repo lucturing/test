@@ -20,7 +20,7 @@
 #
 FactoryBot.define do
   factory :data_sharing_opt_in do
-    integration_metadata { {} }
+    integration_metadata { Hash.new }
     partner { 'affirm' }
     association(:user)
   end
