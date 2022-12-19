@@ -24,4 +24,8 @@ class DataSharingOptIn < ApplicationRecord
   belongs_to :user
 
   enum partner: { affirm: AFFIRM }
+
+  def state
+    integration_metadata.fetch(:state, Affirm::Status::NEEDS_CREATION)
+  end
 end
