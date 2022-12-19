@@ -53,6 +53,16 @@ describe Resolvers::Teams do
     let!(:limited_team) do
       miser_account.team.tap { |t| t.update(feature_limited: true) }
     end
+    let!(:active_card) do
+      create :card,
+             account: fbo_account,
+             user: user,
+             status: 'active',
+             created_at: 6.months.ago
+    end
+    let!(:replacement_card) do
+      create :card, account: fbo_account, user: user, created_at: 1.day.ago
+    end
     let(:ctx) { { current_user: user } }
 
     let(:query_string) { <<-GRAPHQL }
@@ -67,6 +77,9 @@ describe Resolvers::Teams do
           }
           accounts {
             id
+            physicalCards {
+              status
+            }
           }
           bankClient
         }
@@ -87,7 +100,15 @@ describe Resolvers::Teams do
           { 'firstName' => user.partner.first_name }
         ],
         'bankClient' => 'fbo',
-        'accounts' => [{ 'id' => fbo_account.id.to_s }]
+        'accounts' => [
+          {
+            'id' => fbo_account.id.to_s,
+            'physicalCards' => [
+              { 'status' => 'unactivated' },
+              { 'status' => 'active' }
+            ]
+          }
+        ]
       }
       team2 = {
         'id' => limited_team.id.to_s,
@@ -96,7 +117,9 @@ describe Resolvers::Teams do
         'groupType' => 'couple',
         'bankClient' => 'miser',
         'members' => [{ 'firstName' => user.first_name }],
-        'accounts' => [{ 'id' => limited_team.accounts.first.id.to_s }]
+        'accounts' => [
+          { 'id' => limited_team.accounts.first.id.to_s, 'physicalCards' => [] }
+        ]
       }
 
       expect(teams).to match_array([team1, team2])
