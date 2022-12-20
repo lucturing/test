@@ -38,6 +38,15 @@ describe Resolvers::Admin::Cards do
       it 'returns cards associated with that user id' do
         expect(resolve.to_a).to eq [card]
       end
+
+      it 'calls the Cards::Finder service' do
+        expect(Cards::Finder).to receive(:new)
+          .with(user_id: user.id, filter: 'all', account_id: account.id)
+          .and_call_original
+        described_class
+          .new(object: nil, context: context, field: nil)
+          .resolve(user_id: user.id, account_id: account.id)
+      end
     end
   end
 
