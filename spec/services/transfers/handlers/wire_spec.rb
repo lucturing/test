@@ -82,7 +82,7 @@ RSpec.describe Transfers::Handlers::Wire do
         end
       end
 
-      context 'with an idempotentcy repsonse' do
+      context 'with an idempotency repsonse' do
         before do
           allow(xfer.vault_client.wire_api).to receive(:create).and_return(
             Vault::Responses::Generic.new(
@@ -114,7 +114,7 @@ RSpec.describe Transfers::Handlers::Wire do
         it 'raises an error' do
           expect { subject.process }.to raise_error(
             Transfers::ProcessingError,
-            'Wire could not be submitted - {:status=>500, :data=>nil}'
+            'Wire could not be submitted - {:status=>500, :data=>{:id=>nil}}'
           )
         end
       end
