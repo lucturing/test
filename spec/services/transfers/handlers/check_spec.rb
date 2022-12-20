@@ -132,7 +132,7 @@ RSpec.describe Transfers::Handlers::Check do
         it 'raises an error' do
           expect { subject.process }.to raise_error(
             Transfers::ProcessingError,
-            'Check could not be submitted - {:status=>500, :data=>nil}'
+            'Check could not be submitted - {:status=>500, :data=>{:id=>nil}}'
           )
         end
       end
