@@ -7,6 +7,7 @@ module Affirm
     DISQUALIFIED = 'DISQUALIFIED'
 
     REFRESH_WINDOW_MINUTES = 30
+    MINIMUM_APP_VERSION = ENV.fetch('AFFIRM_MINIMUM_APP_VERSION', nil)
 
     attr_reader :user, :data
 
