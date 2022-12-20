@@ -56,21 +56,27 @@ module Activity
             team: account.team
           )
 
-        PushNotifications::Creator.new(
-          user: user.partner,
-          title: title,
-          body: body,
-          event: EVENT,
-          no_rollup: true,
-          meta:
-            meta.merge(
-              grouping: 'goals',
-              alert_id: alert.id,
-              goal_id: goal.id,
-              team_id: account.team&.id
-            ),
-          priority: 'high'
-        ).create
+        account
+          .team
+          .members
+          .where.not(id: user.id)
+          .map do |p|
+            PushNotifications::Creator.new(
+              user: p,
+              title: title,
+              body: body,
+              event: EVENT,
+              no_rollup: true,
+              meta:
+                meta.merge(
+                  grouping: 'goals',
+                  alert_id: alert.id,
+                  goal_id: goal.id,
+                  team_id: account.team&.id
+                ),
+              priority: 'high'
+            ).create
+          end
       end
 
       def process_async
