@@ -19,6 +19,9 @@ module Affirm
              to: :opt_in_record,
              allow_nil: true
 
+    alias_method :opted_in?, :opted_in_at?
+    alias_method :opted_out?, :opted_out_at?
+
     def initialize(user:)
       @user = user
     end
