@@ -10,12 +10,11 @@ module Resolvers
       def resolve(user_id:, filter: 'all', account_id: nil)
         return nil unless current_admin
 
-        finder =
-          ::Cards::Finder.new(
-            user_id: user_id,
-            filter: filter,
-            account_id: account_id
-          ).find
+        ::Cards::Finder.new(
+          user_id: user_id,
+          filter: filter,
+          account_id: account_id
+        ).find
       end
     end
   end
