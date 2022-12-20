@@ -35,7 +35,7 @@ describe Resolvers::Admin::Cards do
     end
 
     context 'with an authenticated admin' do
-      it 'returns cards associated with that user id' do
+      it 'returns cards associated with the filtering params' do
         expect(resolve.to_a).to eq [card]
       end
 
