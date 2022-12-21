@@ -3,12 +3,18 @@ module Resolvers
     class Cards < BaseResolver
       type [Types::CardType], null: true
 
-      argument :user_id, ID, required: true
+      argument :user_ids, [ID], required: true
+      argument :account_id, ID, required: false
+      argument :filter, Types::Enum::CardFilterType, required: false
 
-      def resolve(user_id:)
+      def resolve(user_ids:, filter: 'all', account_id: nil)
         return nil unless current_admin
 
-        Card.where(user_id: user_id)
+        ::Cards::Finder.new(
+          user_ids: user_ids,
+          filter: filter,
+          account_id: account_id
+        ).find
       end
     end
   end
