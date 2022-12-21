@@ -3,25 +3,25 @@ module Resolvers
     class Teams < BaseResolver
       type [Types::AdminTeamType], null: true
 
-      argument :user_ids, [ID], required: true
+      argument :id, ID, required: true
 
-      def resolve(user_ids:)
+      def resolve(id:)
         return ::Team.none unless current_admin
 
         AdminLog.create(
           action: 'Resolvers::Admin::Teams',
           params: {
-            user_ids: user_ids
+            team_id: id
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
 
-        users = ::User.where(id: user_ids)
-        return ::Team.none unless users
+        user = ::User.find_by(id: id)
+        return ::Team.none unless user
 
-        users.map { |u| u.teams }.flatten.uniq
+        user.teams
       end
     end
   end
