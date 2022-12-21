@@ -1,9 +1,9 @@
 module Cards
   class Finder
-    attr_reader :user_id, :filter, :account_id
+    attr_reader :user_ids, :filter, :account_id
 
-    def initialize(user_id:, filter:, account_id: nil)
-      @user_id = user_id
+    def initialize(user_ids:, filter:, account_id: nil)
+      @user_ids = user_ids
       @filter = filter
       @account_id = account_id
     end
@@ -11,9 +11,9 @@ module Cards
     def find
       cards =
         if account_id.present?
-          Card.where(user_id: user_id, account_id: account_id)
+          Card.where(user_id: user_ids, account_id: account_id)
         else
-          Card.where(user_id: user_id)
+          Card.where(user_id: user_ids)
         end
 
       filtered_cards = apply_filtering(cards)

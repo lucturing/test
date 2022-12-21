@@ -10,7 +10,7 @@ describe Resolvers::Admin::Cards do
   let(:subject) do
     described_class.new(object: nil, field: nil, context: context)
   end
-  let(:resolve) { subject.resolve(user_id: user.id) }
+  let(:resolve) { subject.resolve(user_ids: [user.id]) }
 
   let!(:card) do
     create(
@@ -29,31 +29,39 @@ describe Resolvers::Admin::Cards do
         expect(
           described_class
             .new(object: nil, context: {}, field: nil)
-            .resolve(user_id: user.id)
+            .resolve(user_ids: [user.id])
         ).to eq nil
       end
     end
 
     context 'with an authenticated admin' do
       it 'returns cards associated with the filtering params' do
-        expect(resolve.to_a).to eq [card]
+        expect(resolve).to eq [card]
+      end
+
+      it 'returns nil if the filter is invalid' do
+        expect(
+          described_class
+            .new(object: nil, context: context, field: nil)
+            .resolve(user_ids: [user.id], filter: 'invalid')
+        ).to eq nil
       end
 
       it 'calls the Cards::Finder service' do
         expect(Cards::Finder).to receive(:new)
-          .with(user_id: user.id, filter: 'all', account_id: account.id)
+          .with(user_ids: [user.id], filter: 'all', account_id: account.id)
           .and_call_original
         described_class
           .new(object: nil, context: context, field: nil)
-          .resolve(user_id: user.id, account_id: account.id)
+          .resolve(user_ids: [user.id], account_id: account.id)
       end
     end
   end
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-      query adminCards($userId: ID!) {
-        adminCards(userId: $userId) {
+      query adminCards($userIds: [ID!]!) {
+        adminCards(userIds: $userIds) {
           id
           utilization {
             limitAmountInCents
@@ -67,7 +75,13 @@ describe Resolvers::Admin::Cards do
 
     context 'card type' do
       let(:response) do
-        query(query_string, variables: { user_id: user.id }, context: context)
+        query(
+          query_string,
+          variables: {
+            user_ids: [user.id]
+          },
+          context: context
+        )
       end
 
       it 'should return the expected response' do
