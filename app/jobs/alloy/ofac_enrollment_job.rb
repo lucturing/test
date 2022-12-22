@@ -36,7 +36,11 @@ module Alloy
       end
 
       unless entity_token
-        raise SafeJobRetryError, 'Entity token not yet available'
+        if ENV['SERVER_ENV'] == 'preprod'
+          return true
+        else
+          raise SafeJobRetryError, 'Entity token not yet available'
+        end
       end
 
       response =

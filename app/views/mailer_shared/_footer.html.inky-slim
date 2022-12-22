@@ -2,10 +2,6 @@ br
 div{style="height: 1px;width:100%;border-bottom: 1px solid #cacaca;"}&nbsp;
 br
 p.footer
-  ' The Zeta Joint Card and Joint Account is offered by Piermont Bank, Member FDIC.
-  ' Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same
-  ' ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate,
-  ' up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used
-  ' everywhere where Mastercard Debit Cards are accepted.
+  ' Zeta Help Inc. is a financial technology company, not a bank. Banking services provided by Piermont Bank; Member FDIC. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate of $250,000 per depositor and up to $500,000. The Zeta Mastercard® Debit Card is issued by Piermont Bank, Member FDIC, and can be used everywhere Mastercard is accepted.
   br
 
