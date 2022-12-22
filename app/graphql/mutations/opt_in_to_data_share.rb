@@ -5,7 +5,7 @@ module Mutations
     argument :partner, Types::Enum::DataSharingPartnerType, required: true
 
     # For other future partners, update this return type
-    field :data_sharing_opt_in, Types::AffirmStatusType, null: false
+    field :data_sharing_opt_in, Types::AffirmStatusType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(partner:)
