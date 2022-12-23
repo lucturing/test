@@ -100,7 +100,7 @@ module Cards
 
       if response&.data&.id
         card.update(status: response.data.status)
-        card.update(activated_at: Time.now.utc) if card.activated_at.nil?
+        card.update(activated_at: Time.now.utc) unless card.activated_at?
         if activity_event_name && !skip_notification
           ActivityEvent.create(
             user: user,

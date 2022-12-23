@@ -82,7 +82,8 @@ class Card < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
   scope :not_canceled, -> { where.not(status: TERMINATED) }
-  scope :activated, -> { where(status: 'active') }
+  scope :active, -> { where(status: ACTIVE) }
+  scope :activated, -> { where.not(status: [TERMINATED, UNACTIVATED]) }
 
   scope :virtual, -> { where(modality: CardProduct::VIRTUAL_KEY) }
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
@@ -97,8 +98,12 @@ class Card < ApplicationRecord
     modality == CardProduct::PHYSICAL_KEY
   end
 
-  def activated?
+  def active?
     status == ACTIVE
+  end
+
+  def activated?
+    return false if terminated? || unactivated?
   end
 
   def unactivated?

@@ -51,7 +51,7 @@ module Canary
         def base_query
           Card
             .virtual
-            .activated
+            .active
             .joins(:account, :limit_restrictions)
             .where(
               account: {
