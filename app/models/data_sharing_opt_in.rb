@@ -24,7 +24,13 @@ class DataSharingOptIn < ApplicationRecord
   belongs_to :user
   enum partner: { affirm: AFFIRM }
   store_accessor :integration_metadata,
-                 %w[state account_creation_url call_to_action]
+                 %w[
+                   state
+                   account_creation_url
+                   call_to_action
+                   active_card
+                   prequalified_amount
+                 ]
 
   def state
     super || Affirm::Status::NEEDS_CREATION

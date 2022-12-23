@@ -58,6 +58,11 @@ describe Resolvers::AffirmStatus, :include_vault_client do
           optedInAt
           optedOutAt
           state
+          activeCard {
+            utcExpiry
+            amount
+          }
+          prequalifiedAmount
           accountCreationUrl
           callsToAction {
             title
@@ -76,6 +81,8 @@ describe Resolvers::AffirmStatus, :include_vault_client do
         'optedInAt' => nil,
         'optedOutAt' => nil,
         'state' => Affirm::Status::NEEDS_CREATION,
+        'activeCard' => nil,
+        'prequalifiedAmount' => nil,
         'accountCreationUrl' => nil,
         'callsToAction' => []
       )
