@@ -72,8 +72,22 @@ module Cards
         end
 
       if activating && card.physical? &&
-           card.user.cards.physical.activated.where.not(id: card.id).exists?
+           other_activated_physical_cards_for_account.exists?
         terminate_other_physical_cards
+      end
+
+      if errors.present?
+        ErrorLog.create(
+          data: {
+            response: response
+          },
+          source: card,
+          location: self.class,
+          message:
+            'Could not terminate existing card before activating replacement'
+        )
+
+        return false
       end
 
       response =
@@ -106,7 +120,7 @@ module Cards
           message: 'Card status could not be changed'
         )
         process # to force a status update
-        @errors << {
+        errors << {
           status: 'Status could not be changed. Please try again later.'
         }
         return false
@@ -115,7 +129,7 @@ module Cards
 
     def set_pin(pin:)
       unless pin && pin.to_s.length == 4
-        @errors << { pin: 'Your pin must be 4 digits.' }
+        errors << { pin: 'Your pin must be 4 digits.' }
         return false
       end
 
@@ -125,14 +139,14 @@ module Cards
       if response&.data&.id
         return card.update(pin_is_set: response.data.pin_is_set)
       else
-        @errors << { pin: 'Pin could not be set. Please try again later.' }
+        errors << { pin: 'Pin could not be set. Please try again later.' }
         return false
       end
     end
 
     def terminate(reason:, issue_new_card: false)
       unless reason.in?(Card::TERMINATION_REASONS)
-        @errors << { reason: 'Must be a valid termination reason.' }
+        errors << { reason: 'Must be a valid termination reason.' }
         return false
       end
 
@@ -175,7 +189,7 @@ module Cards
                 errors: issuer.errors
               }
             )
-            @errors << { status: message }
+            errors << { status: message }
             return false
           end
         end
@@ -199,7 +213,7 @@ module Cards
           message: 'Card could not be canceled.'
         )
         process # to force a status update
-        @errors << {
+        errors << {
           status: 'Card could not be canceled. Please try again later.'
         }
         return false
@@ -209,22 +223,26 @@ module Cards
     private
 
     def terminate_other_physical_cards
+      other_activated_physical_cards_for_account.map do |other_card|
+        terminator = self.class.new(card: other_card, user: nil)
+        terminator.terminate(reason: 'other')
+        unless other_card.reload.terminated?
+          errors << {
+            status:
+              'Existing card could not be terminated. Please try again later.'
+          }
+        end
+      end
+    end
+
+    def other_activated_physical_cards_for_account
       card
         .user
         .cards
         .physical
         .activated
+        .where(account: card.account)
         .where.not(id: card.id)
-        .map do |other_card|
-          terminator = initialize(card: other_card, user: nil)
-          success = terminator.terminate(reason: 'other')
-          if success || !other_card.reload.terminated?
-            errors << {
-              status:
-                'Existing card could not be terminated. Please try again later.'
-            }
-          end
-        end
     end
   end
 end

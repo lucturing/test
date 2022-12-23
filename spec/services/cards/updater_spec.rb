@@ -331,7 +331,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
           account: account,
           user: user,
           tp_id: 'abc321',
-          status: 'activated',
+          status: Card::ACTIVE,
           card_product: phy_card_product
         )
       end
@@ -342,26 +342,55 @@ RSpec.describe Cards::Updater, :include_vault_client do
           account: create(:account, owners: [user]),
           user: user,
           tp_id: 'abc456',
-          status: 'activated',
+          status: Card::ACTIVE,
           card_product: phy_card_product
         )
       end
 
-      it 'terminates other active card'
+      it 'terminates other active card' do
+        expect { subject.update_status(new_status: Card::ACTIVE) }.to(
+          change { other_card.reload.status }
+            .from(Card::ACTIVE)
+            .to(Card::TERMINATED)
+        )
+      end
 
-      it 'does not terminate other accounts active card'
+      it 'does not terminate other accounts active card' do
+        expect { subject.update_status(new_status: Card::ACTIVE) }.to_not(
+          change { other_account_card.reload.status }.from(Card::ACTIVE)
+        )
+      end
 
       it 'activates specified card' do
-        # expect { subject.update_status(new_status: Card::ACTIVE) }.to(
-        #   change { card.reload.activated_at }.from(nil).to(a_kind_of(Time))
-        # )
         subject.update_status(new_status: Card::ACTIVE)
         expect(subject.errors).to eq []
         expect(card.reload.status).to eq 'active'
       end
 
       context 'previous card could not be terminated' do
-        it 'does not activate specified card'
+        before do
+          allow(vault_client.card_api).to receive(:update)
+            .with(id: other_card.tp_id, params: { status: Card::TERMINATED })
+            .and_return(
+              build :api_response,
+                    status: 502,
+                    body: {
+                      error: 'bad gateway bru'
+                    }
+            )
+        end
+
+        it 'does not activate specified card' do
+          expect { subject.update_status(new_status: Card::ACTIVE) }.to_not(
+            change { card.reload.status }.from(Card::UNACTIVATED)
+          )
+          expect(subject.errors).to eq [
+               {
+                 status:
+                   'Existing card could not be terminated. Please try again later.'
+               }
+             ]
+        end
       end
     end
   end
