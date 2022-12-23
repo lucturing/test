@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Cards::Updater do
+RSpec.describe Cards::Updater, :include_vault_client do
   let(:account) { create(:account) }
   let!(:phy_card_product) { create(:card_product, modality: 'physical') }
   let!(:user) { account.users.first }
@@ -321,6 +321,47 @@ RSpec.describe Cards::Updater do
              { status: 'Status could not be changed. Please try again later.' }
            ]
         expect(card.reload.status).to eq 'unactivated'
+      end
+    end
+
+    context 'when activating a replacement card with other physical card active' do
+      let!(:other_card) do
+        create(
+          :card,
+          account: account,
+          user: user,
+          tp_id: 'abc321',
+          status: 'activated',
+          card_product: phy_card_product
+        )
+      end
+
+      let!(:other_account_card) do
+        create(
+          :card,
+          account: create(:account, owners: [user]),
+          user: user,
+          tp_id: 'abc456',
+          status: 'activated',
+          card_product: phy_card_product
+        )
+      end
+
+      it 'terminates other active card'
+
+      it 'does not terminate other accounts active card'
+
+      it 'activates specified card' do
+        # expect { subject.update_status(new_status: Card::ACTIVE) }.to(
+        #   change { card.reload.activated_at }.from(nil).to(a_kind_of(Time))
+        # )
+        subject.update_status(new_status: Card::ACTIVE)
+        expect(subject.errors).to eq []
+        expect(card.reload.status).to eq 'active'
+      end
+
+      context 'previous card could not be terminated' do
+        it 'does not activate specified card'
       end
     end
   end

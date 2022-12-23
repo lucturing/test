@@ -46,9 +46,14 @@ class Card < ApplicationRecord
   ]
   PHYSICAL_COLORS = { primary: 'EBF7F1', secondary: '3FB579' }
 
-  USER_EDITABLE_STATUS_CODES = %w[active suspended terminated]
-  STATUS_CODES = %w[unactivated active suspended terminated]
-  DEACTIVATED_STATUS_CODES = %w[suspended terminated]
+  UNACTIVATED = 'unactivated'
+  ACTIVE = 'active'
+  SUSPENDED = 'suspended'
+  TERMINATED = 'terminated'
+
+  USER_EDITABLE_STATUS_CODES = [ACTIVE, SUSPENDED, TERMINATED]
+  STATUS_CODES = [UNACTIVATED, ACTIVE, SUSPENDED, TERMINATED]
+  DEACTIVATED_STATUS_CODES = [SUSPENDED, TERMINATED]
   TERMINATION_REASONS = %w[damaged lost stolen other]
   DEFAULT_MODALITY = 'physical'
 
@@ -76,7 +81,7 @@ class Card < ApplicationRecord
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
-  scope :not_canceled, -> { where.not(status: 'terminated') }
+  scope :not_canceled, -> { where.not(status: TERMINATED) }
   scope :activated, -> { where(status: 'active') }
 
   scope :virtual, -> { where(modality: CardProduct::VIRTUAL_KEY) }
@@ -93,7 +98,15 @@ class Card < ApplicationRecord
   end
 
   def activated?
-    status == 'active'
+    status == ACTIVE
+  end
+
+  def unactivated?
+    status == UNACTIVATED
+  end
+
+  def terminated?
+    status == TERMINATED
   end
 
   def deactivated?

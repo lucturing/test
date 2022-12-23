@@ -68,7 +68,7 @@ module Mutations
         )
       end
 
-      if status && !status.in?(Card::USER_EDITABLE_STATUS_CODES)
+      if status && !status.in?(::Card::USER_EDITABLE_STATUS_CODES)
         return(
           OpenStruct.new(
             card: card,
@@ -82,7 +82,8 @@ module Mutations
         )
       end
 
-      if status == 'terminated' && !reason.to_s.in?(Card::TERMINATION_REASONS)
+      if status == ::Card::TERMINATED &&
+           !reason.to_s.in?(::Card::TERMINATION_REASONS)
         return(
           OpenStruct.new(
             card: card,
@@ -97,12 +98,12 @@ module Mutations
       end
 
       card.update(name: name) if name.present?
-      updater = Cards::Updater.new(card: card, user: current_user)
+      updater = ::Cards::Updater.new(card: card, user: current_user)
 
       updater.set_pin(pin: pin) if pin
 
       if status && card.status != status
-        if status == 'terminated'
+        if status == ::Card::TERMINATED
           updater.terminate(reason: reason, issue_new_card: issue_new_card)
         else
           updater.update_status(new_status: status)

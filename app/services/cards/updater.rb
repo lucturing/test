@@ -46,34 +46,43 @@ module Cards
     end
 
     def valid_status_transition?(new_status)
-      (card.status == 'active' && new_status == 'suspended') ||
-        (card.status == 'suspended' && new_status == 'active') ||
-        (card.status == 'unactivated' && new_status == 'active')
+      (card.status == Card::ACTIVE && new_status == Card::SUSPENDED) ||
+        (card.status == Card::SUSPENDED && new_status == Card::ACTIVE) ||
+        (card.status == Card::UNACTIVATED && new_status == Card::ACTIVE)
     end
 
     def update_status(new_status:, skip_notification: false)
-      params = {}
-      if valid_status_transition?(new_status)
-        params[:status] = new_status
-      else
-        @errors << {
+      unless valid_status_transition?(new_status)
+        errors << {
           status: "Cannot be changed from #{card.status} to #{new_status}"
         }
       end
 
-      return false unless params[:status].present?
+      return false if errors.present?
+
+      activating = card.unactivated? && new_status == Card::ACTIVE
 
       activity_event_name =
-        if card.status == 'unactivated' && new_status == 'active'
+        if activating
           'card_activated'
-        elsif new_status == 'suspended'
+        elsif new_status == Card::SUSPENDED
           'card_frozen'
-        elsif card.status == 'suspended' && new_status == 'active'
+        elsif card.status == Card::SUSPENDED && new_status == Card::ACTIVE
           'card_unfrozen'
         end
 
+      if activating && card.physical? &&
+           card.user.cards.physical.activated.where.not(id: card.id).exists?
+        terminate_other_physical_cards
+      end
+
       response =
-        card.vault_client.card_api.update(id: card.tp_id, params: params)
+        card.vault_client.card_api.update(
+          id: card.tp_id,
+          params: {
+            status: new_status
+          }
+        )
 
       if response&.data&.id
         card.update(status: response.data.status)
@@ -131,7 +140,7 @@ module Cards
         card.vault_client.card_api.update(
           id: card.tp_id,
           params: {
-            status: 'terminated'
+            status: Card::TERMINATED
           }
         )
       if response&.data&.id
@@ -195,6 +204,27 @@ module Cards
         }
         return false
       end
+    end
+
+    private
+
+    def terminate_other_physical_cards
+      card
+        .user
+        .cards
+        .physical
+        .activated
+        .where.not(id: card.id)
+        .map do |other_card|
+          terminator = initialize(card: other_card, user: nil)
+          success = terminator.terminate(reason: 'other')
+          if success || !other_card.reload.terminated?
+            errors << {
+              status:
+                'Existing card could not be terminated. Please try again later.'
+            }
+          end
+        end
     end
   end
 end
