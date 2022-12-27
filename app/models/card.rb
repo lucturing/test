@@ -2,28 +2,29 @@
 #
 # Table name: cards
 #
-#  id                   :bigint           not null, primary key
-#  activated_at         :datetime
-#  bank_client          :string           default("miser"), not null
-#  demo                 :boolean          default(FALSE), not null
-#  first_transaction_at :datetime
-#  fulfillment_status   :string
-#  last_four            :string           not null
-#  last_transaction_at  :datetime
-#  locked_by_account_at :datetime
-#  modality             :string           default("physical"), not null
-#  name                 :string
-#  pin_is_set           :boolean          default(FALSE), not null
-#  shipped_on           :date
-#  status               :string           default("unactivated"), not null
-#  terminated_at        :datetime
-#  termination_reason   :string
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  account_id           :integer          not null
-#  card_product_id      :integer
-#  tp_id                :string           not null
-#  user_id              :integer          not null
+#  id                       :bigint           not null, primary key
+#  activated_at             :datetime
+#  bank_client              :string           default("miser"), not null
+#  demo                     :boolean          default(FALSE), not null
+#  first_transaction_at     :datetime
+#  fulfillment_status       :string
+#  last_four                :string           not null
+#  last_transaction_at      :datetime
+#  locked_by_account_at     :datetime
+#  modality                 :string           default("physical"), not null
+#  name                     :string
+#  pin_is_set               :boolean          default(FALSE), not null
+#  replacement_requested_at :datetime
+#  shipped_on               :date
+#  status                   :string           default("unactivated"), not null
+#  terminated_at            :datetime
+#  termination_reason       :string
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  account_id               :integer          not null
+#  card_product_id          :integer
+#  tp_id                    :string           not null
+#  user_id                  :integer          not null
 #
 # Indexes
 #

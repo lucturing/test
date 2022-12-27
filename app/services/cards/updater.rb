@@ -147,8 +147,14 @@ module Cards
     def terminate(reason:, issue_new_card: false)
       case reason
       when Card::DAMAGED
-        card.update(termination_reason: reason)
-        issue_replacement_card(reason)
+        issue_replacement_card(reason, override_active_check: true)
+
+        return false if errors.present?
+
+        card.update(
+          termination_reason: reason,
+          replacement_requested_at: Time.current
+        )
       when Card::LOST, Card::STOLEN, Card::OTHER
         response =
           card.vault_client.card_api.update(
@@ -201,7 +207,11 @@ module Cards
     def terminate_other_physical_cards
       other_activated_physical_cards_for_account.map do |other_card|
         terminator = self.class.new(card: other_card, user: nil)
-        terminator.terminate(reason: other_card.termination_reason || 'other')
+
+        # Use the reason the user recorded when ordering a replacement, or default to "other"
+        terminator.terminate(
+          reason: other_card.termination_reason || Card::OTHER
+        )
         unless other_card.reload.terminated?
           errors << {
             status:
@@ -211,12 +221,13 @@ module Cards
       end
     end
 
-    def issue_replacement_card(reason)
+    def issue_replacement_card(reason, override_active_check: false)
       issuer =
         Cards::IssuanceRecorder.new(
           user: user,
           account: card.account,
-          card_product: card.card_product
+          card_product: card.card_product,
+          override_active_check: override_active_check
         )
       cir = issuer.issue_new_card
       if issuer.errors.present?

@@ -3,7 +3,12 @@ require 'rails_helper'
 RSpec.describe Cards::Updater, :include_vault_client do
   let(:account) { create(:account) }
   let!(:phy_card_product) { create(:card_product, modality: 'physical') }
-  let!(:user) { account.users.first }
+  let!(:user) do
+    account
+      .users
+      .first
+      .tap { |u| u.account_ownerships.update_all(tp_owner_id: 'lolhibbq') }
+  end
   let(:card) do
     create(
       :card,
@@ -74,9 +79,16 @@ RSpec.describe Cards::Updater, :include_vault_client do
         )
       end
 
-      it 'sets a replacement_requested_at timestamp on the card'
+      it 'sets a replacement_requested_at timestamp on the card' do
+        expect { subject.terminate(reason: termination_reason) }.to(
+          change { card.reload.replacement_requested_at }
+            .from(nil)
+            .to(a_kind_of(Time))
+        )
+      end
 
-      it 'issues a new card to the user for this account'
+      it 'issues a new card to the user for this account' do
+      end
     end
 
     context 'for a lost or stolen card' do
@@ -128,7 +140,8 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
           account: account,
-          card_product: card.card_product
+          card_product: card.card_product,
+          override_active_check: false
         ).and_return issuer
         expect {
           subject.terminate(reason: termination_reason, issue_new_card: true)
@@ -158,7 +171,8 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
           account: account,
-          card_product: card.card_product
+          card_product: card.card_product,
+          override_active_check: false
         ).and_return issuer
         expect {
           subject.terminate(reason: termination_reason, issue_new_card: true)
