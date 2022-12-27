@@ -57,21 +57,47 @@ RSpec.describe Cards::Updater, :include_vault_client do
       expect(subject.errors).to eq []
     end
 
-    context 'for a valid reason' do
+    context 'for a damaged card' do
+      let(:termination_reason) { Card::DAMAGED }
+
+      it 'does not terminate the card' do
+        expect { subject.terminate(reason: termination_reason) }.to_not(
+          change { card.reload.status }.from(Card::UNACTIVATED)
+        )
+      end
+
+      it 'records the termination reason' do
+        expect { subject.terminate(reason: termination_reason) }.to(
+          change { card.reload.termination_reason }
+            .from(nil)
+            .to(termination_reason)
+        )
+      end
+
+      it 'sets a replacement_requested_at timestamp on the card'
+
+      it 'issues a new card to the user for this account'
+    end
+
+    context 'for a lost or stolen card' do
+      let(:termination_reason) { [Card::LOST, Card::STOLEN].sample }
+
       it 'terminates the card and records an activity event' do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'terminated' })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                body: { id: card.tp_id, status: 'terminated' }.to_json
-              )
-            )
+            build :api_response, body: { id: card.tp_id, status: 'terminated' }
           )
         expect(ActivityEvent).to receive(:create)
-          .with(user: card.user, event: 'card_lost', meta: { id: card.id })
+          .with(
+            user: card.user,
+            event: "card_#{termination_reason}",
+            meta: {
+              id: card.id
+            }
+          )
           .and_call_original
-        expect { subject.terminate(reason: 'lost') }.to change(
+        expect { subject.terminate(reason: termination_reason) }.to change(
           ActivityEvent,
           :count
         ).by(1)
@@ -105,7 +131,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
           card_product: card.card_product
         ).and_return issuer
         expect {
-          subject.terminate(reason: 'lost', issue_new_card: true)
+          subject.terminate(reason: termination_reason, issue_new_card: true)
         }.to change(CardIssueRecord, :count).by(1)
         expect(subject.errors).to eq []
         expect(card.reload.status).to eq 'terminated'
@@ -135,14 +161,16 @@ RSpec.describe Cards::Updater, :include_vault_client do
           card_product: card.card_product
         ).and_return issuer
         expect {
-          subject.terminate(reason: 'lost', issue_new_card: true)
+          subject.terminate(reason: termination_reason, issue_new_card: true)
         }.to change(CardIssueRecord, :count).by(0)
-        expect(subject.errors).to eq [
-             {
-               status:
-                 "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
-             }
-           ]
+        expect(subject.errors).to eq(
+          [
+            {
+              status:
+                "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
+            }
+          ]
+        )
         expect(card.reload.status).to eq 'terminated'
       end
     end

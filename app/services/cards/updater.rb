@@ -145,56 +145,43 @@ module Cards
     end
 
     def terminate(reason:, issue_new_card: false)
-      unless reason.in?(Card::TERMINATION_REASONS)
-        errors << { reason: 'Must be a valid termination reason.' }
-        return false
-      end
-
-      response =
-        card.vault_client.card_api.update(
-          id: card.tp_id,
-          params: {
-            status: Card::TERMINATED
+      case reason
+      when Card::DAMAGED
+        card.update(termination_reason: reason)
+        issue_replacement_card(reason)
+      when Card::LOST, Card::STOLEN, Card::OTHER
+        response =
+          card.vault_client.card_api.update(
+            id: card.tp_id,
+            params: {
+              status: Card::TERMINATED
+            }
+          )
+        if response&.data&.id
+          card.update(
+            status: response.data.status,
+            termination_reason: reason,
+            terminated_at: Time.now.utc
+          )
+        else
+          ErrorLog.create(
+            data: {
+              response: response
+            },
+            source: card,
+            location: self.class,
+            message: 'Card could not be canceled.'
+          )
+          process # to force a status update
+          errors << {
+            status: 'Card could not be canceled. Please try again later.'
           }
-        )
-      if response&.data&.id
-        card.update(
-          status: response.data.status,
-          termination_reason: reason,
-          terminated_at: Time.now.utc
-        )
-
-        if issue_new_card
-          issuer =
-            Cards::IssuanceRecorder.new(
-              user: user,
-              account: card.account,
-              card_product: card.card_product
-            )
-          cir = issuer.issue_new_card
-          if issuer.errors.present?
-            @errors = issuer.errors
-            return false
-          elsif !cir.persisted?
-            message =
-              "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
-            ErrorLog.create(
-              location: "#{self.class}#terminate",
-              source: card,
-              message: message,
-              data: {
-                card_id: card.id,
-                reason: reason,
-                issue_new_card: issue_new_card,
-                errors: issuer.errors
-              }
-            )
-            errors << { status: message }
-            return false
-          end
+          return false
         end
 
-        unless reason == 'other'
+        issue_replacement_card(reason) if issue_new_card
+
+        unless reason == Card::OTHER
           ActivityEvent.create(
             user: user,
             event: "card_#{reason}",
@@ -204,18 +191,7 @@ module Cards
           )
         end
       else
-        ErrorLog.create(
-          data: {
-            response: response
-          },
-          source: card,
-          location: self.class,
-          message: 'Card could not be canceled.'
-        )
-        process # to force a status update
-        errors << {
-          status: 'Card could not be canceled. Please try again later.'
-        }
+        errors << { reason: 'Must be a valid termination reason.' }
         return false
       end
     end
@@ -225,13 +201,43 @@ module Cards
     def terminate_other_physical_cards
       other_activated_physical_cards_for_account.map do |other_card|
         terminator = self.class.new(card: other_card, user: nil)
-        terminator.terminate(reason: 'other')
+        terminator.terminate(reason: other_card.termination_reason || 'other')
         unless other_card.reload.terminated?
           errors << {
             status:
               'Existing card could not be terminated. Please try again later.'
           }
         end
+      end
+    end
+
+    def issue_replacement_card(reason)
+      issuer =
+        Cards::IssuanceRecorder.new(
+          user: user,
+          account: card.account,
+          card_product: card.card_product
+        )
+      cir = issuer.issue_new_card
+      if issuer.errors.present?
+        @errors = issuer.errors
+        return false
+      elsif !cir.persisted?
+        message =
+          "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
+        ErrorLog.create(
+          location: "#{self.class}#issue_replacement_card",
+          source: card,
+          message: message,
+          data: {
+            card_id: card.id,
+            reason: reason,
+            issue_new_card: true,
+            errors: issuer.errors
+          }
+        )
+        errors << { status: message }
+        return false
       end
     end
 

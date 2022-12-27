@@ -46,15 +46,22 @@ class Card < ApplicationRecord
   ]
   PHYSICAL_COLORS = { primary: 'EBF7F1', secondary: '3FB579' }
 
+  # Statuses
   UNACTIVATED = 'unactivated'
   ACTIVE = 'active'
   SUSPENDED = 'suspended'
   TERMINATED = 'terminated'
 
+  # Termination/replacement reasons
+  DAMAGED = 'damaged'
+  LOST = 'lost'
+  STOLEN = 'stolen'
+  OTHER = 'other'
+
   USER_EDITABLE_STATUS_CODES = [ACTIVE, SUSPENDED, TERMINATED]
   STATUS_CODES = [UNACTIVATED, ACTIVE, SUSPENDED, TERMINATED]
   DEACTIVATED_STATUS_CODES = [SUSPENDED, TERMINATED]
-  TERMINATION_REASONS = %w[damaged lost stolen other]
+  TERMINATION_REASONS = [DAMAGED, LOST, STOLEN, OTHER]
   DEFAULT_MODALITY = 'physical'
 
   belongs_to :account
