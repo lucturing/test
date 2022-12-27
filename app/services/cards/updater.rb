@@ -159,7 +159,7 @@ module Cards
           termination_reason: reason,
           replacement_requested_at: Time.current
         )
-      when Card::LOST, Card::STOLEN, Card::OTHER
+      when Card::LOST, Card::STOLEN, Card::OTHER, Card::REPLACED
         response =
           card.vault_client.card_api.update(
             id: card.tp_id,
@@ -214,7 +214,12 @@ module Cards
 
         # Use the reason the user recorded when ordering a replacement, or default to "other"
         terminator.terminate(
-          reason: other_card.termination_reason || Card::OTHER
+          reason:
+            if other_card.termination_reason == Card::DAMAGED
+              Card::REPLACED
+            else
+              other_card.termination_reason || Card::OTHER
+            end
         )
         unless other_card.reload.terminated?
           errors << {

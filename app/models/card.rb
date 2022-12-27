@@ -58,6 +58,7 @@ class Card < ApplicationRecord
   LOST = 'lost'
   STOLEN = 'stolen'
   OTHER = 'other'
+  REPLACED = 'replaced'
 
   USER_EDITABLE_STATUS_CODES = [ACTIVE, SUSPENDED, TERMINATED]
   STATUS_CODES = [UNACTIVATED, ACTIVE, SUSPENDED, TERMINATED]
