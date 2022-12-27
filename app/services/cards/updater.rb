@@ -147,7 +147,11 @@ module Cards
     def terminate(reason:, issue_new_card: false)
       case reason
       when Card::DAMAGED
-        issue_replacement_card(reason, override_active_check: true)
+        issue_replacement_card(
+          reason,
+          override_active_check: true,
+          process_immediately: true
+        )
 
         return false if errors.present?
 
@@ -221,19 +225,27 @@ module Cards
       end
     end
 
-    def issue_replacement_card(reason, override_active_check: false)
-      issuer =
+    def issue_replacement_card(
+      reason,
+      override_active_check: false,
+      process_immediately: false
+    )
+      recorder =
         Cards::IssuanceRecorder.new(
           user: user,
           account: card.account,
           card_product: card.card_product,
-          override_active_check: override_active_check
+          override_active_check: override_active_check,
+          skip_auto_enqueue: process_immediately
         )
-      cir = issuer.issue_new_card
-      if issuer.errors.present?
-        @errors = issuer.errors
+      cir = recorder.issue_new_card
+
+      if recorder.errors.present?
+        @errors = recorder.errors
         return false
-      elsif !cir.persisted?
+      end
+
+      if !cir.persisted?
         message =
           "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
         ErrorLog.create(
@@ -244,11 +256,24 @@ module Cards
             card_id: card.id,
             reason: reason,
             issue_new_card: true,
-            errors: issuer.errors
+            errors: recorder.errors
           }
         )
         errors << { status: message }
         return false
+      end
+
+      if process_immediately
+        issuer =
+          Cards::Issuer.new(card_issue_record: cir, override_active_check: true)
+        issuer.process
+        unless issuer.cir.processed_at.present?
+          errors << {
+            status:
+              "Replacement card couldn't be issued. Please contact your Concierge."
+          }
+          return false
+        end
       end
     end
 

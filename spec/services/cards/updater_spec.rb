@@ -9,7 +9,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
       .first
       .tap { |u| u.account_ownerships.update_all(tp_owner_id: 'lolhibbq') }
   end
-  let(:card) do
+  let!(:card) do
     create(
       :card,
       account: account,
@@ -88,6 +88,9 @@ RSpec.describe Cards::Updater, :include_vault_client do
       end
 
       it 'issues a new card to the user for this account' do
+        expect { subject.terminate(reason: termination_reason) }.to(
+          change { user.cards.reload.where(account: account).count }.by(1)
+        )
       end
     end
 
@@ -141,7 +144,8 @@ RSpec.describe Cards::Updater, :include_vault_client do
           user: user,
           account: account,
           card_product: card.card_product,
-          override_active_check: false
+          override_active_check: false,
+          skip_auto_enqueue: false
         ).and_return issuer
         expect {
           subject.terminate(reason: termination_reason, issue_new_card: true)
@@ -172,7 +176,8 @@ RSpec.describe Cards::Updater, :include_vault_client do
           user: user,
           account: account,
           card_product: card.card_product,
-          override_active_check: false
+          override_active_check: false,
+          skip_auto_enqueue: false
         ).and_return issuer
         expect {
           subject.terminate(reason: termination_reason, issue_new_card: true)
