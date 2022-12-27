@@ -38,6 +38,7 @@ module Types
     field :termination_reason, String, null: true
     field :tp_id, String, null: true
     field :user, Types::UserType, null: true
+    field :replacement_requested_at, GraphQL::Types::ISO8601DateTime, null: true
     field :utilization,
           Types::CardUtilizationType,
           null: true,
