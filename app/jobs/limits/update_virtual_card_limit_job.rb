@@ -8,7 +8,7 @@ module Limits
       account
         .cards
         .virtual
-        .activated
+        .active
         .each do |card|
           Limits::UpdaterJob.perform_later(
             obj_id: card.id,

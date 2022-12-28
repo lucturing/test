@@ -35,8 +35,22 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
         instance_double(
           'Vault::Interfaces::Treasury::Card',
           create: card_create_response,
-          update: card_create_response
-        ),
+          get: card_update_response
+        ).tap do |dbl|
+          allow(dbl).to receive(:update) { |id:, params:|
+            build(
+              :api_response,
+              status: 200,
+              body:
+                {
+                  id: id,
+                  status: 'active',
+                  last4: '1234',
+                  pin_is_set: false
+                }.merge(params)
+            )
+          }
+        end,
       bill_counterparty_api:
         instance_double(
           'Vault::Interfaces::BillCounterparty',
@@ -280,6 +294,16 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
         }.to_json
       )
     )
+  end
+
+  let(:card_update_response) do
+    build :api_response,
+          body: {
+            id: SecureRandom.hex,
+            status: 'active',
+            last4: '1234',
+            pin_is_set: false
+          }
   end
 
   let(:bill_counterparty_get_response) do

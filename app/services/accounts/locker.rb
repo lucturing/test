@@ -97,11 +97,11 @@ module Accounts
     def suspend_cards
       account
         .cards
-        .activated
+        .active
         .map do |card|
           Cards::Updater
             .new(card: card, user: card.user)
-            .update_status(new_status: 'suspended', skip_notification: true)
+            .update_status(new_status: Card::SUSPENDED, skip_notification: true)
           card.update(locked_by_account_at: Time.current)
 
           SystemLog.create(
@@ -117,7 +117,7 @@ module Accounts
       cards =
         account
           .cards
-          .where(status: 'suspended')
+          .where(status: Card::SUSPENDED)
           .where.not(locked_by_account_at: nil)
       cards.map do |card|
         updater = Cards::Updater.new(card: card, user: card.user)
