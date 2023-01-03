@@ -20,7 +20,7 @@ container
         ' #{@user.cards_delivery_address_obj.city}, #{@user.cards_delivery_address_obj.state} #{@user.cards_delivery_address_obj.zipcode}
         br
       p
-        | Thank you for choosing Zeta. We're so excited for you to receive your cards!
+        ' If you have any questions, feel free to contact your Concierge below.
       spacer{size="32"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: "mailto:support@askzeta.com", text: 'Contact Zeta'}
       
