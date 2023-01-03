@@ -195,7 +195,7 @@ module Cards
           ActivityEvent.create(
             user: user,
             event:
-              if reason === Card::REPLACED
+              if reason == Card::REPLACED
                 "card_#{Card::DAMAGED}"
               else
                 "card_#{reason}"
