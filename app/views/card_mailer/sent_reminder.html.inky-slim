@@ -9,7 +9,9 @@ container
       spacer{size="16"}
 
       p
-        | As a reminder, your Zeta Joint Card has been shipped to the address below. If it doesn't arrive within the next 7-10 business days, please reach out to your Zeta Concierge via the Zeta Joint Cards app!
+        | As a reminder, your Zeta Joint Card has been shipped to the address below. 
+        | If it doesn't arrive within the next 7-10 business days, 
+        | please reach out to your Zeta Concierge via the Zeta Joint Cards app!
         br
         br
         | #{@user.cards_delivery_address_obj.street_address_1}, #{@user.cards_delivery_address_obj.street_address_2}

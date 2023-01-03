@@ -4,7 +4,7 @@ module Cards
 
     def perform
       CardIssueRecord
-        .where(processed_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day)
+        .where(processed_at: 7.days.ago.beginning_of_day..7.days.ago.end_of_day)
         .map do |cir|
           next if cir.card_product&.virtual?
           next if cir.account.closed? || cir.account.pending_close?
