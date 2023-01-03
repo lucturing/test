@@ -707,8 +707,6 @@ RSpec.describe Bill, :include_vault_client, type: :model do
              name: 'bob'
     end
     let(:bill_payment) { create :bill_payment, bill: bill, account: account }
-    let(:bill_payment_2) { create :bill_payment, bill: bill, account: account }
-    let(:bill_payment_3) { create :bill_payment, bill: bill, account: account }
 
     context 'when a bill name is updated' do
       let(:new_name) { 'ole greg ' }
