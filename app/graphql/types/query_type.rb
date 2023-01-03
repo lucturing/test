@@ -7,6 +7,7 @@ class Types::QueryType < Types::BaseObject
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
   field :async_client_events, resolver: Resolvers::AsyncClientEvents
+  field :batch_is_eligible, resolver: Resolvers::BatchIsEligible
   field :bill, resolver: Resolvers::Bill
   field :bills, resolver: Resolvers::Bills
   field :bill_history, resolver: Resolvers::BillHistory
