@@ -18,7 +18,7 @@ container
         br
         br
       p
-        | If this isn't the right address, message us via the Zeta Card App.
+        | If this isn't the right address, message us via the Zeta app.
       spacer{size="32"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: "mailto:support@askzeta.com", text: 'Contact Zeta'}
       

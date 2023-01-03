@@ -9,15 +9,18 @@ container
       spacer{size="16"}
 
       p
-        | As a reminder, your Zeta Joint Card has been shipped to the address below. If it doesn't arrive within the next 7-10 business days, please reach out to your Zeta Concierge via the Zeta Joint Cards app!
+        ' Your custom card is en route to:
         br
         br
-        | #{@user.cards_delivery_address_obj.street_address_1}, #{@user.cards_delivery_address_obj.street_address_2}
+        ' #{@user.cards_delivery_address_obj.street_address_1}, #{@user.cards_delivery_address_obj.street_address_2}
         br
-        | #{@user.cards_delivery_address_obj.city}, #{@user.cards_delivery_address_obj.state} #{@user.cards_delivery_address_obj.zipcode}
+        ' #{@user.cards_delivery_address_obj.city}, #{@user.cards_delivery_address_obj.state} #{@user.cards_delivery_address_obj.zipcode}
+        br
         br
       p
-        | Thank you for choosing Zeta. We're so excited for you to receive your cards!
+        ' As a reminder, your Zeta card has been shipped to the address above. 
+        ' If it doesn't arrive within the next 7-10 business days, 
+        ' please reach out to your Zeta Concierge via the Zeta app!
       spacer{size="32"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: "mailto:support@askzeta.com", text: 'Contact Zeta'}
       
