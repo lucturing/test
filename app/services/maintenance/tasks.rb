@@ -138,6 +138,7 @@ module Maintenance
       # DataSync::PreprodSyncJob.perform_later if ENV['SERVER_ENV'] == 'preprod'
       ExternalAccounts::UpdateJob.perform_later
 
+      Bills::EnsureUpcomingPaymentsJob.perform_later
       BillPayments::ProcessorJob.perform_later
       BillPayments::CullJob.perform_later
       PaySomeone::ReminderJob.perform_later
