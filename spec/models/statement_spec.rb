@@ -22,4 +22,31 @@
 require 'rails_helper'
 
 RSpec.describe Statement, type: :model do
+  include ActiveJob::TestHelper
+
+  describe '.enqueue_all_account_monthly_statements' do
+    let(:month) { Date.current.month }
+    let(:year) { Date.current.year }
+    let!(:account) { create :account }
+    let(:team) { account.team }
+
+    it 'enqueues a Statements::GenerateJob with the right args' do
+      expect {
+        described_class.enqueue_all_account_monthly_statements(
+          month: month,
+          year: year
+        )
+      }.to enqueue_job(Statements::GenerateJob).with(
+        team_id: team.id,
+        month: month,
+        year: year,
+        skip_notifications: false
+      )
+    end
+  end
+
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
 end
