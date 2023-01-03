@@ -3,9 +3,9 @@
 # Table name: team_memberships
 #
 #  id                   :bigint           not null, primary key
-#  push_balance_updates :boolean          default(FALSE), not null
-#  push_new_charges     :boolean          default(FALSE), not null
-#  push_partner_alerts  :boolean          default(FALSE), not null
+#  push_balance_updates :boolean          default(TRUE), not null
+#  push_new_charges     :boolean          default(TRUE), not null
+#  push_partner_alerts  :boolean          default(TRUE), not null
 #  role                 :string           not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
