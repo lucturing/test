@@ -340,8 +340,9 @@ class Bill < ApplicationRecord
   end
 
   def update_prediction_data
-    bill_payments.each do |bp|
-      bp.prediction_items.each { |pi| pi.possible_trans.update_all(name: name) }
-    end
+    PossibleTran
+      .joins(:prediction_item)
+      .where(prediction_item: { source: bill_payments })
+      .update_all(name: name)
   end
 end
