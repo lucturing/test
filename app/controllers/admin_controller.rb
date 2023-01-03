@@ -1,5 +1,6 @@
 class AdminController < ApplicationController
   before_action :require_admin
+
   # before_action :log_admin_activity
 
   layout 'application'
@@ -15,7 +16,8 @@ class AdminController < ApplicationController
       'Chat' => '/chat',
       'Goals' => '/goals',
       'Overview' => '/overview',
-      'Settings' => '/settings'
+      'Settings' => '/settings',
+      'Card Activation (QR Link)' => '/activate'
     }
   end
 
