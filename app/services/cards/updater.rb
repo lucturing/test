@@ -194,7 +194,12 @@ module Cards
         unless reason == Card::OTHER
           ActivityEvent.create(
             user: user,
-            event: "card_#{reason}",
+            event:
+              if reason === Card::REPLACED
+                "card_#{Card::DAMAGED}"
+              else
+                "card_#{reason}"
+              end,
             meta: {
               id: card.id
             }
