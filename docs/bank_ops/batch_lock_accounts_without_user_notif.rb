@@ -58,7 +58,7 @@
 
   a
     .cards
-    .activated
+    .active
     .map do |card|
       Cards::Updater
         .new(card: card, user: card.user)

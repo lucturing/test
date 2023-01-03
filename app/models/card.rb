@@ -2,28 +2,29 @@
 #
 # Table name: cards
 #
-#  id                   :bigint           not null, primary key
-#  activated_at         :datetime
-#  bank_client          :string           default("miser"), not null
-#  demo                 :boolean          default(FALSE), not null
-#  first_transaction_at :datetime
-#  fulfillment_status   :string
-#  last_four            :string           not null
-#  last_transaction_at  :datetime
-#  locked_by_account_at :datetime
-#  modality             :string           default("physical"), not null
-#  name                 :string
-#  pin_is_set           :boolean          default(FALSE), not null
-#  shipped_on           :date
-#  status               :string           default("unactivated"), not null
-#  terminated_at        :datetime
-#  termination_reason   :string
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  account_id           :integer          not null
-#  card_product_id      :integer
-#  tp_id                :string           not null
-#  user_id              :integer          not null
+#  id                       :bigint           not null, primary key
+#  activated_at             :datetime
+#  bank_client              :string           default("miser"), not null
+#  demo                     :boolean          default(FALSE), not null
+#  first_transaction_at     :datetime
+#  fulfillment_status       :string
+#  last_four                :string           not null
+#  last_transaction_at      :datetime
+#  locked_by_account_at     :datetime
+#  modality                 :string           default("physical"), not null
+#  name                     :string
+#  pin_is_set               :boolean          default(FALSE), not null
+#  replacement_requested_at :datetime
+#  shipped_on               :date
+#  status                   :string           default("unactivated"), not null
+#  terminated_at            :datetime
+#  termination_reason       :string
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  account_id               :integer          not null
+#  card_product_id          :integer
+#  tp_id                    :string           not null
+#  user_id                  :integer          not null
 #
 # Indexes
 #
@@ -46,10 +47,23 @@ class Card < ApplicationRecord
   ]
   PHYSICAL_COLORS = { primary: 'EBF7F1', secondary: '3FB579' }
 
-  USER_EDITABLE_STATUS_CODES = %w[active suspended terminated]
-  STATUS_CODES = %w[unactivated active suspended terminated]
-  DEACTIVATED_STATUS_CODES = %w[suspended terminated]
-  TERMINATION_REASONS = %w[damaged lost stolen other]
+  # Statuses
+  UNACTIVATED = 'unactivated'
+  ACTIVE = 'active'
+  SUSPENDED = 'suspended'
+  TERMINATED = 'terminated'
+
+  # Termination/replacement reasons
+  DAMAGED = 'damaged'
+  LOST = 'lost'
+  STOLEN = 'stolen'
+  OTHER = 'other'
+  REPLACED = 'replaced'
+
+  USER_EDITABLE_STATUS_CODES = [ACTIVE, SUSPENDED, TERMINATED]
+  STATUS_CODES = [UNACTIVATED, ACTIVE, SUSPENDED, TERMINATED]
+  DEACTIVATED_STATUS_CODES = [SUSPENDED, TERMINATED]
+  TERMINATION_REASONS = [DAMAGED, LOST, STOLEN, OTHER]
   DEFAULT_MODALITY = 'physical'
 
   belongs_to :account
@@ -76,8 +90,9 @@ class Card < ApplicationRecord
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
-  scope :not_canceled, -> { where.not(status: 'terminated') }
-  scope :activated, -> { where(status: 'active') }
+  scope :not_canceled, -> { where.not(status: TERMINATED) }
+  scope :active, -> { where(status: ACTIVE) }
+  scope :activated, -> { where.not(status: [TERMINATED, UNACTIVATED]) }
 
   scope :virtual, -> { where(modality: CardProduct::VIRTUAL_KEY) }
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
@@ -92,8 +107,20 @@ class Card < ApplicationRecord
     modality == CardProduct::PHYSICAL_KEY
   end
 
+  def active?
+    status == ACTIVE
+  end
+
   def activated?
-    status == 'active'
+    return false if terminated? || unactivated?
+  end
+
+  def unactivated?
+    status == UNACTIVATED
+  end
+
+  def terminated?
+    status == TERMINATED
   end
 
   def deactivated?

@@ -1,10 +1,15 @@
 require 'rails_helper'
 
-RSpec.describe Cards::Updater do
+RSpec.describe Cards::Updater, :include_vault_client do
   let(:account) { create(:account) }
   let!(:phy_card_product) { create(:card_product, modality: 'physical') }
-  let!(:user) { account.users.first }
-  let(:card) do
+  let!(:user) do
+    account
+      .users
+      .first
+      .tap { |u| u.account_ownerships.update_all(tp_owner_id: 'lolhibbq') }
+  end
+  let!(:card) do
     create(
       :card,
       account: account,
@@ -57,21 +62,57 @@ RSpec.describe Cards::Updater do
       expect(subject.errors).to eq []
     end
 
-    context 'for a valid reason' do
+    context 'for a damaged card' do
+      let(:termination_reason) { Card::DAMAGED }
+
+      it 'does not terminate the card' do
+        expect { subject.terminate(reason: termination_reason) }.to_not(
+          change { card.reload.status }.from(Card::UNACTIVATED)
+        )
+      end
+
+      it 'records the termination reason' do
+        expect { subject.terminate(reason: termination_reason) }.to(
+          change { card.reload.termination_reason }
+            .from(nil)
+            .to(termination_reason)
+        )
+      end
+
+      it 'sets a replacement_requested_at timestamp on the card' do
+        expect { subject.terminate(reason: termination_reason) }.to(
+          change { card.reload.replacement_requested_at }
+            .from(nil)
+            .to(a_kind_of(Time))
+        )
+      end
+
+      it 'issues a new card to the user for this account' do
+        expect { subject.terminate(reason: termination_reason) }.to(
+          change { user.cards.reload.where(account: account).count }.by(1)
+        )
+      end
+    end
+
+    context 'for a lost or stolen card' do
+      let(:termination_reason) { [Card::LOST, Card::STOLEN].sample }
+
       it 'terminates the card and records an activity event' do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'terminated' })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                body: { id: card.tp_id, status: 'terminated' }.to_json
-              )
-            )
+            build :api_response, body: { id: card.tp_id, status: 'terminated' }
           )
         expect(ActivityEvent).to receive(:create)
-          .with(user: card.user, event: 'card_lost', meta: { id: card.id })
+          .with(
+            user: card.user,
+            event: "card_#{termination_reason}",
+            meta: {
+              id: card.id
+            }
+          )
           .and_call_original
-        expect { subject.terminate(reason: 'lost') }.to change(
+        expect { subject.terminate(reason: termination_reason) }.to change(
           ActivityEvent,
           :count
         ).by(1)
@@ -102,10 +143,12 @@ RSpec.describe Cards::Updater do
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
           account: account,
-          card_product: card.card_product
+          card_product: card.card_product,
+          override_active_check: false,
+          skip_auto_enqueue: false
         ).and_return issuer
         expect {
-          subject.terminate(reason: 'lost', issue_new_card: true)
+          subject.terminate(reason: termination_reason, issue_new_card: true)
         }.to change(CardIssueRecord, :count).by(1)
         expect(subject.errors).to eq []
         expect(card.reload.status).to eq 'terminated'
@@ -132,17 +175,21 @@ RSpec.describe Cards::Updater do
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
           account: account,
-          card_product: card.card_product
+          card_product: card.card_product,
+          override_active_check: false,
+          skip_auto_enqueue: false
         ).and_return issuer
         expect {
-          subject.terminate(reason: 'lost', issue_new_card: true)
+          subject.terminate(reason: termination_reason, issue_new_card: true)
         }.to change(CardIssueRecord, :count).by(0)
-        expect(subject.errors).to eq [
-             {
-               status:
-                 "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
-             }
-           ]
+        expect(subject.errors).to eq(
+          [
+            {
+              status:
+                "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
+            }
+          ]
+        )
         expect(card.reload.status).to eq 'terminated'
       end
     end
@@ -321,6 +368,76 @@ RSpec.describe Cards::Updater do
              { status: 'Status could not be changed. Please try again later.' }
            ]
         expect(card.reload.status).to eq 'unactivated'
+      end
+    end
+
+    context 'when activating a replacement card with other physical card active' do
+      let!(:other_card) do
+        create(
+          :card,
+          account: account,
+          user: user,
+          tp_id: 'abc321',
+          status: Card::ACTIVE,
+          card_product: phy_card_product
+        )
+      end
+
+      let!(:other_account_card) do
+        create(
+          :card,
+          account: create(:account, owners: [user]),
+          user: user,
+          tp_id: 'abc456',
+          status: Card::ACTIVE,
+          card_product: phy_card_product
+        )
+      end
+
+      it 'terminates other active card' do
+        expect { subject.update_status(new_status: Card::ACTIVE) }.to(
+          change { other_card.reload.status }
+            .from(Card::ACTIVE)
+            .to(Card::TERMINATED)
+        )
+      end
+
+      it 'does not terminate other accounts active card' do
+        expect { subject.update_status(new_status: Card::ACTIVE) }.to_not(
+          change { other_account_card.reload.status }.from(Card::ACTIVE)
+        )
+      end
+
+      it 'activates specified card' do
+        subject.update_status(new_status: Card::ACTIVE)
+        expect(subject.errors).to eq []
+        expect(card.reload.status).to eq 'active'
+      end
+
+      context 'previous card could not be terminated' do
+        before do
+          allow(vault_client.card_api).to receive(:update)
+            .with(id: other_card.tp_id, params: { status: Card::TERMINATED })
+            .and_return(
+              build :api_response,
+                    status: 502,
+                    body: {
+                      error: 'bad gateway bru'
+                    }
+            )
+        end
+
+        it 'does not activate specified card' do
+          expect { subject.update_status(new_status: Card::ACTIVE) }.to_not(
+            change { card.reload.status }.from(Card::UNACTIVATED)
+          )
+          expect(subject.errors).to eq [
+               {
+                 status:
+                   'Existing card could not be terminated. Please try again later.'
+               }
+             ]
+        end
       end
     end
   end

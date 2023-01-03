@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_12_15_194604) do
+ActiveRecord::Schema.define(version: 2022_12_27_162618) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -733,6 +733,7 @@ ActiveRecord::Schema.define(version: 2022_12_15_194604) do
     t.string "modality", default: "physical", null: false
     t.string "name"
     t.datetime "locked_by_account_at"
+    t.datetime "replacement_requested_at"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"

@@ -9,7 +9,7 @@ module Canary
         end
 
         def process
-          return if card.present? && !card.activated?
+          return if card.present? && !card.active?
 
           if unsynced_limits.present?
             Escalations::Sre.notify(
@@ -49,7 +49,7 @@ module Canary
                   id:
                     Card
                       .virtual
-                      .activated
+                      .active
                       .joins(:limit_restrictions)
                       .select('limit_restrictions.id')
                 )
