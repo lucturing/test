@@ -36,7 +36,7 @@ class CardMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: 'Your Zeta Joint Card is on its way!'
+      subject: 'Your Zeta card should be there soon'
     )
   end
 end
