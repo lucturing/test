@@ -239,7 +239,7 @@ class BillPayment < ApplicationRecord
     end
 
     def enqueue_eligible_for_processing
-      all
+      payable
         .pending
         .pluck(:id)
         .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }

@@ -73,6 +73,52 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     )
   end
 
+  describe '.enqueue_future_payment_creation' do
+    include ActiveJob::TestHelper
+    let!(:bill) do
+      create(
+        :bill,
+        creator: user,
+        account: account,
+        frequency: 'yearly',
+        amount_in_cents: 12_345,
+        starts_on: 1.day.from_now,
+        month_one: 1.day.from_now.month,
+        day_one: 1.day.from_now.day
+      )
+    end
+    let!(:archived_bill) do
+      create :bill,
+             creator: user,
+             account: account,
+             frequency: 'yearly',
+             amount_in_cents: 12_345,
+             starts_on: 1.day.from_now,
+             month_one: 1.day.from_now.month,
+             day_one: 1.day.from_now.day,
+             deleted_at: Time.current
+    end
+
+    it 'enqueues payment creation jobs' do
+      expect { described_class.enqueue_future_payment_creation }.to enqueue_job(
+        Bills::EnsureUpcomingPaymentsJob
+      ).with(bill_id: bill.id)
+    end
+
+    it 'does not enqueue payment creation jobs for deleted bills' do
+      expect { described_class.enqueue_future_payment_creation }.to_not(
+        enqueue_job(Bills::EnsureUpcomingPaymentsJob).with(
+          bill_id: archived_bill.id
+        )
+      )
+    end
+
+    after do
+      clear_enqueued_jobs
+      clear_performed_jobs
+    end
+  end
+
   describe '#associatable_bill_payments' do
     let!(:bill) do
       create(

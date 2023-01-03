@@ -149,7 +149,7 @@ module Bills
     end
 
     def undeleted_bill_payments
-      bill.bill_payments.not_canceled.or(bill.bill_payments.canceled_by_user)
+      bill.bill_payments.not_canceled
     end
 
     def update_payment(bp, new_date:)
