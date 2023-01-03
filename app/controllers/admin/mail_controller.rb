@@ -155,6 +155,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'card_sent'
         CardMailer.sent(user: user, account: Account.first)
+      elsif params[:t] == 'card_sent_reminder'
+        CardMailer.sent_reminder(user: user, account: Account.first)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           pfm_user:
