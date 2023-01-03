@@ -37,17 +37,15 @@ class Statement < ApplicationRecord
     Team
       .active
       .with_open_accounts
-      .first
-      .accounts
-      .where('created_at <= ?', start_of_cycle.end_of_month)
+      .where('accounts.created_at <= ?', start_of_cycle.end_of_month)
       .where(
-        'closed_at is null OR closed_at >= ?',
+        'accounts.closed_at is null OR accounts.closed_at >= ?',
         start_of_cycle.beginning_of_month
       )
       .pluck(:id)
-      .map do |a_id|
+      .map do |t_id|
         Statements::GenerateJob.perform_later(
-          team_id: team.id,
+          team_id: t_id,
           month: month,
           year: year,
           skip_notifications: skip_notifications
