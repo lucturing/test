@@ -107,6 +107,7 @@ class Bill < ApplicationRecord
 
   after_save :update_bill_reserve, if: :saved_change_to_reserve_mode?
   after_save :mark_fte_seen
+  after_save :update_prediction_data, if: :saved_change_to_name?
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :active, -> { where(deleted_at: nil) }
@@ -336,5 +337,11 @@ class Bill < ApplicationRecord
       Notifications::Event::BILL_RESERVE_UPDATED,
       account_id: account_id
     )
+  end
+
+  def update_prediction_data
+    bill_payments.each do |bp|
+      bp.prediction_items.each { |pi| pi.possible_trans.update_all(name: name) }
+    end
   end
 end

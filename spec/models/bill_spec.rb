@@ -697,4 +697,35 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       end
     end
   end
+
+  describe '#update_prediction_data' do
+    let(:bill) do
+      create :bill,
+             :skip_payment_creation,
+             creator: user,
+             account: account,
+             name: 'bob'
+    end
+    let(:bill_payment) { create :bill_payment, bill: bill, account: account }
+    let(:bill_payment_2) { create :bill_payment, bill: bill, account: account }
+    let(:bill_payment_3) { create :bill_payment, bill: bill, account: account }
+
+    context 'when a bill name is updated' do
+      let(:new_name) { 'ole greg ' }
+      it 'updates the possible_tran name on prediction items associated with bill payments' do
+        bill.update(name: new_name)
+
+        bill_payment.prediction_items.each do |prediction_item|
+          prediction_item.possible_trans.each do |possible_tran|
+            expect(possible_tran.name).to eq new_name
+          end
+        end
+      end
+
+      it 'updates prediction items belonging to the bill payments when the bill name is updated' do
+        expect(bill).to receive(:update_prediction_data)
+        bill.update(name: new_name)
+      end
+    end
+  end
 end
