@@ -39,7 +39,11 @@ RSpec.describe Bills::Editor do
     end
 
     context 'when updating the day one of a monthly bill' do
+      let(:today) { Date.parse('2023-02-01') }
       let(:data) { { day_one: 31 } }
+
+      before { Timecop.freeze(today) }
+      after { Timecop.return }
 
       it 'updates the day, cancels existing payment, and issues a new one' do
         expect { subject.process }.to(
@@ -51,9 +55,7 @@ RSpec.describe Bills::Editor do
               ]
             end
             .from([day_of_month, day_of_month, nil])
-            .to(
-              [31, (Date.current + 1.month).end_of_month.day, a_kind_of(Time)]
-            )
+            .to([31, 28, a_kind_of(Time)])
         )
       end
 
