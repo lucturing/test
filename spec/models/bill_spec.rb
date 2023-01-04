@@ -75,9 +75,11 @@ RSpec.describe Bill, :include_vault_client, type: :model do
 
   describe '.enqueue_future_payment_creation' do
     include ActiveJob::TestHelper
+
     let!(:bill) do
       create(
         :bill,
+        :skip_payment_creation,
         creator: user,
         account: account,
         frequency: 'yearly',
@@ -89,6 +91,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     end
     let!(:archived_bill) do
       create :bill,
+             :skip_payment_creation,
              creator: user,
              account: account,
              frequency: 'yearly',
@@ -97,6 +100,11 @@ RSpec.describe Bill, :include_vault_client, type: :model do
              month_one: 1.day.from_now.month,
              day_one: 1.day.from_now.day,
              deleted_at: Time.current
+    end
+    let!(:bps) do
+      [bill, archived_bill].map do |b|
+        create :bill_payment, bill: b, due_date: Date.current
+      end
     end
 
     it 'enqueues payment creation jobs' do

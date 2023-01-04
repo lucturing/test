@@ -129,7 +129,7 @@ class Bill < ApplicationRecord
     all
       .active
       .joins(:bill_payments)
-      .where('bill_payments.due_date >= ?', Date.current)
+      .where(bill_payments: { due_date: Date.current })
       .pluck(:id)
       .map { |id| Bills::EnsureUpcomingPaymentsJob.perform_later(bill_id: id) }
   end
