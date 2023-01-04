@@ -287,6 +287,30 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def to_account
+    @to_account ||=
+      case to
+      when Account
+        to
+      when Subaccount, BillReserve, Goal
+        to.account
+      else
+        nil
+      end
+  end
+
+  def from_account
+    @from_account ||=
+      case from
+      when Account
+        from
+      when Subaccount, BillReserve, Goal
+        from.account
+      else
+        nil
+      end
+  end
+
   def frequency
     recurring_transfer ? recurring_transfer.frequency : 'onetime'
   end
