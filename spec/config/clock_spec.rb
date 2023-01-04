@@ -4,19 +4,25 @@ require 'clockwork/test'
 describe Clockwork do
   after(:each) { Clockwork::Test.clear! }
 
-  # @todo - revisit this.
-  # describe 'Uptime Check' do
-  #   describe 'every minute' do
-  #     (0..59).map do |min|
-  #       it "runs at *:#{min} minute" do
-  #         Timecop.freeze(Time.parse("2020-07-20 00:#{min} UTC")) do
-  #           expect(UptimeDetectorJob).to receive(:perform_later)
-  #           Clockwork::Test.run(max_ticks: 1)
-  #         end
-  #       end
-  #     end
-  #   end
-  # end
+  describe 'Ten Minute Tasks' do
+    let(:job_name) { '10 Minute Tasks' }
+
+    (0..23).map do |hr|
+      %w[00 10 20 30 40 50].map do |min|
+        it "runs at #{hr}:#{min}" do
+          Timecop.freeze(Time.parse("2023-01-03 #{hr}:#{min} UTC")) do
+            expect_any_instance_of(Maintenance::Tasks).to receive(
+              :run_ten_minutes
+            ).and_call_original
+            Clockwork::Test.run(max_ticks: 1)
+            expect(Clockwork::Test.ran_job?(job_name)).to eq true
+            expect(Clockwork::Test.times_run(job_name)).to eq 1
+            expect(Clockwork::Test.block_for(job_name).call).to eq true
+          end
+        end
+      end
+    end
+  end
 
   describe 'Hourly Maintenance Tasks' do
     let(:job_name) { 'Hourly Maintenance Tasks' }

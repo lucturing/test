@@ -13,18 +13,18 @@ module Limits
       end
 
       def applicable?
-        return false if account.first_direct_deposit_at?
-        if account.trans.credit.not_microdeposit.where(transfer_id: nil).exists?
-          return false
-        end
+        return false if account.first_direct_deposit_at? # if got dd, its good
+        return true unless account.first_credit_tran
 
-        if account.initially_funded_at? &&
-             account.initially_funded_at < 11.hours.ago
-          # 1 hour less than the job that triggers updates to this is set to run
-          return false
-        end
+        return false if account.first_credit_tran.transfer.nil? # if first credit tran isnt from a transfer, its good
 
-        true
+        return false if account.first_credit_tran.transfer&.odfi? == false # if first credit tran is from a transfer and we're not odfi - its good
+
+        # keep this timing in sync with Account#update_virtual_card_initial_limits
+        (
+          account.first_credit_tran.bank_timestamp ||
+            account.first_credit_tran.created_at
+        ) < 11.hours.ago
       end
     end
   end

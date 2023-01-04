@@ -12,6 +12,14 @@ module Cards
         .map { |id| Cards::UpdateJob.perform_later(id: id) }
     end
 
+    def self.enqueue_eligible_for_limit_update
+      Card
+        .where(updated_initial_limit_at: nil)
+        .where('update_initial_limit_at <= ?', Time.current)
+        .pluck(:id)
+        .map { |id| Cards::LimitUpdaterJob.perform_later(id: id) }
+    end
+
     def initialize(card:, user: nil)
       @card = card
       @user = user || card.user

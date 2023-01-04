@@ -19,6 +19,8 @@
 #  status                   :string           default("unactivated"), not null
 #  terminated_at            :datetime
 #  termination_reason       :string
+#  update_initial_limit_at  :datetime
+#  updated_initial_limit_at :datetime
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  account_id               :integer          not null
@@ -37,6 +39,7 @@
 #  index_cards_on_status               (status)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
 #  index_cards_on_user_id              (user_id)
+#  limit_timestamps                    (update_initial_limit_at,updated_initial_limit_at)
 #
 
 FactoryBot.define do

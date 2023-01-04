@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_01_03_191200) do
+ActiveRecord::Schema.define(version: 2023_01_03_224317) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -700,10 +700,10 @@ ActiveRecord::Schema.define(version: 2023_01_03_191200) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.boolean "eligible_joint", default: false
-    t.boolean "eligible_individual", default: false
     t.string "primary_color"
     t.string "secondary_color"
+    t.boolean "eligible_joint", default: false
+    t.boolean "eligible_individual", default: false
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -734,6 +734,8 @@ ActiveRecord::Schema.define(version: 2023_01_03_191200) do
     t.string "name"
     t.datetime "locked_by_account_at"
     t.datetime "replacement_requested_at"
+    t.datetime "update_initial_limit_at"
+    t.datetime "updated_initial_limit_at"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
@@ -742,6 +744,7 @@ ActiveRecord::Schema.define(version: 2023_01_03_191200) do
     t.index ["modality"], name: "index_cards_on_modality"
     t.index ["status"], name: "index_cards_on_status"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
+    t.index ["update_initial_limit_at", "updated_initial_limit_at"], name: "limit_timestamps"
     t.index ["user_id"], name: "index_cards_on_user_id"
   end
 

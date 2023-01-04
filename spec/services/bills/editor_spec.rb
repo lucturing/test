@@ -41,6 +41,7 @@ RSpec.describe Bills::Editor do
     context 'when updating the day one of a monthly bill' do
       let(:data) { { day_one: 31 } }
 
+      # @todo this spec flaps
       it 'updates the day, cancels existing payment, and issues a new one' do
         expect { subject.process }.to(
           change do

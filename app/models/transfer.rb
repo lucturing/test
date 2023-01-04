@@ -282,7 +282,7 @@ class Transfer < ApplicationRecord
       direction
     elsif internal_ach? || to_type == 'Counterparty'
       'debit'
-    elsif from_type == 'Counterparty'
+    elsif odfi?
       'credit'
     end
   end
@@ -406,7 +406,7 @@ class Transfer < ApplicationRecord
       if internal_book?
         'credit'
       else
-        from_type == 'Counterparty' ? 'credit' : 'debit'
+        odfi? ? 'credit' : 'debit'
       end
 
     PredictionItem.create(
@@ -433,7 +433,7 @@ class Transfer < ApplicationRecord
   end
 
   def prediction_update_params
-    amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
+    amount_type = odfi? ? 'credit' : 'debit'
     if transaction_appeared_at? || status.in?(%w[error returned])
       { expired_at: Time.current }
     elsif status == 'canceled'
@@ -459,13 +459,14 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def odfi?
+    from_type == 'Counterparty'
+  end
+
   def retryable_by_user?(user)
     return false unless eligible_for_retry?
     return false if from_internal_adjustment?
-    if from_type == 'Counterparty' &&
-         creator_id.in?(user.all_relationship_user_ids)
-      return false
-    end
+    return false if odfi? && creator_id.in?(user.all_relationship_user_ids)
 
     tp_id.nil?
   end

@@ -26,6 +26,11 @@ module Maintenance
       Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
     end
 
+    def run_ten_minutes
+      Cards::LimitUpdaterJob.perform_later
+      true
+    end
+
     def run_hourly
       if p_time.hour == DAY_ROLLOVER_HOUR
         ::Tasks::DailyRolloverJob.perform_later

@@ -19,6 +19,8 @@
 #  status                   :string           default("unactivated"), not null
 #  terminated_at            :datetime
 #  termination_reason       :string
+#  update_initial_limit_at  :datetime
+#  updated_initial_limit_at :datetime
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  account_id               :integer          not null
@@ -37,6 +39,7 @@
 #  index_cards_on_status               (status)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
 #  index_cards_on_user_id              (user_id)
+#  limit_timestamps                    (update_initial_limit_at,updated_initial_limit_at)
 #
 
 class Card < ApplicationRecord
@@ -167,5 +170,15 @@ class Card < ApplicationRecord
 
   def tp_data
     vault_client.card_api.get(id: tp_id)&.data
+  end
+
+  def update_risk_limits
+    Limits::Upserter.new(
+      limited_object: self,
+      context: LimitRestriction::RISK_UPDATED_CONTEXT
+    ).process
+    unless updated_initial_limit_at
+      update(updated_initial_limit_at: Time.current)
+    end
   end
 end

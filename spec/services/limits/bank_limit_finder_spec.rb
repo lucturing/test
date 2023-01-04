@@ -61,8 +61,9 @@ RSpec.describe Limits::BankLimitFinder do
         end
       end
 
-      context 'account funded 24+ hours ago' do
-        before { account.update(initially_funded_at: 25.hours.ago) }
+      context 'account funded with dirdep 24+ hours ago' do
+        before { account.update(first_direct_deposit_at: 25.hours.ago) }
+
         it 'returns the amount in cents of the banks limit' do
           expect(subject).to eq bank.standard_day_virtual_card_limit
         end

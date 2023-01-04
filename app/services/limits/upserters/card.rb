@@ -3,12 +3,10 @@ module Limits
     class Card < Base
       def process
         limit_type =
-          if obj.physical?
-            LimitRestriction::PHYSICAL_CARD_KEY
-          elsif obj.virtual?
+          if obj.virtual?
             LimitRestriction::VIRTUAL_CARD_KEY
           else
-            LimitRestriction::PHYSICAL_CARD_KEY # assume physical for any existing miser
+            LimitRestriction::PHYSICAL_CARD_KEY
           end
 
         LimitRestriction::CARD_VALID_PERIODS.map do |period|
