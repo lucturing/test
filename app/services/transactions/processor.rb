@@ -23,7 +23,7 @@ module Transactions
     def process
       Enricher.new(transactions: transactions, account: account).process
 
-      update_virtual_card_limit_restrictions
+      account.update_virtual_card_initial_limits
       update_account_timestamps
       trigger_webhooks
       handle_notifications
@@ -175,24 +175,6 @@ module Transactions
             api_client_id: api_client_id
           )
         end
-    end
-
-    # should 'instant' update for direct deposits,
-    # external ach pushed in, card funding (Cashapp)
-    # should delay 12 hours for Zeta as ODFI transfers
-    def update_virtual_card_limit_restrictions
-      return if account.initially_funded_at?
-      return unless transactions.credit.present?
-
-      wait_until =
-        if transactions.credit.not_microdeposit.where(transfer_id: nil).exists?
-          12.hours.from_now
-        else
-          1.minute.from_now
-        end
-      Limits::UpdateVirtualCardLimitJob
-        .set(wait_until: wait_until)
-        .perform_later(account_id: account.id)
     end
   end
 end

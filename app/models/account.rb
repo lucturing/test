@@ -763,4 +763,32 @@ class Account < ApplicationRecord
   def update_trust_level
     Accounts::TrustChecker.new(account: self).process
   end
+
+  def first_credit_tran
+    @first_credit_tran ||=
+      trans.real.credit.not_microdeposit.order(:bank_timestamp).first
+  end
+
+  def update_virtual_card_initial_limits
+    eligible_cards =
+      cards.virtual.where(
+        update_initial_limit_at: nil,
+        updated_initial_limit_at: nil
+      )
+    return unless eligible_cards.present?
+
+    return unless first_credit_tran
+
+    # keep this timing in sync with Limits::Overrides::VirtualCard#applicable?
+    eligible_cards.map do |card|
+      if first_credit_tran.transfer&.odfi?
+        card.update(
+          update_initial_limit_at:
+            (first_credit_tran.bank_timestamp || Time.current) + 12.hours
+        )
+      else
+        card.update_risk_limits
+      end
+    end
+  end
 end

@@ -59,6 +59,12 @@ RSpec.describe Limits::Sync do
         )
       end
 
+      before do
+        expect(subject).to receive(:update_response)
+          .at_least(1)
+          .times.and_return card_create_response
+      end
+
       it 'raises an error' do
         expect { subject.process }.to raise_error(
           described_class::SyncError,

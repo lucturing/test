@@ -19,6 +19,8 @@
 #  status                   :string           default("unactivated"), not null
 #  terminated_at            :datetime
 #  termination_reason       :string
+#  update_initial_limit_at  :datetime
+#  updated_initial_limit_at :datetime
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  account_id               :integer          not null
@@ -37,6 +39,7 @@
 #  index_cards_on_status               (status)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
 #  index_cards_on_user_id              (user_id)
+#  limit_timestamps                    (update_initial_limit_at,updated_initial_limit_at)
 #
 
 require 'rails_helper'
@@ -92,23 +95,16 @@ RSpec.describe Card, type: :model do
       end
 
       it 'defaults to $0 limit' do
-        account.update!(initially_funded_at: 1.hour.ago)
+        account.update!(first_direct_deposit_at: nil)
         expect { card.save }.to change { LimitRestriction.count }.from(0).to(1)
-        expect(card.limit_restrictions).to contain_exactly(
-          an_object_having_attributes(amount_in_cents: 0)
-        )
+        expect(card.limit_restrictions.first.amount_in_cents).to eq 0
       end
 
       it 'is set to bank limit if account qualifies' do
-        account.update!(initially_funded_at: 25.hours.ago)
+        account.update!(first_direct_deposit_at: 25.hours.ago)
         expect { card.save }.to change { LimitRestriction.count }.from(0).to(1)
         expect(card.limit_restrictions.last.amount_in_cents).to eq(
           account.bank.standard_day_virtual_card_limit
-        )
-        expect(card.limit_restrictions).to contain_exactly(
-          an_object_having_attributes(
-            amount_in_cents: account.bank.standard_day_physical_card_limit
-          )
         )
       end
     end
@@ -149,6 +145,35 @@ RSpec.describe Card, type: :model do
         limited_object: card
       ).and_return lu
       card.generate_limit_restriction
+    end
+  end
+
+  describe '#update_risk_limits' do
+    it 'calls the limits upserter' do
+      lu =
+        Limits::Upserter.new(
+          limited_object: card,
+          context: LimitRestriction::RISK_UPDATED_CONTEXT
+        )
+      expect(lu).to receive(:process)
+      expect(Limits::Upserter).to receive(:new).with(
+        limited_object: card,
+        context: LimitRestriction::RISK_UPDATED_CONTEXT
+      ).and_return lu
+      card.update_risk_limits
+    end
+
+    it 'sets the initial limit timestamp if not set' do
+      expect(card.updated_initial_limit_at).to eq nil
+      card.update_risk_limits
+      expect(card.reload.updated_initial_limit_at).to_not eq nil
+    end
+
+    it 'doesnt overwrite the initial limit timestamp if set' do
+      t = 1.day.ago
+      card.update(updated_initial_limit_at: t)
+      card.update_risk_limits
+      expect(card.reload.updated_initial_limit_at).to eq t
     end
   end
 end

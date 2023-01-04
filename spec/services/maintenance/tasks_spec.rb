@@ -6,6 +6,13 @@ RSpec.describe Maintenance::Tasks do
     Time.now.utc.in_time_zone('Pacific Time (US & Canada)').beginning_of_day
   end
 
+  describe '#run_ten_minutes' do
+    it 'enqueues the card limit updater' do
+      expect(Cards::LimitUpdaterJob).to receive(:perform_later)
+      subject.run_ten_minutes
+    end
+  end
+
   describe '#run_hourly' do
     context 'Transfer Processing' do
       [Maintenance::Tasks::TRANSFER_STANDARD_HOUR].map do |i|

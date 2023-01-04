@@ -124,10 +124,6 @@ module Activity
       def send_low_balances
         event = 'low_balance_update'
         low_balance_presenters.map do |p|
-          unless allow_send_for(event: 'low_balance_update', account: p.account)
-            next
-          end
-
           title = '⚠️ Low Balance Alert'
           body =
             if p.account.individual?
@@ -157,7 +153,6 @@ module Activity
       def send_low_brs
         event = 'low_bill_reserve_update'
         low_br_presenters.map do |p|
-          next unless allow_send_for(event: event, account: p.account)
           title = 'Action Recommended: Low bill reserve 🚨'
           body =
             if p.account.individual?
@@ -189,17 +184,6 @@ module Activity
       end
 
       def send_normal_update
-        normal_presenters.map do |bp|
-          Caching::Counter.new(
-            user,
-            scope: "low_balance_update_#{bp.account.id}"
-          ).reset!
-          Caching::Counter.new(
-            user,
-            scope: "low_bill_reserve_update_#{bp.account.id}"
-          ).reset!
-        end
-
         title = "#{todays_greeting} #{user.first_name}"
         body =
           if normal_presenters.one?
@@ -227,11 +211,6 @@ module Activity
             no_rollup: true,
             priority: 'high'
           ).create
-      end
-
-      def allow_send_for(event:, account:)
-        counter = Caching::Counter.new(user, scope: "#{event}_#{account.id}")
-        counter.count < 3
       end
     end
   end

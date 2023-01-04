@@ -492,4 +492,61 @@ RSpec.describe Account, type: :model do
       account.update_trust_level
     end
   end
+
+  describe '#update_virtual_card_initial_limits' do
+    it 'does nothing if the account has no virtual cards' do
+      expect(account.update_virtual_card_initial_limits).to eq nil
+    end
+
+    context 'with a virtual card' do
+      let!(:card) do
+        create(
+          :card,
+          modality: 'virtual',
+          account: account,
+          user: account.users.first
+        )
+      end
+
+      it 'does nothing if theres no transaction' do
+        expect(card.updated_initial_limit_at).to eq nil
+        account.update_virtual_card_initial_limits
+        expect(card.reload.update_initial_limit_at).to eq nil
+        expect(card.updated_initial_limit_at).to eq nil
+      end
+
+      it 'instantly triggers updating risk limits on the card if a non transfer credit trans is present as the first credit' do
+        expect(card.updated_initial_limit_at).to eq nil
+        tx = create(:tran, amount_in_cents: 10_000, account: account)
+        account.update_virtual_card_initial_limits
+        expect(card.reload.updated_initial_limit_at).to_not eq nil
+      end
+
+      it 'sets the cards limit update time to 12 hours from that initial credit if Zeta was ODFI' do
+        expect(card.update_initial_limit_at).to eq nil
+        expect(card.updated_initial_limit_at).to eq nil
+        xfer =
+          create(
+            :transfer,
+            amount_in_cents: 10_000,
+            from: create(:counterparty, creator: account.users.first),
+            to: account,
+            process_on: Date.today,
+            creator: account.users.first
+          )
+        tx =
+          create(
+            :tran,
+            amount_in_cents: 10_000,
+            account: account,
+            transfer_id: xfer.id
+          )
+        account.update_virtual_card_initial_limits
+        expect(card.reload.update_initial_limit_at).to eq (
+             tx.bank_timestamp + 12.hours
+           )
+        expect(card.updated_initial_limit_at).to eq nil
+      end
+    end
+  end
 end
