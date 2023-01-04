@@ -23,10 +23,10 @@ module Transactions
     def process
       Enricher.new(transactions: transactions, account: account).process
 
-      account.update_virtual_card_initial_limits
       update_account_timestamps
       trigger_webhooks
       handle_notifications
+      account.update_virtual_card_initial_limits
       transactions
         .where(processed_data_at: nil)
         .update_all(processed_data_at: Time.now.utc)

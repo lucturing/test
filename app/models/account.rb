@@ -787,6 +787,7 @@ class Account < ApplicationRecord
             (first_credit_tran.bank_timestamp || Time.current) + 12.hours
         )
       else
+        card.update(update_initial_limit_at: Time.current)
         card.update_risk_limits
       end
     end
