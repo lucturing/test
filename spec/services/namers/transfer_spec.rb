@@ -1,13 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Namers::Transfer do
-  let(:account) { create(:account, name: 'Betty Boop', mask: 1234) }
-  let(:other_owned_account) do
-    create(:account, owners: [user], name: user.name, mask: 5678)
-  end
-  let(:other_unowned_account) do
-    create(:account, name: 'A Stranger', mask: 9876)
-  end
+  let(:account) { create(:account, mask: 1234) }
+  let(:other_owned_account) { create(:account, owners: [user], mask: 5678) }
+  let(:other_unowned_account) { create(:account, mask: 9876) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
@@ -146,21 +142,21 @@ RSpec.describe Namers::Transfer do
           it 'returns the correct string for a recurring transfer' do
             expect(
               subject.description
-            ).to eq "#{user.first_name.possessive} monthly transfer from #{other_owned_account.name&.possessive} Zeta account"
+            ).to eq "#{user.first_name.possessive} monthly transfer from #{user.first_name.possessive} Zeta account"
           end
 
           it 'returns the correct string when theres no recurring' do
             xfer.update(recurring_transfer_id: nil)
             expect(
               subject.description
-            ).to eq "#{user.first_name.possessive} transfer from #{other_owned_account.name&.possessive} Zeta account"
+            ).to eq "#{user.first_name.possessive} transfer from #{user.first_name&.possessive} Zeta account"
           end
 
           it 'uses the correct possessive' do
             user.pfm_user.update(first_name: 'Jess')
             expect(
               subject.description
-            ).to eq "Jess' monthly transfer from #{other_owned_account.name&.possessive} Zeta account"
+            ).to eq "Jess' monthly transfer from #{user.first_name&.possessive} Zeta account"
           end
         end
 
@@ -175,21 +171,21 @@ RSpec.describe Namers::Transfer do
           it 'returns the correct string for a recurring transfer' do
             expect(
               subject.description
-            ).to eq "#{user.first_name.possessive} monthly transfer to #{account.name.possessive} Zeta account"
+            ).to eq "#{user.first_name.possessive} monthly transfer to #{account.owner_first_names.possessive} Zeta account"
           end
 
           it 'returns the correct string when theres no recurring' do
             xfer.update(recurring_transfer_id: nil)
             expect(
               subject.description
-            ).to eq "#{user.first_name.possessive} transfer to #{account.name.possessive} Zeta account"
+            ).to eq "#{user.first_name.possessive} transfer to #{account.owner_first_names.possessive} Zeta account"
           end
 
           it 'uses the correct possessive' do
             user.pfm_user.update(first_name: 'Jess')
             expect(
               subject.description
-            ).to eq "Jess' monthly transfer to #{account.name.possessive} Zeta account"
+            ).to eq "Jess' monthly transfer to #{account.owner_first_names.possessive} Zeta account"
           end
         end
       end

@@ -90,9 +90,9 @@ module Namers
       source_or_destination =
         if external_book? && has_owner_overlap?
           if credit?
-            "from #{from_account.name&.possessive || 'another'} Zeta account"
+            "from #{from_account.owner_first_names.possessive} Zeta account"
           else
-            "to #{to_account.name&.possessive || 'another'} Zeta account"
+            "to #{to_account.owner_first_names.possessive} Zeta account"
           end
         elsif external_book?
           if credit?
