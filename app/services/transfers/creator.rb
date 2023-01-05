@@ -156,11 +156,16 @@ module Transfers
         event: :wire_created
       )
 
+      url = "https://jarvis.askzeta.com/wires/show?id=#{@obj.id}"
       SlackNotifier.send(
-        "User ##{user.id} has just created a wire on Account ##{@obj.account.id} https://jarvis.askzeta.com/wires/show?id=#{
-          @obj.id
-        }",
+        "User ##{user.id} has just created a wire on Account ##{@obj.account.id} #{url}",
         eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+      )
+      Canary::Escalations::Cx.notify(
+        summary: 'New Wire created',
+        data: {
+          url: url
+        }
       )
     end
 

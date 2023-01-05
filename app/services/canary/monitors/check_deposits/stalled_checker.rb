@@ -38,7 +38,12 @@ module Canary
             issue_type: 'Check Deposit Stalled',
             message: msg
           )
-
+          Escalations::Cx.notify(
+            summary: msg,
+            data: {
+              check_ids: stalled.map(&:id)
+            }
+          )
           Escalations::Slack.notify(msg, channel: :cx)
 
           ErrorLog.create(
