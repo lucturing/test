@@ -900,6 +900,60 @@ RSpec.describe Transfer, type: :model do
     end
   end
 
+  describe '#update_from_tp' do
+    context 'for an external book' do
+      let(:other_account) { create(:account) }
+      let(:subject) do
+        create(
+          :transfer,
+          from: other_account,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_on: Date.current,
+          service: Transfer::DEFAULT_SERVICE,
+          account: account,
+          tp_id: 'abc_123'
+        )
+      end
+
+      it 'calls the appropriate updaters' do
+        expect_any_instance_of(Transfers::Updater).to receive(:process)
+        expect_any_instance_of(Accounts::Updater).to receive(:process)
+        subject.update_from_tp
+      end
+    end
+
+    context 'for an internal book' do
+      it 'returns false' do
+        expect(subject.update_from_tp).to eq false
+      end
+    end
+
+    context 'for not an external book' do
+      let(:subject) do
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_on: Date.current,
+          service: Transfer::DEFAULT_SERVICE,
+          account: account,
+          tp_id: 'abc_123'
+        )
+      end
+
+      it 'calls the appropriate updaters' do
+        expect_any_instance_of(Transfers::Updater).to receive(:process)
+        expect_any_instance_of(Accounts::Updater).to receive(:process)
+        expect(Accounts::UpdaterJob).to_not receive(:set)
+        subject.update_from_tp
+      end
+    end
+  end
+
   describe '#update_prediction_data' do
     let!(:xfer) do
       create(
