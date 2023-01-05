@@ -330,7 +330,7 @@ class Transfer < ApplicationRecord
     Accounts::Updater.new(account: account).process(force_refresh: true)
 
     # for books - have 2 delayed updates to give the data time to appear upstream
-    if book?
+    if external_book?
       [from, to].map do |obj|
         Accounts::UpdaterJob
           .set(wait_until: 30.seconds.from_now)
