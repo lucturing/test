@@ -61,11 +61,6 @@ module Types
     field :user_type, String, null: true
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
 
-    field :tp_id,
-          String,
-          null: true,
-          method: :last_person_application_external_id
-
     field :address_updated_at, String, null: true
     def address_updated_at
       @object.profile&.address_updated_at&.iso8601
