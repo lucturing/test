@@ -126,6 +126,15 @@ class Bill < ApplicationRecord
           end
         }
 
+  def self.enqueue_future_payment_creation
+    all
+      .active
+      .joins(:bill_payments)
+      .where(bill_payments: { due_date: Date.current })
+      .pluck(:id)
+      .map { |id| Bills::EnsureUpcomingPaymentsJob.perform_later(bill_id: id) }
+  end
+
   def active?
     deleted_at.nil?
   end
