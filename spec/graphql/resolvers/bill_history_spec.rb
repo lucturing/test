@@ -2,23 +2,25 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::BillHistory do
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
-  let!(:pardner) { account.users.last }
-  let(:bill) { create :bill, creator: user, account: account }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:pardner) { account.users.last }
+  let_it_be(:bill, reload: true) do
+    create :bill, creator: user, account: account
+  end
   let(:ctx) { { current_user: user } }
 
-  let!(:skipped_payment) do
+  let_it_be(:skipped_payment) do
     create :bill_payment, :skipped, due_date: 2.days.ago, bill: bill
   end
-  let!(:paid_payment) do
+  let_it_be(:paid_payment, reload: true) do
     create :bill_payment,
            :paid,
            transaction_appeared_at: 4.days.ago,
            due_date: 4.days.ago,
            bill: bill
   end
-  let!(:paid_tx) do
+  let_it_be(:paid_tx, reload: true) do
     paid_payment
       .trans
       .first
@@ -68,8 +70,8 @@ describe Resolvers::BillHistory do
       end
 
       context 'skipped bill payment & transaction in future' do
-        let!(:skipped_payment) do
-          create :bill_payment, :skipped, due_date: 3.days.from_now, bill: bill
+        let!(:future_skipped_payment) do
+          skipped_payment.tap { |p| p.update(due_date: 3.days.from_now) }
         end
         let!(:paid_tx) do
           paid_payment
