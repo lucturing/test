@@ -280,13 +280,6 @@ class Account < ApplicationRecord
     account_type == JOINT_TYPE
   end
 
-  def owner_first_names
-    @owner_first_names ||=
-      users
-        .map(&:first_name)
-        &.to_sentence(two_words_connector: ' & ', last_word_connector: ' & ')
-  end
-
   def tp_data(force_refresh: false)
     if force_refresh
       @tp_data = vault_client.account_api.get(id: tp_id)&.data
