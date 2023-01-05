@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Transfers::Disbursers::ExternalBook do
   let(:account) { create(:account) }
-  let(:account2) { create(:account, owners: [user]) }
+  let(:account2) { create(:account) }
   let(:user) { account.users.first }
   let(:goal) do
     create(:goal, creator: user, account: account, nickname: 'Mattress')
@@ -87,7 +87,7 @@ RSpec.describe Transfers::Disbursers::ExternalBook do
             release_hold_on: Date.today,
             parent: credit_tx,
             transfer: transfer,
-            name: "moved $1.00 to #{user.first_name.possessive} Zeta account",
+            name: 'moved $1.00 to Couch',
             owner: transfer.creator
           }
         )
@@ -117,7 +117,7 @@ RSpec.describe Transfers::Disbursers::ExternalBook do
             release_hold_on: Date.today,
             parent: debit_tx,
             transfer: transfer,
-            name: "moved $1.00 to #{user.first_name.possessive} Zeta account",
+            name: 'moved $1.00 to Couch',
             owner: transfer.creator
           }
         )

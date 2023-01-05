@@ -8,18 +8,14 @@ module Namers
              :status,
              :creator,
              :internal_book?,
-             :external_book?,
              :root_adjustment,
              :from_type,
              :to_type,
-             :from_account,
-             :to_account,
              :check?,
              :disbursements,
              :account_direction,
              :provider,
              to: :source
-    delegate :credit?, to: :tx, allow_nil: true
 
     def name
       if source.root_adjustment&.is_a?(InternalAdjustment)
@@ -83,28 +79,11 @@ module Namers
       return "Due #{source.due_date}" if source.is_a?(BillPayment)
       return '' if root_adjustment
 
-      creator_name = creator.first_name.possessive
-      frequency =
-        source.recurring_transfer ? " #{recurring_transfer_frequency}" : ''
-      xfer_type = check? ? 'check' : 'transfer'
-      source_or_destination =
-        if external_book? && has_owner_overlap?
-          if credit?
-            "from #{from_account.owner_first_names.possessive} Zeta account"
-          else
-            "to #{to_account.owner_first_names.possessive} Zeta account"
-          end
-        elsif external_book?
-          if credit?
-            "from an external account (***#{from_account.mask})"
-          else
-            "to an external account (***#{to_account.mask})"
-          end
-        else
-          "from #{from_name} to #{to_name}"
-        end
+      str = creator.first_name.possessive
 
-      "#{creator_name}#{frequency} #{xfer_type} #{source_or_destination}"
+      str += " #{recurring_transfer_frequency}" if source.recurring_transfer
+      str += " #{check? ? 'check' : 'transfer'} from #{from_name} to #{to_name}"
+      str
     end
 
     def recurring_transfer_frequency
@@ -143,12 +122,6 @@ module Namers
 
     def fallback_name
       "moved #{cents_to_dollars_string amount_in_cents} to #{to.nickname}"
-    end
-
-    def has_owner_overlap?
-      return false unless to_account.present? && from_account.present?
-
-      (to_account.user_ids & from_account.user_ids).length > 0
     end
   end
 end
