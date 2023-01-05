@@ -1,6 +1,6 @@
 module Cards
   class IssuanceRecorder
-    REPLACEMENT_THROTTLE_MINUTES = 3
+    REPLACEMENT_THROTTLE_MINUTES = 1
 
     attr_reader :user,
                 :account,

@@ -227,7 +227,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(subject.errors).to eq [
              {
                user:
-                 'Too many cards issued for this user in the last 3 minutes.'
+                 'Too many cards issued for this user in the last 1 minutes.'
              }
            ]
       end
