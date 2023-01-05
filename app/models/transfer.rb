@@ -325,7 +325,20 @@ class Transfer < ApplicationRecord
   def update_from_tp
     return false unless tp_id
     Transfers::Updater.new(transfer: self).process
+
+    # update the current processable account now
     Accounts::Updater.new(account: account).process(force_refresh: true)
+
+    # for books - have 2 delayed updates to give the data time to appear upstream
+    if book?
+      [from, to].map do |obj|
+        Accounts::UpdaterJob
+          .set(wait_until: 30.seconds.from_now)
+          .perform_later(
+            account_id: obj.is_a?(Account) ? obj.id : obj.account.id
+          )
+      end
+    end
   end
 
   def enqueue
