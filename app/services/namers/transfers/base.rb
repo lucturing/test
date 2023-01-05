@@ -15,6 +15,10 @@ module Namers
                :root_adjustment,
                :account_direction,
                :status,
+               :from,
+               :from_account,
+               :to_account,
+               :external_book?,
                to: :transfer
 
       def initialize(transfer:, tx: nil)
@@ -30,6 +34,12 @@ module Namers
         elsif account_direction == 'credit'
           DIRECTIONS[:incoming]
         end
+      end
+
+      def has_owner_overlap?
+        return false unless to_account.present? && from_account.present?
+
+        (to_account.user_ids & from_account.user_ids).length > 0
       end
     end
   end
