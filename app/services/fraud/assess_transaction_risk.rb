@@ -7,6 +7,8 @@ module Fraud
     end
 
     def eligible?
+      return false # disabled 1/5/2023
+
       # TX has a hold from an attempted card purchase
       # Card ID is required for Sardine submission
       tran_event&.hold? && tx&.external_trace_id.present? &&

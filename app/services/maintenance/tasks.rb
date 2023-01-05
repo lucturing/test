@@ -162,12 +162,14 @@ module Maintenance
       if p_time.day == ENGAGEMENT_CALC_DAY
         Engagement::BankProfileUpdaterJob.perform_later
       end
-      if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
-        Fraud::CounterpartySyncJob.perform_later
-      end
-      if ENV['SARDINE_USER_SYNC_ENABLED'] == 'true'
-        Fraud::SubmitOnboardingDataJob.perform_later
-      end
+
+      # disabled 1/5/2023
+      # if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
+      #   Fraud::CounterpartySyncJob.perform_later
+      # end
+      # if ENV['SARDINE_USER_SYNC_ENABLED'] == 'true'
+      #   Fraud::SubmitOnboardingDataJob.perform_later
+      # end
       Fraud::ScreeningSyncJob.perform_later
       Referrals::PayoutJob.perform_later
       Referrals::ExpirationJob.perform_later

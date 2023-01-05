@@ -2,6 +2,7 @@ module Fraud
   class CounterpartySync
     class << self
       def enqueue_pending
+        return true # disabled 1/5/2023
         Counterparty
           .plaid
           .where(sardine_initially_synced_at: nil)
@@ -19,6 +20,7 @@ module Fraud
     end
 
     def process
+      return true # disabled 1/5/2023
       return unless counterparty.plaid?
 
       unless counterparty.external_keys.present?

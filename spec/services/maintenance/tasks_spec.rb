@@ -312,7 +312,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Accounts::RiskUpdaterJob).to receive(:perform_later)
       expect(Banks::FeatureGateUpdaterJob).to receive(:perform_later)
 
-      # TODO: Uncomment once the ENV var flags are removed
+      # disabled 1/5/2023
       # expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
       # expect(Fraud::CounterpartySyncJob).to receive(:perform_later)
       expect(Fraud::ScreeningSyncJob).to receive(:perform_later)

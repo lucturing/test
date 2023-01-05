@@ -10,6 +10,7 @@ module Fraud
     end
 
     def eligible?
+      return false # disabled 1/5/2023
       transfer.direction == 'debit' && transfer.from.is_a?(Counterparty) &&
         transfer.from.payment_method == 'ach' && transfer.status != 'canceled'
     end

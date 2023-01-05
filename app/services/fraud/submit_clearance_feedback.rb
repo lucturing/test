@@ -7,6 +7,8 @@ module Fraud
     end
 
     def eligible?
+      return false # disabled for all 1/5/2023
+
       # TX is a hold release from a prior auth
       tran_event&.release? && tx&.external_trace_id.present?
     end

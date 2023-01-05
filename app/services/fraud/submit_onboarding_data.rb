@@ -6,6 +6,7 @@ module Fraud
     end
 
     def process
+      return true # disabled 1/5/2023
       if user.profile.ssn_token.blank?
         ErrorLog.create(
           location: "#{self.class}#process",

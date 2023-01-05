@@ -8,6 +8,7 @@ module Fraud
     end
 
     def process
+      return true # disabled 1/5/2023
       return false unless transfer.present?
 
       response =

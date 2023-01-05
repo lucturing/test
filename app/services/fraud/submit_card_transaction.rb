@@ -6,6 +6,8 @@ module Fraud
     end
 
     def process
+      return true # disabled 1/5/2023
+
       # @anna this fails constantly on preprod and is choking things up
       return true if ENV['SERVER_ENV'] == 'preprod'
       return false unless tx.present?
