@@ -17,6 +17,8 @@
 #  network                  :string
 #  network_created_at       :datetime
 #  owner_notified_at        :datetime
+#  pan_entry_mode           :string
+#  pin_present              :boolean
 #  processor                :string
 #  skip_fees                :boolean          default(FALSE), not null
 #  status                   :string           not null
@@ -86,6 +88,7 @@ class CardEvent < ApplicationRecord
   belongs_to :card, optional: true
   has_one :user, through: :card
   has_many :internal_adjustments, as: :source
+  has_many :raw_card_events
 
   alias_attribute :original_name, :clean_name
 

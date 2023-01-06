@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_01_03_224317) do
+ActiveRecord::Schema.define(version: 2023_01_06_220757) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -665,6 +665,8 @@ ActiveRecord::Schema.define(version: 2023_01_03_224317) do
     t.datetime "enriched_at"
     t.string "eligible_fee_type", default: "none", null: false
     t.boolean "skip_fees", default: false, null: false
+    t.boolean "pin_present"
+    t.string "pan_entry_mode"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["eligible_fee_type"], name: "index_card_events_on_eligible_fee_type"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
@@ -1873,6 +1875,14 @@ ActiveRecord::Schema.define(version: 2023_01_03_224317) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["title"], name: "index_quotes_on_title", unique: true
+  end
+
+  create_table "raw_card_events", force: :cascade do |t|
+    t.bigint "card_event_id"
+    t.jsonb "raw_response"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["card_event_id"], name: "index_raw_card_events_on_card_event_id"
   end
 
   create_table "recurring_transfers", force: :cascade do |t|
