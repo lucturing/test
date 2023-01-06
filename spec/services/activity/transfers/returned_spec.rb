@@ -2,17 +2,17 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::Returned do
-  let(:user_team) { account.team }
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
-  let(:partner) { account.users.last }
-  let!(:relationship) do
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user_team) { account.team }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
+  let_it_be(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
 
-  let(:counterparty) { create(:counterparty, creator: user) }
+  let_it_be(:counterparty) { create(:counterparty, creator: user) }
 
-  let(:transfer) do
+  let_it_be(:transfer) do
     create(
       :transfer,
       from: counterparty,

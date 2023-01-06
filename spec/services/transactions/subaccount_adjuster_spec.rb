@@ -1,11 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Transactions::SubaccountAdjuster do
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
-  let(:tx) { create(:tran, account: account) }
-  let!(:goal) { create(:goal, account: account, creator: user) }
-  let!(:bill_reserve) { create(:bill_reserve, account: account, creator: user) }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:tx) { create(:tran, account: account) }
+  let_it_be(:goal) { create(:goal, account: account, creator: user) }
+  let_it_be(:bill_reserve) do
+    create(:bill_reserve, account: account, creator: user)
+  end
 
   let(:subject) { described_class.new(tx: tx, subaccount: goal) }
 

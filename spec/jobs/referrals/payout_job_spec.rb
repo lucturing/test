@@ -4,19 +4,21 @@ RSpec.describe Referrals::PayoutJob, type: :job do
   include ActiveJob::TestHelper
   let(:log_id) { nil }
 
-  let!(:process_today) do
+  let_it_be(:process_today) do
     create :referral_log, :converted_full, process_on: Date.current
   end
-  let!(:also_process_today) do
+  let_it_be(:also_process_today) do
     create :referral_log, :converted_full, process_on: Date.current
   end
-  let!(:process_yesterday) do
+  let_it_be(:process_yesterday) do
     create :referral_log, :converted_full, process_on: 1.day.ago
   end
-  let!(:processed) do
+  let_it_be(:processed) do
     create :referral_log, :converted_full, :processed, process_on: Date.current
   end
-  let!(:invalid) { create :referral_log, :invalid, process_on: Date.current }
+  let_it_be(:invalid) do
+    create :referral_log, :invalid, process_on: Date.current
+  end
 
   subject(:job) { described_class.new(referral_log_id: log_id) }
   before { clear_enqueued_jobs }
