@@ -27,6 +27,7 @@ require 'factory_bot'
 require 'graphql_helpers'
 require 'test_prof/recipes/rspec/before_all'
 require 'test_prof/recipes/rspec/let_it_be'
+require 'test_prof/recipes/rspec/factory_default'
 
 Dir["#{Rails.root}/spec/support/type_mutators/*.rb"].map { |f| require f }
 
@@ -90,3 +91,4 @@ TestProf::BeforeAll.configure do |config|
   config.after(:begin) { PfmBase.connection.begin_transaction(joinable: false) }
   config.before(:rollback) { PfmBase.connection.rollback_transaction }
 end
+TestProf::FactoryDefault.configure { |config| config.preserve_traits = true }

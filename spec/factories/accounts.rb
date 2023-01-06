@@ -97,6 +97,7 @@ FactoryBot.define do
       owners { [] }
       include_tp_owner_ids { false }
     end
+    name { users.first&.name }
     sequence :tp_id do |n|
       "tp_#{n}"
     end

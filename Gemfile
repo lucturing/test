@@ -92,7 +92,7 @@ end
 
 group :test do
   gem 'database_cleaner'
-  gem 'test-prof', '~> 1.0'
+  gem 'test-prof', '~> 1.1'
 end
 
 group :production do

@@ -1,15 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Bills::ReserveTargets do
-  let(:reserve_window_days) { 30 }
-  let(:account) do
+  let_it_be(:reserve_window_days) { 30 }
+  let_it_be(:account) do
     create(:account, bill_reserve_window_days: reserve_window_days)
   end
-  let!(:user) { account.users.first }
-  let(:partner) { account.users.last }
-  let(:cp) { create :counterparty, :ach, creator: user }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
+  let_it_be(:cp) { create :counterparty, :ach, creator: user }
 
-  let!(:smart_monthly) do
+  let_it_be(:smart_monthly) do
     create(
       :bill,
       account: account,
@@ -22,7 +22,7 @@ RSpec.describe Bills::ReserveTargets do
     )
   end
 
-  let!(:smart_weekly) do
+  let_it_be(:smart_weekly) do
     create(
       :bill,
       account: account,
@@ -35,7 +35,7 @@ RSpec.describe Bills::ReserveTargets do
     )
   end
 
-  let!(:manual_monthly) do
+  let_it_be(:manual_monthly) do
     create(
       :bill,
       account: account,
@@ -48,7 +48,7 @@ RSpec.describe Bills::ReserveTargets do
     )
   end
 
-  let!(:manual_later_quarterly) do
+  let_it_be(:manual_later_quarterly) do
     create(
       :bill,
       account: account,
@@ -61,7 +61,7 @@ RSpec.describe Bills::ReserveTargets do
     )
   end
 
-  let!(:monthly_br) do
+  let_it_be(:monthly_br) do
     manual_monthly.bill_reserve.tap do |br|
       create(
         :ledger_item,
@@ -72,7 +72,7 @@ RSpec.describe Bills::ReserveTargets do
       )
     end
   end
-  let!(:quarterly_br) do
+  let_it_be(:quarterly_br) do
     manual_later_quarterly.bill_reserve.tap do |br|
       create(
         :ledger_item,
