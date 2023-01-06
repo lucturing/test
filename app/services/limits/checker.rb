@@ -36,6 +36,7 @@ module Limits
     end
 
     def validate
+      return if limit_type.in?(LimitRestriction::UNLIMITED_LIMIT_TYPES)
       if limit_type.to_s.in?(LimitRestriction::LIMITED_LIMIT_TYPES)
         send("validate_#{limit_type}")
       else

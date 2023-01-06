@@ -57,7 +57,8 @@ module Mutations
           )
         end
 
-        unless xfer.internal_book? || xfer.bypass_ach_limit
+        unless xfer.internal_book? || xfer.external_book? ||
+                 xfer.bypass_ach_limit
           checker =
             Limits::Checker.new(
               from: xfer.from,
