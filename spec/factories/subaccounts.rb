@@ -58,6 +58,7 @@ FactoryBot.define do
     factory :goal, class: 'Goal' do
       transient { user_ids { [] } }
       nickname { 'New Goal' }
+      autosave_after_completed { true }
 
       after(:build) do |g, evaluator|
         if evaluator.user_ids.present?
