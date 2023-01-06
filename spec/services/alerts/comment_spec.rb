@@ -2,34 +2,41 @@ require 'rails_helper'
 require 'support/shared_examples/an_alert_state_modifer'
 
 RSpec.describe Alerts::Comment do
-  let!(:user) do
+  let_it_be(:user) do
     create(
       :user,
       :with_partner,
       pfm_user: create(:pfm_user, first_name: 'Dave')
     )
   end
-  let!(:partner) { user.partner }
-  let!(:conversation) { create(:conversation, subject: 'Family Goal') }
-  let!(:user_convo) do
+  let_it_be(:partner) { user.partner }
+  let_it_be(:conversation) { create(:conversation, subject: 'Family Goal') }
+  let_it_be(:user_convo) do
     create(:user_conversation, conversation: conversation, user: user)
   end
-  let!(:partner_convo) do
+  let_it_be(:partner_convo) do
     create(:user_conversation, conversation: conversation, user: partner)
   end
-  let!(:comment) do
+  let_it_be(:comment) do
     create(
       :comment,
-      conversation: conversation, creator: user, body: 'I made dis'
+      conversation: conversation,
+      creator: user,
+      body: 'I made dis'
     )
   end
-  let!(:event) do
+  let_it_be(:event) do
     ActivityEvent.create(
-      user: partner, event: 'new_comment', meta: { id: comment.id, async: true }
+      user: partner,
+      event: 'new_comment',
+      meta: {
+        id: comment.id,
+        async: true
+      }
     )
   end
 
-  let(:meta) { event.meta }
+  let_it_be(:meta) { event.meta }
 
   it_behaves_like 'an alert state modifier', :dismiss do
     let(:timestamp_field) { :dismissed_at }
@@ -53,21 +60,25 @@ RSpec.describe Alerts::Comment do
     end
 
     context 'this is an admin alert' do
-      let!(:conversation) { create(:conversation, subject: 'Your faces') }
-
-      let(:admin) { create :admin }
-      let!(:comment) do
+      let_it_be(:conversation) { create(:conversation, subject: 'Your faces') }
+      let_it_be(:admin) { create :admin }
+      let_it_be(:comment) do
         create(
           :comment,
-          conversation: conversation, creator: admin, body: 'I made dis'
+          conversation: conversation,
+          creator: admin,
+          body: 'I made dis'
         )
       end
 
-      let!(:event) do
+      let_it_be(:event) do
         ActivityEvent.create(
           user: partner,
           event: 'new_admin_comment',
-          meta: { id: comment.id, async: true }
+          meta: {
+            id: comment.id,
+            async: true
+          }
         )
       end
 
@@ -89,10 +100,12 @@ RSpec.describe Alerts::Comment do
       end
 
       context 'multiple messages' do
-        let!(:another_comment) do
+        let_it_be(:another_comment) do
           create(
             :comment,
-            conversation: conversation, creator: admin, body: 'Another note'
+            conversation: conversation,
+            creator: admin,
+            body: 'Another note'
           )
         end
 
@@ -131,7 +144,7 @@ RSpec.describe Alerts::Comment do
     end
 
     context 'an alert for this conversation exists for today' do
-      let!(:existing) do
+      let_it_be(:existing) do
         create :alert,
                :actionable,
                title: 'lol',
@@ -153,14 +166,17 @@ RSpec.describe Alerts::Comment do
 
       it 'updates the alert for the user and clears action timestamps' do
         expect { subject.create_or_update }.to change {
-          existing.reload.slice(
-            :title,
-            :subtitle,
-            :dismissed_at,
-            :actioned_at,
-            :deleted_at,
-            :read_at
-          ).symbolize_keys
+          existing
+            .reload
+            .slice(
+              :title,
+              :subtitle,
+              :dismissed_at,
+              :actioned_at,
+              :deleted_at,
+              :read_at
+            )
+            .symbolize_keys
         }.to(
           {
             title: 'New 💌 from Dave',
@@ -174,21 +190,25 @@ RSpec.describe Alerts::Comment do
       end
 
       context 'multiple messages are unread' do
-        let!(:read_receipt) do
+        let_it_be(:read_receipt) do
           create(:comment_read_receipt, comment: comment, user: partner)
         end
-        let!(:partner_comment) do
+        let_it_be(:partner_comment) do
           create(
             :comment,
-            conversation: conversation, creator: partner, body: 'Lol k'
+            conversation: conversation,
+            creator: partner,
+            body: 'Lol k'
           )
         end
 
-        let!(:new_comments) do
+        let_it_be(:new_comments) do
           create_list(
             :comment,
             2,
-            conversation: conversation, creator: user, body: 'Also, I lurve u'
+            conversation: conversation,
+            creator: user,
+            body: 'Also, I lurve u'
           )
         end
 
@@ -206,7 +226,7 @@ RSpec.describe Alerts::Comment do
     end
 
     context 'an alert for this conversation exists for a past date' do
-      let!(:existing) do
+      let_it_be(:existing) do
         create :alert,
                :actionable,
                title: 'lol',
