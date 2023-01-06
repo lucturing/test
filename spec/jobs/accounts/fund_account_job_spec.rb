@@ -3,23 +3,23 @@ require 'rails_helper'
 RSpec.describe Accounts::FundAccountJob, type: :job do
   include ActiveJob::TestHelper
 
-  let(:two_days_ago) { 2.days.ago.beginning_of_day }
-  let(:five_days_ago) { 5.days.ago.beginning_of_day }
-  let(:twelve_days_ago) { 12.days.ago.beginning_of_day }
+  let_it_be(:two_days_ago) { 2.days.ago.beginning_of_day }
+  let_it_be(:five_days_ago) { 5.days.ago.beginning_of_day }
+  let_it_be(:twelve_days_ago) { 12.days.ago.beginning_of_day }
 
-  let!(:unfunded_two_day) do
+  let_it_be(:unfunded_two_day) do
     create(:account, created_at: two_days_ago, initially_funded_at: nil)
   end
 
-  let!(:unfunded_five_day) do
+  let_it_be(:unfunded_five_day) do
     create(:account, created_at: five_days_ago, initially_funded_at: nil)
   end
 
-  let!(:unfunded_twelve_day) do
+  let_it_be(:unfunded_twelve_day) do
     create(:account, created_at: twelve_days_ago, initially_funded_at: nil)
   end
 
-  let!(:funded_two_day) do
+  let_it_be(:funded_two_day) do
     create(
       :account,
       created_at: two_days_ago,
@@ -27,7 +27,7 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
     )
   end
 
-  let!(:funded_five_day) do
+  let_it_be(:funded_five_day) do
     create(
       :account,
       created_at: five_days_ago,
@@ -35,7 +35,7 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
     )
   end
 
-  let!(:funded_twelve_day) do
+  let_it_be(:funded_twelve_day) do
     create(
       :account,
       created_at: twelve_days_ago,
@@ -43,19 +43,19 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
     )
   end
 
-  let!(:unfunded_two_day_with_xfer) do
+  let_it_be(:unfunded_two_day_with_xfer) do
     create(:account, created_at: two_days_ago, initially_funded_at: nil)
   end
 
-  let!(:unfunded_five_day_with_xfer) do
+  let_it_be(:unfunded_five_day_with_xfer) do
     create(:account, created_at: five_days_ago, initially_funded_at: nil)
   end
 
-  let!(:unfunded_twelve_day_with_xfer) do
+  let_it_be(:unfunded_twelve_day_with_xfer) do
     create(:account, created_at: twelve_days_ago, initially_funded_at: nil)
   end
 
-  let!(:two_day_transfer) do
+  let_it_be(:two_day_transfer) do
     create(
       :transfer,
       creator: unfunded_two_day_with_xfer.users.first,
@@ -66,7 +66,7 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
     )
   end
 
-  let!(:five_day_transfer) do
+  let_it_be(:five_day_transfer) do
     create(
       :transfer,
       creator: unfunded_five_day_with_xfer.users.first,
@@ -77,7 +77,7 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
     )
   end
 
-  let!(:twelve_day_transfer) do
+  let_it_be(:twelve_day_transfer) do
     create(
       :transfer,
       creator: unfunded_twelve_day_with_xfer.users.first,

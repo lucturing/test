@@ -70,7 +70,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
   let!(:bp) { bill.bill_payments.first }
 
   describe '.enqueue_eligible_for_processing' do
-    before { bp.update(status: 'pending', due_date: Date.today) }
+    before { bp.update(status: 'pending', payable: true, due_date: Date.today) }
 
     it 'enqueues a job for eligible bill payments' do
       expect(BillPayments::ProcessorJob).to receive(:perform_later).with(

@@ -2,15 +2,16 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateComment do
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
-  let!(:partner) { account.users.last }
-  let!(:relationship) do
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
+  let_it_be(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
+  let_it_be(:source) { create(:tran, account: account) }
+
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:source) { create(:tran, account: account) }
   let(:args) do
     {
       source_id: source.id,

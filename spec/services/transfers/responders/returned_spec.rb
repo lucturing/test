@@ -1,14 +1,14 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Responders::Returned do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
-  let(:user) { account.users.second }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:user) { account.users.second }
 
-  let(:counterparty) do
+  let_it_be(:counterparty) do
     create(:counterparty, creator: user, name: 'Bank of Kev')
   end
-  let!(:transfer) do
+  let_it_be(:transfer, reload: true) do
     create(
       :transfer,
       creator: user,
@@ -31,7 +31,7 @@ RSpec.describe Transfers::Responders::Returned do
 
   describe '#process' do
     context 'with a recurring transfer' do
-      let(:rt) do
+      let_it_be(:rt) do
         create(
           :recurring_transfer,
           from: counterparty,
@@ -106,9 +106,9 @@ RSpec.describe Transfers::Responders::Returned do
     end
 
     context 'when the transfer has disbursements that led to child transactions' do
-      let(:goal) { create(:goal, account: account, creator: user) }
-      let(:parent) { create(:tran, account: account, transfer: transfer) }
-      let!(:child) do
+      let_it_be(:goal) { create(:goal, account: account, creator: user) }
+      let_it_be(:parent) { create(:tran, account: account, transfer: transfer) }
+      let_it_be(:child) do
         create(
           :tran,
           account: account,

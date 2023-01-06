@@ -170,7 +170,7 @@ RSpec.describe Card, type: :model do
     end
 
     it 'doesnt overwrite the initial limit timestamp if set' do
-      t = 1.day.ago
+      t = 1.day.ago.beginning_of_minute
       card.update(updated_initial_limit_at: t)
       card.update_risk_limits
       expect(card.reload.updated_initial_limit_at).to eq t

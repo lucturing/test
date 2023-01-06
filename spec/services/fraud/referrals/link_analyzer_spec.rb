@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Fraud::Referrals::LinkAnalyzer do
-  let(:link) { create :referral_link }
+  let_it_be(:link, reload: true) { create :referral_link }
   subject { described_class.new(link) }
 
   describe '#process' do
@@ -13,7 +13,7 @@ RSpec.describe Fraud::Referrals::LinkAnalyzer do
 
     context 'impressions' do
       context 'when more than 10 impressions have been made in the last 24 hours' do
-        let!(:recent_impressions) do
+        let_it_be(:recent_impressions) do
           create_list :referral_log, 11, referral_link: link
         end
 
@@ -36,11 +36,11 @@ RSpec.describe Fraud::Referrals::LinkAnalyzer do
       end
 
       context 'when more than 10 impressions have been made over a longer time span' do
-        let!(:recent_impressions) do
+        let_it_be(:recent_impressions) do
           create_list :referral_log, 10, referral_link: link
         end
 
-        let!(:older_impression) do
+        let_it_be(:older_impression) do
           create :referral_log, referral_link: link, created_at: 30.hours.ago
         end
 
@@ -55,7 +55,7 @@ RSpec.describe Fraud::Referrals::LinkAnalyzer do
 
     context 'conversions' do
       context 'with less than or exactly 3 conversions' do
-        let!(:conversions) do
+        let_it_be(:conversions) do
           create_list :referral_log, 3, :converted, referral_link: link
         end
 
@@ -68,7 +68,7 @@ RSpec.describe Fraud::Referrals::LinkAnalyzer do
       end
 
       context 'when more than 3 conversions have been made for the first time' do
-        let!(:conversions) do
+        let_it_be(:conversions) do
           create_list :referral_log, 4, :converted, referral_link: link
         end
 
@@ -91,7 +91,7 @@ RSpec.describe Fraud::Referrals::LinkAnalyzer do
       end
 
       context 'when more than 3 conversions have been made, but only 2 since last snooze' do
-        let!(:pre_snooze_conversions) do
+        let_it_be(:pre_snooze_conversions) do
           create_list :referral_log,
                       4,
                       :converted,
@@ -99,7 +99,7 @@ RSpec.describe Fraud::Referrals::LinkAnalyzer do
                       referral_link: link
         end
 
-        let!(:post_snooze_conversions) do
+        let_it_be(:post_snooze_conversions) do
           create_list :referral_log, 2, :converted, referral_link: link
         end
 
@@ -116,7 +116,7 @@ RSpec.describe Fraud::Referrals::LinkAnalyzer do
       end
 
       context 'when more than 3 conversions have been made, including 4 since last snooze' do
-        let!(:pre_snooze_conversions) do
+        let_it_be(:pre_snooze_conversions) do
           create_list :referral_log,
                       4,
                       :converted,
@@ -124,7 +124,7 @@ RSpec.describe Fraud::Referrals::LinkAnalyzer do
                       referral_link: link
         end
 
-        let!(:post_snooze_conversions) do
+        let_it_be(:post_snooze_conversions) do
           create_list :referral_log, 4, :converted, referral_link: link
         end
 

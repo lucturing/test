@@ -1,14 +1,20 @@
 require 'rails_helper'
 
 RSpec.describe Transactions::StatusTimeline::Deriver do
-  let(:account) { create :account }
+  let_it_be(:account) { create :account }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:card) { create(:card, user: user, account: account) }
+  let_it_be(:ach_counterparty) { create(:counterparty, :ach, creator: user) }
+  let_it_be(:wire_counterparty) { create(:counterparty, :wire, creator: user) }
+  let_it_be(:check_counterparty) do
+    create(:counterparty, :check, creator: user)
+  end
+
   describe '#timeline' do
     subject { described_class.new(tran: tran) }
 
     context 'with a pending card transaction' do
-      let(:tran) do
-        create :tran, :pending_card, owner: create(:user), card: create(:card)
-      end
+      let(:tran) { create :tran, :pending_card, owner: user, card: card }
 
       it 'contains the correct status line item' do
         expect(subject.timeline).to contain_exactly(
@@ -59,8 +65,8 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
       let(:tran) do
         create :tran,
                :posted_card,
-               owner: create(:user),
-               card: create(:card, :virtual),
+               owner: user,
+               card: card.tap { |c| c.update(modality: :virtual) },
                amount_in_cents: 300_25
       end
 
@@ -90,7 +96,8 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
                  transfer:
                    create(
                      :transfer,
-                     :ach_debit,
+                     to: ach_counterparty,
+                     from: account,
                      account: account,
                      processed_at: Time.current.beginning_of_minute
                    )
@@ -121,7 +128,8 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
                  transfer:
                    create(
                      :transfer,
-                     :ach_credit,
+                     from: ach_counterparty,
+                     to: account,
                      account: account,
                      processed_at: Time.current.beginning_of_minute
                    )
@@ -152,8 +160,9 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
                  transfer:
                    create(
                      :transfer,
-                     :ach_credit,
                      :paysomeone,
+                     to: ach_counterparty,
+                     from: account,
                      account: account,
                      processed_at: Time.current.beginning_of_minute
                    )
@@ -183,8 +192,9 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
                  transfer:
                    create(
                      :transfer,
-                     :check,
                      :paysomeone,
+                     to: check_counterparty,
+                     from: account,
                      account: account,
                      processed_at: Time.current.beginning_of_minute
                    )

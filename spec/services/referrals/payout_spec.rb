@@ -1,18 +1,20 @@
 require 'rails_helper'
 
 RSpec.describe Referrals::Payout do
-  let(:referrer) { create :user, :with_account }
-  let(:referrer_account) { referrer.accounts.last }
-  let(:referred) { create :user, :with_account }
-  let(:referred_account) { referred.accounts.last }
-  let(:offer) do
+  let_it_be(:referrer) { create :user, :with_account }
+  let_it_be(:referrer_account) { referrer.accounts.last }
+  let_it_be(:referred) { create :user, :with_account }
+  let_it_be(:referred_account) { referred.accounts.last }
+  let_it_be(:offer) do
     create :referral_offer,
            max_referrer_payout_in_cents: 100_00,
            referrer_payout_in_cents: 25_00,
            referred_payout_in_cents: 10_00
   end
-  let(:link) { create :referral_link, referral_offer: offer, owner: referrer }
-  let(:log) do
+  let_it_be(:link) do
+    create :referral_link, referral_offer: offer, owner: referrer
+  end
+  let_it_be(:log) do
     create :referral_log,
            referral_link: link,
            referred_user: referred,
@@ -22,7 +24,9 @@ RSpec.describe Referrals::Payout do
            converted_full_at: Time.current
   end
 
-  let!(:fees_account) { create :internal_account, key: 'funding-book-mirror' }
+  let_it_be(:fees_account) do
+    create :internal_account, key: 'funding-book-mirror'
+  end
 
   subject { described_class.new(referral_log: log) }
 
@@ -89,9 +93,7 @@ RSpec.describe Referrals::Payout do
     end
 
     context 'affiliate' do
-      let(:link) do
-        create :referral_link, referral_offer: offer, owner: create(:affiliate)
-      end
+      before { link.update(owner: create(:affiliate)) }
 
       it 'does not attempt to make a payout to referrer' do
         expect { subject.process }.to_not(

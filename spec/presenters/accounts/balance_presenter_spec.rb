@@ -1,10 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::BalancePresenter do
-  let(:account) { create(:account, bill_reserve_window_days: 14) }
-  let(:user) { account.users.first }
-  let(:counterparty) { create :counterparty, :ach, creator: user }
-  let(:goal) do
+  let_it_be(:account) { create(:account, bill_reserve_window_days: 14) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:counterparty) { create :counterparty, :ach, creator: user }
+  let_it_be(:goal) do
     create(
       :goal,
       account: account,
@@ -12,7 +12,7 @@ RSpec.describe Accounts::BalancePresenter do
       creator: account.users.first
     )
   end
-  let(:goal2) do
+  let_it_be(:goal2) do
     create(
       :goal,
       account: account,
@@ -20,7 +20,7 @@ RSpec.describe Accounts::BalancePresenter do
       creator: account.users.first
     )
   end
-  let(:bill) do
+  let_it_be(:bill) do
     create(
       :bill,
       :autopay,
@@ -32,7 +32,7 @@ RSpec.describe Accounts::BalancePresenter do
       reserve_mode: 'smart'
     )
   end
-  let(:manual_bill) do
+  let_it_be(:manual_bill) do
     create(
       :bill,
       :autopay,
@@ -44,7 +44,7 @@ RSpec.describe Accounts::BalancePresenter do
       reserve_mode: 'manual'
     )
   end
-  let!(:bill_reserve) do
+  let_it_be(:bill_reserve) do
     manual_bill.bill_reserve.tap do |br|
       create(
         :ledger_item,
@@ -55,7 +55,7 @@ RSpec.describe Accounts::BalancePresenter do
       )
     end
   end
-  let!(:upcoming_bp) do
+  let_it_be(:upcoming_bp) do
     create(
       :bill_payment,
       account: account,
@@ -64,7 +64,7 @@ RSpec.describe Accounts::BalancePresenter do
       bill: bill
     )
   end
-  let!(:upcoming_manual_bp) do
+  let_it_be(:upcoming_manual_bp) do
     create(
       :bill_payment,
       account: account,
@@ -73,7 +73,7 @@ RSpec.describe Accounts::BalancePresenter do
       bill: manual_bill
     )
   end
-  let!(:paid_in_range_bp) do
+  let_it_be(:paid_in_range_bp) do
     create(
       :bill_payment,
       :paid,
@@ -85,7 +85,7 @@ RSpec.describe Accounts::BalancePresenter do
     )
   end
 
-  let!(:out_of_range_unpaid_bp) do
+  let_it_be(:out_of_range_unpaid_bp) do
     create(
       :bill_payment,
       account: account,

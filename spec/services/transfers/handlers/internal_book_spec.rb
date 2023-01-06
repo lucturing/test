@@ -1,18 +1,18 @@
 require 'rails_helper'
 
-RSpec.describe Transfers::Handlers::InternalBook do
-  let(:account) { create(:account, name: 'Mattress') }
-  let(:user) { account.users.first }
-  let(:partner) { account.users.last }
-  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
-  let(:goal) do
+RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
+  let_it_be(:account) { create(:account, name: 'Mattress') }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
+  let_it_be(:rel) { Relationship.create_couple(user: user, partner: partner) }
+  let_it_be(:goal, reload: true) do
     create(:goal, creator: user, account: account, nickname: 'Cave')
   end
-  let(:goal2) do
+  let_it_be(:goal2, reload: true) do
     create(:goal, creator: user, account: account, nickname: 'House')
   end
 
-  let(:g_to_a) do
+  let_it_be(:g_to_a, reload: true) do
     create(
       :transfer,
       from: goal,
@@ -21,7 +21,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
       amount_in_cents: 10_000
     )
   end
-  let(:a_to_g) do
+  let_it_be(:a_to_g, reload: true) do
     create(
       :transfer,
       from: account,
@@ -31,7 +31,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
     )
   end
 
-  let(:g_to_g) do
+  let_it_be(:g_to_g, reload: true) do
     create(
       :transfer,
       from: goal,
@@ -65,7 +65,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
       end
 
       it 'raises an error if the goal has insufficient funds' do
-        goal.ledger_items.last.destroy
+        goal.ledger_items.map(&:destroy)
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
           'Cave balance is $0.00, and not enough for this transfer.'
@@ -76,9 +76,10 @@ RSpec.describe Transfers::Handlers::InternalBook do
       end
 
       it 'raises an error if the goal cant transfer to the account' do
-        expect(goal).to receive(:can_transfer_to?).with(
+        expect_any_instance_of(Goal).to receive(:can_transfer_to?).with(
           account
         ).and_return false
+
         expect { subject.validate_transfer }.to raise_error(
           FailedTransferError,
           "Goal #{goal.id} and Account #{account.id} cannot transfer"
@@ -112,7 +113,9 @@ RSpec.describe Transfers::Handlers::InternalBook do
       end
 
       it 'raises an error if the goal cant transfer to the target goal' do
-        expect(goal).to receive(:can_transfer_to?).with(goal2).and_return false
+        expect_any_instance_of(Goal).to receive(:can_transfer_to?).with(
+          goal2
+        ).and_return false
         expect { subject.validate_transfer }.to raise_error(
           FailedTransferError,
           "Goal #{goal.id} and Goal #{goal2.id} cannot transfer"
@@ -124,7 +127,9 @@ RSpec.describe Transfers::Handlers::InternalBook do
       let(:subject) { described_class.new(transfer: a_to_g) }
 
       it 'raises an error if the account has insufficient checking funds' do
-        expect(account).to receive(:available_balance).and_return 0
+        expect_any_instance_of(Account).to receive(
+          :available_balance
+        ).and_return 0
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
           'Available to Spend balance is $0.00, and not enough for this transfer.'
@@ -132,7 +137,9 @@ RSpec.describe Transfers::Handlers::InternalBook do
       end
 
       it 'raises an error if include_full_available_account_balance is true and the account has insufficient checking funds' do
-        expect(account).to receive(:available_balance).and_return 0
+        expect_any_instance_of(Account).to receive(
+          :available_balance
+        ).and_return 0
         a_to_g.update(include_full_available_account_balance: true)
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
@@ -157,7 +164,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
                                      current_balance: 200_000,
                                      available_balance: 200_000
                                    )
-        expect(account).to receive(:can_transfer_to?).with(
+        expect_any_instance_of(Account).to receive(:can_transfer_to?).with(
           goal
         ).and_return false
         expect { subject.validate_transfer }.to raise_error(
@@ -173,12 +180,9 @@ RSpec.describe Transfers::Handlers::InternalBook do
       let(:subject) { described_class.new(transfer: a_to_g) }
 
       before do
-        allow_any_instance_of(Accounts::Balance).to receive(
-          :fetch
-        ).and_return OpenStruct.new(
-                                     current_balance: 200_000,
-                                     available_balance: 200_000
-                                   )
+        allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
+          OpenStruct.new(current_balance: 200_000, available_balance: 200_000)
+        )
       end
 
       it 'validates the transfer' do
@@ -291,12 +295,14 @@ RSpec.describe Transfers::Handlers::InternalBook do
 
     context 'where from is a goal' do
       it 'returns true if the goal has enough funds' do
-        expect(goal).to receive(:balance_in_cents).and_return 20_000
+        expect_any_instance_of(Goal).to receive(
+          :balance_in_cents
+        ).and_return 20_000
         expect(subject.from_has_funds).to eq true
       end
 
       it 'returns false if the goal doesnt have enough funds' do
-        expect(goal).to receive(:balance_in_cents).and_return 0
+        expect_any_instance_of(Goal).to receive(:balance_in_cents).and_return 0
         expect(subject.from_has_funds).to eq false
       end
     end
@@ -325,7 +331,10 @@ RSpec.describe Transfers::Handlers::InternalBook do
     end
 
     it 'raises an error if the ledger item could not be created' do
-      expect(goal.ledger_items).to receive(:create).and_return LedgerItem.new
+      expect_any_instance_of(Goal).to receive_message_chain(
+        :ledger_items,
+        :create
+      ).and_return LedgerItem.new
       expect { subject.debit_from_goal }.to raise_error(
         FailedTransferError,
         "Goal #{goal.id} was unable to be transferred from"
@@ -364,7 +373,10 @@ RSpec.describe Transfers::Handlers::InternalBook do
     end
 
     it 'raises an error if the ledger item could not be created' do
-      expect(goal.ledger_items).to receive(:create).and_return LedgerItem.new
+      expect_any_instance_of(Goal).to receive_message_chain(
+        :ledger_items,
+        :create
+      ).and_return LedgerItem.new
       expect { subject.credit_to_goal }.to raise_error(
         FailedTransferError,
         "Goal #{goal.id} was unable to be transferred to"

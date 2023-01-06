@@ -1,11 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe Engagement::UserCalculator do
-  let!(:user) { create :user, :with_partner, :with_account }
-  let(:account) { user.accounts.first }
-  let(:partner) { user.partners.first }
-  let(:user_card) { create :card, user: user, account: account }
-  let(:partner_card) { create :card, user: partner, account: account }
+  let_it_be(:user) { create :user, :with_partner, :with_account }
+  let_it_be(:account) { user.accounts.first }
+  let_it_be(:partner) { user.partners.first }
+  let_it_be(:user_card) { create :card, user: user, account: account }
+  let_it_be(:partner_card) { create :card, user: partner, account: account }
 
   subject { described_class.new(user: user) }
 
@@ -94,7 +94,7 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:card_txes) do
         create_list :tran,
-                    4,
+                    2,
                     :posted_card,
                     owner: user,
                     card: user_card,
@@ -103,7 +103,7 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:partner_card_txes) do
         create_list :tran,
-                    2,
+                    1,
                     :posted_card,
                     owner: partner,
                     card: partner_card,
@@ -111,7 +111,7 @@ RSpec.describe Engagement::UserCalculator do
                     amount_in_cents: -7_21
       end
       let!(:other_txes) do
-        create_list :tran, 4, amount_in_cents: 3, account: account
+        create_list :tran, 2, amount_in_cents: 3, account: account
       end
 
       it 'returns 0' do
@@ -134,7 +134,7 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:card_txes) do
         create_list :tran,
-                    4,
+                    2,
                     :posted_card,
                     owner: user,
                     card: user_card,
@@ -151,18 +151,18 @@ RSpec.describe Engagement::UserCalculator do
                     amount_in_cents: -7_21
       end
       let!(:other_txes) do
-        create_list :tran, 4, amount_in_cents: 3, account: account
+        create_list :tran, 2, amount_in_cents: 3, account: account
       end
 
       it 'returns the decline percent' do
-        expect(subject.card_decline_percent).to eq 25
+        expect(subject.card_decline_percent).to eq 50
       end
     end
 
     context 'for a user with more transactions than declines' do
       let!(:valid_declines) do
         create_list :card_event,
-                    4,
+                    2,
                     card: user_card,
                     decline_reason: 'NSF',
                     merchant: create(:merchant, name: 'Hannaford')
@@ -178,7 +178,7 @@ RSpec.describe Engagement::UserCalculator do
       end
 
       it 'returns the correct decline percent' do
-        expect(subject.card_decline_percent).to eq 400
+        expect(subject.card_decline_percent).to eq 200
       end
     end
   end
@@ -323,7 +323,7 @@ RSpec.describe Engagement::UserCalculator do
     context 'for a user with transactions this month' do
       let!(:card_txes) do
         create_list :tran,
-                    4,
+                    2,
                     :posted_card,
                     owner: user,
                     card: user_card,
@@ -332,7 +332,7 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:partner_card_txes) do
         create_list :tran,
-                    2,
+                    1,
                     :posted_card,
                     owner: partner,
                     card: partner_card,
@@ -340,7 +340,7 @@ RSpec.describe Engagement::UserCalculator do
                     amount_in_cents: -7_21
       end
       let!(:other_txes) do
-        create_list :tran, 4, amount_in_cents: 3, account: account
+        create_list :tran, 2, amount_in_cents: 3, account: account
       end
       let!(:prev_dd_tx) do
         create :tran,
@@ -376,7 +376,7 @@ RSpec.describe Engagement::UserCalculator do
         create :bill, reserve_mode: 'manual', account: account, creator: user
       end
       let!(:other_txes) do
-        create_list :tran, 7, amount_in_cents: 30_00, account: account
+        create_list :tran, 2, amount_in_cents: 30_00, account: account
       end
       let!(:old_goal_tagged_txes) do
         create_list :tran,
@@ -388,7 +388,7 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:goal_tagged_txes) do
         create_list :tran,
-                    4,
+                    2,
                     amount_in_cents: 50_00,
                     subaccount: create(:goal, creator: user, account: account),
                     account: account
@@ -408,14 +408,14 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:reserve_tagged_txes) do
         create_list :tran,
-                    2,
+                    1,
                     amount_in_cents: 9_00,
                     subaccount: flex_bill.bill_reserve,
                     account: account
       end
 
       it 'returns this months tagged transaction count' do
-        expect(subject.monthly_tagged_tx_volume).to eq 7
+        expect(subject.monthly_tagged_tx_volume).to eq 4
       end
     end
   end
@@ -430,16 +430,16 @@ RSpec.describe Engagement::UserCalculator do
     context 'for a user with transactions this month' do
       let!(:card_txes) do
         create_list :tran,
-                    4,
+                    2,
                     :posted_card,
                     owner: user,
                     card: user_card,
                     account: account,
-                    amount_in_cents: -2_00
+                    amount_in_cents: -4_00
       end
       let!(:partner_card_txes) do
         create_list :tran,
-                    2,
+                    1,
                     :posted_card,
                     owner: partner,
                     card: partner_card,
@@ -447,11 +447,11 @@ RSpec.describe Engagement::UserCalculator do
                     amount_in_cents: -7_21
       end
       let!(:other_txes) do
-        create_list :tran, 4, amount_in_cents: 3, account: account
+        create_list :tran, 2, amount_in_cents: 3, account: account
       end
 
       it 'returns this months spend divided by months account has been open' do
-        expect(subject.monthly_avg_card_volume).to eq 4
+        expect(subject.monthly_avg_card_volume).to eq 2
       end
     end
 
@@ -478,7 +478,7 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:old_txes_5mos) do
         create_list :tran,
-                    4,
+                    2,
                     :posted_card,
                     bank_timestamp: 5.months.ago,
                     owner: user,
@@ -488,7 +488,7 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:old_txes_3mos) do
         create_list :tran,
-                    2,
+                    1,
                     :posted_card,
                     bank_timestamp: 3.months.ago,
                     owner: user,
@@ -498,7 +498,7 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:old_txes_2mos) do
         create_list :tran,
-                    4,
+                    2,
                     :posted_card,
                     bank_timestamp: 4.months.ago,
                     owner: user,
@@ -526,8 +526,8 @@ RSpec.describe Engagement::UserCalculator do
       end
 
       it 'looks at the last 6 months of history to calculate average' do
-        # (1 + 4 + 2 + 4 + 1 + 1)/6 = 2.1666
-        expect(subject.monthly_avg_card_volume).to eq 2.17
+        # (1 + 2 + 1 + 2 + 1 + 1)/6 = 1.3333
+        expect(subject.monthly_avg_card_volume).to eq 1.33
       end
     end
   end
@@ -542,16 +542,16 @@ RSpec.describe Engagement::UserCalculator do
     context 'for a user with transactions this month' do
       let!(:card_txes) do
         create_list :tran,
-                    4,
+                    2,
                     :posted_card,
                     owner: user,
                     card: user_card,
                     account: account,
-                    amount_in_cents: -2_00
+                    amount_in_cents: -4_00
       end
       let!(:partner_card_txes) do
         create_list :tran,
-                    2,
+                    1,
                     :posted_card,
                     owner: partner,
                     card: partner_card,
@@ -559,7 +559,7 @@ RSpec.describe Engagement::UserCalculator do
                     amount_in_cents: -7_21
       end
       let!(:other_txes) do
-        create_list :tran, 4, amount_in_cents: 3, account: account
+        create_list :tran, 2, amount_in_cents: 3, account: account
       end
 
       it 'returns this months spend divided by max of past 6 months or months account has been open' do
@@ -590,13 +590,13 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:old_txes_5mos) do
         create_list :tran,
-                    4,
+                    2,
                     :posted_card,
                     bank_timestamp: 5.months.ago,
                     owner: user,
                     card: user_card,
                     account: account,
-                    amount_in_cents: -3_00
+                    amount_in_cents: -6_00
       end
       let!(:old_txes_3mos) do
         create_list :tran,
@@ -610,13 +610,13 @@ RSpec.describe Engagement::UserCalculator do
       end
       let!(:old_txes_2mos) do
         create_list :tran,
-                    4,
+                    1,
                     :posted_card,
                     bank_timestamp: 4.months.ago,
                     owner: user,
                     card: user_card,
                     account: account,
-                    amount_in_cents: -22_00
+                    amount_in_cents: -88_00
       end
       let!(:txes_1mos) do
         create :tran,
@@ -638,7 +638,7 @@ RSpec.describe Engagement::UserCalculator do
       end
 
       it 'looks at the last 6 months of history to calculate average' do
-        # (10_00 + (4 * 3_00) + (2 * 100_00) + (4 * 22_00) + 44_00 + 6_00) / 6 => 60_00
+        # (10_00 + (2 * 6_00) + (2 * 100_00) + 88_00 + 44_00 + 6_00) / 6 => 60_00
         expect(subject.monthly_avg_card_spend).to eq 60_00
       end
     end
@@ -685,13 +685,13 @@ RSpec.describe Engagement::UserCalculator do
           users: [user]
         ).tap do |convo|
           create_list :comment,
-                      2,
+                      1,
                       conversation: convo,
                       creator: user,
                       created_at: 2.months.ago,
                       body: 'old comments'
           create_list :comment,
-                      3,
+                      2,
                       conversation: convo,
                       creator: user,
                       body: 'hi again frendo'
@@ -699,7 +699,7 @@ RSpec.describe Engagement::UserCalculator do
       end
 
       it 'returns the count of comments within the past 30 days' do
-        expect(subject.support_comment_30_day_count).to eq 3
+        expect(subject.support_comment_30_day_count).to eq 2
       end
     end
   end
