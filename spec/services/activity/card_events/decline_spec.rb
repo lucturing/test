@@ -2,13 +2,13 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::CardEvents::Decline do
-  let(:account) { create :account }
-  let!(:user_team) { account.team }
-  let(:user) { account.users.first }
-  let!(:push_token) { create(:device_token, user: user) }
-  let(:card) { create :card, account: account, user: user }
+  let_it_be(:account) { create :account }
+  let_it_be(:user_team) { account.team }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:push_token) { create(:device_token, user: user) }
+  let_it_be(:card) { create :card, account: account, user: user }
 
-  let(:card_event) do
+  let_it_be(:card_event) do
     create(
       :card_event,
       :decline,

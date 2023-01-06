@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Bills::Creator do
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
-  let(:cp) { create :counterparty, :ach, creator: user }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:cp) { create :counterparty, :ach, creator: user }
   let(:data) do
     {
       amount_in_cents: 10_000,
