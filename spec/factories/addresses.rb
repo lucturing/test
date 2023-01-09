@@ -6,6 +6,6 @@ FactoryBot.define do
     state { Faker::Address.state_abbr }
     postal_code { Faker::Address.zip }
 
-    initialize_with { new(attributes) }
+    initialize_with { new(**attributes) }
   end
 end

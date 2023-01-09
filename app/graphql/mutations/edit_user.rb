@@ -239,185 +239,185 @@ module Mutations
         )
       end
 
-      if args_includes_address?(args)
-        if args[:city].to_s.length > ::Profile::MAX_CITY_LENGTH
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'city',
-                  "City names must be #{::Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
-                )
-              ]
-            )
-          )
-        end
+      # if args_includes_address?(args)
+      #   if args[:city].to_s.length > ::Profile::MAX_CITY_LENGTH
+      #     return(
+      #       OpenStruct.new(
+      #         user: current_user,
+      #         errors: [
+      #           error_response(
+      #             'city',
+      #             "City names must be #{::Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
+      #           )
+      #         ]
+      #       )
+      #     )
+      #   end
 
-        if args[:city].to_s.blank?
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [error_response('city', 'City name cannot be blank.')]
-            )
-          )
-        end
+      #   if args[:city].to_s.blank?
+      #     return(
+      #       OpenStruct.new(
+      #         user: current_user,
+      #         errors: [error_response('city', 'City name cannot be blank.')]
+      #       )
+      #     )
+      #   end
 
-        if args[:street_address_1].blank?
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'street_address_1',
-                  'Street address cannot be blank.'
-                )
-              ]
-            )
-          )
-        end
+      #   if args[:street_address_1].blank?
+      #     return(
+      #       OpenStruct.new(
+      #         user: current_user,
+      #         errors: [
+      #           error_response(
+      #             'street_address_1',
+      #             'Street address cannot be blank.'
+      #           )
+      #         ]
+      #       )
+      #     )
+      #   end
 
-        if args[:street_address_1].to_s.length > ::Profile::MAX_STREET_LENGTH
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'street_address_1',
-                  "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
-                )
-              ]
-            )
-          )
-        end
+      #   if args[:street_address_1].to_s.length > ::Profile::MAX_STREET_LENGTH
+      #     return(
+      #       OpenStruct.new(
+      #         user: current_user,
+      #         errors: [
+      #           error_response(
+      #             'street_address_1',
+      #             "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
+      #           )
+      #         ]
+      #       )
+      #     )
+      #   end
 
-        if args[:skip_address_verify].to_s != 'true'
-          verified =
-            Address::Verifier.new(
-              street_address_one:
-                (args[:street_address_1] || args[:street_address1])&.strip,
-              city: args[:city]&.strip,
-              state: args[:state],
-              zipcode: args[:zipcode]
-            ).verified?
+      #   if args[:skip_address_verify].to_s != 'true'
+      #     verified =
+      #       Address::Verifier.new(
+      #         street_address_one:
+      #           (args[:street_address_1] || args[:street_address1])&.strip,
+      #         city: args[:city]&.strip,
+      #         state: args[:state],
+      #         zipcode: args[:zipcode]
+      #       ).verified?
 
-          if !verified
-            log_event(
-              name: 'user-update-failed',
-              source: 'Mutations::EditUser',
-              data: {
-                errors: [
-                  error_response('street_address_1', 'is not a valid address')
-                ]
-              }
-            )
-            return(
-              OpenStruct.new(
-                user: current_user,
-                errors: [
-                  error_response('street_address_1', 'is not a valid address')
-                ]
-              )
-            )
-          end
-        end
-      end
+      #     if !verified
+      #       log_event(
+      #         name: 'user-update-failed',
+      #         source: 'Mutations::EditUser',
+      #         data: {
+      #           errors: [
+      #             error_response('street_address_1', 'is not a valid address')
+      #           ]
+      #         }
+      #       )
+      #       return(
+      #         OpenStruct.new(
+      #           user: current_user,
+      #           errors: [
+      #             error_response('street_address_1', 'is not a valid address')
+      #           ]
+      #         )
+      #       )
+      #     end
+      #   end
+      # end
 
-      if args_includes_mailing_address?(args)
-        if args[:mailing_city].strip.to_s.length > Profile::MAX_CITY_LENGTH
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'mailing_city',
-                  "City names must be #{Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
-                )
-              ]
-            )
-          )
-        end
+      # if args_includes_mailing_address?(args)
+      #   if args[:mailing_city].strip.to_s.length > Profile::MAX_CITY_LENGTH
+      #     return(
+      #       OpenStruct.new(
+      #         user: current_user,
+      #         errors: [
+      #           error_response(
+      #             'mailing_city',
+      #             "City names must be #{Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
+      #           )
+      #         ]
+      #       )
+      #     )
+      #   end
 
-        if args[:mailing_city].blank?
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response('mailing_city', 'City name cannot be blank.')
-              ]
-            )
-          )
-        end
+      #   if args[:mailing_city].blank?
+      #     return(
+      #       OpenStruct.new(
+      #         user: current_user,
+      #         errors: [
+      #           error_response('mailing_city', 'City name cannot be blank.')
+      #         ]
+      #       )
+      #     )
+      #   end
 
-        if args[:mailing_street_address_1].blank?
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'mailing_street_address_1',
-                  'Street address cannot be blank.'
-                )
-              ]
-            )
-          )
-        end
+      #   if args[:mailing_street_address_1].blank?
+      #     return(
+      #       OpenStruct.new(
+      #         user: current_user,
+      #         errors: [
+      #           error_response(
+      #             'mailing_street_address_1',
+      #             'Street address cannot be blank.'
+      #           )
+      #         ]
+      #       )
+      #     )
+      #   end
 
-        if args[:mailing_street_address_1].to_s.length >
-             ::Profile::MAX_STREET_LENGTH
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'street_address_1',
-                  "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
-                )
-              ]
-            )
-          )
-        end
+      #   if args[:mailing_street_address_1].to_s.length >
+      #        ::Profile::MAX_STREET_LENGTH
+      #     return(
+      #       OpenStruct.new(
+      #         user: current_user,
+      #         errors: [
+      #           error_response(
+      #             'street_address_1',
+      #             "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
+      #           )
+      #         ]
+      #       )
+      #     )
+      #   end
 
-        if args[:skip_address_verify].to_s != 'true'
-          verified =
-            Address::Verifier.new(
-              street_address_one:
-                (
-                  args[:mailing_street_address_1] ||
-                    args[:mailing_street_address1]
-                )&.strip,
-              city: args[:mailing_city]&.strip,
-              state: args[:mailing_state],
-              zipcode: args[:mailing_zipcode]
-            ).verified?
+      #   if args[:skip_address_verify].to_s != 'true'
+      #     verified =
+      #       Address::Verifier.new(
+      #         street_address_one:
+      #           (
+      #             args[:mailing_street_address_1] ||
+      #               args[:mailing_street_address1]
+      #           )&.strip,
+      #         city: args[:mailing_city]&.strip,
+      #         state: args[:mailing_state],
+      #         zipcode: args[:mailing_zipcode]
+      #       ).verified?
 
-          if !verified
-            log_event(
-              name: 'user-update-failed',
-              source: 'Mutations::EditUser',
-              data: {
-                errors: [
-                  error_response(
-                    'mailing_street_address_1',
-                    'is not a valid address'
-                  )
-                ]
-              }
-            )
-            return(
-              OpenStruct.new(
-                user: current_user,
-                errors: [
-                  error_response(
-                    'mailing_street_address_1',
-                    'is not a valid address'
-                  )
-                ]
-              )
-            )
-          end
-        end
-      end
+      #     if !verified
+      #       log_event(
+      #         name: 'user-update-failed',
+      #         source: 'Mutations::EditUser',
+      #         data: {
+      #           errors: [
+      #             error_response(
+      #               'mailing_street_address_1',
+      #               'is not a valid address'
+      #             )
+      #           ]
+      #         }
+      #       )
+      #       return(
+      #         OpenStruct.new(
+      #           user: current_user,
+      #           errors: [
+      #             error_response(
+      #               'mailing_street_address_1',
+      #               'is not a valid address'
+      #             )
+      #           ]
+      #         )
+      #       )
+      #     end
+      #   end
+      # end
 
       profile_args = args
       if args[:legal_first_name]&.strip&.present?
