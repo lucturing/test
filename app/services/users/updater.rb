@@ -1,0 +1,127 @@
+module Users
+  class Updater
+    self::ValidationError = Class.new(StandardError)
+
+    attr_reader :user,
+                :seen_ftes,
+                :relationship_status,
+                :timezone,
+                :pending_partner_first_name,
+                :pending_partner_last_name,
+                :pending_partner_date_of_birth,
+                :errors
+
+    def initialize(
+      user:,
+      seen_ftes: nil,
+      relationship_status: nil,
+      timezone: nil,
+      pending_partner_first_name: nil,
+      pending_partner_last_name: nil,
+      pending_partner_date_of_birth: nil
+    )
+      @user = user
+      @seen_ftes = seen_ftes
+      @relationship_status = relationship_status
+      @timezone = timezone
+      @pending_partner_first_name =
+        pending_partner_first_name&.strip&.remove_smart_quotes!
+      @pending_partner_last_name =
+        pending_partner_last_name&.strip&.remove_smart_quotes!
+      @pending_partner_date_of_birth = pending_partner_date_of_birth
+      @errors = []
+    end
+
+    def valid_params?
+      validate_params!
+      errors.blank?
+    end
+
+    def process
+      return false unless valid_params?
+
+      update_params =
+        {}.tap do |to_update|
+          if seen_ftes.present?
+            to_update[:seen_ftes] = user.seen_ftes | seen_ftes
+          end
+          if timezone.present? && ActiveSupport::TimeZone[timezone].present?
+            to_update[:timezone] = timezone
+          end
+          if pending_partner_first_name.present?
+            to_update[:pending_partner_first_name] = pending_partner_first_name
+          end
+          if pending_partner_last_name.present?
+            to_update[:pending_partner_last_name] = pending_partner_last_name
+          end
+          if pending_partner_date_of_birth.present?
+            to_update[:pending_partner_date_of_birth] =
+              pending_partner_date_of_birth
+          end
+        end
+
+      # TODO: Move to a team-level setting
+      if relationship_status.present?
+        user.relationships.last&.update(status: relationship_status)
+      end
+
+      user.update(update_params)
+    end
+
+    def validate_params!
+      @validate_params ||=
+        begin
+          validate_name_fields
+          validate_date_of_birth
+        end
+    end
+
+    private
+
+    def validate_name_fields
+      %i[
+        pending_partner_first_name
+        pending_partner_last_name
+      ].each do |param_name|
+        value = send(param_name)
+        next unless value.present?
+        name_validator = Users::NameValidator.new(value)
+
+        if name_validator.invalid?
+          name = param_name == :pending_partner_first_name ? 'first' : 'last'
+
+          errors << {
+            param_name =>
+              "Sorry, your partner's #{name} name #{name_validator.error_message}."
+          }
+        end
+      end
+    end
+
+    def validate_date_of_birth
+      return if pending_partner_date_of_birth.blank?
+
+      date = Date.parse(pending_partner_date_of_birth)
+      if date.before?(122.years.ago)
+        errors << {
+          pending_partner_date_of_birth:
+            'Did you know? The oldest known person on record lived 122 years.'
+        }
+      end
+
+      # TODO: Need to account for companions/minors later on. Unlikely to need to do so
+      # here as this is only used during current onboarding flow (Joint accounts only)
+      if date.after?(18.years.ago)
+        errors << {
+          pending_partner_date_of_birth:
+            'Your partner needs to be 18 years or older to open an account.'
+        }
+      end
+    rescue Date::Error
+      errors << {
+        pending_partner_date_of_birth:
+          "Your partner's date of birth must be a valid date."
+      }
+    end
+  end
+end

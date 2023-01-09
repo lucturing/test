@@ -77,19 +77,16 @@ module Mutations
         current_user.set_seen_special_event(args[:seen_special_event])
       end
 
-      if args[:for_fbo_opt_in] == true
-        opt_in = FboMigration::OptIn.new(current_user, args)
-        opt_in.process
-        if opt_in.errors.any?
-          errors =
-            opt_in.errors.flat_map do |error_hash|
-              error_hash.map { |k, v| error_response(k, v) }
-            end
-          return OpenStruct.new(user: nil, errors: errors)
-        else
-          return OpenStruct.new(user: current_user.reload, errors: [])
-        end
-      end
+      # pipe correct args into user updater svc
+      # abort if validation error
+      # pipe correct args into PFM user updater svc
+      # abort if validation error
+      # pipe correct args into profile updater svc
+      # abort if validation error
+      # pipe correct args into attestation recorder svc
+      # abort if validation error
+
+      # no errors? rejoice. try updaters one at a time, return if error.
 
       error = validation_error(args)
       return error if error
@@ -442,95 +439,33 @@ module Mutations
         end
       end
 
-      updater =
+      profile_updater =
         Users::ProfileUpdater.new(user: current_user, params: profile_args)
-      updater.update
-      current_user.reload
-
-      if args[:seen_ftes] && args[:seen_ftes].present?
-        current_user.update(seen_ftes: args[:seen_ftes])
-      end
-
-      if args[:relationship_status].present?
-        current_user.relationships.last&.update(
-          status: args[:relationship_status]
+      profile_updater.update
+      user_updater =
+        Users::Updater.new(
+          user: current_user,
+          seen_ftes: args[:seen_ftes],
+          relationship_status: args[:relationship_status],
+          timezone: args[:timezone],
+          pending_partner_first_name: args[:pending_partner_first_name],
+          pending_partner_last_name: args[:pending_partner_last_name],
+          pending_partner_date_of_birth: args[:pending_partner_date_of_birth]
         )
-      end
-
-      if args[:team_name].present?
-        current_user.update(team_name: args[:team_name])
-        if current_user.partner
-          current_user.partner.update(team_name: args[:team_name])
-        end
-      elsif args[:team_name] == ' '
+      if user_updater.valid_params?
+        user_updater.process
+      else
         return(
           OpenStruct.new(
             user: nil,
-            errors: [
-              error_response(
-                'team_name',
-                'Sorry, your team name must be entered.'
-              )
-            ]
+            errors:
+              user_updater.errors.map do |e|
+                error_response(e.keys.first, e.values.first)
+              end
           )
         )
       end
-
-      if args[:timezone].present?
-        if ActiveSupport::TimeZone[args[:timezone]]
-          current_user.update(timezone: args[:timezone])
-        end
-      end
-
-      # Partner Details
-      if args[:pending_partner_first_name] &&
-           args[:pending_partner_first_name].gsub(/[^^A-Za-z\s\&,-]/, '') ==
-             args[:pending_partner_first_name]
-        if args[:pending_partner_first_name].to_s.length >
-             ::Profile::MAX_NAME_LENGTH
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'pending_partner_first_name',
-                  "Sorry, your partner's first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
-                )
-              ]
-            )
-          )
-        end
-        current_user.pending_partner_first_name =
-          args[:pending_partner_first_name]
-      end
-
-      if args[:pending_partner_last_name] &&
-           args[:pending_partner_last_name].gsub(/[^^A-Za-z\s\&,-]/, '') ==
-             args[:pending_partner_last_name]
-        if args[:pending_partner_last_name].to_s.length >
-             ::Profile::MAX_NAME_LENGTH
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'pending_partner_last_name',
-                  "Sorry, your partner's last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
-                )
-              ]
-            )
-          )
-        end
-        current_user.pending_partner_last_name =
-          args[:pending_partner_last_name]
-      end
-
-      if args[:pending_partner_date_of_birth]
-        current_user.pending_partner_date_of_birth =
-          args[:pending_partner_date_of_birth]
-      end
-
-      current_user.save
+      current_user.reload
 
       changed_fields = fields_changed_to_notify(args)
       if changed_fields.present? && current_user.accounts.present?
