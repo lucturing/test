@@ -1,6 +1,5 @@
 module Users
   class ProfileUpdater
-    CITY_STATE_VALIDATE_REGEX = /[^^A-Za-z\s\&,-]/
     MAILING_FIELDS = %i[
       mailing_street_address_1
       mailing_street_address_2
@@ -58,31 +57,120 @@ module Users
     def valid_params?
       return @valid unless @valid.nil?
 
-      if updated_physical_address_is_present?
-        if !physical_address.usable?
-          errors << {
-            street_address_1: 'Your residential address is not valid.'
-          }
-        elsif !skip_address_verify && !physical_address.valid?
-          errors << {
-            street_address_1: 'Your residential address could not be verified.'
-          }
-        end
-      end
+      validate_physical_address
+      validate_mailing_address
 
-      if updated_mailing_address_is_present?
-        if !mailing_address.usable?
-          errors << { street_address_1: 'Your mailing address is not valid.' }
-        elsif !skip_address_verify && !mailing_address.valid?
-          errors << {
-            street_address_1: 'Your  mailing address could not be verified.'
-          }
-        end
-      end
       @valid = errors.blank?
     end
 
     private
+
+    def validate_physical_address
+      return unless updated_physical_address_is_present?
+
+      street_1_validator =
+        ::Address::NameValidator.new(physical_address.street_line_1)
+      unless street_1_validator.valid?
+        errors << {
+          street_address_1:
+            "Your street address #{street_1_validator.error_message}."
+        }
+      end
+
+      street_2_validator =
+        ::Address::NameValidator.new(physical_address.street_line_2)
+      if physical_address.street_line_2.present? && !street_2_validator.valid?
+        errors << {
+          street_address_2:
+            "Your street address #{street_2_validator.error_message}."
+        }
+      end
+
+      city_validator =
+        ::Address::NameValidator.new(physical_address.city, type: :city)
+      unless city_validator.valid?
+        errors << { city: "Your city name #{city_validator.error_message}." }
+      end
+
+      state_validator =
+        ::Address::NameValidator.new(physical_address.state, type: :state)
+      unless state_validator.valid?
+        errors << {
+          state: "Your state abbreviation #{state_validator.error_message}."
+        }
+      end
+
+      zip_validator =
+        ::Address::NameValidator.new(
+          physical_address.postal_code,
+          type: :zipcode
+        )
+      unless zip_validator.valid?
+        errors << { zipcode: "Your zip code #{zip_validator.error_message}." }
+      end
+
+      if errors.blank? && !skip_address_verify && !physical_address.valid?
+        errors << {
+          street_address_1: 'Your residential address could not be verified.'
+        }
+      end
+    end
+
+    def validate_mailing_address
+      return unless updated_mailing_address_is_present?
+
+      street_1_validator =
+        ::Address::NameValidator.new(mailing_address.street_line_1)
+      unless street_1_validator.valid?
+        errors << {
+          street_address_1:
+            "Your mailing street address #{street_1_validator.error_message}."
+        }
+      end
+
+      street_2_validator =
+        ::Address::NameValidator.new(mailing_address.street_line_2)
+      if mailing_address.street_line_2.present? && !street_2_validator.valid?
+        errors << {
+          street_address_2:
+            "Your mailing street address #{street_2_validator.error_message}."
+        }
+      end
+
+      city_validator =
+        ::Address::NameValidator.new(mailing_address.city, type: :city)
+      unless city_validator.valid?
+        errors << {
+          city: "Your mailing city name #{city_validator.error_message}."
+        }
+      end
+
+      state_validator =
+        ::Address::NameValidator.new(mailing_address.state, type: :state)
+      unless state_validator.valid?
+        errors << {
+          state:
+            "Your mailing state abbreviation #{state_validator.error_message}."
+        }
+      end
+
+      zip_validator =
+        ::Address::NameValidator.new(
+          mailing_address.postal_code,
+          type: :zipcode
+        )
+      unless zip_validator.valid?
+        errors << {
+          zipcode: "Your mailing zip code #{zip_validator.error_message}."
+        }
+      end
+
+      if errors.blank? && !skip_address_verify && !mailing_address.valid?
+        errors << {
+          street_address_1: 'Your mailing address could not be verified.'
+        }
+      end
+    end
 
     def update_address_fields
       handle_physical_address_updates
@@ -108,43 +196,20 @@ module Users
 
       user.profile.street_address_1 = physical_address.street_line_1
       user.profile.street_address_2 = physical_address.street_line_2.presence
-      user.profile.city = params.city
-      user.profile.state = params.state
-      user.profile.zipcode = params.zipcode
+      user.profile.city = physical_address.city
+      user.profile.state = physical_address.state
+      user.profile.zipcode = physical_address.postal_code
     end
 
     def handle_mailing_address_updates
       return unless updated_mailing_address_is_present?
 
-      if params.mailing_street_address_1.present? ||
-           params.mailing_street_address1.present?
-        street =
-          params.mailing_street_address_1 || params.mailing_street_address1
-        user.profile.mailing_street_address_1 = street
-      end
-
-      # check for nil b/c street2 can be blank
-      if params.mailing_street_address_2 != nil ||
-           params.mailing_street_address2 != nil
-        street =
-          params.mailing_street_address_2 || params.mailing_street_address2
-        user.profile.mailing_street_address_2 = street
-      end
-
-      if params.mailing_city.present? &&
-           params.mailing_city.gsub(CITY_STATE_VALIDATE_REGEX, '') ==
-             params.mailing_city
-        user.profile.mailing_city = params.mailing_city
-      end
-
-      if params.mailing_state.present? &&
-           params.mailing_state.gsub(CITY_STATE_VALIDATE_REGEX, '') ==
-             params.mailing_state
-        user.profile.mailing_state = params.mailing_state
-      end
-      if params.mailing_zipcode.present?
-        user.profile.mailing_zipcode = params.mailing_zipcode
-      end
+      user.profile.mailing_street_address_1 = mailing_address.street_line_1
+      user.profile.mailing_street_address_2 =
+        mailing_address.street_line_2.presence
+      user.profile.mailing_city = mailing_address.city
+      user.profile.mailing_state = mailing_address.state
+      user.profile.mailing_zipcode = mailing_address.postal_code
     end
 
     def mailing_address_is_empty?
@@ -181,7 +246,7 @@ module Users
 
     def mailing_address
       return nil unless updated_mailing_address_is_present?
-      @physical_address ||=
+      @mailing_address ||=
         Address::Domestic.new(
           street_line_1:
             (

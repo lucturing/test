@@ -38,12 +38,12 @@ describe Mutations::EditUser do
           ssn_token: 'tkn_12345abcdefg',
           ssn_last_4: '1234',
           city: 'Brooklyn',
-          state: 'New York',
+          state: 'NY',
           street_address_1: '123 Main St',
           street_address_2: 'Apt 100',
           zipcode: '10010',
           mailing_city: 'Saratoga',
-          mailing_state: 'New York',
+          mailing_state: 'NY',
           mailing_street_address_1: '456 Lake Drive',
           for_fbo_opt_in: true,
           mailing_zipcode: '12486'
@@ -392,24 +392,25 @@ describe Mutations::EditUser do
           mailing_zipcode: '94351'
         }
 
-        expect(user.profile).to_not have_attributes(
-                                      args.except(
-                                        :legal_first_name,
-                                        :first_name,
-                                        :pending_partner_date_of_birth,
-                                        :pending_partner_first_name,
-                                        :pending_partner_last_name
-                                      )
-                                    )
+        expect(user.profile).to_not(
+          have_attributes(
+            args.except(
+              :legal_first_name,
+              :first_name,
+              :pending_partner_date_of_birth,
+              :pending_partner_first_name,
+              :pending_partner_last_name
+            )
+          )
+        )
 
-        expect(user).to_not have_attributes(
-                              pending_partner_date_of_birth:
-                                args[:pending_partner_date_of_birth],
-                              pending_partner_first_name:
-                                args[:pending_partner_first_name],
-                              pending_partner_last_name:
-                                args[:pending_partner_last_name]
-                            )
+        expect(user).to_not(
+          have_attributes(
+            pending_partner_date_of_birth: args[:pending_partner_date_of_birth],
+            pending_partner_first_name: args[:pending_partner_first_name],
+            pending_partner_last_name: args[:pending_partner_last_name]
+          )
+        )
 
         expect(
           subject.resolve(**args.merge(skip_address_verify: true))
@@ -559,7 +560,7 @@ describe Mutations::EditUser do
                  {
                    path: %w[attributes city],
                    message:
-                     'City names must be 18 characters or less. Please use the shortened version.'
+                     'Your city name must be 18 characters or less. Please use the shortened version.'
                  }
                ]
              )
@@ -578,7 +579,7 @@ describe Mutations::EditUser do
                errors: [
                  {
                    path: %w[attributes streetAddress1],
-                   message: 'Street address cannot be blank.'
+                   message: 'Your street address cannot be blank.'
                  }
                ]
              )
@@ -597,7 +598,7 @@ describe Mutations::EditUser do
                errors: [
                  {
                    path: %w[attributes city],
-                   message: 'City name cannot be blank.'
+                   message: 'Your city name cannot be blank.'
                  }
                ]
              )
@@ -605,7 +606,6 @@ describe Mutations::EditUser do
 
         it 'doesnt try to verify if all address fields are not present' do
           expect(Address::Verifier).to_not receive(:new)
-          expect(subject).to receive(:args_includes_address?).and_return false
           subject.resolve
         end
 
@@ -619,13 +619,16 @@ describe Mutations::EditUser do
             )
           expect(verifier).to receive(:verified?).and_return true
           expect(Address::Verifier).to receive(:new).and_return verifier
-          expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve(city: '123', street_address_1: '456')
+          subject.resolve(
+            city: 'A cool city',
+            street_address_1: '456 A Cool Street',
+            state: 'QU',
+            zipcode: '54321-6789'
+          )
         end
 
         it 'doesnt try and verify all address fields are present but its being skipped' do
           expect(Address::Verifier).to_not receive(:new)
-          expect(subject).to receive(:args_includes_address?).and_return true
           subject.resolve(
             city: '123',
             street_address_1: '456',
@@ -706,40 +709,6 @@ describe Mutations::EditUser do
           end
         end
       end
-    end
-  end
-
-  describe '#args_includes_address?' do
-    let(:args) do
-      {
-        street_address_1: '915 Broadway St',
-        city: 'New York',
-        state: 'New York',
-        zipcode: '10010'
-      }
-    end
-    it 'expects an argument' do
-      expect { subject.args_includes_address? }.to raise_error ArgumentError
-    end
-
-    it 'returns true if all address fields are present' do
-      expect(subject.args_includes_address?(args)).to eq true
-    end
-
-    %i[street_address_1 city state zipcode].map do |attr|
-      it "returns false if the #{attr} is missing from the args" do
-        test_args = args.except(attr.to_sym)
-        expect(subject.args_includes_address?(test_args)).to eq false
-        test_args[attr] = ''
-        expect(subject.args_includes_address?(test_args)).to eq true
-      end
-    end
-
-    it 'returns false if street address1 is missing from the args' do
-      args.delete(:street_address_1)
-      expect(subject.args_includes_address?(args)).to eq false
-      args[:street_address1] = ''
-      expect(subject.args_includes_address?(args)).to eq true
     end
   end
 end

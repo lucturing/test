@@ -1,7 +1,7 @@
 module Users
   class NameValidator
     MAX_NAME_LENGTH = 35
-    INVALID_NAME_REGEX = /[^^A-Za-z\s\&,-]/
+    VALID_NAME_REGEX = /\A[A-Za-z\s\&,-]+\z/
 
     attr_reader :name, :errors
 
@@ -13,13 +13,17 @@ module Users
     def valid?
       return @valid unless @valid.nil?
 
-      errors << 'must be present' if name.blank?
+      if name.blank?
+        errors << 'cannot be blank'
+        @valid = false
+        return false
+      end
 
-      if name.present? && name.match?(INVALID_NAME_REGEX)
+      if !name.match?(VALID_NAME_REGEX)
         errors << 'contains unpermitted characters'
       end
 
-      if name.present? && name.length > MAX_NAME_LENGTH
+      if name.length > MAX_NAME_LENGTH
         errors << "cannot be longer than #{MAX_NAME_LENGTH} characters"
       end
 
