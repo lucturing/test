@@ -32,6 +32,7 @@ module Accounts
     def process(force_refresh:, balance_only: false)
       return if account.pause_source_updates
       RedisMutex.with_lock("Accounts::Updater.process.#{account.id}") do
+        SystemLog.create(event: 'Account update triggered', object: account)
         update_balances(force_refresh: force_refresh)
         account.update(last_updated_at: Time.now.utc)
 
