@@ -28,17 +28,3 @@ Account
   .map { |id| Accounts::InterestChangeNotifierJob.perform_later(id: id) }
 nil
 ```
-
-# Running the review request email job
-
-# Running every eligible user
-
-```ruby
-Reviews::SendReviewRequestEmailsJob.perform_later
-```
-
-# Running by individual AppReviewRequest ID
-
-```ruby
-Reviews::SendReviewRequestEmailsJob.perform_later(id: app_review_request.id)
-```
