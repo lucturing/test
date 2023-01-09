@@ -41,7 +41,13 @@ module CardEvents
           (BigDecimal(atm_data['network_fee'] || 0) * 100).to_i
       end
 
+      if pos_data
+        card_event.pin_present = pos_data.pin_present
+        card_event.pan_entry_mode = pos_data.pan_entry_mode
+      end
+
       card_event.save
+      card_event.raw_card_events.find_or_create_by(raw_response: data.to_h)
       card_event
     rescue ActiveRecord::RecordNotUnique
       CardEvent.find_by(external_id: data.id)
@@ -57,6 +63,10 @@ module CardEvents
 
     def merchant_data
       @merchant_data ||= OpenStruct.new(data.merchant)
+    end
+
+    def pos_data
+      @pos_data ||= OpenStruct.new(data.dig('networkdata', 'pos'))
     end
 
     def merchant
