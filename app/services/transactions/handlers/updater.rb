@@ -79,10 +79,9 @@ module Transactions
           )
         end
 
-        if tx.name_editor_id || tx.vendor_matcher_id ||
-             update_params[:name] == tx.original_name
-          update_params = update_params.except(:name)
-        end
+        dont_name_change =
+          !tx.machine_name_editable? || update_params[:name] == tx.original_name
+        update_params = update_params.except(:name) if dont_name_change
 
         update_params[:owner_id] = owner_id if tx.owner_id.blank?
 

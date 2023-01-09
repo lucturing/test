@@ -147,7 +147,9 @@ module Resolvers
           trans
         end.order(display_date: :desc, created_at: :desc)
 
-      ::Transactions::Index.new(user: current_user).present(base_query: trans)
+      ::Transactions::Index
+        .new(user: current_user)
+        .present(base_query: trans.data_processed)
     end
   end
 end

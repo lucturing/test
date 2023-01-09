@@ -175,6 +175,7 @@ class Tran < ApplicationRecord
   scope :from_card,
         -> { where('type_source = ?', 'card').or(where.not(card_id: nil)) }
   scope :unprocessed, -> { where(processed_notifications_at: nil) }
+  scope :data_processed, -> { where.not(processed_data_at: nil) }
   scope :not_microdeposit,
         -> { where('amount_in_cents > ?', MICRODEPOSIT_THRESHOLD) }
   scope :from_wire,

@@ -110,6 +110,7 @@ FactoryBot.define do
     name { Faker::Company.name }
     original_name { name }
     description { 'money moves!' }
+    processed_data_at { Time.current }
 
     trait :pending do
       pending { true }
