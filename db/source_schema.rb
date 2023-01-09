@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_01_06_220757) do
+ActiveRecord::Schema.define(version: 2023_01_09_212958) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1882,7 +1882,7 @@ ActiveRecord::Schema.define(version: 2023_01_06_220757) do
     t.jsonb "raw_response"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["card_event_id"], name: "index_raw_card_events_on_card_event_id"
+    t.index ["card_event_id"], name: "index_raw_card_events_on_card_event_id", unique: true
   end
 
   create_table "recurring_transfers", force: :cascade do |t|

@@ -88,7 +88,7 @@ class CardEvent < ApplicationRecord
   belongs_to :card, optional: true
   has_one :user, through: :card
   has_many :internal_adjustments, as: :source
-  has_many :raw_card_events
+  has_one :raw_card_event
 
   alias_attribute :original_name, :clean_name
 

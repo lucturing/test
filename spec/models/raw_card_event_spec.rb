@@ -10,7 +10,7 @@
 #
 # Indexes
 #
-#  index_raw_card_events_on_card_event_id  (card_event_id)
+#  index_raw_card_events_on_card_event_id  (card_event_id) UNIQUE
 #
 require 'rails_helper'
 

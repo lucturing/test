@@ -47,9 +47,11 @@ module CardEvents
       end
 
       card_event.save
-      if card_event.raw_card_events.empty?
-        card_event.raw_card_events.create(raw_response: data.to_h)
-      end
+
+      RawCardEvent
+        .create_or_find_by(card_event_id: card_event.id)
+        .tap { |rce| rce.update(raw_response: data.to_h) }
+
       card_event
     rescue ActiveRecord::RecordNotUnique
       CardEvent.find_by(external_id: data.id)
