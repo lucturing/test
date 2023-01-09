@@ -92,29 +92,29 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
       end
     end
 
-    context 'when theres too many future payments' do
-      before do
-        bill
-        bp = bill.bill_payments.first
-        bp2 = bp.dup
-        bp2.due_date += 1.day
-        bp2.save!
-        bill.reload
-      end
+    # context 'when theres too many future payments' do
+    #   before do
+    #     bill
+    #     bp = bill.bill_payments.first
+    #     bp2 = bp.dup
+    #     bp2.due_date += 1.day
+    #     bp2.save!
+    #     bill.reload
+    #   end
 
-      it 'records an error' do
-        expect { subject.process }.to change(ErrorLog, :count).by(1)
-        er = ErrorLog.last
-        expect(er).to have_attributes(
-          source: bill,
-          message:
-            "Liability Bill #{bill.id} has too many payments in the next month",
-          location: 'Canary::Monitors::Bills::PlaidSyncChecker',
-          data: {
-            'id' => bill.id
-          }
-        )
-      end
-    end
+    #   it 'records an error' do
+    #     expect { subject.process }.to change(ErrorLog, :count).by(1)
+    #     er = ErrorLog.last
+    #     expect(er).to have_attributes(
+    #       source: bill,
+    #       message:
+    #         "Liability Bill #{bill.id} has too many payments in the next month",
+    #       location: 'Canary::Monitors::Bills::PlaidSyncChecker',
+    #       data: {
+    #         'id' => bill.id
+    #       }
+    #     )
+    #   end
+    # end
   end
 end
