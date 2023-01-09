@@ -9,26 +9,26 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       .perform
       .tap { perform_enqueued_jobs(only: described_class) }
   end
-  let(:date) { Date.current }
-  let!(:funded_account) { create :account, initially_funded_at: 2.days.ago }
-  let!(:funding_pending_account) do
-    create :account, first_transfer_scheduled_at: 1.day.ago
-  end
-  let!(:brand_new_account) { create :account, created_at: date - 15.days }
-  let!(:needs_funding_account) { create :account, created_at: date - 16.days }
+  let_it_be(:date) { Date.current }
+  let_it_be(:funded_account) { create :account }
+  let_it_be(:funding_pending_account) { create :account }
+  let_it_be(:brand_new_account) { create :account }
+  let_it_be(:needs_funding_account) { create :account }
 
-  before { Timecop.freeze(date) }
+  before do
+    Timecop.freeze(date)
+    funded_account.update(initially_funded_at: date - 2.days)
+    funding_pending_account.update(first_transfer_scheduled_at: date - 1.day)
+    brand_new_account.update(created_at: date - 15.days)
+    needs_funding_account.update(created_at: date - 16.days)
+  end
+
   after { Timecop.return }
 
   it 'enqueues the job' do
-    expect { described_class.perform_later }.to change(
-      ActiveJob::Base.queue_adapter.enqueued_jobs,
-      :size
-    ).by(1)
-  end
-
-  it 'is in low queue' do
-    expect(described_class.new.queue_name).to eq('low')
+    expect { described_class.perform_later }.to have_enqueued_job(
+      described_class
+    ).on_queue('low')
   end
 
   context 'if today is not a valid date' do

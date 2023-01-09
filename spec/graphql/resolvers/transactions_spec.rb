@@ -2,74 +2,15 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Transactions do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
-  let!(:relationship) do
+  let_it_be(:account, reload: true) { create(:account) }
+  let_it_be(:user, reload: true) { account.users.first }
+  let_it_be(:relationship) do
     Relationship.create_couple(user: user, partner: account.users.last)
   end
-  let!(:bill) do
-    create(
-      :bill,
-      source: posted,
-      account: account,
-      creator: user,
-      day_one: Date.tomorrow.day,
-      starts_on: Date.current
-    )
-  end
-  let(:card) { create(:card, user: user, account: account) }
-  let!(:pending) { create(:pending_tran, account: account) }
-  let!(:posted) do
-    create(
-      :posted_tran,
-      account: account,
-      owner: user,
-      merchant_location: "Your Mom's House",
-      card: card
-    )
-  end
-  let!(:other_user_account) { create(:account) }
-  let!(:other_user) { other_user_account.users.first }
-  let!(:other_posted) { create(:posted_tran, account: other_user_account) }
-  let(:goal) do
-    create(:goal, creator: user, account: account).tap do |obj|
-      obj.ledger_items.create(
-        source: posted,
-        credit_amount_in_cents: 10_000,
-        ending_balance_in_cents: 10_000
-      )
-    end
-  end
+  let_it_be(:card) { create(:card, user: user, account: account) }
 
-  let(:bill_reserve) do
-    create(:bill_reserve, creator: user, account: account).tap do |obj|
-      obj.ledger_items.create(
-        source: pending,
-        credit_amount_in_cents: 10_000,
-        ending_balance_in_cents: 10_000
-      )
-    end
-  end
-  let!(:goal_assigned_tx) do
-    obj = create(:tran, account: account, amount_in_cents: -500)
-    adj = Transactions::SubaccountAdjuster.new(tx: obj, subaccount: goal)
-    adj.apply
-    expect(adj.errors).to eq []
-    obj.reload
-    expect(obj.goal_id).to eq goal.id
-    obj
-  end
-
-  let!(:bill_reserve_assigned_tx) do
-    obj = create(:tran, account: account, amount_in_cents: -500)
-    adj =
-      Transactions::SubaccountAdjuster.new(tx: obj, subaccount: bill_reserve)
-    adj.apply
-    expect(adj.errors).to eq []
-    obj.reload
-    expect(obj.subaccount_id).to eq bill_reserve.id
-    obj
-  end
+  let_it_be(:other_user_account) { create(:account) }
+  let_it_be(:other_user) { other_user_account.users.first }
 
   let(:context) { { current_user: user } }
   let(:subject) do
@@ -77,26 +18,96 @@ describe Resolvers::Transactions do
   end
 
   describe '#resolve' do
-    describe 'filtered by goal ID' do
-      it 'returns only TXes associated with that goal' do
-        expect(
-          subject.resolve(account_id: account.id, goal_id: goal.id).map(&:id)
-        ).to contain_exactly(goal_assigned_tx.id)
+    context 'with pending and tagged txes' do
+      let_it_be(:posted, reload: true) do
+        create(
+          :posted_tran,
+          account: account,
+          owner: user,
+          merchant_location: "Your Mom's House",
+          card: card
+        )
       end
-    end
 
-    describe 'filtered by subaccount ID' do
-      it 'returns only TXes associated with that subaccount' do
-        expect(
-          subject
-            .resolve(account_id: account.id, subaccount_id: bill_reserve.id)
-            .map(&:id)
-        ).to contain_exactly(bill_reserve_assigned_tx.id)
+      let_it_be(:bill, reload: true) do
+        create(
+          :bill,
+          source: posted,
+          account: account,
+          creator: user,
+          day_one: Date.tomorrow.day,
+          starts_on: Date.current
+        )
+      end
+
+      let_it_be(:pending, reload: true) do
+        create(:pending_tran, account: account)
+      end
+      let_it_be(:goal) do
+        create(:goal, creator: user, account: account).tap do |obj|
+          obj.ledger_items.create(
+            source: posted,
+            credit_amount_in_cents: 10_000,
+            ending_balance_in_cents: 10_000
+          )
+        end
+      end
+      let_it_be(:goal_assigned_tx, reload: true) do
+        obj = create(:tran, account: account, amount_in_cents: -500)
+        adj = Transactions::SubaccountAdjuster.new(tx: obj, subaccount: goal)
+        adj.apply
+        expect(adj.errors).to eq []
+        obj.reload
+        expect(obj.goal_id).to eq goal.id
+        obj
+      end
+      let_it_be(:bill_reserve) do
+        create(:bill_reserve, creator: user, account: account).tap do |obj|
+          obj.ledger_items.create(
+            source: pending,
+            credit_amount_in_cents: 10_000,
+            ending_balance_in_cents: 10_000
+          )
+        end
+      end
+      let_it_be(:bill_reserve_assigned_tx, reload: true) do
+        obj = create(:tran, account: account, amount_in_cents: -500)
+        adj =
+          Transactions::SubaccountAdjuster.new(
+            tx: obj,
+            subaccount: bill_reserve
+          )
+        adj.apply
+        expect(adj.errors).to eq []
+        obj.reload
+        expect(obj.subaccount_id).to eq bill_reserve.id
+        obj
+      end
+      let_it_be(:other_posted, reload: true) do
+        create(:posted_tran, account: other_user_account)
+      end
+
+      describe 'filtered by goal ID' do
+        it 'returns only TXes associated with that goal' do
+          expect(
+            subject.resolve(account_id: account.id, goal_id: goal.id).map(&:id)
+          ).to contain_exactly(goal_assigned_tx.id)
+        end
+      end
+
+      describe 'filtered by subaccount ID' do
+        it 'returns only TXes associated with that subaccount' do
+          expect(
+            subject
+              .resolve(account_id: account.id, subaccount_id: bill_reserve.id)
+              .map(&:id)
+          ).to contain_exactly(bill_reserve_assigned_tx.id)
+        end
       end
     end
 
     describe 'pagination' do
-      let!(:todays_txs) do
+      let_it_be(:todays_txs, reload: true) do
         4.times.map do |n|
           create :posted_tran,
                  account: account,
@@ -104,7 +115,7 @@ describe Resolvers::Transactions do
                  created_at: n.days.ago
         end
       end
-      let!(:yesterdays_txs) do
+      let_it_be(:yesterdays_txs, reload: true) do
         10.times.map do |n|
           create :posted_tran,
                  account: account,
@@ -112,19 +123,13 @@ describe Resolvers::Transactions do
                  created_at: 10.days.ago - (n + 1).minutes
         end
       end
-      let!(:older_txs) do
+      let_it_be(:older_txs, reload: true) do
         2.times.map do |n|
           create :posted_tran,
                  account: account,
                  display_date: 2.days.ago,
                  created_at: 2.days.ago - (n + 1).minutes
         end
-      end
-
-      before do
-        [pending, posted, goal_assigned_tx, bill_reserve_assigned_tx].map(
-          &:destroy!
-        )
       end
 
       context 'filtering by my account ID' do
@@ -294,7 +299,25 @@ describe Resolvers::Transactions do
 
     context 'transaction type' do
       let(:response) { query(query_string, variables: {}, context: context) }
-      before { pending.destroy }
+      let_it_be(:posted, reload: true) do
+        create(
+          :posted_tran,
+          account: account,
+          owner: user,
+          merchant_location: "Your Mom's House",
+          card: card
+        )
+      end
+      let_it_be(:bill, reload: true) do
+        create(
+          :bill,
+          source: posted,
+          account: account,
+          creator: user,
+          day_one: Date.tomorrow.day,
+          starts_on: Date.current
+        )
+      end
 
       it 'should return the expected response' do
         tx =
@@ -340,11 +363,11 @@ describe Resolvers::Transactions do
           transferCompletionEstimate: nil,
           checkDepositCompletionEstimate: nil,
           billPayment: {
-            'id' => posted.bill_payment.id&.to_s
+            'id' => posted.bill_payment&.id&.to_s
           },
           originatedBills: [{ 'id' => bill.id.to_s }],
           sourceType: 'BillPayment',
-          sourceId: posted.bill_payment.id&.to_s,
+          sourceId: posted.bill_payment&.id&.to_s,
           recurringTransferFrequency: nil,
           owner: {
             'id' => user.id.to_s
@@ -361,6 +384,70 @@ describe Resolvers::Transactions do
   end
 
   describe '#resolve' do
+    let_it_be(:posted, reload: true) do
+      create(
+        :posted_tran,
+        account: account,
+        owner: user,
+        merchant_location: "Your Mom's House",
+        card: card
+      )
+    end
+
+    let_it_be(:bill, reload: true) do
+      create(
+        :bill,
+        source: posted,
+        account: account,
+        creator: user,
+        day_one: Date.tomorrow.day,
+        starts_on: Date.current
+      )
+    end
+
+    let_it_be(:pending, reload: true) do
+      create(:pending_tran, account: account)
+    end
+    let_it_be(:goal) do
+      create(:goal, creator: user, account: account).tap do |obj|
+        obj.ledger_items.create(
+          source: posted,
+          credit_amount_in_cents: 10_000,
+          ending_balance_in_cents: 10_000
+        )
+      end
+    end
+    let_it_be(:goal_assigned_tx, reload: true) do
+      obj = create(:tran, account: account, amount_in_cents: -500)
+      adj = Transactions::SubaccountAdjuster.new(tx: obj, subaccount: goal)
+      adj.apply
+      expect(adj.errors).to eq []
+      obj.reload
+      expect(obj.goal_id).to eq goal.id
+      obj
+    end
+    let_it_be(:bill_reserve) do
+      create(:bill_reserve, creator: user, account: account).tap do |obj|
+        obj.ledger_items.create(
+          source: pending,
+          credit_amount_in_cents: 10_000,
+          ending_balance_in_cents: 10_000
+        )
+      end
+    end
+    let_it_be(:bill_reserve_assigned_tx, reload: true) do
+      obj = create(:tran, account: account, amount_in_cents: -500)
+      adj =
+        Transactions::SubaccountAdjuster.new(tx: obj, subaccount: bill_reserve)
+      adj.apply
+      expect(adj.errors).to eq []
+      obj.reload
+      expect(obj.subaccount_id).to eq bill_reserve.id
+      obj
+    end
+    let_it_be(:other_posted, reload: true) do
+      create(:posted_tran, account: other_user_account)
+    end
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(

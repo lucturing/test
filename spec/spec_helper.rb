@@ -46,6 +46,14 @@ RSpec.configure do |config|
   # test failures related to randomization by passing the same `--seed` value
   # as the one that triggered the failure.
   Kernel.srand config.seed
+
+  config.define_derived_metadata(file_path: %r{/spec/}) do |metadata|
+    # do not overwrite type if it's already set
+    next if metadata.key?(:type)
+
+    match = metadata[:location].match(%r{/spec/([^/]+)/})
+    metadata[:type] = match[1].singularize.to_sym
+  end
 end
 
 RSpec::Matchers.define :be_a_valid_uuid do

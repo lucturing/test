@@ -2,13 +2,13 @@ require 'rails_helper'
 
 RSpec.describe PaySomeone::ReminderJob, type: :job do
   include ActiveJob::TestHelper
-  let(:user) { create :user, :with_account }
-  let(:other_user) { create :user, :with_account }
+  let_it_be(:user) { create :user, :with_account }
+  let_it_be(:other_user) { create :user, :with_account }
 
-  let!(:payment_today) do
+  let_it_be(:payment_today) do
     create(:transfer, :bill_payment, creator: user, process_on: Date.current)
   end
-  let!(:check_payment_tomorow) do
+  let_it_be(:check_payment_tomorow) do
     create(
       :transfer,
       :bill_payment,
@@ -16,7 +16,7 @@ RSpec.describe PaySomeone::ReminderJob, type: :job do
       process_on: Date.current + 1.day
     )
   end
-  let!(:ach_payment_tomorow) do
+  let_it_be(:ach_payment_tomorow) do
     create(
       :transfer,
       :bill_payment,
@@ -25,7 +25,7 @@ RSpec.describe PaySomeone::ReminderJob, type: :job do
       process_on: Date.current + 1.day
     )
   end
-  let!(:payment_tomorow_already_sent) do
+  let_it_be(:payment_tomorow_already_sent) do
     create(
       :transfer,
       :bill_payment,
@@ -34,7 +34,7 @@ RSpec.describe PaySomeone::ReminderJob, type: :job do
       process_on: Date.current + 1.day
     )
   end
-  let!(:other_payment_tomorow) do
+  let_it_be(:other_payment_tomorow) do
     create(
       :transfer,
       :bill_payment,

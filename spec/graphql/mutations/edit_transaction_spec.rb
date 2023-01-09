@@ -2,18 +2,18 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditTransaction do
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
-  let!(:partner) { account.users.last }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
 
-  let!(:new_cat) { create(:category, team: account.team, name: 'Bojangles') }
-  let(:ctx) { { current_user: user } }
-  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:tx) { create(:tran, account: account, amount_in_cents: -1234) }
-  let(:partner_tx) { create(:tran, account: account) }
-  let(:disallowed_tx) { create(:tran) }
+  let_it_be(:new_cat) do
+    create(:category, team: account.team, name: 'Bojangles')
+  end
+  let_it_be(:tx) { create(:tran, account: account, amount_in_cents: -1234) }
+  let_it_be(:partner_tx) { create(:tran, account: account) }
+  let_it_be(:disallowed_tx) { create(:tran) }
 
-  let(:bill) do
+  let_it_be(:bill) do
     create(
       :bill,
       frequency: 'monthly',
@@ -23,6 +23,9 @@ describe Mutations::EditTransaction do
     )
   end
   let(:bp) { bill.bill_payments.first }
+
+  let(:ctx) { { current_user: user } }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
@@ -87,7 +90,7 @@ describe Mutations::EditTransaction do
     end
 
     describe 'editing the category' do
-      let(:rule) do
+      let_it_be(:rule) do
         Rules::Creator.new(tx: tx, rule_type: 'category', user: user).create
       end
 
@@ -148,12 +151,12 @@ describe Mutations::EditTransaction do
       end
 
       context 'with a flex reserve' do
-        let(:bill) do
+        let_it_be(:bill) do
           create(:bill, creator: user, account: account, reserve_mode: 'manual')
         end
-        let!(:reserve) { bill.bill_reserve }
+        let_it_be(:reserve) { bill.bill_reserve }
 
-        before do
+        before_all do
           reserve.ledger_items.create(
             credit_amount_in_cents: 10_000,
             debit_amount_in_cents: 0,
@@ -179,7 +182,7 @@ describe Mutations::EditTransaction do
         end
 
         context 'subaccount balance is nsf' do
-          before do
+          before_all do
             reserve.ledger_items.create(
               credit_amount_in_cents: 0,
               debit_amount_in_cents: 900_00,
@@ -323,10 +326,10 @@ describe Mutations::EditTransaction do
       end
 
       context 'when tagged to a flex bill' do
-        let(:bill) do
+        let_it_be(:bill) do
           create(:bill, creator: user, account: account, reserve_mode: 'manual')
         end
-        let!(:reserve) { bill.bill_reserve }
+        let(:reserve) { bill.bill_reserve }
 
         before do
           reserve.ledger_items.create(
@@ -407,7 +410,7 @@ describe Mutations::EditTransaction do
     end
 
     describe 'engaging with a goal' do
-      let(:goal) do
+      let_it_be(:goal) do
         create(:goal, account: account, creator: user).tap do |g|
           g.ledger_items.create!(
             source: tx,
@@ -582,7 +585,7 @@ describe Mutations::EditTransaction do
     end
 
     describe 'engaging with a bill reserve' do
-      let(:bill_reserve) do
+      let_it_be(:bill_reserve) do
         create(:bill_reserve, account: account, creator: user).tap do |g|
           g.ledger_items.create!(
             source: tx,

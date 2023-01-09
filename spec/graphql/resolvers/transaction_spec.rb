@@ -2,16 +2,16 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Transaction do
-  let(:account) { create(:account) }
-  let!(:rel) do
+  let_it_be(:account) { create(:account) }
+  let_it_be(:rel) do
     Relationship.create_couple(
       user: account.users.first,
       partner: account.users.last
     )
   end
-  let(:user) { account.users.first }
-  let!(:posted) { create(:tran, :posted_card, account: account) }
-  let!(:other_posted) { create(:posted_tran) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:posted) { create(:tran, :posted_card, account: account) }
+  let_it_be(:other_posted) { create(:posted_tran) }
 
   let(:context) { { current_user: user } }
   let(:subject) do

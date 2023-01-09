@@ -1,10 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe RecurringTransfers::Creator do
-  let(:account) { create(:account, :with_limits) }
-  let!(:user) { account.users.first }
-  let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) { create(:goal, creator: user, account: account) }
+  let_it_be(:account) { create(:account, :with_limits) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:counterparty) { create(:counterparty, creator: user) }
+  let_it_be(:goal) { create(:goal, creator: user, account: account) }
   let(:data) do
     {
       amount_in_cents: 10_000,

@@ -1,15 +1,31 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Processor do
-  let(:account) { create(:account, :with_limits, bank_client: 'fbo') }
-  let(:account_2) { create(:account, bank_client: 'fbo') }
-  let(:user) { account.users.first }
-  let(:partner) { account.users.last }
-  let(:goal) { create(:goal, creator: user, account: account) }
-  let(:goal_2) { create(:goal, creator: user, account: account) }
-  let(:cp) { create(:counterparty, creator: user, name: 'My Counterparty') }
-  let(:wire_cp) { create(:counterparty, :wire, creator: user) }
-  let(:xfer) do
+  let_it_be(:account) { create(:account, :with_limits, bank_client: 'fbo') }
+  let_it_be(:account_2) { create(:account, bank_client: 'fbo') }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
+  let_it_be(:goal) do
+    create(
+      :goal,
+      creator: user,
+      account: account,
+      autosave_after_completed: true
+    )
+  end
+  let_it_be(:goal_2) do
+    create(
+      :goal,
+      creator: user,
+      account: account,
+      autosave_after_completed: true
+    )
+  end
+  let_it_be(:cp) do
+    create(:counterparty, creator: user, name: 'My Counterparty')
+  end
+  let_it_be(:wire_cp) { create(:counterparty, :wire, creator: user) }
+  let_it_be(:xfer, reload: true) do
     create(
       :transfer,
       account: account,
@@ -21,6 +37,7 @@ RSpec.describe Transfers::Processor do
   end
 
   let(:subject) { described_class.new(transfer: xfer) }
+
   before do
     allow_any_instance_of(Account).to receive(:available_balance).and_return(
       1234_56
@@ -208,8 +225,8 @@ RSpec.describe Transfers::Processor do
   end
 
   describe '#process' do
-    before do
-      if xfer
+    before_all do
+      if xfer.reload.from.present?
         LedgerItem.create!(
           goal: xfer.from,
           credit_amount_in_cents: 500_000,
@@ -220,7 +237,8 @@ RSpec.describe Transfers::Processor do
     end
 
     it 'raises if the transfer has already been processed' do
-      xfer.processed_at = Time.now.utc
+      xfer.update(processed_at: Time.now.utc)
+
       expect { subject.process(raise_errors: true) }.to raise_error(
         Transfers::AlreadyProcessedError,
         "#{xfer.id} has already been processed"
@@ -422,8 +440,8 @@ RSpec.describe Transfers::Processor do
 
   context 'first deposit' do
     let(:nowish) { Time.current.beginning_of_minute }
-    let(:counterparty) { create :counterparty, creator: user }
-    let(:xfer) do
+    let_it_be(:counterparty) { create :counterparty, creator: user }
+    let_it_be(:xfer, reload: true) do
       create(
         :transfer,
         from: counterparty,

@@ -1,12 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Creator do
-  let(:account) do
+  let_it_be(:account_balance) { 1000_00 }
+  let_it_be(:account) do
     create(:account, :with_limits, last_current_balance: account_balance)
   end
-  let(:user) { account.users.first }
-  let(:to) { create(:goal, account: account, creator: user) }
-  let(:counterparty) { create(:counterparty, creator: user, risk_score: 'low') }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:to) { create(:goal, account: account, creator: user) }
+  let_it_be(:counterparty) do
+    create(:counterparty, creator: user, risk_score: 'low')
+  end
   let(:data) do
     {
       from_id: account.id,
@@ -19,7 +22,6 @@ RSpec.describe Transfers::Creator do
       notes: 'This is for my conscience'
     }
   end
-  let(:account_balance) { 1000_00 }
   let(:bill_reserve_balance) { 100_00 }
   let(:subject) { described_class.new(user: user, data: data) }
 
@@ -62,7 +64,7 @@ RSpec.describe Transfers::Creator do
     end
 
     context 'with a check counterparty' do
-      let(:counterparty) { create(:counterparty, :check, creator: user) }
+      let_it_be(:counterparty) { create(:counterparty, :check, creator: user) }
       let(:data) do
         {
           from_id: account.id,
@@ -163,7 +165,7 @@ RSpec.describe Transfers::Creator do
     end
 
     context 'a check' do
-      let(:counterparty) { create(:counterparty, :check, creator: user) }
+      let_it_be(:counterparty) { create(:counterparty, :check, creator: user) }
       let(:data) do
         {
           from_id: account.id,
@@ -442,7 +444,7 @@ RSpec.describe Transfers::Creator do
         end
 
         context 'with insufficient funds for the transfer' do
-          let(:account_balance) { 250 }
+          let_it_be(:account_balance) { 250 }
 
           it 'does not create the transfer' do
             expect { subject.create }.to_not change { Transfer.count }
@@ -479,7 +481,7 @@ RSpec.describe Transfers::Creator do
         end
 
         context 'with insufficient funds for the transfer' do
-          let(:account_balance) { 250 }
+          let_it_be(:account_balance) { 250 }
 
           it 'does not create the transfer' do
             expect { subject.create }.to_not change { Transfer.count }
@@ -514,7 +516,7 @@ RSpec.describe Transfers::Creator do
         end
 
         context 'with currently insufficient funds for the transfer' do
-          let(:account_balance) { 250 }
+          let_it_be(:account_balance) { 250 }
 
           it 'creates the transfer' do
             expect { subject.create }.to change { Transfer.count }.by(1)
@@ -530,7 +532,7 @@ RSpec.describe Transfers::Creator do
     end
 
     context 'ach_credit transfer with high risk counterparty' do
-      let(:counterparty) do
+      let_it_be(:counterparty) do
         create(:counterparty, creator: user, risk_score: 'high')
       end
     end
@@ -613,7 +615,7 @@ RSpec.describe Transfers::Creator do
         end
 
         context 'high risk counterparty pulling money in to zeta' do
-          let(:counterparty) do
+          let_it_be(:counterparty) do
             create(
               :counterparty,
               creator: user,
@@ -638,7 +640,7 @@ RSpec.describe Transfers::Creator do
 
             context 'when theres another transfer scheduled too closely' do
               let(:amount_in_cents) { 50_00 }
-              let!(:existing) do
+              let_it_be(:existing) do
                 create(
                   :transfer,
                   from: counterparty,
@@ -732,11 +734,11 @@ RSpec.describe Transfers::Creator do
   end
 
   describe 'Cross-team, cross account transfers where creator is on both accounts' do
-    let(:team_a) { create(:team) }
-    let(:team_b) { create(:team) }
-    let!(:account) { create(:account, :with_limits, tp_id: 'abc123') }
-    let!(:account2) { create(:account, :with_limits, tp_id: '321cba') }
-    let(:user) { account.users.first }
+    let_it_be(:team_a) { create(:team) }
+    let_it_be(:team_b) { create(:team) }
+    let_it_be(:account) { create(:account, :with_limits, tp_id: 'abc123') }
+    let_it_be(:account2) { create(:account, :with_limits, tp_id: '321cba') }
+    let_it_be(:user) { account.users.first }
 
     let(:params) do
       {
@@ -765,7 +767,7 @@ RSpec.describe Transfers::Creator do
     end
 
     context 'from account to crossteam subaccount' do
-      let(:goal) { create(:goal, account: account2) }
+      let_it_be(:goal) { create(:goal, account: account2) }
 
       let(:params) do
         {
@@ -789,8 +791,8 @@ RSpec.describe Transfers::Creator do
     end
 
     context 'from subaccount to crossteam subaccount' do
-      let(:goal) { create(:goal, account: account) }
-      let(:goal2) { create(:goal, account: account2) }
+      let_it_be(:goal) { create(:goal, account: account) }
+      let_it_be(:goal2) { create(:goal, account: account2) }
 
       let(:params) do
         {
@@ -815,10 +817,10 @@ RSpec.describe Transfers::Creator do
   end
 
   describe 'Cross-team, cross account transfers where creator is on one of two accounts' do
-    let(:team_a) { create(:team) }
-    let(:team_b) { create(:team) }
-    let!(:account) { create(:account, :with_limits, tp_id: 'abc123') }
-    let!(:account2) { create(:account, :with_limits, tp_id: '321cba') }
+    let_it_be(:team_a) { create(:team) }
+    let_it_be(:team_b) { create(:team) }
+    let_it_be(:account) { create(:account, :with_limits, tp_id: 'abc123') }
+    let_it_be(:account2) { create(:account, :with_limits, tp_id: '321cba') }
 
     let(:user) { account.users.first }
 
@@ -845,7 +847,7 @@ RSpec.describe Transfers::Creator do
     end
 
     context 'from account to crossteam subaccount' do
-      let(:goal) { create(:goal, account: account2) }
+      let_it_be(:goal) { create(:goal, account: account2) }
 
       let(:params) do
         {
@@ -870,8 +872,8 @@ RSpec.describe Transfers::Creator do
     end
 
     context 'from subaccount to crossteam subaccount' do
-      let(:goal) { create(:goal, account: account) }
-      let(:goal2) { create(:goal, account: account2) }
+      let_it_be(:goal) { create(:goal, account: account) }
+      let_it_be(:goal2) { create(:goal, account: account2) }
 
       let(:params) do
         {

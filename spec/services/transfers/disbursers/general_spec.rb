@@ -1,15 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Disbursers::General do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
-  let(:counterparty) do
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:counterparty) do
     create(:counterparty, creator: user, name: 'Bank of Kev')
   end
-  let(:goal) do
+  let_it_be(:goal) do
     create(:goal, creator: user, account: account, nickname: 'Mattress Fund')
   end
-  let(:bill_reserve) do
+  let_it_be(:bill_reserve) do
     create(
       :bill_reserve,
       creator: user,
@@ -17,7 +17,7 @@ RSpec.describe Transfers::Disbursers::General do
       nickname: 'Diaper Subscription'
     )
   end
-  let(:transfer) do
+  let_it_be(:transfer) do
     create(
       :transfer,
       creator: user,
@@ -26,7 +26,7 @@ RSpec.describe Transfers::Disbursers::General do
       amount_in_cents: 500_00
     )
   end
-  let(:tx) { create(:tran, amount_in_cents: 500_00, transfer: transfer) }
+  let_it_be(:tx) { create(:tran, amount_in_cents: 500_00, transfer: transfer) }
 
   let(:subject) { described_class.new(tx: tx) }
 

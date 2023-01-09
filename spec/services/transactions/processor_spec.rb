@@ -2,16 +2,16 @@ require 'rails_helper'
 
 RSpec.describe Transactions::Processor do
   include ActiveJob::TestHelper
-  let(:team) { create(:team) }
-  let(:account) { create(:account, team: team) }
-  let!(:user) { account.users.first }
-  let!(:partner) { account.users.last }
-  let!(:relationship) do
+  let_it_be(:team) { create(:team) }
+  let_it_be(:account) { create(:account, team: team) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
+  let_it_be(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
-  let!(:card) { create(:card, account: account, status: 'active') }
-  let(:t1) { create(:tran, account: account, amount_in_cents: 10_000) }
-  let(:t2) { create(:tran, account: account, amount_in_cents: -10_000) }
+  let_it_be(:card) { create(:card, account: account, status: 'active') }
+  let_it_be(:t1) { create(:tran, account: account, amount_in_cents: 10_000) }
+  let_it_be(:t2) { create(:tran, account: account, amount_in_cents: -10_000) }
   let(:transactions) { [t1, t2] }
 
   let(:subject) do

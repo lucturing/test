@@ -7,7 +7,14 @@ describe Mutations::EditGoal do
   let!(:partner) { user.partner }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:goal) { create(:goal, account: user.main_account, creator: user) }
+  let(:goal) do
+    create(
+      :goal,
+      account: user.main_account,
+      creator: user,
+      autosave_after_completed: false
+    )
+  end
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }

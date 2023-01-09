@@ -1,20 +1,22 @@
 require 'rails_helper'
 
 RSpec.describe Engagement::BankCalculator, :include_vault_client do
-  let(:bank) { create :bank }
-  let!(:account_1) { create :account, bank: bank }
-  let!(:account_2) { create :account, bank: bank }
-  let!(:account_3) { create :account, bank: bank }
-  let!(:account_4) { create :account, bank: bank }
-  let(:user) { account_1.users.first }
-  let!(:goal_1) { create :goal, account: account_1, balance_in_cents: 30_00 }
-  let!(:bill_1) { create :bill, account: account_1, creator: user }
-  let!(:card_1) { create :card, account: account_1 }
-  let!(:card_2) { create :card, account: account_2 }
-  let!(:card_3) { create :card, account: account_3 }
-  let!(:card_4) { create :card, account: account_4 }
+  let_it_be(:bank) { create :bank }
+  let_it_be(:account_1) { create :account, bank: bank }
+  let_it_be(:account_2) { create :account, bank: bank }
+  let_it_be(:account_3) { create :account, bank: bank }
+  let_it_be(:account_4) { create :account, bank: bank }
+  let_it_be(:user) { account_1.users.first }
+  let_it_be(:goal_1) do
+    create :goal, account: account_1, balance_in_cents: 30_00
+  end
+  let_it_be(:bill_1) { create :bill, account: account_1, creator: user }
+  let_it_be(:card_1) { create :card, account: account_1 }
+  let_it_be(:card_2) { create :card, account: account_2 }
+  let_it_be(:card_3) { create :card, account: account_3 }
+  let_it_be(:card_4) { create :card, account: account_4 }
 
-  let!(:old_snapshots) do
+  let_it_be(:old_snapshots) do
     [account_1, account_2, account_3, account_4].each do |acc|
       acc.balance_snapshots.create(
         recorded_at: 2.days.ago.beginning_of_day,
@@ -23,7 +25,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
     end
   end
 
-  let!(:newer_snapshots) do
+  let_it_be(:newer_snapshots) do
     [account_1, account_2, account_3, account_4].each_with_index do |acc, i|
       bal = i % 2 == 0 ? 0 : 100_00
       acc.balance_snapshots.create(
@@ -48,7 +50,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
   end
 
   context 'with card transactions' do
-    let!(:old_tx_7mos) do
+    let_it_be(:old_tx_7mos) do
       create :tran,
              :posted_card,
              bank_timestamp: 7.months.ago,
@@ -56,7 +58,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
              account: account_1,
              amount_in_cents: -20_00
     end
-    let!(:old_tx_6mos) do
+    let_it_be(:old_tx_6mos) do
       create :tran,
              :posted_card,
              bank_timestamp: 6.months.ago.end_of_day,
@@ -64,7 +66,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
              account: account_2,
              amount_in_cents: -10_00
     end
-    let!(:old_txes_5mos) do
+    let_it_be(:old_txes_5mos) do
       create_list :tran,
                   4,
                   :posted_card,
@@ -73,7 +75,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
                   account: account_3,
                   amount_in_cents: -3_00
     end
-    let!(:old_txes_3mos) do
+    let_it_be(:old_txes_3mos) do
       create_list :tran,
                   2,
                   :posted_card,
@@ -82,7 +84,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
                   account: account_4,
                   amount_in_cents: -100_00
     end
-    let!(:old_txes_2mos) do
+    let_it_be(:old_txes_2mos) do
       create_list :tran,
                   4,
                   :posted_card,
@@ -91,7 +93,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
                   account: account_1,
                   amount_in_cents: -22_00
     end
-    let!(:txes_1mos) do
+    let_it_be(:txes_1mos) do
       create :tran,
              :posted_card,
              bank_timestamp: 1.month.ago,
@@ -99,7 +101,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
              account: account_2,
              amount_in_cents: -44_00
     end
-    let!(:tx_this_month) do
+    let_it_be(:tx_this_month) do
       create :tran,
              :posted_card,
              bank_timestamp: Date.current,
@@ -107,7 +109,7 @@ RSpec.describe Engagement::BankCalculator, :include_vault_client do
              account: account_3,
              amount_in_cents: -6_00
     end
-    let!(:non_card_txes) do
+    let_it_be(:non_card_txes) do
       4.times.map do
         create :tran, account: Account.all.sample, amount_in_cents: 10_00
       end

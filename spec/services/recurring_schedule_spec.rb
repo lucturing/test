@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe RecurringSchedule do
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
-  let(:counterparty) { create(:counterparty, creator: user) }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:counterparty) { create(:counterparty, creator: user) }
   let(:xfer) do
     create(
       :recurring_transfer,
@@ -30,14 +30,15 @@ RSpec.describe RecurringSchedule do
       let(:xfer) do
         create(
           :recurring_transfer,
-          #friday
           from: counterparty,
           to: account,
           creator: user,
           frequency: 'weekly',
+          #friday
           day_one: 6
         )
       end
+
       it 'doesnt care about the month_one value' do
         xfer.month_one = nil
         expect(subject.date_one).to_not eq nil

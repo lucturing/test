@@ -1,13 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Transactions::Sync do
-  let(:account) { create(:account, tp_id: 'abc123') }
-  let!(:user) { account.users.first }
-  let!(:partner) { account.users.last }
-  let!(:relationship) do
+  let_it_be(:account) { create(:account, tp_id: 'abc123') }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
+  let_it_be(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
-  let!(:card) { create(:card, account: account, status: 'active') }
+  let_it_be(:card) { create(:card, account: account, status: 'active') }
 
   let(:subject) do
     described_class.new(account: account, from: 1.day.ago, to: nil)

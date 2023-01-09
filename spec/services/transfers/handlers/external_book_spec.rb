@@ -1,19 +1,18 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::ExternalBook do
-  let(:account) { create(:account, tp_id: 'abc123') }
-  let(:account2) { create(:account, tp_id: '321cba') }
-
-  let(:user) { account.users.first }
-
-  let(:bill_reserve) { create(:bill_reserve, account: account, creator: user) }
-
-  let(:goal) { create(:goal, account: account, creator: user) }
-  let(:goal2) do
+  let_it_be(:account) { create(:account, tp_id: 'abc123') }
+  let_it_be(:account2) { create(:account, tp_id: '321cba') }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:bill_reserve) do
+    create(:bill_reserve, account: account, creator: user)
+  end
+  let_it_be(:goal) { create(:goal, account: account, creator: user) }
+  let_it_be(:goal2) do
     create(:goal, account: account2, creator: account2.users.first)
   end
 
-  let(:xfer) do
+  let_it_be(:xfer) do
     create(
       :transfer,
       from: account,

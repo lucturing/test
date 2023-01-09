@@ -1,11 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::Ach do
-  let(:account) { create(:account, tp_id: '321cba', bank_client: 'fbo') }
-  let(:user) { account.users.first }
-  let(:partner) { account.users.second }
+  let_it_be(:account) { create(:account, tp_id: '321cba', bank_client: 'fbo') }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.second }
 
-  let(:cp) do
+  let_it_be(:cp, reload: true) do
     create(
       :counterparty,
       creator: user,
@@ -14,7 +14,7 @@ RSpec.describe Transfers::Handlers::Ach do
     )
   end
 
-  let!(:xfer) do
+  let_it_be(:xfer, reload: true) do
     Transfer.create(
       from: account,
       to: cp,
@@ -121,27 +121,9 @@ RSpec.describe Transfers::Handlers::Ach do
   end
 
   describe '#validate_high_risk_counterparty' do
-    let(:cp) do
-      create(
-        :counterparty,
-        creator: user,
-        account: account,
-        name: 'My Counterparty',
-        risk_score: Counterparty::HIGH_RISK_SCORE
-      )
-    end
-
-    let!(:xfer) do
-      Transfer.create(
-        from: cp,
-        to: account,
-        service: 'standard',
-        amount_in_cents: 10_000,
-        process_on: 2.hours.from_now.iso8601,
-        creator: user,
-        idempotency_key: '123',
-        account: account
-      )
+    before do
+      cp.update(risk_score: Counterparty::HIGH_RISK_SCORE)
+      xfer.update(from: cp, to: account)
     end
 
     context 'based on amount' do
@@ -164,7 +146,7 @@ RSpec.describe Transfers::Handlers::Ach do
     end
 
     context 'based on frequency limitation' do
-      let!(:in_safety_range) do
+      let_it_be(:in_safety_range) do
         Transfer.create(
           from: cp,
           to: account,
@@ -390,7 +372,7 @@ RSpec.describe Transfers::Handlers::Ach do
   end
 
   describe '#dd_pt_2_notify_if_needed' do
-    let!(:xfer) do
+    let_it_be(:xfer) do
       create(
         :transfer,
         account: account,
@@ -400,7 +382,7 @@ RSpec.describe Transfers::Handlers::Ach do
       )
     end
 
-    let!(:xfer2) do
+    let_it_be(:xfer2) do
       create(
         :transfer,
         account: account,
@@ -410,7 +392,7 @@ RSpec.describe Transfers::Handlers::Ach do
       )
     end
 
-    let!(:xfer3) do
+    let_it_be(:xfer3) do
       create(
         :transfer,
         account: account,
@@ -420,7 +402,7 @@ RSpec.describe Transfers::Handlers::Ach do
       )
     end
 
-    let!(:xfer4) do
+    let_it_be(:xfer4) do
       create(
         :transfer,
         account: account,
@@ -471,11 +453,11 @@ RSpec.describe Transfers::Handlers::Ach do
   end
 
   describe '#dd_pt_3_notify_if_needed' do
-    let!(:recurring_xfer) do
+    let_it_be(:recurring_xfer) do
       create(:recurring_transfer, creator: user, to: account, from: cp)
     end
 
-    let!(:xfer) do
+    let_it_be(:xfer) do
       create(
         :transfer,
         status: 'sent',
@@ -485,7 +467,7 @@ RSpec.describe Transfers::Handlers::Ach do
         recurring_transfer_id: recurring_xfer.id
       )
     end
-    let!(:xfer2) do
+    let_it_be(:xfer2) do
       create(
         :transfer,
         status: 'sent',

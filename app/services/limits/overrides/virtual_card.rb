@@ -21,10 +21,13 @@ module Limits
         return false if account.first_credit_tran.transfer&.odfi? == false # if first credit tran is from a transfer and we're not odfi - its good
 
         # keep this timing in sync with Account#update_virtual_card_initial_limits
+        # if first credit timestamp occurs after 11 hours ago (value is > 11.hours.ago),
+        # the override is applicable. Once the timestamp is a smaller time value than
+        # the timestamp of 11 hours ago, it's no longer applicable.
         (
           account.first_credit_tran.bank_timestamp ||
             account.first_credit_tran.created_at
-        ) < 11.hours.ago
+        ) > 11.hours.ago
       end
     end
   end
