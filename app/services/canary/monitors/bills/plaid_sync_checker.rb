@@ -30,7 +30,10 @@ module Canary
           # return if source_has_zero_balance # $0 balance cant create bill payments
           check_that_its_tracking
           check_that_its_syncing
-          check_that_theres_not_too_many_payments
+          # This check is no longer applicable now that we pre-create
+          # bill payments up to your next unskipped payment or within
+          # your bill reserve window.
+          # check_that_theres_not_too_many_payments
         end
 
         def source_has_zero_balance
@@ -49,11 +52,9 @@ module Canary
         end
 
         def check_that_theres_not_too_many_payments
-          futures = bill.bill_payments.where('due_date > ?', 1.day.from_now)
-
-          return if futures.count <= 1
-
-          log "Liability Bill #{bill.id} has too many payments in the next month"
+          # futures = bill.bill_payments.where('due_date > ?', 1.day.from_now)
+          # return if futures.count <= 1
+          # log "Liability Bill #{bill.id} has too many payments in the next month"
         end
 
         def check_that_its_tracking
