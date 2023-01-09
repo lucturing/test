@@ -29,7 +29,7 @@ module Wasabi
         if ENV['SERVER_ENV'] == 'production'
           origins /.askzeta.com/
         elsif ENV['SERVER_ENV'] == 'preprod'
-          origins /.askzeta.com/, /localhost:\d/
+          origins /.askzeta.com/, /.netlify.app/, /localhost:\d/
         else
           origins '*'
         end
