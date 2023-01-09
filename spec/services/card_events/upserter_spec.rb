@@ -89,7 +89,7 @@ RSpec.describe CardEvents::Upserter do
       end
 
       it 'saves an assoicated RawCardEvent record' do
-        expect(subject.process.raw_card_events.last).to have_attributes(
+        expect(subject.process.raw_card_event).to have_attributes(
           raw_response: data
         )
       end
@@ -113,7 +113,7 @@ RSpec.describe CardEvents::Upserter do
       end
 
       it 'still saves an associated RawCardEvent record if needed' do
-        expect(subject.process.raw_card_events.last).to have_attributes(
+        expect(subject.process.raw_card_event).to have_attributes(
           raw_response: data
         )
       end
