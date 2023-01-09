@@ -10,10 +10,7 @@ module Types
 
     field :city, String, null: true
 
-    field :date_of_birth, String, null: true
-    def date_of_birth
-      @object.date_of_birth&.iso8601
-    end
+    field :date_of_birth, GraphQL::Types::ISO8601Date, null: true
 
     field :avatar, Types::AssetType, null: true
     field :editable, Boolean, null: true, method: :editable?
