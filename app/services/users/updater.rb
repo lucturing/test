@@ -25,9 +25,9 @@ module Users
       @relationship_status = relationship_status
       @timezone = timezone
       @pending_partner_first_name =
-        pending_partner_first_name&.strip&.remove_smart_quotes!
+        pending_partner_first_name&.strip&.remove_smart_quotes
       @pending_partner_last_name =
-        pending_partner_last_name&.strip&.remove_smart_quotes!
+        pending_partner_last_name&.strip&.remove_smart_quotes
       @pending_partner_date_of_birth = pending_partner_date_of_birth
       @errors = []
     end

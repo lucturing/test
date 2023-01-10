@@ -73,53 +73,13 @@ module Mutations
         )
       end
 
+      # TODO: Move to Users::Updater
       if args[:seen_special_event]
         current_user.set_seen_special_event(args[:seen_special_event])
       end
-
-      error = validation_error(args)
-      return error if error
-
-      to_update = {}
-      if args[:first_name].present?
-        if args[:first_name].to_s.length > ::Profile::MAX_NAME_LENGTH
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'first_name',
-                  "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
-                )
-              ]
-            )
-          )
-        end
-
-        to_update[:first_name] = convert_quotes(args[:first_name].strip)
-      end
-
-      if args[:last_name].present?
-        if args[:last_name].to_s.length > ::Profile::MAX_NAME_LENGTH
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'last_name',
-                  "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
-                )
-              ]
-            )
-          )
-        end
-        to_update[:last_name] = convert_quotes(args[:last_name].strip)
-      end
-
       if args[:store_review_prompted]
         current_user.update(store_review_prompted_at: Time.current)
       end
-
       if args[:preferences]
         prefs =
           begin
@@ -130,101 +90,25 @@ module Mutations
         current_user.update(preferences: prefs)
       end
 
-      if args[:email].present? && args[:email] != current_user.email
-        if args[:email].to_s.length > ::Profile::MAX_EMAIL_LENGTH
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'email',
-                  "Email cannot be longer than #{::Profile::MAX_EMAIL_LENGTH} characters."
-                )
-              ]
-            )
+      pfm_updater =
+        Users::PfmUserUpdater.new(
+          user: current_user,
+          first_name: args[:first_name],
+          last_name: args[:last_name],
+          email: args[:email],
+          phone_number: args[:phone_number]
+        )
+      if pfm_updater.valid_params?
+        pfm_updater.process
+      else
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors:
+              pfm_updater.errors.map do |e|
+                error_response(e.keys.first, e.values.first)
+              end
           )
-        end
-
-        if PfmUser
-             .where(email: args[:email])
-             .where.not(id: current_user.pfm_user.id)
-             .map(&:user)
-             .present?
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response('email', 'That email address is already in-use.')
-              ]
-            )
-          )
-        else
-          if Invitation.unclaimed.where(email: args[:email]).exists?
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    'email',
-                    'An invitation for that email already exists.'
-                  )
-                ]
-              )
-            )
-          else
-            to_update[:email] = args[:email]
-          end
-        end
-      end
-
-      if args[:phone_number].present?
-        clean_number = args[:phone_number].gsub(/\D+/, '')
-
-        if clean_number != current_user.phone_number
-          if PfmUser
-               .where(phone_number: clean_number)
-               .where.not(id: current_user.pfm_user.id)
-               .map(&:user)
-               .present?
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    'phone_number',
-                    'That phone number is already in-use.'
-                  )
-                ]
-              )
-            )
-          else
-            if Invitation.unclaimed.where(phone_number: clean_number).exists?
-              return(
-                OpenStruct.new(
-                  user: nil,
-                  errors: [
-                    error_response(
-                      'phone_number',
-                      'That phone number has an unclaimed invitation.'
-                    )
-                  ]
-                )
-              )
-            else
-              to_update[:phone_number] = clean_number
-            end
-          end
-        end
-      end
-
-      if to_update.keys.size > 0
-        current_user.pfm_user.update(to_update)
-        log_event(
-          name: 'pfm-user-updated',
-          source: 'Mutations::EditUser',
-          data: {
-            updates: to_update.keys
-          }
         )
       end
 
@@ -235,7 +119,7 @@ module Mutations
             anniversary: args[:anniversary],
             date_of_birth: args[:date_of_birth],
             legal_first_name:
-              args[:legal_first_name]&.strip&.remove_smart_quotes!,
+              args[:legal_first_name]&.strip&.remove_smart_quotes,
             street_address_1: args[:street_address_1] || args[:street_address1],
             street_address_2: args[:street_address_2] || args[:street_address2],
             city: args[:city],

@@ -95,7 +95,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, your first name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -109,7 +109,7 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes phoneNumber],
-                 message: 'That phone number is already in-use.'
+                 message: 'That phone number is already in use.'
                }
              ]
            )
@@ -144,7 +144,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                   'Sorry, your last name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -193,7 +193,7 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes email],
-                 message: 'Email cannot be longer than 50 characters.'
+                 message: 'Your email cannot be longer than 50 characters.'
                }
              ]
            )
@@ -215,7 +215,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes firstName],
                  message:
-                   "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                   "Sorry, your first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
                }
              ]
            )
@@ -233,7 +233,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, your first name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -249,7 +249,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                   'Sorry, your last name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -271,7 +271,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                   "Sorry, your last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
                }
              ]
            )
@@ -295,8 +295,7 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes firstName],
-                 message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                 message: 'Sorry, your first name cannot be blank.'
                }
              ]
            )
@@ -305,8 +304,7 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes lastName],
-                 message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                 message: 'Sorry, your last name cannot be blank.'
                }
              ]
            )

@@ -6,8 +6,12 @@ module StringExtensions
     self + ('s' == self[-1, 1] ? "'" : "'s")
   end
 
+  def remove_smart_quotes
+    self.gsub(DOUBLE_QUOTES, '"')&.gsub(SINGLE_QUOTES, "'")
+  end
+
   def remove_smart_quotes!
-    self.tap { |str| str&.gsub!(DOUBLE_QUOTES, '"')&.gsub!(SINGLE_QUOTES, "'") }
+    self.gsub!(DOUBLE_QUOTES, '"')&.gsub!(SINGLE_QUOTES, "'")
   end
 
   def convert_to_ascii!
