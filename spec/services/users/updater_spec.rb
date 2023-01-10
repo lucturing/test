@@ -87,11 +87,11 @@ RSpec.describe Users::Updater do
           expect(subject.errors).to eq [
                {
                  pending_partner_first_name:
-                   "Sorry, your partner's first name contains unpermitted characters."
+                   "Sorry, your partner's first name can only contain letters, apostrophes or dashes."
                },
                {
                  pending_partner_last_name:
-                   "Sorry, your partner's last name contains unpermitted characters and cannot be longer than 35 characters."
+                   "Sorry, your partner's last name can only contain letters, apostrophes or dashes and cannot be longer than 35 characters."
                }
              ]
         end

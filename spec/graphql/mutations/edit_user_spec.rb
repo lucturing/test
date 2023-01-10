@@ -381,7 +381,7 @@ describe Mutations::EditUser do
           city: 'San Francisco',
           state: 'CA',
           zipcode: '94350',
-          date_of_birth: Date.current.to_s,
+          date_of_birth: 19.years.ago.to_date.to_s,
           pending_partner_date_of_birth: '2000-01-01',
           pending_partner_first_name: 'Hello',
           pending_partner_last_name: 'There',
@@ -535,12 +535,12 @@ describe Mutations::EditUser do
       end
 
       it 'returns an error for a bad date of birth' do
-        r = subject.resolve(date_of_birth: '2021-02-29')
-        expect(r.user).to eq nil
+        r = subject.resolve(date_of_birth: '2021-02-31')
+
         expect(r.errors).to eq [
              {
                path: %w[attributes dateOfBirth],
-               message: 'Date of birth must be an actual valid date.'
+               message: 'Your date of birth must be a valid date.'
              }
            ]
       end

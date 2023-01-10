@@ -1,7 +1,7 @@
 module Users
   class NameValidator
     MAX_NAME_LENGTH = 35
-    VALID_NAME_REGEX = /\A[A-Za-z\s\&,-]+\z/
+    VALID_NAME_REGEX = /\A[A-Za-z\s'-]+\z/
 
     attr_reader :name, :errors
 
@@ -20,7 +20,7 @@ module Users
       end
 
       if !name.match?(VALID_NAME_REGEX)
-        errors << 'contains unpermitted characters'
+        errors << 'can only contain letters, apostrophes or dashes'
       end
 
       if name.length > MAX_NAME_LENGTH

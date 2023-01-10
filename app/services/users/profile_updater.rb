@@ -22,6 +22,8 @@ module Users
       return false unless valid_params?
 
       update_address_fields
+
+      # TODO: Needs updated for the Zetaverse
       if params.anniversary.present?
         user.profile.update(anniversary: params.anniversary)
         user.partner&.profile&.update(anniversary: params.anniversary)
@@ -59,11 +61,56 @@ module Users
 
       validate_physical_address
       validate_mailing_address
+      validate_date_of_birth
+      validate_anniversary
+      validate_legal_first_name
 
       @valid = errors.blank?
     end
 
     private
+
+    def validate_date_of_birth
+      return unless params.date_of_birth.present?
+
+      date = Date.parse(params.date_of_birth)
+      if date.before?(122.years.ago)
+        errors << {
+          date_of_birth:
+            'Did you know? The oldest known person on record lived 122 years.'
+        }
+      end
+
+      # TODO: Need to account for companions/minors later on.
+      if date.after?(18.years.ago)
+        errors << {
+          date_of_birth: 'You need to be 18 years or older to open an account.'
+        }
+      end
+    rescue Date::Error
+      errors << { date_of_birth: 'Your date of birth must be a valid date.' }
+    end
+
+    def validate_anniversary
+      return unless params.anniversary.present?
+
+      date = Date.parse(params.anniversary)
+    rescue Date::Error
+      errors << { anniversary: 'Your anniversary must be a valid date.' }
+    end
+
+    def validate_legal_first_name
+      return if params.legal_first_name.blank?
+
+      name_validator = Users::NameValidator.new(params.legal_first_name)
+
+      if name_validator.invalid?
+        errors << {
+          legal_first_name:
+            "Sorry, your legal first name #{name_validator.error_message}."
+        }
+      end
+    end
 
     def validate_physical_address
       return unless updated_physical_address_is_present?
@@ -228,16 +275,8 @@ module Users
       return nil unless updated_physical_address_is_present?
       @physical_address ||=
         Address::Domestic.new(
-          street_line_1:
-            (
-              params.street_address_1.presence ||
-                params.street_address1.presence
-            )&.strip,
-          street_line_2:
-            (
-              params.street_address_2.presence ||
-                params.street_address2.presence
-            )&.strip,
+          street_line_1: params.street_address_1.presence&.strip,
+          street_line_2: params.street_address_2.presence&.strip,
           city: params.city.presence&.strip,
           state: params.state.presence&.strip,
           postal_code: params.zipcode.presence&.strip
@@ -248,16 +287,8 @@ module Users
       return nil unless updated_mailing_address_is_present?
       @mailing_address ||=
         Address::Domestic.new(
-          street_line_1:
-            (
-              params.mailing_street_address_1.presence ||
-                params.mailing_street_address1.presence
-            )&.strip,
-          street_line_2:
-            (
-              params.mailing_street_address_2.presence ||
-                params.mailing_street_address2.presence
-            )&.strip,
+          street_line_1: params.mailing_street_address_1.presence&.strip,
+          street_line_2: params.mailing_street_address_2.presence&.strip,
           city: params.mailing_city.presence&.strip,
           state: params.mailing_state.presence&.strip,
           postal_code: params.mailing_zipcode.presence&.strip
@@ -270,17 +301,17 @@ module Users
           ssn_token: params.ssn_token,
           ssn_last_4: params.ssn_last_4
         )
-      elsif params.ssn.present?
-        user.profile.update(ssn: params.ssn, ssn_last_4: params.ssn.last(4))
       else
+        hash_params = params.to_h
         ErrorLog.create(
           location: "#{self.class}#update_ssn_fields",
           message: 'SSN information is incomplete.',
           data: {
-            provided_keys:
-              params
-                .each_pair
-                .each_with_object({}) { |(k, v), m| m[k] = v.present? }
+            provided_keys: {
+              ssn: hash_params.has_key?(:ssn),
+              ssn_last_4: hash_params.has_key?(:ssn_last_4),
+              ssn_token: hash_params.has_key?(:ssn_token)
+            }
           },
           source: user.profile
         )

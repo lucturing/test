@@ -6,40 +6,60 @@ RSpec.describe Users::ProfileUpdater do
 
   subject { described_class.new(user: user, params: params) }
 
-  xdescribe '#process' do
+  describe '#process' do
     context 'parameters are valid' do
+      let(:address1) { build :address }
+      let(:address2) { build :address }
       let(:params) do
         {
-          seen_ftes: ['applesauce'],
-          relationship_status: 'dating',
-          timezone: 'America/New_York',
-          pending_partner_first_name: 'Frank',
-          pending_partner_last_name: 'Enbeans',
-          pending_partner_date_of_birth: '12/12/1912'
+          skip_address_verify: true,
+          street_address_1: address1.street_line_1,
+          street_address_2: address1.street_line_2,
+          city: address1.city,
+          state: address1.state,
+          zipcode: address1.postal_code,
+          mailing_street_address_1: address2.street_line_1,
+          mailing_street_address_2: address2.street_line_2,
+          mailing_city: address2.city,
+          mailing_state: address2.state,
+          mailing_zipcode: address2.postal_code,
+          ssn_last_4: '1234',
+          ssn_token: 'tkn_12345678',
+          anniversary: '1999-12-31',
+          date_of_birth: '1975-12-12',
+          legal_first_name: 'Meepenmorper',
+          dec_2021_attestation_at: Time.current,
+          rdc_jan_2022_attestation_at: Time.current,
+          june_2022_attested_at: Time.current
         }
       end
 
       it 'updates user fields' do
         expect { subject.process }.to(
           change do
-              user.reload.values_at(params.except(:relationship_status).keys)
-            end
-            .from([[], nil, nil, nil, nil])
-            .to(
-              [
-                ['applesauce'],
-                'America/New_York',
-                'Frank',
-                'Enbeans',
-                Date.parse('12/12/1912')
-              ]
-            )
-        )
-      end
-
-      it 'updates the relationship status' do
-        expect { subject.process }.to(
-          change { user.relationships.last.reload.status }.to('dating')
+            profile.reload.slice(params.except(:skip_address_verify).keys)
+          end.to(
+            {
+              'street_address_1' => address1.street_line_1,
+              'street_address_2' => address1.street_line_2,
+              'city' => address1.city,
+              'state' => address1.state,
+              'zipcode' => address1.postal_code,
+              'mailing_street_address_1' => address2.street_line_1,
+              'mailing_street_address_2' => address2.street_line_2,
+              'mailing_city' => address2.city,
+              'mailing_state' => address2.state,
+              'mailing_zipcode' => address2.postal_code,
+              'ssn_last_4' => '1234',
+              'ssn_token' => 'tkn_12345678',
+              'anniversary' => Date.parse('1999-12-31'),
+              'date_of_birth' => Date.parse('1975-12-12'),
+              'legal_first_name' => 'Meepenmorper',
+              'dec_2021_attestation_at' => a_kind_of(Time),
+              'rdc_jan_2022_attestation_at' => a_kind_of(Time),
+              'june_2022_attested_at' => a_kind_of(Time)
+            }
+          )
         )
       end
     end
@@ -77,6 +97,92 @@ RSpec.describe Users::ProfileUpdater do
 
       it 'is true' do
         expect(subject.valid_params?).to be true
+      end
+
+      describe 'with an invalid date of birth' do
+        context 'malformed' do
+          let(:params) { { date_of_birth: '1/40/1990' } }
+
+          it 'is false' do
+            expect(subject.valid_params?).to be false
+          end
+
+          it 'has appropriate error messages' do
+            subject.valid_params?
+            expect(subject.errors).to eq [
+                 { date_of_birth: 'Your date of birth must be a valid date.' }
+               ]
+          end
+        end
+        context 'too young' do
+          let(:params) { { date_of_birth: 17.years.ago.iso8601 } }
+
+          it 'is false' do
+            expect(subject.valid_params?).to be false
+          end
+
+          it 'has appropriate error messages' do
+            subject.valid_params?
+            expect(subject.errors).to eq [
+                 {
+                   date_of_birth:
+                     'You need to be 18 years or older to open an account.'
+                 }
+               ]
+          end
+        end
+        context 'too old' do
+          let(:params) { { date_of_birth: 200.years.ago.iso8601 } }
+
+          it 'is false' do
+            expect(subject.valid_params?).to be false
+          end
+
+          it 'has appropriate error messages' do
+            subject.valid_params?
+            expect(subject.errors).to eq [
+                 {
+                   date_of_birth:
+                     'Did you know? The oldest known person on record lived 122 years.'
+                 }
+               ]
+          end
+        end
+      end
+
+      describe 'with an invalid anniversary' do
+        let(:params) { { anniversary: '1/40/1990' } }
+
+        it 'is false' do
+          expect(subject.valid_params?).to be false
+        end
+
+        it 'has appropriate error messages' do
+          subject.valid_params?
+          expect(subject.errors).to eq [
+               { anniversary: 'Your anniversary must be a valid date.' }
+             ]
+        end
+      end
+
+      describe 'with invalid legal_first_name' do
+        let(:params) do
+          { legal_first_name: '!@#$%^&*()oooooOOOOOooooOOO---1234512345' }
+        end
+
+        it 'is false' do
+          expect(subject.valid_params?).to be false
+        end
+
+        it 'has appropriate error messages' do
+          subject.valid_params?
+          expect(subject.errors).to eq [
+               {
+                 legal_first_name:
+                   'Sorry, your legal first name can only contain letters, apostrophes or dashes and cannot be longer than 35 characters.'
+               }
+             ]
+        end
       end
 
       describe 'address validations' do

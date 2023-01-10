@@ -228,30 +228,51 @@ module Mutations
         )
       end
 
-      profile_args = args
-      if args[:legal_first_name]&.strip&.present?
-        profile_args[:legal_first_name] = args[:legal_first_name].strip
-      end
-
-      if args[:dec_2021_attested]
-        profile_args[:dec_2021_attestation_at] =
-          Time.current unless current_user.profile.dec_2021_attestation_at
-      end
-      if args[:rdc_jan_2022_attested]
-        profile_args[:rdc_jan_2022_attestation_at] =
-          Time.current unless current_user.profile.rdc_jan_2022_attestation_at
-      end
-
-      if args[:june_2022_attested]
-        unless current_user.profile.june_2022_attested_at
-          profile_args[:june_2022_attested_at] = Time.current
-        end
-      end
-
       profile_updater =
         Users::ProfileUpdater.new(
           user: current_user,
-          params: args.merge(profile_args)
+          params: {
+            anniversary: args[:anniversary],
+            date_of_birth: args[:date_of_birth],
+            legal_first_name:
+              args[:legal_first_name]&.strip&.remove_smart_quotes!,
+            street_address_1: args[:street_address_1] || args[:street_address1],
+            street_address_2: args[:street_address_2] || args[:street_address2],
+            city: args[:city],
+            state: args[:state],
+            zipcode: args[:zipcode],
+            mailing_city: args[:mailing_city],
+            mailing_state: args[:mailing_state],
+            mailing_street_address_1:
+              args[:mailing_street_address_1] || args[:mailing_street_address1],
+            mailing_street_address_2:
+              args[:mailing_street_address_2] || args[:mailing_street_address2],
+            mailing_zipcode: args[:mailing_zipcode],
+            skip_address_verify: args[:skip_address_verify],
+            ssn_last_4: args[:ssn_last_4],
+            ssn_token: args[:ssn_token],
+            dec_2021_attestation_at:
+              if args[:dec_2021_attested] &&
+                   !current_user.profile.dec_2021_attestation_at?
+                Time.current
+              else
+                nil
+              end,
+            rdc_jan_2022_attestation_at:
+              if args[:rdc_jan_2022_attested] &&
+                   !current_user.profile.rdc_jan_2022_attestation_at?
+                Time.current
+              else
+                nil
+              end,
+            june_2022_attested_at:
+              if args[:june_2022_attested] &&
+                   !current_user.profile.june_2022_attested_at?
+                Time.current
+              else
+                nil
+              end
+          }.compact
         )
 
       if profile_updater.valid_params?
@@ -317,22 +338,6 @@ module Mutations
     end
 
     def validation_error(args)
-      if args[:legal_first_name].present?
-        unless valid_name?(convert_quotes(args[:legal_first_name]))
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'legal_first_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
       if args[:first_name]
         unless valid_name?(convert_quotes(args[:first_name]))
           return(
@@ -363,29 +368,6 @@ module Mutations
             )
           )
         end
-      end
-
-      %i[date_of_birth pending_partner_date_of_birth].map do |f|
-        if args[f].present?
-          begin
-            Date.parse(args[f])
-          rescue ArgumentError
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    f.to_s,
-                    'Date of birth must be an actual valid date.'
-                  )
-                ]
-              )
-            )
-          end
-        end
-      end
-
-      if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
       end
     end
   end
