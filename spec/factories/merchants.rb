@@ -21,7 +21,7 @@
 FactoryBot.define do
   factory :merchant do
     external_id { SecureRandom.hex }
-    name { 'MyString' }
+    name { Faker::Company.name }
     mcc { rand(1000..9999) }
     city { 'Happytown' }
     state { 'VA' }

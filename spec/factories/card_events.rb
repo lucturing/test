@@ -17,6 +17,8 @@
 #  network                  :string
 #  network_created_at       :datetime
 #  owner_notified_at        :datetime
+#  pan_entry_mode           :string
+#  pin_present              :boolean
 #  processor                :string
 #  skip_fees                :boolean          default(FALSE), not null
 #  status                   :string           not null
