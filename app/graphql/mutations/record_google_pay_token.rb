@@ -80,7 +80,8 @@ module Mutations
             device_type: device_type,
             provisioning_app_version: provisioning_app_version,
             wallet_account_id: wallet_account_id,
-            device_id: device_id
+            device_id: device_id,
+            response: response.data
           }
         )
         d = OpenStruct.new(response.data.push_tokenize_request_data)
