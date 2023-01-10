@@ -356,6 +356,7 @@ class Transfer < ApplicationRecord
     # for books - have 2 delayed updates to give the data time to appear upstream
     if external_book?
       [from, to].map do |obj|
+        next if obj.is_a?(InternalAccount)
         Accounts::UpdaterJob
           .set(wait_until: 30.seconds.from_now)
           .perform_later(
