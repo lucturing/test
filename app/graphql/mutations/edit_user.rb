@@ -87,6 +87,18 @@ module Mutations
         )
       if pfm_updater.valid_params?
         pfm_updater.process
+        log_event(
+          name: 'pfm-user-updated',
+          source: 'Mutations::EditUser',
+          data: {
+            updates: {
+              first_name: args[:first_name],
+              last_name: args[:last_name],
+              email: args[:email],
+              phone_number: args[:phone_number]
+            }
+          }
+        )
       else
         return(
           OpenStruct.new(
