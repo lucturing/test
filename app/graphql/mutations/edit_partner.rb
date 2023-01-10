@@ -360,7 +360,7 @@ module Mutations
       end
 
       updater = Users::ProfileUpdater.new(user: partner, params: profile_args)
-      updater.update
+      updater.process
       partner.reload
 
       return OpenStruct.new(user: partner, errors: [])
