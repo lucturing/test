@@ -8,6 +8,9 @@ module Cards
         .where(account: { status: 'open' })
         .where(fulfillment_status: %w[issued ordered reordered])
         .where.not(status: %w[terminated active])
+        .where(
+          created_at: 3.months.ago.beginning_of_day..Time.current.end_of_day
+        )
         .pluck(:id)
         .map { |id| Cards::UpdateJob.perform_later(id: id) }
     end
