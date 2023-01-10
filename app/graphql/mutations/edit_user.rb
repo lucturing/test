@@ -73,21 +73,8 @@ module Mutations
         )
       end
 
-      # TODO: Move to Users::Updater
       if args[:seen_special_event]
         current_user.set_seen_special_event(args[:seen_special_event])
-      end
-      if args[:store_review_prompted]
-        current_user.update(store_review_prompted_at: Time.current)
-      end
-      if args[:preferences]
-        prefs =
-          begin
-            JSON.parse(args[:preferences])
-          rescue StandardError
-            current_user.preferences
-          end
-        current_user.update(preferences: prefs)
       end
 
       pfm_updater =
@@ -180,7 +167,9 @@ module Mutations
           timezone: args[:timezone],
           pending_partner_first_name: args[:pending_partner_first_name],
           pending_partner_last_name: args[:pending_partner_last_name],
-          pending_partner_date_of_birth: args[:pending_partner_date_of_birth]
+          pending_partner_date_of_birth: args[:pending_partner_date_of_birth],
+          store_review_prompted: args[:store_review_prompted],
+          preferences: args[:preferences]
         )
       if user_updater.valid_params?
         user_updater.process
@@ -219,40 +208,6 @@ module Mutations
       f << ['phone number'] if args[:phone_number].present?
       f << %w[email] if args[:email].present?
       f
-    end
-
-    def validation_error(args)
-      if args[:first_name]
-        unless valid_name?(convert_quotes(args[:first_name]))
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'first_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      if args[:last_name]
-        unless valid_name?(convert_quotes(args[:last_name]))
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'last_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your last name.'
-                )
-              ]
-            )
-          )
-        end
-      end
     end
   end
 end

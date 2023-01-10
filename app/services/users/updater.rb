@@ -9,6 +9,8 @@ module Users
                 :pending_partner_first_name,
                 :pending_partner_last_name,
                 :pending_partner_date_of_birth,
+                :store_review_prompted,
+                :preferences,
                 :errors
 
     def initialize(
@@ -18,7 +20,9 @@ module Users
       timezone: nil,
       pending_partner_first_name: nil,
       pending_partner_last_name: nil,
-      pending_partner_date_of_birth: nil
+      pending_partner_date_of_birth: nil,
+      store_review_prompted: nil,
+      preferences: nil
     )
       @user = user
       @seen_ftes = seen_ftes
@@ -29,6 +33,8 @@ module Users
       @pending_partner_last_name =
         pending_partner_last_name&.strip&.remove_smart_quotes
       @pending_partner_date_of_birth = pending_partner_date_of_birth
+      @store_review_prompted = store_review_prompted
+      @preferences = preferences
       @errors = []
     end
 
@@ -41,7 +47,7 @@ module Users
       return false unless valid_params?
 
       update_params =
-        {}.tap do |to_update|
+        { preferences: json_preferences }.tap do |to_update|
           if seen_ftes.present?
             to_update[:seen_ftes] = user.seen_ftes | seen_ftes
           end
@@ -57,6 +63,10 @@ module Users
           if pending_partner_date_of_birth.present?
             to_update[:pending_partner_date_of_birth] =
               pending_partner_date_of_birth
+          end
+
+          unless store_review_prompted.nil?
+            to_update[:store_review_prompted_at] = Time.current
           end
         end
 
@@ -77,6 +87,15 @@ module Users
     end
 
     private
+
+    def json_preferences
+      @json_preferences ||=
+        begin
+          JSON.parse(preferences)
+        rescue JSON::ParserError, TypeError
+          user.preferences
+        end
+    end
 
     def validate_name_fields
       %i[
