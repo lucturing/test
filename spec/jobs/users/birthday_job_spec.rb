@@ -17,8 +17,9 @@ RSpec.describe Users::BirthdayJob, type: :job do
   end
 
   it 'creates an activity event for every user whos birthday is today' do
-    user = create(:user)
-    user.profile.update(date_of_birth: Date.current)
+    a = create(:account)
+    user = a.users.first
+    user.profile.update(date_of_birth: Date.current - 20.years)
     user2 = create(:user)
     user2.profile.update(date_of_birth: 2.days.ago)
     expect { perform }.to change(ActivityEvent, :count).by(1)
