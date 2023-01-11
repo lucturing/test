@@ -14,6 +14,10 @@ module Vault
 
           paginated_get(from: from, to: to, resource: resource)
         end
+
+        def update(id:, data:)
+          client.patch(resource: "#{RESOURCE_SUFFIX}/#{id}", data: data)
+        end
       end
     end
   end
