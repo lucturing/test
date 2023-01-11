@@ -22,6 +22,8 @@ module Transactions
         end
 
         Fraud::SubmitTransferJob.perform_later(transfer_id: transfer.id)
+        was_interest = tx.interest
+
         tx.update(
           category: usable_category,
           original_category: tx.category.name,

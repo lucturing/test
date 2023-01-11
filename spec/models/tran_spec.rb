@@ -140,6 +140,28 @@ RSpec.describe Tran, type: :model do
     end
   end
 
+  describe '#update_tp_data' do
+    it 'is called on create when interest changes to true' do
+      tx = build(:tran, account: account)
+      expect(tx).to receive(:update_tp_data)
+      tx.save
+    end
+
+    it 'is called when a save changes interest to true' do
+      tx = create(:tran)
+      expect(tx).to receive(:update_tp_data)
+      tx.update(interest: true)
+    end
+
+    it 'enqueues a job if the tx is interest' do
+      tx = create(:tran)
+      expect(Transactions::TpUpdaterJob).to receive(:perform_later).with(
+        id: tx.id
+      )
+      tx.update(interest: true)
+    end
+  end
+
   describe '#remove_rule' do
     let(:user) { account.users.first }
     let(:rule_1) do

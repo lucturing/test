@@ -205,6 +205,8 @@ class Tran < ApplicationRecord
   before_save :ensure_category
   before_save :set_internal_transfer, if: :saved_change_to_transfer_id?
   before_save :update_status_timeline
+  after_save :update_tp_data, if: :saved_change_to_interest
+  after_create :update_tp_data
 
   def support_conversation
     # TODO https://askzeta.atlassian.net/browse/ENG-57
@@ -350,5 +352,9 @@ class Tran < ApplicationRecord
 
   def machine_name_editable?
     return false if name_editor_id || vendor_matcher_id || name_is_stable?
+  end
+
+  def update_tp_data
+    Transactions::TpUpdaterJob.perform_later(id: id) if interest
   end
 end
