@@ -52,9 +52,7 @@ describe Resolvers::MarqetaToken do
           )
           .with(id: card.tp_id)
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(body: {}.to_json)
-            )
+            Vault::Responses::Generic.new(OpenStruct.new(body: {}.to_json))
           )
         expect(subject.resolve(id: card.id)).to eq nil
       end

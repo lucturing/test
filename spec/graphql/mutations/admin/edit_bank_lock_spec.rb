@@ -9,7 +9,7 @@ describe Mutations::Admin::EditBankLock, :include_vault_client do
 
   let(:allow_lock_api) do
     allow(vault_client.account_api).to receive(:request_lock).and_return(
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(
           status: 200,
           body: { account: account, errors: [] }.to_json
@@ -20,7 +20,7 @@ describe Mutations::Admin::EditBankLock, :include_vault_client do
 
   let(:allow_unlock_api) do
     allow(vault_client.account_api).to receive(:request_unlock).and_return(
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(
           status: 200,
           body: { account: account, errors: [] }.to_json
@@ -55,7 +55,7 @@ describe Mutations::Admin::EditBankLock, :include_vault_client do
               { id: account.tp_id, reason: Account::BANK_LOCK_REASONS.last }
             )
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   status: 200,
                   body: { account: account, errors: [] }.to_json
@@ -131,7 +131,7 @@ describe Mutations::Admin::EditBankLock, :include_vault_client do
           expect(vault_client.account_api).to receive(:request_unlock)
             .with(id: account.tp_id)
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   status: 200,
                   body: { account: account, errors: [] }.to_json

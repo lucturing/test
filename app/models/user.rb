@@ -104,6 +104,7 @@ class User < ApplicationRecord
   has_many :visible_comments, through: :conversations, source: :comments
   has_many :push_events
   has_many :push_rollups
+  has_many :data_sharing_opt_ins
   has_many :device_tokens, dependent: :destroy
   has_many :activity_events
   has_many :user_waitlists

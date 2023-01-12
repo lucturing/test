@@ -28,7 +28,7 @@ RSpec.describe Transfers::Handlers::ExternalBook do
   end
 
   let(:good_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         body: { status: 'pending', id: 'book_1' }.to_json
@@ -37,7 +37,7 @@ RSpec.describe Transfers::Handlers::ExternalBook do
   end
 
   let(:bad_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 403,
         body: { error: 'The to account is closed' }.to_json
@@ -46,13 +46,11 @@ RSpec.describe Transfers::Handlers::ExternalBook do
   end
 
   let(:ikey_response) do
-    Vault::Responses::TreasuryPrime.new(
-      OpenStruct.new(status: 202, body: {}.to_json)
-    )
+    Vault::Responses::Generic.new(OpenStruct.new(status: 202, body: {}.to_json))
   end
 
   let(:server_error_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 500,
         body: { error: 'Internal Server Error' }.to_json

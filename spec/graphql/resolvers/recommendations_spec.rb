@@ -51,6 +51,18 @@ describe Resolvers::Recommendations do
         query(query_string, variables: { teamId: team.id }, context: context)
       end
 
+      let(:affirm) do
+        {
+          'title' => 'Buy now, pay later',
+          'body' => 'Tap here to finance a purchase with Affirm.',
+          'ctaLocation' => 'affirm',
+          'imgUrl' =>
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/banknote.png',
+          'backgroundColor' => '#B0E6F2',
+          'position' => 1
+        }
+      end
+
       let(:dd_tier) do
         {
           'title' => 'Earn 4x APY on your account',
@@ -59,7 +71,7 @@ describe Resolvers::Recommendations do
           'imgUrl' =>
             'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/zetacoins.png',
           'backgroundColor' => '#B0E6F2',
-          'position' => 1
+          'position' => 2
         }
       end
       let(:setup) do
@@ -71,7 +83,7 @@ describe Resolvers::Recommendations do
           'imgUrl' =>
             'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/yellowcrane.png',
           'backgroundColor' => '#B0E6F2',
-          'position' => 3
+          'position' => 4
         }
       end
       let(:sync) do
@@ -83,7 +95,7 @@ describe Resolvers::Recommendations do
           'imgUrl' =>
             'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/mobileapp.png',
           'backgroundColor' => '#B0E6F2',
-          'position' => 2
+          'position' => 3
         }
       end
 
@@ -96,6 +108,37 @@ describe Resolvers::Recommendations do
         account.update(interest_eligible: false)
         recos = response.data.dig('recommendations')
         expect(recos).to eq([sync, setup])
+      end
+
+      context 'with sufficient app version' do
+        let(:context) { { current_user: user, app_version: 490 } }
+
+        before { stub_const('Affirm::Status::MINIMUM_APP_VERSION', '4.9.0') }
+
+        it 'should return the expected response' do
+          recos = response.data.dig('recommendations')
+          expect(recos).to eq([affirm, dd_tier, sync, setup])
+        end
+
+        it 'doesnt return Affirm reco if user has opted in' do
+          user.data_sharing_opt_ins.create(
+            partner: 'affirm',
+            opted_in_at: Time.current
+          )
+          recos = response.data.dig('recommendations')
+          expect(recos).to eq([dd_tier, sync, setup])
+        end
+      end
+
+      context 'with insufficient app version' do
+        let(:context) { { current_user: user, app_version: 482 } }
+
+        before { stub_const('Affirm::Status::MINIMUM_APP_VERSION', '4.9.0') }
+
+        it 'should return the expected response' do
+          recos = response.data.dig('recommendations')
+          expect(recos).to eq([dd_tier, sync, setup])
+        end
       end
     end
   end

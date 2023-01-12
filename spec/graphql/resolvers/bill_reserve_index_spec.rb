@@ -61,7 +61,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
 
       describe 'timezone awareness' do
         let(:account_get_response) do
-          Vault::Responses::TreasuryPrime.new(
+          Vault::Responses::Generic.new(
             OpenStruct.new(
               {
                 status: 200,

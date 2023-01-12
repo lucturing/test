@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :box_api_response, class: Vault::Responses::Box do
+  factory :box_api_response, class: Vault::Responses::Generic do
     body { {} }
     status { 200 }
 

@@ -76,6 +76,7 @@ class Types::MutationType < Types::BaseObject
   field :mark_async_client_events, mutation: Mutations::MarkAsyncClientEvents
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
   field :open_individual_account, mutation: Mutations::OpenIndividualAccount
+  field :opt_in_to_data_share, mutation: Mutations::OptInToDataShare
   field :record_apple_pay_token, mutation: Mutations::RecordApplePayToken
   field :record_google_pay_token, mutation: Mutations::RecordGooglePayToken
   field :retry_transfer, mutation: Mutations::RetryTransfer
