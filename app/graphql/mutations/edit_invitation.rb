@@ -45,11 +45,22 @@ module Mutations
       end
 
       if email.present?
-        unless Devise.email_regexp.match?(email)
+        unless URI::MailTo::EMAIL_REGEXP.match?(email)
           return(
             OpenStruct.new(
               invitation: nil,
               errors: [error_response('email', 'Is not a valid email')]
+            )
+          )
+        end
+
+        unless email.length < 50
+          return(
+            OpenStruct.new(
+              invitation: nil,
+              errors: [
+                error_response('email', 'Cannot be longer than 50 characters.')
+              ]
             )
           )
         end
@@ -96,9 +107,10 @@ module Mutations
           invitation.update(phone_number: phone_number) if phone_number.present?
         else
           inv_exists =
-            Invitation.where(phone_number: clean_number).where.not(
-              id: invitation.id
-            ).exists?
+            Invitation
+              .where(phone_number: clean_number)
+              .where.not(id: invitation.id)
+              .exists?
 
           existing_pfm = PfmUser.find_by(phone_number: clean_number)
           if inv_exists || (existing_pfm && existing_pfm.user.present?)
@@ -131,19 +143,24 @@ module Mutations
         end
       end
 
-      if pending_partner_first_name.present?
-        current_user.update(
-          pending_partner_first_name: pending_partner_first_name
-        )
-      end
-      if pending_partner_last_name.present?
-        current_user.update(
-          pending_partner_last_name: pending_partner_last_name
-        )
-      end
-      if pending_relationship_status.present?
-        current_user.update(
+      user_updater =
+        Users::Updater.new(
+          user: current_user,
+          pending_partner_first_name: pending_partner_first_name,
+          pending_partner_last_name: pending_partner_last_name,
           pending_relationship_status: pending_relationship_status
+        )
+      if user_updater.valid_params?
+        user_updater.process
+      else
+        return(
+          OpenStruct.new(
+            invitation: nil,
+            errors:
+              user_updater.errors.map do |e|
+                error_response(e.keys.first, e.values.first)
+              end
+          )
         )
       end
 

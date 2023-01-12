@@ -109,6 +109,24 @@ describe Mutations::EditInvitation do
            )
       end
 
+      it 'returns an error if the email is too long' do
+        expect(
+          subject.resolve(
+            id: invitation.id,
+            email:
+              'reallyreallyreallyreallyreallylongemailaddress@anemailprovider.net'
+          )
+        ).to eq OpenStruct.new(
+             invitation: nil,
+             errors: [
+               {
+                 path: %w[attributes email],
+                 message: 'Cannot be longer than 50 characters.'
+               }
+             ]
+           )
+      end
+
       it 'updates the email if valid' do
         response = subject.resolve(id: invitation.id, email: 'test@user.com')
         expect(response[:invitation][:email]).to eq 'test@user.com'
@@ -126,7 +144,8 @@ describe Mutations::EditInvitation do
              invitation: nil,
              errors: [
                {
-                 path: %w[attributes phoneNumber], message: 'Is already in use'
+                 path: %w[attributes phoneNumber],
+                 message: 'Is already in use'
                }
              ]
            )

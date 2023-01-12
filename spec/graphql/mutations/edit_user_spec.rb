@@ -458,7 +458,24 @@ describe Mutations::EditUser do
         end
       end
 
-      context 'with a very long pending partner first name' do
+      context 'with an invalid pending partner first name' do
+        it 'returns an error' do
+          expect(
+            subject.resolve(pending_partner_first_name: '#Boopler')
+          ).to have_attributes(
+            user: nil,
+            errors: [
+              {
+                message:
+                  "Sorry, your partner's first name can only contain letters, apostrophes or dashes.",
+                path: %w[attributes pendingPartnerFirstName]
+              }
+            ]
+          )
+        end
+      end
+
+      context 'with a very long pending partner last name' do
         it 'returns an error' do
           expect(
             subject.resolve(

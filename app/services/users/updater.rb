@@ -9,6 +9,7 @@ module Users
                 :pending_partner_first_name,
                 :pending_partner_last_name,
                 :pending_partner_date_of_birth,
+                :pending_relationship_status,
                 :store_review_prompted,
                 :preferences,
                 :errors
@@ -21,6 +22,7 @@ module Users
       pending_partner_first_name: nil,
       pending_partner_last_name: nil,
       pending_partner_date_of_birth: nil,
+      pending_relationship_status: nil,
       store_review_prompted: nil,
       preferences: nil
     )
@@ -32,6 +34,7 @@ module Users
         pending_partner_first_name&.strip&.remove_smart_quotes
       @pending_partner_last_name =
         pending_partner_last_name&.strip&.remove_smart_quotes
+      @pending_relationship_status = pending_relationship_status
       @pending_partner_date_of_birth = pending_partner_date_of_birth
       @store_review_prompted = store_review_prompted
       @preferences = preferences
@@ -63,6 +66,11 @@ module Users
           if pending_partner_date_of_birth.present?
             to_update[:pending_partner_date_of_birth] =
               pending_partner_date_of_birth
+          end
+
+          if pending_relationship_status.present?
+            to_update[:pending_relationship_status] =
+              pending_relationship_status
           end
 
           unless store_review_prompted.nil?
