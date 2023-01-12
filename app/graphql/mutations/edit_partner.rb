@@ -80,303 +80,77 @@ module Mutations
       error = validation_error(args)
       return error if error
 
-      to_update = {}
-      if args[:first_name].present?
-        if args[:first_name].to_s.length > ::Profile::MAX_NAME_LENGTH
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'first_name',
-                  "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
-                )
-              ]
-            )
-          )
-        end
+      errors = []
 
-        to_update[:first_name] = args[:first_name].strip
-      end
-      if args[:last_name].present?
-        if args[:last_name].to_s.length > ::Profile::MAX_NAME_LENGTH
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'last_name',
-                  "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
-                )
-              ]
-            )
-          )
-        end
-        to_update[:last_name] = args[:last_name].strip
-      end
-
-      if args[:email].present? && args[:email] != current_user.email
-        if args[:email].to_s.length > ::Profile::MAX_EMAIL_LENGTH
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'email',
-                  "Email cannot be longer than #{::Profile::MAX_EMAIL_LENGTH} characters."
-                )
-              ]
-            )
-          )
-        end
-
-        if PfmUser
-             .where(email: args[:email])
-             .where.not(id: partner.pfm_user.id)
-             .map(&:user)
-             .present?
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response('email', 'That email address is already in-use.')
-              ]
-            )
-          )
-        else
-          if Invitation.unclaimed.where(email: args[:email]).exists?
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    'email',
-                    'An invitation for that email already exists.'
-                  )
-                ]
-              )
-            )
-          else
-            to_update[:email] = args[:email]
+      pfm_updater =
+        Users::PfmUserUpdater.new(
+          user: partner,
+          **{
+            first_name: args[:first_name].presence,
+            last_name: args[:last_name].presence,
+            email: args[:email].presence,
+            phone_number: args[:phone_number].presence
+          }.compact
+        )
+      if pfm_updater.valid_params?
+        pfm_updater.process
+        log_event(
+          name: 'pfm-partner-updated',
+          source: 'Mutations::EditPartner',
+          data: {
+            updates: {
+              first_name: args[:first_name],
+              last_name: args[:last_name],
+              email: args[:email],
+              phone_number: args[:phone_number]
+            }
+          }
+        )
+      else
+        errors =
+          pfm_updater.errors.map do |e|
+            error_response(e.keys.first, e.values.first)
           end
-        end
       end
 
-      if args[:phone_number].present? &&
-           args[:phone_number] != current_user.phone_number
-        if PfmUser
-             .where(phone_number: args[:phone_number])
-             .where.not(id: partner.pfm_user.id)
-             .map(&:user)
-             .present?
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'phone_number',
-                  'That phone number is already in-use.'
-                )
-              ]
-            )
-          )
-        else
-          if Invitation.unclaimed.where(email: args[:email]).exists?
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    'email',
-                    'That phone number has an unclaimed invitation.'
-                  )
-                ]
-              )
-            )
-          else
-            to_update[:phone_number] = args[:phone_number]
-          end
-        end
-      end
-
-      partner.pfm_user.update(to_update) if to_update.keys.size > 0
-
-      if args_includes_address?(args) &&
-           args[:skip_address_verify].to_s != 'true'
-        if args[:city].to_s.length > ::Profile::MAX_CITY_LENGTH
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'city',
-                  "City names must be #{::Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
-                )
-              ]
-            )
-          )
-        end
-        if args[:city].to_s.blank?
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [error_response('city', 'City name cannot be blank.')]
-            )
-          )
-        end
-        if args[:street_address_1].blank?
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'street_address_1',
-                  'Street address cannot be blank.'
-                )
-              ]
-            )
-          )
-        end
-        if args[:street_address_1].to_s.length > ::Profile::MAX_STREET_LENGTH
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'street_address_1',
-                  "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
-                )
-              ]
-            )
-          )
-        end
-        verified =
-          Address::Verifier.new(
-            street_address_one:
-              (args[:street_address_1] || args[:street_address1]),
+      profile_updater =
+        Users::ProfileUpdater.new(
+          user: current_user,
+          params: {
+            date_of_birth: args[:date_of_birth],
+            legal_first_name:
+              args[:legal_first_name]&.strip&.remove_smart_quotes,
+            street_address_1: args[:street_address_1] || args[:street_address1],
+            street_address_2: args[:street_address_2] || args[:street_address2],
             city: args[:city],
             state: args[:state],
-            zipcode: args[:zipcode]
-          ).verified?
-
-        if !verified
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response('street_address_1', 'is not a valid address')
-              ]
-            )
-          )
-        end
+            zipcode: args[:zipcode],
+            mailing_city: args[:mailing_city],
+            mailing_state: args[:mailing_state],
+            mailing_street_address_1:
+              args[:mailing_street_address_1] || args[:mailing_street_address1],
+            mailing_street_address_2:
+              args[:mailing_street_address_2] || args[:mailing_street_address2],
+            mailing_zipcode: args[:mailing_zipcode],
+            skip_address_verify: args[:skip_address_verify],
+            ssn_last_4: args[:ssn_last_4],
+            ssn_token: args[:ssn_token]
+          }.compact
+        )
+      if profile_updater.valid_params? && errors.blank?
+        profile_updater.process
+      else
+        errors +=
+          profile_updater.errors.map do |e|
+            error_response(e.keys.first, e.values.first)
+          end
       end
 
-      if args_includes_mailing_address?(args) &&
-           args[:mailing_skip_address_verify].to_s != 'true'
-        if args[:mailing_city].strip.to_s.length > Profile::MAX_CITY_LENGTH
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'mailing_city',
-                  "City names must be #{Profile::MAX_CITY_LENGTH} characters or less. Please use the shortened version."
-                )
-              ]
-            )
-          )
-        end
+      return OpenStruct.new(user: nil, errors: errors) if errors.present?
 
-        if args[:mailing_city].blank?
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response('mailing_city', 'City name cannot be blank.')
-              ]
-            )
-          )
-        end
-
-        if args[:mailing_street_address_1].blank?
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'mailing_street_address_1',
-                  'Street address cannot be blank.'
-                )
-              ]
-            )
-          )
-        end
-
-        if args[:mailing_street_address_1].to_s.length >
-             ::Profile::MAX_STREET_LENGTH
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'street_address_1',
-                  "Street address must be #{::Profile::MAX_STREET_LENGTH} characters or less. Please use the shortened version."
-                )
-              ]
-            )
-          )
-        end
-
-        verified =
-          Address::Verifier.new(
-            street_address_one:
-              (
-                args[:mailing_street_address_1] ||
-                  args[:mailing_street_address1]
-              ),
-            city: args[:mailing_city],
-            state: args[:mailing_state],
-            zipcode: args[:mailing_zipcode]
-          ).verified?
-
-        if !verified
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [
-                error_response(
-                  'mailing_street_address_1',
-                  'is not a valid address'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      profile_args = args
-      if args[:legal_first_name]&.strip&.present?
-        profile_args[:legal_first_name] = args[:legal_first_name].strip
-      end
-
-      updater = Users::ProfileUpdater.new(user: partner, params: profile_args)
-      updater.process
       partner.reload
 
       return OpenStruct.new(user: partner, errors: [])
-    end
-
-    def args_includes_address?(args)
-      (args.has_key?(:street_address_1) || args.has_key?(:street_address1)) &&
-        args.has_key?(:city) && args.has_key?(:state) && args.has_key?(:zipcode)
-    end
-
-    def args_includes_mailing_address?(args)
-      (
-        args.has_key?(:mailing_street_address_1) ||
-          args.has_key?(:mailing_street_address1)
-      ) && args.has_key?(:mailing_city) && args.has_key?(:mailing_state) &&
-        args.has_key?(:mailing_zipcode)
     end
 
     def validation_error(args)
@@ -396,87 +170,6 @@ module Mutations
             errors: [error_response('user', 'cannot do this')]
           )
         )
-      end
-
-      if args[:first_name]
-        unless args[:first_name].gsub(/[^A-Za-z\s\&,'-]/, '') ==
-                 args[:first_name]
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'first_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      if args[:last_name]
-        unless args[:last_name].gsub(/[^A-Za-z\s\&,'-]/, '') == args[:last_name]
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'last_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your last name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      if args[:legal_first_name]&.present?
-        unless valid_name?(args[:legal_first_name])
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'legal_first_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      %i[date_of_birth].map do |f|
-        if args[f].present?
-          begin
-            Date.parse(args[f])
-          rescue ArgumentError
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    f.to_s,
-                    'Date of birth must be an actual valid date.'
-                  )
-                ]
-              )
-            )
-          end
-        end
-      end
-
-      if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
-        list = ENV['RESTRICTED_SSNS'].to_s.split(',')
-        if list.include?(args[:ssn].to_s)
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [error_response('ssn', 'Is not a valid SSN')]
-            )
-          )
-        end
       end
     end
   end

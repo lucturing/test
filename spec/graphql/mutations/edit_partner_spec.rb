@@ -30,12 +30,12 @@ describe Mutations::EditPartner do
           ssn_token: 'tkn_12345abcdefg',
           ssn_last_4: '1234',
           city: 'Brooklyn',
-          state: 'New York',
+          state: 'NY',
           street_address_1: '123 Main St',
           street_address_2: 'Apt 100',
           zipcode: '10010',
           mailing_city: 'Saratoga',
-          mailing_state: 'New York',
+          mailing_state: 'NY',
           mailing_street_address_1: '456 Lake Drive',
           mailing_zipcode: '12486',
           for_fbo_opt_in: true
@@ -73,7 +73,7 @@ describe Mutations::EditPartner do
              errors: [
                {
                  path: %w[attributes email],
-                 message: 'Email cannot be longer than 50 characters.'
+                 message: 'Your email cannot be longer than 50 characters.'
                }
              ]
            )
@@ -107,7 +107,7 @@ describe Mutations::EditPartner do
                {
                  path: %w[attributes firstName],
                  message:
-                   "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                   "Sorry, your first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
                }
              ]
            )
@@ -125,7 +125,7 @@ describe Mutations::EditPartner do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, your first name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -147,7 +147,7 @@ describe Mutations::EditPartner do
                {
                  path: %w[attributes lastName],
                  message:
-                   "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                   "Sorry, your last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
                }
              ]
            )
@@ -165,7 +165,7 @@ describe Mutations::EditPartner do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                   'Sorry, your last name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -251,7 +251,7 @@ describe Mutations::EditPartner do
         expect(r.errors).to eq [
              {
                path: %w[attributes dateOfBirth],
-               message: 'Date of birth must be an actual valid date.'
+               message: 'Your date of birth must be a valid date.'
              }
            ]
       end
@@ -316,12 +316,12 @@ describe Mutations::EditPartner do
               )
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes city],
                    message:
-                     'City names must be 18 characters or less. Please use the shortened version.'
+                     'Your city name must be 18 characters or less. Please use the shortened version.'
                  }
                ]
              )
@@ -335,11 +335,11 @@ describe Mutations::EditPartner do
               zipcode: '11231'
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes streetAddress1],
-                   message: 'Street address cannot be blank.'
+                   message: 'Your street address cannot be blank.'
                  }
                ]
              )
@@ -354,79 +354,49 @@ describe Mutations::EditPartner do
               zipcode: '11231'
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes city],
-                   message: 'City name cannot be blank.'
+                   message: 'Your city name cannot be blank.'
                  }
                ]
              )
         end
         it 'doesnt try to verify if all address fields are not present' do
           expect(Address::Verifier).to_not receive(:new)
-          expect(subject).to receive(:args_includes_address?).and_return false
           subject.resolve
         end
 
         it 'does try and verify if all address fields are present and its not being skipped' do
           verifier =
             Address::Verifier.new(
-              street_address_one: '',
-              city: '',
-              state: '',
-              zipcode: ''
+              street_address_one: '123 A real street',
+              city: 'Cityville',
+              state: 'LA',
+              zipcode: '12345'
             )
           expect(verifier).to receive(:verified?).and_return true
           expect(Address::Verifier).to receive(:new).and_return verifier
-          expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve(city: '123', street_address_1: '456')
+          subject.resolve(
+            street_address_1: '123 A real street',
+            city: 'Cityville',
+            state: 'LA',
+            zipcode: '12345'
+          )
         end
 
         it 'doesnt try and verify all address fields are present but its being skipped' do
           expect(Address::Verifier).to_not receive(:new)
-          expect(subject).to receive(:args_includes_address?).and_return true
           subject.resolve(
-            city: '123',
-            street_address_1: '456',
+            street_address_1: '123 A real street',
+            city: 'Cityville',
+            state: 'LA',
+            zipcode: '12345',
             skip_address_verify: true
           )
         end
       end
-    end
-  end
-
-  describe '#args_includes_address?' do
-    let(:args) do
-      {
-        street_address_1: '915 Broadway St',
-        city: 'New York',
-        state: 'New York',
-        zipcode: '10010'
-      }
-    end
-    it 'expects an argument' do
-      expect { subject.args_includes_address? }.to raise_error ArgumentError
-    end
-
-    it 'returns true if all address fields are present' do
-      expect(subject.args_includes_address?(args)).to eq true
-    end
-
-    %i[street_address_1 city state zipcode].map do |attr|
-      it "returns false if the #{attr} is missing" do
-        args.delete(attr)
-        expect(subject.args_includes_address?(args)).to eq false
-        args[attr] = ''
-        expect(subject.args_includes_address?(args)).to eq true
-      end
-    end
-
-    it 'returns false if street address1 is missing' do
-      args.delete(:street_address_1)
-      expect(subject.args_includes_address?(args)).to eq false
-      args[:street_address1] = ''
-      expect(subject.args_includes_address?(args)).to eq true
     end
   end
 end
