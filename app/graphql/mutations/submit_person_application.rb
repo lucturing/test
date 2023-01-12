@@ -44,7 +44,7 @@ module Mutations
             )
           profile_updater.copy_physical_address_to_mailing
 
-          profile_updater.update
+          profile_updater.process
 
           pa =
             target.person_applications.create(
