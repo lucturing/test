@@ -77,6 +77,8 @@ module Mutations
         current_user.set_seen_special_event(args[:seen_special_event])
       end
 
+      errors = []
+
       pfm_updater =
         Users::PfmUserUpdater.new(
           user: current_user,
@@ -100,15 +102,10 @@ module Mutations
           }
         )
       else
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors:
-              pfm_updater.errors.map do |e|
-                error_response(e.keys.first, e.values.first)
-              end
-          )
-        )
+        errors =
+          pfm_updater.errors.map do |e|
+            error_response(e.keys.first, e.values.first)
+          end
       end
 
       profile_updater =
@@ -158,19 +155,15 @@ module Mutations
           }.compact
         )
 
-      if profile_updater.valid_params?
+      if profile_updater.valid_params? && errors.blank?
         profile_updater.process
       else
-        return(
-          OpenStruct.new(
-            user: current_user,
-            errors:
-              profile_updater.errors.map do |e|
-                error_response(e.keys.first, e.values.first)
-              end
-          )
-        )
+        errors +=
+          profile_updater.errors.map do |e|
+            error_response(e.keys.first, e.values.first)
+          end
       end
+
       user_updater =
         Users::Updater.new(
           user: current_user,
@@ -183,19 +176,17 @@ module Mutations
           store_review_prompted: args[:store_review_prompted],
           preferences: args[:preferences]
         )
-      if user_updater.valid_params?
+      if user_updater.valid_params? && errors.blank?
         user_updater.process
       else
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors:
-              user_updater.errors.map do |e|
-                error_response(e.keys.first, e.values.first)
-              end
-          )
-        )
+        errors +=
+          user_updater.errors.map do |e|
+            error_response(e.keys.first, e.values.first)
+          end
       end
+
+      return OpenStruct.new(user: nil, errors: errors) if errors.present?
+
       current_user.reload
 
       changed_fields = fields_changed_to_notify(args)

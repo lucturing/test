@@ -81,8 +81,13 @@ module Users
         }
       end
 
-      # TODO: Need to account for companions/minors later on.
-      if date.after?(18.years.ago)
+      if date.after?(Date.current)
+        errors << {
+          date_of_birth:
+            "Your birth date cannot be in the future (we don't yet support time travelers)."
+        }
+      elsif date.after?(18.years.ago)
+        # TODO: Need to account for companions/minors later on.
         errors << {
           date_of_birth: 'You need to be 18 years or older to open an account.'
         }

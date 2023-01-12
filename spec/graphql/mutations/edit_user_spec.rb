@@ -553,7 +553,7 @@ describe Mutations::EditUser do
               )
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes city],
@@ -573,7 +573,7 @@ describe Mutations::EditUser do
               zipcode: '11231'
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes streetAddress1],
@@ -592,7 +592,7 @@ describe Mutations::EditUser do
               zipcode: '11231'
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes city],

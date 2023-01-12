@@ -148,6 +148,23 @@ RSpec.describe Users::ProfileUpdater do
                ]
           end
         end
+        context 'in the future' do
+          let(:params) { { date_of_birth: 1.day.from_now.iso8601 } }
+
+          it 'is false' do
+            expect(subject.valid_params?).to be false
+          end
+
+          it 'has appropriate error messages' do
+            subject.valid_params?
+            expect(subject.errors).to eq [
+                 {
+                   date_of_birth:
+                     "Your birth date cannot be in the future (we don't yet support time travelers)."
+                 }
+               ]
+          end
+        end
       end
 
       describe 'with an invalid anniversary' do
