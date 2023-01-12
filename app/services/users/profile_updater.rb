@@ -68,6 +68,16 @@ module Users
       @valid = errors.blank?
     end
 
+    def copy_physical_address_to_mailing(force: false)
+      if force || mailing_address_is_empty?
+        MAILING_FIELDS.map do |field|
+          user.profile[field] =
+            user.profile.send(field.to_s.gsub('mailing_', '').to_sym)
+        end
+      end
+      user.profile.save
+    end
+
     private
 
     def validate_date_of_birth
@@ -233,16 +243,6 @@ module Users
 
       # dont do this yet - we will when we expose mailing for partner in onboarding
       # copy_physical_address_to_mailing
-      user.profile.save
-    end
-
-    def copy_physical_address_to_mailing(force: false)
-      if force || mailing_address_is_empty?
-        MAILING_FIELDS.map do |field|
-          user.profile[field] =
-            user.profile.send(field.to_s.gsub('mailing_', '').to_sym)
-        end
-      end
       user.profile.save
     end
 
