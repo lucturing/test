@@ -67,307 +67,82 @@ module Mutations
         end
 
         recent_activity = []
-
-        if args[:anniversary].present?
-          if (
-               begin
-                 Date.parse(args[:anniversary])
-               rescue ArgumentError
-                 false
-               end
-             )
-            to_update[:anniversary] = args[:anniversary]
-            recent_activity.push('Anniversary')
-          end
-        end
-
-        if args[:street_address_1].present?
-          to_update[:street_address_1] = args[:street_address_1].strip
-          recent_activity.push('Street Address 1')
-        end
-        if args[:street_address_2] != nil
-          to_update[:street_address_2] = args[:street_address_2].strip
-          recent_activity.push('Street Address 2')
-        end
-        if args[:city].present?
-          to_update[:city] = args[:city].strip
-          recent_activity.push('City')
-        end
-        if args[:state].present?
-          to_update[:state] = args[:state].strip
-          recent_activity.push('State')
-        end
-        if args[:zipcode].present?
-          to_update[:zipcode] = args[:zipcode].strip
-          recent_activity.push('Zipcode')
-        end
-
-        if args[:date_of_birth].present?
-          if (
-               begin
-                 Date.parse(args[:date_of_birth])
-               rescue ArgumentError
-                 false
-               end
-             )
-            to_update[:date_of_birth] = args[:date_of_birth]
-            recent_activity.push('Date of Birth')
-          end
-        end
-
-        if args[:mailing_street_address_1].present?
-          to_update[:mailing_street_address_1] = args[:mailing_street_address_1]
-          recent_activity.push('Mailing Street Address 1')
-        end
-        if args[:mailing_street_address_2] != nil
-          to_update[:mailing_street_address_2] = args[:mailing_street_address_2]
-          recent_activity.push('Mailing Street Address 2')
-        end
-        if args[:mailing_city].present? &&
-             args[:mailing_city].gsub(/[^0-9A-Za-z\s-]/, '') ==
-               args[:mailing_city].strip
-          to_update[:mailing_city] = args[:mailing_city].strip
-          recent_activity.push('Mailing City')
-        end
-        if args[:mailing_state].present? &&
-             args[:mailing_state].gsub(/[^0-9A-Za-z\s-]/, '') ==
-               args[:mailing_state].strip
-          to_update[:mailing_state] = args[:mailing_state].strip
-          recent_activity.push('Mailing State')
-        end
-        if args[:mailing_zipcode].present?
-          to_update[:mailing_zipcode] = args[:mailing_zipcode].strip
-          recent_activity.push('Mailing Zipcode')
-        end
-
-        if args[:ssn].present?
-          ssn = args[:ssn]
-          token_id = TokenId::Ssn.tokenize(ssn).id
-          to_update[:ssn_token] = token_id
-          to_update[:ssn_last_4] = ssn.to_s.last(4)
-          recent_activity.push('SSN')
-        end
-
-        error = validation_error(args)
-        return error if error
+        errors = []
 
         if args[:note].present?
-          to_update_pfm_user = {}
-
-          if args[:legal_first_name].present?
-            to_update[:legal_first_name] =
-              convert_quotes(args[:legal_first_name].strip)
-            recent_activity.push('Legal First Name')
-          end
-
-          if args[:first_name].present?
-            to_update_pfm_user[:first_name] =
-              convert_quotes(args[:first_name].strip)
-            recent_activity.push('Preferred Name')
-          end
-
-          if args[:last_name].present?
-            to_update_pfm_user[:last_name] =
-              convert_quotes(args[:last_name].strip)
-            recent_activity.push('Last Name')
-          end
-
-          if args[:email].present? && user.email != args[:email].strip
-            if PfmUser
-                 .where(email: args[:email].strip)
-                 .where.not(id: user.pfm_user.id)
-                 .present?
-              return(
-                OpenStruct.new(
-                  user: nil,
-                  errors: [
-                    error_response(
-                      'email',
-                      'That email address is already in-use.'
-                    )
-                  ]
-                )
-              )
-            else
-              if Invitation.unclaimed.where(email: args[:email].strip).exists?
-                return(
-                  OpenStruct.new(
-                    user: nil,
-                    errors: [
-                      error_response(
-                        'email',
-                        'An invitation for that email already exists.'
-                      )
-                    ]
-                  )
-                )
-              else
-                to_update_pfm_user[:email] = args[:email].strip
-                recent_activity.push('Email Address')
+          pfm_updater =
+            Users::PfmUserUpdater.new(
+              user: user,
+              **{
+                first_name: args[:first_name].presence,
+                last_name: args[:last_name].presence,
+                email: args[:email].presence,
+                phone_number: args[:phone_number].presence
+              }.compact
+            )
+          if pfm_updater.valid_params?
+            pfm_updater.process
+            log_event(
+              name: 'pfm-partner-updated',
+              source: 'Mutations::EditPartner',
+              data: {
+                updates: {
+                  first_name: args[:first_name],
+                  last_name: args[:last_name],
+                  email: args[:email],
+                  phone_number: args[:phone_number]
+                }
+              }
+            )
+          else
+            errors =
+              pfm_updater.errors.map do |e|
+                error_response(e.keys.first, e.values.first)
               end
-            end
           end
-
-          if args[:phone_number].present? &&
-               user.phone_number != args[:phone_number].strip
-            if PfmUser
-                 .where(phone_number: args[:phone_number].strip)
-                 .where.not(id: user.pfm_user_id)
-                 .present?
-              return(
-                OpenStruct.new(
-                  user: nil,
-                  errors: [
-                    error_response(
-                      'phone_number',
-                      'That phone number is already in-use.'
-                    )
-                  ]
-                )
-              )
-            else
-              if Invitation
-                   .unclaimed
-                   .where(phone_number: args[:phone_number].strip)
-                   .exists?
-                return(
-                  OpenStruct.new(
-                    user: nil,
-                    errors: [
-                      error_response(
-                        'phone_number',
-                        'That phone number has an unclaimed invitation.'
-                      )
-                    ]
-                  )
-                )
-              else
-                to_update_pfm_user[:phone_number] = args[:phone_number].strip
-                recent_activity.push('Phone Number')
-              end
-            end
-          end
-
-          if to_update_pfm_user.keys.present?
-            unless user.pfm_user.update(to_update_pfm_user)
-              if to_update_pfm_user.has_key?(:phone_number) ||
-                   to_update_pfm_user.has_key?(:email)
-                user.profile.sync_with_upstream
-              end
-              return OpenStruct.new(user: user, errors: model_errors(user))
-            end
-          end
-
-          if to_update.keys.present?
-            unless profile.update(to_update)
-              return OpenStruct.new(user: user, errors: model_errors(user))
-            end
-          end
-
-          recent_activity_msg =
-            "#{current_admin.first_name} updated the follow fields on #{user.first_name}'s profile: #{recent_activity.join(', ')}"
-
-          AdminLog.create(
-            action: 'Mutations::Admin::EditUserProfile',
-            params: args,
-            admin: current_admin,
-            ip_address: context.dig(:log_params, :ip_address),
-            browser: context.dig(:log_params, :browser),
-            note: args[:note]
-          )
-
-          SystemLog.create(
-            context: 'admin_action',
-            event: 'admin_edit_user_profile',
-            message: recent_activity_msg,
-            object: user.main_account,
-            data: {
-              **args
-            }
-          )
-
-          # IF there is a note, we hard return here if all is successful.
-          return OpenStruct.new(user: user, errors: [])
         end
 
-        # IF there is no note, we continue normal updates to profile only
-        if to_update.keys.size > 0 && profile.update(to_update)
-          AdminLog.create(
-            action: 'Mutations::Admin::EditUserProfile',
-            params: args,
-            admin: current_admin,
-            ip_address: context.dig(:log_params, :ip_address),
-            browser: context.dig(:log_params, :browser),
-            note: args[:note]
+        profile_updater =
+          Users::ProfileUpdater.new(
+            user: user,
+            params: {
+              date_of_birth: args[:date_of_birth],
+              legal_first_name:
+                args[:legal_first_name]&.strip&.remove_smart_quotes,
+              street_address_1:
+                args[:street_address_1] || args[:street_address1],
+              street_address_2:
+                args[:street_address_2] || args[:street_address2],
+              city: args[:city],
+              state: args[:state],
+              zipcode: args[:zipcode],
+              mailing_city: args[:mailing_city],
+              mailing_state: args[:mailing_state],
+              mailing_street_address_1:
+                args[:mailing_street_address_1] ||
+                  args[:mailing_street_address1],
+              mailing_street_address_2:
+                args[:mailing_street_address_2] ||
+                  args[:mailing_street_address2],
+              mailing_zipcode: args[:mailing_zipcode],
+              skip_address_verify: args[:skip_address_verify],
+              ssn_last_4: args[:ssn]&.to_s&.last(4),
+              ssn_token:
+                (TokenId::Ssn.tokenize(args[:ssn]) if args[:ssn].present?)
+            }.compact
           )
-
-          recent_activity_msg =
-            "#{current_admin.first_name} updated the follow fields on #{user.first_name}'s profile: #{recent_activity.join(', ')}"
-
-          SystemLog.create(
-            context: 'admin_action',
-            event: 'admin_edit_user_profile',
-            message: recent_activity_msg,
-            object: user.main_account,
-            data: {
-              **args
-            }
-          )
-
-          OpenStruct.new(user: user, errors: [])
+        if profile_updater.valid_params? && errors.blank?
+          profile_updater.process
         else
-          OpenStruct.new(user: user, errors: model_errors(user))
-        end
-      end
-
-      def validation_error(args)
-        if args[:first_name]
-          unless valid_name?(convert_quotes(args[:first_name].strip))
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    'first_name',
-                    'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                  )
-                ]
-              )
-            )
-          end
+          errors +=
+            profile_updater.errors.map do |e|
+              error_response(e.keys.first, e.values.first)
+            end
         end
 
-        if args[:legal_first_name]&.present?
-          unless valid_name?(convert_quotes(args[:legal_first_name].strip))
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    'legal_first_name',
-                    'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                  )
-                ]
-              )
-            )
-          end
-        end
+        return OpenStruct.new(user: nil, errors: errors) if errors.present?
 
-        if args[:last_name]
-          unless valid_name?(convert_quotes(args[:last_name].strip))
-            return(
-              OpenStruct.new(
-                user: nil,
-                errors: [
-                  error_response(
-                    'last_name',
-                    'Sorry, we only allow letters, apostrophes or dashes in your last name.'
-                  )
-                ]
-              )
-            )
-          end
-        end
+        OpenStruct.new(user: user.reload, errors: [])
       end
     end
   end

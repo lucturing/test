@@ -8,6 +8,9 @@ describe Mutations::Admin::EditUserProfile do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   describe '#resolve' do
+    before do
+      allow_any_instance_of(Address::Domestic).to receive(:valid?) { true }
+    end
     context 'without an authenticated admin' do
       let(:ctx) { {} }
 
@@ -65,7 +68,7 @@ describe Mutations::Admin::EditUserProfile do
                user: nil,
                errors: [
                  path: %w[attributes phoneNumber],
-                 message: 'That phone number is already in-use.'
+                 message: 'That phone number is already in use.'
                ]
              )
           expect(user.pfm_user.reload.phone_number).to_not eq '3459876542'
@@ -82,7 +85,7 @@ describe Mutations::Admin::EditUserProfile do
                user: nil,
                errors: [
                  path: %w[attributes email],
-                 message: 'That email address is already in-use.'
+                 message: 'That email address is already in use.'
                ]
              )
           expect(user.pfm_user.reload.email).to_not eq 'notmyemail@aol.com'
@@ -107,7 +110,13 @@ describe Mutations::Admin::EditUserProfile do
           expect(Users::UpdateTpAddressJob).to receive(:perform_later).with(
             user_id: user.id
           )
-          subject.resolve(id: user.id, street_address_1: '123 Cheese St.')
+          subject.resolve(
+            id: user.id,
+            street_address_1: '123 Cheese St.',
+            city: 'Brie',
+            state: 'WI',
+            zipcode: '54321'
+          )
         end
       end
 
@@ -118,14 +127,15 @@ describe Mutations::Admin::EditUserProfile do
         end
       end
 
-      it 'updates expected attribute on the user profile' do
+      it 'updates expected attribute on the user profile',
+         :aggregate_failures do
         args = {
           street_address_1: '123 My Rd',
           street_address_2: 'Apt 2',
           city: 'San Francisco',
           state: 'CA',
           zipcode: '94350',
-          date_of_birth: Date.current.to_s,
+          date_of_birth: 19.years.ago.to_date.to_s,
           mailing_street_address_1: '456 My Rd',
           mailing_street_address_2: 'Box 213',
           mailing_city: 'San Bernadino',
