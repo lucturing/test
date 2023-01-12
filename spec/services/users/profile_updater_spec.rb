@@ -301,7 +301,7 @@ RSpec.describe Users::ProfileUpdater do
               mailing_street_address_2: 'N/A',
               mailing_city: '!$!$!$!$!$!$$!$!$!$!$!$!$!$$!$!$!$!$$!$!$!$!$!',
               mailing_state: 'N/A',
-              mailing_zipcode: '111111111'
+              mailing_zipcode: '1111111111'
             }
           end
 
@@ -313,20 +313,24 @@ RSpec.describe Users::ProfileUpdater do
             subject.valid_params?
             expect(subject.errors).to eq [
                  {
-                   street_address_1:
+                   mailing_street_address_1:
                      'Your mailing street address cannot be blank.'
                  },
                  {
-                   street_address_2:
+                   mailing_street_address_2:
                      'Your mailing street address contains unpermitted characters.'
                  },
                  {
-                   city:
+                   mailing_city:
                      'Your mailing city name contains unpermitted characters and must be 18 characters or less. Please use the shortened version.'
                  },
                  {
-                   state:
+                   mailing_state:
                      'Your mailing state abbreviation has an invalid format.'
+                 },
+                 {
+                   mailing_zipcode:
+                     'Your mailing zip code has an invalid format.'
                  }
                ]
           end

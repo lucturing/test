@@ -175,7 +175,7 @@ module Users
         ::Address::NameValidator.new(mailing_address.street_line_1)
       unless street_1_validator.valid?
         errors << {
-          street_address_1:
+          mailing_street_address_1:
             "Your mailing street address #{street_1_validator.error_message}."
         }
       end
@@ -184,7 +184,7 @@ module Users
         ::Address::NameValidator.new(mailing_address.street_line_2)
       if mailing_address.street_line_2.present? && !street_2_validator.valid?
         errors << {
-          street_address_2:
+          mailing_street_address_2:
             "Your mailing street address #{street_2_validator.error_message}."
         }
       end
@@ -193,7 +193,8 @@ module Users
         ::Address::NameValidator.new(mailing_address.city, type: :city)
       unless city_validator.valid?
         errors << {
-          city: "Your mailing city name #{city_validator.error_message}."
+          mailing_city:
+            "Your mailing city name #{city_validator.error_message}."
         }
       end
 
@@ -201,7 +202,7 @@ module Users
         ::Address::NameValidator.new(mailing_address.state, type: :state)
       unless state_validator.valid?
         errors << {
-          state:
+          mailing_state:
             "Your mailing state abbreviation #{state_validator.error_message}."
         }
       end
@@ -213,13 +214,15 @@ module Users
         )
       unless zip_validator.valid?
         errors << {
-          zipcode: "Your mailing zip code #{zip_validator.error_message}."
+          mailing_zipcode:
+            "Your mailing zip code #{zip_validator.error_message}."
         }
       end
 
       if errors.blank? && !skip_address_verify && !mailing_address.valid?
         errors << {
-          street_address_1: 'Your mailing address could not be verified.'
+          mailing_street_address_1:
+            'Your mailing address could not be verified.'
         }
       end
     end
