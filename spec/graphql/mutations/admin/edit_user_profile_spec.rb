@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 describe Mutations::Admin::EditUserProfile do
-  let!(:admin) { create(:admin) }
+  let!(:admin) { create(:admin, first_name: 'Admineroni') }
   let!(:user) { create(:user) }
 
   let(:ctx) { { current_admin: admin } }
@@ -32,6 +32,102 @@ describe Mutations::Admin::EditUserProfile do
             phone_number: '3459876542',
             email: 'notmyemail@aol.com'
           )
+        end
+
+        it 'records a system log' do
+          args = {
+            id: user.id,
+            street_address_1: '123 My Rd',
+            street_address_2: 'Apt 2',
+            city: 'San Francisco',
+            state: 'CA',
+            zipcode: '94350',
+            date_of_birth: 19.years.ago.to_date.to_s,
+            mailing_street_address_1: '456 My Rd',
+            mailing_street_address_2: 'Box 213',
+            mailing_city: 'San Bernadino',
+            mailing_state: 'CA',
+            mailing_zipcode: '94351',
+            ssn: '123456789',
+            note: 'lol'
+          }
+          allow(TokenId::Ssn).to receive(:tokenize)
+            .with('123456789') { 'tkn_123456' }
+
+          expect { subject.resolve(**args) }.to change { SystemLog.count }.by(1)
+
+          expect(SystemLog.last).to have_attributes(
+            context: 'admin_action',
+            event: 'admin_edit_user_profile',
+            message:
+              "Admineroni updated the following fields on #{user.first_name}'s profile: Id, Street Address 1, Street Address 2, City, State, Zipcode, Date Of Birth, Mailing Street Address 1, Mailing Street Address 2, Mailing City, Mailing State, Mailing Zipcode, and Ssn",
+            object: user,
+            data: args.merge(ssn: 'REDACTED').stringify_keys,
+            creator: admin
+          )
+        end
+
+        it 'records an admin log' do
+          args = {
+            id: user.id,
+            street_address_1: '123 My Rd',
+            street_address_2: 'Apt 2',
+            city: 'San Francisco',
+            state: 'CA',
+            zipcode: '94350',
+            date_of_birth: 19.years.ago.to_date.to_s,
+            mailing_street_address_1: '456 My Rd',
+            mailing_street_address_2: 'Box 213',
+            mailing_city: 'San Bernadino',
+            mailing_state: 'CA',
+            mailing_zipcode: '94351',
+            ssn: '123456789',
+            note: 'lol'
+          }
+          allow(TokenId::Ssn).to receive(:tokenize)
+            .with('123456789') { 'tkn_123456' }
+
+          expect { subject.resolve(**args) }.to change { AdminLog.count }.by(1)
+
+          expect(AdminLog.last).to have_attributes(
+            action: 'Mutations::Admin::EditUserProfile',
+            params: args.merge(ssn: 'REDACTED').stringify_keys,
+            admin: admin,
+            ip_address: nil,
+            browser: nil,
+            note: 'lol'
+          )
+        end
+
+        it 'updates expected attribute on the user profile',
+           :aggregate_failures do
+          args = {
+            street_address_1: '123 My Rd',
+            street_address_2: 'Apt 2',
+            city: 'San Francisco',
+            state: 'CA',
+            zipcode: '94350',
+            date_of_birth: 19.years.ago.to_date.to_s,
+            mailing_street_address_1: '456 My Rd',
+            mailing_street_address_2: 'Box 213',
+            mailing_city: 'San Bernadino',
+            mailing_state: 'CA',
+            mailing_zipcode: '94351'
+          }
+          args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
+
+          expect(subject.resolve(**args.merge(id: user.id))).to(
+            have_attributes(user: user, errors: [])
+          )
+
+          user.profile.reload
+          args.map do |k, v|
+            if k == :date_of_birth
+              expect(user.profile.send(k).to_s).to eq v
+            else
+              expect(user.profile.send(k)).to eq v
+            end
+          end
         end
 
         it 'wont update pfm_user attributes without a note' do
@@ -91,6 +187,44 @@ describe Mutations::Admin::EditUserProfile do
           expect(user.pfm_user.reload.email).to_not eq 'notmyemail@aol.com'
         end
 
+        context 'updating SSN' do
+          context 'tokenization is successful' do
+            before do
+              allow(TokenId::Ssn).to receive(:tokenize)
+                .with('123456789') { 'tkn_yayanewtoken' }
+            end
+
+            it 'updates the user' do
+              expect(subject.resolve(id: user.id, ssn: '123456789')).to(
+                have_attributes(user: user, errors: [])
+              )
+              expect(user.profile.reload.ssn_last_4).to eq '6789'
+              expect(user.profile.reload.ssn_token).to eq 'tkn_yayanewtoken'
+            end
+          end
+
+          context 'when a tokenization error is encountered' do
+            before do
+              allow(TokenId::Ssn).to receive(:tokenize)
+                .with('123456789') { raise TokenId::Ssn::TokenIdError }
+            end
+
+            it 'returns an error' do
+              expect(subject.resolve(id: user.id, ssn: '123456789')).to(
+                have_attributes(
+                  user: nil,
+                  errors: [
+                    {
+                      message: 'Encountered an error tokenizing SSN',
+                      path: %w[attributes ssn]
+                    }
+                  ]
+                )
+              )
+            end
+          end
+        end
+
         context 'updating pfm_user and profile' do
           it 'updates the corresponding fields' do
             subject.resolve(
@@ -124,38 +258,6 @@ describe Mutations::Admin::EditUserProfile do
         it 'does not enqueue a TP address update job' do
           expect(Users::UpdateTpAddressJob).to_not receive(:perform_later)
           subject.resolve(id: user.id, date_of_birth: Date.current.to_s)
-        end
-      end
-
-      it 'updates expected attribute on the user profile',
-         :aggregate_failures do
-        args = {
-          street_address_1: '123 My Rd',
-          street_address_2: 'Apt 2',
-          city: 'San Francisco',
-          state: 'CA',
-          zipcode: '94350',
-          date_of_birth: 19.years.ago.to_date.to_s,
-          mailing_street_address_1: '456 My Rd',
-          mailing_street_address_2: 'Box 213',
-          mailing_city: 'San Bernadino',
-          mailing_state: 'CA',
-          mailing_zipcode: '94351'
-        }
-        args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
-
-        expect(subject.resolve(**args.merge(id: user.id))).to eq OpenStruct.new(
-             user: user,
-             errors: []
-           )
-
-        user.profile.reload
-        args.map do |k, v|
-          if k == :date_of_birth
-            expect(user.profile.send(k).to_s).to eq v
-          else
-            expect(user.profile.send(k)).to eq v
-          end
         end
       end
 

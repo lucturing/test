@@ -142,7 +142,58 @@ module Mutations
 
         return OpenStruct.new(user: nil, errors: errors) if errors.present?
 
+        AdminLog.create(
+          action: 'Mutations::Admin::EditUserProfile',
+          params: deep_redact(args),
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser),
+          note: args[:note]
+        )
+
+        updated_fields =
+          args
+            .except(:note)
+            .keys
+            .map(&:to_s)
+            .map(&:humanize)
+            .map(&:titleize)
+            .to_sentence
+        recent_activity_msg =
+          "#{current_admin.first_name} updated the following fields on #{user.first_name}'s profile: #{updated_fields}"
+
+        SystemLog.create(
+          context: 'admin_action',
+          event: 'admin_edit_user_profile',
+          message: recent_activity_msg,
+          object: user,
+          data: {
+            **deep_redact(args)
+          },
+          creator: current_admin
+        )
+
         OpenStruct.new(user: user.reload, errors: [])
+      rescue TokenId::Ssn::TokenIdError
+        OpenStruct.new(
+          user: nil,
+          errors: [error_response('ssn', 'Encountered an error tokenizing SSN')]
+        )
+      end
+
+      def deep_redact(value)
+        if value.is_a?(Hash)
+          value.each do |k, v|
+            if v.is_a?(Hash)
+              value[k] = deep_redact(v)
+            elsif k.match?(/ssn/i)
+              value[k] = 'REDACTED'
+            else
+              value[k] = v
+            end
+          end
+        end
+        value
       end
     end
   end
