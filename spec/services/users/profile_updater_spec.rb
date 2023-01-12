@@ -195,8 +195,8 @@ RSpec.describe Users::ProfileUpdater do
 
           let(:params) do
             {
-              street_address_1: '123 A Street',
-              street_address_2: 'Apt 2B',
+              street_address_1: '123 36-12 St.',
+              street_address_2: 'Apt #2B',
               city: 'Allenwrenchtown',
               state: 'WA',
               zipcode: '54321'

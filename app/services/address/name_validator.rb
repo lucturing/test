@@ -2,7 +2,7 @@ module Address
   class NameValidator
     MAX_STREET_LENGTH = 35
     MAX_CITY_LENGTH = 18
-    VALID_ADDRESS_LINE_REGEX = /\A[A-Za-z\d\s\&,-]+\z/
+    VALID_ADDRESS_LINE_REGEX = /\A[A-Za-z\d\s\&,\-\.#]+\z/
     VALID_STATE_REGEX = /\A[A-Z]{2}\z/
     VALID_ZIP_REGEX = /\A\d{5}-?\d{4}?\z/
     TYPES = %i[state city zipcode general].freeze
