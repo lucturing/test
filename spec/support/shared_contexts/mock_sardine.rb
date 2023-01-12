@@ -1,6 +1,6 @@
 RSpec.shared_context 'mock sardine', shared_context: :metadata do
   let(:expected_sardine_customer_response) do
-    Vault::Responses::Sardine.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         {
           status: 200,
@@ -84,7 +84,7 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
   end
 
   let(:expected_sardine_risk_response) do
-    Vault::Responses::Sardine.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         # Example taken from https://docs.sardine.ai/api/reference/operation/v1-cards-authorizations/
@@ -111,7 +111,7 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
   end
 
   let(:expected_sardine_bank_tx_response) do
-    Vault::Responses::Sardine.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         # Example taken from https://docs.sardine.ai/api/reference/operation/v1-bank/
@@ -124,7 +124,7 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
   end
 
   let(:expected_sardine_feedback_response) do
-    Vault::Responses::Sardine.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         # Example taken from https://docs.sardine.ai/api/reference/operation/v1-bank/

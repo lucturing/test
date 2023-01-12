@@ -228,7 +228,7 @@ RSpec.describe Transfers::Handlers::Ach do
 
   describe '#process' do
     let(:good_mock_response) do
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -289,7 +289,7 @@ RSpec.describe Transfers::Handlers::Ach do
 
   describe '#handle_response' do
     let(:good_mock_response) do
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -298,19 +298,19 @@ RSpec.describe Transfers::Handlers::Ach do
     end
 
     let(:bad_mock_response) do
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(status: 500, body: {}.to_json)
       )
     end
 
     let(:timeout_response) do
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(status: nil, body: {}.to_json)
       )
     end
 
     let(:matching_from_and_to_response) do
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(
           status: 403,
           body: {

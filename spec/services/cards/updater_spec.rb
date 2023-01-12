@@ -52,7 +52,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
       expect(account.vault_client.card_api).to receive(:update)
         .with(id: card.tp_id, params: { status: 'terminated' })
         .and_return(
-          Vault::Responses::TreasuryPrime.new(
+          Vault::Responses::Generic.new(
             OpenStruct.new(
               body: { id: card.tp_id, status: 'terminated' }.to_json
             )
@@ -124,7 +124,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'terminated' })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(
                 body: { id: card.tp_id, status: 'terminated' }.to_json
               )
@@ -158,7 +158,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'terminated' })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(
                 body: { id: card.tp_id, status: 'terminated' }.to_json
               )
@@ -218,7 +218,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { pin: 1234 })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(
                 body: {
                   id: card.tp_id,
@@ -236,9 +236,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { pin: 1234 })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(body: {}.to_json)
-            )
+            Vault::Responses::Generic.new(OpenStruct.new(body: {}.to_json))
           )
         subject.set_pin(pin: 1234)
         expect(card.reload.pin_is_set).to eq false
@@ -283,7 +281,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'active' })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(body: { id: card.tp_id, status: 'active' }.to_json)
             )
           )
@@ -306,7 +304,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'suspended' })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(
                 body: { id: card.tp_id, status: 'suspended' }.to_json
               )
@@ -330,7 +328,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'active' })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
+            Vault::Responses::Generic.new(
               OpenStruct.new(body: { id: card.tp_id, status: 'active' }.to_json)
             )
           )
@@ -351,16 +349,12 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'active' })
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(body: {}.to_json)
-            )
+            Vault::Responses::Generic.new(OpenStruct.new(body: {}.to_json))
           )
         expect(account.vault_client.card_api).to receive(:get)
           .with(id: card.tp_id)
           .and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(body: {}.to_json)
-            )
+            Vault::Responses::Generic.new(OpenStruct.new(body: {}.to_json))
           )
         expect(ActivityEvent).to_not receive(:create)
         subject.update_status(new_status: 'active')

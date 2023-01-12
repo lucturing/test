@@ -27,6 +27,10 @@ module Vault
       @box_adapter ||= Adapters::Box.adapter
     end
 
+    def affirm_adapter
+      @affirm_adapter ||= Adapters::AffirmApi.adapter
+    end
+
     def alloy_adapter
       @alloy_adapter ||= Adapters::AlloyApi.adapter
     end
@@ -41,6 +45,10 @@ module Vault
     def account_api
       @account_api ||=
         Interfaces::Treasury::Account.new(client: treasury_adapter)
+    end
+
+    def affirm_user_api
+      @affirm_user_api ||= Interfaces::Affirm::User.new(client: affirm_adapter)
     end
 
     def ach_api

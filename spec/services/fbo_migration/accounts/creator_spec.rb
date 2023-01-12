@@ -244,7 +244,7 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
   #   end
   #   context 'with a TP error for PersonApplication' do
   #     let(:pa_create_response) do
-  #       Vault::Responses::TreasuryPrime.new(
+  #       Vault::Responses::Generic.new(
   #         OpenStruct.new({ status: 500, body: { so: :sad }.to_json })
   #       )
   #     end
@@ -261,7 +261,7 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
   #   end
   #   context 'with a TP error for AccountApplication' do
   #     let(:apply_create_response) do
-  #       Vault::Responses::TreasuryPrime.new(
+  #       Vault::Responses::Generic.new(
   #         OpenStruct.new({ status: 500, body: { oh: :no }.to_json })
   #       )
   #     end

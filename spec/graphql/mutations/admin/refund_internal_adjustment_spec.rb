@@ -22,7 +22,7 @@ describe Mutations::Admin::RefundInternalAdjustment do
 
   let(:allow_book_api) do
     allow(vault_client.book_api).to receive(:create).and_return(
-      Vault::Responses::TreasuryPrime.new(
+      Vault::Responses::Generic.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json

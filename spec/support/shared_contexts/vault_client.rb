@@ -79,22 +79,28 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           'Vault::Interfaces::Treasury::Kyc',
           get: kyc_response,
           all: kyc_response
+        ),
+      affirm_user_api:
+        instance_double(
+          'Vault::Interfaces::Affirm::User',
+          create: affirm_create_response,
+          get_status: affirm_get_status_response
         )
     )
   end
 
   let(:not_found_response) do
-    Vault::Responses::TreasuryPrime.new(OpenStruct.new(status: 404, body: '{}'))
+    Vault::Responses::Generic.new(OpenStruct.new(status: 404, body: '{}'))
   end
 
   let(:pa_create_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
     )
   end
 
   let(:kyc_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         body: {
@@ -122,7 +128,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let(:ofac_screening_response) do
-    Vault::Responses::Generic.new(
+    Vault::Responses::Alloy.new(
       OpenStruct.new(
         {
           status: 201,
@@ -165,7 +171,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let(:check_create_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         body: {
@@ -178,7 +184,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let(:ach_get_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -186,8 +192,34 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
     )
   end
 
+  let(:affirm_create_response) do
+    Vault::Responses::Generic.new(
+      OpenStruct.new(
+        status: 200,
+        body: { account_creation_url: 'http://open.account.plz' }.to_json
+      )
+    )
+  end
+
+  let(:affirm_get_status_response) do
+    Vault::Responses::Generic.new(
+      OpenStruct.new(
+        status: 200,
+        body: {
+          state: Affirm::Status::NEEDS_CREATION,
+          call_to_action: {
+            title: 'Test',
+            action_url: 'https://cats.are.cool'
+          },
+          active_card: nil,
+          prequalified_amount: nil
+        }.to_json
+      )
+    )
+  end
+
   let(:apply_create_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         {
           status: 200,
@@ -211,7 +243,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let(:apply_get_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         {
           status: 200,
@@ -235,7 +267,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let(:account_get_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         {
           status: 200,
@@ -263,7 +295,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let(:account_balances_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         {
           status: 200,
@@ -283,7 +315,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let(:card_create_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         body: {
@@ -307,7 +339,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let(:bill_counterparty_get_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         body: { id: SecureRandom.hex, status: 'submitted' }.to_json
@@ -316,7 +348,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   end
 
   let!(:counterparty_get_response) do
-    Vault::Responses::TreasuryPrime.new(
+    Vault::Responses::Generic.new(
       OpenStruct.new(
         status: 200,
         body: {

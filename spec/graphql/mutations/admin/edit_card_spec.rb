@@ -66,7 +66,7 @@ describe Mutations::Admin::AdminEditCard do
             )
             .with(id: card.tp_id, params: { status: 'active' })
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   body: { id: card.tp_id, status: 'active' }.to_json
                 )
@@ -86,7 +86,7 @@ describe Mutations::Admin::AdminEditCard do
             )
             .with(id: card.tp_id, params: { status: 'suspended' })
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   body: { id: card.tp_id, status: 'suspended' }.to_json
                 )
@@ -106,7 +106,7 @@ describe Mutations::Admin::AdminEditCard do
             )
             .with(id: card.tp_id, params: { status: 'active' })
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   body: { id: card.tp_id, status: 'active' }.to_json
                 )
@@ -125,7 +125,7 @@ describe Mutations::Admin::AdminEditCard do
             )
             .with(id: card.tp_id, params: { status: 'terminated' })
             .and_return(
-              Vault::Responses::TreasuryPrime.new(
+              Vault::Responses::Generic.new(
                 OpenStruct.new(
                   body: { id: card.tp_id, status: 'terminated' }.to_json
                 )

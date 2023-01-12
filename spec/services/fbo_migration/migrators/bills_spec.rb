@@ -102,7 +102,7 @@ RSpec.describe FboMigration::Migrators::Bills do
   #     end
   #     context 'with a TP error registering new BCP' do
   #       let(:bill_counterparty_get_response) do
-  #         Vault::Responses::TreasuryPrime.new(
+  #         Vault::Responses::Generic.new(
   #           OpenStruct.new(status: 500, body: nil)
   #         )
   #       end

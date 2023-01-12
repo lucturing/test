@@ -52,7 +52,7 @@ RSpec.describe Accounts::CreateInternalCounterparty do
       include ActiveJob::TestHelper
 
       let(:counterparty_get_response) do
-        Vault::Responses::TreasuryPrime.new(
+        Vault::Responses::Generic.new(
           OpenStruct.new(status: 500, body: { errors: %w[oh no] }.to_json)
         )
       end

@@ -54,9 +54,7 @@ RSpec.describe Limits::Sync do
 
     context 'tp failure' do
       let(:card_create_response) do
-        Vault::Responses::TreasuryPrime.new(
-          OpenStruct.new(status: 400, body: '{}')
-        )
+        Vault::Responses::Generic.new(OpenStruct.new(status: 400, body: '{}'))
       end
 
       before do

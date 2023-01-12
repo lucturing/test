@@ -1,5 +1,17 @@
 class Recommendation
   class << self
+    def affirm_signup
+      {
+        title: 'Buy now, pay later',
+        body: 'Tap here to finance a purchase with Affirm.',
+        cta_location: 'affirm',
+        img_url:
+          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/banknote.png',
+        background_color: '#B0E6F2',
+        position: 1
+      }
+    end
+
     def need_dd_tier
       {
         title: 'Earn 4x APY on your account',
@@ -8,7 +20,7 @@ class Recommendation
         img_url:
           'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/zetacoins.png',
         background_color: '#B0E6F2',
-        position: 1
+        position: 2
       }
     end
 
@@ -21,7 +33,7 @@ class Recommendation
         img_url:
           'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/mobileapp.png',
         background_color: '#B0E6F2',
-        position: 2
+        position: 3
       }
     end
 
@@ -33,8 +45,15 @@ class Recommendation
         img_url:
           'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/yellowcrane.png',
         background_color: '#B0E6F2',
-        position: 3
+        position: 4
       }
+    end
+
+    def should_show_affirm?(user:, app_version:)
+      Users::AppVersionGate.new(
+        required_version: Affirm::Status::MINIMUM_APP_VERSION,
+        user_version: app_version
+      ).access_permitted? && Affirm::Status.new(user: user).needs_opt_in?
     end
 
     def should_show_stay_in_sync?(user:, team:)
@@ -60,8 +79,11 @@ class Recommendation
       true
     end
 
-    def all_for_team(team:, user:)
+    def all_for_team(team:, user:, app_version: nil)
       recommendations = []
+      if should_show_affirm?(user: user, app_version: app_version)
+        recommendations << affirm_signup
+      end
       recommendations << need_dd_tier if needs_dd_tier?(team: team)
       if should_show_stay_in_sync?(user: user, team: team)
         recommendations << stay_in_sync
