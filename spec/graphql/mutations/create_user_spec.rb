@@ -29,8 +29,8 @@ describe Mutations::CreateUser do
           expect(r.user).to eq nil
           expect(r.errors).to match_array(
             [
-              { path: %w[attributes email], message: 'must be present' },
-              { path: %w[attributes password], message: 'must be present' }
+              { path: %w[attributes email], message: 'cannot be blank' },
+              { path: %w[attributes password], message: 'cannot be blank' }
             ]
           )
         end
@@ -48,7 +48,10 @@ describe Mutations::CreateUser do
           r = subject.resolve(email: 'not an email', password: 'P@ssw0rd')
           expect(r.user).to eq nil
           expect(r.errors).to eq [
-               { path: %w[attributes email], message: 'is invalid' }
+               {
+                 path: %w[attributes email],
+                 message: 'must be a valid email address'
+               }
              ]
         end
 
