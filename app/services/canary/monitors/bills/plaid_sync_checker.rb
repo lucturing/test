@@ -41,14 +41,16 @@ module Canary
         end
 
         def log(message)
-          ErrorLog.create(
-            data: {
-              id: bill.id
-            },
-            location: self.class,
-            message: message,
-            source: bill
-          )
+          unless ENV['SERVER_ENV'] == 'preprod'
+            ErrorLog.create(
+              data: {
+                id: bill.id
+              },
+              location: self.class,
+              message: message,
+              source: bill
+            )
+          end
         end
 
         def check_that_theres_not_too_many_payments

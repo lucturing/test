@@ -14,14 +14,16 @@ module Canary
         def process
           unless users_to_enroll.count.zero?
             ids = users_to_enroll.map(&:id)
-            ErrorLog.create(
-              data: {
-                ids: ids
-              },
-              location: self.class,
-              message:
-                'Detected users that are not enrolled in ongoing OFAC screening'
-            )
+            unless ENV['SERVER_ENV'] == 'preprod'
+              ErrorLog.create(
+                data: {
+                  ids: ids
+                },
+                location: self.class,
+                message:
+                  'Detected users that are not enrolled in ongoing OFAC screening'
+              )
+            end
           end
         end
       end
