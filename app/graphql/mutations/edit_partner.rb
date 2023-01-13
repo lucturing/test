@@ -115,7 +115,7 @@ module Mutations
 
       profile_updater =
         Users::ProfileUpdater.new(
-          user: current_user,
+          user: partner,
           params: {
             date_of_birth: args[:date_of_birth],
             legal_first_name:
