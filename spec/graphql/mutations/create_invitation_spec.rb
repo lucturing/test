@@ -204,7 +204,7 @@ describe Mutations::CreateInvitation do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   "Sorry, your partner's first name can only contain letters, apostrophes or dashes."
                }
              ]
            )
@@ -224,7 +224,7 @@ describe Mutations::CreateInvitation do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                   "Sorry, your partner's last name can only contain letters, apostrophes or dashes."
                }
              ]
            )

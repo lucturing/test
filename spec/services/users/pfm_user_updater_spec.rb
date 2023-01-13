@@ -142,7 +142,9 @@ RSpec.describe Users::PfmUserUpdater do
       end
 
       context 'has an unclaimed invitiation on it' do
-        let_it_be(:invite) { create :invitation, email: 'invited@email.co.uk' }
+        let_it_be(:invite) do
+          create :invitation, sender: user, email: 'invited@email.co.uk'
+        end
 
         let(:params) { { email: 'invited@email.co.uk' } }
 
@@ -196,7 +198,9 @@ RSpec.describe Users::PfmUserUpdater do
       end
 
       context 'has an unclaimed invitiation on it' do
-        let_it_be(:invite) { create :invitation, phone_number: '1112223333' }
+        let_it_be(:invite) do
+          create :invitation, sender: user, phone_number: '1112223333'
+        end
         let(:params) { { phone_number: '1112223333' } }
 
         it 'is false' do
