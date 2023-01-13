@@ -53,7 +53,7 @@ module TokenId
       response = api.delete("/tokens/#{token}/idempotency-key/#{key}")
       return response if response.success?
 
-      raise ApiFailure, response.to_h
+      raise ApiFailure, { status: response.status, body: response.body }.to_json
     rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
       raise ApiFailure, e
     end
