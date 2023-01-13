@@ -8,7 +8,6 @@ module Users
       mailing_zipcode
     ]
     PHYSICAL_FIELDS = %i[street_address_1 street_address_2 city state zipcode]
-    SSN_FIELDS = %i[ssn ssn_last_4 ssn_token]
     attr_reader :user, :params, :errors, :skip_address_verify
 
     def initialize(user:, params: {})
@@ -33,7 +32,7 @@ module Users
         user.profile.update(date_of_birth: params.date_of_birth)
       end
 
-      update_ssn_fields if params.to_h.slice(*SSN_FIELDS).compact.present?
+      update_ssn_fields if params.ssn_token.present?
 
       if params.legal_first_name.present?
         user.profile.update(legal_first_name: params.legal_first_name)
@@ -304,26 +303,11 @@ module Users
     end
 
     def update_ssn_fields
-      if params.ssn_token.present?
-        user.profile.update(
-          ssn_token: params.ssn_token,
-          ssn_last_4: params.ssn_last_4
-        )
-      else
-        hash_params = params.to_h
-        ErrorLog.create(
-          location: "#{self.class}#update_ssn_fields",
-          message: 'SSN information is incomplete.',
-          data: {
-            provided_keys: {
-              ssn: hash_params.has_key?(:ssn),
-              ssn_last_4: hash_params.has_key?(:ssn_last_4),
-              ssn_token: hash_params.has_key?(:ssn_token)
-            }
-          },
-          source: user.profile
-        )
-      end
+      return unless params.ssn_token.present?
+      user.profile.update(
+        ssn_token: params.ssn_token,
+        ssn_last_4: params.ssn_last_4
+      )
     end
   end
 end
