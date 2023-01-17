@@ -90,9 +90,9 @@ describe Mutations::EditUser do
                user: nil,
                errors: [
                  {
-                   path: %w[attributes firstName],
+                   path: %w[attributes legalFirstName],
                    message:
-                     'Sorry, your first name can only contain letters, apostrophes or dashes.'
+                     'Sorry, your legal first name can only contain letters, apostrophes or dashes.'
                  }
                ]
              )

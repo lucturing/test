@@ -197,7 +197,7 @@ module Mutations
               err[:path] == %w[attributes legalFirstName]
             end
           if legal_index.present? && pref_index.present?
-            errors.delete_at(legal_index)
+            errors.delete_at(pref_index)
           end
         end
         return OpenStruct.new(user: nil, errors: errors)
