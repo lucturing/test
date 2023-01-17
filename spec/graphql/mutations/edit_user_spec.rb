@@ -79,6 +79,48 @@ describe Mutations::EditUser do
            )
       end
 
+      context 'when the first name and legal first name are invalid' do
+        it 'returns an error when theyre the same' do
+          expect(
+            subject.resolve(
+              first_name: "') UNION ALL select NULL --",
+              legal_first_name: "') UNION ALL select NULL --"
+            )
+          ).to eq OpenStruct.new(
+               user: nil,
+               errors: [
+                 {
+                   path: %w[attributes firstName],
+                   message:
+                     'Sorry, your first name can only contain letters, apostrophes or dashes.'
+                 }
+               ]
+             )
+        end
+        it 'returns an error when theyre different' do
+          expect(
+            subject.resolve(
+              first_name: "') UNION ALL select NULL --",
+              legal_first_name: '@_@'
+            )
+          ).to eq OpenStruct.new(
+               user: nil,
+               errors: [
+                 {
+                   path: %w[attributes firstName],
+                   message:
+                     'Sorry, your first name can only contain letters, apostrophes or dashes.'
+                 },
+                 {
+                   path: %w[attributes legalFirstName],
+                   message:
+                     'Sorry, your legal first name can only contain letters, apostrophes or dashes.'
+                 }
+               ]
+             )
+        end
+      end
+
       it 'raises an error if the phone number is already in use by an existing user' do
         existing_user.pfm_user.update(phone_number: '(917) 232-6781')
         expect(subject.resolve(phone_number: '9172326781')).to eq OpenStruct

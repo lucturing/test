@@ -185,7 +185,23 @@ module Mutations
           end
       end
 
-      return OpenStruct.new(user: nil, errors: errors) if errors.present?
+      if errors.present?
+        # Mobile app submits your preferred name as what you enter for your legal first name
+        # unless otherwise specified, so only return errors for preferred name if both are
+        # the same.
+        if args[:legal_first_name] == args[:first_name]
+          pref_index =
+            errors.find_index { |err| err[:path] == %w[attributes firstName] }
+          legal_index =
+            errors.find_index do |err|
+              err[:path] == %w[attributes legalFirstName]
+            end
+          if legal_index.present? && pref_index.present?
+            errors.delete_at(legal_index)
+          end
+        end
+        return OpenStruct.new(user: nil, errors: errors)
+      end
 
       current_user.reload
 
