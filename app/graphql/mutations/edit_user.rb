@@ -167,6 +167,7 @@ module Mutations
       user_updater =
         Users::Updater.new(
           user: current_user,
+          team_name: args[:team_name],
           seen_ftes: args[:seen_ftes],
           relationship_status: args[:relationship_status],
           timezone: args[:timezone],

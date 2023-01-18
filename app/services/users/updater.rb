@@ -5,6 +5,7 @@ module Users
     attr_reader :user,
                 :seen_ftes,
                 :relationship_status,
+                :team_name,
                 :timezone,
                 :pending_partner_first_name,
                 :pending_partner_last_name,
@@ -18,6 +19,7 @@ module Users
       user:,
       seen_ftes: nil,
       relationship_status: nil,
+      team_name: nil,
       timezone: nil,
       pending_partner_first_name: nil,
       pending_partner_last_name: nil,
@@ -29,6 +31,7 @@ module Users
       @user = user
       @seen_ftes = seen_ftes
       @relationship_status = relationship_status
+      @team_name = team_name
       @timezone = timezone
       @pending_partner_first_name =
         pending_partner_first_name&.strip&.remove_smart_quotes
@@ -54,6 +57,7 @@ module Users
           if seen_ftes.present?
             to_update[:seen_ftes] = user.seen_ftes | seen_ftes
           end
+          to_update[:team_name] = team_name if team_name.present?
           if timezone.present? && ActiveSupport::TimeZone[timezone].present?
             to_update[:timezone] = timezone
           end

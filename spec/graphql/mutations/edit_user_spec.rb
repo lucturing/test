@@ -353,6 +353,12 @@ describe Mutations::EditUser do
         expect(user.reload.seen_ftes).to eq %w[savings onboarding]
       end
 
+      it 'updates team name' do
+        expect(user.team_name).to be nil
+        subject.resolve(team_name: 'sobble')
+        expect(user.reload.team_name).to eq 'sobble'
+      end
+
       # it 'defaults the mailing address to the street address when provided' do
       #   args = {
       #     street_address_1: '123 My Rd',
