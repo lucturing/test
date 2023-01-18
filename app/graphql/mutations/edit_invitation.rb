@@ -60,6 +60,33 @@ module Mutations
           )
         end
 
+        if email.downcase == current_user.email.downcase
+          log_event(
+            name: 'invitation-edit-failed',
+            source: 'Mutations::EditInvitation',
+            data: {
+              errors: [
+                error_response(
+                  'email',
+                  'is the same as the logged in user email'
+                )
+              ]
+            }
+          )
+          return(
+            OpenStruct.new(
+              invitation: nil,
+              errors: [
+                error_response(
+                  'email',
+                  "Your partner's email cannot be your own email address."
+                )
+              ],
+              pending_invitation_token: nil
+            )
+          )
+        end
+
         inv_exists =
           Invitation.where(email: email).where.not(id: invitation.id).exists?
         user_exists =
