@@ -101,7 +101,7 @@ RSpec.describe Users::PfmUserUpdater do
         it 'has appropriate error messages' do
           subject.valid_params?
           expect(subject.errors).to eq(
-            [{ email: 'Your email must be a valid email address.' }]
+            [{ email: 'Sorry, your email must be a valid email address.' }]
           )
         end
       end
@@ -118,7 +118,11 @@ RSpec.describe Users::PfmUserUpdater do
         it 'has appropriate error messages' do
           subject.valid_params?
           expect(subject.errors).to eq(
-            [{ email: 'Your email cannot be longer than 50 characters.' }]
+            [
+              {
+                email: 'Sorry, your email cannot be longer than 50 characters.'
+              }
+            ]
           )
         end
       end

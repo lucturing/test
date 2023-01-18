@@ -79,7 +79,9 @@ module Users
 
       email_validator = Users::EmailValidator.new(email)
       if email_validator.invalid?
-        errors << { email: "Your email #{email_validator.error_message}." }
+        errors << {
+          email: "Sorry, your email #{email_validator.error_message}."
+        }
       end
 
       if PfmUser
