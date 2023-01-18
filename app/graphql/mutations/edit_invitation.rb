@@ -45,21 +45,16 @@ module Mutations
       end
 
       if email.present?
-        unless URI::MailTo::EMAIL_REGEXP.match?(email)
-          return(
-            OpenStruct.new(
-              invitation: nil,
-              errors: [error_response('email', 'Is not a valid email')]
-            )
-          )
-        end
-
-        unless email.length < 50
+        email_validator = Users::EmailValidator.new(email)
+        if email_validator.invalid?
           return(
             OpenStruct.new(
               invitation: nil,
               errors: [
-                error_response('email', 'Cannot be longer than 50 characters.')
+                error_response(
+                  'email',
+                  "Sorry, your partner's email #{email_validator.error_message}."
+                )
               ]
             )
           )
@@ -74,7 +69,12 @@ module Mutations
           return(
             OpenStruct.new(
               invitation: nil,
-              errors: [error_response('email', 'Is already in use')]
+              errors: [
+                error_response(
+                  'email',
+                  'Sorry, that email address is already in use.'
+                )
+              ]
             )
           )
         end

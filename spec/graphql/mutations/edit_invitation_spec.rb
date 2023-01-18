@@ -81,7 +81,10 @@ describe Mutations::EditInvitation do
         ).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes email], message: 'Is already in use' }
+               {
+                 path: %w[attributes email],
+                 message: 'Sorry, that email address is already in use.'
+               }
              ]
            )
       end
@@ -93,7 +96,10 @@ describe Mutations::EditInvitation do
         ).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes email], message: 'Is already in use' }
+               {
+                 path: %w[attributes email],
+                 message: 'Sorry, that email address is already in use.'
+               }
              ]
            )
       end
@@ -104,7 +110,11 @@ describe Mutations::EditInvitation do
         ).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes email], message: 'Is not a valid email' }
+               {
+                 path: %w[attributes email],
+                 message:
+                   "Sorry, your partner's email must be a valid email address."
+               }
              ]
            )
       end
@@ -121,7 +131,8 @@ describe Mutations::EditInvitation do
              errors: [
                {
                  path: %w[attributes email],
-                 message: 'Cannot be longer than 50 characters.'
+                 message:
+                   "Sorry, your partner's email cannot be longer than 50 characters."
                }
              ]
            )
