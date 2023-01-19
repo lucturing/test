@@ -154,6 +154,7 @@ module Mutations
         updated_fields =
           args
             .except(:note)
+            .compact
             .keys
             .map(&:to_s)
             .map(&:humanize)
