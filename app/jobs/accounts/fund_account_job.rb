@@ -26,10 +26,10 @@ module Accounts
             days_since_open.days.ago.beginning_of_day..days_since_open.days.ago
               .end_of_day
         )
+        .where.not(account_type: 'individual')
         .map do |account|
           if account.attempted_funding? && days_since_open == 1
             account.users.map do |user|
-              next if account.account_type == 'individual'
               Mailchimp::Journeys.new(
                 user: user,
                 journey_name: 'welcome_pt_2_funded'

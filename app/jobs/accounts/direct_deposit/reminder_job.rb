@@ -7,6 +7,7 @@ module Accounts
       def perform
         Account
           .fbo
+          .joint
           .not_closed
           .not_pending_closure
           .where(
@@ -29,6 +30,7 @@ module Accounts
         #creates an activity event and sends an MC email to owners on an account two days after first fund posts
         Account
           .fbo
+          .joint
           .not_closed
           .not_pending_closure
           .includes(users: :accounts)
@@ -68,6 +70,7 @@ module Accounts
         #creates an activity event for owners on an account with 3 deposits and no dir dep
         Account
           .fbo
+          .joint
           .not_closed
           .not_pending_closure
           .where(first_direct_deposit_at: nil)
@@ -104,6 +107,7 @@ module Accounts
         #creates an activity event for owners on an account funded 30 days ago with no dir dep
         Account
           .fbo
+          .joint
           .not_closed
           .not_pending_closure
           .includes(users: :accounts)
@@ -130,6 +134,7 @@ module Accounts
         #creates an activity event for owners on an account funded 60 days ago with no dir dep
         Account
           .fbo
+          .joint
           .not_closed
           .not_pending_closure
           .includes(users: :accounts)
@@ -156,6 +161,7 @@ module Accounts
         # sends a reminder email to owners on an account 75 days after account opens with no funding
         Account
           .fbo
+          .joint
           .not_closed
           .not_pending_closure
           .where(
@@ -172,7 +178,7 @@ module Accounts
             end
           end
 
-        # sends a reminde email to applicants on an account 45 application has been started but not submitted
+        # sends a reminder email to applicants on an account 45 application has been started but not submitted
         ids =
           User
             .where(
