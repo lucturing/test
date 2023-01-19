@@ -213,7 +213,8 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes email],
-                 message: 'Your email cannot be longer than 50 characters.'
+                 message:
+                   'Sorry, your email cannot be longer than 50 characters.'
                }
              ]
            )
