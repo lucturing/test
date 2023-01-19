@@ -9,7 +9,6 @@ describe Mutations::CreateBillFromExternalAccount do
   let(:external_account) do
     create(
       :external_account,
-      account: account,
       creator: user,
       name: 'My CC',
       balance_in_cents: 10_000,
@@ -110,7 +109,6 @@ describe Mutations::CreateBillFromExternalAccount do
         let(:external_account) do
           create(
             :external_account,
-            account: account,
             creator: user,
             name: 'My CC',
             balance_in_cents: 10_000,

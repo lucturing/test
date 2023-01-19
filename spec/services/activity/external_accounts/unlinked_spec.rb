@@ -5,11 +5,9 @@ RSpec.describe Activity::ExternalAccounts::Unlinked do
   let!(:account) { create(:account, team: create(:team)) }
   let!(:user) { account.users.first }
 
+  let!(:bill) { create(:bill, source: external_account, account: account) }
   let(:external_account) do
-    create :external_account,
-           name: 'Awesome',
-           creator_id: user.id,
-           account: account
+    create :external_account, name: 'Awesome', creator_id: user.id
   end
 
   let(:event) do

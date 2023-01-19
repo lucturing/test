@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_01_09_212958) do
+ActiveRecord::Schema.define(version: 2023_01_17_151437) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1210,7 +1210,6 @@ ActiveRecord::Schema.define(version: 2023_01_09_212958) do
     t.string "plaid_id"
     t.string "plaid_public_token"
     t.string "plaid_webhook_id"
-    t.integer "account_id"
     t.integer "balance_in_cents"
     t.integer "apr_percentage_x_100"
     t.string "apr_type"
@@ -1236,7 +1235,6 @@ ActiveRecord::Schema.define(version: 2023_01_09_212958) do
     t.string "official_name"
     t.datetime "deleted_at"
     t.integer "deleted_by_id"
-    t.index ["account_id"], name: "index_external_accounts_on_account_id"
     t.index ["account_type"], name: "index_external_accounts_on_account_type"
     t.index ["creator_id"], name: "index_external_accounts_on_creator_id"
     t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"

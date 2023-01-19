@@ -11,17 +11,19 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be signed in')]
+            ok: false,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
-      ea = current_user.all_external_accounts.find_by(id: id)
+      ea = current_user.external_accounts.find_by(id: id)
 
       unless ea
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('id', 'could not be found')]
+            ok: false,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -31,7 +33,9 @@ module Mutations
       log_event(
         name: 'external-account-deleted',
         source: 'Mutations::DeleteExternalAccount',
-        data: { id: ea.id }
+        data: {
+          id: ea.id
+        }
       )
 
       OpenStruct.new(ok: true, errors: [])

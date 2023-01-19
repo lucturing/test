@@ -38,7 +38,6 @@ class Types::QueryType < Types::BaseObject
   field :counterparty_public_token, resolver: Resolvers::CounterpartyPublicToken
   field :current_user, resolver: Resolvers::CurrentUser, null: true
   field :external_account, resolver: Resolvers::ExternalAccount, null: true
-  field :external_accounts, resolver: Resolvers::ExternalAccounts, null: true
   field :fbo_migration, resolver: Resolvers::FboMigration, null: true
   field :funding_options, resolver: Resolvers::FundingOptions, null: true
   field :goal, resolver: Resolvers::Goal, null: true

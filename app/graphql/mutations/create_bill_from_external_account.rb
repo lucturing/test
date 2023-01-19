@@ -92,7 +92,7 @@ module Mutations
         )
       end
       external_account =
-        current_user.all_external_accounts.find_by(id: external_account_id)
+        current_user.external_accounts.find_by(id: external_account_id)
       unless external_account
         return(
           OpenStruct.new(

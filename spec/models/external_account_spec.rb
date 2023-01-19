@@ -28,7 +28,6 @@
 #  unlinked_first_at               :datetime
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
-#  account_id                      :integer
 #  creator_id                      :integer
 #  deleted_by_id                   :integer
 #  plaid_id                        :string
@@ -37,7 +36,6 @@
 #
 # Indexes
 #
-#  index_external_accounts_on_account_id          (account_id)
 #  index_external_accounts_on_account_type        (account_type)
 #  index_external_accounts_on_creator_id          (creator_id)
 #  index_external_accounts_on_deleted_at          (deleted_at)
@@ -50,7 +48,6 @@ require 'rails_helper'
 RSpec.describe ExternalAccount, type: :model do
   it { should have_one(:pfm_institution) }
   it { should belong_to(:creator) }
-  it { should belong_to(:account) }
   it { should have_many(:bills) }
 
   let(:external_account) { create :external_account, linked: true }
@@ -64,9 +61,11 @@ RSpec.describe ExternalAccount, type: :model do
     it 'creates an activity event for the creator' do
       expect { external_account.flag_unlinked }.to(
         change do
-          external_account.creator.activity_events.where(
-            event: Activity::ExternalAccounts::Unlinked::EVENT
-          ).count
+          external_account
+            .creator
+            .activity_events
+            .where(event: Activity::ExternalAccounts::Unlinked::EVENT)
+            .count
         end.by(1)
       )
     end

@@ -37,7 +37,6 @@ module ExternalAccounts
           plaid_access_token: access_token,
           plaid_id: account_data.id,
           linked: true,
-          account_id: user.accounts.first.id,
           creator_id: user.id
         )
       if acc.persisted?

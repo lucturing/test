@@ -28,7 +28,6 @@
 #  unlinked_first_at               :datetime
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
-#  account_id                      :integer
 #  creator_id                      :integer
 #  deleted_by_id                   :integer
 #  plaid_id                        :string
@@ -37,7 +36,6 @@
 #
 # Indexes
 #
-#  index_external_accounts_on_account_id          (account_id)
 #  index_external_accounts_on_account_type        (account_type)
 #  index_external_accounts_on_creator_id          (creator_id)
 #  index_external_accounts_on_deleted_at          (deleted_at)
@@ -47,7 +45,6 @@
 #
 FactoryBot.define do
   factory :external_account do
-    association(:account)
     association(:creator, factory: :user)
     plaid_institution_id { 'MyString' }
     plaid_access_token { 'MyString' }

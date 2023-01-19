@@ -90,7 +90,7 @@ module Bills
         }
       end
 
-      if !user.all_external_accounts.pluck(:id).include?(external_account.id)
+      if !user.external_accounts.pluck(:id).include?(external_account.id)
         @errors << {
           field: 'external_account_id',
           error: 'Must be accessible by the user'

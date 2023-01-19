@@ -345,10 +345,6 @@ class User < ApplicationRecord
     pfm_user.update(roles: (pfm_user.roles + [PFM_ROLE_FLAG]).uniq)
   end
 
-  def all_external_accounts
-    ExternalAccount.where(account_id: accounts.pluck(:id))
-  end
-
   def locked?
     locked_at.present?
   end

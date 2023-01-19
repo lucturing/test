@@ -28,7 +28,6 @@
 #  unlinked_first_at               :datetime
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
-#  account_id                      :integer
 #  creator_id                      :integer
 #  deleted_by_id                   :integer
 #  plaid_id                        :string
@@ -37,7 +36,6 @@
 #
 # Indexes
 #
-#  index_external_accounts_on_account_id          (account_id)
 #  index_external_accounts_on_account_type        (account_type)
 #  index_external_accounts_on_creator_id          (creator_id)
 #  index_external_accounts_on_deleted_at          (deleted_at)
@@ -50,7 +48,6 @@ class ExternalAccount < ApplicationRecord
           primary_key: :plaid_institution_id,
           foreign_key: :plaid_id
   belongs_to :creator, class_name: 'User'
-  belongs_to :account
   has_many :bills, as: :source
 
   scope :not_deleted, -> { where(deleted_at: nil) }

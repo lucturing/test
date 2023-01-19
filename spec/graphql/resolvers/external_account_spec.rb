@@ -11,7 +11,6 @@ describe Resolvers::ExternalAccount do
   let!(:external_account) do
     create(
       :external_account,
-      account: account,
       creator: user,
       name: 'Card of Power',
       balance_in_cents: 10_000,
@@ -21,7 +20,6 @@ describe Resolvers::ExternalAccount do
   let!(:partner_external_account) do
     create(
       :external_account,
-      account: account,
       creator: user.partner,
       name: 'Card of Greater Power',
       balance_in_cents: 100_000,

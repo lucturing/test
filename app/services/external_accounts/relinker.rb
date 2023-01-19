@@ -15,7 +15,7 @@ module ExternalAccounts
     end
 
     def find_external_account
-      user.all_external_accounts.find_by(id: params.obj_id)
+      user.external_accounts.find_by(id: params.obj_id)
     end
 
     def process
