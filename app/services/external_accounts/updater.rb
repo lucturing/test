@@ -65,6 +65,7 @@ module ExternalAccounts
           apr_data.interest_charge_amount * 100
       end
 
+      obj.last_data_update_at = Time.current
       obj.save
 
       if (next_due_date_changed || balance_changed) &&

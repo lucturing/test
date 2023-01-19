@@ -38,6 +38,14 @@ module Mutations
              String,
              required: false,
              description: 'The name you want the bill to have'
+    argument :next_payment_due_date,
+             GraphQL::Types::ISO8601Date,
+             required: false,
+             description: 'The date you want to override with'
+    argument :emoji,
+             String,
+             required: false,
+             description: 'An unicode emoji representing the bill'
     argument :reserve_mode, Types::Enum::BillReserveModeType, required: false
 
     field :bill, Types::BillType, null: true
@@ -52,7 +60,9 @@ module Mutations
       bill_info_name: nil,
       original_bill_id: nil,
       reserve_mode: nil,
-      name: nil
+      name: nil,
+      next_payment_due_date: nil,
+      emoji: nil
     )
       unless current_user
         return(
@@ -107,6 +117,10 @@ module Mutations
         )
       end
 
+      if next_payment_due_date
+        external_account.update(next_payment_due_date: next_payment_due_date)
+      end
+
       if external_account.next_payment_due_date.blank?
         return(
           OpenStruct.new(
@@ -121,7 +135,7 @@ module Mutations
         )
       end
 
-      if amount_basis == 'other' && amount_in_cents.to_i <= 0
+      if amount_basis == 'other' && amount_in_cents.to_i < 0
         return(
           OpenStruct.new(
             bill: nil,
@@ -145,14 +159,11 @@ module Mutations
           split_data: split_data,
           original_bill_id: original_bill_id,
           reserve_mode: reserve_mode,
-          name: name
+          name: name,
+          emoji: emoji
         )
       creator.create
       if creator.bill.persisted?
-        bi = current_user.relationships.last&.bill_info
-        if bi
-          bi.update(data: bi.data.select { |d| d['name'] != bill_info_name })
-        end
         log_event(
           name: 'bill-created',
           source: 'Mutations::CreateBillFromExternalAccount',

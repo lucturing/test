@@ -1,5 +1,6 @@
 module Bills
   class CreditCardCreator
+    DEFAULT_EMOJI = '💳'
     attr_reader :external_account,
                 :user,
                 :bill,
@@ -10,7 +11,8 @@ module Bills
                 :original_bill_id,
                 :split_data,
                 :reserve_mode,
-                :name
+                :name,
+                :emoji
 
     delegate :next_payment_due_date, to: :external_account
 
@@ -23,7 +25,8 @@ module Bills
       split_data: nil,
       original_bill_id: nil,
       reserve_mode: nil,
-      name: nil
+      name: nil,
+      emoji: DEFAULT_EMOJI
     )
       @amount_basis = amount_basis
       @user = user
@@ -34,6 +37,7 @@ module Bills
       @original_bill_id = original_bill_id
       @reserve_mode = reserve_mode || ::Bill.reserve_modes[:smart]
       @name = name
+      @emoji = emoji || DEFAULT_EMOJI
       @errors = []
       build
       self
@@ -48,7 +52,7 @@ module Bills
           frequency: 'monthly',
           creator: user,
           account: account,
-          emoji: '💳',
+          emoji: emoji,
           name: name.to_s.present? ? name : external_account.name,
           source: external_account,
           amount_basis: amount_basis,

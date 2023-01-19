@@ -149,6 +149,18 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Counterparties::Unlinked
     end
 
+    it 'has the correct processor for external_account_no_data' do
+      expect(
+        Activity::Manager::PROCESSORS[:external_account_no_data]
+      ).to eq Activity::ExternalAccounts::NoData
+    end
+
+    it 'has the correct processor for external_account_unlinked' do
+      expect(
+        Activity::Manager::PROCESSORS[:external_account_unlinked]
+      ).to eq Activity::ExternalAccounts::Unlinked
+    end
+
     it 'has the correct processor for direct_deposit_reminder' do
       expect(
         Activity::Manager::PROCESSORS[:direct_deposit_reminder]
