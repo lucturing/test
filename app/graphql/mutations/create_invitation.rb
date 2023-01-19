@@ -48,38 +48,6 @@ module Mutations
         )
       end
 
-      if pending_partner_first_name &&
-           pending_partner_first_name.to_s.match(/\d/).present?
-        return(
-          OpenStruct.new(
-            invitation: nil,
-            pending_invitation_token: nil,
-            errors: [
-              error_response(
-                'first_name',
-                'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-              )
-            ]
-          )
-        )
-      end
-
-      if pending_partner_last_name &&
-           pending_partner_last_name.to_s.match(/\d/).present?
-        return(
-          OpenStruct.new(
-            invitation: nil,
-            pending_invitation_token: nil,
-            errors: [
-              error_response(
-                'last_name',
-                'Sorry, we only allow letters, apostrophes or dashes in your last name.'
-              )
-            ]
-          )
-        )
-      end
-
       if phone_number.empty?
         log_event(
           name: 'invitation-creation-failed',
@@ -97,7 +65,8 @@ module Mutations
         )
       end
 
-      if email.empty? || !Devise.email_regexp.match?(email)
+      email_validator = Users::EmailValidator.new(email)
+      if email_validator.invalid?
         log_event(
           name: 'invitation-creation-failed',
           source: 'Mutations::CreateInvitation',
@@ -108,8 +77,13 @@ module Mutations
         return(
           OpenStruct.new(
             invitation: nil,
-            errors: [error_response('email', 'Is invalid')],
-            pending_invitation_token: nil
+            pending_invitation_token: nil,
+            errors: [
+              error_response(
+                'email',
+                "Sorry, your partner's email #{email_validator.error_message}."
+              )
+            ]
           )
         )
       end
@@ -128,7 +102,10 @@ module Mutations
           OpenStruct.new(
             invitation: nil,
             errors: [
-              error_response('email', 'Cannot be your own email address')
+              error_response(
+                'email',
+                "Your partner's email cannot be your own email address."
+              )
             ],
             pending_invitation_token: nil
           )
@@ -320,19 +297,28 @@ module Mutations
         end
       end
 
-      if pending_partner_first_name.present?
-        current_user.update(
-          pending_partner_first_name: convert_quotes(pending_partner_first_name)
-        )
-      end
-      if pending_partner_last_name.present?
-        current_user.update(
-          pending_partner_last_name: convert_quotes(pending_partner_last_name)
-        )
-      end
-      if pending_relationship_status.present?
-        current_user.update(
+      user_updater =
+        Users::Updater.new(
+          user: current_user,
+          pending_partner_first_name: pending_partner_first_name,
+          pending_partner_last_name: pending_partner_last_name,
           pending_relationship_status: pending_relationship_status
+        )
+      if user_updater.valid_params?
+        user_updater.process
+      else
+        return(
+          OpenStruct.new(
+            invitation: nil,
+            pending_invitation_token: nil,
+            errors:
+              user_updater.errors.map do |e|
+                error_response(
+                  e.keys.first.to_s.gsub('pending_partner_', ''),
+                  e.values.first
+                )
+              end
+          )
         )
       end
 

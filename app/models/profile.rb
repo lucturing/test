@@ -41,8 +41,8 @@
 #
 
 class Profile < ApplicationRecord
+  MAX_NAME_LENGTH = Users::NameValidator::MAX_NAME_LENGTH
   MAX_CITY_LENGTH = 18
-  MAX_NAME_LENGTH = 35
   MAX_STREET_LENGTH = 35
   MAX_EMAIL_LENGTH = 50
 
