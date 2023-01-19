@@ -65,7 +65,8 @@ module Mutations
         )
       end
 
-      if email.empty? || !Devise.email_regexp.match?(email)
+      email_validator = Users::EmailValidator.new(email)
+      if email_validator.invalid?
         log_event(
           name: 'invitation-creation-failed',
           source: 'Mutations::CreateInvitation',
@@ -76,8 +77,13 @@ module Mutations
         return(
           OpenStruct.new(
             invitation: nil,
-            errors: [error_response('email', 'Is invalid')],
-            pending_invitation_token: nil
+            pending_invitation_token: nil,
+            errors: [
+              error_response(
+                'email',
+                "Sorry, your partner's email #{email_validator.error_message}."
+              )
+            ]
           )
         )
       end
@@ -96,7 +102,10 @@ module Mutations
           OpenStruct.new(
             invitation: nil,
             errors: [
-              error_response('email', 'Cannot be your own email address')
+              error_response(
+                'email',
+                "Your partner's email cannot be your own email address."
+              )
             ],
             pending_invitation_token: nil
           )
