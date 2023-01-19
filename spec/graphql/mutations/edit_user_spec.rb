@@ -34,6 +34,7 @@ describe Mutations::EditUser do
       let(:pfm_user) { user.pfm_user }
       let(:args) do
         {
+          anniversary: '2020-03-15',
           date_of_birth: '1976-06-27',
           ssn_token: 'tkn_12345abcdefg',
           ssn_last_4: '1234',

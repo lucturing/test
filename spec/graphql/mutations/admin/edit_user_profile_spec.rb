@@ -102,6 +102,7 @@ describe Mutations::Admin::EditUserProfile do
         it 'updates expected attribute on the user profile',
            :aggregate_failures do
           args = {
+            anniversary: 1.year.ago.to_date.to_s,
             street_address_1: '123 My Rd',
             street_address_2: 'Apt 2',
             city: 'San Francisco',
@@ -122,7 +123,7 @@ describe Mutations::Admin::EditUserProfile do
 
           user.profile.reload
           args.map do |k, v|
-            if k == :date_of_birth
+            if k.in?(%i[date_of_birth anniversary])
               expect(user.profile.send(k).to_s).to eq v
             else
               expect(user.profile.send(k)).to eq v

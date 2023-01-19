@@ -106,6 +106,7 @@ module Mutations
           Users::ProfileUpdater.new(
             user: user,
             params: {
+              anniversary: args[:anniversary],
               date_of_birth: args[:date_of_birth],
               legal_first_name:
                 args[:legal_first_name]&.strip&.remove_smart_quotes,
