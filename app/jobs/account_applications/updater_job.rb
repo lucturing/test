@@ -1,6 +1,6 @@
 module AccountApplications
   class UpdaterJob < ActiveJob::Base
-    queue_as :low
+    queue_as :urgent
 
     def perform(id: nil)
       if id

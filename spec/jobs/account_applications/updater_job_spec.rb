@@ -14,8 +14,8 @@ RSpec.describe AccountApplications::UpdaterJob, type: :job do
     ).by(1)
   end
 
-  it 'is in low queue' do
-    expect(described_class.new.queue_name).to eq('low')
+  it 'is in urgent queue' do
+    expect(described_class.new.queue_name).to eq('urgent')
   end
 
   it 'updates the application data' do
