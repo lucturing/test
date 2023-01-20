@@ -147,7 +147,7 @@ class FcmAdapter
         push_rollup_id: rollup&.id
       )
       log_analytics if rollup&.persisted?
-    elsif response[:status_code] == 404 ||
+    elsif response[:status_code].in?([403, 404]) ||
           (
             response[:status_code] == 400 &&
               response[:message]&.downcase&.include?(
