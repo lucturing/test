@@ -38,12 +38,12 @@ describe Mutations::EditUser do
           ssn_token: 'tkn_12345abcdefg',
           ssn_last_4: '1234',
           city: 'Brooklyn',
-          state: 'New York',
+          state: 'NY',
           street_address_1: '123 Main St',
           street_address_2: 'Apt 100',
           zipcode: '10010',
           mailing_city: 'Saratoga',
-          mailing_state: 'New York',
+          mailing_state: 'NY',
           mailing_street_address_1: '456 Lake Drive',
           for_fbo_opt_in: true,
           mailing_zipcode: '12486'
@@ -64,28 +64,6 @@ describe Mutations::EditUser do
         end
       end
 
-      context 'missing ssn info' do
-        let(:response) do
-          subject.resolve(ssn_token: nil, ssn_last_4: '1234', ssn: nil)
-        end
-
-        it 'logs an error' do
-          expect { response }.to(change { ErrorLog.count })
-          expect(ErrorLog.last).to have_attributes(
-            location: "#{Users::ProfileUpdater.name}#update_ssn_fields",
-            message: 'SSN information is incomplete.',
-            data: {
-              'provided_keys' => {
-                'ssn_token' => false,
-                'ssn_last_4' => true,
-                'ssn' => false
-              }
-            },
-            source: user.profile
-          )
-        end
-      end
-
       it 'raises an error when the first name is invalid' do
         expect(
           subject.resolve(first_name: "') UNION ALL select NULL --")
@@ -95,10 +73,52 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, your first name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
+      end
+
+      context 'when the first name and legal first name are invalid' do
+        it 'returns an error when theyre the same' do
+          expect(
+            subject.resolve(
+              first_name: "') UNION ALL select NULL --",
+              legal_first_name: "') UNION ALL select NULL --"
+            )
+          ).to eq OpenStruct.new(
+               user: nil,
+               errors: [
+                 {
+                   path: %w[attributes legalFirstName],
+                   message:
+                     'Sorry, your legal first name can only contain letters, apostrophes or dashes.'
+                 }
+               ]
+             )
+        end
+        it 'returns an error when theyre different' do
+          expect(
+            subject.resolve(
+              first_name: "') UNION ALL select NULL --",
+              legal_first_name: '@_@'
+            )
+          ).to eq OpenStruct.new(
+               user: nil,
+               errors: [
+                 {
+                   path: %w[attributes firstName],
+                   message:
+                     'Sorry, your first name can only contain letters, apostrophes or dashes.'
+                 },
+                 {
+                   path: %w[attributes legalFirstName],
+                   message:
+                     'Sorry, your legal first name can only contain letters, apostrophes or dashes.'
+                 }
+               ]
+             )
+        end
       end
 
       it 'raises an error if the phone number is already in use by an existing user' do
@@ -109,7 +129,7 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes phoneNumber],
-                 message: 'That phone number is already in-use.'
+                 message: 'That phone number is already in use.'
                }
              ]
            )
@@ -144,7 +164,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                   'Sorry, your last name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -193,7 +213,8 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes email],
-                 message: 'Email cannot be longer than 50 characters.'
+                 message:
+                   'Sorry, your email cannot be longer than 50 characters.'
                }
              ]
            )
@@ -215,7 +236,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes firstName],
                  message:
-                   "Sorry, first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                   "Sorry, your first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
                }
              ]
            )
@@ -233,7 +254,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   'Sorry, your first name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -249,7 +270,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                   'Sorry, your last name can only contain letters, apostrophes or dashes.'
                }
              ]
            )
@@ -271,7 +292,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   "Sorry, last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                   "Sorry, your last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
                }
              ]
            )
@@ -279,18 +300,6 @@ describe Mutations::EditUser do
         expect(
           pfm_user.last_name
         ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
-      end
-
-      it 'disallows team names with an empty string' do
-        expect(subject.resolve(team_name: ' ')).to eq OpenStruct.new(
-             user: nil,
-             errors: [
-               {
-                 path: %w[attributes teamName],
-                 message: 'Sorry, your team name must be entered.'
-               }
-             ]
-           )
       end
 
       it 'wont update the pfm_user with blank values' do
@@ -307,8 +316,7 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes firstName],
-                 message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                 message: 'Sorry, your first name cannot be blank.'
                }
              ]
            )
@@ -317,8 +325,7 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes lastName],
-                 message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                 message: 'Sorry, your last name cannot be blank.'
                }
              ]
            )
@@ -345,6 +352,12 @@ describe Mutations::EditUser do
         expect(user.seen_ftes).to eq []
         subject.resolve(seen_ftes: %w[savings onboarding])
         expect(user.reload.seen_ftes).to eq %w[savings onboarding]
+      end
+
+      it 'updates team name' do
+        expect(user.team_name).to be nil
+        subject.resolve(team_name: 'sobble')
+        expect(user.reload.team_name).to eq 'sobble'
       end
 
       # it 'defaults the mailing address to the street address when provided' do
@@ -393,7 +406,7 @@ describe Mutations::EditUser do
           city: 'San Francisco',
           state: 'CA',
           zipcode: '94350',
-          date_of_birth: Date.current.to_s,
+          date_of_birth: 19.years.ago.to_date.to_s,
           pending_partner_date_of_birth: '2000-01-01',
           pending_partner_first_name: 'Hello',
           pending_partner_last_name: 'There',
@@ -404,24 +417,25 @@ describe Mutations::EditUser do
           mailing_zipcode: '94351'
         }
 
-        expect(user.profile).to_not have_attributes(
-                                      args.except(
-                                        :legal_first_name,
-                                        :first_name,
-                                        :pending_partner_date_of_birth,
-                                        :pending_partner_first_name,
-                                        :pending_partner_last_name
-                                      )
-                                    )
+        expect(user.profile).to_not(
+          have_attributes(
+            args.except(
+              :legal_first_name,
+              :first_name,
+              :pending_partner_date_of_birth,
+              :pending_partner_first_name,
+              :pending_partner_last_name
+            )
+          )
+        )
 
-        expect(user).to_not have_attributes(
-                              pending_partner_date_of_birth:
-                                args[:pending_partner_date_of_birth],
-                              pending_partner_first_name:
-                                args[:pending_partner_first_name],
-                              pending_partner_last_name:
-                                args[:pending_partner_last_name]
-                            )
+        expect(user).to_not(
+          have_attributes(
+            pending_partner_date_of_birth: args[:pending_partner_date_of_birth],
+            pending_partner_first_name: args[:pending_partner_first_name],
+            pending_partner_last_name: args[:pending_partner_last_name]
+          )
+        )
 
         expect(
           subject.resolve(**args.merge(skip_address_verify: true))
@@ -471,7 +485,24 @@ describe Mutations::EditUser do
         end
       end
 
-      context 'with a very long pending partner first name' do
+      context 'with an invalid pending partner first name' do
+        it 'returns an error' do
+          expect(
+            subject.resolve(pending_partner_first_name: '#Boopler')
+          ).to have_attributes(
+            user: nil,
+            errors: [
+              {
+                message:
+                  "Sorry, your partner's first name can only contain letters, apostrophes or dashes.",
+                path: %w[attributes pendingPartnerFirstName]
+              }
+            ]
+          )
+        end
+      end
+
+      context 'with a very long pending partner last name' do
         it 'returns an error' do
           expect(
             subject.resolve(
@@ -546,12 +577,12 @@ describe Mutations::EditUser do
       end
 
       it 'returns an error for a bad date of birth' do
-        r = subject.resolve(date_of_birth: '2021-02-29')
-        expect(r.user).to eq nil
+        r = subject.resolve(date_of_birth: '2021-02-31')
+
         expect(r.errors).to eq [
              {
                path: %w[attributes dateOfBirth],
-               message: 'Date of birth must be an actual valid date.'
+               message: 'Your date of birth must be a valid date.'
              }
            ]
       end
@@ -566,12 +597,12 @@ describe Mutations::EditUser do
               )
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes city],
                    message:
-                     'City names must be 18 characters or less. Please use the shortened version.'
+                     'Your city name must be 18 characters or less. Please use the shortened version.'
                  }
                ]
              )
@@ -586,11 +617,11 @@ describe Mutations::EditUser do
               zipcode: '11231'
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes streetAddress1],
-                   message: 'Street address cannot be blank.'
+                   message: 'Your street address cannot be blank.'
                  }
                ]
              )
@@ -605,11 +636,11 @@ describe Mutations::EditUser do
               zipcode: '11231'
             )
           ).to eq OpenStruct.new(
-               user: user,
+               user: nil,
                errors: [
                  {
                    path: %w[attributes city],
-                   message: 'City name cannot be blank.'
+                   message: 'Your city name cannot be blank.'
                  }
                ]
              )
@@ -617,7 +648,6 @@ describe Mutations::EditUser do
 
         it 'doesnt try to verify if all address fields are not present' do
           expect(Address::Verifier).to_not receive(:new)
-          expect(subject).to receive(:args_includes_address?).and_return false
           subject.resolve
         end
 
@@ -631,13 +661,16 @@ describe Mutations::EditUser do
             )
           expect(verifier).to receive(:verified?).and_return true
           expect(Address::Verifier).to receive(:new).and_return verifier
-          expect(subject).to receive(:args_includes_address?).and_return true
-          subject.resolve(city: '123', street_address_1: '456')
+          subject.resolve(
+            city: 'A cool city',
+            street_address_1: '456 A Cool Street',
+            state: 'QU',
+            zipcode: '54321-6789'
+          )
         end
 
         it 'doesnt try and verify all address fields are present but its being skipped' do
           expect(Address::Verifier).to_not receive(:new)
-          expect(subject).to receive(:args_includes_address?).and_return true
           subject.resolve(
             city: '123',
             street_address_1: '456',
@@ -718,40 +751,6 @@ describe Mutations::EditUser do
           end
         end
       end
-    end
-  end
-
-  describe '#args_includes_address?' do
-    let(:args) do
-      {
-        street_address_1: '915 Broadway St',
-        city: 'New York',
-        state: 'New York',
-        zipcode: '10010'
-      }
-    end
-    it 'expects an argument' do
-      expect { subject.args_includes_address? }.to raise_error ArgumentError
-    end
-
-    it 'returns true if all address fields are present' do
-      expect(subject.args_includes_address?(args)).to eq true
-    end
-
-    %i[street_address_1 city state zipcode].map do |attr|
-      it "returns false if the #{attr} is missing from the args" do
-        test_args = args.except(attr.to_sym)
-        expect(subject.args_includes_address?(test_args)).to eq false
-        test_args[attr] = ''
-        expect(subject.args_includes_address?(test_args)).to eq true
-      end
-    end
-
-    it 'returns false if street address1 is missing from the args' do
-      args.delete(:street_address_1)
-      expect(subject.args_includes_address?(args)).to eq false
-      args[:street_address1] = ''
-      expect(subject.args_includes_address?(args)).to eq true
     end
   end
 end

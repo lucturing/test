@@ -34,9 +34,18 @@ module Mutations
       errors = []
 
       # errors << error_response('user', 'cannot be currently signed in') if current_user
-      errors << error_response('email', 'must be present') unless email.present?
+
+      email_validator = Users::EmailValidator.new(email)
+      if email_validator.invalid?
+        errors << error_response('email', email_validator.error_message)
+      end
+
       unless password.present?
-        errors << error_response('password', 'must be present')
+        errors << error_response('password', 'cannot be blank')
+      end
+
+      if errors.present?
+        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
       end
 
       if email.include?('@qq.com')

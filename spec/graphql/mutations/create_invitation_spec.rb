@@ -155,17 +155,38 @@ describe Mutations::CreateInvitation do
         expect(inv.email).to eq pending_email
       end
 
+      it 'returns an error response if the email is the same as current users' do
+        expect(
+          subject.resolve(email: user.email, phone_number: pending_phone_number)
+        ).to eq OpenStruct.new(
+             invitation: nil,
+             errors: [
+               {
+                 path: %w[attributes email],
+                 message:
+                   "Your partner's email cannot be your own email address."
+               }
+             ],
+             pending_invitation_token: nil
+           )
+      end
+
       it 'returns an error response if the email is empty' do
         expect(
           subject.resolve(email: '', phone_number: pending_phone_number)
         ).to eq OpenStruct.new(
              invitation: nil,
-             errors: [{ path: %w[attributes email], message: 'Is invalid' }],
+             errors: [
+               {
+                 path: %w[attributes email],
+                 message: "Sorry, your partner's email cannot be blank."
+               }
+             ],
              pending_invitation_token: nil
            )
       end
 
-      it 'returns an error response if the email Is invalid format' do
+      it 'returns an error response if the email is invalid format' do
         expect(
           subject.resolve(
             email: 'notvalid.com',
@@ -173,7 +194,13 @@ describe Mutations::CreateInvitation do
           )
         ).to eq OpenStruct.new(
              invitation: nil,
-             errors: [{ path: %w[attributes email], message: 'Is invalid' }],
+             errors: [
+               {
+                 path: %w[attributes email],
+                 message:
+                   "Sorry, your partner's email must be a valid email address."
+               }
+             ],
              pending_invitation_token: nil
            )
       end
@@ -204,7 +231,7 @@ describe Mutations::CreateInvitation do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                   "Sorry, your partner's first name can only contain letters, apostrophes or dashes."
                }
              ]
            )
@@ -224,7 +251,7 @@ describe Mutations::CreateInvitation do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters, apostrophes or dashes in your last name.'
+                   "Sorry, your partner's last name can only contain letters, apostrophes or dashes."
                }
              ]
            )
