@@ -83,8 +83,7 @@ describe Mutations::CreateBillFromExternalAccount do
              errors: [
                {
                  path: %w[attributes amountInCents],
-                 message:
-                   'must be a positive amount in cents when choosing a custom amount'
+                 message: 'Amount must be present'
                }
              ]
            )
