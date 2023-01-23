@@ -565,6 +565,10 @@ class Transfer < ApplicationRecord
     owner&.profile&.avatar&.url(width: size, height: size)
   end
 
+  def involves_subaccount?
+    (from.is_a?(Subaccount) || to_is_a?(Subaccount))
+  end
+
   private
 
   def update_bill_payment

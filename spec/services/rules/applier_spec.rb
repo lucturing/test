@@ -80,26 +80,69 @@ RSpec.describe Rules::Applier do
       context 'debit tx' do
         before { tx.update(amount_in_cents: -1234) }
 
-        it 'applies a debit transaction to the goal (if enough balance) and adjusts balance' do
-          goal.ledger_items.create(
-            credit_amount_in_cents: 10_000,
-            debit_amount_in_cents: 0,
-            ending_balance_in_cents: 10_000,
-            source: create(:tran, account: tx.account)
-          )
-          expect(goal.balance_in_cents).to eq 10_000
-          expect(tx.goal_id).to eq nil
-          subject.process
-          expect(tx.reload.goal_id).to eq goal.id
-          expect(goal.reload.balance_in_cents).to eq (10_000 - 1234)
+        context 'goal has enough balance' do
+          before do
+            goal.ledger_items.create(
+              credit_amount_in_cents: 10_000,
+              debit_amount_in_cents: 0,
+              ending_balance_in_cents: 10_000,
+              source: create(:tran, account: tx.account)
+            )
+            expect(goal.balance_in_cents).to eq 10_000
+            expect(tx.goal_id).to eq nil
+          end
+
+          it 'applies a debit transaction to the goal (if enough balance) and adjusts balance' do
+            subject.process
+            expect(tx.reload.goal_id).to eq goal.id
+            expect(goal.reload.balance_in_cents).to eq (10_000 - 1234)
+          end
+
+          it 'doesnt apply if the transaction is from a transfer to a subaccount' do
+            cp = create(:counterparty, creator: goal.creator)
+            xfer =
+              create(
+                :transfer,
+                from: goal,
+                to: cp,
+                creator: goal.creator,
+                amount_in_cents: 100,
+                process_on: Date.today
+              )
+            tx.update(transfer: xfer)
+            subject.process
+            expect(tx.reload.goal_id).to eq nil
+            expect(goal.reload.balance_in_cents).to eq 10_000
+          end
+
+          it 'doesnt apply if the transaction is from a check deposit' do
+            ck =
+              create(
+                :check_deposit,
+                to: goal,
+                account: goal.account,
+                creator: goal.creator,
+                amount_in_cents: 100
+              )
+            tx.update(check_deposit: ck)
+            subject.process
+            expect(tx.reload.goal_id).to eq nil
+            expect(goal.reload.balance_in_cents).to eq 10_000
+          end
         end
 
         it 'doesnt apply a debit to the goal w/o enough balance' do
-          expect(goal.balance_in_cents).to eq 0
+          goal.ledger_items.create(
+            credit_amount_in_cents: 1,
+            debit_amount_in_cents: 0,
+            ending_balance_in_cents: 1,
+            source: create(:tran, account: tx.account)
+          )
+          expect(goal.balance_in_cents).to eq 1
           expect(tx.goal_id).to eq nil
           subject.process
           expect(tx.reload.goal_id).to eq nil
-          expect(goal.reload.balance_in_cents).to eq 0
+          expect(goal.reload.balance_in_cents).to eq 1
         end
       end
     end

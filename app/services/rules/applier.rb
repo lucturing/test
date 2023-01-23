@@ -50,6 +50,11 @@ module Rules
 
     def apply_spend_from
       return false if tx.archived_at
+      return false if tx.transfer&.involves_subaccount?
+
+      if tx.check_deposit && (tx.check_deposit.to.is_a?(Subaccount))
+        return false
+      end
 
       # do an idempotency key check - purpose of which is to ensure that spend from is
       # only applied once despite race conditions
