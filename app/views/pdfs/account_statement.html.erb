@@ -35,7 +35,9 @@
       <tr>
         <td>
           <h3 style="margin-bottom:0;">ACCOUNT SUMMARY</h3>
-          <span style="font-style:italic;"><%= account.category.capitalize %> <%= account.account_number %></span>
+          <span style="font-style:italic;"><%= account.individual? ? 'Personal' : 'Joint' %> <%= account.category.capitalize %> <%= account.account_number %></span>
+          <br />
+          <span style="font-style:italic;">Account Opened: <%= account.created_at.strftime("%B %e %Y") %></span>
         </td>
       </tr>
       <tr>
