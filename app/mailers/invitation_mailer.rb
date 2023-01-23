@@ -16,9 +16,9 @@ class InvitationMailer < ApplicationMailer
       if @sender.pending_partner_first_name.present?
         "#{
           @sender.pending_partner_first_name
-        }, I signed us up for Zeta’s Joint Cards!"
+        }, I signed us up for Zeta's Joint Accounts!"
       else
-        'I signed us up for Zeta’s Joint Cards!'
+        "I signed us up for Zeta's Joint Accounts!"
       end
     mail(
       to: invitation.delivery_email,
@@ -43,7 +43,7 @@ class InvitationMailer < ApplicationMailer
     mail(
       to: email,
       from: 'Team Zeta <hello@askzeta.com>',
-      subject: "You've got an unclaimed invite for Zeta Joint Cards"
+      subject: "You've got an unclaimed invite for Zeta Joint Accounts"
     )
   end
 

@@ -10,7 +10,7 @@ container
         ' Hi #{@user.first_name} and #{@user.partner&.first_name},
         br
         br
-        ' After careful review, we are unable to open a new Zeta Joint Cards account with Piermont Bank. 
+        ' After careful review, we are unable to open a new Zeta account with Piermont Bank. 
         ' All banks are required to periodically evaluate their products, services and customers and 
         ' the decision to decline your application is based on our partner bank’s overall evaluated risk.
         br
@@ -21,7 +21,7 @@ container
         
         br
         br
-        ' We appreciate your interest in Zeta Joint Cards
+        ' We appreciate your interest in Zeta
         br
         br
         ' Cheers,

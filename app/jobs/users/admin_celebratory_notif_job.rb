@@ -4,9 +4,7 @@ module Users
 
     def perform(count:)
       notif_msg =
-        "The Zeta team is on 🔥! We just acquired #{
-          count
-        } couples today for Joint Card"
+        "The Zeta team is on 🔥! We just acquired #{count} couples today"
       SlackNotifier.send(notif_msg, user_activity: true)
     end
   end

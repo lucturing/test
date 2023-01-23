@@ -6,7 +6,7 @@ container
         | Hi #{@user.first_name},
         spacer{size="16"}
       p
-        ' This is to inform you that Zeta Joint Cards will no longer be able to 
+        ' This is to inform you that Zeta will no longer be able to 
         ' serve your shared financial needs. Your account has been closed 
         ' effective #{@possible_close_date.strftime('%b %d, %Y')}.
         ' All financial institutions are required to periodically evaluate their products, 

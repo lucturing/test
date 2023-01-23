@@ -163,21 +163,6 @@ module Mutations
           pending_partner_date_of_birth: nil
         )
 
-        notif_msg =
-          "[Joint Cards - #{ENV['SERVER_ENV']} - #{
-            platform
-          } Pass Device - Partner]\n"
-        notif_msg +=
-          "#{partner.first_name} (#{partner.email}) joined #{
-            current_user.first_name
-          } (#{current_user.email})\n"
-        notif_msg += "Source: pass device\n"
-        notif_msg += 'Notes: none'
-
-        SlackNotifier.send(notif_msg, user_activity: true)
-        AppMetric.today.increment(metric: :new_user_count, amount: 1)
-        AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
-
         Analytics::Tracker.track_p2_claimed(
           user: current_user,
           ip_address: request_ip

@@ -54,10 +54,7 @@ module Mutations
 
       if waitlist_enabled && !email.include?('@askzeta.com')
         errors <<
-          error_response(
-            'email',
-            'Sorry, Zeta Joint Cards is currently invite only'
-          )
+          error_response('email', 'Sorry, Zeta is currently invite only')
       end
 
       # stop initial validation of email existence here as a protection mechanism to keep from errors
@@ -125,13 +122,6 @@ module Mutations
           source: 'ruby',
           target: 'mixpanel'
         )
-        notif_msg =
-          "[Joint Cards - #{ENV['SERVER_ENV']} - #{platform} - Primary]\n"
-        notif_msg += "#{user.first_name} (#{user.email})\n"
-        notif_msg += "Source: none\n"
-        notif_msg += 'Notes: none'
-
-        SlackNotifier.send(notif_msg, user_activity: true)
 
         if referrer_token.present?
           ::Referrals::Conversion.new(token: referrer_token, user: user).record

@@ -91,9 +91,9 @@ class AppMetric < ApplicationRecord
       nil
     end
 
-    if metric.to_s == 'new_relationship_count' && new_value.in?([25, 50, 100])
-      Users::AdminCelebratoryNotifJob.perform_later(count: new_value)
-    end
+    # if metric.to_s == 'new_relationship_count' && new_value.in?([25, 50, 100])
+    #   Users::AdminCelebratoryNotifJob.perform_later(count: new_value)
+    # end
     self
   end
 

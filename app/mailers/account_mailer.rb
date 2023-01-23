@@ -97,7 +97,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Are you still interested in the Zeta Joint Card?'
+      subject: 'Are you still interested in you Zeta Account?'
     )
   end
 
@@ -112,7 +112,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: 'Your Zeta Joint Cards Account Requires Attention'
+      subject: 'Your Zeta Account Requires Attention'
     )
   end
 
@@ -127,7 +127,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge  <vip@askzeta.com>',
-      subject: 'Your Zeta Joint Cards Account Requires Attention'
+      subject: 'Your Zeta Account Requires Attention'
     )
   end
 

@@ -16,7 +16,7 @@ class DocumentationRequestMailer < ApplicationMailer
       )
     end
 
-    subject = 'Zeta Joint Cards Application Review - Documentation Needed'
+    subject = 'Zeta Account Application Review - Documentation Needed'
 
     mail(
       to: user.delivery_email,
@@ -39,7 +39,7 @@ class DocumentationRequestMailer < ApplicationMailer
       )
     end
 
-    subject = 'Zeta Joint Cards Application Review - Documentation Needed'
+    subject = 'Zeta Account Application Review - Documentation Needed'
 
     mail(
       to: user.delivery_email,

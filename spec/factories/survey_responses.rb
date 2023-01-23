@@ -24,14 +24,13 @@ FactoryBot.define do
         [
           {
             'order': '1',
-            'prompt':
-              'How would you feel if you could no longer use Zeta Joint Cards?',
+            'prompt': 'How would you feel if you could no longer use Zeta?',
             'answer': 'Very disappointed'
           },
           {
             'order': '2',
             'prompt':
-              'What type of people do you think would most benefit from Zeta Joint Cards?',
+              'What type of people do you think would most benefit from Zeta?',
             'answer': 'Couples who wanna manage their money easy'
           },
           {

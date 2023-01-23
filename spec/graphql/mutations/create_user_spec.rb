@@ -83,7 +83,7 @@ describe Mutations::CreateUser do
                errors: [
                  {
                    path: %w[attributes email],
-                   message: 'Sorry, Zeta Joint Cards is currently invite only'
+                   message: 'Sorry, Zeta is currently invite only'
                  }
                ],
                auth_token: nil

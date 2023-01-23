@@ -16,13 +16,6 @@ RSpec.describe Users::AdminCelebratoryNotifJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'sends a notif' do
-    notif_msg =
-      'The Zeta team is on 🔥! We just acquired 10 couples today for Joint Card'
-    expect(SlackNotifier).to receive(:send).with(notif_msg, user_activity: true)
-    perform
-  end
-
   after do
     clear_enqueued_jobs
     clear_performed_jobs

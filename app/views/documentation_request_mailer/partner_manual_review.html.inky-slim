@@ -8,7 +8,7 @@ container
       br
       p 
         ' Looks like we need a little more documentation from 
-        ' #{@user.partner&.first_name || 'your partner'} before we can open your Zeta Joint Cards Account. 
+        ' #{@user.partner&.first_name || 'your partner'} before we can open your Zeta Account. 
         ' Once we receive their information we'll be able to finish processing your account application.
         br
         br

@@ -286,7 +286,7 @@ module Mutations
                     \n- To close the account, the balance must be at $0. If there are any funds still in the account, please transfer them out. 
                     We will not be able to close the account until the balance has been brought to $0.
                     \n- Please let us know about your experience with us and why you’ve decided to close your account. 
-                If there’s anything we can do to help you achieve your financial goals, we are all ears! We love receiving feedback - many of the features you have seen on your Joint Cards account came directly from our users.
+                If there’s anything we can do to help you achieve your financial goals, we are all ears! We love receiving feedback - many of the features you have seen on your Zeta account came directly from our users.
                 \nAgain, please keep the app installed and be on the look out for additional follow up from your Concierge here with next steps to close the account. Thanks! :)
                 MSG
               else

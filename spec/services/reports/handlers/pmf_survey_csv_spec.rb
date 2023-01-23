@@ -84,8 +84,8 @@ RSpec.describe Reports::Handlers::PmfSurveyCsv do
   #     [
   #       'Submission Date',
   #       'Email',
-  #       'How would you feel if you could no longer use Zeta Joint Cards?',
-  #       'What type of people do you think would most benefit from Zeta Joint Cards?',
+  #       'How would you feel if you could no longer use Zeta?',
+  #       'What type of people do you think would most benefit from Zeta?',
   #       'What is the main benefit you receive from your app and/or card?',
   #       'How can we improve your shared banking experience?',
   #       'Has direct deposit?',

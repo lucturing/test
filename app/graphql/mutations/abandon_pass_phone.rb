@@ -6,16 +6,19 @@ module Mutations
 
     field :ok,
           Boolean,
-          null: true, description: 'Whether it completed successfully'
+          null: true,
+          description: 'Whether it completed successfully'
     field :errors,
           [Types::ErrorType],
-          null: true, description: 'Any errors from reverting'
+          null: true,
+          description: 'Any errors from reverting'
 
     def resolve(platform: 'mobile')
       unless current_user
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be signed in')]
+            ok: false,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -25,7 +28,8 @@ module Mutations
       unless partner
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must have a partner')]
+            ok: false,
+            errors: [error_response('user', 'must have a partner')]
           )
         )
       end
@@ -33,7 +37,8 @@ module Mutations
       if partner.last_person_application_external_id
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'cannot do this')]
+            ok: false,
+            errors: [error_response('user', 'cannot do this')]
           )
         )
       end
@@ -44,19 +49,6 @@ module Mutations
         pending_relationship_status: current_user.relationships.last.status
       )
       pfm_user = partner.pfm_user
-
-      notif_msg =
-        "[Joint Cards - #{ENV['SERVER_ENV']} - #{
-          platform
-        } Pass Device - Partner]\n"
-      notif_msg +=
-        "#{partner.first_name} (#{partner.email}) abandoned pass phone from #{
-          current_user.first_name
-        } (#{current_user.email})\n"
-      notif_msg += "Source: none\n"
-      notif_msg += 'Notes: none'
-
-      SlackNotifier.send(notif_msg, user_activity: true)
 
       partner.profile.destroy
       partner.destroy

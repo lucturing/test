@@ -38,7 +38,7 @@ class UserMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Your Zeta Joint Cards profile information was updated'
+      subject: 'Your Zeta Account profile information was updated'
     )
   end
 

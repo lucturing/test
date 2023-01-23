@@ -25,7 +25,7 @@ class Api::AccountsController < Api::BaseController
       available_balance_in_cents: account.last_available_balance,
       current_balance_in_cents: account.last_current_balance,
       mask: account.mask,
-      name: 'Zeta Joint Cards Account'
+      name: account.joint? ? 'Zeta Joint Account' : 'Zeta Personal Account'
     }
   end
 end

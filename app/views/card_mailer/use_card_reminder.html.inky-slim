@@ -6,10 +6,10 @@ container
       p
         | Hi #{@user.first_name},
       p
-        | We noticed that you haven’t used your Zeta Joint Card or Joint Account yet. We’re curious, what’s holding you back?
+        | We noticed that you haven’t used your Zeta Card or Account yet. We’re curious, what’s holding you back?
         br
         br
-        | We’re in the early days of building a joint bank account for couples like you and your feedback would help us get this right.
+        | We’re in the early days of building a bank account for couples like you and your feedback would help us get this right.
         br
         br
         | We appreciate your insights!
