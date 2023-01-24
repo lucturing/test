@@ -14,6 +14,8 @@ module Mutations
     argument :mailing_state, String, required: false
     argument :mailing_zipcode, String, required: false
 
+    argument :apply_to, [String], required: false
+
     field :info_change_request, Types::InfoChangeRequestType, null: true
     field :errors, [Types::ErrorType], null: true
 
@@ -27,7 +29,8 @@ module Mutations
       mailing_state: nil,
       mailing_street_address_1: nil,
       mailing_street_address_2: nil,
-      mailing_zipcode: nil
+      mailing_zipcode: nil,
+      apply_to: []
     )
       unless current_user.present?
         return(
@@ -80,7 +83,8 @@ module Mutations
           mailing_state: mailing_state,
           mailing_street_address_1: mailing_street_address_1,
           mailing_street_address_2: mailing_street_address_2,
-          mailing_zipcode: mailing_zipcode
+          mailing_zipcode: mailing_zipcode,
+          apply_to: apply_to
         )
       if change_request
         OpenStruct.new(info_change_request: change_request, errors: [])

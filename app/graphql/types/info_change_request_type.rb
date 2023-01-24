@@ -11,6 +11,7 @@ module Types
     field :approved_by, Types::AdminType, null: true
     field :assets, [Types::AssetType], null: true
     field :conversation, Types::ConversationType, null: true
+    field :apply_to, [String], null: true
 
     field :street_address_1, String, null: true
     field :street_address_2, String, null: true

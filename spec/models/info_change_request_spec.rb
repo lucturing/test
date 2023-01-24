@@ -4,6 +4,7 @@
 #
 #  id                       :bigint           not null, primary key
 #  admin_note               :string
+#  apply_to                 :text             default([]), not null, is an Array
 #  approved_at              :datetime
 #  city                     :string
 #  date_of_birth            :date

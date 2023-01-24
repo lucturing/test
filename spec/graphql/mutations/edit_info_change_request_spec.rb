@@ -18,7 +18,8 @@ describe Mutations::EditInfoChangeRequest do
       mailing_street_address_2: address.street_line_2,
       mailing_city: address.city,
       mailing_state: address.state,
-      mailing_zipcode: address.postal_code
+      mailing_zipcode: address.postal_code,
+      apply_to: ['legal']
     )
   end
 
@@ -33,7 +34,8 @@ describe Mutations::EditInfoChangeRequest do
       asset: {
         key: 'drivers-license.png',
         type: 'image'
-      }
+      },
+      apply_to: %w[legal mailing]
     }
   end
 
@@ -73,7 +75,8 @@ describe Mutations::EditInfoChangeRequest do
                 :mailing_city,
                 :mailing_state,
                 :mailing_zipcode,
-                :assets
+                :assets,
+                :apply_to
               )
             end
             .from(
@@ -87,6 +90,7 @@ describe Mutations::EditInfoChangeRequest do
               'mailing_city' => address.city,
               'mailing_state' => address.state,
               'mailing_zipcode' => address.postal_code,
+              'apply_to' => ['legal'],
               'assets' => []
             )
             .to(
@@ -100,6 +104,7 @@ describe Mutations::EditInfoChangeRequest do
               'mailing_city' => address.city,
               'mailing_state' => address.state,
               'mailing_zipcode' => address.postal_code,
+              'apply_to' => %w[legal mailing],
               'assets' => [a_kind_of(Asset)]
             )
         )

@@ -16,7 +16,8 @@ describe Mutations::CreateInfoChangeRequest do
       mailing_street_address_2: address.street_line_2,
       mailing_city: address.city,
       mailing_state: address.state,
-      mailing_zipcode: address.postal_code
+      mailing_zipcode: address.postal_code,
+      apply_to: %w[legal mailing]
     }
   end
 
@@ -107,7 +108,7 @@ describe Mutations::CreateInfoChangeRequest do
     let(:gql_string) { <<-GRAPHQL }
       mutation createInfoChangeRequest($input: CreateInfoChangeRequestInput!) {
         createInfoChangeRequest(input: $input) {
-          infoChangeRequest { id }
+          infoChangeRequest { id, applyTo }
           errors {
             path
             message
@@ -123,7 +124,8 @@ describe Mutations::CreateInfoChangeRequest do
     it 'should return the expected response' do
       expect(response.data['createInfoChangeRequest']).to match(
         'infoChangeRequest' => {
-          'id' => ::InfoChangeRequest.last.id.to_s
+          'id' => ::InfoChangeRequest.last.id.to_s,
+          'applyTo' => %w[legal mailing]
         },
         'errors' => []
       )
