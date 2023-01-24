@@ -1330,6 +1330,32 @@ ActiveRecord::Schema.define(version: 2023_01_31_145930) do
     t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
   end
 
+  create_table "info_change_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "approved_by_id"
+    t.datetime "approved_at"
+    t.string "status", default: "pending", null: false
+    t.string "admin_note"
+    t.date "date_of_birth"
+    t.string "legal_first_name"
+    t.string "ssn_token"
+    t.string "ssn_last_4"
+    t.string "street_address_1"
+    t.string "street_address_2"
+    t.string "zipcode"
+    t.string "city"
+    t.string "state"
+    t.string "mailing_street_address_1"
+    t.string "mailing_street_address_2"
+    t.string "mailing_city"
+    t.string "mailing_state"
+    t.string "mailing_zipcode"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["approved_by_id"], name: "index_info_change_requests_on_approved_by_id"
+    t.index ["user_id"], name: "index_info_change_requests_on_user_id"
+  end
+
   create_table "internal_account_trans", force: :cascade do |t|
     t.integer "account_balance_in_cents"
     t.integer "amount_in_cents", null: false

@@ -18,7 +18,7 @@
 #  parent_id       :integer
 #
 class Asset < ApplicationRecord
-  VALID_PARENT_TYPES = %w[Profile Tran Team]
+  VALID_PARENT_TYPES = %w[Profile Tran Team InfoChangeRequest]
 
   belongs_to :parent, polymorphic: true
   belongs_to :creator, polymorphic: true
