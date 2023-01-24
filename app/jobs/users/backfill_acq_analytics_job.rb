@@ -5,10 +5,13 @@ module Users
 
     def perform(id: nil)
       unless id
-        User
-          .where(user_type: 'primary')
-          .pluck(:id)
-          .map { |user_id| BackfillAcqAnalyticsJob.perform_later(id: user_id) }
+        has_events =
+          AnalyticsEvent.where(name: 'ApplicationStarted').pluck(:user_id)
+        user_ids =
+          User.where(user_type: 'primary').where.not(id: has_events).pluck(:id)
+        user_ids.map do |user_id|
+          BackfillAcqAnalyticsJob.perform_later(id: user_id)
+        end
         return true
       end
 
@@ -120,7 +123,7 @@ module Users
         )
       end
 
-      if first_account.closed_at
+      if first_account.closed_at && user.accounts.empty?
         AnalyticsEvent.create(
           user: user,
           name: 'Closed_Account',
