@@ -39,6 +39,8 @@ module Analytics
 
     # Can be used wherever you wish to track
     def track(event_name, trackers: [])
+      AnalyticsEvent.create(user: user, name: event_name)
+
       trackers.each do |tracker_name|
         tracker_class = TRACKER_CLASSES[tracker_name]
         case tracker_name

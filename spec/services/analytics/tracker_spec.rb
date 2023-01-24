@@ -27,6 +27,11 @@ RSpec.describe Analytics::Tracker do
         )
         subject.track_p2_claimed
       end
+
+      it 'stores an analytics event' do
+        expect { subject.track_p2_claimed }.to change(AnalyticsEvent, :count)
+          .by(1)
+      end
     end
 
     context 'this is not the users first account' do
