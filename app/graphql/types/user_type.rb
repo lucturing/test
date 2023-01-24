@@ -134,5 +134,10 @@ module Types
     field :tax_filings, [Types::TaxFilingType], null: true
     field :current_tax_filing, Types::TaxFilingType, null: true
     field :current_tax_eligibility, String, null: true
+
+    field :info_change_request_id, ID, null: true
+    def info_change_request_id
+      @object.info_change_requests.most_recent_incomplete&.id
+    end
   end
 end
