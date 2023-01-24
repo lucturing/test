@@ -38,9 +38,11 @@ class InfoChangeRequest < ApplicationRecord
          applied: 'applied', # system has made profile updates
          denied: 'denied' # admin has decided this is not approvable
        }
+
   belongs_to :user
   has_one :profile, through: :user
   belongs_to :approved_by, optional: true, class_name: 'Admin'
   has_many :assets, as: :parent
   has_one :conversation, as: :source
+  scope :incomplete, -> { pending.or(submitted) }
 end

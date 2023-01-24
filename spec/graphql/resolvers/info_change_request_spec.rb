@@ -1,0 +1,98 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::InfoChangeRequest do
+  let(:user) { create :user }
+  let(:ctx) { { current_user: user } }
+
+  subject { described_class.new(object: nil, context: ctx, field: nil) }
+
+  describe '#resolve' do
+    context 'without a signed-in user' do
+      let(:ctx) { { current_user: nil } }
+      it 'is nil' do
+        expect(subject.resolve).to eq nil
+      end
+    end
+
+    context 'without an existing change request for user' do
+      it 'is nil' do
+        expect(subject.resolve).to eq nil
+      end
+    end
+
+    context 'with an existing change request for user' do
+      let!(:change_request) { create :info_change_request, user: user }
+
+      it 'returns change request' do
+        expect(subject.resolve).to eq change_request
+      end
+    end
+  end
+
+  describe 'integration' do
+    let!(:change_request) do
+      create :info_change_request,
+             user: user,
+             conversation: create(:conversation),
+             assets: create_list(:asset, 1),
+             approved_by: create(:admin)
+    end
+
+    let(:query_string) { <<-GRAPHQL }
+      query infoChangeRequest {
+        infoChangeRequest {
+          id
+          createdAt
+          updatedAt
+          status
+          user { id }
+          approvedBy { id }
+          assets { id }
+          conversation { id }
+          streetAddress1
+          streetAddress2
+          city
+          state
+          zipcode
+          mailingStreetAddress1
+          mailingStreetAddress2
+          mailingCity
+          mailingState
+          mailingZipcode
+        }
+      }
+    GRAPHQL
+
+    let(:response) { query(query_string, variables: {}, context: ctx) }
+
+    it 'should return the expected response' do
+      expect(response.data['infoChangeRequest']).to match(
+        'id' => change_request.id.to_s,
+        'createdAt' => change_request.created_at.iso8601,
+        'updatedAt' => change_request.updated_at.iso8601,
+        'status' => change_request.status,
+        'user' => {
+          'id' => change_request.user.id.to_s
+        },
+        'approvedBy' => {
+          'id' => change_request.approved_by.id.to_s
+        },
+        'assets' => change_request.assets.map { |a| { 'id' => a.id.to_s } },
+        'conversation' => {
+          'id' => change_request.conversation.id.to_s
+        },
+        'streetAddress1' => change_request.street_address_1,
+        'streetAddress2' => change_request.street_address_2,
+        'city' => change_request.city,
+        'state' => change_request.state,
+        'zipcode' => change_request.zipcode,
+        'mailingStreetAddress1' => change_request.mailing_street_address_1,
+        'mailingStreetAddress2' => change_request.mailing_street_address_2,
+        'mailingCity' => change_request.mailing_city,
+        'mailingState' => change_request.mailing_state,
+        'mailingZipcode' => change_request.mailing_zipcode
+      )
+    end
+  end
+end
