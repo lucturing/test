@@ -123,7 +123,7 @@ module Users
         )
       end
 
-      if first_account.closed_at && user.accounts.empty?
+      if first_account.closed_at && user.accounts.open.empty?
         AnalyticsEvent.create(
           user: user,
           name: 'Closed_Account',
