@@ -97,7 +97,11 @@ class User < ApplicationRecord
   has_one :analytics_profile, dependent: :destroy
   has_one :user_risk_score, dependent: :destroy
   has_many :alerts, dependent: :destroy
-  has_many :info_change_requests
+  has_many :info_change_requests do
+    def most_recent_incomplete
+      incomplete.order(created_at: :desc).first
+    end
+  end
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
   has_many :user_conversations
