@@ -29,7 +29,7 @@ module Tasks
         end
       ExternalAccount
         .not_deleted
-        .where(creator_id: [user.id, user.partner&.id])
+        .where(creator_id: user.me_and_partners.map(&:id))
         .map(&:update_from_source)
     end
   end

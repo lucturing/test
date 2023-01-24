@@ -8,7 +8,7 @@ module Resolvers
       return nil unless current_user
 
       ::ExternalAccount
-        .where(creator_id: current_user.all_relationship_user_ids)
+        .where(creator: current_user.me_and_partners)
         .find_by(id: id)
     end
   end

@@ -51,7 +51,7 @@ class DocumentationRequestMailer < ApplicationMailer
   def manually_sent_reminder(user:, doc_req:)
     @user = user
     @doc_req = doc_req
-    @partner_name = user.partner&.first_name || 'your partner'
+    @partner_name = user.onboarding_partner&.first_name || 'your partner'
     if user.is_a?(User) && user.persisted?
       EmailLog.create(
         user: user,
@@ -72,7 +72,7 @@ class DocumentationRequestMailer < ApplicationMailer
 
   def manually_sent_partner_reminder(user:)
     @user = user
-    @partner_name = user.partner&.first_name || 'your partner'
+    @partner_name = user.onboarding_partner&.first_name || 'your partner'
     if user.is_a?(User) && user.persisted?
       EmailLog.create(
         user: user,

@@ -15,7 +15,7 @@ RSpec.describe FboMigration::Migrators::Funding do
   #   create :counterparty, creator: user, bank_client: :miser
   # end
   # let_it_be(:partner_counterparty) do
-  #   create :counterparty, creator: user.partner, bank_client: :miser
+  #   create :counterparty, creator: user.onboarding_partner, bank_client: :miser
   # end
   # let_it_be(:inactive_counterparty) do
   #   create :counterparty,
@@ -61,7 +61,7 @@ RSpec.describe FboMigration::Migrators::Funding do
   #   create(
   #     :transfer,
   #     process_on: 2.days.from_now,
-  #     creator: user.partner,
+  #     creator: user.onboarding_partner,
   #     amount_in_cents: 100,
   #     from: active_counterparty,
   #     to: miser_account,
@@ -154,7 +154,7 @@ RSpec.describe FboMigration::Migrators::Funding do
   #       )
   #     end
   #     let_it_be(:partner_migration) do
-  #       user.partner.create_fbo_pending_migration!(
+  #       user.onboarding_partner.create_fbo_pending_migration!(
   #         ssn_last_4: '1234',
   #         ssn_token: 'tkn_1234',
   #         account: miser_account,
@@ -182,7 +182,7 @@ RSpec.describe FboMigration::Migrators::Funding do
   #       end
   #       context 'when partner has migrated their funding already' do
   #         before do
-  #           described_class.new(user: user.partner, from_account: miser_account)
+  #           described_class.new(user: user.onboarding_partner, from_account: miser_account)
   #             .process
   #         end
   #         it 'updates the users status accurately' do

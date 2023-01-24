@@ -7,7 +7,9 @@ module Resolvers
       argument :team_id, ID, required: false
 
       def resolve(user_id:, team_id: nil)
-        return ::CategoryTracking.none unless current_admin && user_id
+        user = ::User.find_by(id: user_id)
+        return ::CategoryTracking.none unless current_admin && user
+
         AdminLog.create(
           action: 'Resolvers::Admin::AdminCategoryTrackings',
           params: {
@@ -19,17 +21,12 @@ module Resolvers
           conversation_id: context.dig(:log_params, :conversation_id)
         )
 
-        user = ::User.find_by(id: user_id)
-        category_ids =
-          if team_id.present?
-            Category.where(team_id: team_id).pluck(:id)
-          else
-            Category.for_user(user).pluck(:id)
-          end
+        team = user.teams.find_by(id: team_id)
+        return ::CategoryTracking.none unless team
 
         CategoryTracking.where(
-          creator_id: [user.id, user.partner&.id].compact,
-          category_id: category_ids
+          creator_id: user.me_and_partners.map(&:id),
+          category_id: team.categories.pluck(:id)
         )
       end
     end

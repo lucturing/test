@@ -193,7 +193,11 @@ describe Resolvers::CurrentUser do
           'id' => user.id.to_s,
           'lastName' => user.last_name,
           'partner' =>
-            user.partner ? TypeMutators::User.present(user.partner) : nil,
+            if user.onboarding_partner
+              TypeMutators::User.present(user.onboarding_partner)
+            else
+              nil
+            end,
           'pendingPartnerFirstName' => user.pending_partner_first_name,
           'pendingPartnerLastName' => user.pending_partner_last_name,
           'pendingRelationshipStatus' => user.pending_relationship_status,

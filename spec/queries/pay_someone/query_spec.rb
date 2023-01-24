@@ -2,8 +2,12 @@ require 'rails_helper'
 
 RSpec.describe PaySomeone::Query do
   let!(:user) { create :user, :with_partner }
-  let!(:account) { create(:account, :miser, owners: [user, user.partner]) }
-  let!(:other_account) { create(:account, owners: [user, user.partner]) }
+  let!(:account) do
+    create(:account, :miser, owners: [user, user.onboarding_partner])
+  end
+  let!(:other_account) do
+    create(:account, owners: [user, user.onboarding_partner])
+  end
   let(:filter) { 'upcoming' }
 
   subject { described_class.new(user: user, filter: filter, account: account) }

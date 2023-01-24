@@ -12,9 +12,9 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
   # end
   # let(:miser_account) { user.accounts.miser.first }
   # let!(:miser_team) do
-  #   create :team, accounts: [miser_account], members: [user, user.partner]
+  #   create :team, accounts: [miser_account], members: [user, user.onboarding_partner]
   # end
-  # let!(:partner) { user.partner }
+  # let!(:partner) { user.onboarding_partner }
   # let!(:opt_in_info) do
   #   [user, partner].map do |u|
   #     u.create_fbo_pending_migration!(

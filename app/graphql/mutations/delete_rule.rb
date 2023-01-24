@@ -22,12 +22,7 @@ module Mutations
         )
       end
 
-      rule =
-        Rule
-          .where(
-            creator_id: [current_user.id, current_user.partner&.id].compact
-          )
-          .find_by(id: id)
+      rule = Rule.where(creator: current_user.me_and_partners).find_by(id: id)
 
       unless rule
         return(

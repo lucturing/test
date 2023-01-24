@@ -9,7 +9,7 @@ RSpec.describe Alerts::Comment do
       pfm_user: create(:pfm_user, first_name: 'Dave')
     )
   end
-  let_it_be(:partner) { user.partner }
+  let_it_be(:partner) { user.onboarding_partner }
   let_it_be(:conversation) { create(:conversation, subject: 'Family Goal') }
   let_it_be(:user_convo) do
     create(:user_conversation, conversation: conversation, user: user)

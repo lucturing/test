@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Subscriptions::Account do
   let!(:user) { create :user, :with_partner }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let!(:account) { create(:account, owners: [user, partner]) }
   let(:context) { { current_user: user } }
   let(:subject) do

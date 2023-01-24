@@ -54,7 +54,7 @@ module Resolvers
         end
       end
 
-      user_ids = [current_user.id, current_user.partner&.id].compact
+      user_ids = account.owners.map(&:id)
       ids =
         ::Transfer
           .where(creator_id: user_ids, status: %w[hold pending processing sent])

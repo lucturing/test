@@ -176,13 +176,10 @@ class PfmUser < PfmBase
 
   def hive_subscribe
     return false unless user
-    Users::HiveSubscribeJob
-      .set(wait_until: 1.minute.from_now)
-      .perform_later(id: user.id, segments: ['all'])
-    user.partners.map do |p|
+    user.me_and_partners.map do |person|
       Users::HiveSubscribeJob
         .set(wait_until: 1.minute.from_now)
-        .perform_later(id: p.id, segments: ['all'])
+        .perform_later(id: person.id, segments: ['all'])
     end
   end
 end

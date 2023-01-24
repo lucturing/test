@@ -18,7 +18,7 @@ module Mutations
         )
       end
 
-      target = send_partner ? current_user.partner : current_user
+      target = send_partner ? current_user.onboarding_partner : current_user
 
       unless target
         return(

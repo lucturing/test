@@ -31,7 +31,8 @@ module Mutations
         )
       end
 
-      if current_user.partner
+      # correct User#partner usage
+      if current_user.onboarding_partner
         log_event(
           name: 'invitation-creation-failed',
           source: 'Mutations::CreateInvitation',

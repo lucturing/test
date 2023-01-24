@@ -23,7 +23,7 @@ module Mutations
         )
       end
 
-      partner = current_user.partner
+      partner = current_user.onboarding_partner
 
       unless partner
         return(
@@ -34,7 +34,7 @@ module Mutations
         )
       end
 
-      if partner.last_person_application_external_id
+      if partner.last_person_application_external_id.present?
         return(
           OpenStruct.new(
             ok: false,
@@ -42,6 +42,7 @@ module Mutations
           )
         )
       end
+
       current_user.update(
         pending_partner_first_name: partner.first_name,
         pending_partner_last_name: partner.last_name,
@@ -58,9 +59,6 @@ module Mutations
 
       current_user.relationships.last.destroy
       current_user.invitations.last.unclaim!
-
-      AppMetric.today.reset_metric(:new_user_count)
-      AppMetric.today.reset_metric(:new_relationship_count)
 
       return OpenStruct.new(ok: true, errors: [])
     end

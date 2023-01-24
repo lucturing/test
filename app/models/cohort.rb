@@ -26,20 +26,20 @@ class Cohort < ApplicationRecord
   def add_user_by_email(email)
     u = PfmUser.find_by(email: email)&.user
     return false unless u
-    return true if u.cohort == self && u.partner.cohort == self
+    return true if u.cohort == self && u.onboarding_partner.cohort == self
     u.update(cohort: self)
-    u.partner.update(cohort: self)
+    u.onboarding_partner.update(cohort: self)
   end
 
   def add_users_by_emails(emails)
     emails.map do |email|
       u = PfmUser.find_by(email: email)&.user
       return false unless u
-      return true if u.cohort == self && u.partner.cohort == self
+      return true if u.cohort == self && u.onboarding_partner.cohort == self
       u.update(cohort: self, cohort_features: (u.cohort_features | features))
-      u.partner.update(
+      u.onboarding_partner.update(
         cohort: self,
-        cohort_features: (u.partner.cohort_features | features)
+        cohort_features: (u.onboarding_partner.cohort_features | features)
       )
     end
   end

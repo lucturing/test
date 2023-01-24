@@ -51,7 +51,7 @@ module Activity
       def push_body
         if account.joint?
           partners = account.users.reject { |u| u.id == user.id }
-          "#{partners.count == 1 ? 'You &' : 'You,'} #{multi_partner_name_string(partners)} have saved #{goal.funded_perc}% of your #{goal.nickname} goal."
+          "#{(['You'] + partners.map(&:first_name)).to_sentence(last_word_connector: ' & ')} have saved #{goal.funded_perc}% of your #{goal.nickname} goal."
         elsif account.individual?
           "You’ve saved #{goal.funded_perc}% of your personal #{goal.nickname} goal 🎉. "
         end
@@ -69,8 +69,8 @@ module Activity
         @depositor ||=
           if source.transfer.creator_id == user.id
             'You'
-          elsif source.transfer.creator_id == user.partner&.id
-            user.partner&.first_name || 'Your partner'
+          elsif source.transfer.creator_id.in?(user.me_and_partners.map(&:id))
+            source.transfer.creator&.first_name || 'Your partner'
           end
       end
 

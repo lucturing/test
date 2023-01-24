@@ -28,9 +28,9 @@ describe Mutations::InitiatePassPhone do
   describe '#resolve' do
     it 'returns an error response if the user isnt signed in' do
       expect(
-        described_class.new(object: nil, context: {}, field: nil).resolve(
-          claim_token: invitation.claim_token
-        )
+        described_class
+          .new(object: nil, context: {}, field: nil)
+          .resolve(claim_token: invitation.claim_token)
       ).to eq OpenStruct.new(
            errors: [
              { path: %w[attributes user], message: 'must be signed in' }
@@ -42,7 +42,7 @@ describe Mutations::InitiatePassPhone do
     end
 
     it 'returns an error response if the user has a partner' do
-      expect(user).to receive(:partner).and_return(tmp_user)
+      expect(user).to receive(:onboarding_partner).and_return(tmp_user)
       expect(resolve).to eq OpenStruct.new(
            errors: [
              { path: %w[attributes user], message: 'already has a partner' }
@@ -106,7 +106,7 @@ describe Mutations::InitiatePassPhone do
       expect(
         resolve.partner.pfm_user.valid_password?(resolve.temp_pass)
       ).to eq true
-      expect(user.reload.partner).to eq resolve.partner
+      expect(user.reload.onboarding_partner).to eq resolve.partner
       expect(user.invitations.first.claimed?).to eq true
     end
   end

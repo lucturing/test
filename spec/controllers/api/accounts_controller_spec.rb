@@ -34,7 +34,7 @@ RSpec.describe Api::AccountsController, type: :controller do
               available_balance_in_cents: 0,
               current_balance_in_cents: 0,
               mask: account.mask,
-              name: 'Zeta Joint Cards Account'
+              name: 'Zeta Joint Account'
             }
           ]
         }.to_json
@@ -58,7 +58,7 @@ RSpec.describe Api::AccountsController, type: :controller do
           available_balance_in_cents: 0,
           current_balance_in_cents: 0,
           mask: account.mask,
-          name: 'Zeta Joint Cards Account'
+          name: 'Zeta Joint Account'
         }.to_json
       )
     end

@@ -2,8 +2,9 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::UserReferrals do
-  let_it_be(:user) { create(:user, :with_partner) }
-  let_it_be(:partner) { user.partner }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
   let_it_be(:claimed_referral) do
     create :referral_log, :claimed, referrer: user
   end

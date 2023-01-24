@@ -27,7 +27,7 @@ module Activity
         elsif push_part == 'pt_3'
           'Complete your Zeta app in less than 5 minutes.'
         elsif push_part == 'pt_4'
-          "You and #{user.partner&.first_name || 'your partner'} are just steps away from managing your money as a team with Zeta."
+          "You and #{user.onboarding_partner&.first_name || 'your partner'} are just steps away from managing your money as a team with Zeta."
         end
       end
 

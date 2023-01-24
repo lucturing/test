@@ -27,10 +27,6 @@ module Activity
 
       VALID_DATES = TITLES.keys
 
-      def partner_first_name
-        @partner_first_name ||= user.partner&.first_name
-      end
-
       def account
         @account ||= user.accounts.find_by(id: meta['account_id'])
       end
@@ -79,15 +75,15 @@ module Activity
         when :dec_22
           "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way."
         when :dec_24
-          "Get jolly and make your first deposit to Zeta, so you and #{partner_first_name} can spend and save smarter together in #{1.year.from_now.year}."
+          "Get jolly and make your first deposit to Zeta, so #{(['you'] + account.owners.where.not(id: user.id).map(&:first_name)).to_sentence} can spend and save smarter together in #{1.year.from_now.year}."
         when :dec_28
-          "Fund your Zeta account and get those finances with #{partner_first_name} on track."
+          "Fund your Zeta account and get those finances with #{account.owners.where.not(id: user.id).map(&:first_name).to_sentence} on track."
         when :dec_31
           "Add funds to your Zeta account and get going on Team #{team_name.possessive} top goal for #{1.year.from_now.year}."
         when :jan_4
           "Fund your Zeta account to get your spending & savings automated in #{1.year.from_now.year}."
         when :jan_10
-          "Fund your Zeta account and get those #NewYearNewYou finances with #{partner_first_name} on track."
+          "Fund your Zeta account and get those #NewYearNewYou finances with #{account.owners.where.not(id: user.id).map(&:first_name).to_sentence} on track."
         end
       end
 

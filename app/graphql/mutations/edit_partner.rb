@@ -75,7 +75,7 @@ module Mutations
         )
       end
 
-      partner = current_user.partner
+      partner = current_user.onboarding_partner
 
       error = validation_error(args)
       return error if error
@@ -154,7 +154,7 @@ module Mutations
     end
 
     def validation_error(args)
-      unless current_user.partner
+      unless current_user.onboarding_partner
         return(
           OpenStruct.new(
             user: nil,
@@ -163,7 +163,7 @@ module Mutations
         )
       end
 
-      if current_user.partner.last_person_application_external_id
+      if current_user.onboarding_partner.last_person_application_external_id
         return(
           OpenStruct.new(
             user: nil,

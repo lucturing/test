@@ -74,7 +74,7 @@ module Mutations
 
       ## check that the email on the invitation doesnt already exist as a user and already have a partner
       existing = PfmUser.find_by(email: invitation.email)&.user
-      if existing && existing.partner.present?
+      if existing && existing.onboarding_partner.present?
         return(
           OpenStruct.new(
             errors: [
@@ -180,7 +180,8 @@ module Mutations
         status: sender.pending_relationship_status
       )
 
-      partner_profile = user.partner.profile
+      # correct User#partner usage
+      partner_profile = user.onboarding_partner.profile
       user.profile.update(
         street_address_1: partner_profile.street_address_1,
         street_address_2: partner_profile.street_address_2,

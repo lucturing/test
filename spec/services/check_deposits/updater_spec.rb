@@ -95,7 +95,7 @@ RSpec.describe CheckDeposits::Updater do
         ActivityEvent
           .where(event: Activity::CheckDeposits::PartnerDepositError::EVENT)
           .pluck(:user_id)
-      ).to contain_exactly(user.partner.id)
+      ).to contain_exactly(user.onboarding_partner.id)
     end
 
     it 'doesnt create an activity event if the status moved to error but should not notify' do
@@ -157,7 +157,7 @@ RSpec.describe CheckDeposits::Updater do
         ActivityEvent
           .where(event: Activity::CheckDeposits::PartnerDepositReturned::EVENT)
           .pluck(:user_id)
-      ).to contain_exactly(user.partner.id)
+      ).to contain_exactly(user.onboarding_partner.id)
     end
 
     it 'creates an activity event if the status moves to submitted' do

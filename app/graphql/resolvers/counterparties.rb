@@ -14,7 +14,7 @@ module Resolvers
       return ::Counterparty.none unless current_user
       if context == ::PaySomeone::Query::CONTEXT
         ::Counterparty.active.visible.where(
-          creator: [current_user, current_user.partner].compact,
+          creator: current_user.me_and_partners.map(&:id),
           context: ::PaySomeone::Query::CONTEXT,
           payment_method: payment_method
         )

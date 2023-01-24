@@ -46,7 +46,7 @@ RSpec.describe FboMigration::Migrators::Settings do
   #       )
   #     end
   #     let_it_be(:partner_migration) do
-  #       user.partner.create_fbo_pending_migration!(
+  #       user.onboarding_partner.create_fbo_pending_migration!(
   #         ssn_last_4: '1234',
   #         ssn_token: 'tkn_1234',
   #         account: miser_account,
@@ -55,7 +55,7 @@ RSpec.describe FboMigration::Migrators::Settings do
   #     end
   #     context 'when partner has migrated their settings already' do
   #       before do
-  #         described_class.new(user: user.partner, from_account: miser_account)
+  #         described_class.new(user: user.onboarding_partner, from_account: miser_account)
   #           .process
   #       end
   #       it 'does not attempt to re-migrate shared bills, goals, or rules',

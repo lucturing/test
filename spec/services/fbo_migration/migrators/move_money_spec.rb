@@ -2,11 +2,11 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrators::MoveMoney do
   # let_it_be(:user) { create :user, :with_partner }
-  # let_it_be(:fbo_account) { create :account, owners: [user, user.partner] }
+  # let_it_be(:fbo_account) { create :account, owners: [user, user.onboarding_partner] }
   # let_it_be(:miser_account) do
   #   create :account,
   #          :miser,
-  #          owners: [user, user.partner],
+  #          owners: [user, user.onboarding_partner],
   #          migrated_to: fbo_account,
   #          team: create(:team)
   # end
@@ -19,7 +19,7 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
   #   )
   # end
   # let_it_be(:partner_migration) do
-  #   user.partner.create_fbo_pending_migration!(
+  #   user.onboarding_partner.create_fbo_pending_migration!(
   #     ssn_last_4: '1234',
   #     ssn_token: 'tkn_1234',
   #     account: miser_account,
@@ -91,7 +91,7 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
   #   end
   #   context 'when partner has moved their money already' do
   #     let(:partner_migrator) do
-  #       described_class.new(user: user.partner, from_account: miser_account)
+  #       described_class.new(user: user.onboarding_partner, from_account: miser_account)
   #     end
   #     before { partner_migrator.process }
   #     it 'does not schedule another transfer' do
@@ -210,7 +210,7 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
   #         change do
   #             [
   #               user.fbo_pending_migration.reload.status,
-  #               user.partner.fbo_pending_migration.reload.status
+  #               user.onboarding_partner.fbo_pending_migration.reload.status
   #             ]
   #           end
   #           .from(%w[move_money_started partner_funding_completed])

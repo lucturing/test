@@ -102,9 +102,10 @@ module Transactions
           Tran.where(account_id: user.accounts.pluck(:id))
         elsif ownership == :personal
           Tran.where(account_id: user.accounts.pluck(:id))
-        elsif ownership == :partner
-          return Tran.none unless user.partner
-          Tran.where(account_id: user.partner.accounts.pluck(:id))
+          # I dont think this case is used any more. @annarankin can you think of any?
+          # elsif ownership == :partner
+          #   return Tran.none unless user.onboarding_partner
+          #   Tran.where(account_id: user.onboarding_partner.accounts.pluck(:id))
         else
           Tran.none
         end

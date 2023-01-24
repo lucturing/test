@@ -90,7 +90,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
   #   let!(:upcoming_partner_paysomeone) do
   #     create :transfer,
   #            amount_in_cents: 100_000,
-  #            creator: user.partner,
+  #            creator: user.onboarding_partner,
   #            context: :paysomeone,
   #            to: counterparty,
   #            account: account,
@@ -102,7 +102,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
   #   let!(:incomplete_paysomeone) do
   #     create :transfer,
   #            amount_in_cents: 100_000,
-  #            creator: user.partner,
+  #            creator: user.onboarding_partner,
   #            context: :paysomeone,
   #            to: counterparty,
   #            account: account,
@@ -155,7 +155,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
   #   let!(:upcoming_partner_paysomeone) do
   #     create :transfer,
   #            amount_in_cents: 100_000,
-  #            creator: user.partner,
+  #            creator: user.onboarding_partner,
   #            context: :paysomeone,
   #            to: counterparty,
   #            account: account,
@@ -167,7 +167,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
   #   let!(:incomplete_paysomeone) do
   #     create :transfer,
   #            amount_in_cents: 100_000,
-  #            creator: user.partner,
+  #            creator: user.onboarding_partner,
   #            context: :paysomeone,
   #            to: counterparty,
   #            account: account,
@@ -273,7 +273,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
   #     let!(:incomplete_paysomeone) do
   #       create :transfer,
   #              amount_in_cents: 10_000,
-  #              creator: user.partner,
+  #              creator: user.onboarding_partner,
   #              context: :paysomeone,
   #              to: counterparty,
   #              account: account,
@@ -285,7 +285,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
   #     let!(:incomplete_transfer) do
   #       create :transfer,
   #              amount_in_cents: 40_000,
-  #              creator: user.partner,
+  #              creator: user.onboarding_partner,
   #              to: counterparty,
   #              account: account,
   #              from: account,
@@ -314,7 +314,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
   #     let!(:incomplete_paysomeone) do
   #       create :transfer,
   #              amount_in_cents: 100_000,
-  #              creator: user.partner,
+  #              creator: user.onboarding_partner,
   #              context: :paysomeone,
   #              to: counterparty,
   #              account: account,

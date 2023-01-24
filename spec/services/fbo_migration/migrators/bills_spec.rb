@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrators::Bills do
   # let(:user) { create :user, :with_partner }
-  # let(:partner) { user.partner }
+  # let(:partner) { user.onboarding_partner }
   # let!(:miser_account) do
   #   create :account, :miser, owners: [user, partner], migrated_to: fbo_account
   # end

@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Mutations::CreateCategory do
   let!(:account) { create :account, owners: [user, partner] }
   let(:user) { create(:user, :with_partner) }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let(:team) { account.team }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:ctx) { { current_user: user } }

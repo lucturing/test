@@ -88,7 +88,7 @@ module PersonApplications
           user_id: user.id
         },
         bankdata: {
-          ip_address: user.last_ip || user.partner&.last_ip
+          ip_address: user.last_ip || user.onboarding_partner&.last_ip
         }
       }
 

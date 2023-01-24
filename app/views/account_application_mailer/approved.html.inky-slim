@@ -15,7 +15,7 @@ container
         br
         br
         - if @user.user_type == 'primary'
-          ' #{@user.partner&.first_name || 'Your partner'} just joined Team #{@team_name} which means you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
+          ' #{@user.onboarding_partner&.first_name || 'Your partner'} just joined Team #{@team_name} which means you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
         - else
           ' By joining Team #{@team_name} you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
         br
@@ -24,7 +24,7 @@ container
         br
         br
         - if @needs_funding
-          ' Ready to take the plunge together? Start by #{link_to 'funding', 'https://card.askzeta.com/movemoney'} your Zeta Joint Account. Once you do, both you and #{@user.partner&.first_name || 'Your partner'} will get your own physical and virtual debit cards. You'll be able to start spending, tracking, saving and way more... The possibilities are endless!
+          ' Ready to take the plunge together? Start by #{link_to 'funding', 'https://card.askzeta.com/movemoney'} your Zeta Joint Account. Once you do, both you and #{@user.onboarding_partner&.first_name || 'your partner'} will get your own physical and virtual debit cards. You'll be able to start spending, tracking, saving and way more... The possibilities are endless!
         - else
           ' Ready to take the plunge together? #{link_to 'Head to your account', 'https://card.askzeta.com/overview' } and take a look around! Once your funds hit your account, you'll be able to start spending, tracking, saving and way more... The possibilities are endless!
 

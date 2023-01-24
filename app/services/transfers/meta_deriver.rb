@@ -28,7 +28,7 @@ module Transfers
 
       Transfer
         .where(
-          creator_id: [user.id, user.partner&.id].compact,
+          creator_id: user.me_and_partners.map(&:id),
           from_type: 'Counterparty',
           service: derived_service
         )
@@ -41,7 +41,7 @@ module Transfers
     def first_incoming_ach?
       from_type == 'Counterparty' &&
         Transfer.where(
-          creator_id: [user.id, user.partner&.id].compact,
+          creator_id: user.me_and_partners.map(&:id),
           from_type: 'Counterparty'
         ).empty?
     end

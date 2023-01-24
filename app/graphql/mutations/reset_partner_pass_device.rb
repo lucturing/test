@@ -32,7 +32,7 @@ module Mutations
         )
       end
 
-      unless current_user.partner
+      unless current_user.onboarding_partner
         return(
           OpenStruct.new(
             partner: nil,
@@ -43,7 +43,9 @@ module Mutations
         )
       end
 
-      unless current_user.partner.onboarding_status&.include?('pass-device')
+      unless current_user.onboarding_partner.onboarding_status&.include?(
+               'pass-device'
+             )
         return(
           OpenStruct.new(
             partner: nil,
@@ -59,7 +61,7 @@ module Mutations
         )
       end
 
-      unless current_user.partner.pfm_user.present?
+      unless current_user.onboarding_partner.pfm_user.present?
         return(
           OpenStruct.new(
             errors: [error_response('current_user', 'something went wrong')],
@@ -71,15 +73,17 @@ module Mutations
       end
 
       temp_pass = nil
-      existing_pfm = current_user.partner.pfm_user.env_initialized_on.present?
+      existing_pfm =
+        current_user.onboarding_partner.pfm_user.env_initialized_on.present?
       if !existing_pfm &&
-           current_user.partner.onboarding_status == 'pass-device-pre-password'
+           current_user.onboarding_partner.onboarding_status ==
+             'pass-device-pre-password'
         temp_pass = SecureRandom.hex
-        current_user.partner.pfm_user.update(password: temp_pass)
+        current_user.onboarding_partner.pfm_user.update(password: temp_pass)
       end
 
       AnalyticsEvent.create(
-        pfm_identity: current_user.partner.reportable_identity,
+        pfm_identity: current_user.onboarding_partner.reportable_identity,
         name: 'reset-partner-pass-phone',
         data: {
           password_reset: temp_pass.present?
@@ -90,7 +94,7 @@ module Mutations
 
       OpenStruct.new(
         errors: [],
-        partner: current_user.partner,
+        partner: current_user.onboarding_partner,
         temp_pass: temp_pass,
         existing_pfm: existing_pfm
       )

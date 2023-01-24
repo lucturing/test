@@ -6,7 +6,7 @@ module Resolvers
 
     def resolve(id:)
       return nil unless current_user
-      user_ids = [current_user.id, current_user.partner&.id].compact
+      user_ids = current_user.me_and_partners.map(&:id)
       ::Transfer.where(creator_id: user_ids).find_by(id: id)
     end
   end

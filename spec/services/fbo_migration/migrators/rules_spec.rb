@@ -5,10 +5,10 @@ RSpec.describe FboMigration::Migrators::Rules do
   # let!(:miser_account) do
   #   create :account,
   #          :miser,
-  #          owners: [user, user.partner],
+  #          owners: [user, user.onboarding_partner],
   #          migrated_to: fbo_account
   # end
-  # let!(:fbo_account) { create :account, owners: [user, user.partner] }
+  # let!(:fbo_account) { create :account, owners: [user, user.onboarding_partner] }
   # let(:categories) { user.relationships.first.categories }
   # subject { described_class.new(user: user, from_account: miser_account) }
   # describe '#process' do

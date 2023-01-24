@@ -61,8 +61,6 @@ class Report < ApplicationRecord
       case name
       when 'pmf_survey_csv'
         Reports::Handlers::PmfSurveyCsv.new(report: self)
-      when 'user_index_csv'
-        Reports::Handlers::UserIndexCsv.new(report: self)
       when 'topline_health_check_csv'
         Reports::Handlers::ToplineHealthCheckCsv.new(report: self)
       when 'fees_csv'
@@ -76,8 +74,6 @@ class Report < ApplicationRecord
 
   def notifier
     case name
-    when 'user_index_csv'
-      AdminReportMailer.user_csv_report(report: self)
     when 'user_tx_download'
       UserReportMailer.user_tx_download(report: self, account: handler.account)
     end

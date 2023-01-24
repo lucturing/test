@@ -6,7 +6,7 @@ container
       p
         | We will be sending you a #{payment_type(@transfer)} on behalf of a Zeta user.
       br
-      p From: #{[@user.name, @user.partner&.name].compact.join(" & ")}
+      p From: #{@senders}
       p Amount: #{cents_to_dollars_string @transfer.amount_in_cents}
       - if @transfer.wire? && @transfer.memo.present?
         p Memo: #{@transfer.memo}

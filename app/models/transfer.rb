@@ -504,7 +504,7 @@ class Transfer < ApplicationRecord
   def retryable_by_user?(user)
     return false unless eligible_for_retry?
     return false if from_internal_adjustment?
-    return false if odfi? && creator_id.in?(user.all_relationship_user_ids)
+    return false if odfi? && creator_id.in?(user.me_and_partners.map(&:id))
 
     tp_id.nil?
   end

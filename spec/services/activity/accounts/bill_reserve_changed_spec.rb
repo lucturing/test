@@ -16,7 +16,8 @@ RSpec.describe Activity::Accounts::BillReserveChanged do
       user: user,
       event: 'bill_reserve_changed',
       meta: {
-        id: account.id
+        id: account.id,
+        responsible_id: partner.id
       }
     )
   end

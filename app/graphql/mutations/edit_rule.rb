@@ -30,9 +30,7 @@ module Mutations
 
       rule =
         Rule
-          .where(
-            creator_id: [current_user.id, current_user.partner&.id].compact
-          )
+          .where(creator_id: current_user.me_and_partners.map(&:id))
           .find_by(id: id)
 
       unless rule

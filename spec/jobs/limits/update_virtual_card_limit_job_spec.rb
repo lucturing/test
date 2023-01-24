@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Limits::UpdateVirtualCardLimitJob, type: :job do
   include ActiveJob::TestHelper
   let(:user) { create :user, :with_partner }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let(:account) { create :account, owners: [user, partner] }
   let!(:physical_card) { create :card, :physical, :activated, account: account }
   let!(:virtual_card) do

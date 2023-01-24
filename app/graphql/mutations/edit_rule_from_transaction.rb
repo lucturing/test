@@ -49,7 +49,7 @@ module Mutations
       rule =
         tx.applied_rules.find_by(
           rule_type: current_rule_type,
-          creator: [current_user.id, current_user.partner&.id].compact
+          creator: current_user.me_and_partners.map(&:id)
         )
 
       if new_rule_type != current_rule_type

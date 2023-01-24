@@ -8,13 +8,14 @@ class AccountApplicationMailer < ApplicationMailer
     latest_account = account || user.accounts.order(created_at: :desc).first
     @team_name =
       latest_account&.team&.name ||
-        [user, *user.partners].map(&:last_name).uniq.join(' & ')
+        account.owners.map(&:last_name).uniq.join(' & ')
     log = latest_account&.referral_log
     @referrer_name = log&.referrer_name
     @referred_payout =
       cents_to_rounded_dollar_string(log&.referred_payout_in_cents) ||
         'referral'
     @from_affiliate = log&.referral_link&.owner&.is_a?(Affiliate)
+    @pa
 
     @needs_funding = needs_funding
     headers['X-MC-Tags'] = 'account-approved'

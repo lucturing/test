@@ -2,7 +2,9 @@ require 'rails_helper'
 
 RSpec.describe Cards::UtilizationQuery do
   let!(:user) { create :user, :with_partner }
-  let(:account) { create(:account, :miser, owners: [user, user.partner]) }
+  let(:account) do
+    create(:account, :miser, owners: [user, user.onboarding_partner])
+  end
   let(:card) { create :card, user: user, account: account }
 
   subject { described_class.new(card: card) }

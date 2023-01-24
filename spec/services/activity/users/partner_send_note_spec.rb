@@ -39,7 +39,7 @@ RSpec.describe Activity::Users::PartnerSendNote do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Team work makes the dream work' }
       let(:body) do
-        "Zeta makes it easy to send #{user.partner.first_name} a note."
+        "Zeta makes it easy to send #{user.onboarding_partner.first_name} a note."
       end
       let(:meta) do
         event.meta.merge(grouping: 'overview', team_id: account.team.id)
@@ -56,7 +56,7 @@ RSpec.describe Activity::Users::PartnerSendNote do
         partners = [third_partner, partner]
 
         expect(subject.body).to eq(
-          "Zeta makes it easy to send #{multi_partner_name_string(partners)} a note."
+          "Zeta makes it easy to send #{partners.map(&:first_name).to_sentence} a note."
         )
       end
     end
@@ -72,7 +72,7 @@ RSpec.describe Activity::Users::PartnerSendNote do
         partners = [fourth_partner, third_partner, partner]
 
         expect(subject.body).to eq(
-          "Zeta makes it easy to send #{third_partner.first_name}, #{fourth_partner.first_name} & #{partner.first_name} a note."
+          "Zeta makes it easy to send #{third_partner.first_name}, #{fourth_partner.first_name}, and #{partner.first_name} a note."
         )
       end
     end

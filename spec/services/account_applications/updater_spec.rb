@@ -6,7 +6,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
   let_it_be(:primary_user) do
     create :user, :with_partner, team_name: 'Amazing Apples'
   end
-  let_it_be(:partner) { primary_user.partner }
+  let_it_be(:partner) { primary_user.onboarding_partner }
   let(:subject) do
     described_class.new(account_application: account_application)
   end

@@ -3,10 +3,10 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::FundsTransferCompletionHandler do
   # let!(:user) { create :user, :with_partner }
-  # let!(:miser_account) { create :account, :miser, owners: [user, user.partner] }
+  # let!(:miser_account) { create :account, :miser, owners: [user, user.onboarding_partner] }
   # let!(:fbo_account) do
   #   create :account,
-  #          owners: [user, user.partner],
+  #          owners: [user, user.onboarding_partner],
   #          migrated_from: miser_account,
   #          funding_transfer_completed: funding_transfer_completed
   # end

@@ -10,7 +10,10 @@ module Resolvers
     def resolve(goal_id:)
       return ::Transfer.none unless current_user
 
-      user_ids = [current_user.id, current_user.partner&.id].compact
+      goal = current_user.goals.find_by(id: goal_id)
+      return ::Transfer.none unless goal
+
+      user_ids = goal.account.owners.map(&:id)
 
       base =
         ::Transfer
@@ -42,7 +45,7 @@ module Resolvers
           return false if xfer.trans.present?
           xfer.disbursements.present? ? xfer.for_goal?(id: goal_id) : true
         end
-      goal = current_user.goals.find_by(id: goal_id)
+
       base <<
         ::Transfer
           .unprocessed

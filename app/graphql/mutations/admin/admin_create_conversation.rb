@@ -23,7 +23,9 @@ module Mutations
 
         if remaining_ids.length > 0
           remaining_ids.map do |id|
-            users << users.first.partner if users.first.partner.id == id
+            if users.first.onboarding_partner.id == id
+              users << users.first.onboarding_partner
+            end
           end
         end
 
@@ -54,7 +56,11 @@ module Mutations
 
         AdminLog.create(
           action: 'Mutations::Admin::AdminCreateConversation',
-          params: { user_ids: user_ids, subject: subject, body: body },
+          params: {
+            user_ids: user_ids,
+            subject: subject,
+            body: body
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),

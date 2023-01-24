@@ -34,7 +34,10 @@ module Types
     def locked_at
       @object.locked_at&.iso8601
     end
-    field :partner, Types::AdminUserType, null: true
+    field :partner,
+          Types::AdminUserType,
+          null: true,
+          method: :onboarding_partner
     field :pending_partner_first_name, String, null: true
     field :pending_partner_last_name, String, null: true
     field :pending_relationship_status, String, null: true

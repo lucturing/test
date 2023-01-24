@@ -18,23 +18,21 @@ module Activity
       def message
         if lock_causing_object&.is_a?(Transfer) &&
              lock_causing_object.from.is_a?(Counterparty)
-          "Hi #{user.first_name} and #{user.partner.first_name}, for security purposes your Zeta account has been locked due to a failed transfer from #{lock_causing_object.from&.nickname || 'a linked institution'}. You will no longer be able to use your account or debit cards until we've had a chance to review this account.  To perform the review, we'll need both of the following documents from you.\n
+          "Hi #{account.owner_first_names}, for security purposes your Zeta account has been locked due to a failed transfer from #{lock_causing_object.from&.nickname || 'a linked institution'}. You will no longer be able to use your account or debit cards until we've had a chance to review this account.  To perform the review, we'll need both of the following documents from you.\n
              • Govt-issued ID
              • Most recent bank statement for your #{lock_causing_object.from&.nickname || 'linked institution'} account
              \n
              We appreciate your help in keeping your account safe!"
         elsif lock_causing_object&.is_a?(Counterparty)
-          "Hi #{user.first_name} and #{user.partner.first_name}, for security purposes your Zeta account has been locked so we can work with you to verify ownership of #{lock_causing_object.nickname || 'your linked institution'}. You will no longer be able to use your account or debit cards until we've had a chance to review this account.  To perform the review, we'll need both of the following documents from you.\n
+          "Hi #{account.owner_first_names}, for security purposes your Zeta account has been locked so we can work with you to verify ownership of #{lock_causing_object.nickname || 'your linked institution'}. You will no longer be able to use your account or debit cards until we've had a chance to review this account.  To perform the review, we'll need both of the following documents from you.\n
              • Govt-issued ID
              • Most recent bank statement for your #{lock_causing_object.nickname || 'linked institution'} account
              \n
              We appreciate your help in keeping your account safe!"
         elsif lock_causing_object&.is_a?(CheckDeposit)
-          "Hi #{user.first_name} and #{user.partner.first_name}, for security purposes your Zeta account has been locked and is under review due to activity. You will no longer be able to use your account and any debit cards for that account."
+          "Hi #{account.owner_first_names}, for security purposes your Zeta account has been locked and is under review due to activity. You will no longer be able to use your account and any debit cards for that account."
         else
-          "Hi #{user.first_name} and #{
-            user.partner.first_name
-          }, your Zeta account has been locked and you will no longer be able to use your account and any debit cards for that account."
+          "Hi #{account.owner_first_names}, your Zeta account has been locked and you will no longer be able to use your account and any debit cards for that account."
         end
       end
 
@@ -80,10 +78,8 @@ module Activity
 
       def notify_team
         SlackNotifier.send(
-          "Users ##{user.id} and ##{user.partner.id} with Account ##{
-            account.id
-          } has just been locked. https://jarvis.askzeta.com/users/show?id=#{
-            user.id
+          "Account ##{account.id} has just been locked. https://jarvis.askzeta.com/users/show?id=#{
+            account.owners.first.id
           }",
           eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
         )

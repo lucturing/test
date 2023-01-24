@@ -25,7 +25,11 @@ module Users
       # TODO: Needs updated for the Zetaverse
       if params.anniversary.present?
         user.profile.update(anniversary: params.anniversary)
-        user.partner&.profile&.update(anniversary: params.anniversary)
+
+        # @todo ooo. this is gonna need though through better now that users have N relationships
+        user.onboarding_partner&.profile&.update(
+          anniversary: params.anniversary
+        )
       end
 
       if params.date_of_birth.present?

@@ -8,7 +8,8 @@ module Resolvers
       return nil unless current_user
 
       ::CheckDeposit.find_by(
-        id: id, creator_id: [current_user.id, current_user&.partner&.id].compact
+        id: id,
+        creator_id: current_user.me_and_partners.map(&:id)
       )
     end
   end

@@ -48,7 +48,7 @@ describe Mutations::EditCategoryTracking do
             scope: 'month',
             amount_in_cents: 500,
             creator: user,
-            last_editor: user.partner
+            last_editor: user.onboarding_partner
           )
         end
 

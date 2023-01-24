@@ -1,4 +1,5 @@
 class TransferMailer < ApplicationMailer
+  include ApplicationHelper
   helper Helpers::TransferHelper
 
   def reminder(transfers:, user:)
@@ -185,9 +186,9 @@ class TransferMailer < ApplicationMailer
     @transfer = transfer
     @user = transfer.creator
     @counterparty = transfer.to
-
     return false unless @counterparty.email.present? || admin_preview
 
+    @senders = transfer.account.owners.map(&:name).join(' & ')
     if @user.persisted?
       EmailLog.create(
         user: @user,

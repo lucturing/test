@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe ReferralMailer, type: :mailer do
   let(:referrer) { create :user }
   let(:referred) { create :user, :with_partner }
-  let(:partner) { referred.partner }
+  let(:partner) { referred.onboarding_partner }
   let(:account) { create :account, owners: [referred, partner] }
   let(:offer) do
     create :referral_offer,
@@ -109,7 +109,7 @@ RSpec.describe ReferralMailer, type: :mailer do
       expected = <<~BODY.chomp
         Hey #{referred.first_name},
         Congratulations. We'll be depositing a $20 bonus into your Zeta account. Woohoo 🙌
-        We're so glad #{referrer.first_name} referred you and hope you and #{referred.partner.first_name} continue to enjoy Zeta.
+        We're so glad #{referrer.first_name} referred you and hope you and #{referred.onboarding_partner.first_name} continue to enjoy Zeta.
         Cheers,
         Your Zeta Concierge
         Referral Agreement

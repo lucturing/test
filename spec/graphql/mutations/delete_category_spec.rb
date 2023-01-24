@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Mutations::DeleteCategory do
   let(:account) { create :account }
   let(:user) { account.users.first }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let(:custom) { create(:category, team: account.team, custom: true) }
   let(:other_custom) { create(:category, custom: true) }
   let(:ctx) { { current_user: user } }

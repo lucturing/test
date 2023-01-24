@@ -8,7 +8,7 @@ RSpec.describe Transactions::Via do
     create :card, :virtual, account: account, user: user
   end
   let_it_be(:partner_card) do
-    create :card, account: account, user: user.partner
+    create :card, account: account, user: user.onboarding_partner
   end
 
   subject { described_class.new(user: user, tran: tran) }
@@ -59,7 +59,7 @@ RSpec.describe Transactions::Via do
 
         it 'returns the expected result' do
           expect(subject.present).to eq(
-            name: "#{user.partner.first_name.possessive} card",
+            name: "#{partner_card.user.first_name.possessive} card",
             id: partner_card.id,
             type: Tran::CARD_TYPE,
             user_has_access: false

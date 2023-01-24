@@ -96,7 +96,7 @@ FactoryBot.define do
         account =
           create(
             :account,
-            owners: [u, u.partner].compact,
+            owners: [u, u.onboarding_partner].compact,
             **{ bank_client: e.account_bank_client }.compact
           )
       end

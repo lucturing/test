@@ -98,10 +98,15 @@ module Counterparties
           user: counterparty.creator,
           added_by_id: counterparty.creator.id
         )
-        counterparty.accessible_counterparties.create(
-          user: counterparty.creator.partner,
-          added_by_id: counterparty.creator.id
-        )
+        counterparty
+          .creator
+          .partners
+          .map do |partner|
+            counterparty.accessible_counterparties.create(
+              user: partner,
+              added_by_id: counterparty.creator.id
+            )
+          end
       end
 
       return true if counterparty.check?

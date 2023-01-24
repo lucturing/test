@@ -60,7 +60,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
     "Congrats Team #{user_team.name} you're super savers! 👏"
   end
   let(:joint_push_body) do
-    "You & #{partner.first_name} have saved #{goal.funded_perc}% of your #{goal.nickname} goal."
+    "You and #{partner.first_name} have saved #{goal.funded_perc}% of your #{goal.nickname} goal."
   end
 
   let(:subject) { described_class.new(activity_event: event) }

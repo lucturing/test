@@ -25,8 +25,6 @@ class Types::QueryType < Types::BaseObject
   field :budget_trackings, resolver: Resolvers::BudgetTrackings
   field :categories, resolver: Resolvers::Categories
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
-  field :checking_scheduled_view, resolver: Resolvers::CheckingScheduledView
-  field :checking_transfers_view, resolver: Resolvers::CheckingTransfersView
   field :check_deposit, resolver: Resolvers::CheckDeposit
   field :check_deposits, resolver: Resolvers::CheckDeposits
   field :content_blocks, resolver: Resolvers::ContentBlocks, null: true

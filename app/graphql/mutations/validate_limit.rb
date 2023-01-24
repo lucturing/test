@@ -53,7 +53,7 @@ module Mutations
         if from_type == 'Counterparty'
           current_user.counterparties.find_by(id: from_id) ||
             Counterparty
-              .where(creator: [current_user, current_user.partner].compact)
+              .where(creator_id: current_user.me_and_partners.map(&:id))
               .find_by(id: from_id)
         elsif from_type == 'Account'
           current_user.accounts.find_by(id: from_id)
@@ -105,7 +105,7 @@ module Mutations
           if to_type == 'Counterparty'
             current_user.counterparties.find_by(id: to_id) ||
               Counterparty
-                .where(creator: [current_user, current_user.partner].compact)
+                .where(creator_id: current_user.me_and_partners.map(&:id))
                 .find_by(id: to_id)
           elsif to_type == 'Account'
             current_user.accounts.find_by(id: to_id)

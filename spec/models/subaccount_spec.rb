@@ -42,7 +42,7 @@ require 'rails_helper'
 RSpec.describe Subaccount, type: :model do
   let(:user) { create(:user, :with_partner, :with_account) }
   let(:account) { user.accounts.last }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let(:subaccount) { create(:subaccount, account: account, creator: user) }
 
   describe '#balance_in_cents' do

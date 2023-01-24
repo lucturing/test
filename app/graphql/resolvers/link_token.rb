@@ -53,7 +53,7 @@ module Resolvers
       elsif obj_type == 'ExternalAccount'
         acc =
           ::ExternalAccount
-            .where(creator: [current_user, current_user&.partner].compact)
+            .where(creator_id: current_user.me_and_partners.map(&:id))
             .find_by(id: obj_id)
         if acc
           return nil unless acc.plaid_access_token

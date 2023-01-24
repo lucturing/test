@@ -67,7 +67,7 @@ module Types
           null: true,
           description:
             'The derived status of the user through onboarding and their confirmation of identity and first account application submittal'
-    field :partner, Types::UserType, null: true
+    field :partner, Types::UserType, null: true, method: :onboarding_partner
     field :partners, [Types::UserType], null: true
     field :pending_partner_first_name, String, null: true
     field :pending_partner_last_name, String, null: true

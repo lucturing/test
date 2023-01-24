@@ -6,7 +6,7 @@ module Activity
       def process
         message =
           "We're all celebrating you and #{
-            user.partner&.first_name || 'your partner'
+            user.onboarding_partner&.first_name || 'your partner'
           } today! 🍾"
 
         PushNotifications::Creator.new(

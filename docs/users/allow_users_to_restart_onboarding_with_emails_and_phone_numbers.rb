@@ -4,9 +4,9 @@
 # So we're gonna "archive" the email and phone number on the pfm user accounts and invitation
 
 # u = User.find(ID)
-# Invitation.where(email: u.email, u.partner.email).map do |inv|
+# Invitation.where(email: u.email, u.onboarding_partner.email).map do |inv|
 #   inv.update(email: inv.email + '-archived', phone_number: '1111111111')
 # end
 
 # u.pfm_user.update(email: u.email + '-archived', phone_number: nil)
-# u.partner.pfm_user.update(email: u.partner.email + '-archived', phone_number: nil)
+# u.onboarding_partner.pfm_user.update(email: u.onboarding_partner.email + '-archived', phone_number: nil)

@@ -106,7 +106,7 @@ describe Mutations::CreateComment do
                 source_id: source.id,
                 source_type: source.class.to_s,
                 body: 'a comment',
-                user_ids: [user.id, user.partner.id],
+                user_ids: [user.id, user.onboarding_partner.id],
                 link_message: 'Migrate to FBO',
                 link_target: 'zeta:fbo_opt_in',
                 team_id: account.team.id
@@ -121,7 +121,7 @@ describe Mutations::CreateComment do
               source_id: source.id,
               source_type: source.class.to_s,
               body: 'a comment',
-              user_ids: [user.id, user.partner.id],
+              user_ids: [user.id, user.onboarding_partner.id],
               link_message: 'Migrate to FBO',
               link_target: 'zeta:fbo_opt_in'
             )
@@ -156,7 +156,7 @@ describe Mutations::CreateComment do
                 source_id: source.id,
                 source_type: source.class.to_s,
                 body: 'a comment',
-                user_ids: [user.id, user.partner.id],
+                user_ids: [user.id, user.onboarding_partner.id],
                 link_target: 'zeta:fbo_opt_in'
               )
             expect(response.errors).to eq [
@@ -175,7 +175,7 @@ describe Mutations::CreateComment do
                   source_type: source.class.to_s,
                   body: 'a comment',
                   user_ids:
-                    a_collection_containing_exactly(user.id, user.partner.id),
+                    a_collection_containing_exactly(user.id, user.onboarding_partner.id),
                   link_message: 'oh hi'
                 )
               expect(response.errors).to eq [
@@ -197,7 +197,7 @@ describe Mutations::CreateComment do
                 source_id: source.id,
                 source_type: source.class.to_s,
                 body: 'a comment',
-                user_ids: [user.id, user.partner.id],
+                user_ids: [user.id, user.onboarding_partner.id],
                 team_id: account.team.id
               ).errors
             ).to eq []
@@ -210,7 +210,7 @@ describe Mutations::CreateComment do
               source_id: source.id,
               source_type: source.class.to_s,
               body: 'a comment',
-              user_ids: [user.id, user.partner.id]
+              user_ids: [user.id, user.onboarding_partner.id]
             )
           expect(response.errors).to eq []
           expect(response.comments[0].id).to_not eq nil
@@ -232,7 +232,7 @@ describe Mutations::CreateComment do
                 source_id: source.id,
                 source_type: source.class.to_s,
                 body: "what is this @#{partner.first_name}",
-                user_ids: [user.id, user.partner.id],
+                user_ids: [user.id, user.onboarding_partner.id],
                 team_id: account.team.id
               ).errors
             ).to eq []
@@ -245,7 +245,7 @@ describe Mutations::CreateComment do
               source_id: source.id,
               source_type: source.class.to_s,
               body: "what is this @#{partner.first_name}",
-              user_ids: [user.id, user.partner.id]
+              user_ids: [user.id, user.onboarding_partner.id]
             )
           expect(response.errors).to eq []
           expect(response.comments[0].id).to_not eq nil

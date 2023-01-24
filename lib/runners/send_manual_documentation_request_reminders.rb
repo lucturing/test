@@ -38,7 +38,7 @@ results =
               user&.id,
               user&.name,
               aa&.created_at,
-              user&.partner&.name,
+              user&.onboarding_partner&.name,
               'manually_sent_reminder',
               'both'
             ]
@@ -61,7 +61,7 @@ results =
               user&.id,
               user&.name,
               aa&.created_at,
-              user&.partner&.name,
+              user&.onboarding_partner&.name,
               if pa.awaiting_documentation?
                 'manually_sent_reminder'
               else

@@ -24,7 +24,7 @@ describe Mutations::Admin::ResubmitAccountApplication do
   let(:resolve) { subject.resolve(id: original_app.id) }
 
   before do
-    [user, user.partner].map do |u|
+    [user, user.onboarding_partner].map do |u|
       u.profile.update(
         date_of_birth: 20.year.ago,
         ssn_token: 'abc123',

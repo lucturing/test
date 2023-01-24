@@ -9,7 +9,11 @@ describe Resolvers::BillCounterparties do
 
   let!(:bcp) { create(:bill_counterparty, creator: user, account: account) }
   let!(:partner_bcp) do
-    create(:bill_counterparty, creator: user.partner, account: account)
+    create(
+      :bill_counterparty,
+      creator: user.onboarding_partner,
+      account: account
+    )
   end
 
   let(:context) { { current_user: user } }
@@ -34,8 +38,7 @@ describe Resolvers::BillCounterparties do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query billCounterparties {
           billCounterparties {
             id
@@ -51,7 +54,6 @@ describe Resolvers::BillCounterparties do
           }
         }
       GRAPHQL
-    end
 
     context 'billCounterparty type' do
       let(:response) { query(query_string, variables: {}, context: context) }

@@ -4,10 +4,12 @@ module Mutations
 
     argument :password,
              String,
-             required: true, description: 'The existing password on the account'
+             required: true,
+             description: 'The existing password on the account'
     argument :new_password,
              String,
-             required: true, description: 'The new password for the account'
+             required: true,
+             description: 'The new password for the account'
     argument :for_partner,
              Boolean,
              required: false,
@@ -30,7 +32,9 @@ module Mutations
         log_event(
           name: 'password-update-failed',
           source: 'Mutations::EditPassword',
-          data: { errors: [error_response('password', 'cannot be empty')] }
+          data: {
+            errors: [error_response('password', 'cannot be empty')]
+          }
         )
         return(
           OpenStruct.new(
@@ -43,7 +47,9 @@ module Mutations
         log_event(
           name: 'password-update-failed',
           source: 'Mutations::EditPassword',
-          data: { errors: [error_response('new_password', 'cannot be empty')] }
+          data: {
+            errors: [error_response('new_password', 'cannot be empty')]
+          }
         )
         return(
           OpenStruct.new(
@@ -53,8 +59,9 @@ module Mutations
         )
       end
 
+      # correct User#partner usage
       if for_partner
-        unless current_user.partner
+        unless current_user.onboarding_partner
           log_event(
             name: 'password-update-failed',
             source: 'Mutations::EditPassword',
@@ -69,11 +76,13 @@ module Mutations
             )
           )
         end
-        if current_user.partner.last_person_application_external_id
+        if current_user.onboarding_partner.last_person_application_external_id
           log_event(
             name: 'password-update-failed',
             source: 'Mutations::EditPassword',
-            data: { errors: [error_response('user', 'cannot do this')] }
+            data: {
+              errors: [error_response('user', 'cannot do this')]
+            }
           )
           return(
             OpenStruct.new(
@@ -85,12 +94,18 @@ module Mutations
       end
 
       pfm_user =
-        for_partner ? current_user.partner.pfm_user : current_user.pfm_user
+        if for_partner
+          current_user.onboarding_partner.pfm_user
+        else
+          current_user.pfm_user
+        end
       unless pfm_user.valid_password?(password)
         log_event(
           name: 'password-update-failed',
           source: 'Mutations::EditPassword',
-          data: { errors: [error_response('password', 'is incorrect')] }
+          data: {
+            errors: [error_response('password', 'is incorrect')]
+          }
         )
         return(
           OpenStruct.new(
@@ -106,7 +121,7 @@ module Mutations
             .deliver
         end
         if for_partner
-          current_user.partner.update(
+          current_user.onboarding_partner.update(
             onboarding_status: 'pass-device-post-password'
           )
         end
@@ -116,7 +131,9 @@ module Mutations
         log_event(
           name: 'password-update-failed',
           source: 'Mutations::EditPassword',
-          data: { errors: model_errors(pfm_user) }
+          data: {
+            errors: model_errors(pfm_user)
+          }
         )
         return OpenStruct.new(status: 'error', errors: model_errors(pfm_user))
       end

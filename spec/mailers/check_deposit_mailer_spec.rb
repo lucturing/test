@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe CheckDepositMailer, type: :mailer do
   let!(:user) { create :user, :with_partner, :with_account }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let(:account) { user.accounts.last }
   let!(:deposit) do
     create :check_deposit,

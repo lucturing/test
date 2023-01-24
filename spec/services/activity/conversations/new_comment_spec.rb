@@ -9,7 +9,7 @@ RSpec.describe Activity::Conversations::NewComment do
       pfm_user: create(:pfm_user, first_name: 'Dave')
     )
   end
-  let!(:partner) { user.partner }
+  let!(:partner) { user.onboarding_partner }
   let!(:conversation) { create(:conversation, subject: 'Family Goal') }
   let!(:user_convo) do
     create(:user_conversation, conversation: conversation, user: user)

@@ -3,7 +3,7 @@ module TransferrableLookup
     query =
       if type == 'Counterparty'
         if @obj.try(:context) == PaySomeone::Query::CONTEXT
-          Counterparty.where(creator: [user, user.partner].compact)
+          Counterparty.where(creator: user.me_and_partners.map(&:id))
         else
           user.counterparties
         end

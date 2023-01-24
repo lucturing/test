@@ -63,10 +63,10 @@ class ReferralMailer < ApplicationMailer
     @partner =
       if recipient.partners.count > 1
         'your partners'
-      elsif recipient.partner&.first_name.blank?
+      elsif recipient.onboarding_partner&.first_name.blank?
         'your partner'
       else
-        recipient.partner.first_name
+        recipient.onboarding_partner.first_name
       end
 
     @cta_url = deeplink_to_app('/overview')

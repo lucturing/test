@@ -32,7 +32,7 @@ RSpec.describe Activity::Holidays::ValentinesDay do
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: 'Happy Valentines Day ❤️',
-        body: 'Send your partner some love.',
+        body: "Send #{account.users.last.first_name} some love.",
         event: Activity::Holidays::ValentinesDay::EVENT,
         priority: 'high'
       ).and_return creator

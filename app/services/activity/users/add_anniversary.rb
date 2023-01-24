@@ -33,7 +33,7 @@ module Activity
       private
 
       def partner_name_possessive
-        (user.partner&.first_name || 'your partner').possessive
+        (user.onboarding_partner&.first_name || 'your partner').possessive
       end
     end
   end

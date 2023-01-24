@@ -14,7 +14,7 @@ module Resolvers
           user_account_ids
         end
 
-      creator_ids = [current_user.id, current_user&.partner&.id].compact
+      creator_ids = current_user.me_and_partners.map(&:id)
       CheckDeposit
         .where(
           creator_id: creator_ids,

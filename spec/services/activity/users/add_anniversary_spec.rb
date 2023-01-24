@@ -15,7 +15,7 @@ RSpec.describe Activity::Users::AddAnniversary do
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) do
-        "When's your & #{user.partner.first_name.possessive} special day? 🗓️"
+        "When's your & #{user.onboarding_partner.first_name.possessive} special day? 🗓️"
       end
       let(:body) do
         'Tell us your anniversary date so we can mark our calendar!'
@@ -25,7 +25,7 @@ RSpec.describe Activity::Users::AddAnniversary do
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) do
-        "When's your & #{user.partner.first_name.possessive} special day? 🗓️"
+        "When's your & #{user.onboarding_partner.first_name.possessive} special day? 🗓️"
       end
       let(:body) do
         'Tell us your anniversary date so we can mark our calendar!'

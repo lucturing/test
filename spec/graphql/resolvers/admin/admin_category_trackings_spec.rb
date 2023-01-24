@@ -3,8 +3,9 @@ include GraphQL::TestHelpers
 
 describe Resolvers::Admin::AdminCategoryTrackings do
   let(:admin) { create(:admin) }
-  let(:user) { create(:user, :with_account) }
-  let(:category) { Category.for_user(user).spend.first }
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:category) { account.team.categories.first }
   let!(:month_tracking) do
     category.category_trackings.create(
       creator: user,
@@ -41,18 +42,17 @@ describe Resolvers::Admin::AdminCategoryTrackings do
 
     context 'with an authenticated admin' do
       it 'returns the trackings for the user' do
-        expect(subject.resolve(user_id: user.id).to_a).to match_array [
-                      month_tracking,
-                      week_tracking
-                    ]
+        expect(
+          subject.resolve(user_id: user.id, team_id: account.team.id).to_a
+        ).to match_array [month_tracking, week_tracking]
       end
     end
   end
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-        query adminCategoryTrackings($userId: ID!) {
-          adminCategoryTrackings(userId: $userId) {
+        query adminCategoryTrackings($userId: ID!, $teamId: ID) {
+          adminCategoryTrackings(userId: $userId, teamId: $teamId) {
             id
             amountInCents
             category {
@@ -65,7 +65,14 @@ describe Resolvers::Admin::AdminCategoryTrackings do
 
     context 'category trackings type' do
       let(:response) do
-        query(query_string, variables: { user_id: user.id }, context: context)
+        query(
+          query_string,
+          variables: {
+            user_id: user.id,
+            team_id: account.team.id
+          },
+          context: context
+        )
       end
 
       it 'should return the expected response' do

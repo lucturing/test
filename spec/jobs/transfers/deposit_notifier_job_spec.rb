@@ -51,9 +51,11 @@ RSpec.describe Transfers::DepositNotifierJob, type: :job do
     it 'creates an activity event for each user on involved accounts' do
       expect { described_class.perform_now }.to change {
         ActivityEvent.where(
-          user: [user, user.partner],
+          user: [user, user.onboarding_partner],
           event: Activity::Transfers::FirstDepositFundsAvailable::EVENT,
-          meta: { id: transfer1.id }
+          meta: {
+            id: transfer1.id
+          }
         ).count
       }.by(2)
     end
@@ -65,7 +67,7 @@ RSpec.describe Transfers::DepositNotifierJob, type: :job do
         expect { described_class.perform_now }.to_not(
           change do
             ActivityEvent.where(
-              user: [user, user.partner],
+              user: [user, user.onboarding_partner],
               event: Activity::Transfers::FirstDepositFundsAvailable::EVENT
             ).count
           end

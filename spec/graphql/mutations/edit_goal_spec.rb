@@ -4,7 +4,7 @@ include ApplicationHelper
 
 describe Mutations::EditGoal do
   let!(:user) { create(:user, :with_account, :with_partner) }
-  let!(:partner) { user.partner }
+  let!(:partner) { user.onboarding_partner }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:goal) do

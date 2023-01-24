@@ -9,8 +9,7 @@ module Resolvers
         .joins(:referral_link)
         .where(
           referral_links: {
-            owner_id: current_user.all_relationship_user_ids,
-            owner_type: 'User',
+            owner: current_user.me_and_partners,
             deactivated_at: nil
           }
         )

@@ -3,7 +3,7 @@ require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Holidays::FundReminder do
   let(:user) { create :user, :with_partner }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let!(:account) do
     create(:account, account_type: 'individual', owners: [user, partner])
   end

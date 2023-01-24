@@ -26,7 +26,7 @@ require 'rails_helper'
 
 RSpec.describe Team, type: :model do
   let!(:user) { create :user, :with_partner }
-  let!(:partner) { user.partner }
+  let!(:partner) { user.onboarding_partner }
   let!(:account_1) { create :account, :miser, owners: [user, partner] }
   let!(:account_2) { create :account, owners: [user, partner] }
   let!(:team) do

@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::Admin::User do
   let(:admin) { create(:admin) }
   let!(:user) { create :user, :with_partner }
-  let!(:partner) { user.partner }
+  let!(:partner) { user.onboarding_partner }
 
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -21,9 +21,12 @@ describe Resolvers::Admin::User do
 
     context 'with an authenticated user' do
       let(:context) { { current_admin: admin } }
+
       it 'returns the specified user' do
-        expect(subject.resolve(id: user.id)).to have_attributes(
-          id: user.id, partner: an_object_having_attributes(id: partner.id)
+        obj = subject.resolve(id: user.id)
+        expect(obj).to have_attributes(
+          id: user.id,
+          onboarding_partner: an_object_having_attributes(id: partner.id)
         )
       end
     end

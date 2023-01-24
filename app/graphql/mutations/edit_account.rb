@@ -10,12 +10,15 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
-      id:, bill_reserve_target_in_cents: nil, bill_reserve_window_days: nil
+      id:,
+      bill_reserve_target_in_cents: nil,
+      bill_reserve_window_days: nil
     )
       unless current_user
         return(
           OpenStruct.new(
-            account: nil, errors: [error_response('user', 'must be signed in')]
+            account: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -24,7 +27,8 @@ module Mutations
       unless account
         return(
           OpenStruct.new(
-            account: nil, errors: [error_response('id', 'could not be found')]
+            account: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -33,11 +37,18 @@ module Mutations
         if account.bill_reserve_target_in_cents != bill_reserve_target_in_cents
           account.bill_reserve_target_in_cents = bill_reserve_target_in_cents
 
-          ::ActivityEvent.create(
-            event: Activity::Accounts::BillReserveChanged::EVENT,
-            user: current_user.partner,
-            meta: { id: account.id, async: true }
-          )
+          account.owners.map do |owner|
+            next if owner.id == current_user.id
+            ::ActivityEvent.create(
+              event: Activity::Accounts::BillReserveChanged::EVENT,
+              user: owner,
+              meta: {
+                id: account.id,
+                async: true,
+                responsible_id: current_user.id
+              }
+            )
+          end
         end
       end
 
@@ -46,11 +57,18 @@ module Mutations
       end
 
       if account.save && account.saved_change_to_bill_reserve_window_days
-        ::ActivityEvent.create(
-          event: Activity::Accounts::BillReserveChanged::EVENT,
-          user: current_user.partner,
-          meta: { id: account.id, async: true }
-        )
+        account.owners.map do |owner|
+          next if owner.id == current_user.id
+          ::ActivityEvent.create(
+            event: Activity::Accounts::BillReserveChanged::EVENT,
+            user: owner,
+            meta: {
+              id: account.id,
+              async: true,
+              responsible_id: current_user.id
+            }
+          )
+        end
       end
 
       OpenStruct.new(account: account, errors: [])

@@ -11,10 +11,12 @@ RSpec.describe FboMigration::SubaccountReplenishmentJob,
     )
   end
   let!(:user) { create :user, :with_partner }
-  let!(:miser_account) { create :account, :miser, owners: [user, user.partner] }
+  let!(:miser_account) do
+    create :account, :miser, owners: [user, user.onboarding_partner]
+  end
   let!(:fbo_account) do
     create :account,
-           owners: [user, user.partner],
+           owners: [user, user.onboarding_partner],
            migrated_from: miser_account,
            funding_transfer_completed: funding_transfer_completed
   end

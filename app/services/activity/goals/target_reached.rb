@@ -83,24 +83,20 @@ module Activity
             "You deposited #{
               cents_to_dollars_string source.amount_in_cents
             } to #{goal.nickname} which means you've reached your goal!"
-          elsif source.transfer.creator_id == user.partner&.id
-            "#{partner_name} deposited #{
+          elsif source.transfer.creator_id.in?(user.me_and_partners.map(&:id))
+            "#{source.transfer.creator.first_name} deposited #{
               cents_to_dollars_string source.amount_in_cents
             } to #{goal.nickname} which means you've reached your goal!"
           else
             ''
           end
         else
-          "You and #{partner_name} have reached your #{goal.nickname} goal!"
+          "#{(['You'] + goal.account.owners.where.not(id: user.id).map(&:first_name)).to_sentence(last_word_connector: ' & ')} have reached your #{goal.nickname} goal!"
         end
       end
 
       def process_async
         process
-      end
-
-      def partner_name
-        @partner_name ||= user.partner&.first_name || 'Your partner'
       end
     end
   end

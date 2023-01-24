@@ -14,10 +14,10 @@ describe Mutations::AbandonPassPhone do
   end
 
   it "deletes the user's partner" do
-    expect(user.partner).to be_present
+    expect(user.onboarding_partner).to be_present
+    subject.resolve
 
-    expect { subject.resolve }.to(
-      change { user.reload.partner }.from(a_kind_of(User)).to(nil)
-    )
+    # have to redo lookup - onboarding partner is memoized
+    expect(User.find(user.id).onboarding_partner).to be_nil
   end
 end

@@ -17,9 +17,9 @@ describe Mutations::EditAccount do
 
     it 'returns an error response if the user isnt signed in' do
       response =
-        described_class.new(object: nil, field: nil, context: {}).resolve(
-          id: account.id
-        )
+        described_class
+          .new(object: nil, field: nil, context: {})
+          .resolve(id: account.id)
       expect(response.account).to be_nil
       expect(response.errors).to eq [
            { path: %w[attributes user], message: 'must be signed in' }
@@ -63,7 +63,11 @@ describe Mutations::EditAccount do
         expect(ActivityEvent).to receive(:create).with(
           event: Activity::Accounts::BillReserveChanged::EVENT,
           user: partner,
-          meta: { id: account.id, async: true }
+          meta: {
+            id: account.id,
+            async: true,
+            responsible_id: user.id
+          }
         )
         subject.resolve(id: account.id, bill_reserve_target_in_cents: 300)
       end
@@ -77,8 +81,7 @@ describe Mutations::EditAccount do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation editAccount($input: EditAccountInput!) {
         editAccount(input: $input) {
           account {
@@ -87,12 +90,16 @@ describe Mutations::EditAccount do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { id: account.id } }, context: ctx
+        variables: {
+          input: {
+            id: account.id
+          }
+        },
+        context: ctx
       )
     end
 

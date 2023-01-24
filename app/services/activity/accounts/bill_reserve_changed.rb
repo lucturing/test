@@ -9,6 +9,10 @@ module Activity
         @account ||= user.accounts.find_by(id: meta['id'])
       end
 
+      def whos_responsible
+        @whos_responsible = User.find_by(id: meta['responsible_id'])
+      end
+
       def available_to_spend
         @available_to_spend ||= account.balances.available_checking_balance
       end
@@ -22,7 +26,7 @@ module Activity
            )
           body =
             "#{
-              user.partner&.first_name || 'Your partner'
+              whos_responsible&.first_name || 'Your partner'
             } turned on bill reserve."
           alert =
             Alert.create(

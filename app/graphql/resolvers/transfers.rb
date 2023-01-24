@@ -19,7 +19,7 @@ module Resolvers
     )
       return ::Transfer.none unless current_user
 
-      user_ids = [current_user.id, current_user.partner&.id].compact
+      user_ids = current_user.me_and_partners.map(&:id)
       base =
         if obj_type && obj_id
           ::Transfer

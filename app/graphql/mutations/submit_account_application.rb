@@ -45,7 +45,8 @@ module Mutations
 
       # if the user doesnt have a TP id, fail out
       unless current_user.last_person_application&.external_id &&
-               current_user.partner.last_person_application&.external_id
+               current_user.onboarding_partner.last_person_application
+                 &.external_id
         log_event(
           name: 'account-app-submission-failed',
           source: 'Mutations::SubmitAccountApplication',
@@ -70,11 +71,11 @@ module Mutations
         )
       end
 
-      if current_user.created_at < current_user.partner.created_at
+      if current_user.created_at < current_user.onboarding_partner.created_at
         user = current_user
-        partner = current_user.partner
+        partner = current_user.onboarding_partner
       else
-        user = current_user.partner
+        user = current_user.onboarding_partner
         partner = current_user
       end
       submitter =
@@ -96,12 +97,13 @@ module Mutations
           }
         )
         user.update(
-          completed_onboarding_at: Time.now.utc,
+          completed_onboarding_at: Time.current,
           onboarding_status: User::ONBOARDING_STATUSES[:completed]
         )
         partner.update(
           completed_onboarding_at:
-            current_user.partner.completed_onboarding_at || Time.now.utc,
+            current_user.onboarding_partner.completed_onboarding_at ||
+              Time.current,
           onboarding_status: User::ONBOARDING_STATUSES[:completed]
         )
 
@@ -115,12 +117,13 @@ module Mutations
       else
         # the application didnt save
         user.update(
-          completed_onboarding_at: Time.now.utc,
+          completed_onboarding_at: Time.current,
           onboarding_status: 'error'
         )
         partner.update(
           completed_onboarding_at:
-            current_user.partner.completed_onboarding_at || Time.now.utc,
+            current_user.onboarding_partner.completed_onboarding_at ||
+              Time.current,
           onboarding_status: 'error'
         )
         log_event(

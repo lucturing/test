@@ -6,7 +6,7 @@ module Activity
 
       def body
         partners = account.users.reject { |u| u.id == user.id }
-        "Zeta makes it easy to send #{multi_partner_name_string(partners)} a note."
+        "Zeta makes it easy to send #{partners.map(&:first_name).to_sentence} a note."
       end
 
       def process

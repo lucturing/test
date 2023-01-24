@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Resolvers::Goal do
   let!(:user) { create(:user, :with_account, :with_partner) }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let!(:goal) { create(:goal, account: user.main_account, creator: user) }
   let(:context) { { current_user: user } }
   let(:subject) do
@@ -14,9 +14,9 @@ describe Resolvers::Goal do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            id: goal.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(id: goal.id)
         ).to eq nil
       end
     end
@@ -30,8 +30,7 @@ describe Resolvers::Goal do
 
   describe 'integration' do
     let(:query_type) { 'currentUser' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query goal($id: ID!) {
           goal(id: $id) {
             id
@@ -49,7 +48,6 @@ describe Resolvers::Goal do
           }
         }
       GRAPHQL
-    end
 
     context 'goal type' do
       let(:response) do

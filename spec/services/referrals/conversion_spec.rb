@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Referrals::Conversion do
   let(:user) { create :user, :with_partner }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let(:token) { 'ABC123tokens-are-for-you-and-me' }
   let(:account) { nil }
   subject { described_class.new(user: user, token: token, account: account) }

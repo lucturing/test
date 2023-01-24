@@ -38,7 +38,7 @@ module Mutations
         )
       end
 
-      if current_user.partner
+      if current_user.onboarding_partner
         return(
           OpenStruct.new(
             partner: nil,

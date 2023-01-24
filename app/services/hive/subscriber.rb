@@ -46,7 +46,7 @@ module Hive
         user_id: user.pfm_user.id,
         first_name: user.first_name,
         relationship_type: user.relationships.active.first&.status,
-        partner_first_name: user.partner&.first_name,
+        partner_first_name: user.onboarding_partner&.first_name,
         source: 'jc',
         jc_up_sub: true,
         jc_team: account&.team&.name
@@ -137,14 +137,9 @@ module Hive
         end
 
       {
-        jc_account_opened:
-          user.accounts.order(:created_at).first&.created_at&.to_date&.iso8601,
+        jc_account_opened: user.accounts.minimum(:created_at)&.to_date&.iso8601,
         jc_app_started:
-          (user.partners.map(&:created_at) + [user.created_at])
-            .sort
-            .first
-            .to_date
-            &.iso8601,
+          user.me_and_partners.minimum(:created_at)&.to_date&.iso8601,
         jc_app_submitted: user.account_applications.first&.created_at,
         jc_approval_status: derived_approval
       }

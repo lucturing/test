@@ -129,7 +129,7 @@ describe Mutations::ClaimInvitation do
 
       it 'claims the invitation for the signed in user' do
         claimed_user = resolve[:user]
-        expect(claimed_user.partner.id).to eq user.id
+        expect(claimed_user.onboarding_partner.id).to eq user.id
         expect(claimed_user.id).to eq claimant.id
         expect(claimed_user.first_name).to eq claimant.first_name
         expect(claimed_user.last_name).to eq claimant.last_name
@@ -163,9 +163,9 @@ describe Mutations::ClaimInvitation do
       end
 
       it 'associates the new user with the inviter' do
-        expect(user.partner).to eq nil
+        expect(user.onboarding_partner).to eq nil
         resolve
-        expect(user.reload.partner).to_not eq nil
+        expect(user.reload.onboarding_partner).to_not eq nil
         expect(user.relationships.last.status).to eq 'married'
       end
 
@@ -188,7 +188,7 @@ describe Mutations::ClaimInvitation do
 
       it 'returns the expected response' do
         response = resolve
-        expect(response[:user]).to eq user.reload.partner
+        expect(response[:user]).to eq user.reload.onboarding_partner
         expect(response[:errors]).to eq []
         expect(response[:auth_token]).to_not eq nil
       end
@@ -216,9 +216,9 @@ describe Mutations::ClaimInvitation do
         end
         it 'stores the users device UUID' do
           expect { resolve }.to(
-            change { user.reload.partner&.device_registrations&.last }.to(
-              an_object_having_attributes(duuid: 'new_duuid')
-            )
+            change do
+              user.reload.onboarding_partner&.device_registrations&.last
+            end.to(an_object_having_attributes(duuid: 'new_duuid'))
           )
         end
       end
@@ -244,9 +244,9 @@ describe Mutations::ClaimInvitation do
       end
 
       it 'associates the new user with the inviter' do
-        expect(user.partner).to eq nil
+        expect(user.onboarding_partner).to eq nil
         resolve
-        expect(user.reload.partner).to_not eq nil
+        expect(user.reload.onboarding_partner).to_not eq nil
         expect(user.relationships.last.status).to eq 'married'
       end
 
@@ -269,7 +269,7 @@ describe Mutations::ClaimInvitation do
 
       it 'returns the expected response' do
         response = resolve
-        expect(response[:user]).to eq user.reload.partner
+        expect(response[:user]).to eq user.reload.onboarding_partner
         expect(response[:errors]).to eq []
         expect(response[:auth_token]).to_not eq nil
         expect(response[:temp_pass]).to eq nil
@@ -291,7 +291,7 @@ describe Mutations::ClaimInvitation do
 
         it 'stores the users device UUID' do
           expect { resolve }.to(
-            change { user.reload.partner&.device_registrations&.last }.to(
+            change { user.reload.onboarding_partner&.device_registrations&.last }.to(
               an_object_having_attributes(duuid: 'new_duuid')
             )
           )
@@ -300,7 +300,7 @@ describe Mutations::ClaimInvitation do
         it 'stores the device_name and platform' do
           subject.resolve(**args.merge(params))
           expect(
-            user.partner.reload&.device_registrations.last
+            user.onboarding_partner.reload&.device_registrations.last
           ).to have_attributes(
             platform: params[:os_platform],
             device_name: params[:device_name]

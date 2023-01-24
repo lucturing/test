@@ -64,7 +64,11 @@ RSpec.describe Transfers::DigestAssigner do
            ]
 
         expect(
-          user.partner.payment_digests.flat_map(&:payments).map(&:to_h)
+          user
+            .onboarding_partner
+            .payment_digests
+            .flat_map(&:payments)
+            .map(&:to_h)
         ).to eq [Payment.new(payment: transfer).to_h]
       end
 

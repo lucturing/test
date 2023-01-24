@@ -7,7 +7,8 @@ module Activity
 
       def process
         title = 'Happy Valentines Day ❤️'
-        body = "Send #{user.partner&.first_name || 'your partner'} some love."
+        body =
+          "Send #{user.partners.present? ? user.partners.map(&:first_name).to_sentence : 'your partner'} some love."
 
         PushNotifications::Creator.new(
           user: user,

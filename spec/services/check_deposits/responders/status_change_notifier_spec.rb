@@ -80,7 +80,7 @@ RSpec.describe CheckDeposits::Responders::StatusChangeNotifier do
               event: Activity::CheckDeposits::PartnerDepositReturned::EVENT
             )
             .pluck(:user_id)
-        ).to contain_exactly(user.partner.id)
+        ).to contain_exactly(user.onboarding_partner.id)
       end
     end
 
@@ -98,7 +98,7 @@ RSpec.describe CheckDeposits::Responders::StatusChangeNotifier do
           ActivityEvent
             .where(event: Activity::CheckDeposits::PartnerDepositError::EVENT)
             .pluck(:user_id)
-        ).to contain_exactly(user.partner.id)
+        ).to contain_exactly(user.onboarding_partner.id)
       end
       context 'the status moved to error but should not notify' do
         before { deposit.update(no_error_notify: true) }

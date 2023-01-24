@@ -116,7 +116,7 @@ RSpec.describe Activity::AccountApplications::Reminder do
       event.update(meta: { push_part: 'pt_4' })
       expect(
         subject.body
-      ).to eq "You and #{user.partner&.first_name || 'your partner'} are just steps away from managing your money as a team with Zeta."
+      ).to eq "You and #{user.onboarding_partner&.first_name || 'your partner'} are just steps away from managing your money as a team with Zeta."
     end
   end
 

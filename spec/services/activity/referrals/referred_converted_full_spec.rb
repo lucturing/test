@@ -4,7 +4,7 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Referrals::ReferredConvertedFull do
   let(:referrer) { create :user }
   let(:user) { create :user, :with_partner, :with_account }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let(:account) { user.accounts.first }
   let(:account_team) { account.team }
 

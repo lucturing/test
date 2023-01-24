@@ -1,5 +1,6 @@
 class MessageMailer < ApplicationMailer
   include RouteHelper
+  include ApplicationHelper
 
   def message_digest(digest:)
     @user = digest.user
@@ -13,10 +14,12 @@ class MessageMailer < ApplicationMailer
       mailer: 'message_digest'
     )
     headers['X-MC-Tags'] = 'message-digest'
+    @senders = digest.comments.where.not(creator_id: @user.id).map(&:creator)
     mail(
       to: digest.user.delivery_email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: "New message from #{@user.partner&.first_name || 'your partner'}"
+      subject:
+        "New message from #{@senders.present? ? @senders.map(&:first_name).to_sentence(last_word_connector: ' & ') : 'your partner'}"
     )
   end
 

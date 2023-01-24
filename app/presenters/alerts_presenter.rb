@@ -114,10 +114,6 @@ class AlertsPresenter
       ).access_permitted?
   end
 
-  def partner_name
-    user.partner&.first_name || 'Your partner'
-  end
-
   def scoped_alerts
     return @scoped_alerts if @scoped_alerts
 

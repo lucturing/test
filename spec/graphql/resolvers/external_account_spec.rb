@@ -20,7 +20,7 @@ describe Resolvers::ExternalAccount do
   let!(:partner_external_account) do
     create(
       :external_account,
-      creator: user.partner,
+      creator: user.onboarding_partner,
       name: 'Card of Greater Power',
       balance_in_cents: 100_000,
       next_payment_due_date: due_date

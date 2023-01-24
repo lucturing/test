@@ -36,16 +36,20 @@ module Transfers
           processed_at: Time.now.utc,
           transaction_appeared_at: Time.now.utc
         )
-        if transfer.creator.partner
-          ActivityEvent.create(
-            event: Activity::Transfers::BookProcessed::EVENT,
-            user: transfer.creator.partner,
-            meta: {
-              id: transfer.id,
-              async: true
-            }
-          )
-        end
+        transfer
+          .account
+          .owners
+          .where.not(id: transfer.creator_id)
+          .map do |partner|
+            ActivityEvent.create(
+              event: Activity::Transfers::BookProcessed::EVENT,
+              user: partner,
+              meta: {
+                id: transfer.id,
+                async: true
+              }
+            )
+          end
         transfer
       end
 

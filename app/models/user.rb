@@ -394,27 +394,29 @@ class User < ApplicationRecord
     Relationship.where('user_ids @> ?', "{#{id}}")
   end
 
-  # for multi partner support
+  def me_and_partners
+    @me_and_partners ||= User.where(id: partner_ids + [id])
+  end
+
   def partners
-    return User.none unless relationships.active.last
-    User.where(id: partner_ids)
+    @partners ||= User.where(id: partner_ids)
   end
 
   def partner_ids
-    all_relationship_user_ids - [id.to_s]
+    @partner_ids ||=
+      teams
+        .joins(:members)
+        .where.not(users: { id: id })
+        .distinct('users.id')
+        .pluck('users.id')
   end
 
-  def all_relationship_user_ids
-    relationships
-      .active
-      .select('DISTINCT unnest(user_ids) AS user_id')
-      .map(&:user_id)
-  end
-
-  # most recent, single active partner
-  def partner
+  # To be used in onboarding APIs to reference the 'partner' a user is onboarding with
+  def onboarding_partner
+    return @onboarding_partner if @onboarding_partner
     return nil unless relationships.active.first
-    User.find_by(id: relationships.active.first.user_ids - [id.to_s])
+    @onboarding_partner =
+      User.find_by(id: relationships.active.first.user_ids - [id.to_s])
   end
 
   def initialize_identity
@@ -532,6 +534,8 @@ class User < ApplicationRecord
     end
   end
 
+  # @todo - this should be refactored out. makes some bad assumptions
+  # in the zetaverse
   def cards_delivery_address_obj
     @cards_delivery_address_obj ||=
       if profile.mailing_street_address_1.present?
@@ -542,13 +546,14 @@ class User < ApplicationRecord
           state: profile.mailing_state,
           zipcode: profile.mailing_zipcode
         )
-      elsif partner && partner.profile.mailing_street_address_1.present?
+      elsif onboarding_partner &&
+            onboarding_partner.profile.mailing_street_address_1.present?
         OpenStruct.new(
-          street_address_1: partner.profile.mailing_street_address_1,
-          street_address_2: partner.profile.mailing_street_address_2,
-          city: partner.profile.mailing_city,
-          state: partner.profile.mailing_state,
-          zipcode: partner.profile.mailing_zipcode
+          street_address_1: onboarding_partner.profile.mailing_street_address_1,
+          street_address_2: onboarding_partner.profile.mailing_street_address_2,
+          city: onboarding_partner.profile.mailing_city,
+          state: onboarding_partner.profile.mailing_state,
+          zipcode: onboarding_partner.profile.mailing_zipcode
         )
       else
         OpenStruct.new(

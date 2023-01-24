@@ -46,7 +46,9 @@ describe Resolvers::Teams do
   describe 'integration' do
     let!(:user) { create :user, :with_partner }
     let(:fbo_account) do
-      create :account, bank_client: 'fbo', owners: [user, user.partner]
+      create :account,
+             bank_client: 'fbo',
+             owners: [user, user.onboarding_partner]
     end
     let(:miser_account) { create :account, :miser, owners: [user] }
     let!(:team) { fbo_account.team }
@@ -97,7 +99,7 @@ describe Resolvers::Teams do
         'groupType' => 'couple',
         'members' => [
           { 'firstName' => user.first_name },
-          { 'firstName' => user.partner.first_name }
+          { 'firstName' => user.onboarding_partner.first_name }
         ],
         'bankClient' => 'fbo',
         'accounts' => [

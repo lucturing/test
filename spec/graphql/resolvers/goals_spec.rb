@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Resolvers::Goals do
   let!(:user) { create(:user, :with_partner, :with_account) }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let!(:goal) do
     create(:goal, emoji: '🌺', account: user.main_account, creator: user)
   end

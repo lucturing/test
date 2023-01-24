@@ -4,7 +4,7 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Referrals::ReferrerConvertedFull do
   let(:user) { create :user, :with_account }
   let(:referred) { create :user, :with_partner, :with_account }
-  let(:partner) { referred.partner }
+  let(:partner) { referred.onboarding_partner }
   let(:account) { referred.accounts.first }
   let!(:account_team) { user.accounts.first.team }
   let(:offer) do
@@ -45,7 +45,7 @@ RSpec.describe Activity::Referrals::ReferrerConvertedFull do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:title) do
-        "Woohoo! #{referred.first_name} & #{referred.partner.first_name} are set up on Zeta."
+        "Woohoo! #{referred.first_name} & #{referred.onboarding_partner.first_name} are set up on Zeta."
       end
       let(:body) do
         'Look out for a $99 referral bonus - landing in your account within a week 💸'
@@ -56,7 +56,7 @@ RSpec.describe Activity::Referrals::ReferrerConvertedFull do
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) do
-        "Woohoo! #{referred.first_name} & #{referred.partner.first_name} are set up on Zeta."
+        "Woohoo! #{referred.first_name} & #{referred.onboarding_partner.first_name} are set up on Zeta."
       end
       let(:body) do
         'Look out for a $99 referral bonus - landing in your account within a week 💸'

@@ -51,7 +51,7 @@ RSpec.describe Conversation, type: :model do
 
   describe 'validations' do
     let(:user) { create :user, :with_partner }
-    let(:partner) { user.partners.first }
+    let(:partner) { user.onboarding_partner }
     let!(:joint_team) { create :team, members: [user, partner] }
     let!(:solo_team) { create :team, members: [user] }
 

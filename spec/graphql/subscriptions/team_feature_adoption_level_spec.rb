@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Subscriptions::TeamFeatureAdoptionLevel do
   let!(:user) { create :user, :with_partner }
-  let(:partner) { user.partner }
+  let(:partner) { user.onboarding_partner }
   let!(:account) { create(:account, owners: [user, partner]) }
   let(:team) { create :team, members: [user, partner], accounts: [account] }
   let(:context) { { current_user: user } }
