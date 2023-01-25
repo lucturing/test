@@ -55,7 +55,7 @@ module Bills
           amount_basis: data.amount_basis.presence,
           name: data.name&.squish.presence,
           autopay: data.autopay,
-          from: from.presence,
+          from: bill.account, # default value to pass autopay validations
           reserve_mode: data.reserve_mode,
           autopay_enabled_at: data.autopay ? Time.current : nil,
           counterparty: Counterparty.find_by(id: data.counterparty_id),
@@ -71,6 +71,13 @@ module Bills
       return bill.reload unless errors.empty?
 
       if bill.save
+        # Reload to ensure BillReserve is loaded
+        if bill.reload.manual_reserve?
+          bill.update(from: bill.bill_reserve)
+        else
+          bill.update(from: bill.account)
+        end
+
         if autopay_changing || amount_changing || amount_basis_changing
           bill.reissue_upcoming_payments(user: user)
         elsif schedule_changing
