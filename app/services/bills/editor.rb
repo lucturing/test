@@ -19,16 +19,6 @@ module Bills
     end
 
     def process
-      from =
-        if data.from_id.present? && data.from_type.present?
-          case data.from_type
-          when 'Account'
-            user.accounts.find_by(id: data.from_id)
-          when 'Goal'
-            user.goals.find_by(id: data.from_id)
-          end
-        end
-
       amount_changing =
         data.amount_in_cents != nil &&
           bill.amount_in_cents != data.amount_in_cents
