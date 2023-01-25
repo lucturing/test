@@ -11,8 +11,10 @@ module Bills
     def process(count: 0)
       RedisMutex.with_lock("#{self.class.name}.process.#{bill.id}") do
         if bill.reload.smart_reserve?
+          bill.update(from: bill.account) if bill.autopay?
           disable_bill_reserve_subaccount
         elsif bill.manual_reserve?
+          bill.update(from: bill.bill_reserve) if bill.autopay?
           enable_bill_reserve_subaccount
         end
 
