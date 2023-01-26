@@ -47,7 +47,6 @@ describe Resolvers::InfoChangeRequest do
           updatedAt
           status
           user { id }
-          approvedBy { id }
           assets { id }
           conversation { id }
           streetAddress1
@@ -74,9 +73,6 @@ describe Resolvers::InfoChangeRequest do
         'status' => change_request.status,
         'user' => {
           'id' => change_request.user.id.to_s
-        },
-        'approvedBy' => {
-          'id' => change_request.approved_by.id.to_s
         },
         'assets' => change_request.assets.map { |a| { 'id' => a.id.to_s } },
         'conversation' => {

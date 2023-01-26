@@ -117,6 +117,8 @@ class Types::QueryType < Types::BaseObject
   field :admin_features, resolver: Resolvers::Admin::Features
   field :admin_goals, resolver: Resolvers::Admin::Goals
   field :admin_goal, resolver: Resolvers::Admin::Goal
+  field :admin_info_change_request,
+        resolver: Resolvers::Admin::InfoChangeRequest
   field :admin_info_change_requests,
         resolver: Resolvers::Admin::InfoChangeRequests
   field :admin_internal_adjustment,

@@ -46,4 +46,9 @@ class InfoChangeRequest < ApplicationRecord
   has_many :assets, as: :parent
   has_one :conversation, as: :source
   scope :incomplete, -> { pending.or(submitted) }
+  def completed_on
+    if status.in?(%w[approved applied denied])
+      return approved_at.presence || updated_at
+    end
+  end
 end

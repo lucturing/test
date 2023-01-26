@@ -8,7 +8,6 @@ module Types
 
     field :status, String, null: true
     field :user, Types::UserType, null: true
-    field :approved_by, Types::AdminType, null: true
     field :assets, [Types::AssetType], null: true
     field :conversation, Types::ConversationType, null: true
     field :apply_to, [String], null: true

@@ -39,15 +39,17 @@ describe Resolvers::Admin::InfoChangeRequests do
   describe 'integration' do
     let!(:change_request) do
       create :info_change_request,
+             :approved,
              user: user,
              conversation: create(:conversation),
              assets: create_list(:asset, 1),
-             approved_by: admin
+             approved_by: admin,
+             approved_at: Time.current
     end
 
     let(:query_string) { <<-GRAPHQL }
-      query adminInfoChangeRequests {
-        adminInfoChangeRequests(status: "pending") {
+      query adminInfoChangeRequests($status: String) {
+        adminInfoChangeRequests(status: $status) {
           page
           status
           pageCount
@@ -55,6 +57,7 @@ describe Resolvers::Admin::InfoChangeRequests do
             id
             createdAt
             updatedAt
+            completedOn
             status
             user { id }
             approvedBy { id }
@@ -75,7 +78,9 @@ describe Resolvers::Admin::InfoChangeRequests do
       }
     GRAPHQL
 
-    let(:response) { query(query_string, variables: {}, context: ctx) }
+    let(:response) do
+      query(query_string, variables: { status: 'approved' }, context: ctx)
+    end
 
     it 'should return the expected response' do
       expect(
@@ -85,6 +90,7 @@ describe Resolvers::Admin::InfoChangeRequests do
           'id' => change_request.id.to_s,
           'createdAt' => change_request.created_at.iso8601,
           'updatedAt' => change_request.updated_at.iso8601,
+          'completedOn' => change_request.approved_at.to_date.iso8601,
           'status' => change_request.status,
           'user' => {
             'id' => change_request.user.id.to_s
