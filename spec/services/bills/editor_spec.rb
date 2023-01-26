@@ -38,6 +38,32 @@ RSpec.describe Bills::Editor do
       end
     end
 
+    context 'when updating reserve mode' do
+      it 'sets the from object to the bills account when smart' do
+        expect do
+          described_class.new(
+            bill: bill,
+            data: {
+              reserve_mode: 'smart'
+            },
+            user: user
+          ).process
+        end.to(change { bill.reload.from }.to(account))
+      end
+
+      it 'sets the from object to the bills subaccount when manual/flex' do
+        expect do
+          described_class.new(
+            bill: bill,
+            data: {
+              reserve_mode: 'manual'
+            },
+            user: user
+          ).process
+        end.to(change { bill.reload.from }.to(a_kind_of(BillReserve)))
+      end
+    end
+
     context 'when updating the day one of a monthly bill' do
       let(:today) { Date.parse('2023-02-01') }
       let(:data) { { day_one: 31 } }
