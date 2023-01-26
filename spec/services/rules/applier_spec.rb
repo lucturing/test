@@ -68,12 +68,12 @@ RSpec.describe Rules::Applier do
         )
       end
       context 'credit tx' do
-        it 'applies a credit transaction to the goal and adjusts balance' do
+        it 'doesnt apply a credit transaction to the goal' do
           expect(tx.goal_id).to eq nil
           expect(goal.balance_in_cents).to eq 0
           subject.process
-          expect(tx.reload.goal_id).to eq goal.id
-          expect(goal.reload.balance_in_cents).to eq 1234
+          expect(tx.reload.goal_id).to eq nil
+          expect(goal.reload.balance_in_cents).to eq 0
         end
       end
 

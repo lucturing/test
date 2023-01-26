@@ -121,7 +121,7 @@ module Rules
 
     def apply_to_subaccount(subaccount_id:)
       if tx.subaccount_id || tx.bill_payment_id || tx.spend_from_editor_id ||
-           tx.amount_in_cents == 0
+           tx.amount_in_cents >= 0
         return false
       end
       subaccount =
