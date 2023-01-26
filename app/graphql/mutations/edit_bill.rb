@@ -39,12 +39,12 @@ module Mutations
              ID,
              required: false,
              description:
-               'The ID of the account or subaccount to issue autopay payments from'
+               '[DEPRECATED] The ID of the account or subaccount to issue autopay payments from'
     argument :from_type,
              String,
              required: false,
              description:
-               'The type of the account or subaccount to issue autopay payments from'
+               '[DEPRECATED] The type of the account or subaccount to issue autopay payments from'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true

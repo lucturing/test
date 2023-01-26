@@ -371,7 +371,9 @@ RSpec.describe Engagement::UserCalculator do
     end
 
     context 'for a user with transactions this month' do
-      let(:bill) { create :bill, account: account, creator: user }
+      let(:bill) do
+        create :bill, :skip_payment_creation, account: account, creator: user
+      end
       let(:flex_bill) do
         create :bill, reserve_mode: 'manual', account: account, creator: user
       end
