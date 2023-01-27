@@ -164,6 +164,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::EditEnabledBankFeatures
   field :admin_edit_enabled_user_feature,
         mutation: Mutations::Admin::EditEnabledUserFeature
+  field :admin_edit_info_change_request,
+        mutation: Mutations::Admin::EditInfoChangeRequest
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer
