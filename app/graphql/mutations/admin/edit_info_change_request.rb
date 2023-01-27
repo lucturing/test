@@ -19,7 +19,7 @@ module Mutations
       argument :mailing_zipcode, String, required: false
       argument :apply_to, [String], required: false
 
-      field :info_change_request, Types::InfoChangeRequestType, null: true
+      field :info_change_request, Types::AdminInfoChangeRequestType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
