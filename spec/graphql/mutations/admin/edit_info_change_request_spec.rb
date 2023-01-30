@@ -32,7 +32,8 @@ describe Mutations::Admin::EditInfoChangeRequest do
       city: 'Windchime ',
       state: 'FL',
       zipcode: '12345',
-      apply_to: %w[legal mailing]
+      apply_to: %w[legal mailing],
+      status: 'denied'
     }
   end
 
@@ -56,6 +57,24 @@ describe Mutations::Admin::EditInfoChangeRequest do
           info_change_request: a_kind_of(::InfoChangeRequest),
           errors: []
         )
+      end
+
+      context 'approval' do
+        let(:params) { { id: existing_req.id, status: 'approved' } }
+
+        it 'updates the correct fields' do
+          expect { subject.resolve(**params) }.to(
+            change do
+                [
+                  existing_req.reload.status,
+                  existing_req.approved_by,
+                  existing_req.completed_on
+                ]
+              end
+              .from(['pending', nil, nil])
+              .to(['approved', a_kind_of(Admin), a_kind_of(Time)])
+          )
+        end
       end
 
       context 'invalid address' do

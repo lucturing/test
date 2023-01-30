@@ -32,11 +32,12 @@
 #  index_info_change_requests_on_user_id         (user_id)
 #
 class InfoChangeRequest < ApplicationRecord
+  LEGAL = 'legal'
+  MAILING = 'mailing'
   enum status: {
          pending: 'pending', # default state. May be abandoned
          submitted: 'submitted', # user has uploaded at least one supporting doc/asset
-         approved: 'approved', # admin has marked this request approved
-         applied: 'applied', # system has made profile updates
+         approved: 'approved', # admin has approved; system has made profile updates
          denied: 'denied' # admin has decided this is not approvable
        }
 
@@ -46,9 +47,45 @@ class InfoChangeRequest < ApplicationRecord
   has_many :assets, as: :parent
   has_one :conversation, as: :source
   scope :incomplete, -> { pending.or(submitted) }
+
+  def incomplete?
+    pending? || submitted?
+  end
+
+  def legal_address
+    Address::Domestic.new(
+      city: city,
+      postal_code: zipcode,
+      state: state,
+      street_line_1: street_address_1,
+      street_line_2: street_address_2
+    )
+  end
+
+  def mailing_address
+    Address::Domestic.new(
+      city: mailing_city,
+      postal_code: mailing_zipcode,
+      state: mailing_state,
+      street_line_1: mailing_street_address_1,
+      street_line_2: mailing_street_address_2
+    )
+  end
+
   def completed_on
-    if status.in?(%w[approved applied denied])
-      return approved_at.presence || updated_at
+    return approved_at.presence || updated_at if status.in?(%w[approved denied])
+  end
+
+  def mark_complete(status: 'approved', completed_by: nil)
+    case status
+    when 'approved'
+      update(
+        status: status,
+        approved_at: Time.current,
+        approved_by: completed_by
+      )
+    when 'denied'
+      update(status: status, approved_at: nil, approved_by: nil)
     end
   end
 end

@@ -18,6 +18,7 @@ module Mutations
       argument :mailing_state, String, required: false
       argument :mailing_zipcode, String, required: false
       argument :apply_to, [String], required: false
+      argument :status, String, required: false
 
       field :info_change_request, Types::AdminInfoChangeRequestType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -34,7 +35,8 @@ module Mutations
         mailing_street_address_1: nil,
         mailing_street_address_2: nil,
         mailing_zipcode: nil,
-        apply_to: nil
+        apply_to: nil,
+        status: nil
       )
         unless current_admin.present?
           return(
@@ -54,6 +56,20 @@ module Mutations
                 error_response(
                   'id',
                   'Could not locate this information change request. Please create a new one.'
+                )
+              ]
+            )
+          )
+        end
+
+        unless change_request.incomplete?
+          return(
+            OpenStruct.new(
+              info_change_request: nil,
+              errors: [
+                error_response(
+                  'id',
+                  'This change request is completed and cannot be changed. Please make changes directly on the users profile'
                 )
               ]
             )
@@ -89,6 +105,45 @@ module Mutations
                 end
             )
           )
+        end
+
+        if status.present?
+          case status
+          when ::InfoChangeRequest.statuses[:approved]
+            applier =
+              ::ChangeRequests::Applier.new(
+                request: change_request,
+                approved_by: current_admin
+              )
+
+            unless applier.process
+              return(
+                OpenStruct.new(
+                  info_change_request: nil,
+                  errors: [
+                    error_response(
+                      'id',
+                      "Sorry, we're having trouble updating this change request. Please try again."
+                    )
+                  ]
+                )
+              )
+            end
+          else
+            unless change_request.update(status: status)
+              return(
+                OpenStruct.new(
+                  info_change_request: nil,
+                  errors: [
+                    error_response(
+                      'id',
+                      "Sorry, we're having trouble updating this change request. Please try again."
+                    )
+                  ]
+                )
+              )
+            end
+          end
         end
 
         if change_request.update(
