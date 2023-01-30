@@ -31,6 +31,8 @@ module Mutations
         )
       end
 
+      tax_filing.update(user_touched: true)
+
       OpenStruct.new(tax_filing: tax_filing.reload, errors: [])
     end
   end

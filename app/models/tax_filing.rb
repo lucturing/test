@@ -21,6 +21,7 @@
 #  state_return_status          :string
 #  state_tax_liability          :integer
 #  status                       :string           default("NOT_STARTED")
+#  user_touched                 :boolean          default(FALSE), not null
 #  year                         :integer          not null
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
