@@ -1,0 +1,46 @@
+# == Schema Information
+#
+# Table name: tax_filings
+#
+#  id                           :bigint           not null, primary key
+#  billed_at                    :datetime
+#  billing_status               :string
+#  federal_return_status        :string
+#  federal_tax_liability        :integer
+#  filing_cancelled_at          :datetime
+#  filing_completed_at          :datetime
+#  filing_started_at            :datetime
+#  filing_submitted_at          :datetime
+#  filing_type                  :string
+#  last_federal_submission_date :date
+#  last_state_submission_date   :date
+#  only_filing_federal          :boolean
+#  raw_data                     :jsonb            not null
+#  state_filed_in               :string
+#  state_return_status          :string
+#  state_tax_liability          :integer
+#  status                       :string           default("NOT_STARTED")
+#  year                         :integer          not null
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  parent_id                    :bigint
+#  user_id                      :bigint           not null
+#
+# Indexes
+#
+#  index_tax_filings_on_billing_status    (billing_status)
+#  index_tax_filings_on_parent_id         (parent_id)
+#  index_tax_filings_on_status            (status)
+#  index_tax_filings_on_user_id           (user_id)
+#  index_tax_filings_on_user_id_and_year  (user_id,year) UNIQUE
+#  index_tax_filings_on_year              (year)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
+FactoryBot.define do
+  factory :tax_filing do
+    year { Date.today.year - 1 }
+  end
+end

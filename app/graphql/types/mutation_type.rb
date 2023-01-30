@@ -24,6 +24,7 @@ class Types::MutationType < Types::BaseObject
   field :create_pin, mutation: Mutations::CreatePin
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
   field :create_rule, mutation: Mutations::CreateRule
+  field :create_tax_filing, mutation: Mutations::CreateTaxFiling
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_tx_report, mutation: Mutations::CreateTxReport
   field :create_transfer, mutation: Mutations::CreateTransfer

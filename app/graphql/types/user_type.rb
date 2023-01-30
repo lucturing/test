@@ -131,5 +131,8 @@ module Types
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
     field :universal_id, String, null: true
     field :active_product_tests, [Types::ProductTestAssignmentType], null: true
+    field :tax_filings, [Types::TaxFilingType], null: true
+    field :current_tax_filing, Types::TaxFilingType, null: true
+    field :current_tax_eligibility, String, null: true
   end
 end

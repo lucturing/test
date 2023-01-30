@@ -265,6 +265,24 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Users::PartnerSendNote
     end
 
+    it 'has the correct processor for taxes_plus_completed' do
+      expect(
+        Activity::Manager::PROCESSORS[:taxes_plus_completed]
+      ).to eq Activity::TaxesPlus::Completed
+    end
+
+    it 'has the correct processor for taxes_plus_rejected' do
+      expect(
+        Activity::Manager::PROCESSORS[:taxes_plus_rejected]
+      ).to eq Activity::TaxesPlus::Rejected
+    end
+
+    it 'has the correct processor for taxes_plus_billing_failed' do
+      expect(
+        Activity::Manager::PROCESSORS[:taxes_plus_billing_failed]
+      ).to eq Activity::TaxesPlus::BillingFailed
+    end
+
     it 'has the correct processor for transfer_errored' do
       expect(
         Activity::Manager::PROCESSORS[:transfer_errored]

@@ -50,7 +50,8 @@ class InternalAdjustment < ApplicationRecord
         Fee::WIRE_KEY,
         Fee::WIRE_RETURN_KEY,
         Fee::OUT_OF_NETWORK_ATM_KEY,
-        Fee::OUT_OF_NETWORK_ATM_RETURN_KEY
+        Fee::OUT_OF_NETWORK_ATM_RETURN_KEY,
+        Fee::PREMIUM_TAXES_FEE
       ]
     ).map(&:freeze)
 

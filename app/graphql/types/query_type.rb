@@ -37,6 +37,7 @@ class Types::QueryType < Types::BaseObject
   field :current_user, resolver: Resolvers::CurrentUser, null: true
   field :external_account, resolver: Resolvers::ExternalAccount, null: true
   field :fbo_migration, resolver: Resolvers::FboMigration, null: true
+  field :fees, resolver: Resolvers::Fees, null: true
   field :funding_options, resolver: Resolvers::FundingOptions, null: true
   field :goal, resolver: Resolvers::Goal, null: true
   field :goals, resolver: Resolvers::Goals, null: true

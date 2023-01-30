@@ -60,6 +60,7 @@ RSpec.describe InternalAdjustment, type: :model do
                     marketing_promo
                     out_of_network_atm_fee
                     out_of_network_atm_fee_return
+                    premium_taxes_fee
                   ]
     end
   end

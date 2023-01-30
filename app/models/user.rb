@@ -150,6 +150,7 @@ class User < ApplicationRecord
            through: :enabled_user_feature_accesses,
            source: :user_feature
   has_many :app_review_requests
+  has_many :tax_filings
 
   %i[
     first_name
@@ -692,5 +693,13 @@ class User < ApplicationRecord
 
     # Returns true if the user is likely (in our estimation) to leave a good review
     engagement_profile.present? && engagement_profile.likely_happy_camper?
+  end
+
+  def current_tax_filing
+    tax_filings.find_by(year: TaxFiling.current_filing_year)
+  end
+
+  def current_tax_eligibility
+    April::EligibilityChecker.new(user: self).status
   end
 end

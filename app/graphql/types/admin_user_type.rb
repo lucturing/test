@@ -148,5 +148,7 @@ module Types
     def has_bills
       @object.bills.present?
     end
+
+    field :tax_filings, [Types::TaxFilingType], null: true
   end
 end

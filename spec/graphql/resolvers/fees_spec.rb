@@ -1,0 +1,53 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::Fees do
+  let(:user) { create(:user) }
+  let(:subject) do
+    described_class.new(
+      object: nil,
+      context: {
+        current_user: user
+      },
+      field: nil
+    )
+  end
+
+  describe '#resolve' do
+    it 'returns the expected response' do
+      expect(subject.resolve).to match_array(
+        [
+          OpenStruct.new(id: 'wire_fee', amount_in_cents: 2000),
+          OpenStruct.new(id: 'premium_taxes_fee', amount_in_cents: 4999),
+          OpenStruct.new(id: 'out_of_network_atm_fee', amount_in_cents: 250)
+        ]
+      )
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) { <<-GRAPHQL }
+        query fees {
+          fees {
+            id
+            amountInCents
+          }
+        }
+      GRAPHQL
+
+    let(:response) do
+      query(query_string, variables: {}, context: { current_user: user })
+    end
+
+    it 'should return the expected response' do
+      r = response.data['fees']
+      expect(r).to match_array(
+        [
+          { 'id' => 'wire_fee', 'amountInCents' => 2000 },
+          { 'id' => 'premium_taxes_fee', 'amountInCents' => 4999 },
+          { 'id' => 'out_of_network_atm_fee', 'amountInCents' => 250 }
+        ]
+      )
+    end
+  end
+end

@@ -6,7 +6,7 @@ module Vault
 
     attr_reader :context
 
-    def initialize(context:)
+    def initialize(context: TP_FBO_KEY)
       @context = context
     end
 
@@ -39,6 +39,10 @@ module Vault
       @sardine_adapter ||= Adapters::SardineApi.adapter
     end
 
+    def april_adapter
+      @april_adapter ||= Adapters::AprilApi.adapter
+    end
+
     #################
     #     APIs      #
     #################
@@ -57,6 +61,15 @@ module Vault
 
     def apply_api
       @apply_api ||= Interfaces::Treasury::Apply.new(client: treasury_adapter)
+    end
+
+    def april_data_model_api
+      @april_data_model_api ||=
+        Interfaces::April::DataModel.new(client: april_adapter)
+    end
+
+    def april_list_api
+      @april_list_api ||= Interfaces::April::List.new(client: april_adapter)
     end
 
     def bill_counterparty_api

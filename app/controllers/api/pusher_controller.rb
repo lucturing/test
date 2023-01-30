@@ -56,6 +56,12 @@ class Api::PusherController < Api::BaseController
       return current_user.id.to_s == channel_name.gsub('private-comingUp-', '')
     end
 
+    if channel_name.include?('private-tax-filings-')
+      return(
+        current_user.id.to_s == channel_name.gsub('private-tax-filings-', '')
+      )
+    end
+
     return false
   end
 

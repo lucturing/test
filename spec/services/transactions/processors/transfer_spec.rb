@@ -196,6 +196,45 @@ RSpec.describe Transactions::Processors::Transfer do
       end
     end
 
+    context 'for fee adjustments' do
+      let(:internal_account) { create(:internal_account) }
+      let(:account) { create(:account) }
+      let(:ia) do
+        create(
+          :internal_adjustment,
+          from: internal_account,
+          to: account,
+          amount_in_cents: 49_99,
+          code: code
+        )
+      end
+
+      let(:xfer) do
+        create(
+          :transfer,
+          from: internal_account,
+          to: account,
+          creator: create(:user),
+          amount_in_cents: 25_00,
+          root_adjustment: ia
+        )
+      end
+
+      context 'Taxes+' do
+        let(:code) { Fee::PREMIUM_TAXES_FEE }
+
+        it 'categorizes appropriately' do
+          expect { subject.process }.to(
+            change { tx.category.name }.from('other expense').to('taxes')
+          )
+        end
+
+        it 'names appropriately' do
+          expect { subject.process }.to(change { tx.name }.to('Taxes+'))
+        end
+      end
+    end
+
     context 'for referral-related internal adjustments' do
       let(:internal_account) { create(:internal_account) }
       let(:account) { create(:account) }

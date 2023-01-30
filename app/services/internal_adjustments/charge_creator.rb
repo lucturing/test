@@ -1,10 +1,12 @@
 module InternalAdjustments
   class ChargeCreator
-    attr_reader :source, :creator, :ia, :errors
+    attr_reader :source, :creator, :ia, :errors, :billing_account, :ikey
 
-    def initialize(source:, creator: nil)
+    def initialize(source:, creator: nil, billing_account: nil, ikey: nil)
       @source = source
+      @billing_account = billing_account || source.account
       @creator = creator || Admin.system_account
+      @ikey = ikey || default_ikey
       @errors = []
     end
 
@@ -21,7 +23,17 @@ module InternalAdjustments
 
       return nil unless errors.empty?
 
-      if ia.save
+      saved =
+        begin
+          ia.save
+        rescue ActiveRecord::RecordNotUnique
+          @errors << {
+            field: 'idempotency_key',
+            error: 'Has already been used before'
+          }
+          false
+        end
+      if saved
         return ia
       else
         ia
@@ -44,6 +56,8 @@ module InternalAdjustments
           Fee::WIRE_KEY
         elsif source.is_a?(CardEvent) && source.is_out_of_network_atm?
           Fee::OUT_OF_NETWORK_ATM_KEY
+        elsif source.is_a?(TaxFiling) && source.successful?
+          Fee::PREMIUM_TAXES_FEE
         else
           nil
         end
@@ -53,7 +67,7 @@ module InternalAdjustments
       @ia ||=
         InternalAdjustment.new(
           source: source,
-          from: source.account,
+          from: billing_account,
           to: InternalAccount.fees_account,
           amount_in_cents: chargable_amount,
           creator: creator,
@@ -62,8 +76,8 @@ module InternalAdjustments
         )
     end
 
-    def ikey
-      @ikey ||= "#{type_code}-#{source.class}-#{source.id}"
+    def default_ikey
+      @default_ikey ||= "#{type_code}-#{source.class}-#{source.id}"
     end
   end
 end

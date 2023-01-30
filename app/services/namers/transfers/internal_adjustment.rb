@@ -40,9 +40,11 @@ module Namers
         elsif code == Fee::WIRE_RETURN_KEY
           'Zeta Wire Fee Return'
         elsif code == Fee::OUT_OF_NETWORK_ATM_KEY
-          'Out-of-network ATM fee'
+          'Out-of-network ATM Fee'
         elsif code == Fee::OUT_OF_NETWORK_ATM_RETURN_KEY
           'Out-of-network ATM Fee Return'
+        elsif code == Fee::PREMIUM_TAXES_FEE
+          'Taxes+'
         elsif to_type == 'Account'
           'Zeta Deposit'
         else

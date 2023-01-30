@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_01_17_151437) do
+ActiveRecord::Schema.define(version: 2023_01_20_170155) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2204,6 +2204,36 @@ ActiveRecord::Schema.define(version: 2023_01_17_151437) do
     t.index ["object_id", "object_type"], name: "index_system_logs_on_object_id_and_object_type"
   end
 
+  create_table "tax_filings", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "year", null: false
+    t.string "status", default: "NOT_STARTED"
+    t.string "filing_type"
+    t.string "state_return_status"
+    t.string "federal_return_status"
+    t.date "last_federal_submission_date"
+    t.date "last_state_submission_date"
+    t.string "state_filed_in"
+    t.datetime "filing_started_at"
+    t.datetime "filing_submitted_at"
+    t.datetime "filing_completed_at"
+    t.datetime "filing_cancelled_at"
+    t.bigint "parent_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.jsonb "raw_data", default: {}, null: false
+    t.datetime "billed_at"
+    t.string "billing_status"
+    t.integer "federal_tax_liability"
+    t.integer "state_tax_liability"
+    t.index ["billing_status"], name: "index_tax_filings_on_billing_status"
+    t.index ["parent_id"], name: "index_tax_filings_on_parent_id"
+    t.index ["status"], name: "index_tax_filings_on_status"
+    t.index ["user_id", "year"], name: "index_tax_filings_on_user_id_and_year", unique: true
+    t.index ["user_id"], name: "index_tax_filings_on_user_id"
+    t.index ["year"], name: "index_tax_filings_on_year"
+  end
+
   create_table "team_memberships", force: :cascade do |t|
     t.string "role", null: false
     t.bigint "user_id"
@@ -2630,6 +2660,7 @@ ActiveRecord::Schema.define(version: 2023_01_17_151437) do
   add_foreign_key "account_teams", "teams"
   add_foreign_key "monitoring_enrollments", "users"
   add_foreign_key "payment_digests", "users"
+  add_foreign_key "tax_filings", "users"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
