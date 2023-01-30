@@ -15,6 +15,7 @@ module April
              :fed_submission_date,
              :fed_tax_liability,
              :state_tax_liability,
+             :filing_state,
              :filing_state_taxes?,
              to: :parser
 
