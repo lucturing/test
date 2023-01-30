@@ -14,12 +14,21 @@ class MessageMailer < ApplicationMailer
       mailer: 'message_digest'
     )
     headers['X-MC-Tags'] = 'message-digest'
-    @senders = digest.comments.where.not(creator_id: @user.id).map(&:creator)
+    @senders =
+      digest
+        .comments
+        .where.not(creator: @user)
+        .map(&:creator)
+        .sort { |c| c.is_a?(Admin) ? 0 : 1 }
+        .map { |c| c.is_a?(Admin) ? 'Zeta Concierge' : c.first_name }
+        .uniq
+        .to_sentence(last_word_connector: ' & ')
+        .presence || 'your partner'
+
     mail(
       to: digest.user.delivery_email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject:
-        "New message from #{@senders.present? ? @senders.map(&:first_name).to_sentence(last_word_connector: ' & ') : 'your partner'}"
+      subject: "New message from #{@senders}"
     )
   end
 
