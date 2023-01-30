@@ -21,8 +21,14 @@ module April
 
     def initialize(tax_filing:)
       @tax_filing = tax_filing
-      @retriever = FilingDataRetriever.new(email: tax_filing.user.email)
-      @parser = FilingDataParser.new(data: retriever.filing_data)
+    end
+
+    def parser
+      @parser ||= FilingDataParser.new(data: retriever.filing_data)
+    end
+
+    def retriever
+      @retriever ||= FilingDataRetriever.new(email: tax_filing.user.email)
     end
 
     def process
@@ -30,7 +36,7 @@ module April
 
       # no need to update locked filings - the parent has all the data.
       return if tax_filing.locked?
-      raise SafeJobRetryError unless retriever.filing_data
+      raise SafeJobRetryError unless parser.data # in case nil from rate limiting
 
       tax_filing.update(
         raw_data: parser.data,
