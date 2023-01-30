@@ -30,11 +30,13 @@ module April
 
       # no need to update locked filings - the parent has all the data.
       return if tax_filing.locked?
+      raise SafeJobRetryError unless retriever.filing_data
 
       tax_filing.update(
         raw_data: parser.data,
         state_filed_in: filing_state,
-        filing_type: filing_status
+        filing_type: filing_status,
+        last_data_update_at: Time.current
       )
 
       unless TaxFiling::FILING_TYPES.include?(tax_filing.filing_type)

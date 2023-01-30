@@ -12,6 +12,7 @@
 #  filing_started_at            :datetime
 #  filing_submitted_at          :datetime
 #  filing_type                  :string
+#  last_data_update_at          :datetime
 #  last_federal_submission_date :date
 #  last_state_submission_date   :date
 #  only_filing_federal          :boolean
@@ -28,12 +29,13 @@
 #
 # Indexes
 #
-#  index_tax_filings_on_billing_status    (billing_status)
-#  index_tax_filings_on_parent_id         (parent_id)
-#  index_tax_filings_on_status            (status)
-#  index_tax_filings_on_user_id           (user_id)
-#  index_tax_filings_on_user_id_and_year  (user_id,year) UNIQUE
-#  index_tax_filings_on_year              (year)
+#  index_tax_filings_on_billing_status       (billing_status)
+#  index_tax_filings_on_last_data_update_at  (last_data_update_at)
+#  index_tax_filings_on_parent_id            (parent_id)
+#  index_tax_filings_on_status               (status)
+#  index_tax_filings_on_user_id              (user_id)
+#  index_tax_filings_on_user_id_and_year     (user_id,year) UNIQUE
+#  index_tax_filings_on_year                 (year)
 #
 # Foreign Keys
 #

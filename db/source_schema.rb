@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_01_20_170155) do
+ActiveRecord::Schema.define(version: 2023_01_30_224459) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -702,10 +702,10 @@ ActiveRecord::Schema.define(version: 2023_01_20_170155) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.string "primary_color"
-    t.string "secondary_color"
     t.boolean "eligible_joint", default: false
     t.boolean "eligible_individual", default: false
+    t.string "primary_color"
+    t.string "secondary_color"
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1240,6 +1240,7 @@ ActiveRecord::Schema.define(version: 2023_01_20_170155) do
     t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"
     t.index ["linked"], name: "index_external_accounts_on_linked"
     t.index ["plaid_access_token"], name: "index_external_accounts_on_plaid_access_token"
+    t.index ["plaid_id"], name: "index_external_accounts_on_plaid_id"
     t.index ["plaid_webhook_id"], name: "index_external_accounts_on_plaid_webhook_id"
   end
 
@@ -2226,7 +2227,10 @@ ActiveRecord::Schema.define(version: 2023_01_20_170155) do
     t.string "billing_status"
     t.integer "federal_tax_liability"
     t.integer "state_tax_liability"
+    t.boolean "only_filing_federal"
+    t.datetime "last_data_update_at"
     t.index ["billing_status"], name: "index_tax_filings_on_billing_status"
+    t.index ["last_data_update_at"], name: "index_tax_filings_on_last_data_update_at"
     t.index ["parent_id"], name: "index_tax_filings_on_parent_id"
     t.index ["status"], name: "index_tax_filings_on_status"
     t.index ["user_id", "year"], name: "index_tax_filings_on_user_id_and_year", unique: true
