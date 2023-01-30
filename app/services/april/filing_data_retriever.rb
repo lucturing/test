@@ -8,6 +8,8 @@ module April
 
     def filing_data
       return @filing_data if @filing_data
+      return nil unless data_model_upstream_id
+
       response =
         Vault::Client.new.april_data_model_api.post(
           email: email,
@@ -21,10 +23,9 @@ module April
       return @data_model_upstream_id if @data_model_upstream_id
 
       data_model_id = ''
-      Vault::Client
-        .new
-        .april_list_api
-        .get(email: email)
+      response = Vault::Client.new.april_list_api.get(email: email)
+      return nil unless response.data && response.data.apis
+      response
         .data
         .apis
         .each do |data_model|
