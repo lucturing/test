@@ -81,7 +81,7 @@ class TaxFiling < ApplicationRecord
   end
 
   def enqueue_updates
-    April::UpdaterJob.perform_later(id: id)
+    April::UpdaterJob.set(wait_until: 1.minute.from_now).perform_later(id: id)
   end
 
   def update_from_source
@@ -120,6 +120,8 @@ class TaxFiling < ApplicationRecord
   # find or create for all partners and make sure its unlocked.
   # @todo this breaks in zetaverse
   def handle_associated_filings
+    return unless filing_type # this is nil to start.
+
     partners = user.teams.map(&:members).flatten
     filings = []
     partners.map do |partner|
