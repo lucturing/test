@@ -59,6 +59,33 @@ describe Mutations::Admin::EditInfoChangeRequest do
         )
       end
 
+      context 'convo' do
+        let(:params) do
+          {
+            id: existing_req.id,
+            conversation_body: 'Hi i have questions',
+            conversation_subject: 'Your request'
+          }
+        end
+
+        it 'creates a new convo with the user' do
+          expect { subject.resolve(**params) }.to(
+            change { existing_req.reload.conversation }
+              .from(nil)
+              .to(a_kind_of(Conversation))
+          )
+
+          expect(existing_req.reload.conversation).to have_attributes(
+            users: [user],
+            subject: 'Your request'
+          )
+
+          expect(existing_req.conversation.comments.map(&:body)).to eq [
+               'Hi i have questions'
+             ]
+        end
+      end
+
       context 'approval' do
         let(:params) { { id: existing_req.id, status: 'approved' } }
 

@@ -19,6 +19,8 @@ module Mutations
       argument :mailing_zipcode, String, required: false
       argument :apply_to, [String], required: false
       argument :status, String, required: false
+      argument :conversation_subject, String, required: false
+      argument :conversation_body, String, required: false
 
       field :info_change_request, Types::AdminInfoChangeRequestType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -35,6 +37,8 @@ module Mutations
         mailing_street_address_1: nil,
         mailing_street_address_2: nil,
         mailing_zipcode: nil,
+        conversation_subject: nil,
+        conversation_body: nil,
         apply_to: nil,
         status: nil
       )
@@ -105,6 +109,37 @@ module Mutations
                 end
             )
           )
+        end
+
+        if conversation_body.present? && conversation_subject.present?
+          if change_request.conversation.present?
+            return(
+              OpenStruct.new(
+                info_change_request: nil,
+                errors: [
+                  error_response(
+                    'id',
+                    'Conversation already exists for this change request'
+                  )
+                ]
+              )
+            )
+          else
+            conversation =
+              change_request.create_conversation(
+                chat_enabled: true,
+                subject: conversation_subject,
+                helpdesk: true,
+                code: Conversation::SUPPORT_CODE,
+                assigned_admin_id: current_admin.id,
+                users: [change_request.user]
+              )
+
+            conversation.comments.create(
+              creator: current_admin,
+              body: conversation_body
+            )
+          end
         end
 
         if status.present?
