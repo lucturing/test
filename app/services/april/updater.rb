@@ -13,7 +13,6 @@ module April
              :fed_status,
              :state_submission_date,
              :fed_submission_date,
-             :raw_data,
              :fed_tax_liability,
              :state_tax_liability,
              :filing_state_taxes?,
@@ -32,7 +31,7 @@ module April
       return if tax_filing.locked?
 
       tax_filing.update(
-        raw_data: raw_data,
+        raw_data: parser.data,
         state_filed_in: filing_state,
         filing_type: filing_status
       )
