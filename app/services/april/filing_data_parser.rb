@@ -6,8 +6,12 @@ module April
       @data = data
     end
 
-    def raw_data
-      @raw_data ||= filing_data_model['raw']
+    def operational_data
+      @operational_data ||= data['operational']
+    end
+
+    def computed_data
+      @computed_data ||= data['computed']
     end
 
     def state_status
@@ -71,16 +75,6 @@ module April
 
     def atleast_one_canceled?
       state_status == 'CANCELLED_BY_USER' || fed_status == 'CANCELLED_BY_USER'
-    end
-
-    private
-
-    def operational_data
-      @operational_data ||= filing_data_model['operational']
-    end
-
-    def computed_data
-      @computed_data ||= filing_data_model['computed']
     end
   end
 end
