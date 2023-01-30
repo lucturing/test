@@ -117,7 +117,7 @@ module Bills
     end
 
     def payment_amount_positive?
-      (payment_amount.present? && payment_amount > 0)
+      (payment_amount.present? && payment_amount >= 0)
     end
 
     def payment
