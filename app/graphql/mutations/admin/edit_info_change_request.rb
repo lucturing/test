@@ -66,6 +66,37 @@ module Mutations
           )
         end
 
+        if conversation_body.present? && conversation_subject.present?
+          if change_request.conversation.present?
+            return(
+              OpenStruct.new(
+                info_change_request: nil,
+                errors: [
+                  error_response(
+                    'id',
+                    'Conversation already exists for this change request'
+                  )
+                ]
+              )
+            )
+          else
+            conversation =
+              change_request.create_conversation(
+                chat_enabled: true,
+                subject: conversation_subject,
+                helpdesk: true,
+                code: Conversation::SUPPORT_CODE,
+                assigned_admin_id: current_admin.id,
+                users: [change_request.user]
+              )
+
+            conversation.comments.create(
+              creator: current_admin,
+              body: conversation_body
+            )
+          end
+        end
+
         unless change_request.incomplete?
           return(
             OpenStruct.new(
@@ -109,37 +140,6 @@ module Mutations
                 end
             )
           )
-        end
-
-        if conversation_body.present? && conversation_subject.present?
-          if change_request.conversation.present?
-            return(
-              OpenStruct.new(
-                info_change_request: nil,
-                errors: [
-                  error_response(
-                    'id',
-                    'Conversation already exists for this change request'
-                  )
-                ]
-              )
-            )
-          else
-            conversation =
-              change_request.create_conversation(
-                chat_enabled: true,
-                subject: conversation_subject,
-                helpdesk: true,
-                code: Conversation::SUPPORT_CODE,
-                assigned_admin_id: current_admin.id,
-                users: [change_request.user]
-              )
-
-            conversation.comments.create(
-              creator: current_admin,
-              body: conversation_body
-            )
-          end
         end
 
         if status.present?
