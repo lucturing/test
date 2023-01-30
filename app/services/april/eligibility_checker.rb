@@ -2,10 +2,12 @@ module April
   class EligibilityChecker
     attr_reader :user
 
-    SUPPORTED_STATES = %w[AK FL NV TX SD TN WA WY NH NY]
+    SUPPORTED_STATES = %w[AK FL NV TX SD TN WA WY NH]
 
-    # Add this to the array on Feb 10
-    # LATER_ADDITIONS = %w[CA]
+    # Add this to the array later
+    # NY
+    # Add this to the array later
+    # CA
 
     def initialize(user:)
       @user = user
