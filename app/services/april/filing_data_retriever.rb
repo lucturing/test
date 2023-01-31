@@ -11,7 +11,7 @@ module April
       return nil unless filing_model_id
 
       response = get_filing_data
-      if response.status == 403
+      if response.status == 403 || response.status == 443
         Rails.cache.delete("april-jwt-#{tax_filing.user.email}")
         response = get_filing_data
       end
@@ -21,8 +21,8 @@ module April
 
     def get_filing_data
       Vault::Client.new.april_data_model_api.post(
-        email: tax_filing.user.email,
-        data_model_id: filing_model_id
+        email: tf.user.email,
+        data_model_id: tf.april_model_id
       )
     end
 

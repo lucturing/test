@@ -33,17 +33,35 @@ module Vault
         user_id:,
         application_type: 'FILING'
       )
-        ::Vault::Responses::April.new(
-          write_connection.post do |req|
-            if auth_required
-              req.headers['Authorization'] =
-                "Bearer #{get_token(user_id: user_id)}"
+        r =
+          ::Vault::Responses::April.new(
+            write_connection.post do |req|
+              if auth_required
+                req.headers['Authorization'] =
+                  "Bearer #{get_token(user_id: user_id)}"
+              end
+              req.url format_url(resource)
+              req.headers['Content-Type'] = content_type
+              req.body = { application_type: application_type }.to_json
             end
-            req.url format_url(resource)
-            req.headers['Content-Type'] = content_type
-            req.body = { application_type: application_type }.to_json
-          end
-        )
+          )
+        if r.status == 403 || r.status == 443
+          Rails.cache.delete("april-jwt-#{user_id}")
+          r =
+            ::Vault::Responses::April.new(
+              write_connection.post do |req|
+                if auth_required
+                  req.headers['Authorization'] =
+                    "Bearer #{get_token(user_id: user_id)}"
+                end
+                req.url format_url(resource)
+                req.headers['Content-Type'] = content_type
+                req.body = { application_type: application_type }.to_json
+              end
+            )
+        else
+          r
+        end
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
         ::Vault::Responses::April.new(
           OpenStruct.new(
@@ -69,10 +87,10 @@ module Vault
       end
 
       def get_token(user_id:)
-        # token is good for 2 hours, store it for just shy of that
+        # token is good for 2 hours
         Rails
           .cache
-          .fetch("april-jwt-#{user_id}", expires_in: 100.minutes) do
+          .fetch("april-jwt-#{user_id}", expires_in: 20.minutes) do
             ::Vault::Responses::April
               .new(
                 write_connection.post do |req|
