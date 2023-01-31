@@ -21,8 +21,8 @@ module April
 
     def get_filing_data
       Vault::Client.new.april_data_model_api.post(
-        email: tf.user.email,
-        data_model_id: tf.april_model_id
+        email: tax_filing.user.email,
+        data_model_id: tax_filing.april_model_id
       )
     end
 
