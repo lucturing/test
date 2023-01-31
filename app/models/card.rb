@@ -102,12 +102,16 @@ class Card < ApplicationRecord
 
   after_commit :instrument_update
 
-  def card_number
-    raw_card_data[:number]
+  def pan
+    raw_card_data[:pan]
   end
 
   def cvv
     raw_card_data[:cvv]
+  end
+
+  def expiration
+    raw_card_data[:expiration]
   end
 
   def raw_card_data
