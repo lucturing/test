@@ -32,19 +32,27 @@ module April
     end
 
     def process(reenqueue_jobs: true)
-      return if tax_filing.status.in?(['COMPLETED', 'BILLING_FAILED'])
+      return if tax_filing.status.in?(%w[COMPLETED BILLING_FAILED])
 
       # no need to update locked filings - the parent has all the data.
       return if tax_filing.locked?
-      unless parser.data # in case nil from rate limiting
-        ExternalApiLog.create(source: tax_filing, service: 'april', status: 'rate limited')
-        raise SafeJobRetryError 
+
+      # in case nil from rate limiting
+      unless parser.data
+        ExternalApiLog.create(
+          source: tax_filing,
+          service: 'april',
+          status: 'rate limited'
+        )
+        raise SafeJobRetryError
       end
 
       handle_statuses
 
       if reenqueue_jobs
-        reenqueue_updater unless tax_filing.status.in?(['COMPLETED', 'BILLING_FAILED'])
+        unless tax_filing.status.in?(%w[COMPLETED BILLING_FAILED])
+          reenqueue_updater
+        end
       end
 
       tax_filing.update(
@@ -63,13 +71,8 @@ module April
     end
 
     def reenqueue_updater
-      wait = if tax_filing.status.in?(['NOT_STARTED', 'IN_PROGRESS'])
-        1
-      else
-        5
-      end
-        April::UpdaterJob.set(wait: wait.minutes).perform_later(id: tax_filing.id)
-      end
+      wait = tax_filing.status.in?(%w[NOT_STARTED IN_PROGRESS]) ? 1 : 5
+      April::UpdaterJob.set(wait: wait.minutes).perform_later(id: tax_filing.id)
     end
 
     def handle_statuses
