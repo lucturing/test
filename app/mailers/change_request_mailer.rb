@@ -25,4 +25,25 @@ class ChangeRequestMailer < ApplicationMailer
       subject: "We've received a request to update your personal information"
     )
   end
+
+  def approved(request:)
+    headers['X-MC-Tags'] = 'change-request-approved'
+    if request.user.is_a?(User) && request.user&.persisted?
+      EmailLog.create(
+        user: request.user,
+        email: request.user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    @user = request.user
+    @cta_url = messages_url
+
+    mail(
+      to: request.user.delivery_email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your address change has been approved'
+    )
+  end
 end
