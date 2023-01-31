@@ -1,0 +1,188 @@
+<%= render partial: 'styles' %>
+
+<div class="container">
+  <table style="width: 100%;">
+    <tbody>
+      <tr>
+        <td>
+          <%= render partial: 'heading' %>
+        </td>
+      </tr>
+      <tr>
+        <td class="small-section-spacer">
+          &nbsp;
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <%= render partial: 'subheading' %>
+        </td>
+      </tr>
+      <tr>
+        <td class="section-spacer">
+          &nbsp;
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <table>
+            <tr>
+              <td style="width: 33%">
+                <p>
+                  <%= tax_payer.name %>
+                  <br />
+                  <%= tax_payer.address_line_1 %>
+                  <br />
+                  <%= tax_payer.address_line_2 %>
+                </p>
+              </td>
+              <td style="width: 33%"></td>
+              <td style="width: 33%">
+                <p>
+                  Account Information For:
+                  <br />
+                  Taxpayer ID. XXX-XX-<%= tax_payer.tin %>
+                  <br />
+                  Copy B for Recipient
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="section-spacer">
+          &nbsp;
+        </td>
+      </tr>
+      <tr>
+        <td style="text-align: right;">
+          <span>Page 1 of 1</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="text-align: center;">
+          <h1>Form 1099-INT<br />Interest Income for <%= statement_date.year %></h1>
+        </td>
+      </tr>
+      <tr>
+        <td class="section-spacer">
+          <div class="bottom-border" />
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <table>
+            <tr>
+              <td><span style="font-weight:600;">Account Number</span></td>
+              <td><span style="font-weight:600;">Box 1<br />Interest Income</span></td>
+              <td><span style="font-weight:600;">Box 2<br />Early Withdrawal Penalty</span></td>
+              <td><span style="font-weight:600;">Box 4<br />Federal Income Tax Withheld</span></td>
+            </tr>
+            <tr>
+              <td><span><%= @account.account_number %></span></td>
+              <td><span><%= cents_to_dollars_string(interest_paid_in_cents) %></span></td>
+              <td><span>0.00</span></td>
+              <td><span>0.00</span></td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="section-spacer">
+          <div class="bottom-border" />
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p>Federal ID Number 95-1111111</p>
+        </td>
+      </tr>
+      <tr>
+        <td class="small-section-spacer">
+          &nbsp;
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p class='subtext'>
+              This is important tax information and is being furnished to the Internal Revenue Service. If you are required to file a return, a negligence penalty or other sanction may be imposed on you if this income is taxable and the IRS determines that it has not been reported.
+          </p>
+        </td>
+      </tr>
+      
+    </tbody>
+  </table>
+</div>
+<div class="page-break"></div>
+<div class="container">
+  <table style="width: 100%;">
+    <tbody>
+      <tr>
+        <td>
+          <h3>Instructions for Recipient</h3>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <table>
+            <tr>
+              <td style="width: 50%;vertical-align:top;">
+                <p style="font-size:12px;">
+                  The information provided may be different for covered and noncovered securities. For a description of covered securities, see the Instructions for Form 8949. For a taxable covered security acquired at a premium, unless you notified the payer in writing in accordance with Regulations section 1.6045-1(n)(5) that you did not want to amortize the premium under section 171, or for a tax-exempt covered security acquired at a premium, your payer must generally report  either (1) a net amount of interest that reflects the offset of the amount of interest  paid to you by the amount of premium amortization allocable to the payment(s), or (2) a gross amount for both the interest paid to you and the premium amortization allocable to the payment(s). If you did notify your payer that you did not want to amortize the premium on a taxable covered security, then your payer will only report the gross amount of interest paid to you. For a noncovered security acquired at a premium, your payer is only required to report the gross amount of interest paid to you.
+                  <br />
+                  <span style="font-weight: 700;">Recipient's taxpayer identification number (TIN).</span> 
+                  For your protection, this form may show only the last four digits of your TIN (social security number (SSN), individual taxpayer identification number (ITIN), adoption taxpayer identification  number (ATIN), or employer identification number (EIN)). However, the issuer has reported your complete TIN to the IRS.
+                  <br />
+                  <span style="font-weight: 700;">FATCA filing requirement.</span> If the FATCA filing requirement  box is checked, the payer is reporting on this Form 1099 to satisfy its chapter 4 account  reporting requirement. You may also have a filing requirement. See the Instructions for Form 8938.
+                  <br />
+                  <span style="font-weight: 700;">Account number.</span> May show an account or other unique number  the payer assigned to distinguish your account.
+                  <br />
+                  <span style="font-weight: 700;">Box 1.</span> Shows taxable interest paid to you during the calendar year by the payer. This does not include interest shown in box 3. May also show the total amount of the credits from clean renewable energy bonds, new clean renewable energy bonds, qualified energy conservation bonds, qualified zone academy bonds, qualified school construction bonds, and build America bonds that must be included in your interest income. These amounts were treated as paid to you during the calendar year on the credit allowance dates (March 15, June 15, September 15, and December 15). For more information, see Form 8912. See the instructions above for a taxable covered security acquired at a premium. 
+                  Box 2. Shows interest or principal forfeited because of early withdrawal of time savings. You may deduct this amount to figure your adjusted gross income on your income tax return. See the Instructions for Form 1040 to see where to take the deduction.
+        
+                  <span style="font-weight: 700;">Box 3.</span> Shows interest on U.S. Savings Bonds, Treasury bills, Treasury bonds, and Treasury notes. This may or may not all be taxable. See Pub. 550. This interest is exempt from state and local income taxes. This interest is notincluded in box 1. See the instructions above for a taxable covered securityacquired at a premium.
+                  <br />
+                  <span style="font-weight: 700;">Box 4.</span> Shows backup withholding. Generally, a payer must backup withhold ifyou did not furnish your TIN or you did not furnish the correct TIN to the payer.See Form W-9. Include this amount on your income tax return as tax withheld.
+                  <br />
+                  <span style="font-weight: 700;">Box 5.</span> Any amount shown is your share of investment expenses of a singleclass REMIC. This amount is included in box 1. Note: This amount is notdeductible.
+                  <br />
+                  <span style="font-weight: 700;">Box 6.</span> Shows foreign tax paid. You may be able to claim this tax as a deductionor a credit on your Form 1040 or 1040-SR. See your tax return instructions.
+                  <br />
+                  <span style="font-weight: 700;">Box 7.</span> Shows the country or U.S. possession to which the foreign tax was paid.
+                  <br />
+                  <span style="font-weight: 700;">Box 8.</span> Shows tax-exempt interest paid to you during the calendar year by thepayer. See how to report this amount in the Instructions for Form 1040. This amount may be subject to backup withholding. See Box 4 above. See theinstructions above for a tax-exempt covered security acquired at a premium.
+                  <br />
+                </p>
+              </td>
+              <td style="width: 50%;vertical-align:top;">
+                <p style="font-size:12px;">
+                  <span style="font-weight: 700;">Box 9.</span> Shows tax-exempt interest subject to the alternative minimum tax. Thisamount is included in box 8. See the Instructions for Form 6251. See theinstructions above for a tax-exempt covered security acquired at a premium.
+                  <br />
+                  <span style="font-weight: 700;">Box 10.</span> For a taxable or tax-exempt covered security, if you made an electionunder section 1278(b) to include market discount in income as it accrues and you notified your payer of the election in writing in accordance with Regulationssection 1.6045-1(n)(5), shows the market discount that accrued on the debtinstrument during the year while held by you, unless it was reported on Form1099-OID. For a taxable or tax-exempt covered security acquired on or afterJanuary 1, 2015, accrued market discount will be calculated on a constant yieldbasis unless you notified your payer in writing in accordance with Regulationssection 1.6045-1(n)(5) that you did not want to make a constant yield election formarket discount under section 1276(b). Report the accrued market discount onyour income tax return as directed in the Instructions for Form 1040. Marketdiscount on a tax-exempt security is includible in taxable income as interestincome.
+                  <br />
+                  <span style="font-weight: 700;">Box 11.</span> For a taxable covered security (other than a U.S. Treasury obligation), shows the amount of premium amortization allocable to the interest payment(s), unless you notified the payer in writing in accordance with Regulations section 1.6045-1(n)(5) that you did not want to amortize bond premium under section 171. If an amount is reported in this box, see the Instructions for Schedule B (Form 1040) to determine the net amount of interest includible in income on Form 1040 or 1040-SR with respect to the security. If an amount is not reported in this box for a taxable covered security acquired at a premium and the payer is reporting premium amortization, the payer has reported a net amount of interest in box 1. If the amount in box 11 is greater than the amount of interest paid on the covered security, see Regulations section 1.171-2(a)(4). 
+                  <br />
+                  <span style="font-weight: 700;">Box 12.</span> For a U.S. Treasury obligation that is a covered security, shows the amount of premium amortization allocable to the interest payment(s), unless you notified the payer in writing in accordance with Regulations section 1.6045-1(n)(5) that you did not want to amortize bond premium under section 171. If an amount is reported in this box, see the Instructions for Schedule B (Form 1040) to determine the net amount of interest includible in income on Form 1040 or 1040-SR with respect to the U.S. Treasury obligation. If an amount is not reported in this box for a U.S. Treasury obligation that is a covered security acquired at a premium and the payer is reporting premium amortization, the payer has reported a net amount of interest in box 3. If the amount in box 12 is greater than the amount of interest paid on the U.S. Treasury obligation, see Regulations section 1.171-2(a)(4). 
+                  <br />
+                  <span style="font-weight: 700;">Box 13.</span> For a tax-exempt covered security, shows the amount of premium amortization allocable to the interest payment(s). If an amount is reported in this box, see Pub. 550 to determine the net amount of tax-exempt interest reportable on Form 1040 or 1040-SR. If an amount is not reported in this box for a tax-exempt covered security acquired at a premium, the payer has reported a net amount of interest in box 8 or 9, whichever is applicable. If the amount in box 13 is greater than the amount of interest paid on the tax-exempt covered security, the excess is a nondeductible loss. See Regulations section 1.171-2(a)(4)(ii). 
+                  <br />
+                  <span style="font-weight: 700;">Box 14.</span> Shows CUSIP number(s) for tax-exempt bond(s) on which tax-exempt interest was paid, or tax credit bond(s) on which taxable interest was paid or tax credit was allowed, to you during the calendar year. If blank, no CUSIP number was issued for the bond(s). 
+                  <br />
+                  <span style="font-weight: 700;">Boxes 15-17.</span> State tax withheld reporting boxes. 
+                  <br />
+                  <span style="font-weight: 700;">Nominees.</span> If this form includes amounts belonging to another person(s), you are considered a nominee recipient. Complete a Form 1099-INT for each of the other owners showing the income allocable to each. File Copy A of the form with the IRS. Furnish Copy B to each owner. List yourself as the “payer” and the other owner(s) as the “recipient.” File Form(s) 1099-INT with Form 1096 with the Internal Revenue Service Center for your area. On Form 1096, list yourself as the “filer.” A spouse is not required to file a nominee return to show amounts owned by the other spouse. 
+                  <br />
+                  <span style="font-weight: 700;">Future developments.</span> For the latest information about developments related to Form 1099-INT and its instructions, such as legislation enacted after they were published, go to www.irs.gov/Form1099INT. 
+                  <br />
+                  <span style="font-weight: 700;">Free File Program.</span> Go to www.irs.gov/FreeFile to see if you qualify for no-cost online federal tax preparation, e-filing, and direct deposit or payment options.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+        
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -48,6 +48,39 @@ class Admin::PdfController < AdminController
   end
 
   def account_statement
+    if params[:code] == '1099'
+      return tax_1099_generator
+    else
+      return statement_generator
+    end
+  end
+
+  def tax_1099_generator
+    account =
+      OpenStruct.new(
+        account_number: '918145156',
+        taxpayer_id: '123-12-1234',
+        bank:
+          OpenStruct.new(
+            name: 'Bank of Kevin',
+            street_address_1: '123 Some Rd.',
+            street_address_2: 'Apt 5',
+            city: 'Deadville',
+            state_abbr: 'UT',
+            postal_code: '19191'
+          )
+      )
+
+    upserter =
+      Statements::Tax1099Generator.new(account: account, year: params[:year])
+    if params[:raw]
+      render html: upserter.html_data.html_safe
+    else
+      render body: upserter.pdf_data, content_type: 'application/pdf'
+    end
+  end
+
+  def statement_generator
     account =
       if params[:account_id]
         Account.find_by(id: params[:account_id])
