@@ -2,9 +2,11 @@
 - when ::InfoChangeRequest::LEGAL
   row width="100%"
     columns width="50%"
-      b Previous legal address:
+      p
+        b Previous legal address:
     columns width="50%"
-      b New legal address:
+      p
+        b New legal address:
   row width="100%"
     columns width="50%"
       p #{details[:previous][:street_line_1]}
@@ -21,9 +23,11 @@
 - when ::InfoChangeRequest::MAILING
   row width="100%"
     columns width="50%"
-      b Previous mailing address:
+      p
+        b Previous mailing address:
     columns width="50%"
-      b New mailing address:
+      p
+        b New mailing address:
   row width="100%"
     columns width="50%"
       p #{details[:previous][:street_line_1]}
