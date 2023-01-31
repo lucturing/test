@@ -1,0 +1,28 @@
+container
+  row
+    columns
+      img{style="width: 96px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/change_requests/Rolodex.png"}
+      spacer{size="16"}
+      p Hi #{@user.first_name},
+      br
+      p 
+        | You have successfully submitted a request to update your
+        |  #{@fields_that_will_change}. Here's additional information on 
+        | the request:
+      - @change_summary.map do |(change, details)|
+        = render partial: 'change_request_mailer/change_summary', locals: { change: change, details: details }
+      p 
+        | We'll review your documentation and process the update within 1 
+        | business day. If you have any questions, or did not request 
+        | this change, please contact your Concierge within the Zeta app 
+        | immediately.
+
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Message Concierge"}
+      spacer{size="16"}
+      p
+       | Thank you,
+       br
+       | Your Zeta Concierge
+      
+

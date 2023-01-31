@@ -1,0 +1,32 @@
+- case change 
+- when ::InfoChangeRequest::LEGAL
+  p 
+    b Previous address:
+  p #{details[:previous][:street_line_1]}
+  - if details[:previous][:street_line_2].present?
+    p #{details[:previous][:street_line_2]}
+  p #{details[:previous][:city]} #{details[:previous][:state]}
+  p #{details[:previous][:postal_code]}
+  p 
+    b New address:
+  p #{details[:changed_to][:street_line_1]}
+  - if details[:changed_to][:street_line_2].present?
+    p #{details[:changed_to][:street_line_2]}
+  p #{details[:changed_to][:city]} #{details[:changed_to][:state]}
+  p #{details[:changed_to][:postal_code]}
+
+- when ::InfoChangeRequest::MAILING
+  p 
+    b Previous mailing address:
+  p #{details[:previous][:street_line_1]}
+  - if details[:previous][:street_line_2].present?
+    p #{details[:previous][:street_line_2]}
+  p #{details[:previous][:city]} #{details[:previous][:state]}
+  p #{details[:previous][:postal_code]}
+  p 
+    b New mailing address:
+  p #{details[:changed_to][:street_line_1]}
+  - if details[:changed_to][:street_line_2].present?
+    p #{details[:changed_to][:street_line_2]}
+  p #{details[:changed_to][:city]} #{details[:changed_to][:state]}
+  p #{details[:changed_to][:postal_code]}

@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe ChangeRequests::Applier do
+  let(:admin) { create :admin }
   let!(:user) { create :user, :with_partner, :with_account }
   let!(:profile) do
     user.profile.tap do |p|
@@ -23,7 +24,7 @@ RSpec.describe ChangeRequests::Applier do
   let(:new_address) { build :address }
   let(:request) { create :info_change_request, user: user, apply_to: apply_to }
 
-  subject { described_class.new(request: request) }
+  subject { described_class.new(request: request, approved_by: admin) }
 
   before do
     request.update(
@@ -61,8 +62,40 @@ RSpec.describe ChangeRequests::Applier do
             [request.reload.status, request.approved_at, request.approved_by]
           }
           .from(['pending', nil, nil])
-          .to(['approved', a_kind_of(Time), a_kind_of(Admin)])
+          .to(['approved', a_kind_of(Time), admin])
       end
+
+      it 'records a system log' do
+        expect { subject.process }.to change { SystemLog.count }.by(1)
+
+        expect(SystemLog.last).to have_attributes(
+          context: 'admin_action',
+          event: 'admin_change_request_applied',
+          message: 'Change request for legal applied',
+          object: user,
+          data: {
+            'legal' => {
+              'changed_to' => {
+                'city' => new_address.city,
+                'postal_code' => new_address.postal_code,
+                'state' => new_address.state,
+                'street_line_1' => new_address.street_line_1,
+                'street_line_2' => new_address.street_line_2
+              },
+              'previous' => {
+                'city' => legal_address.city,
+                'postal_code' => legal_address.postal_code,
+                'state' => legal_address.state,
+                'street_line_1' => legal_address.street_line_1,
+                'street_line_2' => legal_address.street_line_2
+              }
+            }
+          },
+          creator: admin
+        )
+      end
+
+      it 'sends the user an email'
     end
 
     context 'applying to mailing address' do
@@ -77,6 +110,36 @@ RSpec.describe ChangeRequests::Applier do
       it 'does not apply mailing changes' do
         expect { subject.process }.to_not(
           change { profile.reload.address.to_hash }
+        )
+      end
+
+      it 'records a system log' do
+        expect { subject.process }.to change { SystemLog.count }.by(1)
+
+        expect(SystemLog.last).to have_attributes(
+          context: 'admin_action',
+          event: 'admin_change_request_applied',
+          message: 'Change request for mailing applied',
+          object: user,
+          data: {
+            'mailing' => {
+              'changed_to' => {
+                'city' => new_address.city,
+                'postal_code' => new_address.postal_code,
+                'state' => new_address.state,
+                'street_line_1' => new_address.street_line_1,
+                'street_line_2' => new_address.street_line_2
+              },
+              'previous' => {
+                'city' => mailing_address.city,
+                'postal_code' => mailing_address.postal_code,
+                'state' => mailing_address.state,
+                'street_line_1' => mailing_address.street_line_1,
+                'street_line_2' => mailing_address.street_line_2
+              }
+            }
+          },
+          creator: admin
         )
       end
     end

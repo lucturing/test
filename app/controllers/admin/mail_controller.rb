@@ -31,6 +31,28 @@ class Admin::MailController < AdminController
               secure_url: 'https://askzeta.com'
             )
         )
+      elsif params[:t] == 'change_req_submitted'
+        ChangeRequestMailer.submitted(
+          request:
+            OpenStruct.new(
+              user:
+                OpenStruct.new(
+                  email: 'lol@email.com',
+                  first_name: 'Freddecino'
+                ),
+              apply_to: %w[legal mailing],
+              change_summary: {
+                'legal' => {
+                  previous: FactoryBot.build(:address).to_hash,
+                  changed_to: FactoryBot.build(:address).to_hash
+                },
+                'mailing' => {
+                  previous: FactoryBot.build(:address).to_hash,
+                  changed_to: FactoryBot.build(:address).to_hash
+                }
+              }
+            )
+        )
       elsif params[:t] == 'vip_enabled'
         AccountMailer.vip_enabled(
           user: user,
