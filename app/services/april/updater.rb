@@ -28,7 +28,7 @@ module April
     end
 
     def retriever
-      @retriever ||= FilingDataRetriever.new(email: tax_filing.user.email)
+      @retriever ||= FilingDataRetriever.new(tax_filing: tax_filing)
     end
 
     def process
