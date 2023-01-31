@@ -39,6 +39,7 @@ module Cards
       response = card.vault_client.card_api.get(id: card.tp_id)
       if response&.data&.id
         card.status = response.data.status if response.data.status
+        card.expiration = response.data.expiration if response.data.expiration
 
         if (response.data.fulfillment || {})['status']
           initial_fulfillment_status = card.fulfillment_status

@@ -6,6 +6,7 @@
 #  activated_at             :datetime
 #  bank_client              :string           default("miser"), not null
 #  demo                     :boolean          default(FALSE), not null
+#  expiration               :string
 #  first_transaction_at     :datetime
 #  fulfillment_status       :string
 #  last_four                :string           not null
@@ -103,10 +104,12 @@ class Card < ApplicationRecord
   after_commit :instrument_update
 
   def pan
+    return '1234123412341234' unless ENV['SERVER_ENV'] === 'production'
     raw_card_data[:pan]
   end
 
   def cvv
+    return '321' unless ENV['SERVER_ENV'] === 'production'
     raw_card_data[:cvv]
   end
 
