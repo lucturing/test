@@ -1,26 +1,28 @@
 module April
   class FilingDataRetriever
-    attr_reader :email
+    attr_reader :tax_filing
 
-    def initialize(email:)
-      @email = email
+    def initialize(tax_filing:)
+      @tax_filing = tax_filing
     end
 
     def filing_data
       return @filing_data if @filing_data
-      return nil unless data_model_upstream_id
+      return nil unless filing_model_id
 
       response =
         Vault::Client.new.april_data_model_api.post(
-          email: email,
-          data_model_id: data_model_upstream_id
+          email: tax_filing.user.email,
+          data_model_id: filing_model_id
         )
 
       @filing_data = response.status == 200 ? response.data.responseJson : nil
     end
 
-    def data_model_upstream_id
-      return @data_model_upstream_id if @data_model_upstream_id
+    def filing_model_id
+      return @filing_model_id if @filing_model_id
+
+      return tax_filing.april_model_id if tax_filing.april_model_id
 
       data_model_id = ''
       response = Vault::Client.new.april_list_api.get(email: email)
@@ -33,7 +35,9 @@ module April
             data_model_id = data_model['dataModelId']
           end
         end
-      @data_model_upstream_id = data_model_id
+
+      tax_filing.update(april_model_id: data_model_id) if data_model_id
+      @filing_model_id = data_model_id
     end
   end
 end

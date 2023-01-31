@@ -32,6 +32,10 @@ module Mutations
       end
 
       tax_filing.update(user_touched: true)
+      if tax_filing.last_data_update_at.nil? ||
+           tax_filing.last_data_update_at.before?(1.hour.ago)
+        tax_filing.enqueue_updates
+      end
 
       OpenStruct.new(tax_filing: tax_filing.reload, errors: [])
     end

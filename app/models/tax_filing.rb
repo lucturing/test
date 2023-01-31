@@ -25,6 +25,7 @@
 #  year                         :integer          not null
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
+#  april_model_id               :string
 #  parent_id                    :bigint
 #  user_id                      :bigint           not null
 #
