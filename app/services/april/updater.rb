@@ -31,7 +31,7 @@ module April
       @retriever ||= FilingDataRetriever.new(tax_filing: tax_filing)
     end
 
-    def process
+    def process(reenqueue_jobs: true)
       return if tax_filing.status == 'COMPLETED'
 
       # no need to update locked filings - the parent has all the data.
@@ -46,7 +46,7 @@ module April
       )
 
       unless TaxFiling::FILING_TYPES.include?(tax_filing.filing_type)
-        reenqueue_updater
+        reenqueue_updater if reenqueue_jobs
         return
       end
 
@@ -62,7 +62,9 @@ module April
         only_filing_federal: !filing_state_taxes?
       )
 
-      reenqueue_updater unless tax_filing.status == 'COMPLETED'
+      if reenqueue_jobs
+        reenqueue_updater unless tax_filing.status == 'COMPLETED'
+      end
     end
 
     def reenqueue_updater

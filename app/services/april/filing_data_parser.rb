@@ -64,7 +64,9 @@ module April
     end
 
     def filing_state_taxes?
-      computed_data['isFilingStateTaxes']
+      [true, 'true', 'TRUE', 'null', nil].include?(
+        computed_data['isFilingStateTaxes']
+      )
     end
 
     def all_accepted?
