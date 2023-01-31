@@ -151,6 +151,12 @@ describe Mutations::EditInfoChangeRequest do
               .to('submitted')
           )
         end
+
+        it 'sends an email' do
+          expect(ChangeRequestMailer).to receive(:submitted)
+            .with(request: existing_req) { double(deliver: true) }
+          subject.resolve(**params)
+        end
       end
 
       context 'invalid address' do

@@ -109,7 +109,15 @@ class InfoChangeRequest < ApplicationRecord
     end
   end
 
-  def send_change_requested_email; end
+  def send_change_requested_email
+    IdempotencyKey.create(
+      key: "#{self.class.name}-#{id}",
+      location: self.class.name,
+      user_id: user.id
+    )
+    ChangeRequestMailer.submitted(request: self).deliver
+  rescue ActiveRecord::RecordNotUnique
+  end
 
   def send_change_applied_email; end
 end
