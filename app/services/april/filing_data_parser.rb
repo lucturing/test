@@ -6,12 +6,19 @@ module April
       @data = data
     end
 
+    # April gives crappy JSON in JSON responses
     def operational_data
-      @operational_data ||= data['operational']
+      @operational_data ||=
+        data['operational'].map do |k, v|
+          [k, v.is_a?(String) ? v.gsub(/\"/, '') : v]
+        end.to_h
     end
 
     def computed_data
-      @computed_data ||= data['computed']
+      @computed_data ||=
+        data['computed'].map do |k, v|
+          [k, v.is_a?(String) ? v.gsub(/\"/, '') : v]
+        end.to_h
     end
 
     def state_status
@@ -24,11 +31,19 @@ module April
     end
 
     def state_submission_date
-      operational_data['last_state_submission_date']
+      if operational_data['lastStateSubmissionDate']
+        Time.at(operational_data['lastStateSubmissionDate'])
+      else
+        operational_data['lastStateSubmissionDate']
+      end
     end
 
     def fed_submission_date
-      operational_data['last_federal_submission_date']
+      if operational_data['lastStateSubmissionDate']
+        Time.at(operational_data['lastStateSubmissionDate'])
+      else
+        operational_data['lastStateSubmissionDate']
+      end
     end
 
     def fed_status
