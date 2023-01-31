@@ -102,6 +102,28 @@ class Card < ApplicationRecord
 
   after_commit :instrument_update
 
+  def card_number
+    raw_card_data[:number]
+  end
+
+  def cvv
+    raw_card_data[:cvv]
+  end
+
+  def raw_card_data
+    return @raw_card_data if @raw_card_data
+    Rails
+      .cache
+      .fetch("raw-card-data-#{id}", expires_in: 6.hours) do
+        r = vault_client.card_api.get(id: tp_id, inclue_card_data: true)
+        if r.data.id
+          { pan: r.data.pan, cvv: r.data.cvv, expiration: r.data.expiration }
+        else
+          nil
+        end
+      end
+  end
+
   def virtual?
     modality == CardProduct::VIRTUAL_KEY
   end
