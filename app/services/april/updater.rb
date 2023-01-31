@@ -78,7 +78,7 @@ module April
     def handle_statuses
       return if tax_filing.status == 'BILLING_FAILED'
 
-      if all_accepted? || (federal_accepted? && !filing_state_taxes)
+      if all_accepted? || (federal_accepted? && !filing_state_taxes?)
         previous_status = tax_filing.status
         tax_filing.update(
           status: 'COMPLETED',
