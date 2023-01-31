@@ -115,13 +115,18 @@ class Card < ApplicationRecord
     Rails
       .cache
       .fetch("raw-card-data-#{id}", expires_in: 6.hours) do
-        r = vault_client.card_api.get(id: tp_id, inclue_card_data: true)
-        if r.data.id
-          { pan: r.data.pan, cvv: r.data.cvv, expiration: r.data.expiration }
-        else
-          nil
-        end
+        # fun way of saying "try once, if fails, try again"
+        get_raw_card_data || get_raw_card_data
       end
+  end
+
+  def get_raw_card_data
+    r = vault_client.card_api.get(id: tp_id, include_card_data: true)
+    if r.data.id
+      { pan: r.data.pan, cvv: r.data.cvv, expiration: r.data.expiration }
+    else
+      nil
+    end
   end
 
   def virtual?
