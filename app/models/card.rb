@@ -114,6 +114,7 @@ class Card < ApplicationRecord
   end
 
   def expiration
+    return '0130' unless ENV['SERVER_ENV'] === 'production'
     raw_card_data[:expiration]
   end
 
