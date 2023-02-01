@@ -82,6 +82,10 @@ class Team < ApplicationRecord
     GROUP_TYPES[:COUPLE]
   end
 
+  def individual?
+    group_type == GROUP_TYPES[:INDIVIDUAL]
+  end
+
   def generate_categories
     Category.generate_for_team(self)
   end
