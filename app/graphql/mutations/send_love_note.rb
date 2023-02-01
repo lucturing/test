@@ -37,6 +37,15 @@ module Mutations
         )
       end
 
+      log_event(
+        name: 'love-note-sent',
+        data: {
+          email: email,
+          card: card_type
+        },
+        source: self.class.name
+      )
+
       Lists::Mailchimp.new.subscribe(
         email: email,
         list: :sent_with_love,
