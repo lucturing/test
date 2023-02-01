@@ -22,7 +22,8 @@ module Mutations
       unless email.present? && email.include?('@')
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('email', 'must be valid')]
+            ok: false,
+            errors: [error_response('email', 'must be valid')]
           )
         )
       end
@@ -30,28 +31,18 @@ module Mutations
       unless note.present?
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('note', 'must be present')]
+            ok: false,
+            errors: [error_response('note', 'must be present')]
           )
         )
       end
-
-      card =
-        {
-          avocado: "You're the avocado to my toast",
-          kanye: 'I love you more than Kanye loves Kanye',
-          cart: "I'd like to add you to my cart",
-          gluten: "I'd eat gluten for you",
-          swipe: 'Thanks for swiping right'
-        }[
-          card_type.to_sym
-        ]
 
       Lists::Mailchimp.new.subscribe(
         email: email,
         list: :sent_with_love,
         merge_fields: {
           'FNAME' => current_user.first_name,
-          'CARD' => card,
+          'CARD' => card_type,
           'DELIVERY' => 'Digital via email',
           'NOTE' => note,
           'SEMAIL' => current_user.email
