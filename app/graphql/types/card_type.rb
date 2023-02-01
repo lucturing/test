@@ -45,6 +45,10 @@ module Types
           description:
             'Utilization details of the cards spend velocity vs its limiits'
 
+    field :cardholder_name,
+          String,
+          null: true,
+          description: 'The name of the card holder'
     field :pan, String, null: true, description: 'The PAN of the card (number)'
     field :cvv, String, null: true, description: 'The card verification code'
     field :expiration,

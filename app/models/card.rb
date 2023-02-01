@@ -103,6 +103,10 @@ class Card < ApplicationRecord
 
   after_commit :instrument_update
 
+  def cardholder_name
+    user.name
+  end
+
   def pan
     return '1234123412341234' unless ENV['SERVER_ENV'] === 'production'
     raw_card_data[:pan]
