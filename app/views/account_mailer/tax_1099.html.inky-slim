@@ -13,8 +13,9 @@ container
         br
         br
         span{style="font-weight: 700"}What is a 1099-INT form?
-        | This is a required tax form that reports interest of $10 or more paid to your Zeta accounts.
-        
+        | &nbsp;This is a required tax form that reports interest of $10 or more paid to your Zeta accounts.
+        br
+        br
         = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Access Statements"}
         br
         br
