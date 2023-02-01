@@ -32,31 +32,6 @@ module Statements
       )
     end
 
-    earned_ids =
-      Tran
-        .where(
-          occurred_at: 1.year.ago.beginning_of_year..1.year.ago.end_of_year,
-          interest: true
-        )
-        .distinct(:account_id)
-        .pluck(:account_id)
-    get_tax =
-      Account
-        .where(id: earned_ids)
-        .select do |a|
-          a
-            .trans
-            .credit
-            .where(
-              occurred_at: 1.year.ago.beginning_of_year..1.year.ago.end_of_year,
-              interest: true
-            )
-            .sum(:amount_in_cents) > 1000
-        end
-    closed = get_tax.select { |a| a.closed? }
-
-    closed.map { |a| a.users.map { |u| u.accounts.open.count }.flatten }
-
     def interest_paid_in_cents
       @interest_paid_in_cents ||=
         account
