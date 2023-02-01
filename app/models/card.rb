@@ -104,7 +104,7 @@ class Card < ApplicationRecord
   after_commit :instrument_update
 
   def cardholder_name
-    user.name
+    user.legal_name
   end
 
   def pan
