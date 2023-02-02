@@ -24,8 +24,8 @@ module Accounts
           statement =
             Statement.create(
               account: account,
-              date: '2023-01-01',
-              scope: 'tax_document',
+              date: '2022-12-31',
+              scope: 'monthly_statement',
               url: file_name,
               name: '2022 1099-INT'
             )
