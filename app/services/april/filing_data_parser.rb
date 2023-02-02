@@ -38,16 +38,16 @@ module April
     end
 
     def state_submission_date
-      if operational_data['lastStateSubmissionDate']
-        Time.at(operational_data['lastStateSubmissionDate'])
+      if operational_data['lastStateSubmissionDate'].present?
+        Time.at(operational_data['lastStateSubmissionDate'].to_f)
       else
         operational_data['lastStateSubmissionDate']
       end
     end
 
     def fed_submission_date
-      if operational_data['lastStateSubmissionDate']
-        Time.at(operational_data['lastStateSubmissionDate'])
+      if operational_data['lastStateSubmissionDate'].present?
+        Time.at(operational_data['lastStateSubmissionDate'].to_f)
       else
         operational_data['lastStateSubmissionDate']
       end
