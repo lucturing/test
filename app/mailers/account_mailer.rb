@@ -36,7 +36,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta VIP <vip@askzeta.com>',
-      subject: 'Your 1099-INT form is available'
+      subject: 'Updated 1099-INT form is available'
     )
   end
 
