@@ -1,0 +1,20 @@
+container
+  row
+    columns
+      img{style="width: 96px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/change_requests/Rolodex2.png"}
+      spacer{size="16"}
+      p Hi #{@user.first_name},
+      p 
+        | We just wanted to let you know that your new address has 
+        | officially been updated. If you have any questions, feel 
+        | free to message your Concierge in the Zeta app.
+
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Message Concierge"}
+      spacer{size="16"}
+      p
+       | Cheers,
+       br
+       | Your Zeta Concierge
+      
+

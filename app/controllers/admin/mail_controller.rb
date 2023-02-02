@@ -31,6 +31,14 @@ class Admin::MailController < AdminController
               secure_url: 'https://askzeta.com'
             )
         )
+      elsif params[:t] == 'change_req_approved'
+        ChangeRequestMailer.approved(
+          request:
+            OpenStruct.new(
+              user:
+                OpenStruct.new(email: 'lol@email.com', first_name: 'Freddecino')
+            )
+        )
       elsif params[:t] == 'change_req_submitted'
         ChangeRequestMailer.submitted(
           request:

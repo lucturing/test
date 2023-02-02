@@ -9,8 +9,10 @@ container
         | You have successfully submitted a request to update your
         |  #{@fields_that_will_change}. Here's additional information on 
         | the request:
+      br
       - @change_summary.map do |(change, details)|
         = render partial: 'change_request_mailer/change_summary', locals: { change: change, details: details }
+      br
       p 
         | We'll review your documentation and process the update within 1 
         | business day. If you have any questions, or did not request 
@@ -21,7 +23,7 @@ container
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Message Concierge"}
       spacer{size="16"}
       p
-       | Thank you,
+       | Cheers,
        br
        | Your Zeta Concierge
       
