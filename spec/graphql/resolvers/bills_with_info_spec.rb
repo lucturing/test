@@ -2,7 +2,13 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::BillsWithInfo, :include_vault_client do
-  let(:account) { create(:account, :with_limits, bill_reserve_window_days: 30) }
+  let(:account) do
+    create(
+      :account,
+      :with_limits,
+      bill_reserve_window_days: Date.current.end_of_month.day + 1
+    )
+  end
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
