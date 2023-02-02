@@ -4,10 +4,12 @@ module Accounts
 
     def perform(id:)
       account = Account.find_by(id: id)
+      filing_year = Taxfiling.current_filint_year
 
       r =
         account.vault_client.statement_api.client.get(
-          resource: "/account/#{account.tp_id}/statement?type=1099&year=2022"
+          resource:
+            "/account/#{account.tp_id}/statement?type=1099&year=#{filing_year}"
         )
       if r.data.url
         file_name = "#{SecureRandom.hex(8)}-#{account.tp_id}-pm-2022.pdf"
@@ -24,15 +26,19 @@ module Accounts
           statement =
             Statement.create(
               account: account,
-              date: '2022-12-31',
+              date: "#{filing_year}-12-31",
               scope: 'monthly_statement',
               url: file_name,
-              name: '2022 1099-INT'
+              name: "#{filing_year} 1099-INT"
             )
-          raise Exception.new('KEVIN THIS FAILED') unless statement.persisted?
+          unless statement.persisted?
+            raise Exception.new('1099 sync failed for account')
+          end
         end
       else
-        raise Exception.new('KEVIN THIS FAILED') unless statement.persisted?
+        unless statement.persisted?
+          raise Exception.new('1099 sync failed for account')
+        end
       end
     end
   end
