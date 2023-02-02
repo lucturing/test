@@ -65,7 +65,7 @@
 #
 FactoryBot.define do
   factory :bank do
-    bank_client { 'fbo' }
+    bank_client { Vault::Client::TP_FBO_KEY }
     name { 'Zeta' }
     full_name { 'Zeta Bank' }
     street_address_1 { '123 Something St' }
