@@ -17,6 +17,7 @@ module Mutations
       argument :mailing_city, String, required: false
       argument :mailing_state, String, required: false
       argument :mailing_zipcode, String, required: false
+
       argument :apply_to, [String], required: false
       argument :status, String, required: false
       argument :conversation_subject, String, required: false

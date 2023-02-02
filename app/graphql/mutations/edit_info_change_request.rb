@@ -21,7 +21,10 @@ module Mutations
     argument :mailing_city, String, required: false
     argument :mailing_state, String, required: false
     argument :mailing_zipcode, String, required: false
+
     argument :apply_to, [String], required: false
+    argument :conversation_subject, String, required: false
+    argument :conversation_body, String, required: false
 
     field :info_change_request, Types::InfoChangeRequestType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -38,6 +41,8 @@ module Mutations
       mailing_street_address_1: nil,
       mailing_street_address_2: nil,
       mailing_zipcode: nil,
+      conversation_subject: nil,
+      conversation_body: nil,
       apply_to: nil,
       asset: OpenStruct.new
     )
@@ -63,6 +68,36 @@ module Mutations
             ]
           )
         )
+      end
+
+      if conversation_body.present? && conversation_subject.present?
+        if change_request.conversation.present?
+          return(
+            OpenStruct.new(
+              info_change_request: nil,
+              errors: [
+                error_response(
+                  'id',
+                  'Conversation already exists for this change request'
+                )
+              ]
+            )
+          )
+        else
+          conversation =
+            change_request.create_conversation(
+              chat_enabled: true,
+              subject: conversation_subject,
+              helpdesk: true,
+              code: Conversation::SUPPORT_CODE,
+              users: [change_request.user]
+            )
+
+          conversation.comments.create(
+            creator: current_user,
+            body: conversation_body
+          )
+        end
       end
 
       # We aren't making changes here, just using existing validations
