@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_01_31_145930) do
+ActiveRecord::Schema.define(version: 2023_01_31_221759) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1353,6 +1353,7 @@ ActiveRecord::Schema.define(version: 2023_01_31_145930) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.text "apply_to", default: [], null: false, array: true
+    t.datetime "reminder_sent_at"
     t.index ["approved_by_id"], name: "index_info_change_requests_on_approved_by_id"
     t.index ["user_id"], name: "index_info_change_requests_on_user_id"
   end

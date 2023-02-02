@@ -14,6 +14,7 @@
 #  mailing_street_address_1 :string
 #  mailing_street_address_2 :string
 #  mailing_zipcode          :string
+#  reminder_sent_at         :datetime
 #  ssn_last_4               :string
 #  ssn_token                :string
 #  state                    :string

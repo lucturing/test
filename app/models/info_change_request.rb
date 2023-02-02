@@ -14,6 +14,7 @@
 #  mailing_street_address_1 :string
 #  mailing_street_address_2 :string
 #  mailing_zipcode          :string
+#  reminder_sent_at         :datetime
 #  ssn_last_4               :string
 #  ssn_token                :string
 #  state                    :string
@@ -119,5 +120,14 @@ class InfoChangeRequest < ApplicationRecord
   rescue ActiveRecord::RecordNotUnique
   end
 
-  def send_change_applied_email; end
+  def send_change_applied_email
+    ChangeRequestMailer.approved(request: self).deliver
+  end
+
+  def send_reminder_email
+    return false if reminder_sent_at?
+
+    ChangeRequestMailer.reminder(request: self).deliver
+    self.update(reminder_sent_at: Time.current)
+  end
 end
