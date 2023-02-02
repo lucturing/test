@@ -4,6 +4,7 @@ module ChangeRequests
       InfoChangeRequest
         .pending
         .where('created_at < ?', 24.hours.ago)
+        .where(reminder_sent_at: nil)
         .find_each do |req|
           ChangeRequests::ReminderJob.perform_later(request_id: req.id)
         end

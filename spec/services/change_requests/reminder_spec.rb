@@ -11,6 +11,12 @@ RSpec.describe ChangeRequests::Reminder do
     let!(:too_recent) do
       create :info_change_request, created_at: 22.hours.ago, user: user
     end
+    let!(:already_sent) do
+      create :info_change_request,
+             created_at: 36.hours.ago,
+             user: user,
+             reminder_sent_at: 10.minutes.ago
+    end
     let!(:has_docs) do
       create :info_change_request,
              :submitted,
