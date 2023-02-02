@@ -104,6 +104,7 @@ module Mutations
              creator: current_user
            )
           change_request.submitted!
+          change_request.send_change_requested_email
         else
           return(
             OpenStruct.new(

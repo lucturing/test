@@ -52,6 +52,26 @@ class InfoChangeRequest < ApplicationRecord
     pending? || submitted?
   end
 
+  def change_summary
+    apply_to.each_with_object({}) do |a, memo|
+      memo[a] =
+        case a
+        when LEGAL
+          memo[a] = {
+            previous: profile.address.to_hash,
+            changed_to: legal_address.to_hash
+          }
+        when MAILING
+          {
+            previous: profile.mailing_address.to_hash,
+            changed_to: mailing_address.to_hash
+          }
+        else
+          {}
+        end
+    end
+  end
+
   def legal_address
     Address::Domestic.new(
       city: city,
@@ -88,4 +108,16 @@ class InfoChangeRequest < ApplicationRecord
       update(status: status, approved_at: nil, approved_by: nil)
     end
   end
+
+  def send_change_requested_email
+    IdempotencyKey.create(
+      key: "#{self.class.name}-#{id}",
+      location: self.class.name,
+      user_id: user.id
+    )
+    ChangeRequestMailer.submitted(request: self).deliver
+  rescue ActiveRecord::RecordNotUnique
+  end
+
+  def send_change_applied_email; end
 end

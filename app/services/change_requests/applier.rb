@@ -1,7 +1,12 @@
 module ChangeRequests
   class Applier
     attr_reader :request, :approved_by
-    delegate :apply_to, :legal_address, :mailing_address, :profile, to: :request
+    delegate :apply_to,
+             :legal_address,
+             :mailing_address,
+             :profile,
+             :user,
+             to: :request
 
     def initialize(request:, approved_by: ::Admin.system_account)
       @request = request
@@ -9,6 +14,8 @@ module ChangeRequests
     end
 
     def process
+      system_log #instantiate new record w/correct info prior to change
+
       if apply_to.include?(::InfoChangeRequest::LEGAL)
         return false unless legal_address.usable?
 
@@ -34,11 +41,25 @@ module ChangeRequests
       end
 
       if profile.save
+        system_log.save
         request.mark_complete(
           status: ::InfoChangeRequest.statuses[:approved],
           completed_by: approved_by
         )
+        request.send_change_applied_email
       end
+    end
+
+    def system_log
+      @system_log ||=
+        SystemLog.new(
+          context: 'admin_action',
+          event: 'admin_change_request_applied',
+          message: "Change request for #{apply_to.to_sentence} applied",
+          object: user,
+          data: request.change_summary,
+          creator: approved_by
+        )
     end
   end
 end
