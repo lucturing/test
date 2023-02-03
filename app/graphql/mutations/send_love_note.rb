@@ -46,18 +46,13 @@ module Mutations
         source: self.class.name
       )
 
-      Lists::Mailchimp.new.subscribe(
+      ::Hive::Client.new.send_with_love(
         email: email,
-        list: :sent_with_love,
-        merge_fields: {
-          'FNAME' => current_user.first_name,
-          'CARD' => card_type,
-          'DELIVERY' => 'Digital via email',
-          'NOTE' => note,
-          'SEMAIL' => current_user.email
-        }
+        card_type: card_type,
+        note:, note
+        sender_name: current_user.first_name, 
+        sender_email: current_user.email
       )
-
       current_user.update(sent_love_note_at: Time.now.utc)
 
       OpenStruct.new(ok: true, errors: [])
