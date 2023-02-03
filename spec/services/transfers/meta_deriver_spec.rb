@@ -80,6 +80,14 @@ RSpec.describe Transfers::MetaDeriver do
           it 'returns standard service' do
             expect(subject.derived_service).to eq Transfer::DEFAULT_SERVICE
           end
+
+          context 'for a vip account' do
+            before { allow(account).to receive(:is_vip).and_return true }
+
+            it 'returns sameday' do
+              expect(subject.derived_service).to eq Transfer::SAMEDAY_SERVICE
+            end
+          end
         end
       end
     end
