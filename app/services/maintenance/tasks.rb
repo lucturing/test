@@ -114,6 +114,8 @@ module Maintenance
         Holidays::ValentinesDayJob.perform_later
       end
 
+      Holidays::BankHolidayJob.perform_later if Date.tomorrow.bank_holiday?
+
       Holidays::FundReminderJob.perform_later
 
       Alerter::ExpireJob.perform_later

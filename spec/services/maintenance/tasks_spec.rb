@@ -337,6 +337,18 @@ RSpec.describe Maintenance::Tasks do
       subject.run_daily
     end
 
+    it 'enqueues the bank holiday job the day before a holiday' do
+      Timecop.freeze(Date.parse('03-07-2022')) do
+        expect(Holidays::BankHolidayJob).to receive(:perform_later)
+        subject.run_daily
+      end
+
+      Timecop.freeze('04-07-2022') do
+        expect(Holidays::BankHolidayJob).to_not receive(:perform_later)
+        subject.run_daily
+      end
+    end
+
     it 'enqueues the new years job on Jan 1st' do
       Timecop.freeze(Time.now.utc.beginning_of_year) do
         expect(Holidays::NewYearsJob).to receive(:perform_later)
