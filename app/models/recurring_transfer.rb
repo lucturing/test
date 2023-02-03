@@ -114,14 +114,7 @@ class RecurringTransfer < ApplicationRecord
       date = dates[idx]
     end
 
-    transfers.create(
-      amount_in_cents: amount_in_cents,
-      from: from,
-      to: to,
-      process_on: date,
-      creator: creator,
-      service: Transfer::DEFAULT_SERVICE
-    )
+    create_transfer(date)
   end
 
   def create_next_transfer
@@ -148,6 +141,12 @@ class RecurringTransfer < ApplicationRecord
         return false
       end
     end
+    create_transfer(date)
+  end
+
+  private
+
+  def create_transfer(date)
     meta_deriver =
       Transfers::MetaDeriver.new(
         from_type: from_type,

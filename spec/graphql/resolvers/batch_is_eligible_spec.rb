@@ -2,6 +2,8 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::BatchIsEligible do
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
   let(:date) { Date.today.iso8601 }
   let(:subject) { described_class.new(object: nil, context: {}, field: nil) }
 
@@ -23,6 +25,56 @@ describe Resolvers::BatchIsEligible do
         scope: BatchTracker::GLOBAL_BATCH_KEY
       )
       expect(subject.resolve(date: date)).to eq false
+    end
+
+    context 'for a from and to' do
+      let(:cp) { create(:counterparty, creator: user, payment_method: 'ach') }
+      let(:goal) { create(:goal, account: account, creator: user) }
+
+      it 'queries the same day if the involved account between from and to is ach and vip' do
+        allow_any_instance_of(Account).to receive(:is_vip).and_return true
+        expect(BatchTracker).to receive(:processed?).with(
+          batch_type: 'sameday_transfers',
+          date: date
+        )
+        subject.resolve(
+          date: date,
+          from_type: 'Counterparty',
+          from_id: cp.id,
+          to_type: 'Goal',
+          to_id: goal.id
+        )
+      end
+
+      it 'queries the standard if the involved account between from and to is ach pull and not vip' do
+        expect_any_instance_of(Account).to receive(:is_vip).and_return false
+        expect(BatchTracker).to receive(:processed?).with(
+          batch_type: 'standard_transfers',
+          date: date
+        )
+        subject.resolve(
+          date: date,
+          from_type: 'Counterparty',
+          from_id: cp.id,
+          to_type: 'Goal',
+          to_id: goal.id
+        )
+      end
+
+      it 'queries the standard if the involved account between from and to is ach push and vip' do
+        allow_any_instance_of(Account).to receive(:is_vip).and_return true
+        expect(BatchTracker).to receive(:processed?).with(
+          batch_type: 'standard_transfers',
+          date: date
+        )
+        subject.resolve(
+          date: date,
+          to_type: 'Counterparty',
+          to_id: cp.id,
+          from_type: 'Goal',
+          from_id: goal.id
+        )
+      end
     end
   end
 
