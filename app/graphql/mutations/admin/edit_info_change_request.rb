@@ -81,20 +81,12 @@ module Mutations
               )
             )
           else
-            conversation =
-              change_request.create_conversation(
-                chat_enabled: true,
-                subject: conversation_subject,
-                helpdesk: true,
-                code: Conversation::SUPPORT_CODE,
-                assigned_admin_id: current_admin.id,
-                users: [change_request.user]
-              )
-
-            conversation.comments.create(
-              creator: current_admin,
-              body: conversation_body
-            )
+            ::ChangeRequests::ConversationCreator.new(
+              request: change_request,
+              body: conversation_body,
+              subject: conversation_subject,
+              creator: current_admin
+            ).process
           end
         end
 
