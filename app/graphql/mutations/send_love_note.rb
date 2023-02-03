@@ -49,8 +49,8 @@ module Mutations
       ::Hive::Client.new.send_with_love(
         email: email,
         card_type: card_type,
-        note:, note
-        sender_name: current_user.first_name, 
+        note: note,
+        sender_name: current_user.first_name,
         sender_email: current_user.email
       )
       current_user.update(sent_love_note_at: Time.now.utc)
