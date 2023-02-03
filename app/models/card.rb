@@ -108,17 +108,14 @@ class Card < ApplicationRecord
   end
 
   def pan
-    return '1234123412341234' unless ENV['SERVER_ENV'] === 'production'
     raw_card_data[:pan]
   end
 
   def cvv
-    return '321' unless ENV['SERVER_ENV'] === 'production'
     raw_card_data[:cvv]
   end
 
   def expiration
-    return '0130' unless ENV['SERVER_ENV'] === 'production'
     raw_card_data[:expiration]
   end
 
