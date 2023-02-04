@@ -1,24 +1,21 @@
-module Holidays
+module Mailers
   class BankHolidayJob < ActiveJob::Base
     queue_as :low
 
     def perform(user_id: nil)
-      return false unless Date.tomorrow.bank_holiday?
+      return false unless (Date.current + 4.days).bank_holiday?
 
       if user_id
         user = User.find_by(id: user_id)
         return if user.blank?
 
-        ActivityEvent.create!(
-          event: Activity::Holidays::FundReminder::EVENT,
-          user: user
-        )
+        BankHolidayMailer.bank_holiday(user, date: Date.current + 4.days)
       else
         ::User
           .joins(:account)
           .merge(Account.active)
           .pluck(:id) do |id|
-            ::Holidays::BankHolidayJob.perform_later(user_id: id)
+            ::Mailers::BankHolidayJob.perform_later(user_id: id)
           end
       end
     end

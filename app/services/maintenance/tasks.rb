@@ -115,7 +115,9 @@ module Maintenance
       end
 
       Holidays::BankHolidayJob.perform_later if Date.tomorrow.bank_holiday?
-
+      if (Date.current + 4.days).bank_holiday?
+        Mailers::BankHolidayJob.perform_later
+      end
       Holidays::FundReminderJob.perform_later
 
       Alerter::ExpireJob.perform_later

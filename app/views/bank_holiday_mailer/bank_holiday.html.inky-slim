@@ -1,0 +1,23 @@
+container
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/Holiday.png"}
+      spacer{size="32"}
+
+      h1.bold Hi #{@user.first_name},
+
+      spacer{size="16"}
+
+      p 
+        | As a reminder, this coming #{@holidate.strftime('%A, %B')} #{@holidate.mday.ordinalize},
+        |  is a federal bank holiday. Deposits to and from your Zeta account may be delayed by up 
+        | to one business day. If possible, please plan accordingly.
+
+      p Need help or have questions? Reply to this email or message your Concierge in-app.
+      
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Message Concierge"}
+      spacer{size="16"}
+
+      p Cheers,
+      p Team Zeta

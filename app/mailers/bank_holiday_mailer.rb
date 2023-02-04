@@ -1,9 +1,10 @@
-class AccountApplicationMailer < ApplicationMailer
+class BankHolidayMailer < ApplicationMailer
   include RouteHelper
 
   def bank_holiday(user, date:)
     @user = user
     @holidate = date
+    @cta_url = messages_url
 
     headers['X-MC-Tags'] = 'bank-holiday'
     if user.is_a?(User) && user.persisted?
@@ -15,6 +16,10 @@ class AccountApplicationMailer < ApplicationMailer
       )
     end
 
-    mail(to: user.delivery_email, from: '--', subject: '--')
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: "#{date.strftime('%A')} is a bank holiday"
+    )
   end
 end
