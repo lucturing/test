@@ -4,6 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::Recommendations do
   let!(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let!(:partner) { account.users.last }
   let!(:team) { create :team, members: account.users, accounts: [account] }
 
   let(:context) { { current_user: user } }
@@ -74,18 +75,19 @@ describe Resolvers::Recommendations do
           'position' => 2
         }
       end
-      let(:setup) do
+
+      let(:love_note) do
         {
-          'title' => 'Need help getting setup?',
-          'body' =>
-            'Tap to schedule a free 1:1 help session with your Concierge.',
-          'ctaLocation' => 'https://zeta.life/MkSziy',
+          'title' => 'Send a note of encouragement!',
+          'body' => "Tap here to send #{partner.first_name} a quick note.",
+          'ctaLocation' => 'love_note',
           'imgUrl' =>
-            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/yellowcrane.png',
+            'https://zeta-site-assets.s3.us-east-2.amazonaws.com/mobile-assets/recommendation-assets/heartenvelope.png',
           'backgroundColor' => '#B0E6F2',
-          'position' => 4
+          'position' => 3
         }
       end
+
       let(:sync) do
         {
           'title' => 'Want to stay in sync?',
@@ -95,7 +97,20 @@ describe Resolvers::Recommendations do
           'imgUrl' =>
             'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/mobileapp.png',
           'backgroundColor' => '#B0E6F2',
-          'position' => 3
+          'position' => 4
+        }
+      end
+
+      let(:setup) do
+        {
+          'title' => 'Need help getting setup?',
+          'body' =>
+            'Tap to schedule a free 1:1 help session with your Concierge.',
+          'ctaLocation' => 'https://zeta.life/MkSziy',
+          'imgUrl' =>
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/yellowcrane.png',
+          'backgroundColor' => '#B0E6F2',
+          'position' => 5
         }
       end
 
@@ -111,13 +126,20 @@ describe Resolvers::Recommendations do
       end
 
       context 'with sufficient app version' do
-        let(:context) { { current_user: user, app_version: 490 } }
+        let(:context) { { current_user: user, app_version: 500 } }
 
         before { stub_const('Affirm::Status::MINIMUM_APP_VERSION', '4.9.0') }
+        before { stub_const('Recommendation::LOVE_NOTE_APP_VERSION', '5.0.0') }
 
         it 'should return the expected response' do
           recos = response.data.dig('recommendations')
-          expect(recos).to eq([affirm, dd_tier, sync, setup])
+          expect(recos).to contain_exactly(
+            affirm,
+            love_note,
+            dd_tier,
+            sync,
+            setup
+          )
         end
 
         it 'doesnt return Affirm reco if user has opted in' do
@@ -126,7 +148,7 @@ describe Resolvers::Recommendations do
             opted_in_at: Time.current
           )
           recos = response.data.dig('recommendations')
-          expect(recos).to eq([dd_tier, sync, setup])
+          expect(recos).to contain_exactly(dd_tier, love_note, sync, setup)
         end
       end
 
@@ -137,7 +159,7 @@ describe Resolvers::Recommendations do
 
         it 'should return the expected response' do
           recos = response.data.dig('recommendations')
-          expect(recos).to eq([dd_tier, sync, setup])
+          expect(recos).to contain_exactly(dd_tier, sync, setup)
         end
       end
     end

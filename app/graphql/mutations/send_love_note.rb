@@ -22,7 +22,8 @@ module Mutations
       unless email.present? && email.include?('@')
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('email', 'must be valid')]
+            ok: false,
+            errors: [error_response('email', 'must be valid')]
           )
         )
       end
@@ -30,34 +31,28 @@ module Mutations
       unless note.present?
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('note', 'must be present')]
+            ok: false,
+            errors: [error_response('note', 'must be present')]
           )
         )
       end
 
-      card =
-        {
-          avocado: "You're the avocado to my toast",
-          kanye: 'I love you more than Kanye loves Kanye',
-          cart: "I'd like to add you to my cart",
-          gluten: "I'd eat gluten for you",
-          swipe: 'Thanks for swiping right'
-        }[
-          card_type.to_sym
-        ]
-
-      Lists::Mailchimp.new.subscribe(
-        email: email,
-        list: :sent_with_love,
-        merge_fields: {
-          'FNAME' => current_user.first_name,
-          'CARD' => card,
-          'DELIVERY' => 'Digital via email',
-          'NOTE' => note,
-          'SEMAIL' => current_user.email
-        }
+      log_event(
+        name: 'love-note-sent',
+        data: {
+          email: email,
+          card: card_type
+        },
+        source: self.class.name
       )
 
+      ::Hive::Client.new.send_with_love(
+        email: email,
+        card_type: card_type,
+        note: note,
+        sender_name: current_user.first_name,
+        sender_email: current_user.email
+      )
       current_user.update(sent_love_note_at: Time.now.utc)
 
       OpenStruct.new(ok: true, errors: [])
