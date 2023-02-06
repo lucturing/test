@@ -1354,6 +1354,7 @@ ActiveRecord::Schema.define(version: 2023_02_01_151359) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.text "apply_to", default: [], null: false, array: true
+    t.datetime "reminder_sent_at"
     t.index ["approved_by_id"], name: "index_info_change_requests_on_approved_by_id"
     t.index ["user_id"], name: "index_info_change_requests_on_user_id"
   end
