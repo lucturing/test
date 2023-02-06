@@ -4,7 +4,7 @@ module Resolvers
     type [Types::PartnerOfferType], null: true
 
     def resolve(scope: 'active')
-      return PartnerOffer.none unless current_user
+      return PartnerOffer.none unless current_user || current_admin
 
       if scope == 'active'
         PartnerOffer.active
