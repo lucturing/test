@@ -114,6 +114,15 @@ module Maintenance
         Holidays::ValentinesDayJob.perform_later
       end
 
+      tomorrow = (p_time + 1.day).to_date
+      if !tomorrow.on_weekend? && tomorrow.bank_holiday?
+        Holidays::BankHolidayJob.perform_later
+      end
+
+      in_four_days = (p_time + 4.days).to_date
+      if !in_four_days.on_weekend? && in_four_days.bank_holiday?
+        Mailers::BankHolidayJob.perform_later
+      end
       Holidays::FundReminderJob.perform_later
 
       Alerter::ExpireJob.perform_later
