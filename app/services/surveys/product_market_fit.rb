@@ -1,7 +1,8 @@
 module Surveys
   class ProductMarketFit
-    FUNDING_THRESHOLD = 30
-    RETAKE_THRESHOLD = 65
+    FUNDING_THRESHOLD = 60
+    RETAKE_THRESHOLD = 60
+    OLD_HAT_RETAKE_THRESHOLD = 365
 
     def initialize(user:)
       @user = user
@@ -38,13 +39,15 @@ module Surveys
     def prior_alerts
       @prior_alerts ||=
         Alert.where(
-          user: user, event: Activity::Users::PmfSurveyTriggered::EVENT
+          user: user,
+          event: Activity::Users::PmfSurveyTriggered::EVENT
         )
     end
 
     def create_alert
       ActivityEvent.create(
-        user: user, event: Activity::Users::PmfSurveyTriggered::EVENT
+        user: user,
+        event: Activity::Users::PmfSurveyTriggered::EVENT
       )
     end
 
@@ -61,7 +64,10 @@ module Surveys
     end
 
     def retake_threshold
-      @retake_threshold ||= DateTime.current - RETAKE_THRESHOLD.days
+      @retake_threshold ||=
+        DateTime.current -
+          (prior_alert_count > 1 ? OLD_HAT_RETAKE_THRESHOLD : RETAKE_THRESHOLD)
+            .days
     end
   end
 end
