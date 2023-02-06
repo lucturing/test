@@ -337,27 +337,35 @@ RSpec.describe Maintenance::Tasks do
       subject.run_daily
     end
 
-    it 'enqueues the bank holiday job the day before a holiday' do
-      Timecop.freeze(Date.parse('03-07-2022')) do
-        expect(Holidays::BankHolidayJob).to receive(:perform_later)
-        subject.run_daily
+    context 'bank holiday comms' do
+      let(:holiday) { Time.parse('2023-02-20 05:00:00 -0500') }
+
+      it 'enqueues the bank holiday job the day before a holiday' do
+        Timecop.freeze(holiday - 1.day) do
+          expect(Holidays::BankHolidayJob).to receive(:perform_later)
+          subject.run_daily
+        end
       end
 
-      Timecop.freeze('04-07-2022') do
-        expect(Holidays::BankHolidayJob).to_not receive(:perform_later)
-        subject.run_daily
-      end
-    end
-
-    it 'enqueues the bank holiday job 4 days before a holiday' do
-      Timecop.freeze(Date.parse('30-06-2022')) do
-        expect(Mailers::BankHolidayJob).to receive(:perform_later)
-        subject.run_daily
+      it 'does not enqueue the bank holiday job 2 days before a holiday' do
+        Timecop.freeze(holiday - 2.days) do
+          expect(Holidays::BankHolidayJob).to_not receive(:perform_later)
+          subject.run_daily
+        end
       end
 
-      Timecop.freeze('04-07-2022') do
-        expect(Mailers::BankHolidayJob).to_not receive(:perform_later)
-        subject.run_daily
+      it 'enqueues the bank holiday job 4 days before a holiday' do
+        Timecop.freeze(holiday - 4.days) do
+          expect(Mailers::BankHolidayJob).to receive(:perform_later)
+          subject.run_daily
+        end
+      end
+
+      it 'does not enqueue the bank holiday job 3 days before a holiday' do
+        Timecop.freeze(holiday - 3.days) do
+          expect(Mailers::BankHolidayJob).to_not receive(:perform_later)
+          subject.run_daily
+        end
       end
     end
 
