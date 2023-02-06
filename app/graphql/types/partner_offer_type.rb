@@ -24,5 +24,11 @@ module Types
           GraphQL::Types::ISO8601DateTime,
           null: true,
           description: 'Timestamp of when the offer was last updated'
+    field :active, Boolean, null: true, description: 'If the offer is active'
+    field :position,
+          Int,
+          null: true,
+          description:
+            'The numerical position order of the offer relative to other offers'
   end
 end

@@ -128,6 +128,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_create_limit_restriction,
         mutation: Mutations::Admin::CreateLimitRestriction
   field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
+  field :admin_create_partner_offer,
+        mutation: Mutations::Admin::CreatePartnerOffer
   field :admin_create_report, mutation: Mutations::Admin::AdminCreateReport
   field :admin_create_internal_adjustment,
         mutation: Mutations::Admin::CreateInternalAdjustment
@@ -161,6 +163,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::EditEnabledBankFeatures
   field :admin_edit_enabled_user_feature,
         mutation: Mutations::Admin::EditEnabledUserFeature
+  field :admin_edit_partner_offer, mutation: Mutations::Admin::EditPartnerOffer
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer
