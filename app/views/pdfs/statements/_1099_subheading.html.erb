@@ -1,0 +1,24 @@
+<table>
+  <tbody>
+    <tr>
+      <td style="vertical-align: top;">
+        <h3 style="color: #000;font-weight:200;font-style:light;padding-bottom:0;margin-bottom:0;">ZETA ACCOUNT STATEMENT</h3>
+        <h1 style="margin: 0; padding: 0;"><%= @start_date.strftime("%B") %> <%= @start_date.year %></h1>
+        <em>Statement published <%= Date.current.strftime("%m/%d") %></em>
+      </td>
+      <td style="width: 20rem;vertical-align: top;text-align: right;">
+        <p>Zeta Accounts are provided in<br />partnership with <%= account.bank.name %>, Member FDIC</p>
+        <p>
+          <%= account.bank.street_address_1 %> <%= @account.bank.street_address_2 %>
+          <br />
+          <%= account.bank.city %>, <%= account.bank.state_abbr %> <%= account.bank.postal_code %>
+        </p>
+        <p>
+          Zeta Help Inc.
+          <br />
+          askzeta.com
+        </p>
+      </td>
+    </tr>
+  </tbody>
+</table>

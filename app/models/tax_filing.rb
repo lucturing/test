@@ -132,7 +132,10 @@ class TaxFiling < ApplicationRecord
     end
 
     parent = joint? ? self : nil
-    filings.map { |f| f.update(parent: parent) }
+    filings.map do |f|
+      next if f.id == id
+      f.update(parent: parent)
+    end
   end
 
   def notify_subscriptions

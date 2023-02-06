@@ -6,11 +6,21 @@
 - Any MonthlyAccountSnapshots that are already generated for the month that the new rate goes into affect and the month after.
 
 ```
-MonthlyAccountSnapshot.where(
-  month: MONTH, year: YEAR, dd_payroll: true
-).where.not(
-  account_id: Account.where(interest_eligible: false).pluck(:id)
-).update_all(interest_rate: RATE)
+std_rate = 0.0054
+vip_rate = 0.0218
+ineligible_ids = Account.where(interest_eligible: false).pluck(:id)
+
+[[CURRENT_MONTH,CURRENT_YEAR],[NEXT_MONTH,NEXT_YEAR]].map do |set|
+  # Standard Interest
+  MonthlyAccountSnapshot.where(
+    month: set[0], year: set[1], dd_payroll: [nil,false]
+  ).where.not(account_id: ineligible_ids).update_all(interest_rate: std_rate)
+
+  # VIP interest
+  MonthlyAccountSnapshot.where(
+    month: set[0], year: set[1], dd_payroll: true
+  ).where.not(account_id: ineligible_ids).update_all(interest_rate: vip_rate)
+end
 ```
 
 These values is what impacts what the user sees in-app, what gets paid out, and whats included in emails.
@@ -20,11 +30,7 @@ These values is what impacts what the user sees in-app, what gets paid out, and 
 After updating and deploying these changes, you can send the mailer. IMPORTANT: Before sending, be sure to verify the subject line % and the % and date in the email copy.
 
 ```ruby
-Account
-  .fbo
-  .not_closed
-  .not_pending_closure
-  .pluck(:id)
-  .map { |id| Accounts::InterestChangeNotifierJob.perform_later(id: id) }
-nil
+Account.where(interest_eligible: true).fbo.not_closed.not_pending_closure.pluck(:id).map do |id|    
+  Accounts::InterestChangeNotifierJob.perform_later(id: id)
+end; nil
 ```

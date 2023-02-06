@@ -19,7 +19,13 @@ module Transfers
 
     def derived_service
       return Transfer::DEFAULT_SERVICE if force_standard?
-      first_incoming_ach? ? Transfer::SAMEDAY_SERVICE : requested_service
+      if from_counterparty && account.is_vip
+        Transfer::SAMEDAY_SERVICE
+      elsif first_incoming_ach?
+        Transfer::SAMEDAY_SERVICE
+      else
+        requested_service
+      end
     end
 
     def require_balance_check

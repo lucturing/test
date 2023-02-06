@@ -566,7 +566,7 @@ class Transfer < ApplicationRecord
   end
 
   def involves_subaccount?
-    (from.is_a?(Subaccount) || to_is_a?(Subaccount))
+    (from.is_a?(Subaccount) || to.is_a?(Subaccount))
   end
 
   private

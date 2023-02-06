@@ -6,16 +6,30 @@ module April
       @data = data
     end
 
+    def normalize(h)
+      h.map do |k, v|
+        v2 =
+          if v.is_a?(String)
+            clean = v.gsub(/\"/, '')
+            clean == 'null' ? nil : clean
+          else
+            v
+          end
+        [k, v]
+      end.to_h
+    end
+
+    # April gives crappy JSON in JSON responses
     def operational_data
-      @operational_data ||= data['operational']
+      @operational_data ||= normalize(data['operational'])
     end
 
     def computed_data
-      @computed_data ||= data['computed']
+      @computed_data ||= normalize(data['computed'])
     end
 
     def state_status
-      @state_status ||= operational_data['stateReturnStatus']
+      operational_data['stateReturnStatus']
     end
 
     def state_tax_liability
@@ -24,15 +38,23 @@ module April
     end
 
     def state_submission_date
-      operational_data['last_state_submission_date']
+      if operational_data['lastStateSubmissionDate'].present?
+        Time.at(operational_data['lastStateSubmissionDate'].to_f)
+      else
+        operational_data['lastStateSubmissionDate']
+      end
     end
 
     def fed_submission_date
-      operational_data['last_federal_submission_date']
+      if operational_data['lastStateSubmissionDate'].present?
+        Time.at(operational_data['lastStateSubmissionDate'].to_f)
+      else
+        operational_data['lastStateSubmissionDate']
+      end
     end
 
     def fed_status
-      @fed_status ||= operational_data['federalReturnStatus']
+      operational_data['federalReturnStatus']
     end
 
     def fed_tax_liability
@@ -49,7 +71,9 @@ module April
     end
 
     def filing_state_taxes?
-      computed_data['isFilingStateTaxes']
+      [true, 'true', 'TRUE', 'null', nil].include?(
+        computed_data['isFilingStateTaxes']
+      )
     end
 
     def all_accepted?

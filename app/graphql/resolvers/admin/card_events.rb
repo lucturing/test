@@ -12,7 +12,7 @@ module Resolvers
           return OpenStruct.new(card_events: CardEvent.none, page_count: 0)
         end
 
-        card = Card.find_by(id: card_id)
+        card = ::Card.find_by(id: card_id)
 
         unless card
           return OpenStruct.new(card_events: CardEvent.none, page_count: 0)

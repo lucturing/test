@@ -30,6 +30,16 @@ class AccountMailer < ApplicationMailer
     )
   end
 
+  def tax_1099(user:)
+    @user = user
+    @cta_url = statements_url
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta VIP <vip@askzeta.com>',
+      subject: 'Updated 1099-INT form is available'
+    )
+  end
+
   def monthly_statement(user:, date:)
     @user = user
     @referral_url = user.referral_share_link

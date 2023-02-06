@@ -6,6 +6,7 @@
 #  activated_at             :datetime
 #  bank_client              :string           default("miser"), not null
 #  demo                     :boolean          default(FALSE), not null
+#  expiration               :string
 #  first_transaction_at     :datetime
 #  fulfillment_status       :string
 #  last_four                :string           not null
@@ -101,6 +102,41 @@ class Card < ApplicationRecord
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
 
   after_commit :instrument_update
+
+  def cardholder_name
+    user.legal_name
+  end
+
+  def pan
+    raw_card_data[:pan]
+  end
+
+  def cvv
+    raw_card_data[:cvv]
+  end
+
+  def expiration
+    raw_card_data[:expiration]
+  end
+
+  def raw_card_data
+    return @raw_card_data if @raw_card_data
+    Rails
+      .cache
+      .fetch("raw-card-data-#{id}", expires_in: 6.hours) do
+        # fun way of saying "try once, if fails, try again"
+        get_raw_card_data || get_raw_card_data
+      end
+  end
+
+  def get_raw_card_data
+    r = vault_client.card_api.get(id: tp_id, include_card_data: true)
+    if r.data.id
+      { pan: r.data.pan, cvv: r.data.cvv, expiration: r.data.expiration }
+    else
+      nil
+    end
+  end
 
   def virtual?
     modality == CardProduct::VIRTUAL_KEY

@@ -148,6 +148,7 @@ module Cards
           status: data.status || 'unactivated',
           card_product: card_product,
           modality: modality,
+          expiration: data.expiration,
           name:
             "#{possessive(user.first_name)} #{modality} card #{existing_card_count + 1}"
         )

@@ -31,54 +31,54 @@ module April
       @retriever ||= FilingDataRetriever.new(tax_filing: tax_filing)
     end
 
-    def process
-      return if tax_filing.status == 'COMPLETED'
+    def process(reenqueue_jobs: true)
+      return if tax_filing.status.in?(%w[COMPLETED BILLING_FAILED])
 
       # no need to update locked filings - the parent has all the data.
       return if tax_filing.locked?
-      raise SafeJobRetryError unless parser.data # in case nil from rate limiting
 
-      tax_filing.update(
-        raw_data: parser.data,
-        state_filed_in: filing_state,
-        filing_type: filing_status,
-        last_data_update_at: Time.current
-      )
-
-      unless TaxFiling::FILING_TYPES.include?(tax_filing.filing_type)
-        reenqueue_updater
-        return
+      # in case nil from rate limiting
+      unless parser.data
+        ExternalApiLog.create(
+          source: tax_filing,
+          service: 'april',
+          status: 'rate limited'
+        )
+        raise SafeJobRetryError
       end
 
       handle_statuses
 
+      if reenqueue_jobs
+        unless tax_filing.status.in?(%w[COMPLETED BILLING_FAILED])
+          reenqueue_updater
+        end
+      end
+
       tax_filing.update(
+        raw_data: parser.data,
+        filing_type: filing_status,
+        state_filed_in: filing_state,
         state_return_status: state_status,
         federal_return_status: fed_status,
         last_state_submission_date: state_submission_date,
         last_federal_submission_date: fed_submission_date,
         federal_tax_liability: fed_tax_liability,
         state_tax_liability: state_tax_liability,
-        only_filing_federal: !filing_state_taxes?
+        only_filing_federal: !filing_state_taxes?,
+        last_data_update_at: Time.current
       )
-
-      reenqueue_updater unless tax_filing.status == 'COMPLETED'
     end
 
     def reenqueue_updater
-      if tax_filing.updated_at.before?(30.days.ago)
-        April::UpdaterJob.set(wait: 6.hours).perform_later(id: tax_filing.id)
-      elsif tax_filing.updated_at.before?(2.days.ago)
-        April::UpdaterJob.set(wait: 1.hour).perform_later(id: tax_filing.id)
-      else
-        April::UpdaterJob.set(wait: 1.minutes).perform_later(id: tax_filing.id)
-      end
+      wait = tax_filing.status.in?(%w[NOT_STARTED IN_PROGRESS]) ? 1 : 5
+      April::UpdaterJob.set(wait: wait.minutes).perform_later(id: tax_filing.id)
     end
 
     def handle_statuses
       return if tax_filing.status == 'BILLING_FAILED'
 
-      if all_accepted? || (federal_accepted? && !filing_state_taxes)
+      if all_accepted? || (federal_accepted? && !filing_state_taxes?)
         previous_status = tax_filing.status
         tax_filing.update(
           status: 'COMPLETED',
