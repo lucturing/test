@@ -12,7 +12,9 @@ RSpec.describe Users::PromptPmfSurveyJob, type: :job do
     create :alert,
            user: user,
            event: Activity::Users::PmfSurveyTriggered::EVENT,
-           meta: { alert_count: 0 }
+           meta: {
+             alert_count: 0
+           }
   end
   let!(:token) { create(:device_token, user: user) }
 
@@ -44,13 +46,15 @@ RSpec.describe Users::PromptPmfSurveyJob, type: :job do
     end
 
     it 'uses the correct copy' do
-      expect(PushNotifications::Creator).to receive(:new).with(
-        title: '🙋‍♂️ Quick question',
-        body: 'Can you help us make Zeta better?',
-        user: user,
-        event: Activity::Users::PmfSurveyTriggered::EVENT,
-        meta: alert.meta.merge(alert_id: alert.id)
-      ).and_return(push_creator)
+      expect(PushNotifications::Creator).to receive(:new)
+        .with(
+          title: '🙋‍♂️ Quick question',
+          body: 'Can you help us make Zeta better?',
+          user: user,
+          event: Activity::Users::PmfSurveyTriggered::EVENT,
+          meta: alert.meta.merge(alert_id: alert.id)
+        )
+        .and_return(push_creator)
 
       described_class.perform_now(user_id: user.id, alert_id: alert.id)
     end
@@ -61,7 +65,9 @@ RSpec.describe Users::PromptPmfSurveyJob, type: :job do
       create :alert,
              user: user,
              event: Activity::Users::PmfSurveyTriggered::EVENT,
-             meta: { alert_count: 1 }
+             meta: {
+               alert_count: 1
+             }
     end
 
     let(:push_creator) do
@@ -69,13 +75,15 @@ RSpec.describe Users::PromptPmfSurveyJob, type: :job do
     end
 
     it 'uses the correct copy' do
-      expect(PushNotifications::Creator).to receive(:new).with(
-        title: 'Are we official? 🧑‍🤝‍🧑',
-        body: 'Can you answer 4 quick questions about Zeta?',
-        user: user,
-        event: Activity::Users::PmfSurveyTriggered::EVENT,
-        meta: alert.meta.merge(alert_id: alert.id)
-      ).and_return(push_creator)
+      expect(PushNotifications::Creator).to receive(:new)
+        .with(
+          title: 'Are we official? 🧑‍🤝‍🧑',
+          body: 'Can you answer 4 quick questions about Zeta?',
+          user: user,
+          event: Activity::Users::PmfSurveyTriggered::EVENT,
+          meta: alert.meta.merge(alert_id: alert.id)
+        )
+        .and_return(push_creator)
 
       described_class.perform_now(user_id: user.id, alert_id: alert.id)
     end

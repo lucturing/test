@@ -4,6 +4,9 @@
     p click the links below to see the preview of the email in a new tab
 .row
   .col
+    h3 Announcements & Notifications
+    = link_to "Bank Holiday", "/admin/mail-preview?t=bank_holiday", class: 'btn btn-primary mb-2', target: "_blank"
+    br
     h3 Users & Invitations Mailers
     = link_to "Invited", "/admin/mail-preview?t=invited", class: 'btn btn-primary mb-2', target: "_blank"
     br

@@ -16,6 +16,11 @@ class Admin::MailController < AdminController
           Invitation.new(sender: user),
           email: 'test@test.com'
         )
+      elsif params[:t] == 'bank_holiday'
+        BankHolidayMailer.bank_holiday(
+          OpenStruct.new(first_name: 'Noodle', email: 'noodle@askzeta.com'),
+          date: Date.current
+        )
       elsif params[:t] == 'user_tx_download'
         UserReportMailer.user_tx_download(
           account: OpenStruct.new(team: OpenStruct.new(name: 'bobs')),

@@ -20,4 +20,11 @@
 #
 class PartnerOffer < ApplicationRecord
   scope :active, -> { where(active: true) }
+  scope :inactive, -> { where(active: false) }
+  before_save :set_position
+
+  def set_position
+    return if position
+    self.position = (PartnerOffer.maximum(:position) || 0) + 1
+  end
 end
