@@ -3,20 +3,21 @@ module Mailers
     queue_as :low
 
     def perform(user_id: nil)
-      return false unless (Date.current + 4.days).bank_holiday?
+      holidate = Date.current + 4.days
+      return false if holidate.on_weekend?
+      return false unless holidate.bank_holiday?
 
       if user_id
         user = User.find_by(id: user_id)
         return if user.blank?
 
-        BankHolidayMailer.bank_holiday(user, date: Date.current + 4.days)
+        BankHolidayMailer.bank_holiday(user, date: holidate)
       else
         ::User
-          .joins(:account)
-          .merge(Account.active)
-          .pluck(:id) do |id|
-            ::Mailers::BankHolidayJob.perform_later(user_id: id)
-          end
+          .joins(:accounts)
+          .merge(Account.open)
+          .pluck(:id)
+          .each { |id| ::Mailers::BankHolidayJob.perform_later(user_id: id) }
       end
     end
   end

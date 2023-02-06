@@ -25,7 +25,7 @@ class BankingDaysFrom
   attr_reader :from, :days_to_add, :historical
 
   def next_valid_day(t)
-    t += 1.day while t.saturday? || t.sunday? || t.to_date.bank_holiday?
+    t += 1.day while t.on_weekend? || t.to_date.bank_holiday?
     t
   end
 
@@ -35,7 +35,7 @@ class BankingDaysFrom
   end
 
   def is_day_ineligible?(t)
-    t.saturday? || t.sunday? || t.to_date.bank_holiday?
+    t.on_weekend? || t.to_date.bank_holiday?
   end
 
   def banking_days_from(base:, days_to_add:)

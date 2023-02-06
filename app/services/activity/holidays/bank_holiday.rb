@@ -1,11 +1,13 @@
 module Activity
   module Holidays
-    class FundReminder < Activity::Base
+    class BankHoliday < Activity::Base
       include ApplicationHelper
       EVENT = 'bank_holiday'
 
       def process
-        return false unless Date.tomorrow.bank_holiday?
+        holidate = Date.current + 1.day
+        return false if holidate.on_weekend?
+        return false unless holidate.bank_holiday?
 
         PushNotifications::Creator.new(
           user: user,
