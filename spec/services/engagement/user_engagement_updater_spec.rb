@@ -64,17 +64,21 @@ RSpec.describe Engagement::UserEngagementUpdater, :include_vault_client do
       let!(:engagement_record) do
         create :engagement_profile,
                source: user,
-               current_bill_reserve_balance: 6_000_000
+               current_bill_reserve_balance: 60_000_00
       end
 
-      it 'creates a new app request if the user has not been prompted to review' do
-        user.app_review_requests.destroy_all
-        expect { subject.process }.to change(AppReviewRequest, :count).by(1)
+      context 'if the user has not been prompted to review' do
+        it 'creates a new app request' do
+          expect { subject.process }.to change(AppReviewRequest, :count).by(1)
+        end
       end
 
-      it 'does not create a new app request if the user has already been prompted to review' do
-        existing_request = create(:app_review_request, user_id: user.id)
-        expect { subject.process }.to_not change(AppReviewRequest, :count)
+      context ' if the user has already been prompted to review' do
+        let!(:review_request) { create(:app_review_request, user_id: user.id) }
+
+        it 'does not create a new app request' do
+          expect { subject.process }.to_not change(AppReviewRequest, :count)
+        end
       end
     end
   end

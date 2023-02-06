@@ -74,6 +74,7 @@ module Maintenance
       end
       if p_time.hour == DOC_REQ_REMINDER_HOUR
         Mailers::DocRequestReminderJob.perform_later
+        ChangeRequests::ReminderJob.perform_later
       end
       Mailers::DigestMailerJob.perform_later
 

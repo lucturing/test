@@ -1,6 +1,16 @@
 class Types::AssetType < ::Types::BaseObject
   field :id, ID, null: true
-  field :url, String, null: true
+  field :url, String, null: true do
+    argument :max_size, Integer, required: false
+  end
+
+  def url(max_size: nil)
+    if max_size.present?
+      @object.url(width: max_size, height: max_size)
+    else
+      @object.url
+    end
+  end
   field :asset_url, String, null: true
   def asset_url
     @object.url

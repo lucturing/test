@@ -12,6 +12,8 @@ class Types::MutationType < Types::BaseObject
   field :create_category, mutation: Mutations::CreateCategory
   field :create_check_deposit, mutation: Mutations::CreateCheckDeposit
   field :create_comment, mutation: Mutations::CreateComment
+  field :create_info_change_request,
+        mutation: Mutations::CreateInfoChangeRequest
   field :create_manual_counterparty,
         mutation: Mutations::CreateManualCounterparty
   field :create_counterparties, mutation: Mutations::CreateCounterparties
@@ -55,6 +57,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_category_tracking, mutation: Mutations::EditCategoryTracking
   field :edit_counterparty, mutation: Mutations::EditCounterparty
   field :edit_goal, mutation: Mutations::EditGoal
+  field :edit_info_change_request, mutation: Mutations::EditInfoChangeRequest
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment
   field :edit_partner, mutation: Mutations::EditPartner
@@ -163,6 +166,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::EditEnabledBankFeatures
   field :admin_edit_enabled_user_feature,
         mutation: Mutations::Admin::EditEnabledUserFeature
+  field :admin_edit_info_change_request,
+        mutation: Mutations::Admin::EditInfoChangeRequest
   field :admin_edit_partner_offer, mutation: Mutations::Admin::EditPartnerOffer
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction

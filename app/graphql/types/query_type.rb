@@ -42,6 +42,7 @@ class Types::QueryType < Types::BaseObject
   field :funding_options, resolver: Resolvers::FundingOptions, null: true
   field :goal, resolver: Resolvers::Goal, null: true
   field :goals, resolver: Resolvers::Goals, null: true
+  field :info_change_request, resolver: Resolvers::InfoChangeRequest, null: true
   field :link_token, resolver: Resolvers::LinkToken, null: true
   field :marqeta_token, resolver: Resolvers::MarqetaToken, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
@@ -117,6 +118,10 @@ class Types::QueryType < Types::BaseObject
   field :admin_features, resolver: Resolvers::Admin::Features
   field :admin_goals, resolver: Resolvers::Admin::Goals
   field :admin_goal, resolver: Resolvers::Admin::Goal
+  field :admin_info_change_request,
+        resolver: Resolvers::Admin::InfoChangeRequest
+  field :admin_info_change_requests,
+        resolver: Resolvers::Admin::InfoChangeRequests
   field :admin_internal_adjustment,
         resolver: Resolvers::Admin::InternalAdjustment
   field :admin_internal_adjustments,

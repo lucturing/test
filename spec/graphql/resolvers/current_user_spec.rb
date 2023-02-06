@@ -98,6 +98,7 @@ describe Resolvers::CurrentUser do
               variant
             }
             features
+            infoChangeRequestId
           }
         }
       GRAPHQL
@@ -231,7 +232,8 @@ describe Resolvers::CurrentUser do
           'activeProductTests' => [
             { 'name' => test.product_test.name, 'variant' => test.variant }
           ],
-          'features' => []
+          'features' => [],
+          'infoChangeRequestId' => nil
         }
       )
     end

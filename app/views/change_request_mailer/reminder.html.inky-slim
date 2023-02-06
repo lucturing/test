@@ -1,0 +1,20 @@
+container
+  row
+    columns
+      img{style="width: 96px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/change_requests/Rolodex2.png"}
+      spacer{size="16"}
+      p Hi #{@user.first_name},
+      p 
+        | For us to update your address, we will need to verify it. 
+        | You can upload the documentation needed from your profile 
+        | settings in the Zeta app. If you have any questions, feel 
+        | free to message your Concierge in the app.
+
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Profile settings"}
+      spacer{size="16"}
+      p
+       | Cheers,
+       br
+       | Your Zeta Concierge
+      

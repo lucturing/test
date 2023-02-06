@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Bills::ReserveTargets do
-  let_it_be(:reserve_window_days) { 30 }
+  let_it_be(:reserve_window_days) { Date.current.end_of_month.day + 1 }
   let_it_be(:account) do
     create(:account, bill_reserve_window_days: reserve_window_days)
   end
