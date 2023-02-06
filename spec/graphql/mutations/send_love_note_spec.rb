@@ -13,6 +13,10 @@ describe Mutations::SendLoveNote do
     subject.resolve(email: email, card_type: card_type, note: note)
   end
 
+  before do
+    allow_any_instance_of(Hive::Client).to receive(:send_with_love) { true }
+  end
+
   describe '#resolve' do
     context 'without an authenticated user' do
       let(:ctx) { {} }
@@ -22,7 +26,8 @@ describe Mutations::SendLoveNote do
              ok: false,
              errors: [
                {
-                 path: %w[attributes currentUser], message: 'must be signed in'
+                 path: %w[attributes currentUser],
+                 message: 'must be signed in'
                }
              ]
            )
@@ -59,19 +64,15 @@ describe Mutations::SendLoveNote do
     end
 
     it 'subscribes to mailchimp if all is valid and returns ok' do
-      mc = Lists::Mailchimp.new
-      expect(mc).to receive(:subscribe).with(
+      hc = Hive::Client.new
+      expect(hc).to receive(:send_with_love).with(
         email: email,
-        list: :sent_with_love,
-        merge_fields: {
-          'FNAME' => user.first_name,
-          'CARD' => "You're the avocado to my toast",
-          'DELIVERY' => 'Digital via email',
-          'NOTE' => note,
-          'SEMAIL' => user.email
-        }
+        card_type: card_type,
+        note: note,
+        sender_name: user.first_name,
+        sender_email: user.email
       )
-      expect(Lists::Mailchimp).to receive(:new).and_return mc
+      expect(Hive::Client).to receive(:new).and_return hc
       expect(resolve).to eq OpenStruct.new(ok: true, errors: [])
     end
 
@@ -83,8 +84,7 @@ describe Mutations::SendLoveNote do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation sendLoveNote($input: SendLoveNoteInput!) {
         sendLoveNote(input: $input) {
           ok
@@ -95,13 +95,16 @@ describe Mutations::SendLoveNote do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
         variables: {
-          input: { email: email, card_type: card_type, note: note }
+          input: {
+            email: email,
+            card_type: card_type,
+            note: note
+          }
         },
         context: ctx
       )
