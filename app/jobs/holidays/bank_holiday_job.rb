@@ -3,7 +3,7 @@ module Holidays
     queue_as :low
 
     def perform(user_id: nil)
-      holidate = (Date.current.in_time_zone('America/New_York') + 1.day).to_date
+      holidate = Date.current + 1.day
       return false if holidate.on_weekend?
       return false unless holidate.bank_holiday?
 

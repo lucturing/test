@@ -16,8 +16,8 @@ RSpec.describe Holidays::BankHolidayJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'creates no activity events if a holidays does not occur in 4 days' do
-    Timecop.freeze(Time.now.utc.beginning_of_year) do
+  it 'creates no activity event if a holiday does not occur tomorrow' do
+    Timecop.freeze(Time.parse('2023-02-01 05:00:00 -0500')) do
       expect(ActivityEvent).to_not receive(:create)
       perform
     end
