@@ -20,7 +20,6 @@ class ConversationCategory < ApplicationRecord
     'Card Decline',
     'Close account',
     'Fraud lock',
-    'Debit card',
     'Transfer in/out',
     'Dispute',
     'Direct deposit',
@@ -48,6 +47,14 @@ class ConversationCategory < ApplicationRecord
     'Companion cards',
     'Notifications',
     '3rd party money movement',
-    'Other'
+    'Other',
+    'Virtual Card',
+    'Physical Card',
+    "Where's my card",
+    'Survey',
+    'CAB',
+    'Digital Wallets',
+    'Personal Account',
+    'Interest'
   ]
 end
