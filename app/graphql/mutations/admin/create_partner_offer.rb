@@ -61,10 +61,20 @@ module Mutations
         end
 
         errors = []
-        [body, title, description, cta_copy, cta_url].map do |f|
-          unless f.present?
-            errors << { f.to_sym => 'Must be a non-empty string' }
-          end
+        errors << { body: 'Must be a non-empty string' } unless body.present?
+
+        errors << { title: 'Must be a non-empty string' } unless title.present?
+
+        unless description.present?
+          errors << { description: 'Must be a non-empty string' }
+        end
+
+        unless cta_copy.present?
+          errors << { cta_copy: 'Must be a non-empty string' }
+        end
+
+        unless cta_url.present?
+          errors << { cta_url: 'Must be a non-empty string' }
         end
 
         unless cta_url =~ /\A#{URI.regexp(%w[http https])}\z/
