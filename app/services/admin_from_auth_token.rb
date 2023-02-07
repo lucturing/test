@@ -16,7 +16,8 @@ class AdminFromAuthToken
     auth_token = AdminAuthToken.verify(token)
     @expired = auth_token.expired?
     if auth_token.payload && auth_token.payload[:admin_id] && auth_token.valid?
-      Admin.find_by(id: auth_token.payload[:admin_id])
+      admin = Admin.find_by(id: auth_token.payload[:admin_id])
+      admin.locked_at ? nil : admin
     end
   end
 
