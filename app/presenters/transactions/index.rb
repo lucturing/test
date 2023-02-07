@@ -68,6 +68,7 @@ module Transactions
               code: t.code,
               comments: t.comments,
               description: t.description,
+              direct_deposit: t.direct_deposit,
               display_date: t.display_date,
               goal: t.goal,
               subaccount: t.subaccount,

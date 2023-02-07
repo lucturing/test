@@ -246,6 +246,7 @@ describe Resolvers::Transactions do
             comments {
               body
             }
+            directDeposit
             displayDate
             description
             goal {
