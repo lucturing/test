@@ -4,7 +4,12 @@ module Mutations
 
     argument :ids,
              [ID],
-             required: true, description: 'Array of Alert IDs to mark as read'
+             required: true,
+             description: 'Array of Alert IDs to mark as read'
+    argument :mark_all,
+             Boolean,
+             required: false,
+             description: 'If we should mark ALL user alerts as read.'
 
     field :ok, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
@@ -13,7 +18,7 @@ module Mutations
           null: true,
           description: 'The updated Alerts that have been marked read'
 
-    def resolve(ids:)
+    def resolve(ids:, mark_all: false)
       unless current_user.present?
         return(
           OpenStruct.new(
@@ -24,7 +29,12 @@ module Mutations
         )
       end
 
-      alerts = current_user.alerts.where(id: ids)
+      alerts =
+        if mark_all
+          current_user.alerts.unread
+        else
+          current_user.alerts.where(id: ids)
+        end
 
       if alerts.blank?
         return(
