@@ -93,6 +93,10 @@ module Types
           String,
           null: true,
           description: 'The non-editable description of the transaction'
+    field :direct_deposit,
+          Boolean,
+          null: true,
+          description: 'If the tran is flagged as a direct deposit'
 
     field :display_date,
           GraphQL::Types::ISO8601Date,
