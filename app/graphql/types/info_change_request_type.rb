@@ -3,7 +3,6 @@ module Types
     description 'A personal information change request for a given user'
 
     field :id, ID, null: true
-    field :apply_to, [String], null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
 
