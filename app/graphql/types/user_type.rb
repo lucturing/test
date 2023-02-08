@@ -139,5 +139,11 @@ module Types
     def info_change_request_id
       @object.info_change_requests.most_recent_incomplete&.id
     end
+    field :incomplete_info_change_request,
+          Types::InfoChangeRequestType,
+          null: true
+    def incomplete_info_change_request
+      @object.info_change_requests.most_recent_incomplete
+    end
   end
 end
