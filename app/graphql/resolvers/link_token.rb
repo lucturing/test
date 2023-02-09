@@ -24,7 +24,7 @@ module Resolvers
         user: {
           client_user_id: current_user.id.to_s
         },
-        client_name: 'AskZeta',
+        client_name: 'Zeta',
         products: %w[auth],
         country_codes: %w[US],
         language: 'en',
