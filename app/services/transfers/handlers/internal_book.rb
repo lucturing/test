@@ -147,17 +147,11 @@ module Transfers
         if from.is_a?(Subaccount) && to.is_a?(Subaccount)
           @from_tx =
             Tran.create(
-              from_args.merge(
-                account: from.creator.accounts.first,
-                subaccount: from
-              )
+              from_args.merge(account: transfer.account, subaccount: from)
             )
           @to_tx =
             Tran.create(
-              to_args.merge(
-                subaccount: to,
-                account: from.creator.accounts.first
-              )
+              to_args.merge(subaccount: to, account: transfer.account)
             )
         elsif from.is_a?(Account) && to.is_a?(Subaccount)
           @from_tx = Tran.create(from_args) # account doesnt link to goal
