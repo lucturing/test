@@ -200,6 +200,10 @@ class User < ApplicationRecord
     end
   end
 
+  def can_apply_for_account?
+    !kyc_application_denied_at?
+  end
+
   def fake_partner?
     email.include?('fake-partner') && email.include?('@askzeta.com')
   end

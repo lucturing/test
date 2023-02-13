@@ -99,6 +99,7 @@ describe Resolvers::CurrentUser do
             }
             features
             infoChangeRequestId
+            canApplyForAccount
           }
         }
       GRAPHQL
@@ -233,7 +234,8 @@ describe Resolvers::CurrentUser do
             { 'name' => test.product_test.name, 'variant' => test.variant }
           ],
           'features' => [],
-          'infoChangeRequestId' => nil
+          'infoChangeRequestId' => nil,
+          'canApplyForAccount' => true
         }
       )
     end
