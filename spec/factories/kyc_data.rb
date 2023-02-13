@@ -27,6 +27,7 @@
 #
 FactoryBot.define do
   factory :kyc_datum do
+    external_created_at { Time.current }
     trait :manual_review do
       outcome { 'Manual Review' }
       outcome_reasons do
@@ -43,7 +44,7 @@ FactoryBot.define do
     end
 
     trait :denied do
-      outcome { 'Denied Fraud' }
+      outcome { 'Denied' }
     end
   end
 end

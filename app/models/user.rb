@@ -13,6 +13,7 @@
 #  fraud_synced_at               :datetime
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
+#  kyc_application_denied_at     :datetime
 #  last_app_version              :integer
 #  last_ip                       :string
 #  locked_at                     :datetime
@@ -128,6 +129,7 @@ class User < ApplicationRecord
   has_many :device_registrations
   has_many :survey_responses
   has_many :person_applications
+  has_many :kyc_data, through: :person_applications
   has_many :subaccounts, through: :accounts
   has_many :goals, through: :accounts
   has_many :team_memberships, dependent: :destroy

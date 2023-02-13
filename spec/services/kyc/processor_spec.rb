@@ -24,6 +24,23 @@ RSpec.describe Kyc::Processor do
   subject { described_class.new(datum) }
 
   describe '#process' do
+    context 'datum indicates denial' do
+      let!(:datum) do
+        create :kyc_datum,
+               :denied,
+               person_application: person_app,
+               outcome_reasons: ['Denied KYC', 'DOB Not Verified']
+      end
+
+      it 'marks the related user as denied' do
+        expect { subject.process }.to change {
+            person_app.user.reload.kyc_application_denied_at?
+          }
+          .from(false)
+          .to(true)
+      end
+    end
+
     context 'datum indicates manual review' do
       before do
         allow_any_instance_of(Vault::Adapters::Box).to receive(:post)

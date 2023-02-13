@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_01_151359) do
+ActiveRecord::Schema.define(version: 2023_02_13_172159) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2641,6 +2641,7 @@ ActiveRecord::Schema.define(version: 2023_02_01_151359) do
     t.datetime "first_name_updated_at"
     t.datetime "store_review_prompted_at"
     t.string "cached_global_id"
+    t.datetime "kyc_application_denied_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cached_global_id"], name: "index_users_on_cached_global_id"
