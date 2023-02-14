@@ -24,9 +24,9 @@ describe Resolvers::Admin::Goal do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            id: goal.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(id: goal.id)
         ).to eq nil
       end
     end
@@ -40,8 +40,7 @@ describe Resolvers::Admin::Goal do
 
   describe 'integration' do
     let(:query_type) { 'currentAdmin' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
           query adminGoal($id: ID!) {
             adminGoal(id: $id) {
               id
@@ -54,7 +53,6 @@ describe Resolvers::Admin::Goal do
             }
           }
         GRAPHQL
-    end
 
     context 'goal type' do
       let(:response) do
