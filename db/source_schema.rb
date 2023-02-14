@@ -2260,6 +2260,7 @@ ActiveRecord::Schema.define(version: 2023_02_13_172159) do
     t.datetime "last_data_update_at"
     t.boolean "user_touched", default: false, null: false
     t.string "april_model_id"
+    t.datetime "next_update_at"
     t.index ["billing_status"], name: "index_tax_filings_on_billing_status"
     t.index ["last_data_update_at"], name: "index_tax_filings_on_last_data_update_at"
     t.index ["parent_id"], name: "index_tax_filings_on_parent_id"

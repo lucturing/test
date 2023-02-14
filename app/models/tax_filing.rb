@@ -15,6 +15,7 @@
 #  last_data_update_at          :datetime
 #  last_federal_submission_date :date
 #  last_state_submission_date   :date
+#  next_update_at               :datetime
 #  only_filing_federal          :boolean
 #  raw_data                     :jsonb            not null
 #  state_filed_in               :string
@@ -82,8 +83,13 @@ class TaxFiling < ApplicationRecord
     filing_type === JOINT_FILING_KEY
   end
 
-  def enqueue_updates
-    April::UpdaterJob.set(wait_until: 1.minute.from_now).perform_later(id: id)
+  def enqueue_updates(no_wait: false)
+    if no_wait
+      April::UpdaterJob.perform_later(id: id)
+    else
+      # batch will pick it up
+      update(next_update_at: 1.minute.from_now)
+    end
   end
 
   def update_from_source

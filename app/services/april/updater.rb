@@ -31,11 +31,13 @@ module April
       @retriever ||= FilingDataRetriever.new(tax_filing: tax_filing)
     end
 
-    def process(reenqueue_jobs: true)
-      return if tax_filing.status.in?(%w[COMPLETED BILLING_FAILED])
+    def process
+      tax_filing.update(next_update_at: nil) # dont put back in the batch unless the timestamp gets set below
 
-      # no need to update locked filings - the parent has all the data.
-      return if tax_filing.locked?
+      if tax_filing.status.in?(%w[COMPLETED BILLING_FAILED]) ||
+           tax_filing.locked?
+        return
+      end
 
       # in case nil from rate limiting
       unless parser.data
@@ -49,11 +51,14 @@ module April
 
       handle_statuses
 
-      if reenqueue_jobs
-        unless tax_filing.status.in?(%w[COMPLETED BILLING_FAILED])
-          reenqueue_updater
+      next_update_at =
+        if tax_filing.status.in?(%w[COMPLETED BILLING_FAILED])
+          nil
+        elsif tax_filing.status.in?(%w[NOT_STARTED IN_PROGRESS])
+          2.hours.from_now
+        else
+          6.hours.from_now
         end
-      end
 
       tax_filing.update(
         raw_data: parser.data,
@@ -66,13 +71,9 @@ module April
         federal_tax_liability: fed_tax_liability,
         state_tax_liability: state_tax_liability,
         only_filing_federal: !filing_state_taxes?,
-        last_data_update_at: Time.current
+        last_data_update_at: Time.current,
+        next_update_at: next_update_at
       )
-    end
-
-    def reenqueue_updater
-      wait = tax_filing.status.in?(%w[NOT_STARTED IN_PROGRESS]) ? 1 : 5
-      April::UpdaterJob.set(wait: wait.minutes).perform_later(id: tax_filing.id)
     end
 
     def handle_statuses
