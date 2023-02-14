@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_14_140507) do
+ActiveRecord::Schema.define(version: 2023_02_01_151359) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -702,10 +702,10 @@ ActiveRecord::Schema.define(version: 2023_02_14_140507) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.string "primary_color"
-    t.string "secondary_color"
     t.boolean "eligible_joint", default: false
     t.boolean "eligible_individual", default: false
+    t.string "primary_color"
+    t.string "secondary_color"
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1043,10 +1043,6 @@ ActiveRecord::Schema.define(version: 2023_02_14_140507) do
     t.string "sub_tag"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.boolean "reported_to_regulatory_authority"
-    t.boolean "escalate_to_piermont"
-    t.date "date_of_resolution"
-    t.string "received_by"
   end
 
   create_table "cx_emails", force: :cascade do |t|
@@ -1245,6 +1241,7 @@ ActiveRecord::Schema.define(version: 2023_02_14_140507) do
     t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"
     t.index ["linked"], name: "index_external_accounts_on_linked"
     t.index ["plaid_access_token"], name: "index_external_accounts_on_plaid_access_token"
+    t.index ["plaid_id"], name: "index_external_accounts_on_plaid_id"
     t.index ["plaid_webhook_id"], name: "index_external_accounts_on_plaid_webhook_id"
   end
 
