@@ -1,0 +1,60 @@
+module Types
+  class AdminGoalType < BaseObject
+    description 'A goal record'
+    implements Types::Interface::Model
+    field :account_id, ID, null: true
+    field :account, Types::AccountType, null: true
+
+    field :archived_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :soft_archived_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :archiver, Types::UserType, null: true
+    field :autosave_after_completed, Boolean, null: true
+    field :goal_type, String, null: true
+    field :completed, Boolean, null: true
+    def completed
+      @object.completed_at.present?
+    end
+    field :nickname, String, null: true
+    field :emoji, String, null: true
+    field :target_amount_in_cents, Integer, null: true
+    field :target_date, GraphQL::Types::ISO8601Date, null: true
+    field :team, Types::TeamType, null: true
+    field :creator, Types::UserType, null: true
+    field :balance_in_cents, Integer, null: true
+    field :balance_in_cents_at_close, Integer, null: true
+
+    field :ledger_items, [Types::LedgerItemType], null: true
+    def ledger_items
+      @object.ledger_items.order(created_at: :desc).limit(100)
+    end
+
+    field :incoming_recurring_transfers,
+          [Types::RecurringTransferType],
+          null: true
+    field :transferrable_type, String, null: true
+    def transferrable_type
+      'Goal'
+    end
+
+    field :skip_milestone_notifications, Boolean, null: true
+
+    field :completed_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :funded_full_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :funded_half_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :funded_three_quarters_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :notes,
+          [Types::NoteType],
+          null: true,
+          description: 'Notes about the goal'
+    field :conversation,
+          Types::ConversationType,
+          null: true,
+          description: 'The root conversation about this transaction.'
+
+    field :comments,
+          [Types::CommentType],
+          null: true,
+          description: 'Comments about a transaction'
+  end
+end
