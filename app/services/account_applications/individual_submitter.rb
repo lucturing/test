@@ -5,24 +5,28 @@ module AccountApplications
                 :response,
                 :person_application,
                 :skip_notifications,
-                :automatically_issue_cards
+                :automatically_issue_cards,
+                :skip_kyc
 
     delegate :user, to: :person_application
     delegate :status, :tp_id, to: :account_application
 
-    # TODO: Need info from TP on where these come from/if we need them everywhere
     KYC_EXEMPT_ACCOUNT_PRODUCT_ID = ENV.fetch('KYC_EXEMPT_ACCOUNT_PRODUCT_ID')
+    KYC_INDIVIDUAL_ACCOUNT_PRODUCT_ID =
+      ENV.fetch('KYC_INDIVIDUAL_ACCOUNT_PRODUCT_ID')
 
     def initialize(
       person_application:,
       skip_notifications: true,
       override_ikey: false,
-      automatically_issue_cards: false
+      automatically_issue_cards: false,
+      skip_kyc: true
     )
       @person_application = person_application
       @skip_notifications = skip_notifications
       @override_ikey = override_ikey
       @automatically_issue_cards = automatically_issue_cards
+      @skip_kyc = skip_kyc
       @errors = []
       validate
     end
@@ -144,7 +148,12 @@ module AccountApplications
         person_applications: [
           { id: person_application.external_id, roles: %w[owner signer] }
         ],
-        account_product_id: KYC_EXEMPT_ACCOUNT_PRODUCT_ID
+        account_product_id:
+          if skip_kyc
+            KYC_EXEMPT_ACCOUNT_PRODUCT_ID
+          else
+            KYC_INDIVIDUAL_ACCOUNT_PRODUCT_ID
+          end
       }
     end
   end

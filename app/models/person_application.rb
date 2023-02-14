@@ -24,6 +24,8 @@ class PersonApplication < ApplicationRecord
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+  scope :submitted, -> { where.not(external_id: nil) }
+  scope :approved, -> { submitted.joins(:kyc_datum).merge(::KycDatum.approved) }
 
   def account_application
     AccountApplication.find_by('person_application_ids @> ARRAY[?]::TEXT[]', id)
