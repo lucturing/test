@@ -10,6 +10,7 @@ module Kyc
 
     def process
       return if kyc_datum.processed_at.present?
+      Kyc::DenyList.new(user: user).process if kyc_datum.denied?
       handle_manual_review if kyc_datum.manual_review?
       kyc_datum.update(processed_at: Time.current)
     end
