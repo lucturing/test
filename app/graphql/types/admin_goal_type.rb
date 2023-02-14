@@ -25,7 +25,7 @@ module Types
 
     field :ledger_items, [Types::LedgerItemType], null: true
     def ledger_items
-      @object.ledger_items.order(created_at: :desc).limit(50)
+      @object.ledger_items.order(created_at: :desc).limit(100)
     end
 
     field :incoming_recurring_transfers,

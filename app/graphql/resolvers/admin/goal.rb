@@ -2,7 +2,7 @@ module Resolvers
   module Admin
     class Goal < BaseResolver
       argument :id, ID, required: true
-      type Types::GoalType, null: true
+      type Types::AdminGoalType, null: true
 
       def resolve(id:)
         return nil unless current_admin
