@@ -80,6 +80,23 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
         end
       end
 
+      context 'with a user that has been KYC-denied before' do
+        before { user.update(kyc_application_denied_at: Time.current) }
+
+        it 'returns the expected error' do
+          expect(subject.resolve).to eq OpenStruct.new(
+               account_application: nil,
+               errors: [
+                 {
+                   path: %w[attributes user],
+                   message: 'unable to submit application'
+                 }
+               ],
+               onboarding_status: nil
+             )
+        end
+      end
+
       context 'with a team ID' do
         let(:team) { create :team }
 
@@ -94,8 +111,6 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
           expect(response.account_application).to have_attributes(team: team)
         end
       end
-
-      pending
     end
   end
 

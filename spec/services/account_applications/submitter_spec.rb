@@ -98,6 +98,24 @@ RSpec.describe AccountApplications::Submitter, :include_vault_client do
       end
     end
 
+    context 'disallowed users' do
+      before { partner.update(kyc_application_denied_at: Time.current) }
+
+      it 'process returns false' do
+        expect(subject.process).to be false
+      end
+
+      it 'is not valid?' do
+        subject.process
+        expect(subject).to_not be_valid
+      end
+
+      it 'has the correct errors' do
+        subject.process
+        expect(subject.errors).to eq [{ user: 'is ineligible for new account' }]
+      end
+    end
+
     context 'TP error' do
       let(:apply_create_response) do
         Vault::Responses::Generic.new(

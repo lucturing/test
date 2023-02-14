@@ -154,6 +154,10 @@ module AccountApplications
         errors << { user: 'must be present' }
       end
 
+      unless [user, partner].all?(&:can_apply_for_account?)
+        errors << { user: 'is ineligible for new account' }
+      end
+
       unless account_application.person_applications.all? do |pa|
                pa.external_id.present?
              end

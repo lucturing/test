@@ -27,6 +27,29 @@ module Mutations
         )
       end
 
+      unless current_user.can_apply_for_account?
+        log_event(
+          name: 'account-app-submission-failed',
+          source: 'Mutations::SubmitAccountApplication',
+          data: {
+            errors: [
+              error_response(
+                'user',
+                'unable to submit application - user has previously been denied KYC'
+              )
+            ]
+          }
+        )
+
+        return(
+          OpenStruct.new(
+            account_application: nil,
+            errors: [error_response('user', 'unable to submit application')],
+            onboarding_status: current_user.onboarding_status
+          )
+        )
+      end
+
       # If theres already an application inflight, just return it
       if account_app =
            current_user
@@ -105,7 +128,7 @@ module Mutations
       submitter.process
       account_app = submitter.account_application
 
-      if account_app.persisted? && account_app.tp_id.present?
+      if account_app&.persisted? && account_app&.tp_id.present?
         log_event(
           name: 'account-app-submitted',
           source: 'Mutations::SubmitAccountApplication',

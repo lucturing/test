@@ -126,6 +126,10 @@ module AccountApplications
     def validate
       return if @validated
 
+      unless user.can_apply_for_account?
+        errors << { user: 'is ineligible for new account' }
+      end
+
       errors << { user: 'must be present' } unless user.present?
 
       unless account_application.person_applications.all? do |pa|
