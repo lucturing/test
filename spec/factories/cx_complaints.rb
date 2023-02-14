@@ -8,10 +8,10 @@
 #  date_of_complaint                :date             not null
 #  date_of_resolution               :date
 #  description                      :text             not null
-#  escalate_to_piermont             :boolean
+#  escalate_to_piermont             :boolean          default(FALSE)
 #  raised_to_compliance             :boolean          default(FALSE), not null
 #  received_by                      :string
-#  reported_to_regulatory_authority :boolean
+#  reported_to_regulatory_authority :boolean          default(FALSE)
 #  resolution                       :text
 #  status                           :string           not null
 #  sub_tag                          :string

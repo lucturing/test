@@ -1043,8 +1043,8 @@ ActiveRecord::Schema.define(version: 2023_02_14_140507) do
     t.string "sub_tag"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.boolean "reported_to_regulatory_authority"
-    t.boolean "escalate_to_piermont"
+    t.boolean "reported_to_regulatory_authority", default: false
+    t.boolean "escalate_to_piermont", default: false
     t.date "date_of_resolution"
     t.string "received_by"
   end

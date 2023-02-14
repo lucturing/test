@@ -75,6 +75,7 @@ describe Mutations::Admin::EditCxComplaint do
         tag
         sub_tag
         cx_lead
+        raised_to_compliance
         received_by
         date_of_resolution
         reported_to_regulatory_authority
