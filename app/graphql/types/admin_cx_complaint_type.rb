@@ -19,5 +19,9 @@ module Types
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :transactions, [Types::TransactionType], null: true, method: :trans
+    field :reported_to_regulatory_authority, Boolean, null: true
+    field :escalate_to_piermont, Boolean, null: true
+    field :date_of_resolution, GraphQL::Types::ISO8601Date, null: true
+    field :received_by, String, null: true
   end
 end
