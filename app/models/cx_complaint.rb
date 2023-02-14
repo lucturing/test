@@ -2,21 +2,25 @@
 #
 # Table name: cx_complaints
 #
-#  id                   :bigint           not null, primary key
-#  creator_type         :string           not null
-#  cx_lead              :string
-#  date_of_complaint    :date             not null
-#  description          :text             not null
-#  raised_to_compliance :boolean          default(FALSE), not null
-#  resolution           :text
-#  status               :string           not null
-#  sub_tag              :string
-#  tag                  :string           not null
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  conversation_id      :integer
-#  creator_id           :integer          not null
-#  requester_id         :integer
+#  id                               :bigint           not null, primary key
+#  creator_type                     :string           not null
+#  cx_lead                          :string
+#  date_of_complaint                :date             not null
+#  date_of_resolution               :date
+#  description                      :text             not null
+#  escalate_to_piermont             :boolean
+#  raised_to_compliance             :boolean          default(FALSE), not null
+#  received_by                      :string
+#  reported_to_regulatory_authority :boolean
+#  resolution                       :text
+#  status                           :string           not null
+#  sub_tag                          :string
+#  tag                              :string           not null
+#  created_at                       :datetime         not null
+#  updated_at                       :datetime         not null
+#  conversation_id                  :integer
+#  creator_id                       :integer          not null
+#  requester_id                     :integer
 #
 class CxComplaint < ApplicationRecord
   belongs_to :creator, polymorphic: true
