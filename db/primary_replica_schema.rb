@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_13_172159) do
+ActiveRecord::Schema.define(version: 2023_02_14_225013) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -875,6 +875,7 @@ ActiveRecord::Schema.define(version: 2023_02_13_172159) do
     t.string "image_url"
     t.string "cta_text"
     t.string "cta_location"
+    t.string "segment", default: "unrestricted"
     t.index ["app_version"], name: "index_content_updates_on_app_version"
   end
 

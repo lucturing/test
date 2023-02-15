@@ -43,6 +43,7 @@ describe Mutations::Admin::EditContentUpdate do
       expect(resp.errors).to eq []
       expect(resp.content_update.id).to eq cu.id
       expect(resp.content_update.title).to eq 'Why hello...'
+      expect(resp.content_update.segment).to eq 'unrestricted'
     end
 
     it 'updates the body' do
@@ -50,6 +51,7 @@ describe Mutations::Admin::EditContentUpdate do
       expect(resp.errors).to eq []
       expect(resp.content_update.id).to eq cu.id
       expect(resp.content_update.body).to eq 'Why hello...'
+      expect(resp.content_update.segment).to eq 'unrestricted'
     end
 
     it 'updates the app version' do
@@ -57,6 +59,7 @@ describe Mutations::Admin::EditContentUpdate do
       expect(resp.errors).to eq []
       expect(resp.content_update.id).to eq cu.id
       expect(resp.content_update.app_version).to eq 1001
+      expect(resp.content_update.segment).to eq 'unrestricted'
     end
 
     it 'updates the image url' do
@@ -64,12 +67,19 @@ describe Mutations::Admin::EditContentUpdate do
       expect(resp.errors).to eq []
       expect(resp.content_update.id).to eq cu.id
       expect(resp.content_update.image_url).to eq 'https://www.askzeta.com'
+      expect(resp.content_update.segment).to eq 'unrestricted'
+    end
+
+    it 'updates the segment' do
+      resp = subject.resolve(id: cu.id, segment: 'vip')
+      expect(resp.errors).to eq []
+      expect(resp.content_update.id).to eq cu.id
+      expect(resp.content_update.segment).to eq 'vip'
     end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation adminEditContentUpdate($input: EditContentUpdateInput!) {
           adminEditContentUpdate(input: $input) {
             contentUpdate {
@@ -78,6 +88,7 @@ describe Mutations::Admin::EditContentUpdate do
               body
               appVersion
               imageUrl
+              segment
             }
             errors {
               path
@@ -86,7 +97,6 @@ describe Mutations::Admin::EditContentUpdate do
           }
         }
       GRAPHQL
-    end
 
     context 'adminContentUpdate type' do
       let(:response) do
@@ -101,27 +111,22 @@ describe Mutations::Admin::EditContentUpdate do
               image_url: 'https://www2.askzeta.com'
             }
           },
-          context: { current_admin: admin }
+          context: {
+            current_admin: admin
+          }
         )
       end
 
       it 'should return the expected response' do
         expect(response.data['adminEditContentUpdate']['errors']).to eq []
-        expect(
-          response.data['adminEditContentUpdate']['contentUpdate']['id']
-        ).to eq cu.id.to_s
-        expect(
-          response.data['adminEditContentUpdate']['contentUpdate']['title']
-        ).to eq 'today'
-        expect(
-          response.data['adminEditContentUpdate']['contentUpdate']['body']
-        ).to eq 'is the best'
-        expect(
-          response.data['adminEditContentUpdate']['contentUpdate']['appVersion']
-        ).to eq 1232
-        expect(
-          response.data['adminEditContentUpdate']['contentUpdate']['imageUrl']
-        ).to eq 'https://www2.askzeta.com'
+        expect(response.data['adminEditContentUpdate']['contentUpdate']).to eq(
+          'id' => cu.id.to_s,
+          'title' => 'today',
+          'body' => 'is the best',
+          'appVersion' => 1232,
+          'imageUrl' => 'https://www2.askzeta.com',
+          'segment' => 'unrestricted'
+        )
       end
     end
   end

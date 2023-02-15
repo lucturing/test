@@ -4,40 +4,62 @@ include GraphQL::TestHelpers
 describe Resolvers::ContentUpdates do
   let(:user) { create(:user) }
   let(:admin) { create(:admin) }
+
   let!(:cu1) do
     create(
       :content_update,
-      app_version: 100, creator: admin, image_url: 'https://www.askzeta.com'
+      app_version: 100,
+      creator: admin,
+      image_url: 'https://www.askzeta.com'
     )
   end
   let!(:cu2) do
     create(
       :content_update,
-      app_version: 101, creator: admin, image_url: 'https://www.askzeta.com'
+      app_version: 101,
+      creator: admin,
+      image_url: 'https://www.askzeta.com'
     )
   end
   let!(:cu3) do
     create(
       :content_update,
-      app_version: 104, creator: admin, image_url: 'https://www.askzeta.com'
+      app_version: 104,
+      creator: admin,
+      image_url: 'https://www.askzeta.com'
     )
   end
   let!(:cu4) do
     create(
       :content_update,
-      app_version: 301, creator: admin, image_url: 'https://www.askzeta.com'
+      app_version: 301,
+      creator: admin,
+      image_url: 'https://www.askzeta.com'
     )
   end
   let!(:cu5) do
     create(
       :content_update,
-      app_version: 302, creator: admin, image_url: 'https://www.askzeta.com'
+      app_version: 302,
+      creator: admin,
+      image_url: 'https://www.askzeta.com'
+    )
+  end
+  let!(:vip_cu) do
+    create(
+      :content_update,
+      :vip,
+      app_version: 302,
+      creator: admin,
+      image_url: 'https://www.askzeta.com'
     )
   end
   let!(:cu6) do
     create(
       :content_update,
-      app_version: 303, creator: admin, image_url: 'https://www.askzeta.com'
+      app_version: 303,
+      creator: admin,
+      image_url: 'https://www.askzeta.com'
     )
   end
 
@@ -50,9 +72,10 @@ describe Resolvers::ContentUpdates do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            app_version: '3.0.2'
-          ).count
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(app_version: '3.0.2')
+            .count
         ).to eq 0
       end
     end
@@ -75,6 +98,27 @@ describe Resolvers::ContentUpdates do
                cu4
              ]
           expect(user.reload.last_seen_content_update_id).to eq cu6.id
+        end
+
+        context 'who has at least one VIP account' do
+          let!(:vip_account) { create :account, owners: [user] }
+          let!(:snapshot) do
+            create(
+              :monthly_account_snapshot,
+              account: vip_account,
+              dd_payroll: true,
+              month: Date.today.month,
+              year: Date.today.year
+            )
+          end
+          it 'returns the expected content updates for the latest version' do
+            expect(subject.resolve(app_version: '3.0.3').to_a).to eq [
+                 cu6,
+                 vip_cu,
+                 cu5
+               ]
+            expect(user.reload.last_seen_content_update_id).to eq cu6.id
+          end
         end
       end
 
@@ -101,8 +145,7 @@ describe Resolvers::ContentUpdates do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query contentUpdates($appVersion: String!) {
           contentUpdates(appVersion: $appVersion) {
             id
@@ -112,7 +155,6 @@ describe Resolvers::ContentUpdates do
           }
         }
       GRAPHQL
-    end
 
     context 'contentUpdates type' do
       before { user.update(last_seen_content_update_id: cu5.id) }
@@ -120,7 +162,10 @@ describe Resolvers::ContentUpdates do
       let(:response) do
         query(
           query_string,
-          variables: { appVersion: '3.0.3' }, context: context
+          variables: {
+            appVersion: '3.0.3'
+          },
+          context: context
         )
       end
 
