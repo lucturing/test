@@ -53,6 +53,7 @@ FactoryBot.define do
     occupation { 'Software Developer' }
     source_of_income { 'Paycheck' }
     pay_frequency { 'semi-monthly' }
+    ssn_last_4 { "#{rand(0..9)}#{rand(0..9)}#{rand(0..9)}#{rand(0..9)}" }
 
     after(:build) do |profile, e|
       if e.skip_ssn_revocation

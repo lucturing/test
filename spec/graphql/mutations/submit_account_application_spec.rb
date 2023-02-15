@@ -1,8 +1,9 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::SubmitAccountApplication do
-  let(:user) { create(:user) }
+describe Mutations::SubmitAccountApplication, :include_vault_client do
+  let!(:bank) { create :bank }
+  let(:user) { create(:user, :with_profile) }
   let(:partner) { create(:user) }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
@@ -40,23 +41,64 @@ describe Mutations::SubmitAccountApplication do
         end
       end
 
-      context 'with a team ID' do
-        let(:team) { create :team }
-
-        before do
-          allow_any_instance_of(
-            Vault::Interfaces::Treasury::Apply
-          ).to receive_message_chain(:client, :post).and_return(
-            Vault::Responses::Generic.new(
-              OpenStruct.new(
-                {
-                  status: 200,
-                  body: { id: 'abc123', status: 'awaiting_approval' }.to_json
-                }
-              )
+      context 'with an account_type of "joint"' do
+        it 'uses the correct submitter' do
+          expect(AccountApplications::Submitter).to receive(:new)
+            .with(
+              user_application: user.last_person_application,
+              partner_application:
+                user.onboarding_partner.last_person_application,
+              team_id: nil
             )
+            .and_call_original
+
+          expect(AccountApplications::IndividualSubmitter).to_not receive(:new)
+
+          expect(subject.resolve).to have_attributes(
+            account_application: a_kind_of(AccountApplication),
+            errors: [],
+            onboarding_status: User::ONBOARDING_STATUSES[:completed]
           )
         end
+      end
+
+      context 'with an account_type of "individual"' do
+        it 'uses the correct submitter' do
+          expect(Users::OpenIndividualAccount).to receive(:new)
+            .with(user: user)
+            .and_call_original
+
+          expect(AccountApplications::Submitter).to_not receive(:new)
+
+          expect(
+            subject.resolve(account_type: 'individual')
+          ).to have_attributes(
+            account_application: a_kind_of(AccountApplication),
+            errors: [],
+            onboarding_status: User::ONBOARDING_STATUSES[:completed]
+          )
+        end
+      end
+
+      context 'with a user that has been KYC-denied before' do
+        before { user.update(kyc_application_denied_at: Time.current) }
+
+        it 'returns the expected error' do
+          expect(subject.resolve).to eq OpenStruct.new(
+               account_application: nil,
+               errors: [
+                 {
+                   path: %w[attributes user],
+                   message: 'unable to submit application'
+                 }
+               ],
+               onboarding_status: nil
+             )
+        end
+      end
+
+      context 'with a team ID' do
+        let(:team) { create :team }
 
         it 'passes that ID along to the new account application' do
           response = subject.resolve(team_id: team.id)
@@ -69,27 +111,10 @@ describe Mutations::SubmitAccountApplication do
           expect(response.account_application).to have_attributes(team: team)
         end
       end
-
-      pending
     end
   end
 
   describe 'integration' do
-    before do
-      allow_any_instance_of(
-        Vault::Interfaces::Treasury::Apply
-      ).to receive_message_chain(:client, :post).and_return(
-        Vault::Responses::Generic.new(
-          OpenStruct.new(
-            {
-              status: 200,
-              body: { id: 'abc123', status: 'awaiting_approval' }.to_json
-            }
-          )
-        )
-      )
-    end
-
     let(:mutation_string) { <<-GRAPHQL }
       mutation submitAccountApplication($input: SubmitAccountApplicationInput!) {
         submitAccountApplication(input: $input) {
@@ -107,7 +132,15 @@ describe Mutations::SubmitAccountApplication do
       GRAPHQL
 
     let(:response) do
-      mutation(mutation_string, variables: { input: {} }, context: ctx)
+      mutation(
+        mutation_string,
+        variables: {
+          input: {
+            account_type: 'joint'
+          }
+        },
+        context: ctx
+      )
     end
 
     it 'should return the expected response' do
