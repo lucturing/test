@@ -16,6 +16,7 @@
 #  updated_at            :datetime         not null
 #  owner_id              :integer          not null
 #  referral_offer_id     :integer          not null
+#  team_id               :integer
 #
 # Indexes
 #
@@ -23,6 +24,7 @@
 #  index_referral_links_on_deactivated_at           (deactivated_at)
 #  index_referral_links_on_flagged_at               (flagged_at)
 #  index_referral_links_on_owner_id_and_owner_type  (owner_id,owner_type)
+#  index_referral_links_on_owner_id_and_team_id     (owner_id,team_id) UNIQUE WHERE (team_id IS NOT NULL)
 #  index_referral_links_on_referral_offer_id        (referral_offer_id)
 #  index_referral_links_on_slug                     (slug) UNIQUE
 #
@@ -30,6 +32,31 @@ require 'rails_helper'
 
 RSpec.describe ReferralLink, type: :model do
   subject { create :referral_link }
+
+  describe 'uniqueness validations' do
+    let(:user) { create :user, :with_partner }
+    let(:partner) { user.onboarding_partner }
+    let!(:team) { create :team, members: [user, partner] }
+
+    it 'allows multiple referral links per user', :aggregate_failures do
+      link1 = create(:referral_link, owner: user)
+      link2 = create(:referral_link, owner: user)
+      expect(link1).to be_persisted
+      expect(link2).to be_persisted
+    end
+
+    it 'allows only one referral link per user + their team',
+       :aggregate_failures do
+      link1 = build(:referral_link, owner: user, team_id: team.id)
+      link2 = build(:referral_link, owner: user, team_id: team.id)
+
+      expect { link1.save! }.to_not raise_error
+      expect { link2.save! }.to raise_error(
+        ActiveRecord::RecordInvalid,
+        'Validation failed: Owner has already been taken'
+      )
+    end
+  end
 
   describe '#deactivate' do
     it 'records timestamp & deactivation reason' do

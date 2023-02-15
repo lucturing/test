@@ -16,6 +16,7 @@
 #  updated_at            :datetime         not null
 #  owner_id              :integer          not null
 #  referral_offer_id     :integer          not null
+#  team_id               :integer
 #
 # Indexes
 #
@@ -23,6 +24,7 @@
 #  index_referral_links_on_deactivated_at           (deactivated_at)
 #  index_referral_links_on_flagged_at               (flagged_at)
 #  index_referral_links_on_owner_id_and_owner_type  (owner_id,owner_type)
+#  index_referral_links_on_owner_id_and_team_id     (owner_id,team_id) UNIQUE WHERE (team_id IS NOT NULL)
 #  index_referral_links_on_referral_offer_id        (referral_offer_id)
 #  index_referral_links_on_slug                     (slug) UNIQUE
 #
@@ -43,6 +45,10 @@ class ReferralLink < ApplicationRecord
            :referred_payout_in_cents,
            :max_referrer_payout_in_cents,
            to: :referral_offer
+
+  validates_uniqueness_of :owner_id,
+                          scope: :team_id,
+                          conditions: -> { where.not(team_id: nil) }
 
   scope :active, -> { where(deactivated_at: nil) }
 

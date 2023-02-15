@@ -45,6 +45,11 @@ describe Resolvers::CurrentUser do
               referrerPayoutInCents
               maxPayoutInCents
             }
+            referralLinks {
+              shareUrl
+              referrerPayoutInCents
+              maxPayoutInCents
+            }
             awaitingDocumentation
             completedOnboardingAt
             email
@@ -221,6 +226,7 @@ describe Resolvers::CurrentUser do
             'dec2021AttestationAt' => nil
           },
           'referral' => nil,
+          'referralLinks' => [],
           'userType' => user.user_type,
           'seenFtes' => user.seen_ftes,
           'teamName' => nil,
