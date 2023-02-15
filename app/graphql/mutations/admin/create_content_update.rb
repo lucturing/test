@@ -7,6 +7,7 @@ module Mutations
       argument :image_url, String, required: true
       argument :cta_text, String, required: false
       argument :cta_location, String, required: false
+      argument :segment, String, required: false
 
       field :content_update, Types::AdminContentUpdateType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -17,7 +18,8 @@ module Mutations
         body:,
         image_url:,
         cta_text: nil,
-        cta_location: nil
+        cta_location: nil,
+        segment: nil
       )
         unless current_admin
           return(
@@ -28,16 +30,18 @@ module Mutations
           )
         end
 
-        update =
-          ContentUpdate.create(
-            app_version: app_version.to_s.gsub('.', '').to_i,
-            title: title,
-            body: body,
-            creator: current_admin,
-            image_url: image_url,
-            cta_text: cta_text,
-            cta_location: cta_location
-          )
+        params = {
+          app_version: app_version.to_s.gsub('.', '').to_i,
+          title: title,
+          body: body,
+          creator: current_admin,
+          image_url: image_url,
+          cta_text: cta_text,
+          cta_location: cta_location,
+          segment: segment.presence
+        }.compact
+
+        update = ContentUpdate.create(**params)
 
         if update.persisted?
           OpenStruct.new(content_update: update, errors: [])

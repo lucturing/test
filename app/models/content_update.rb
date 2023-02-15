@@ -8,6 +8,7 @@
 #  cta_location :string
 #  cta_text     :string
 #  image_url    :string
+#  segment      :string           default("unrestricted")
 #  title        :string           not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
@@ -19,4 +20,13 @@
 #
 class ContentUpdate < ApplicationRecord
   belongs_to :creator, class_name: 'Admin'
+  enum segment: {
+         unrestricted: 'unrestricted', # viewable by any user with sufficient version number
+         vip: 'vip' # viewable by users with any currently VIP accounts
+       }
+
+  # Pass in any additional segments that the user has access to.
+  # Always returns `unrestricted` updates.
+  scope :including_segments,
+        ->(*segments) { where(segment: [*segments, 'unrestricted']) }
 end

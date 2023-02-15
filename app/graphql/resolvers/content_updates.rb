@@ -8,17 +8,20 @@ module Resolvers
       return ContentUpdate.none unless current_user
       queryable_version = app_version.gsub('.', '').to_i
 
+      segments = current_user.accounts.any?(&:is_vip) ? 'vip' : nil
+
       updates =
         if current_user.last_seen_content_update_id
-          ContentUpdate.where(
-            'id > ?',
-            current_user.last_seen_content_update_id
-          )
-        else
-          ContentUpdate.all
-        end.where('app_version <= ?', queryable_version).order(
-          created_at: :desc
-        ).limit(3)
+            ContentUpdate.where(
+              'id > ?',
+              current_user.last_seen_content_update_id
+            )
+          else
+            ContentUpdate.all
+          end.including_segments(segments)
+          .where('app_version <= ?', queryable_version)
+          .order(created_at: :desc)
+          .limit(3)
 
       if updates.present?
         current_user.last_seen_content_update_id = updates.first.id

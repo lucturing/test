@@ -6,11 +6,19 @@ module Mutations
       argument :body, String, required: false
       argument :app_version, String, required: false
       argument :image_url, String, required: false
+      argument :segment, String, required: false
 
       field :content_update, Types::AdminContentUpdateType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, app_version: nil, title: nil, body: nil, image_url: nil)
+      def resolve(
+        id:,
+        app_version: nil,
+        title: nil,
+        body: nil,
+        image_url: nil,
+        segment: nil
+      )
         unless current_admin
           return(
             OpenStruct.new(
@@ -29,14 +37,16 @@ module Mutations
           )
         end
 
-        if app_version.present?
-          update.app_version = app_version.to_s.gsub('.', '').to_i
-        end
-        update.title = title if title.present?
-        update.body = body if body.present?
-        update.image_url = image_url if image_url.present?
+        params = {
+          app_version:
+            app_version.present? ? app_version.to_s.gsub('.', '').to_i : nil,
+          title: title.presence,
+          body: body.presence,
+          image_url: image_url.presence,
+          segment: segment.presence
+        }.compact
 
-        if update.save
+        if update.update(**params)
           OpenStruct.new(content_update: update, errors: [])
         else
           OpenStruct.new(content_update: update, errors: model_errors(update))
