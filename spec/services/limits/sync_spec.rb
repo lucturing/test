@@ -30,7 +30,7 @@ RSpec.describe Limits::Sync do
                 version: 1,
                 amount: limit_in_dollars,
                 interval: 'rolling',
-                window: 12
+                window: 24
               }
             ]
           }
@@ -113,7 +113,7 @@ RSpec.describe Limits::Sync do
             version: 1,
             amount: limit_in_dollars,
             interval: 'rolling',
-            window: 12
+            window: 24
           }
         ]
       )
@@ -128,7 +128,7 @@ RSpec.describe Limits::Sync do
             version: 1,
             amount: limit_in_dollars,
             interval: 'rolling',
-            window: 12
+            window: 24
           },
           {
             type: 'merchant_restriction',
