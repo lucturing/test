@@ -91,23 +91,24 @@ module Vault
         Rails
           .cache
           .fetch("april-jwt-#{user_id}", expires_in: 20.minutes) do
-            ::Vault::Responses::April
-              .new(
-                write_connection.post do |req|
-                  req.url format_url('/v1/authentication/authorize')
-                  req.headers['Content-Type'] = 'application/json'
-                  req.body = {
-                    partner_id: partner_id,
-                    partner_secret: secret_key,
-                    tax_year: Date.today.year - 1,
-                    application_type: APPLICATION_TYPE,
-                    user_id: user_id
-                  }.to_json
-                end
-              )
-              &.data
-              &.token
+            token_response(user_id: user_id)&.data&.token
           end
+      end
+
+      def token_response(user_id:)
+        ::Vault::Responses::April.new(
+          write_connection.post do |req|
+            req.url format_url('/v1/authentication/authorize')
+            req.headers['Content-Type'] = 'application/json'
+            req.body = {
+              partner_id: partner_id,
+              partner_secret: secret_key,
+              tax_year: Date.today.year - 1,
+              application_type: APPLICATION_TYPE,
+              user_id: user_id
+            }.to_json
+          end
+        )
       end
 
       def format_url(path)

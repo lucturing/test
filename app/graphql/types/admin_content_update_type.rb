@@ -7,4 +7,5 @@ class Types::AdminContentUpdateType < Types::BaseObject
   field :image_url, String, null: true
   field :cta_text, String, null: true
   field :cta_location, String, null: true
+  field :segment, String, null: true
 end

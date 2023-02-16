@@ -88,7 +88,7 @@ module Limits
     def window_in_hours
       case limit_restriction.period
       when LimitRestriction::PERIOD_DAY
-        12
+        24
       end
     end
   end

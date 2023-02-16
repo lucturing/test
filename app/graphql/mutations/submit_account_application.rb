@@ -6,12 +6,17 @@ module Mutations
              ID,
              required: false,
              description: 'Optional ID of the team to place account in'
+    argument :account_type,
+             Types::Enum::AccountTypeType,
+             required: false,
+             description:
+               'The kind of account that should be opened. Defaults to "joint"'
 
     field :account_application, Types::AccountApplicationType, null: true
     field :onboarding_status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(team_id: nil)
+    def resolve(team_id: nil, account_type: ::Account::JOINT_TYPE)
       unless current_user
         return(
           OpenStruct.new(
@@ -22,8 +27,36 @@ module Mutations
         )
       end
 
+      unless current_user.can_apply_for_account?
+        log_event(
+          name: 'account-app-submission-failed',
+          source: 'Mutations::SubmitAccountApplication',
+          data: {
+            errors: [
+              error_response(
+                'user',
+                'unable to submit application - user has previously been denied KYC'
+              )
+            ]
+          }
+        )
+
+        return(
+          OpenStruct.new(
+            account_application: nil,
+            errors: [error_response('user', 'unable to submit application')],
+            onboarding_status: current_user.onboarding_status
+          )
+        )
+      end
+
       # If theres already an application inflight, just return it
-      if account_app = current_user.account_applications.not_archived.last
+      if account_app =
+           current_user
+             .account_applications
+             .where(account_type: account_type)
+             .not_archived
+             .last
         log_event(
           name: 'account-app-submission-processing',
           source: 'Mutations::SubmitAccountApplication',
@@ -79,16 +112,23 @@ module Mutations
         partner = current_user
       end
       submitter =
-        AccountApplications::Submitter.new(
-          user_application: user.last_person_application,
-          partner_application: partner.last_person_application,
-          team_id: team_id
-        )
+        case account_type
+        when ::Account::JOINT_TYPE
+          AccountApplications::Submitter.new(
+            user_application: user.last_person_application,
+            partner_application: partner.last_person_application,
+            team_id: team_id
+          )
+        when ::Account::INDIVIDUAL_TYPE
+          Users::OpenIndividualAccount.new(user: current_user)
+        else
+          nil
+        end
 
       submitter.process
       account_app = submitter.account_application
 
-      if account_app.persisted? && account_app.tp_id.present?
+      if account_app&.persisted? && account_app&.tp_id.present?
         log_event(
           name: 'account-app-submitted',
           source: 'Mutations::SubmitAccountApplication',

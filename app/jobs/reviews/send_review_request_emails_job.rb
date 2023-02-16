@@ -11,7 +11,7 @@ module Reviews
         AppReviewRequest
           .where(processed_at: nil)
           .each do |request|
-            Mailchimp::AppReviewRequester.new(user: request.user).process
+            SendReviewRequestEmailsJob.perform_later(id: request.id)
           end
       end
     end

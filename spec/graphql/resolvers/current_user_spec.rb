@@ -45,6 +45,11 @@ describe Resolvers::CurrentUser do
               referrerPayoutInCents
               maxPayoutInCents
             }
+            referralLinks {
+              shareUrl
+              referrerPayoutInCents
+              maxPayoutInCents
+            }
             awaitingDocumentation
             completedOnboardingAt
             email
@@ -99,6 +104,7 @@ describe Resolvers::CurrentUser do
             }
             features
             infoChangeRequestId
+            canApplyForAccount
           }
         }
       GRAPHQL
@@ -220,6 +226,7 @@ describe Resolvers::CurrentUser do
             'dec2021AttestationAt' => nil
           },
           'referral' => nil,
+          'referralLinks' => [],
           'userType' => user.user_type,
           'seenFtes' => user.seen_ftes,
           'teamName' => nil,
@@ -233,7 +240,8 @@ describe Resolvers::CurrentUser do
             { 'name' => test.product_test.name, 'variant' => test.variant }
           ],
           'features' => [],
-          'infoChangeRequestId' => nil
+          'infoChangeRequestId' => nil,
+          'canApplyForAccount' => true
         }
       )
     end

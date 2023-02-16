@@ -11,7 +11,8 @@ describe Mutations::Admin::CreateContentUpdate do
       app_version: '3.0.3',
       title: 'Whats up!',
       body: 'This is awesome',
-      image_url: 'https://www.askzeta.com'
+      image_url: 'https://www.askzeta.com',
+      segment: 'unrestricted'
     }
   end
 
@@ -37,6 +38,7 @@ describe Mutations::Admin::CreateContentUpdate do
       expect(resp.content_update.body).to eq 'This is awesome'
       expect(resp.content_update.app_version).to eq 303
       expect(resp.content_update.image_url).to eq 'https://www.askzeta.com'
+      expect(resp.content_update.segment).to eq 'unrestricted'
     end
   end
 
@@ -50,6 +52,7 @@ describe Mutations::Admin::CreateContentUpdate do
               body
               appVersion
               imageUrl
+              segment
             }
             errors {
               path
@@ -75,22 +78,15 @@ describe Mutations::Admin::CreateContentUpdate do
       it 'should return the expected response' do
         expect(response.data['adminCreateContentUpdate']['errors']).to eq []
         expect(
-          response.data['adminCreateContentUpdate']['contentUpdate']['id']
-        ).to_not eq nil.to_s
-        expect(
-          response.data['adminCreateContentUpdate']['contentUpdate']['title']
-        ).to eq 'Whats up!'
-        expect(
-          response.data['adminCreateContentUpdate']['contentUpdate']['body']
-        ).to eq 'This is awesome'
-        expect(
-          response.data['adminCreateContentUpdate']['contentUpdate'][
-            'appVersion'
-          ]
-        ).to eq 303
-        expect(
-          response.data['adminCreateContentUpdate']['contentUpdate']['imageUrl']
-        ).to eq 'https://www.askzeta.com'
+          response.data['adminCreateContentUpdate']['contentUpdate']
+        ).to match(
+          'id' => ContentUpdate.maximum(:id).to_s,
+          'title' => 'Whats up!',
+          'body' => 'This is awesome',
+          'appVersion' => 303,
+          'imageUrl' => 'https://www.askzeta.com',
+          'segment' => 'unrestricted'
+        )
       end
     end
   end

@@ -17,12 +17,12 @@ module Users
         raise Error, 'existing person application doesnt have an external id'
       end
 
-      submitter =
-        AccountApplications::IndividualSubmitter.new(
-          person_application: person_application
-        )
-      submitter.process
-      account_app = submitter.account_application
+      account_app_submitter.process
+      account_app_submitter.account_application
+    end
+
+    def account_application
+      account_app_submitter.account_application
     end
 
     def person_application
@@ -41,25 +41,29 @@ module Users
         @person_application.reload
       else
         @person_application =
-          user
-            .accounts
-            .open
-            .last
-            .account_application
-            .person_applications
-            .find_by(user: user)
+          approved_person_apps.order(submitted_at: :desc).first
       end
       @person_application
     end
 
     private
 
+    def account_app_submitter
+      @account_app_submitter ||=
+        AccountApplications::IndividualSubmitter.new(
+          person_application: person_application,
+          skip_kyc: approved_person_apps.exists?
+        )
+    end
+
+    def approved_person_apps
+      @approved_person_apps ||= user.person_applications.approved
+    end
+
     def needs_new_person_app?
-      last_person_app_submitted_at =
-        user
-          .person_applications
-          .where.not(external_id: nil)
-          .maximum(:submitted_at)
+      return true unless approved_person_apps.exists?
+
+      last_person_app_submitted_at = approved_person_apps.maximum(:submitted_at)
       if last_person_app_submitted_at.blank? ||
            user.profile.address_updated_at.blank?
         return true

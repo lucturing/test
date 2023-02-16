@@ -8,6 +8,7 @@
 #  cta_location :string
 #  cta_text     :string
 #  image_url    :string
+#  segment      :string           default("unrestricted")
 #  title        :string           not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null

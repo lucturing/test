@@ -16,6 +16,9 @@ module Wasabi
     config.filter_parameters << :account_number
     config.filter_parameters << :routing_number
     config.filter_parameters << :card_number
+    config.filter_parameters << :ccv
+    config.filter_parameters << :pan
+    config.filter_parameters << :expiration
 
     config.action_mailer.default_url_options = {
       host: ENV.fetch('WEB_HOST', 'card.askzeta.com'),

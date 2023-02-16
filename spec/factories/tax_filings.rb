@@ -15,6 +15,7 @@
 #  last_data_update_at          :datetime
 #  last_federal_submission_date :date
 #  last_state_submission_date   :date
+#  next_update_at               :datetime
 #  only_filing_federal          :boolean
 #  raw_data                     :jsonb            not null
 #  state_filed_in               :string

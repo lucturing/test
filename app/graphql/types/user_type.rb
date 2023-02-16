@@ -84,6 +84,7 @@ module Types
           Types::ReferralLinkType,
           null: true,
           method: :active_referral_link
+    field :referral_links, [Types::ReferralLinkType], null: true
     field :relationships, [Types::RelationshipType], null: true
     field :seen_ftes, [String], null: true
     field :sent_love_note_at, GraphQL::Types::ISO8601DateTime, null: true
@@ -145,5 +146,10 @@ module Types
     def incomplete_info_change_request
       @object.info_change_requests.most_recent_incomplete
     end
+
+    field :can_apply_for_account,
+          Boolean,
+          null: true,
+          method: :can_apply_for_account?
   end
 end

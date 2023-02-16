@@ -13,9 +13,10 @@ module Mutations
           )
         )
       end
+      AnalyticsEvent.create(user: current_user, name: 'trigger-april-exit')
 
       current_user.tax_filings.map do |filing|
-        April::UpdaterJob.perform_later(id: filing.id)
+        current_user.tax_filings.update_all(next_update_at: Time.current)
       end
 
       OpenStruct.new(ok: true)

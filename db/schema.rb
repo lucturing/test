@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_14_140507) do
+ActiveRecord::Schema.define(version: 2023_02_15_202842) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -875,6 +875,7 @@ ActiveRecord::Schema.define(version: 2023_02_14_140507) do
     t.string "image_url"
     t.string "cta_text"
     t.string "cta_location"
+    t.string "segment", default: "unrestricted"
     t.index ["app_version"], name: "index_content_updates_on_app_version"
   end
 
@@ -1972,10 +1973,12 @@ ActiveRecord::Schema.define(version: 2023_02_14_140507) do
     t.datetime "last_snoozed_at"
     t.datetime "previously_flagged_at"
     t.string "admin_note"
+    t.integer "team_id"
     t.index ["deactivated_at"], name: "index_referral_links_on_deactivated_at"
     t.index ["flagged_at"], name: "index_referral_links_on_flagged_at"
     t.index ["owner_id", "owner_type", "deactivated_at"], name: "by_deactivated_for_owner_idx"
     t.index ["owner_id", "owner_type"], name: "index_referral_links_on_owner_id_and_owner_type"
+    t.index ["owner_id", "team_id"], name: "index_referral_links_on_owner_id_and_team_id", unique: true, where: "(team_id IS NOT NULL)"
     t.index ["referral_offer_id"], name: "index_referral_links_on_referral_offer_id"
     t.index ["slug"], name: "index_referral_links_on_slug", unique: true
   end
@@ -2263,6 +2266,7 @@ ActiveRecord::Schema.define(version: 2023_02_14_140507) do
     t.datetime "last_data_update_at"
     t.boolean "user_touched", default: false, null: false
     t.string "april_model_id"
+    t.datetime "next_update_at"
     t.index ["billing_status"], name: "index_tax_filings_on_billing_status"
     t.index ["last_data_update_at"], name: "index_tax_filings_on_last_data_update_at"
     t.index ["parent_id"], name: "index_tax_filings_on_parent_id"
@@ -2644,6 +2648,7 @@ ActiveRecord::Schema.define(version: 2023_02_14_140507) do
     t.datetime "first_name_updated_at"
     t.datetime "store_review_prompted_at"
     t.string "cached_global_id"
+    t.datetime "kyc_application_denied_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cached_global_id"], name: "index_users_on_cached_global_id"

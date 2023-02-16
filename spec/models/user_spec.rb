@@ -13,6 +13,7 @@
 #  fraud_synced_at               :datetime
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
+#  kyc_application_denied_at     :datetime
 #  last_app_version              :integer
 #  last_ip                       :string
 #  locked_at                     :datetime
