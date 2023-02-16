@@ -46,6 +46,14 @@ class ReferralLink < ApplicationRecord
   delegate :referrer_payout_in_cents,
            :referred_payout_in_cents,
            :max_referrer_payout_in_cents,
+           :max_conversion_count,
+           :card_title,
+           :card_image_url,
+           :card_description,
+           :card_cta_copy,
+           :card_text_color,
+           :card_background_color,
+           :code,
            to: :referral_offer
 
   validates_uniqueness_of :owner_id,

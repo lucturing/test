@@ -48,8 +48,34 @@ describe Resolvers::Admin::ReferralLinks do
         query adminReferralLinks($id: ID!) {
           adminReferralLinks(id: $id) {
             id
-            slug
+            adminNote
+            cardBackgroundColor
+            cardCtaCopy
+            cardDescription
+            cardImageUrl
+            cardTextColor
+            cardTitle
+            code
+            createdAt
+            deactivatedAt
+            flagLevel
+            flaggedAt
+            lastSnoozedAt
+            maxPayoutInCents
             ownerId
+            ownerType
+            previouslyFlaggedAt
+            referralLogs {
+              id
+            }
+            referralOffer {
+              id
+            }
+            referrerPayoutInCents
+            shareUrl
+            slug
+            snoozeUntil
+            updatedAt
           }
         }
       GRAPHQL
@@ -62,9 +88,33 @@ describe Resolvers::Admin::ReferralLinks do
       expect(response.data['adminReferralLinks']).to eq (
            [
              {
+               'adminNote' => nil,
+               'cardBackgroundColor' => referral.card_background_color,
+               'cardCtaCopy' => nil,
+               'cardDescription' => referral.card_description,
+               'cardImageUrl' => nil,
+               'cardTextColor' => nil,
+               'cardTitle' => nil,
+               'code' => referral.code,
+               'createdAt' => referral.created_at.iso8601,
+               'deactivatedAt' => nil,
+               'flaggedAt' => nil,
+               'flagLevel' => nil,
                'id' => referral.id.to_s,
+               'lastSnoozedAt' => nil,
+               'maxPayoutInCents' => referral.max_referrer_payout_in_cents,
+               'ownerId' => user.id.to_s,
+               'ownerType' => 'User',
+               'previouslyFlaggedAt' => nil,
+               'referralLogs' => [],
+               'referralOffer' => {
+                 'id' => referral.referral_offer.id.to_s
+               },
+               'referrerPayoutInCents' => referral.referrer_payout_in_cents,
+               'shareUrl' => referral.share_url,
                'slug' => referral.slug.to_s,
-               'ownerId' => user.id.to_s
+               'snoozeUntil' => nil,
+               'updatedAt' => referral.updated_at.iso8601
              }
            ]
          )
