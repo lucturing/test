@@ -2,12 +2,8 @@ module April
   class EligibilityChecker
     attr_reader :user
 
-    SUPPORTED_STATES = %w[AK FL NV TX SD TN WA WY NH]
-
-    # Add this to the array later
-    # NY
-    # Add this to the array later
-    # CA
+    SUPPORTED_STATES =
+      ENV['SERVER_ENV'] == 'production' ? %w[] : %w[AK FL NV SD TN TX WY NY CA]
 
     def initialize(user:)
       @user = user

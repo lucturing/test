@@ -9,6 +9,6 @@ class Fee
   FEES = {
     wire_fee: 2000,
     out_of_network_atm_fee: 250,
-    premium_taxes_fee: 4999
+    premium_taxes_fee: 2000
   }.with_indifferent_access
 end
