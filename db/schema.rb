@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_15_202842) do
+ActiveRecord::Schema.define(version: 2023_02_15_223828) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1970,6 +1970,8 @@ ActiveRecord::Schema.define(version: 2023_02_15_202842) do
     t.datetime "previously_flagged_at"
     t.string "admin_note"
     t.integer "team_id"
+    t.datetime "consumed_at"
+    t.index ["consumed_at", "deactivated_at"], name: "index_referral_links_on_consumed_at_and_deactivated_at"
     t.index ["deactivated_at"], name: "index_referral_links_on_deactivated_at"
     t.index ["flagged_at"], name: "index_referral_links_on_flagged_at"
     t.index ["owner_id", "owner_type", "deactivated_at"], name: "by_deactivated_for_owner_idx"

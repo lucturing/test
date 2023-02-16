@@ -3,6 +3,10 @@ module ReferralOwnerable
 
   included do
     has_many :referral_links, as: :owner
+    has_many :active_referral_links,
+             -> { active },
+             as: :owner,
+             class_name: ReferralLink.name
     has_many :referral_logs, through: :referral_links
 
     def active_referral_offer
