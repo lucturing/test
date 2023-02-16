@@ -12,6 +12,10 @@ module Mutations
       argument :cx_lead, String, required: false
       argument :raised_to_compliance, Boolean, required: false
       argument :transaction_ids, [String], required: false
+      argument :reported_to_regulatory_authority, Boolean, required: false
+      argument :escalate_to_piermont, Boolean, required: false
+      argument :date_of_resolution, GraphQL::Types::ISO8601Date, required: false
+      argument :received_by, String, required: false
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -25,7 +29,11 @@ module Mutations
         sub_tag: nil,
         cx_lead: nil,
         raised_to_compliance: nil,
-        transaction_ids: nil
+        transaction_ids: nil,
+        reported_to_regulatory_authority: false,
+        escalate_to_piermont: false,
+        date_of_resolution: nil,
+        received_by: nil
       )
         unless current_admin
           return(
@@ -62,6 +70,14 @@ module Mutations
         if transaction_ids.present?
           to_update[:trans] = Tran.where(id: transaction_ids)
         end
+
+        to_update[:reported_to_regulatory_authority] =
+          reported_to_regulatory_authority
+        to_update[:escalate_to_piermont] =
+          escalate_to_piermont if escalate_to_piermont.present?
+        to_update[:date_of_resolution] =
+          date_of_resolution if date_of_resolution.present?
+        to_update[:received_by] = received_by if received_by.present?
 
         complaint.update(to_update) if to_update.keys.size > 0
 

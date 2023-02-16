@@ -1044,6 +1044,10 @@ ActiveRecord::Schema.define(version: 2023_02_15_202842) do
     t.string "sub_tag"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "reported_to_regulatory_authority", default: false
+    t.boolean "escalate_to_piermont", default: false
+    t.date "date_of_resolution"
+    t.string "received_by"
   end
 
   create_table "cx_emails", force: :cascade do |t|
