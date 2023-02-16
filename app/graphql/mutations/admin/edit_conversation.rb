@@ -10,6 +10,7 @@ module Mutations
       argument :sublabel, String, required: false
       argument :product_raised, Boolean, required: false
       argument :status, String, required: false
+      argument :subject, String, required: false
 
       field :conversation, Types::AdminConversationType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -21,7 +22,8 @@ module Mutations
         label: nil,
         sublabel: nil,
         product_raised: nil,
-        status: nil
+        status: nil,
+        subject: nil
       )
         unless current_admin
           return(
@@ -53,6 +55,8 @@ module Mutations
               )
             )
           end
+
+          conversation.subject = subject if subject.present?
 
           conversation.assigned_admin_id = assigned_admin_id
           if conversation.helpdesk_status == 'pending'
