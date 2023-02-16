@@ -15,7 +15,7 @@ module April
     end
 
     def special_allow?
-      user&.id == User.kevin.id
+      user&.team_member?
     end
 
     def status

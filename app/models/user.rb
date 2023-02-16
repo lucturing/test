@@ -493,7 +493,27 @@ class User < ApplicationRecord
   end
 
   def team_member?
-    cohort_id == TEAM_COHORT_ID || email.include?('@askzeta.com')
+    id.in?(
+      [
+        4, #kevin
+        5, #court
+        7, #aditi
+        8, #dalmar
+        9, #jess
+        13, #simon
+        14, #xtine
+        112, #brett
+        113, #sam
+        30_580, #hannah's sam
+        30_582, #hannah
+        31_175, #capen
+        31_177, #evelyn
+        548, #mike
+        549, #danika
+        1367, #anna
+        1373 #dennis
+      ]
+    )
   end
 
   def push_tokens
