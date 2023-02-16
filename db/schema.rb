@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_15_223828) do
+ActiveRecord::Schema.define(version: 2023_02_16_194943) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2039,6 +2039,14 @@ ActiveRecord::Schema.define(version: 2023_02_15_223828) do
     t.string "fraud_risk", default: "user", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "max_conversion_count"
+    t.string "card_title"
+    t.string "card_image_url"
+    t.string "card_description_template"
+    t.string "card_cta_copy"
+    t.string "card_text_color"
+    t.string "card_background_color"
+    t.string "code", default: "unset", null: false
   end
 
   create_table "relationships", force: :cascade do |t|

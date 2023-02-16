@@ -27,8 +27,7 @@ module Referrals
     attr_reader :account
 
     def offer
-      # TODO: Figure out how we're going to set/get the current offer
-      ReferralOffer.first
+      ReferralOffer.find_by(code: 'default')
     end
 
     def slug(name)
