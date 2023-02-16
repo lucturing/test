@@ -4,6 +4,7 @@
 #
 #  id                    :bigint           not null, primary key
 #  admin_note            :string
+#  consumed_at           :datetime
 #  deactivated_at        :datetime
 #  flag_level            :string
 #  flagged_at            :datetime
@@ -20,13 +21,14 @@
 #
 # Indexes
 #
-#  by_deactivated_for_owner_idx                     (owner_id,owner_type,deactivated_at)
-#  index_referral_links_on_deactivated_at           (deactivated_at)
-#  index_referral_links_on_flagged_at               (flagged_at)
-#  index_referral_links_on_owner_id_and_owner_type  (owner_id,owner_type)
-#  index_referral_links_on_owner_id_and_team_id     (owner_id,team_id) UNIQUE WHERE (team_id IS NOT NULL)
-#  index_referral_links_on_referral_offer_id        (referral_offer_id)
-#  index_referral_links_on_slug                     (slug) UNIQUE
+#  by_deactivated_for_owner_idx                            (owner_id,owner_type,deactivated_at)
+#  index_referral_links_on_consumed_at_and_deactivated_at  (consumed_at,deactivated_at)
+#  index_referral_links_on_deactivated_at                  (deactivated_at)
+#  index_referral_links_on_flagged_at                      (flagged_at)
+#  index_referral_links_on_owner_id_and_owner_type         (owner_id,owner_type)
+#  index_referral_links_on_owner_id_and_team_id            (owner_id,team_id) UNIQUE WHERE (team_id IS NOT NULL)
+#  index_referral_links_on_referral_offer_id               (referral_offer_id)
+#  index_referral_links_on_slug                            (slug) UNIQUE
 #
 require 'rails_helper'
 

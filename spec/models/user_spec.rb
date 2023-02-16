@@ -77,6 +77,20 @@ RSpec.describe User, type: :model do
     subject { create :user }
     it { should have_many(:user_features) }
     it { should have_many(:enabled_user_features) }
+
+    describe 'active_referral_links' do
+      let!(:link) { create :referral_link, owner: user }
+      let!(:deactivated_link) do
+        create :referral_link, :deactivated, owner: user
+      end
+      let!(:consumed_link) do
+        create :referral_link, consumed_at: Time.current, owner: user
+      end
+
+      it 'only includes active referral links' do
+        expect(user.active_referral_links).to contain_exactly(link)
+      end
+    end
   end
 
   it_behaves_like 'a product testable model' do
