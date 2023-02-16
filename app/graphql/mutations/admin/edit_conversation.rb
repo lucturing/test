@@ -56,13 +56,13 @@ module Mutations
             )
           end
 
-          conversation.subject = subject if subject.present?
-
           conversation.assigned_admin_id = assigned_admin_id
           if conversation.helpdesk_status == 'pending'
             conversation.helpdesk_status = 'assigned'
           end
         end
+
+        conversation.subject = subject if subject.present?
 
         if resolved != nil
           if resolved && !conversation.resolved_at

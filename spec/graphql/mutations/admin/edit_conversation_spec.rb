@@ -29,6 +29,12 @@ describe Mutations::Admin::EditConversation do
       expect(convo.reload.assigned_admin_id).to eq admin.id
     end
 
+    it 'updates the subject' do
+      expect(convo.subject).to_not eq 'hahaha'
+      subject.resolve(id: convo.id, subject: 'hahaha')
+      expect(convo.reload.subject).to eq 'hahaha'
+    end
+
     it 'does not clear the assigned admin if not provided' do
       convo.update(assigned_admin_id: admin.id)
       subject.resolve(id: convo.id, assigned_admin_id: nil)
