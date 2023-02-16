@@ -28,7 +28,12 @@ describe Mutations::Admin::CreateCxComplaint do
       tag: 'tag',
       sub_tag: 'sub_tag',
       status: 'status',
-      cx_lead: 'Sam'
+      cx_lead: 'Sam',
+      raised_to_compliance: false,
+      reported_to_regulatory_authority: false,
+      escalate_to_piermont: false,
+      date_of_resolution: '2021-06-01',
+      received_by: 'Godzilla'
     )
   end
 
@@ -59,7 +64,11 @@ describe Mutations::Admin::CreateCxComplaint do
       tag: params.tag,
       sub_tag: params.sub_tag,
       status: params.status,
-      cx_lead: params.cx_lead
+      cx_lead: params.cx_lead,
+      raised_to_compliance: params.raised_to_compliance,
+      reported_to_regulatory_authority: params.reported_to_regulatory_authority,
+      escalate_to_piermont: params.escalate_to_piermont,
+      date_of_resolution: params.date_of_resolution
     )
   end
 

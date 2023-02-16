@@ -27,7 +27,12 @@ describe Mutations::Admin::EditCxComplaint do
       tag: 'tag',
       sub_tag: 'sub_tag',
       status: 'status',
-      cx_lead: 'Sam'
+      cx_lead: 'Sam',
+      raised_to_compliance: false,
+      reported_to_regulatory_authority: false,
+      escalate_to_piermont: false,
+      date_of_resolution: '2021-06-01',
+      received_by: 'Godzilla'
     )
   end
 
@@ -63,7 +68,19 @@ describe Mutations::Admin::EditCxComplaint do
     end
 
     context 'with an authenticated admin' do
-      args = %w[description resolution status tag sub_tag cx_lead]
+      args = %w[
+        description
+        resolution
+        status
+        tag
+        sub_tag
+        cx_lead
+        raised_to_compliance
+        received_by
+        date_of_resolution
+        reported_to_regulatory_authority
+        escalate_to_piermont
+      ]
 
       args.map do |arg|
         it "updates the #{arg} if present" do
