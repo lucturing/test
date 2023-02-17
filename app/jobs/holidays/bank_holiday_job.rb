@@ -20,6 +20,7 @@ module Holidays
           .joins(:accounts)
           .merge(::Account.open)
           .pluck(:id)
+          .distinct
           .each { |id| ::Holidays::BankHolidayJob.perform_later(user_id: id) }
       end
     end

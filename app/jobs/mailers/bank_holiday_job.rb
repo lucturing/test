@@ -16,6 +16,7 @@ module Mailers
         ::User
           .joins(:accounts)
           .merge(Account.open)
+          .distinct
           .pluck(:id)
           .each { |id| ::Mailers::BankHolidayJob.perform_later(user_id: id) }
       end
