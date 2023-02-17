@@ -11,7 +11,7 @@ module Mailers
         user = User.find_by(id: user_id)
         return if user.blank?
 
-        BankHolidayMailer.bank_holiday(user, date: holidate)
+        BankHolidayMailer.bank_holiday(user, date: holidate).deliver
       else
         ::User
           .joins(:accounts)
