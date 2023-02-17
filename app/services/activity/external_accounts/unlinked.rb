@@ -26,6 +26,7 @@ module Activity
                 account_name
               } bill. Relink it to keep updating your bill reserve.",
             event: EVENT,
+            source: external_account.bills.active.last,
             meta: meta.merge(grouping: 'bills')
           )
 
