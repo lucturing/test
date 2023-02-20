@@ -25,7 +25,20 @@ class PersonApplication < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
   scope :submitted, -> { where.not(external_id: nil) }
-  scope :approved, -> { submitted.joins(:kyc_datum).merge(::KycDatum.approved) }
+
+  scope :approved,
+        -> {
+          submitted
+            .left_joins(:kyc_datum)
+            .where(
+              id:
+                AccountApplication
+                  .where(status: Treasury::Utils::APPROVED_STATUS)
+                  .select('unnest(person_application_ids)::BIGINT')
+            )
+            .or(submitted.left_joins(:kyc_datum).merge(::KycDatum.approved))
+            .distinct
+        }
 
   def account_application
     AccountApplication.find_by('person_application_ids @> ARRAY[?]::TEXT[]', id)

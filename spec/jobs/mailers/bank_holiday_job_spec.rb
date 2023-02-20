@@ -14,10 +14,8 @@ RSpec.describe Mailers::BankHolidayJob, type: :job do
   context 'its a holiday in four days' do
     it 'sends the appropriate mailer' do
       Timecop.freeze(today) do
-        expect(BankHolidayMailer).to receive(:bank_holiday).with(
-          user,
-          date: Date.parse('2023-06-19')
-        )
+        expect(BankHolidayMailer).to receive(:bank_holiday)
+          .with(user, date: Date.parse('2023-06-19')) { double(deliver: true) }
         perform
       end
     end
