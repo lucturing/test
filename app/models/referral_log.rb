@@ -93,7 +93,7 @@ class ReferralLog < ApplicationRecord
         -> {
           joins(:referral_link)
             .where(invalidated_at: nil)
-            .where(referral_links: { deactivated_at: nil })
+            .merge(ReferralLink.active)
         }
 
   scope :eligible_for_processing, -> { valid.fully_converted.not_processed }

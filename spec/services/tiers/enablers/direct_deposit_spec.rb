@@ -10,6 +10,7 @@ RSpec.describe Tiers::Enablers::DirectDeposit do
       amount_in_cents: 1200_00
     )
   end
+  let!(:offer) { create :referral_offer, code: ::ReferralOffer::SOLO_PASS }
   let(:subject) { described_class.new(obj: account, opts: { tran_id: tx.id }) }
 
   describe '#process' do
@@ -47,6 +48,21 @@ RSpec.describe Tiers::Enablers::DirectDeposit do
       subject.process
       expect(account.bank_features.find_by(name: 'mrdc').active?).to eq true
       expect(account.bank_features.find_by(name: 'wires').active?).to eq true
+    end
+
+    it 'enables the expected referral(s)' do
+      expect { subject.process }.to change {
+          account.owners.map { |u|
+            u
+              .reload
+              .active_referral_links
+              .joins(:referral_offer)
+              .where(referral_offer: { code: ::ReferralOffer::SOLO_PASS })
+              .count
+          }
+        }
+        .from([0, 0])
+        .to([1, 1])
     end
 
     it 'notifies the owners' do

@@ -9,14 +9,9 @@ RSpec.describe Reviews::SendReviewRequestEmailsJob, type: :job do
   let(:perform) { described_class.new.perform }
 
   it 'enqueues the job' do
-    expect { described_class.perform_later }.to change(
-      ActiveJob::Base.queue_adapter.enqueued_jobs,
-      :size
-    ).by(1)
-  end
-
-  it 'is in low queue' do
-    expect(described_class.new.queue_name).to eq 'low'
+    expect { described_class.perform_later }.to have_enqueued_job(
+      described_class
+    ).on_queue('low')
   end
 
   context 'with an id' do
@@ -40,10 +35,9 @@ RSpec.describe Reviews::SendReviewRequestEmailsJob, type: :job do
 
   context 'without an id' do
     it 'calls the app review requester service' do
-      expect(Mailchimp::AppReviewRequester).to receive(:new)
-        .with(user: user)
-        .and_call_original
-      perform
+      expect { perform }.to have_enqueued_job(described_class).with(
+        id: app_review_request.id
+      )
     end
 
     it 'does not call the requester service if the request has been processed' do

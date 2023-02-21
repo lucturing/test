@@ -6,7 +6,9 @@ RSpec.describe Referrals::CreateAccountLinks do
   subject { described_class.new(account: account) }
 
   describe '#process' do
-    let!(:active_offer) { create :referral_offer, code: 'default' }
+    let!(:active_offer) do
+      create :referral_offer, code: ::ReferralOffer::DEFAULT
+    end
 
     it 'generates referral links for each user' do
       expect { subject.process }.to(

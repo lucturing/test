@@ -42,7 +42,7 @@ module Tiers
         end
 
         notify_owners if new_enablement
-
+        enable_vip_referrals
         FEATURES.map do |feature|
           obj.bank_features.find_by(name: feature).enable!
         end
@@ -61,6 +61,12 @@ module Tiers
           interest_rate:
             obj.interest_eligible ? Account::DD_TIER_INTEREST_RATE : 0
         )
+      end
+
+      def enable_vip_referrals
+        obj.owners.each do |owner|
+          Referrals::Vip.new(user: owner, team: obj.team).enable
+        end
       end
 
       def notify_owners

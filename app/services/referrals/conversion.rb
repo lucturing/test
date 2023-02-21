@@ -33,6 +33,7 @@ module Referrals
             ::Fraud::Referrals::LinkAnalyzer.new(
               existing_referral_log.referral_link
             ).process
+            update_parent_link_consumption_count
           end
         end
       ensure
@@ -109,6 +110,22 @@ module Referrals
             reason: "Invalidated on conversion of Account ##{account.id}"
           )
         end
+    end
+
+    def update_parent_link_consumption_count
+      return unless existing_link.max_conversion_count.present?
+
+      if parent_link_conversion_count >= existing_link.max_conversion_count
+        existing_link.update(consumed_at: Time.current)
+      end
+    end
+
+    def parent_link_conversion_count
+      existing_link.referral_logs.converted.count
+    end
+
+    def existing_link
+      existing_referral_log.referral_link
     end
   end
 end

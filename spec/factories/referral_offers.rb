@@ -26,6 +26,7 @@
 FactoryBot.define do
   factory :referral_offer do
     name { Faker::Company.catch_phrase }
+    code { ::ReferralOffer::DEFAULT }
     referred_payout_in_cents { rand(1_00..50_00) }
     referrer_payout_in_cents { rand(1_00..50_00) }
     max_referrer_payout_in_cents { 1_000_00 }

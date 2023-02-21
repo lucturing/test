@@ -81,6 +81,10 @@ FactoryBot.define do
       association(:referral_link, deactivated_at: Time.current)
     end
 
+    trait :consumed_link do
+      association(:referral_link, consumed_at: Time.current)
+    end
+
     trait :processed do
       processed_at { Time.current }
     end

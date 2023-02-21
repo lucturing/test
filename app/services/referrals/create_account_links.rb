@@ -14,10 +14,8 @@ module Referrals
           ReferralLink.create(
             owner: u,
             referral_offer: offer,
-            slug: slug(u.first_name.parameterize)
+            slug: Referrals::Slug.new(u.first_name.parameterize).generate
           )
-        rescue ActiveRecord::RecordNotUnique
-          true
         end
       end
     end
@@ -27,12 +25,7 @@ module Referrals
     attr_reader :account
 
     def offer
-      ReferralOffer.find_by(code: 'default')
-    end
-
-    def slug(name)
-      existing_slug_count = ReferralLink.where("slug LIKE '#{name}%'").count
-      existing_slug_count > 0 ? "#{name}-#{existing_slug_count}" : name
+      ReferralOffer.find_by(code: ::ReferralOffer::DEFAULT)
     end
   end
 end

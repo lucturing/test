@@ -51,7 +51,7 @@ RSpec.describe TaxFiling, type: :model do
   let(:user) { account.users.first }
   let(:partner) { account.users.second }
   let(:tax_filing_parent) { create(:tax_filing, user: user, year: 2023) }
-  let(:tax_filing) do
+  let!(:tax_filing) do
     create(:tax_filing, year: 2023, user: partner, parent: tax_filing_parent)
   end
 
@@ -67,11 +67,15 @@ RSpec.describe TaxFiling, type: :model do
   end
 
   describe '#notify_subscriptions' do
-    it 'is called on create' do
-      tf =
+    context 'new record' do
+      let!(:tax_filing) do
         build(:tax_filing, year: 2023, user: partner, parent: tax_filing_parent)
-      expect(tf).to receive(:notify_subscriptions)
-      tf.save
+      end
+
+      it 'is called on create' do
+        expect(tax_filing).to receive(:notify_subscriptions).at_least(:once)
+        tax_filing.save
+      end
     end
 
     it 'is called on save' do

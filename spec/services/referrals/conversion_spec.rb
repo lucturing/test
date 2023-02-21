@@ -77,6 +77,52 @@ RSpec.describe Referrals::Conversion do
 
         subject.convert
       end
+
+      context 'when a link has no maximum conversion count' do
+        let(:offer) { create :referral_offer, max_conversion_count: nil }
+        let(:link) { create(:referral_link, referral_offer: offer) }
+        let!(:prev_log) do
+          create :referral_log, converted_at: Time.current, referral_link: link
+        end
+        it 'does not mark the link as consumed' do
+          expect { subject.convert }.to_not(
+            change { link.reload.consumed_at? }.from(false)
+          )
+        end
+      end
+
+      context 'when a link has a maximum conversion count' do
+        let(:offer) { create :referral_offer, max_conversion_count: 2 }
+        let(:link) { create(:referral_link, referral_offer: offer) }
+        let!(:referral_log) do
+          create :referral_log,
+                 token: token,
+                 created_at: 5.minutes.ago,
+                 referred_user: user,
+                 referral_link: link
+        end
+        context 'max has not yet been reached' do
+          it 'does not mark the link as consumed' do
+            expect { subject.convert }.to_not(
+              change { link.reload.consumed_at? }.from(false)
+            )
+          end
+        end
+
+        context 'max has been reached' do
+          let!(:prev_log) do
+            create :referral_log,
+                   converted_at: Time.current,
+                   referral_link: link
+          end
+
+          it 'marks the link as consumed' do
+            expect { subject.convert }.to(
+              change { link.reload.consumed_at? }.from(false).to(true)
+            )
+          end
+        end
+      end
     end
 
     context 'when the log was created too long ago' do

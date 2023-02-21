@@ -116,6 +116,9 @@ RSpec.describe ReferralLog, type: :model do
     let!(:deactivated_link) do
       create :referral_log, :deactivated_link, process_on: Date.current
     end
+    let!(:consumed_link) do
+      create :referral_log, :consumed_link, process_on: Date.current
+    end
     let!(:unconverted) do
       create :referral_log, :claimed, process_on: Date.current
     end

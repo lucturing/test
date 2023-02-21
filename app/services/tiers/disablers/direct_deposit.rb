@@ -14,7 +14,9 @@ module Tiers
           obj.bank_features.find_by(name: feature).disable!
         end
 
-        obj.owners.map do |owner|
+        obj.owners.each do |owner|
+          Referrals::Vip.new(user: owner, team: obj.team).disable
+
           ActivityEvent.create(
             user: owner,
             event: Activity::Vip::Disabled::EVENT,

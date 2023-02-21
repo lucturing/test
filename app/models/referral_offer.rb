@@ -24,6 +24,9 @@
 #  updated_at                                      :datetime         not null
 #
 class ReferralOffer < ApplicationRecord
+  DEFAULT = 'default'
+  SOLO_PASS = 'solo_pass'
+
   has_many :referral_links
 
   def max_payout_in_dollars

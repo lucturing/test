@@ -14,7 +14,12 @@ module ReferralOwnerable
     end
 
     def active_referral_link
-      @active_referral_link ||= referral_links.active.first
+      @active_referral_link ||=
+        referral_links
+          .joins(:referral_offer)
+          .where(referral_offer: { code: ::ReferralOffer::DEFAULT })
+          .active
+          .first
     end
 
     def referral_share_link
