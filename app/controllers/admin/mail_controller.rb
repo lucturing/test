@@ -21,6 +21,22 @@ class Admin::MailController < AdminController
           OpenStruct.new(first_name: 'Noodle', email: 'noodle@askzeta.com'),
           date: Date.current
         )
+      elsif params[:t] == 'personal-claim-reminder'
+        PersonalAccountMailer.allow_list_reminder(
+          user:
+            OpenStruct.new(
+              first_name: Faker::Name.first_name,
+              email: 'noodle@askzeta.com'
+            )
+        )
+      elsif params[:t] == 'personal-allow-list'
+        PersonalAccountMailer.allow_list_enabled(
+          user:
+            OpenStruct.new(
+              first_name: Faker::Name.first_name,
+              email: 'noodle@askzeta.com'
+            )
+        )
       elsif params[:t] == 'user_tx_download'
         UserReportMailer.user_tx_download(
           account: OpenStruct.new(team: OpenStruct.new(name: 'bobs')),

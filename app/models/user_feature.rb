@@ -13,6 +13,7 @@
 #  index_user_features_on_name  (name) UNIQUE
 #
 class UserFeature < ApplicationRecord
+  PERSONAL_ACCOUNT = 'personal_account'
   has_many :user_feature_accesses
   has_many :users, through: :user_feature_accesses
 
@@ -29,6 +30,7 @@ class UserFeature < ApplicationRecord
     return true if enabled_for?(user: user)
     record = user_feature_accesses.create_or_find_by(user: user)
     return true if record.enabled?
+    notify_user(user: user)
     record.update(activated_at: Time.current)
   end
 
@@ -41,5 +43,27 @@ class UserFeature < ApplicationRecord
 
   def enabled_for?(user:)
     enabled_users.exists?(id: user.id)
+  end
+
+  private
+
+  def notify_user(user:)
+    case name
+    when PERSONAL_ACCOUNT
+      begin
+        return if user.accounts.individual.open.exists?
+
+        IdempotencyKey.create(
+          key: "#{name}-enabled-for-user-#{user.id}",
+          location: self.class.name,
+          user_id: user.id
+        )
+        PersonalAccountMailer.allow_list_enabled(user: user).deliver
+      rescue ActiveRecord::RecordNotUnique
+        nil
+      end
+    else
+      # do nothing, no comms required
+    end
   end
 end

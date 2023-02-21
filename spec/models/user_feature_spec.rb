@@ -16,7 +16,7 @@ require 'rails_helper'
 
 RSpec.describe UserFeature, type: :model do
   let(:user) { create :user }
-  subject { create :user_feature }
+  subject { create :user_feature, name: described_class::PERSONAL_ACCOUNT }
 
   describe 'associations' do
     it { should have_many(:users) }
@@ -37,6 +37,11 @@ RSpec.describe UserFeature, type: :model do
           change { [UserFeatureAccess.count, existing.reload.attributes] }
         )
       end
+
+      it 'does not email the user' do
+        expect(PersonalAccountMailer).to_not receive(:allow_list_enabled)
+        subject.enable_for(user: user)
+      end
     end
 
     context 'user has an inactive user_feature_access' do
@@ -52,6 +57,36 @@ RSpec.describe UserFeature, type: :model do
           change { existing.reload.activated_at }.from(nil).to(a_kind_of(Time))
         )
       end
+
+      it 'emails the user' do
+        expect(PersonalAccountMailer).to receive(:allow_list_enabled)
+          .with(user: user) { double(deliver: true) }
+        subject.enable_for(user: user)
+      end
+
+      context 'user has already been emailed' do
+        let!(:key) do
+          create(
+            :idempotency_key,
+            key:
+              "#{described_class::PERSONAL_ACCOUNT}-enabled-for-user-#{user.id}"
+          )
+        end
+
+        it 'does not email the user' do
+          expect(PersonalAccountMailer).to_not receive(:allow_list_enabled)
+          subject.enable_for(user: user)
+        end
+      end
+
+      context 'user has a personal account already' do
+        let!(:account) { create(:account, :individual, owners: [user]) }
+
+        it 'does not email the user' do
+          expect(PersonalAccountMailer).to_not receive(:allow_list_enabled)
+          subject.enable_for(user: user)
+        end
+      end
     end
 
     context 'user has no user_feature_access' do
@@ -59,6 +94,12 @@ RSpec.describe UserFeature, type: :model do
         expect { subject.enable_for(user: user) }.to(
           change { subject.enabled_users.last }.from(nil).to(user)
         )
+      end
+
+      it 'emails the user' do
+        expect(PersonalAccountMailer).to receive(:allow_list_enabled)
+          .with(user: user) { double(deliver: true) }
+        subject.enable_for(user: user)
       end
     end
   end

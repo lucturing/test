@@ -159,6 +159,10 @@ RSpec.describe Maintenance::Tasks do
           it "enqueues the reminder job on the #{i} hour" do
             expect(Mailers::DocRequestReminderJob).to receive(:perform_later)
             expect(ChangeRequests::ReminderJob).to receive(:perform_later)
+            expect(Mailers::PersonalAccountClaimReminderJob).to receive(
+              :perform_later
+            )
+
             Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
           end
         else
@@ -167,6 +171,9 @@ RSpec.describe Maintenance::Tasks do
               receive(:perform_later)
             )
             expect(ChangeRequests::ReminderJob).to_not(receive(:perform_later))
+            expect(Mailers::PersonalAccountClaimReminderJob).to_not(
+              receive(:perform_later)
+            )
             Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
           end
         end

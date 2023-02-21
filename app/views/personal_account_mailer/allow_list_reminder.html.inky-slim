@@ -1,0 +1,30 @@
+container
+  row
+    columns
+      img.text-left{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/tada.png"}
+      spacer{size="16"}
+      h1.bold Hi #{@user.first_name},
+      spacer{size="16"}
+      p You were recently selected to be part of the Zeta Personal Account, and all you need is to claim your new account! To claim it, just follow these easy steps:
+      ol
+        li 
+          p Log into the app.
+        li 
+          p Tap your team name on the top left of your Overview.
+        li
+          p Tap "claim" next to your personal account.
+      p 
+        | Voila! You've claimed your personal account and joined the elite group of beta testers. 
+        | As a member, you get to try out our personal bank accounts before everyone else.
+      p Here are just a few of the amazing features you can look forward to:
+      ul
+        li
+          p All your accounts in one place for easier management, no more flipping through tabs.
+        li
+          p Instantly transfer money between your joint and personal accounts, just like that!
+        li
+          p Manage your personal bills more seamlessly, no more fuss.
+        li
+          p Easily distinguish between your joint and personal cards, you'll never mix them up again.
+      p Cheers,
+      p Team Zeta
