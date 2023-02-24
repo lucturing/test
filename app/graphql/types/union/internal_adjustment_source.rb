@@ -3,7 +3,8 @@ class Types::Union::InternalAdjustmentSource < Types::Union::Base
   possible_types Types::AccountType,
                  Types::InternalAccountType,
                  Types::TransferType,
-                 Types::CardEventType
+                 Types::CardEventType,
+                 Types::AdminReferralLogType
 
   def self.resolve_type(object, context)
     if object.is_a? Account
