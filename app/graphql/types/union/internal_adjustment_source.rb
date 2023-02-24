@@ -14,6 +14,8 @@ class Types::Union::InternalAdjustmentSource < Types::Union::Base
       Types::TransferType
     elsif object.is_a? CardEvent
       Types::CardEventType
+    elsif object.is_a? ReferralLog
+      Types::AdminReferralLogType
     end
   end
 end
