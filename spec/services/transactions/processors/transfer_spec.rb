@@ -160,7 +160,7 @@ RSpec.describe Transactions::Processors::Transfer do
       describe 'standard interest' do
         it 'categorizes appropriately' do
           expect { subject.process }.to(
-            change { tx.category.name }.from('other expense').to('other income')
+            change { tx.category.name }.from('other expense').to('interest')
           )
         end
       end
@@ -171,7 +171,7 @@ RSpec.describe Transactions::Processors::Transfer do
         end
         it 'categorizes appropriately' do
           expect { subject.process }.to(
-            change { tx.category.name }.from('other expense').to('other income')
+            change { tx.category.name }.from('other expense').to('interest')
           )
         end
       end

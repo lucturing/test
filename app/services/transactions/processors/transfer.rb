@@ -48,8 +48,7 @@ module Transactions
           tx.account.team.new_or_existing_category(name: 'other expense') ||
             category
         elsif is_interest?
-          tx.account.team.new_or_existing_category(name: 'other income') ||
-            category
+          tx.account.team.new_or_existing_category(name: 'interest') || category
         elsif transfer.root_adjustment&.code == Fee::PREMIUM_TAXES_FEE
           tx.account.team.new_or_existing_category(name: 'taxes') || category
         else
