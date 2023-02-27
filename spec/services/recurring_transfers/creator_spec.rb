@@ -243,30 +243,6 @@ RSpec.describe RecurringTransfers::Creator do
   end
 
   describe '#create' do
-    before do
-      allow_any_instance_of(Account).to receive(:issue_cards).and_return true
-    end
-
-    describe 'card issuance' do
-      context 'joint account' do
-        before { account.update!(account_type: Account::JOINT_TYPE) }
-
-        it 'calls to issue cards' do
-          expect_any_instance_of(Account).to receive(:issue_cards) { true }
-          creator.create
-        end
-      end
-
-      context 'individual account' do
-        before { account.update!(account_type: Account::INDIVIDUAL_TYPE) }
-
-        it 'does not try to issue cards' do
-          expect_any_instance_of(Account).to_not receive(:issue_cards)
-          creator.create
-        end
-      end
-    end
-
     context 'external transfer' do
       it 'validates the necessary fields' do
         expect(creator).to receive(:validate_from)
@@ -323,7 +299,6 @@ RSpec.describe RecurringTransfers::Creator do
     end
 
     it 'creates the recurring_transfer if there are no validation errors' do
-      expect_any_instance_of(Account).to receive(:issue_cards).and_return true
       creator.create
       expect(creator.recurring_transfer.persisted?).to eq true
     end
@@ -341,23 +316,6 @@ RSpec.describe RecurringTransfers::Creator do
       expect(creator.errors).to match_array [
                     { field: 'creator_id', error: "can't be blank" }
                   ]
-    end
-
-    it 'triggers card issuing if created' do
-      expect_any_instance_of(Account).to receive(:issue_cards).and_return true
-      creator.create
-    end
-
-    it 'doesnt trigger card issuing if already issuedcreated' do
-      expect_any_instance_of(Account).to receive(:cards_issued?).and_return true
-      expect_any_instance_of(Account).to_not receive(:issue_cards)
-      creator.create
-    end
-
-    it 'doesnt trigger card issuing if not persisted' do
-      expect_any_instance_of(Account).to_not receive(:issue_cards)
-      creator.errors << { field: 'random', error: 'is not valid' }
-      creator.create
     end
 
     context 'with disbursements' do
@@ -380,9 +338,6 @@ RSpec.describe RecurringTransfers::Creator do
         }
       end
 
-      before do
-        allow_any_instance_of(Account).to receive(:issue_cards).and_return true
-      end
       it 'creates any expected disbursements for the recurring and the subsequent first transfer' do
         expect { creator.create }.to change(Disbursement, :count).by(2)
         obj = creator.obj

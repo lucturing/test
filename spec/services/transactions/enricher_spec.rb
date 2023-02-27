@@ -18,7 +18,6 @@ RSpec.describe Transactions::Enricher do
   before do
     user.team_memberships.update_all(push_new_charges: true)
     partner.team_memberships.update_all(push_new_charges: true)
-    allow(account).to receive(:issue_cards).and_return true
     allow_any_instance_of(Transactions::Bureau).to receive(
       :enrich
     ).and_return OpenStruct.new(data: OpenStruct.new)

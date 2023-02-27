@@ -78,10 +78,6 @@ RSpec.describe Goals::Creator do
   describe '#setup_autosave' do
     let(:creator) { described_class.new(user: user, data: data) }
 
-    before do
-      allow_any_instance_of(Account).to receive(:issue_cards).and_return true
-    end
-
     it 'calls to the creator to create the transfer' do
       data[:autosave] = false
       creator.create

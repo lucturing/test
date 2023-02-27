@@ -27,15 +27,7 @@ describe Mutations::CreateTransfer do
     }
   end
 
-  before do
-    allow_any_instance_of(Account).to receive(:issue_cards).and_return true
-  end
-
   describe '#resolve' do
-    before do
-      allow_any_instance_of(Account).to receive(:issue_cards).and_return true
-    end
-
     context 'user is not signed in' do
       let(:ctx) { { current_user: nil } }
 
@@ -162,11 +154,6 @@ describe Mutations::CreateTransfer do
         let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
         let(:partner_from) { create(:counterparty, creator: partner) }
 
-        before do
-          allow_any_instance_of(Account).to receive(
-            :issue_cards
-          ).and_return true
-        end
         it 'creates the paysomeone transfer for a counterparty thats my partners' do
           args2 = {
             amount_in_cents: 10_000,
@@ -315,10 +302,6 @@ describe Mutations::CreateTransfer do
     end
 
     context 'where from is a counterparty' do
-      before do
-        allow_any_instance_of(Account).to receive(:issue_cards).and_return true
-      end
-
       it 'maintains legacy processAt' do
         legacy =
           mutation(

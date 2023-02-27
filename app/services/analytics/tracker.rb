@@ -101,7 +101,7 @@ module Analytics
 
     def track_funding_initiated(account:)
       # Do not fire this event if user has accounts that have already had cards issued
-      # This clause is intended to eliminate previously-funded accounts (see Account#issue_cards)
+      # This clause is intended to eliminate previously-funded accounts (see Account#trigger_inital_funding)
       if user
            .accounts
            .where.not(id: account.id)

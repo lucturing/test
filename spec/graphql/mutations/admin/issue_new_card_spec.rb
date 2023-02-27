@@ -32,10 +32,7 @@ describe Mutations::Admin::IssueNewCard, :include_vault_client do
     )
   end
 
-  before do
-    allow_any_instance_of(Account).to receive(:issue_cards).and_return true
-    account.account_ownerships.update_all(tp_owner_id: 'abc123')
-  end
+  before { account.account_ownerships.update_all(tp_owner_id: 'abc123') }
 
   describe '#resolve' do
     context 'without an authenticated admin' do

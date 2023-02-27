@@ -53,17 +53,20 @@ module Activity
 
       def collect_objects
         @push_events = []
-        @balance_presenters =
+        accounts =
           user
-            .accounts
-            .not_closed
-            .open
-            .map do |account|
-              ::Accounts::BalancePresenter.new(
-                account: account,
-                force_realtime: meta['force_realtime'] || true
-              )
-            end
+            .team_memberships
+            .where(push_balance_updates: true)
+            .map(&:team)
+            .map(&:accounts)
+            .flatten
+        @balance_presenters =
+          accounts.map do |account|
+            ::Accounts::BalancePresenter.new(
+              account: account,
+              force_realtime: meta['force_realtime'] || true
+            )
+          end
         @low_balance_presenters = []
         @low_br_presenters = []
         @overdrawn_presenters = []

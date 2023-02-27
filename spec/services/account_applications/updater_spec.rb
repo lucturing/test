@@ -67,7 +67,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           end
 
           it 'issues cards' do
-            expect(account).to receive(:issue_cards)
+            expect(account).to receive(:issue_physical_cards)
             subject.account = account
             subject.process
           end
@@ -85,7 +85,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
             before { account_application.update!(skip_notifications: true) }
 
             it 'sets skip_notifications correctly on card issue record' do
-              expect(account).to receive(:issue_cards)
+              expect(account).to receive(:issue_physical_cards)
               subject.account = account
               subject.process
             end

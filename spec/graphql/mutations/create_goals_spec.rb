@@ -29,10 +29,6 @@ describe Mutations::CreateGoals do
     }
   end
 
-  before do
-    allow_any_instance_of(Account).to receive(:issue_cards).and_return true
-  end
-
   describe '#resolve' do
     context 'user is not signed in' do
       let(:ctx) { { current_user: nil } }

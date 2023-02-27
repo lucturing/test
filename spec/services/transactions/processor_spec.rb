@@ -36,7 +36,6 @@ RSpec.describe Transactions::Processor do
 
   describe '#process' do
     before do
-      allow(account).to receive(:issue_cards).and_return true
       allow_any_instance_of(Transactions::Bureau).to receive(
         :enrich
       ).and_return OpenStruct.new(data: OpenStruct.new)
@@ -367,7 +366,6 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'triggers the account to mark its first transaction if not set' do
-      expect(account).to receive(:issue_cards).and_return true
       expect(subject.account.first_transaction_at).to eq nil
       expect(subject.account).to receive(:mark_first_transaction).with(
         transaction: t1
@@ -376,7 +374,6 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'doesnt trigger the account to mark its first if its been set' do
-      expect(account).to receive(:issue_cards).and_return true
       account.update(first_transaction_at: 1.day.ago)
       expect(account).to_not receive(:mark_first_transaction)
       subject.update_account_timestamps
@@ -384,7 +381,6 @@ RSpec.describe Transactions::Processor do
 
     it 'doesnt trigger for individual accounts' do
       account.update!(account_type: Account::INDIVIDUAL_TYPE)
-      expect(account).to_not receive(:issue_cards)
       subject.update_account_timestamps
     end
 
@@ -413,8 +409,6 @@ RSpec.describe Transactions::Processor do
       end
 
       it 'doesnt mark account funded or record an event' do
-        allow(account).to receive(:issue_cards).and_return true
-
         expect { subject.update_account_timestamps }.to_not(
           change { account.reload.initially_funded_at }.from(nil)
         )
@@ -427,7 +421,6 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'marks the account funded and records an event if there is a credit transaction and funded hasnt been set' do
-      allow(account).to receive(:issue_cards).and_return true
       expect(account.initially_funded_at).to eq nil
       subject.update_account_timestamps
       expect(account.reload.initially_funded_at).to_not eq nil
@@ -443,7 +436,6 @@ RSpec.describe Transactions::Processor do
 
     it 'calls to issue cards if the account is first funded' do
       expect(account.initially_funded_at).to eq nil
-      expect(account).to receive(:issue_cards)
       subject.update_account_timestamps
     end
 

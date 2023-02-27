@@ -398,12 +398,6 @@ RSpec.describe Transfers::Creator do
           }
         end
 
-        before do
-          allow_any_instance_of(Account).to receive(
-            :issue_cards
-          ).and_return true
-        end
-
         it 'creates any expected disbursements' do
           expect { subject.create }.to change(Disbursement, :count).by(1)
           obj = subject.obj
@@ -574,12 +568,6 @@ RSpec.describe Transfers::Creator do
            ]
       end
 
-      it 'doesnt trigger card issuing' do
-        expect_any_instance_of(Account).to_not receive(:issue_cards)
-        subject.create
-        expect(subject.obj.persisted?).to eq true
-      end
-
       context 'external transfers with process now set' do
         let(:data) do
           {
@@ -688,28 +676,6 @@ RSpec.describe Transfers::Creator do
           expect(Fraud::AssessTransferRiskJob).to have_received(:perform_later)
             .with(transfer_id: subject.obj.id)
         end
-
-        it 'calls to issue cards' do
-          expect_any_instance_of(Account).to receive(:issue_cards)
-          subject.create
-        end
-
-        it 'doesnt trigger card issuing if already issued/created' do
-          expect_any_instance_of(Account).to receive(
-            :cards_issued?
-          ).and_return true
-          expect_any_instance_of(Account).to_not receive(:issue_cards)
-          subject.create
-        end
-
-        it 'doesnt trigger card issuing if individual account' do
-          account.update!(account_type: Account::INDIVIDUAL_TYPE)
-          expect_any_instance_of(Account).to receive(
-            :cards_issued?
-          ).and_return false
-          expect_any_instance_of(Account).to_not receive(:issue_cards)
-          subject.create
-        end
       end
 
       context 'from a counterparty to a goal' do
@@ -723,11 +689,6 @@ RSpec.describe Transfers::Creator do
             amount_in_cents: 10_000,
             process_on: Transfers::Processor.next_standard_time.iso8601
           }
-        end
-
-        it 'calls to issue cards' do
-          expect_any_instance_of(Account).to receive(:issue_cards)
-          subject.create
         end
       end
     end
