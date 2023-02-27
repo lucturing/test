@@ -453,10 +453,6 @@ class Account < ApplicationRecord
     trans.direct_deposit.exists?
   end
 
-  def eligible_for_automatic_card_issuance?
-    joint?
-  end
-
   def cards_issued?
     cards_issued_at.present?
   end
@@ -468,10 +464,6 @@ class Account < ApplicationRecord
   def locked_or_closed_status_changed?
     saved_change_to_closed_at? || saved_change_to_status? ||
       saved_change_to_tp_locked?
-  end
-
-  def override_virtual_card_limits?
-    Limits::Overrides::VirtualCard.new(account: self).applicable?
   end
 
   def enabled_bank_features
@@ -579,18 +571,18 @@ class Account < ApplicationRecord
     bills.map(&:create_upcoming_payments)
   end
 
-  def issue_cards(skip_notifications: false)
-    return unless enabled_feature?(:physical_cards)
+  def handle_after_funding
     return if cards_issued?
-    Cards::IssuanceRecorderJob.perform_later(
-      account_id: id,
-      skip_notifications: skip_notifications
-    )
     initial_user = users.order(:created_at).first
     Analytics::Tracker.track_funding_initiated(
       user: initial_user,
       account: self
     )
+  end
+
+  def issue_physical_cards
+    Accounts::IssueCards.new(account: self, modality: CardProduct::PHYSICAL_KEY)
+      .process
   end
 
   def issue_virtual_cards

@@ -256,7 +256,7 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  describe '#issue_cards' do
+  describe '#issue_physical_cards' do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
 
@@ -266,11 +266,11 @@ RSpec.describe Account, type: :model do
     end
 
     it 'issues the cards' do
-      expect(Cards::IssuanceRecorderJob).to receive(:perform_later).with(
-        account_id: account.id,
-        skip_notifications: false
+      expect(Accounts::IssueCards).to receive(:new).with(
+        account: account,
+        modality: :physical
       )
-      account.issue_cards
+      account.issue_physical_cards
     end
   end
 

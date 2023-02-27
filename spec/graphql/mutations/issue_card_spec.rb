@@ -3,7 +3,9 @@ include GraphQL::TestHelpers
 
 describe Mutations::IssueCard, :include_vault_client do
   let(:user) { account.users.first }
-  let(:account) { create(:account, include_tp_owner_ids: true) }
+  let(:account) do
+    create(:account, include_tp_owner_ids: true, account_type: 'individual')
+  end
   let(:ctx) { { current_user: user } }
   let(:params) { { account_id: account.id } }
   let!(:card_product) { create :card_product }
@@ -52,8 +54,7 @@ describe Mutations::IssueCard, :include_vault_client do
             card: nil,
             errors: [
               {
-                message:
-                  'This account has already been issued its first physical card.',
+                message: 'This account has already issued cards.',
                 path: %w[attributes accountId]
               }
             ]
@@ -69,7 +70,8 @@ describe Mutations::IssueCard, :include_vault_client do
             card: nil,
             errors: [
               {
-                message: 'Could not issue a card for this account.',
+                message:
+                  'Could not issue a card at this time. Please contact your Concierge for assistance.',
                 path: %w[attributes accountId]
               }
             ]
@@ -90,7 +92,7 @@ describe Mutations::IssueCard, :include_vault_client do
             errors: [
               {
                 message:
-                  'Could not issue a card for this account. Please try again later.',
+                  'Card could not be issued at this time. Please contact your Zeta Concierge for assistance.',
                 path: %w[attributes accountId]
               }
             ]

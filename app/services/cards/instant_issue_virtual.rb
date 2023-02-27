@@ -61,7 +61,6 @@ module Cards
     end
 
     def issue_to_user
-      return nil if user.fake_partner?
       @cir = recorder.issue_new_card
       unless cir
         msg = 'Virtual card issuing failed at issue record creation'

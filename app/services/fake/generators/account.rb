@@ -76,7 +76,7 @@ module Fake
             partner_application: person_applications.last,
             team_id: team.id,
             skip_notifications: false,
-            automatically_issue_cards: true
+            automatically_issue_cards: false
           )
         aa_submitter.process
         @account_application = aa_submitter.account_application

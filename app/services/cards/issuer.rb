@@ -47,15 +47,11 @@ module Cards
     end
 
     def issuance_params
-      if account.bank_client == Vault::Client::TP_FBO_KEY
-        {
-          person_id: owner_id,
-          account_id: cir.account.tp_id,
-          card_product_id: card_product.external_id
-        }
-      else
-        { person_id: owner_id, account_id: cir.account.tp_id, type: 'debit' }
-      end
+      {
+        person_id: owner_id,
+        account_id: cir.account.tp_id,
+        card_product_id: card_product.external_id
+      }
     end
 
     def issue_upstream

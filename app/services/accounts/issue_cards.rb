@@ -1,0 +1,61 @@
+module Accounts
+  class IssueCards
+    attr_reader :account, :modality, :errors, :cards
+
+    def initialize(account:, modality:)
+      @account = account
+      @modality = modality
+      @cards = []
+      @errors = []
+    end
+
+    def default_message
+      'Card could not be issued at this time. Please contact your Zeta Concierge for assistance.'
+    end
+
+    def process
+      if modality == CardProduct::PHYSICAL_KEY
+        unless account.enabled_feature?(:physical_cards)
+          @errors << default_message
+          return false
+        end
+      end
+
+      account.owners.map do |owner|
+        recorder =
+          Cards::IssuanceRecorder.new(
+            user: owner,
+            account: account,
+            skip_auto_enqueue: true,
+            card_product: card_product
+          )
+        cir = recorder.issue_new_card
+        next if recorder.errors.present? || !cir.persisted?
+
+        issuer = Cards::Issuer.new(card_issue_record: cir)
+        result = issuer.process
+        if issuer.card.blank?
+          @errors << default_message
+          next
+        end
+        @cards << issuer.card
+      end
+      unless account.cards_issued_at
+        account.update(cards_issued_at: Time.current)
+      end
+    end
+
+    def card_product
+      @card_product ||=
+        case modality
+        when CardProduct::PHYSICAL_KEY
+          CardProduct.default_physical(
+            bank_client: account.bank_client,
+            account_type: account.account_type
+          )
+        when CardProduct::VIRTUAL_KEY
+          nil # not supported atm
+        end
+    end
+  end
+end

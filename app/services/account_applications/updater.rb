@@ -162,7 +162,7 @@ module AccountApplications
 
       Teams::AccountApplicationHandler.new(account_application, account).assign!
 
-      account.issue_cards if should_instant_issue_cards?
+      account.issue_physical_cards if should_instant_issue_cards?
       account.issue_virtual_cards
 
       carry_over_bill_reserve(account) if account.migrated_from.present?

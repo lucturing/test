@@ -4,13 +4,11 @@ module Transactions
 
     delegate :first_transaction_at,
              :cards_issued?,
-             :issue_cards,
              :users,
              :first_debited_at,
              :mark_first_transaction,
              :api_client_trackings,
              :cards,
-             :eligible_for_automatic_card_issuance?,
              to: :account
 
     def initialize(transactions:, account:)
@@ -57,9 +55,8 @@ module Transactions
 
       if account.initially_funded_at.nil? &&
            transactions.not_microdeposit.count > 0
-        account.update(initially_funded_at: Time.now.utc)
-        issue_cards if !cards_issued? && eligible_for_automatic_card_issuance?
-
+        account.update(initially_funded_at: Time.current)
+        account.handle_after_funding
         users.map do |user|
           AnalyticsEvent.create(
             pfm_identity: user.reportable_identity,
@@ -75,7 +72,7 @@ module Transactions
       end
 
       if first_debited_at.nil? && transactions.debit.count > 0
-        account.update(first_debited_at: Time.now.utc)
+        account.update(first_debited_at: Time.current)
       end
     end
 
