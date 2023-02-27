@@ -23,6 +23,10 @@ module Mutations
              String,
              required: false,
              description: 'The target date to have met the goal by'
+    argument :clear_target_date,
+             Boolean,
+             required: false,
+             description: 'If this request should clear the target date'
     argument :completed,
              Boolean,
              required: false,
@@ -69,6 +73,8 @@ module Mutations
         next unless args[attr] != nil && args[attr] != ''
         goal.send("#{attr}=", args[attr])
       end
+
+      goal.target_date = nil if args[:clear_target_date]
 
       if args[:completed] == true
         goal.mark_complete

@@ -99,6 +99,24 @@ describe Mutations::EditGoal do
         end
       end
 
+      describe 'clearing target date' do
+        it 'doesnt clear the date if null is provided' do
+          expect(goal.target_date).to_not eq nil
+          subject.resolve(id: goal.id, target_date: nil)
+          expect(goal.reload.target_date).to_not eq nil
+        end
+
+        it 'does clear the target date if clear target date is true' do
+          expect(goal.target_date).to_not eq nil
+          subject.resolve(
+            id: goal.id,
+            target_date: nil,
+            clear_target_date: true
+          )
+          expect(goal.reload.target_date).to eq nil
+        end
+      end
+
       context 'notify the partner of changes to goal target_date or target_amount_in_cents' do
         it 'creates an activity event when target_amount_in_cents is updated' do
           expect do
