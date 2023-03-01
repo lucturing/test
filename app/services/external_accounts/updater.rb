@@ -95,7 +95,7 @@ module ExternalAccounts
     end
 
     def apr_data
-      @apr_data ||= data.aprs[0] || {}
+      @apr_data ||= data.aprs[0] || OpenStruct.new
     end
 
     def data
