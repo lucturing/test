@@ -52,33 +52,18 @@ module PlaidApi
           { access_token: token, client_id: client_id, secret: secret }
         )
       response =
-        if balances_supported && realtime_balances
-          client.accounts_balance_get(
-            request,
-            options:
-              if counterparty.plaid_institution_id == SPECIAL_SNOWFLAKE_ID
-                { min_last_updated_datetime: 2.days.ago.iso8601 }
-              else
-                nil
-              end
-          )
-        else
-          client.accounts_balance_get(request)
-        end
+        client.accounts_balance_get(
+          request,
+          options:
+            if counterparty.plaid_institution_id == SPECIAL_SNOWFLAKE_ID
+              { min_last_updated_datetime: 2.days.ago.iso8601 }
+            else
+              nil
+            end
+        )
       { response: response, retry: false, success: true }
     rescue Plaid::ApiError => e
-      error = PlaidApi::ApiError.new(error: e)
-      if balances_supported &&
-           (
-             error.product_not_supported? ||
-               error.product_access_not_granted? ||
-               error.institution_no_longer_supported?
-           )
-        counterparty.update(balances_supported: false)
-        safe_fetch(balances_supported: false)
-      else
-        response_for_plaid_exception(error)
-      end
+      response_for_plaid_exception(error)
     rescue Faraday::TimeoutError, Faraday::ConnectionFailed
       { response: nil, retry: true, success: false }
     rescue Faraday::SSLError => e
