@@ -8,11 +8,23 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
   let!(:partner_token) { create(:device_token, user: partner) }
 
   let(:team) { create(:team, name: 'Honeybadgers') }
+  let(:other_team) { create(:team, name: 'Old Team') }
   let!(:joint) do
     create(
       :account,
       team: team,
       owners: [user, partner],
+      last_balance_updates_at: Time.current,
+      last_available_balance: 100_00,
+      last_current_balance: 100_00
+    )
+  end
+  let!(:closed) do
+    create(
+      :account,
+      closed_at: Time.current,
+      team: other_team,
+      owners: [user, create(:user)],
       last_balance_updates_at: Time.current,
       last_available_balance: 100_00,
       last_current_balance: 100_00

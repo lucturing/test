@@ -60,6 +60,7 @@ module Activity
             .map(&:team)
             .map(&:accounts)
             .flatten
+            .reject(&:closed?)
         @balance_presenters =
           accounts.map do |account|
             ::Accounts::BalancePresenter.new(

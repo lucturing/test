@@ -20,7 +20,8 @@ module CheckDeposits
         when CheckDeposit::SENT_STATUS
           # users will receive info via TX notifications
           nil
-        when CheckDeposit::ERRORED_STATUS
+        when CheckDeposit::ERRORED_STATUS, 'canceled_OCR'
+          # TODO: canceled_OCR is a new status from TP that we need more info about
           handle_errored
         when CheckDeposit::RETURNED_STATUS
           handle_returned
