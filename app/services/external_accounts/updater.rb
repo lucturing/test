@@ -100,11 +100,9 @@ module ExternalAccounts
 
     def data
       @data ||=
-        details
-          .liabilities
-          .credit
-          .select { |a| a.account_id == obj.plaid_id }
-          .first
+        (details.liabilities.credit || []).select do |a|
+          a.account_id == obj.plaid_id
+        end.first
     end
   end
 end
