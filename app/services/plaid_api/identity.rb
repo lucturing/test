@@ -9,7 +9,12 @@ module PlaidApi
 
     def fetch
       request = Plaid::IdentityGetRequest.new({ access_token: token })
-      @response = client.identity_get(request)
+      @response =
+        begin
+          client.identity_get(request)
+        rescue Plaid::ApiError
+          OpenStruct.new
+        end
       begin
         response.accounts
       rescue StandardError
