@@ -100,7 +100,8 @@ module PlaidApi
       else
         dont_log =
           error.credentials_dont_work? || error.product_not_supported? ||
-            error.product_access_not_granted?
+            error.product_access_not_granted? || error.institution_offline? ||
+            error.institution_no_longer_supported?
         unless dont_log
           Raven.capture_message(
             'Counterparty Plaid Error in updater',
