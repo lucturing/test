@@ -27,7 +27,10 @@ module PlaidApi
     end
 
     def delete(access_token:)
-      request = Plaid::ItemRemoveRequest.new({ access_token: access_token })
+      request =
+        Plaid::ItemRemoveRequest.new(
+          { access_token: access_token, client_id: client_id, secret: secret }
+        )
       client.item_remove(request)
     end
   end
