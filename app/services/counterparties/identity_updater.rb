@@ -17,8 +17,6 @@ module Counterparties
     def plaid_raw
       PlaidApi::Identity.new(token: plaid_access_token, keyset: plaid_client)
         .fetch
-    rescue *PlaidApi::Base::RESCUABLE
-      []
     end
 
     def identity_data

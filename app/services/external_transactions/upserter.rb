@@ -49,19 +49,3 @@ module ExternalTransactions
     end
   end
 end
-
-# <Plaid::Models::Transaction
-# account_id="gO1e1VBboqHa5okneKkBHZyyp97K04Fqm091V"
-# amount=-0.13
-# category=["Transfer", "Payroll"]
-# category_id="21009000"
-# date="2021-09-02"
-# iso_currency_code="USD"
-# location=<Plaid::Models::TransactionLocation>
-# name="DIASORIN MOLECUL (DIRECT DEP) 9340199423790JP"
-# payment_channel="other"
-# payment_meta=<Plaid::Models::TransactionPaymentMeta>
-# pending=false
-# transaction_id="bpdedXLJx6f9axPMVvPJFAwXLOv8PvIqOMa0Q"
-# transaction_type="special"
-# >

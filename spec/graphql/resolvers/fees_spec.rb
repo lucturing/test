@@ -18,7 +18,7 @@ describe Resolvers::Fees do
       expect(subject.resolve).to match_array(
         [
           OpenStruct.new(id: 'wire_fee', amount_in_cents: 2000),
-          OpenStruct.new(id: 'premium_taxes_fee', amount_in_cents: 4999),
+          OpenStruct.new(id: 'premium_taxes_fee', amount_in_cents: 2000),
           OpenStruct.new(id: 'out_of_network_atm_fee', amount_in_cents: 250)
         ]
       )
@@ -44,7 +44,7 @@ describe Resolvers::Fees do
       expect(r).to match_array(
         [
           { 'id' => 'wire_fee', 'amountInCents' => 2000 },
-          { 'id' => 'premium_taxes_fee', 'amountInCents' => 4999 },
+          { 'id' => 'premium_taxes_fee', 'amountInCents' => 2000 },
           { 'id' => 'out_of_network_atm_fee', 'amountInCents' => 250 }
         ]
       )

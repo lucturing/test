@@ -57,12 +57,20 @@ module Counterparties
         counterparty: cp,
         added_by_id: user.id
       )
+      request =
+        Plaid::ItemWebhookUpdateRequest.new(
+          {
+            access_token: access_token,
+            webhook: ENV.fetch('PLAID_CALLBACK_URL')
+          }
+        )
       response =
         PlaidApi::Base
           .new(keyset: cp.plaid_client)
-          .webhook_api
-          .update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
-      cp.update(plaid_webhook_id: response['item']['item_id'])
+          .client
+          .item_webhook_update(request)
+
+      cp.update(plaid_webhook_id: response.item.item_id)
 
       # Disabling
       # Counterparties::PlaidTransactionSyncJob.perform_later(id: cp.id)
@@ -123,19 +131,6 @@ module Counterparties
         PlaidApi::TokenExchanger
           .new(keyset: Counterparty::DEFAULT_PLAID_CLIENT)
           .exchange_public_token(public_token: params.public_token)
-    rescue Plaid::InvalidRequestError,
-           Plaid::PlaidError,
-           Plaid::PlaidAPIError => e
-      if e.error_message == 'public_token must be a non-empty string'
-        nil
-      elsif e.error_message.to_s.include?(
-            'blocked due to a previous ACH return'
-          )
-        nil
-      else
-        Raven.capture_message(e.message)
-      end
-      nil
     end
 
     def attempt_treasury_sync(cp)
@@ -143,10 +138,12 @@ module Counterparties
         PlaidApi::Auth
           .new(keyset: cp.plaid_client)
           .ach_data_for_counterparty(counterparty: cp)
-      return unless ach_data['account'].present? && ach_data['routing'].present?
+      return unless ach_data.account.present? && ach_data.routing.present?
 
-      Counterparties::TpEnroller.new(counterparty: cp, ach_data: ach_data)
-        .process
+      Counterparties::TpEnroller.new(
+        counterparty: cp,
+        ach_data: JSON.parse(ach_data.to_json)
+      ).process
     end
   end
 end

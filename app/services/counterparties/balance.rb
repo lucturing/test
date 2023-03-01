@@ -70,18 +70,18 @@ module Counterparties
     def account_data
       @account_data ||=
         (raw_data.accounts || []).select do |a|
-          a['account_id'] == plaid_account_id
+          a.account_id == plaid_account_id
         end.first
     end
 
     def supported_products
       @supported_products ||=
         begin
-          item = raw_data[:item]
+          item = raw_data.item
           return if item.blank?
 
-          billed_products = item[:billed_products]
-          available_products = item[:available_products]
+          billed_products = item.billed_products
+          available_products = item.available_products
           return if billed_products.nil? || available_products.nil?
 
           billed_products + available_products
@@ -94,14 +94,14 @@ module Counterparties
 
     def upstream_balance_data
       if account_data
-        balances = account_data['balances']
+        balances = account_data.balances
 
         @data =
           OpenStruct.new(
-            available_balance: (balances['available'] || 0) * 100,
-            current_balance: (balances['current'] || 0) * 100,
+            available_balance: (balances.available || 0) * 100,
+            current_balance: (balances.current || 0) * 100,
             plaid_provided_balance:
-              balances['available'] != nil || balances['current'] != nil
+              balances.available != nil || balances.current != nil
           )
       else
         if counterparty.reload.linked

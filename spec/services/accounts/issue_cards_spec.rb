@@ -51,7 +51,7 @@ RSpec.describe Accounts::IssueCards do
       expect(subject.errors).to eq [subject.default_message]
     end
 
-    it 'handles issuing cards for account owners', :focus do
+    it 'handles issuing cards for account owners' do
       card =
         create(
           :card,

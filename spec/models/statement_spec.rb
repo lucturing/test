@@ -27,7 +27,7 @@ RSpec.describe Statement, type: :model do
   describe '.enqueue_all_account_monthly_statements' do
     let(:month) { Date.current.month }
     let(:year) { Date.current.year }
-    let!(:account) { create :account }
+    let!(:account) { create(:account, created_at: 1.month.ago) }
     let(:team) { account.team }
 
     it 'enqueues a Statements::GenerateJob with the right args' do

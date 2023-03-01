@@ -11,12 +11,8 @@ results =
     client = clients[row['plaid_client']]
     begin
       puts "Fetching #{token}..."
-      resp = client.accounts_api.get(token)
+      resp = client.accounts_balance_get(token)
       resp.accounts.present? ? memo[:failure] << token : memo[:success] << token
-    rescue *PlaidApi::Base::RESCUABLE => e
-      puts "Plaid error: #{e}"
-      memo[:failure] << token
-    end
   end
 
 puts "Failures: #{results[:failure].count}"

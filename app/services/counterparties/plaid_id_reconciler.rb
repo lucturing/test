@@ -41,7 +41,7 @@ module Counterparties
     def account_ids
       @account_ids ||=
         if upstream_data.present?
-          upstream_data['accounts'].collect { |a| a['account_id'] }
+          upstream_data.accounts.collect { |a| a.account_id }
         else
           []
         end
@@ -59,11 +59,11 @@ module Counterparties
       unless upstream_data.present? && upstream_data.respond_to?(:accounts)
         return []
       end
-      upstream_data.accounts.select { |a| a['mask'] == counterparty.mask }
+      upstream_data.accounts.select { |a| a.mask == counterparty.mask }
     end
 
     def mask_and_name_matchers
-      mask_matchers.select { |a| a['name'] == counterparty.name }
+      mask_matchers.select { |a| a.name == counterparty.name }
     end
   end
 end

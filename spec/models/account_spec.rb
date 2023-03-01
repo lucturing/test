@@ -266,10 +266,9 @@ RSpec.describe Account, type: :model do
     end
 
     it 'issues the cards' do
-      expect(Accounts::IssueCards).to receive(:new).with(
-        account: account,
-        modality: :physical
-      )
+      expect(Accounts::IssueCards).to receive(:new)
+        .with(account: account, modality: 'physical')
+        .and_call_original
       account.issue_physical_cards
     end
   end

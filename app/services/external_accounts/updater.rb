@@ -20,7 +20,7 @@ module ExternalAccounts
       balance_changed = false
       next_due_date_changed = false
 
-      return false unless data.to_h.keys.present?
+      return false unless data.present?
 
       updated_balance_in_cents = account_data.balances.current * 100
       updated_last_statement_balance_in_cents =
@@ -79,44 +79,32 @@ module ExternalAccounts
 
     def details
       return @details if @details
-      begin
-        @details ||=
-          PlaidApi::Liabilities
-            .new(keyset: 'zeta')
-            .retrieve(access_token: obj.plaid_access_token)
-      rescue Plaid::ItemError, Plaid::InvalidInputError
-        obj.flag_unlinked if obj.linked?
-        return {}
-      end
+      @details ||=
+        PlaidApi::Liabilities
+          .new(keyset: 'zeta')
+          .retrieve(access_token: obj.plaid_access_token)
     end
 
     def account_data
       @account_data ||=
-        OpenStruct.new(
-          if details['accounts']
-            details['accounts'].select { |a| a['account_id'] == obj.plaid_id }
-              .first
-          else
-            {}
-          end
-        )
+        if details.accounts
+          details.accounts.select { |a| a.account_id == obj.plaid_id }.first
+        else
+          OpenStruct.new
+        end
     end
 
     def apr_data
-      @apr_data ||= OpenStruct.new(data['aprs'][0] || {})
+      @apr_data ||= data.aprs[0] || {}
     end
 
     def data
-      sleep(1) if details.nil? || (details['accounts'] || []).empty? # yes, literally wait a second b/c Plaid's a pain in the ass
-      return {} unless details.dig('liabilities', 'credit').present?
-
       @data ||=
-        OpenStruct.new(
-          details
-            .dig('liabilities', 'credit')
-            .select { |a| a['account_id'] == obj.plaid_id }
-            .first
-        )
+        details
+          .liabilities
+          .credit
+          .select { |a| a.account_id == obj.plaid_id }
+          .first
     end
   end
 end

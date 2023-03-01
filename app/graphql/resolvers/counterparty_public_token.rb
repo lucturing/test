@@ -28,12 +28,8 @@ module Resolvers
         args[:products] = []
       end
 
-      response =
-        begin
-          client.link_token.create(args)
-        rescue Plaid::InvalidInputError => e
-          { error_code: e.error_code, message: e.message, link_token: nil }
-        end
+      response = client.link_token.create(args)
+
       LinkLog.create(
         data: response,
         source: 'Resolvers::CounterpartyPublicToken',

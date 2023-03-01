@@ -1,18 +1,12 @@
+require 'plaid'
+
 module PlaidApi
   class Base
     attr_reader :keyset
 
-    def initialize(keyset:)
+    def initialize(keyset: 'zeta')
       @keyset = keyset
     end
-
-    RESCUABLE = [
-      ::Plaid::ItemError,
-      ::Plaid::InvalidInputError,
-      ::Plaid::InvalidRequestError,
-      ::Plaid::PlaidAPIError,
-      ::Plaid::PlaidError
-    ]
 
     def unlink_error_codes
       %w[
@@ -25,63 +19,26 @@ module PlaidApi
       ]
     end
 
+    def client_id
+      ENV.fetch('ZETA_PLAID_CLIENT_ID') if keyset.to_s == 'zeta'
+    end
+
+    def secret
+      ENV.fetch('ZETA_PLAID_SECRET') if keyset.to_s == 'zeta'
+    end
+
+    def configuration
+      return @configuration if @configuration
+      @configuration = Plaid::Configuration.new
+      @configuration.server_index =
+        Plaid::Configuration::Environment[ENV.fetch('PLAID_ENV').to_s]
+      @configuration.api_key['PLAID-CLIENT-ID'] = client_id
+      @configuration.api_key['PLAID-SECRET'] = secret
+      @configuration
+    end
+
     def client
-      @client ||=
-        if keyset.to_s == 'lcb'
-          ::Plaid::Client.new(
-            env: ENV.fetch('PLAID_ENV').to_sym,
-            client_id: ENV.fetch('PLAID_CLIENT_ID'),
-            secret: ENV.fetch('PLAID_SECRET')
-          )
-        elsif keyset.to_s == 'zeta'
-          ::Plaid::Client.new(
-            env: ENV.fetch('ZETA_PLAID_ENV').to_sym,
-            client_id: ENV.fetch('ZETA_PLAID_CLIENT_ID'),
-            secret: ENV.fetch('ZETA_PLAID_SECRET')
-          )
-        else
-          raise Exception.new("#{keyset} is not a valid Plaid client")
-        end
-    end
-
-    def public_token_api
-      client.item.public_token
-    end
-
-    def auth_api
-      client.auth
-    end
-
-    def accounts_api
-      client.accounts
-    end
-
-    def balances_api
-      client.accounts.balance
-    end
-
-    def liabilities_api
-      client.liabilities
-    end
-
-    def transactions_api
-      client.transactions
-    end
-
-    def webhook_api
-      item_api.webhook
-    end
-
-    def item_api
-      client.item
-    end
-
-    def identity_api
-      client.identity
-    end
-
-    def sandbox_item_api
-      client.sandbox.sandbox_item
+      @client ||= Plaid::PlaidApi.new(Plaid::ApiClient.new(configuration))
     end
   end
 end

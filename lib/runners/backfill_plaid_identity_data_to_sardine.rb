@@ -19,8 +19,7 @@ results =
           identity_data =
             PlaidApi::Base
               .new(keyset: cp.plaid_client)
-              .identity_api
-              .get(cp.plaid_access_token)
+              .identity_get(cp.plaid_access_token)
 
           if identity_data.to_h.blank?
             csv << [cp.id, false, 'Could not load Plaid data']

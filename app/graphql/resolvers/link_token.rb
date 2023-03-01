@@ -71,34 +71,14 @@ module Resolvers
         end
       end
 
-      response =
-        begin
-          client.link_token.create(args)
-        rescue Plaid::InvalidInputError,
-               Plaid::ItemError,
-               Plaid::InvalidRequestError => e
-          ErrorLog.create(
-            location: "#{self.class}#resolve",
-            message: 'Link Token Creation issue',
-            source: current_user,
-            data: {
-              obj_id: obj_id,
-              obj_type: obj_type,
-              oauth_redirect_uri: oauth_redirect_uri,
-              platform: platform,
-              plaid_args: args,
-              error: e.inspect
-            }
-          )
-          { error_code: e.error_code, message: e.message, link_token: nil }
-        end
+      response = client.link_token_create(args)
       LinkLog.create(
         data: response,
         source: 'Resolvers::LinkToken',
         user_id: current_user.id
       )
 
-      response['link_token']
+      response.link_token
     end
   end
 end

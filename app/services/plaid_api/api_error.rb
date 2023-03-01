@@ -1,17 +1,18 @@
 module PlaidApi
   class ApiError < Base
-    attr_accessor :error
+    attr_accessor :error, :data
 
     def initialize(error:)
       @error = error
+      @data = OpenStruct.new(error&.data)
     end
 
     def error_code
-      @error_code ||= error&.error_code.to_s
+      @error_code ||= data.error_code.to_s
     end
 
     def message
-      @message ||= error&.message
+      @message ||= data.error_message.to_s
     end
 
     def limited?

@@ -47,9 +47,9 @@ describe Mutations::CreateCounterparties do
       :exchange_public_token
     ).and_return '1234'
     allow_any_instance_of(PlaidApi::Base).to receive_message_chain(
-      :webhook_api,
-      :update
-    ).and_return({ 'item' => { 'item_id' => '1234' } })
+      :client,
+      :item_webhook_update
+    ).and_return(OpenStruct.new(item: OpenStruct.new(item_id: '1234')))
     allow_any_instance_of(HiddenTemple::Counterparty).to receive(
       :online?
     ).and_return false

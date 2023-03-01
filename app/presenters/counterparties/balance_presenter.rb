@@ -10,8 +10,9 @@ module Counterparties
     def present
       if !counterparty.last_balance_updates_at ||
            counterparty.last_balance_updates_at <= THRESHOLD.minutes.ago
-        counterparty.update_balances
-        counterparty.reload
+        Counterparties::PlaidBalanceUpdaterJob.perform_later(
+          id: counterparty.id
+        )
       end
 
       OpenStruct.new(

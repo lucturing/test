@@ -114,28 +114,41 @@ module Fraud
       return nil unless full_sync
 
       @auth_data ||=
-        PlaidApi::Auth
-          .new(keyset: counterparty.plaid_client)
-          .retrieve(access_token: counterparty.plaid_access_token)
+        JSON.parse(
+          PlaidApi::Auth
+            .new(keyset: counterparty.plaid_client)
+            .retrieve(access_token: counterparty.plaid_access_token)
+            .to_json
+        )
     end
 
     def balance_data
       @balance_data ||=
-        PlaidApi::Balances
-          .new(counterparty: counterparty, realtime_balances: full_sync)
-          .fetch
+        OpenStruct
+          .new(
+            JSON.parse(
+              PlaidApi::Balances
+                .new(counterparty: counterparty, realtime_balances: full_sync)
+                .fetch
+                .to_json
+            )
+          )
           &.to_h
           &.with_indifferent_access
     end
 
     def identity_data
       return nil unless full_sync
-
-      @identity_data ||=
-        PlaidApi::Base
-          .new(keyset: counterparty.plaid_client)
-          .identity_api
-          .get(counterparty.plaid_access_token)
+      request =
+        Plaid::IdentityGetRequest.new(
+          { access_token: counterparty.plaid_access_token }
+        )
+      response =
+        @identity_data ||=
+          PlaidApi::Base
+            .new(keyset: counterparty.plaid_client)
+            .client
+            .identity_get(request)
     end
   end
 end

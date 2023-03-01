@@ -40,12 +40,20 @@ module ExternalAccounts
           creator_id: user.id
         )
       if acc.persisted?
+        request =
+          Plaid::ItemWebhookUpdateRequest.new(
+            {
+              access_token: access_token,
+              webhook: ENV.fetch('PLAID_CALLBACK_URL')
+            }
+          )
         response =
           PlaidApi::Base
-            .new(keyset: 'zeta')
-            .webhook_api
-            .update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
-        acc.update(plaid_webhook_id: response['item']['item_id'])
+            .new(keyset: acc.plaid_client)
+            .client
+            .item_webhook_update(request)
+
+        acc.update(plaid_webhook_id: response.item.item_id)
         ExternalAccounts::Updater.new(external_account: acc).update
       end
       acc
@@ -56,11 +64,6 @@ module ExternalAccounts
         PlaidApi::TokenExchanger
           .new(keyset: 'zeta')
           .exchange_public_token(public_token: params.public_token)
-    rescue Plaid::InvalidRequestError => e
-      if e.error_message != 'public_token must be a non-empty string'
-        Raven.capture_message(e.message)
-      end
-      nil
     end
   end
 end

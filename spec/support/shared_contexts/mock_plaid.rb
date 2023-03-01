@@ -313,8 +313,8 @@ RSpec.shared_context 'mock plaid', shared_context: :metadata do
   end
 
   before do
-    allow_any_instance_of(Plaid::Client).to receive(
-      :identity
+    allow_any_instance_of(Plaid::PlaidApi).to receive(
+      :identity_get
     ).and_return mocked_plaid_identity
 
     allow(PlaidApi::Auth).to receive(:new).and_return(mocked_plaid_auth)

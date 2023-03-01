@@ -34,6 +34,7 @@ RSpec.describe Activity::ExternalAccounts::Unlinked do
         'We lost connection to your Awesome bill. Relink it to keep updating your bill reserve.'
       end
       let(:meta) { event.meta.merge(grouping: 'bills') }
+      let(:source) { bill }
     end
 
     it_behaves_like 'an activity that creates a push notification' do

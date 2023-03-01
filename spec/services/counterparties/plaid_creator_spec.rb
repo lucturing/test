@@ -36,14 +36,10 @@ RSpec.describe Counterparties::PlaidCreator do
   end
 
   let(:subject) { described_class.new(params: params, user: user) }
-  let(:webhook_mock) { double('webhook API') }
+  let(:webhook_mock) { OpenStruct.new(item: OpenStruct.new(item_id: '1234')) }
   before do
-    allow_any_instance_of(PlaidApi::Base).to receive(:webhook_api).and_return(
-      webhook_mock
-    )
-    allow(webhook_mock).to receive(:update).and_return(
-      { 'item' => { 'item_id' => '1234' } }
-    )
+    allow_any_instance_of(Plaid::PlaidApi).to receive(:item_webhook_update)
+      .and_return(webhook_mock)
     allow_any_instance_of(HiddenTemple::Counterparty).to receive(
       :upsert
     ).and_return true
@@ -256,13 +252,6 @@ RSpec.describe Counterparties::PlaidCreator do
         .times.and_return '1234'
       expect(subject.access_token).to eq '1234'
       expect(subject.access_token).to eq '1234'
-    end
-
-    it 'safely handles invalid request errors' do
-      expect_any_instance_of(PlaidApi::TokenExchanger).to receive(
-        :exchange_public_token
-      ).and_raise Plaid::InvalidRequestError.new(nil, nil, nil, nil, nil)
-      expect(subject.access_token).to eq nil
     end
   end
 end

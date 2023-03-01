@@ -14,9 +14,14 @@ module Counterparties
 
     def ach_data
       @ach_data ||=
-        PlaidApi::Auth
-          .new(keyset: counterparty.plaid_client)
-          .ach_data_for_counterparty(counterparty: counterparty)
+        JSON.parse(
+          PlaidApi::Auth
+            .new(keyset: counterparty.plaid_client)
+            .ach_data_for_counterparty(counterparty: counterparty)
+            .to_json
+        )
+    rescue Plaid::ApiError
+      OpenStruct.new
     end
 
     def process

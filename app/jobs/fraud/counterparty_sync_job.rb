@@ -13,7 +13,7 @@ module Fraud
       else
         Fraud::CounterpartySync.enqueue_pending
       end
-    rescue *PlaidApi::Base::RESCUABLE => e
+    rescue Plaid::ApiError => e
       error = PlaidApi::ApiError.new(error: e)
       if plaid_client.unlink_error_codes.include?(error.error_code) ||
            error.item_removed?
@@ -23,6 +23,8 @@ module Fraud
           SafeJobRetryError,
           "Counterparty ##{cp.id} has plaid_status #{cp.plaid_status}, retrying"
         )
+      else
+        raise e
       end
     end
 
