@@ -49,18 +49,19 @@ module PlaidApi
       # client id and secret oddly are required here.
       request =
         Plaid::AccountsBalanceGetRequest.new(
-          { access_token: token, client_id: client_id, secret: secret }
+          {
+            access_token: token,
+            client_id: client_id,
+            secret: secret,
+            options:
+              if counterparty.plaid_institution_id == 'ins_128026'
+                { min_last_updated_datetime: 2.days.ago.iso8601 }
+              else
+                nil
+              end
+          }
         )
-      response =
-        client.accounts_balance_get(
-          request,
-          options:
-            if counterparty.plaid_institution_id == SPECIAL_SNOWFLAKE_ID
-              { min_last_updated_datetime: 2.days.ago.iso8601 }
-            else
-              nil
-            end
-        )
+      response = client.accounts_balance_get(request)
       { response: response, retry: false, success: true }
     rescue Plaid::ApiError => e
       response_for_plaid_exception(PlaidApi::ApiError.new(error: e))
