@@ -113,7 +113,9 @@ module PlaidApi
       elsif error.item_removed?
         counterparty.flag_unlinked if counterparty.linked?
       else
-        dont_log = error.credentials_dont_work?
+        dont_log =
+          error.credentials_dont_work? || error.product_not_supported? ||
+            error.product_access_not_granted?
         unless dont_log
           Raven.capture_message(
             'Counterparty Plaid Error in updater',
