@@ -96,7 +96,13 @@ module PlaidApi
       if unlink_error_codes.include?(error.error_code)
         counterparty.flag_unlinked if counterparty.linked?
       elsif error.not_ready? || error.limited?
-        return { response: { 'accounts' => [] }, retry: true, success: false }
+        return(
+          {
+            response: OpenStruct.new(accounts: []),
+            retry: true,
+            success: false
+          }
+        )
       elsif error.plaid_server_error?
         SlackNotifier.send(
           "Plaid API Error for #{counterparty&.pfm_institution&.name} for Counterparty #{
