@@ -13,11 +13,7 @@ module Bills
 
     def smart_reserve_target
       @smart_reserve_target ||=
-        payments_in_reserve_window
-          .smart_reserve
-          .pluck(:amount_in_cents)
-          .sum
-          .abs + bill_info_balance
+        payments_in_reserve_window.smart_reserve.pluck(:amount_in_cents).sum.abs
     end
 
     def manual_reserve_target
@@ -30,17 +26,6 @@ module Bills
     end
 
     private
-
-    def bill_info_balance
-      @bill_info_balance ||=
-        (
-            account.users.first.relationships.active&.first&.bill_info ||
-              OpenStruct.new(data: [])
-          )
-          .data
-          .map { |d| d['amountInCents'].to_i }
-          .sum
-    end
 
     def payments_in_reserve_window
       account
