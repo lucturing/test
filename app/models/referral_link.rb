@@ -63,7 +63,7 @@ class ReferralLink < ApplicationRecord
 
   scope :active, -> { where(deactivated_at: nil, consumed_at: nil) }
 
-  def deactivate(reason: 'No reason given')
+  def deactivate(reason: 'No reason given', fraud_suspected: false)
     update(deactivated_at: Time.current, admin_note: "Deactivated: #{reason}")
       .tap do |success|
       if success
@@ -74,7 +74,7 @@ class ReferralLink < ApplicationRecord
             reason: reason
           }
         )
-        if owner.is_a?(User)
+        if owner.is_a?(User) && fraud_suspected
           ReferralMailer.deactivated_referral_link(recipient: owner).deliver
           AnalyticsEvent.create(
             user: owner,

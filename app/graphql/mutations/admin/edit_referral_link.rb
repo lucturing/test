@@ -41,7 +41,8 @@ module Mutations
 
         if status.present?
           if status == 'deactivate' && !rl.deactivated_at.present?
-            rl.deactivate(reason: reason)
+            # If Admin is deactivating link manually, send user deactivation notification via email
+            rl.deactivate(reason: reason, fraud_suspected: true)
           elsif status == 'activate' && rl.deactivated_at.present?
             rl.reactivate(reason: reason)
           end
