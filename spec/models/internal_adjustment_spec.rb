@@ -65,6 +65,20 @@ RSpec.describe InternalAdjustment, type: :model do
     end
   end
 
+  describe 'ensure_reason' do
+    it 'stores the code as the reason when not specified' do
+      expect(ia.reason).to eq nil
+      ia.save
+      expect(ia.reason).to eq ia.code
+    end
+
+    it 'doesnt overwrite the existing reason' do
+      ia.reason = 'my reason'
+      ia.save
+      expect(ia.reload.reason).to eq 'my reason'
+    end
+  end
+
   describe '#process' do
     it 'doesnt do anything if its already in processing' do
       expect(ia).to receive(:in_processing?).and_return true

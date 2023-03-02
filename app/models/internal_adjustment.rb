@@ -79,6 +79,11 @@ class InternalAdjustment < ApplicationRecord
   validates :code, inclusion: LIST
 
   scope :processable, -> { where(processing_initiated_at: nil) }
+  before_commit :ensure_reason
+
+  def ensure_reason
+    self.reason = code unless reason.present?
+  end
 
   def process(delay_until: nil)
     return false if in_processing? || completed_processing?
