@@ -12,8 +12,9 @@ module PlaidApi
       @response =
         begin
           client.identity_get(request)
-        rescue Plaid::ApiError
-          OpenStruct.new
+        rescue Plaid::ApiError => error
+          e = PlaidApi::ApiError.new(error: error)
+          OpenStruct.new(accounts: [])
         end
       begin
         response.accounts
