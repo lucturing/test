@@ -46,6 +46,7 @@ class CheckDeposit < ApplicationRecord
   SUBMITTED_STATUS = 'submitted'
   SENT_STATUS = 'sent'
   ERRORED_STATUS = 'error'
+  OCR_FAILED_STATUS = 'canceled_OCR'
   RETURNED_STATUS = 'returned'
   SUBMITTED_STATUSES = [
     SENT_STATUS,

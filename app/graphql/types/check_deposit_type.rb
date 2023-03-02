@@ -30,6 +30,13 @@ module Types
     field :release_status, String, null: true
     field :release_status_message, String, null: true
     field :status, String, null: true
+    def status
+      if @object.tp_status == CheckDeposit::OCR_FAILED_STATUS
+        'error'
+      else
+        @object.tp_status
+      end
+    end
 
     field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
     field :account, Types::AccountType, null: true
