@@ -48,24 +48,10 @@ class Team < ApplicationRecord
 
   scope :active, -> { where(archived_at: nil) }
   scope :inactive, -> { where.not(archived_at: nil) }
-  scope :with_open_accounts,
-        -> { joins(:accounts).where(accounts: { status: 'open' }) }
-  scope :joint,
-        -> {
-          joins(:accounts).where(
-            accounts: {
-              account_type: Account::JOINT_TYPE
-            }
-          )
-        }
-  scope :individual,
-        -> {
-          joins(:accounts).where(
-            accounts: {
-              account_type: Account::INDIVIDUAL_TYPE
-            }
-          )
-        }
+  scope :with_open_accounts, -> { joins(:accounts).merge(Account.open) }
+  scope :with_vip_accounts, -> { joins(:accounts).merge(Account.vip) }
+  scope :joint, -> { joins(:accounts).merge(Account.joint) }
+  scope :individual, -> { joins(:accounts).merge(Account.individual) }
 
   validates :feature_adoption_level,
             numericality: {
