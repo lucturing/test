@@ -32,6 +32,13 @@ module PlaidApi
           { access_token: access_token, client_id: client_id, secret: secret }
         )
       client.item_remove(request)
+    rescue Plaid::ApiError => error
+      e = PlaidApi::ApiError.new(error: e)
+      if e.invalid_access_token?
+        true
+      else
+        raise error
+      end
     end
   end
 end

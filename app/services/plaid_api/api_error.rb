@@ -56,5 +56,9 @@ module PlaidApi
     def credentials_dont_work?
       error_code == 'INSUFFICIENT_CREDENTIALS'
     end
+
+    def invalid_access_token?
+      error_code == 'INVALID_ACCESS_TOKEN'
+    end
   end
 end
