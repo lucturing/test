@@ -34,6 +34,16 @@ module Referrals
               existing_referral_log.referral_link
             ).process
             update_parent_link_consumption_count
+            if existing_referral_log.referral_link&.owner&.is_a?(User)
+              AnalyticsEvent.create(
+                user: existing_referral_log.referral_link&.owner,
+                name: 'referral-interaction',
+                data: {
+                  interaction: 'user-converted',
+                  referralLinkId: existing_referral_log.referral_link.id
+                }
+              )
+            end
           end
         end
       ensure
@@ -71,6 +81,14 @@ module Referrals
           user: existing_referral_log.referred_user,
           meta: {
             id: existing_referral_log.id
+          }
+        )
+        AnalyticsEvent.create(
+          user: existing_referral_log.referral_link.owner,
+          name: 'referral-interaction',
+          data: {
+            interaction: 'account-converted',
+            referralLinkId: existing_referral_log.referral_link.id
           }
         )
       end

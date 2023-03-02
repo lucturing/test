@@ -76,6 +76,14 @@ class ReferralLink < ApplicationRecord
         )
         if owner.is_a?(User)
           ReferralMailer.deactivated_referral_link(recipient: owner).deliver
+          AnalyticsEvent.create(
+            user: owner,
+            name: 'referral-interaction',
+            data: {
+              interaction: 'link-archived',
+              referralLinkId: id
+            }
+          )
         end
       end
     end
@@ -96,6 +104,14 @@ class ReferralLink < ApplicationRecord
             "Reactivated on #{Time.current.strftime('%m/%d/%Y')}: #{reason}",
           data: {
             reason: reason
+          }
+        )
+        AnalyticsEvent.create(
+          user: owner,
+          name: 'referral-interaction',
+          data: {
+            interaction: 'link-reactivated',
+            referralLinkId: id
           }
         )
       end
