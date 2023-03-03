@@ -61,7 +61,7 @@ module Affirm
             user_id: user.id,
             data_sharing_opt_in_id: opt_in_record&.id,
             response_status: refresh_data.status,
-            response: refresh_data.data.to_h
+            response: refresh_data.to_h
           }
         )
         false
