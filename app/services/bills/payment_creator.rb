@@ -1,12 +1,15 @@
 module Bills
   class PaymentCreator
-    attr_reader :bill, :payments, :reissue
+    attr_reader :bill, :payments, :reissue, :starting_from
 
     delegate :account, :counterparty, to: :bill
 
-    def initialize(bill:, reissue: false)
+    def initialize(bill:, reissue: false, starting_from: nil)
       @bill = bill
       @reissue = reissue
+
+      # leave the past alone
+      @starting_from = [Date.current, starting_from].compact.max
       @payments = []
     end
 
@@ -22,11 +25,11 @@ module Bills
         @payments << pmt if pmt && pmt.persisted?
       end
 
-      # after the processing check to make sure theres atleast 1 uncancelled future payment.
+      # after the processing check to make sure theres at least 1 uncancelled future payment.
 
       if BillPayment
            .where(bill: bill)
-           .where('due_date > ?', Date.current)
+           .where('due_date >= ?', starting_from)
            .not_canceled
            .empty?
         i = 0
@@ -48,7 +51,7 @@ module Bills
         RecurringSchedule
           .new(obj: bill)
           .list
-          .select { |d| d > Date.current }
+          .select { |d| bill.autopay? ? d > starting_from : d >= starting_from }
           .sort
     end
 
@@ -57,7 +60,11 @@ module Bills
     def eligible_dates
       @eligible_dates ||=
         payment_schedule.select do |d|
-          d >= Date.current && d <= account.bill_reserve_window_end
+          if bill.autopay?
+            (d > starting_from && d <= account.bill_reserve_window_end)
+          else
+            (d >= starting_from && d <= account.bill_reserve_window_end)
+          end
         end
     end
 

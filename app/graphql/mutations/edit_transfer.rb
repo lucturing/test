@@ -89,7 +89,7 @@ module Mutations
                 errors: [
                   error_response(
                     'amount_in_cents',
-                    "This transfer will exceed your limit for #{xfer.process_on.strftime('%B %e')}. Either edit the amount or move it to another day."
+                    "This transfer will exceed your limit for #{xfer.process_on.strftime('%B %-d')}. Either edit the amount or move it to another day."
                   )
                 ]
               )

@@ -32,17 +32,15 @@ describe Mutations::EditBill do
   end
 
   context 'when updating the amount' do
-    it 'updates the amount and reissues the payments' do
+    it 'updates the amount for existing payments' do
       orig_pmt = bill.bill_payments.not_canceled.first
       expect(orig_pmt.amount_in_cents).to eq 10_000
       expect(bill.bill_payments.pluck(:id)).to eq [orig_pmt.id]
       resp = subject.resolve(id: bill.id, amount_in_cents: 12_345)
       expect(resp.errors).to eq []
       expect(resp.bill.amount_in_cents).to eq 12_345
-      expect(
-        resp.bill.bill_payments.not_canceled.first.amount_in_cents
-      ).to eq 12_345
-      expect(resp.bill.bill_payments.not_canceled.pluck(:id)).to_not(
+      expect(orig_pmt.reload.amount_in_cents).to eq 12_345
+      expect(resp.bill.bill_payments.not_canceled.pluck(:id)).to(
         eq [orig_pmt.id]
       )
     end
@@ -78,15 +76,73 @@ describe Mutations::EditBill do
          )
     end
 
-    it 'updates the day, cancels existing payment, and issues a new one for a valid day' do
-      expect(bill.day_one).to_not eq 27
-      expect(bill.bill_payments.count).to eq 1
-      expect(bill.bill_payments.first.due_date.day).to eq bill.day_one
-      resp = subject.resolve(id: bill.id, day_one: 27)
-      expect(resp.errors).to eq []
-      expect(resp.bill.day_one).to eq 27
-      expect(resp.bill.bill_payments.count).to eq 2
-      expect(resp.bill.bill_payments.not_canceled.first.due_date.day).to eq 27
+    # it 'updates the day, cancels existing payment, and issues a new one for a valid day' do
+    #   expect(bill.day_one).to_not eq 27
+    #   expect(bill.bill_payments.count).to eq 1
+    #   expect(bill.bill_payments.first.due_date.day).to eq bill.day_one
+    #   resp = subject.resolve(id: bill.id, day_one: 27)
+    #   expect(resp.errors).to eq []
+    #   expect(resp.bill.day_one).to eq 27
+    #   expect(resp.bill.bill_payments.count).to eq 2
+    #   expect(resp.bill.bill_payments.not_canceled.first.due_date.day).to eq 27
+    # end
+    context 'when changes should applied from today' do
+      let(:today) { Date.parse('2023-02-08') }
+      let(:starts_on) { today }
+      let(:params) { { id: bill.id, day_one: 27, starts_on: starts_on } }
+
+      it 'updates the bill' do
+        Timecop.freeze(today) do
+          expect { subject.resolve(**params) }.to change {
+              bill.reload.values_at(:day_one, :starts_on)
+            }
+            .from([1, today])
+            .to([27, starts_on])
+        end
+      end
+
+      it 'updates bill payments going forward from starts_on' do
+        Timecop.freeze(today) do
+          expect { subject.resolve(**params) }.to change {
+              bill.bill_payments.pluck(:status, :due_date)
+            }
+            .from([['pending', Date.parse('2023-03-01')]])
+            .to(
+              [
+                ['canceled', Date.parse('2023-03-01')],
+                ['pending', Date.parse('2023-02-27')]
+              ]
+            )
+        end
+      end
+    end
+
+    context 'when changes should applied in the future' do
+      let(:today) { Date.parse('2023-02-08') }
+      let(:starts_on) { Date.parse('2023-02-27') }
+      let(:params) { { id: bill.id, day_one: 27, starts_on: starts_on } }
+
+      it 'updates the bill' do
+        Timecop.freeze(today) do
+          expect { subject.resolve(**params) }.to change {
+              bill.reload.values_at(:day_one, :starts_on)
+            }
+            .from([1, today])
+            .to([27, starts_on])
+        end
+      end
+
+      it 'updates bill payments going forward from starts_on' do
+        Timecop.freeze(today) do
+          expect { subject.resolve(**params) }.to change {
+              bill.bill_payments.pluck(:status, :due_date)
+            }
+            .from([['pending', Date.parse('2023-03-01')]])
+            .to(
+              [['canceled', Date.parse('2023-03-01')], ['pending', starts_on]]
+            )
+        end
+      end
     end
   end
 

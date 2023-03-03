@@ -114,5 +114,6 @@ module Types
           [Types::NoteType],
           null: true,
           description: 'Notes about the bill made by either user'
+    field :from, Types::Union::TransferrableSource, null: true
   end
 end

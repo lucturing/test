@@ -97,7 +97,7 @@ RSpec.describe RecurringTransfers::Creator do
              {
                field: 'amount_in_cents',
                error:
-                 "This transfer will exceed your limit on #{date.strftime('%B %e')}. Either edit the amount or move it to another day."
+                 "This transfer will exceed your limit on #{date.strftime('%B %-d')}. Either edit the amount or move it to another day."
              }
            ]
       end
@@ -137,7 +137,7 @@ RSpec.describe RecurringTransfers::Creator do
       conflict_time = 1.day.from_now
       msg =
         "Because of your upcoming transfer on #{
-          conflict_time.strftime('%B %e')
+          conflict_time.strftime('%B %-d')
         } it exceeds your transfer limit. Either edit the amount or move it to another day."
       expect(checker).to receive(:conflicts)
         .at_least(2)

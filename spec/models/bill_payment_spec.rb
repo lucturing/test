@@ -20,12 +20,14 @@
 #  due_date                          :date             not null
 #  error_message                     :string
 #  memo                              :string
+#  original_due_date                 :datetime
 #  payable                           :boolean          default(FALSE)
 #  processed_at                      :datetime
 #  source_synced_at                  :datetime
 #  status                            :string           default("pending")
 #  transaction_appeared_at           :date
 #  user_edited_amount                :boolean          default(FALSE)
+#  user_edited_due_date              :boolean          default(FALSE), not null
 #  user_skipped_at                   :datetime
 #  created_at                        :datetime         not null
 #  updated_at                        :datetime         not null
@@ -48,6 +50,7 @@
 #  index_bill_payments_on_context                   (context)
 #  index_bill_payments_on_counterparty_notified_at  (counterparty_notified_at)
 #  index_bill_payments_on_due_date                  (due_date)
+#  index_bill_payments_on_original_due_date         (original_due_date)
 #  index_bill_payments_on_payable                   (payable)
 #  index_bill_payments_on_skipped_by_id             (skipped_by_id)
 #  index_bill_payments_on_status                    (status)
@@ -655,114 +658,6 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           }
           .from([skipped_at])
           .to([nil])
-      end
-    end
-  end
-
-  describe '#update_payment_information' do
-    # let(:account) do
-    #   create(:account, :with_limits, bill_reserve_window_days: 30)
-    # end
-    # let(:bill) do
-    #   create(
-    #     :bill,
-    #     frequency: 'weekly',
-    #     day_one: 10.days.from_now.day,
-    #     account: account
-    #   )
-    # end
-    # let!(:completed) { bill.bill_payments.first.tap(&:completed!) }
-    # let(:pending) { bill.bill_payments.pending }
-    context 'amount changed' do
-      it 'bill payments to the new amount' do
-        expect do
-          bp.update_payment_information(
-            amount_in_cents: 9999_00,
-            user_edited: true
-          )
-        end.to(
-          change { bp.reload.values_at(:amount_in_cents, :user_edited_amount) }
-            .to([9999_00, true])
-        )
-      end
-
-      context 'autopay is enabled on parent bill' do
-        let(:bill) do
-          create(
-            :bill,
-            :autopay,
-            creator: user,
-            frequency: 'monthly',
-            day_one: 10.days.from_now.day,
-            account: account
-          )
-        end
-
-        it 'updates the related transfer' do
-          expect do
-            bp.update_payment_information(
-              amount_in_cents: 200_00,
-              user_edited: true
-            )
-          end.to(change { bp.transfer.reload.amount_in_cents })
-        end
-      end
-    end
-
-    context 'autopay enabled on parent bill' do
-      let(:counterparty) do
-        create(:counterparty, :ach, account: account, creator: user)
-      end
-      before do
-        bill.update(autopay: true, from: account, counterparty: counterparty)
-      end
-
-      it 'creates transfers for all upcoming bill payments' do
-        expect do
-          bp.update_payment_information(
-            amount_in_cents: 200_00,
-            user_edited: true
-          )
-        end.to(
-          change { [bp.reload.payable, bp.reload.transfer.present?] }
-            .from([false, false])
-            .to([true, true])
-        )
-      end
-    end
-
-    context 'autopay disabled on parent bill' do
-      let!(:bill) do
-        create(
-          :bill,
-          :autopay,
-          creator: user,
-          frequency: 'monthly',
-          day_one: 10.days.from_now.day,
-          account: account
-        )
-      end
-      before do
-        bp
-        bill.update(
-          autopay: false,
-          from: account,
-          counterparty:
-            create(:counterparty, :ach, creator: account.users.first)
-        )
-      end
-
-      it 'cancels the transfers for all pending bill payments' do
-        expect do
-          bp.update_payment_information(
-            amount_in_cents: 200_00,
-            user_edited: true
-          )
-        end.to(
-          change { [bp.reload.payable, bp.reload.transfer.status] }
-            .from([true, 'hold'])
-            .to([false, 'canceled'])
-        )
       end
     end
   end

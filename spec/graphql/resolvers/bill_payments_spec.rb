@@ -53,6 +53,7 @@ describe Resolvers::BillPayments, :include_vault_client do
             id
             amountInCents
             reservedInCents
+            originalDueDate
             transfer {
               id
               status
@@ -91,6 +92,7 @@ describe Resolvers::BillPayments, :include_vault_client do
             {
               'id' => pmt.id.to_s,
               'amountInCents' => pmt.amount_in_cents,
+              'originalDueDate' => pmt.original_due_date.to_date.iso8601,
               'reservedInCents' => 0, # no account balance so no reserve for you
               'sourceSynced' => false,
               'billCounterparty' => {

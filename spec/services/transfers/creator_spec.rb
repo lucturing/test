@@ -249,7 +249,7 @@ RSpec.describe Transfers::Creator do
              {
                field: 'amount_in_cents',
                error:
-                 "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %e')}. Either edit the amount or move it to another day."
+                 "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %-d')}. Either edit the amount or move it to another day."
              }
            ]
       end
@@ -292,7 +292,7 @@ RSpec.describe Transfers::Creator do
       conflict_time = 1.day.from_now
       msg =
         "Because of your upcoming transfer on #{
-          conflict_time.strftime('%B %e')
+          conflict_time.strftime('%B %-d')
         } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
       expect(checker).to receive(:conflicts).at_least(2).times.and_return [
                     { conflict_time => msg }
@@ -621,7 +621,7 @@ RSpec.describe Transfers::Creator do
                    {
                      field: 'amount_in_cents',
                      error:
-                       "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %e')}. Please contact your Concierge for more information."
+                       "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %-d')}. Please contact your Concierge for more information."
                    }
                  ]
             end
@@ -650,7 +650,7 @@ RSpec.describe Transfers::Creator do
                      {
                        field: 'amount_in_cents',
                        error:
-                         "Sorry, your linked Dave's account cannot be used for another transfer until #{expected_future_date.strftime('%B %e')}. Please contact your Concierge for more information."
+                         "Sorry, your linked Dave's account cannot be used for another transfer until #{expected_future_date.strftime('%B %-d')}. Please contact your Concierge for more information."
                      }
                    ]
               end

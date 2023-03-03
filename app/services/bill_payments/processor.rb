@@ -25,17 +25,17 @@ module BillPayments
     def handle_payable
       return true if bill_payment.skipped?
       validate_bill
-      transfer = xfer_creator.create
-      if transfer&.persisted?
-        bill_payment.processed!
-      else
-        @errors += xfer_creator.errors
+
+      creator =
+        ::BillPayments::RelatedTransferCreator.new(bill_payment: bill_payment)
+      creator.process
+      unless creator.transfer&.persisted?
+        @errors += creator.errors
         msg =
-          xfer_creator.errors.first&.fetch(
+          creator.errors.first&.fetch(
             :error,
             'Please contact your concierge or try again.'
           )
-        bill_payment.mark_errored(reason: msg)
       end
     end
 

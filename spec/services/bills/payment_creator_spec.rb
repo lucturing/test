@@ -113,6 +113,20 @@ RSpec.describe Bills::PaymentCreator do
     end
 
     context 'monthly payment' do
+      let!(:bill) do
+        create(
+          :bill,
+          :skip_payment_creation,
+          creator: user,
+          account: account,
+          frequency: 'monthly',
+          day_one: 5,
+          starts_on: Date.parse('2021-01-05'),
+          amount_in_cents: 12_345,
+          autopay: false
+        )
+      end
+
       it 'creates the first payment for a monthly outside the bill reserve range' do
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
           bill.update(starts_on: date)
@@ -120,7 +134,34 @@ RSpec.describe Bills::PaymentCreator do
           expect(subject.payments.length).to eq 1
           pmt = subject.payments.first
           expect(pmt.account).to eq account
-          expect(pmt.amount_in_cents).to eq 12_345
+          expect(pmt.amount_in_cents).to eq 123_45
+          expect(pmt.due_date).to eq Date.parse('2021-01-05')
+        end
+      end
+    end
+
+    context 'monthly when bill is set to autopay' do
+      let!(:bill) do
+        create(
+          :bill,
+          :autopay,
+          :skip_payment_creation,
+          creator: user,
+          account: account,
+          frequency: 'monthly',
+          day_one: 5,
+          starts_on: Date.parse('2021-01-05'),
+          amount_in_cents: 12_345
+        )
+      end
+
+      it 'creates the first payment for a monthly outside the bill reserve range' do
+        Timecop.freeze(Date.parse('2021-01-05').to_time) do
+          expect { subject.process }.to change(BillPayment, :count).by(1)
+          expect(subject.payments.length).to eq 1
+          pmt = subject.payments.first
+          expect(pmt.account).to eq account
+          expect(pmt.amount_in_cents).to eq 123_45
           expect(pmt.due_date).to eq Date.parse('2021-02-05')
         end
       end

@@ -570,6 +570,8 @@ ActiveRecord::Schema.define(version: 2023_02_17_154457) do
     t.string "error_message"
     t.datetime "user_skipped_at"
     t.bigint "skipped_by_id"
+    t.boolean "user_edited_due_date", default: false, null: false
+    t.datetime "original_due_date"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
@@ -578,6 +580,7 @@ ActiveRecord::Schema.define(version: 2023_02_17_154457) do
     t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["counterparty_notified_at"], name: "index_bill_payments_on_counterparty_notified_at"
     t.index ["due_date"], name: "index_bill_payments_on_due_date"
+    t.index ["original_due_date"], name: "index_bill_payments_on_original_due_date"
     t.index ["payable"], name: "index_bill_payments_on_payable"
     t.index ["skipped_by_id"], name: "index_bill_payments_on_skipped_by_id"
     t.index ["status"], name: "index_bill_payments_on_status"

@@ -2,7 +2,7 @@ module Bills
   class Editor
     include ::SchedulingValidations
 
-    attr_reader :bill, :data, :errors, :user
+    attr_reader :bill, :data, :errors, :user, :starting_from
 
     alias obj bill
 
@@ -10,6 +10,7 @@ module Bills
       @bill = bill
       @data = OpenStruct.new(data)
       @user = user
+      @starting_from = @data.starts_on || bill.starts_on
       @errors = []
     end
 
@@ -49,7 +50,7 @@ module Bills
           reserve_mode: data.reserve_mode,
           autopay_enabled_at: data.autopay ? Time.current : nil,
           counterparty: Counterparty.find_by(id: data.counterparty_id),
-          starts_on: schedule_changing ? Date.current : nil,
+          starts_on: schedule_changing ? starting_from : nil,
           split_data:
             data.split_data.present? ? JSON.parse(data.split_data) : nil
         }.compact
@@ -68,10 +69,37 @@ module Bills
           bill.update(from: bill.account)
         end
 
-        if autopay_changing || amount_changing || amount_basis_changing
-          bill.reissue_upcoming_payments(user: user)
-        elsif schedule_changing
-          bill.reissue_upcoming_payments(user: user)
+        if amount_changing &&
+             !(autopay_changing || amount_basis_changing || schedule_changing)
+          results =
+            bill.update_amount_for_upcoming_payments(
+              amount_in_cents: bill.amount_in_cents,
+              user: user,
+              starting_from: starting_from
+            )
+          if results.any? { |r| !r }
+            @errors << {
+              field: 'amount_in_cents',
+              error: 'Unable to update all upcoming bills with new amount.'
+            }
+            ErrorLog.create(
+              source: bill,
+              data: {
+                params: data,
+                user_id: user.id,
+                bill_payment_ids: bill.bill_payments.pluck(:id)
+              },
+              location: "#{self.class.name}#process",
+              message: 'Bill Payment amount update failure'
+            )
+          end
+        end
+
+        if autopay_changing || amount_basis_changing || schedule_changing
+          bill.reissue_upcoming_payments(
+            user: user,
+            starting_from: starting_from
+          )
         end
       else
         bill.errors.map do |e|

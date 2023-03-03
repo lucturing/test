@@ -244,18 +244,19 @@ class Bill < ApplicationRecord
   # To be used to show dates to the user in the app.
   # Does not show dates from before this month.
   def historical_and_upcoming_schedule
-    (past_payment_dates + recurring_sched.list).sort.uniq
+    original_existing_dates =
+      existing_payments.pluck(:original_due_date).map(&:to_date)
+    (
+      existing_payments.pluck(:due_date) +
+        (recurring_sched.list - original_existing_dates)
+    ).sort.uniq
   end
 
-  def past_payment_dates
-    bill_payments
-      .not_canceled
-      .where(
-        'due_date BETWEEN ? AND ?',
-        Date.current - BillPayment::EXPIRATION_GRACE_PERIOD.days,
-        Date.current
-      )
-      .pluck(:due_date)
+  def existing_payments
+    bill_payments.not_canceled.where(
+      'due_date > ?',
+      Date.current - BillPayment::EXPIRATION_GRACE_PERIOD.days
+    )
   end
 
   def not_user_canceled_upcoming_payments
@@ -304,21 +305,52 @@ class Bill < ApplicationRecord
       bill_payments.for_reserve_target.any?(&:underfunded?)
   end
 
-  def cancel_upcoming_payments(user: nil)
+  def update_amount_for_upcoming_payments(
+    amount_in_cents:,
+    user: nil,
+    starting_from: starts_on
+  )
+    # leave the past alone
+    starting_from = [Date.current, starting_from].max
     bill_payments
       .incomplete
+      .or(bill_payments.skipped)
+      .without_processed_transfer
       .not_canceled
       .unpaid
+      .where('due_date >= ?', starting_from)
+      .map do |bp|
+        BillPayments::Editor.new(
+          bill_payment: bp,
+          amount_in_cents: amount_in_cents
+        ).process
+      end
+  end
+
+  def cancel_upcoming_payments(user: nil, starting_from: starts_on)
+    # leave the past alone
+    starting_from = [Date.current, starting_from].max
+    bill_payments
+      .incomplete
+      .or(bill_payments.skipped)
+      .without_processed_transfer
+      .not_canceled
+      .unpaid
+      .where('due_date >= ?', starting_from)
       .map { |bp| bp.mark_canceled(canceler: user) }
   end
 
-  def reissue_upcoming_payments(user: nil)
+  def reissue_upcoming_payments(user: nil, starting_from: nil)
     return false unless active?
     if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
-      cancel_upcoming_payments(user: user)
-      Bills::PaymentCreator.new(bill: self, reissue: true).process
+      cancel_upcoming_payments(user: user, starting_from: starting_from)
+      Bills::PaymentCreator.new(
+        bill: self,
+        reissue: true,
+        starting_from: starting_from
+      ).process
     end
   end
 

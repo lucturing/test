@@ -40,7 +40,7 @@ module Accounts
           if amt + amount_in_cents.abs > lre.amount_in_cents
             msg =
               "Because of your upcoming transfer on #{
-                Time.parse(d.to_s).strftime('%B %e')
+                Time.parse(d.to_s).strftime('%B %-d')
               } it exceeds your transfer limit. Either edit the amount or move it to another day."
             @conflicts << { d => msg }
           end

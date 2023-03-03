@@ -46,7 +46,7 @@ describe Mutations::EditBillPayment do
            errors: [
              {
                path: %w[attributes amountInCents],
-               message: 'Must be a positive amount'
+               message: 'Must be a positive amount.'
              }
            ]
          )
@@ -68,6 +68,15 @@ describe Mutations::EditBillPayment do
         expect { subject.resolve(id: pmt.id, amount_in_cents: 123) }.to(
           change { [pmt.reload.amount_in_cents, pmt.user_edited_amount] }.to(
             [123, true]
+          )
+        )
+      end
+
+      it 'successfully updates the due date' do
+        expect { subject.resolve(id: pmt.id, due_date: 1.day.from_now.to_date) }
+          .to(
+          change { [pmt.reload.due_date, pmt.user_edited_due_date] }.to(
+            [1.day.from_now.to_date, true]
           )
         )
       end
@@ -107,7 +116,40 @@ describe Mutations::EditBillPayment do
             errors: [
               {
                 message:
-                  "This payment will exceed your limit for #{pmt.due_date.strftime('%B%e')}. Either edit the amount or move it to another day.",
+                  "This payment will exceed your limit for #{pmt.due_date.strftime('%B %-d')}. Either edit the amount or move it to another day.",
+                path: %w[attributes amountInCents]
+              }
+            ]
+          )
+        end
+      end
+
+      context 'new payment due date would exceed limits' do
+        let!(:existing_transfer) do
+          create :transfer,
+                 :ach_credit,
+                 creator: user,
+                 account: account,
+                 amount_in_cents: 1_000_000,
+                 process_on: 1.day.from_now.to_date
+        end
+
+        it 'does not update the payment' do
+          expect do
+            subject.resolve(id: pmt.id, due_date: 1.day.from_now.to_date)
+          end.to_not(
+            change { [pmt.reload.amount_in_cents, pmt.user_edited_amount] }
+          )
+        end
+
+        it 'returns errors' do
+          expect(
+            subject.resolve(id: pmt.id, due_date: 1.day.from_now.to_date)
+          ).to have_attributes(
+            errors: [
+              {
+                message:
+                  "This payment will exceed your limit for #{1.day.from_now.to_date.strftime('%B %-d')}. Either edit the amount or move it to another day.",
                 path: %w[attributes amountInCents]
               }
             ]
@@ -126,7 +168,10 @@ describe Mutations::EditBillPayment do
         ).to eq OpenStruct.new(
              bill_payment: nil,
              errors: [
-               { path: %w[attributes id], message: 'Can no longer be edited' }
+               {
+                 path: %w[attributes id],
+                 message: 'This bill payment is no longer editable.'
+               }
              ]
            )
       end
@@ -138,16 +183,6 @@ describe Mutations::EditBillPayment do
         expect(r.errors).to eq []
         expect(r.bill_payment.amount_in_cents).to eq 123
         expect(pmt.reload.user_edited_amount).to eq true
-      end
-
-      it 'successfully updates the split data' do
-        d = [
-          { 'userId' => user.id.to_s, 'percentage' => 73 },
-          { 'userId' => partner.id.to_s, 'percentage' => 27 }
-        ].to_json
-        r = subject.resolve(id: pmt.id, split_data: d)
-        expect(r.errors).to eq []
-        expect(r.bill_payment.bill.split_data).to eq JSON.parse(d)
       end
 
       it 'successfully updates notes' do
@@ -208,10 +243,6 @@ describe Mutations::EditBillPayment do
         expect(b['id']).to eq pmt.id.to_s
         expect(b['amountInCents']).to eq 54_321
         expect(b.dig('bill', 'notes')).to eq 'Hi there'
-        expect(b.dig('bill', 'splitData')).to eq [
-             { 'userId' => user.id.to_s, 'percentage' => 73 },
-             { 'userId' => partner.id.to_s, 'percentage' => 27 }
-           ]
       end
     end
   end

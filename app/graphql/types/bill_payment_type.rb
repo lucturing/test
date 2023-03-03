@@ -48,6 +48,7 @@ module Types
           null: true,
           method: :user_skipped_at
     field :due_date, GraphQL::Types::ISO8601Date, null: true
+    field :original_due_date, GraphQL::Types::ISO8601Date, null: true
     field :deliver_by_date, GraphQL::Types::ISO8601Date, null: true
     def deliver_by_date
       nil
