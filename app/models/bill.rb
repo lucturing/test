@@ -314,7 +314,7 @@ class Bill < ApplicationRecord
     starting_from = [Date.current, starting_from].max
     bill_payments
       .incomplete
-      .or(bill_payments.skipped)
+      .or(bill_payments.skipped.tracked)
       .without_processed_transfer
       .not_canceled
       .unpaid
