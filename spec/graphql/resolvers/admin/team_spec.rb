@@ -1,0 +1,34 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::Admin::Team do
+  describe '#resolve' do
+    let!(:account) { create(:account) }
+    let!(:team) { account.team }
+
+    let(:admin) { create(:admin) }
+    let(:ctx) { { current_admin: admin } }
+    let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+    let(:resolve) { subject.resolve(id: team.id) }
+
+    context 'without an authenticated admin' do
+      let(:ctx) { {} }
+
+      it 'returns an empty response' do
+        expect(resolve).to eq nil
+      end
+    end
+
+    context 'with an authenticated admin' do
+      it 'requires arguments' do
+        expect { subject.resolve }.to raise_error ArgumentError
+        expect { resolve }.to_not raise_error
+      end
+
+      it 'should return the team with valid args' do
+        r = resolve
+        expect(r).to eq team
+      end
+    end
+  end
+end

@@ -139,6 +139,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_user, resolver: Resolvers::Admin::User
   field :admin_users, resolver: Resolvers::Admin::Users
   field :admin_teams, resolver: Resolvers::Admin::Teams
+  field :admin_team, resolver: Resolvers::Admin::Team
   field :admin_transaction, resolver: Resolvers::Admin::Transaction
   field :admin_transactions, resolver: Resolvers::Admin::Transactions
   field :admin_transfers, resolver: Resolvers::Admin::Transfers
