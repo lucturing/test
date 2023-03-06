@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Team < BaseResolver
-      type [Types::AdminTeamType], null: true
+      type Types::AdminTeamType, null: true
 
       argument :id, ID, required: true
 
