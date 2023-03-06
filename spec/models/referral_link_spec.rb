@@ -82,6 +82,19 @@ RSpec.describe ReferralLink, type: :model do
         }
       )
     end
+
+    it 'does not send a deactivation email by default' do
+      expect(ReferralMailer).to_not receive(:deactivated_referral_link)
+      subject.deactivate(reason: 'Pure spite')
+    end
+
+    it 'sends a deactivation email if fraud is suspected' do
+      mail = double('im a email')
+      expect(mail).to receive(:deliver)
+      expect(ReferralMailer).to receive(:deactivated_referral_link)
+        .with(recipient: subject.owner) { mail }
+      subject.deactivate(reason: 'Pure spite', fraud_suspected: true)
+    end
   end
 
   describe '#reactivate' do

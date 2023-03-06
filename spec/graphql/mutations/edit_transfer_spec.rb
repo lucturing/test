@@ -100,7 +100,7 @@ describe Mutations::EditTransfer do
                {
                  path: %w[attributes amountInCents],
                  message:
-                   "This transfer will exceed your limit for #{xfer.process_on.strftime('%B %e')}. Either edit the amount or move it to another day."
+                   "This transfer will exceed your limit for #{xfer.process_on.strftime('%B %-d')}. Either edit the amount or move it to another day."
                }
              ]
            )
@@ -109,7 +109,7 @@ describe Mutations::EditTransfer do
       it 'returns an error if there is a velocity conflict' do
         msg =
           "This transfer will exceed your limit for #{
-            xfer.process_on.strftime('%B %e')
+            xfer.process_on.strftime('%B %-d')
           }. Either edit the amount or move it to another day."
         expect(
           subject.resolve(id: xfer.id, amount_in_cents: 15_000_000)
@@ -143,7 +143,7 @@ describe Mutations::EditTransfer do
                  path: %w[attributes amountInCents],
                  message:
                    "This transfer will exceed your limit for #{
-                     xfer.process_on.strftime('%B %e')
+                     xfer.process_on.strftime('%B %-d')
                    }. Either edit the amount or move it to another day."
                }
              ]

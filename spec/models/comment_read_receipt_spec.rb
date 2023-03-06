@@ -60,6 +60,7 @@ RSpec.describe CommentReadReceipt, type: :model do
           id: comment.id,
           convo_id: conversation.id
         },
+        source: conversation,
         title: 'new comment'
       )
       alert =

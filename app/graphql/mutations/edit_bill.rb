@@ -4,6 +4,7 @@ module Mutations
 
     argument :id, ID, required: true
     argument :amount_in_cents, Integer, required: false
+    argument :starts_on, GraphQL::Types::ISO8601Date, required: false
     argument :day_one, Integer, required: false
     argument :day_two, Integer, required: false
     argument :month_one, Integer, required: false

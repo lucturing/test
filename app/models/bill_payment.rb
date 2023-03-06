@@ -20,12 +20,14 @@
 #  due_date                          :date             not null
 #  error_message                     :string
 #  memo                              :string
+#  original_due_date                 :datetime
 #  payable                           :boolean          default(FALSE)
 #  processed_at                      :datetime
 #  source_synced_at                  :datetime
 #  status                            :string           default("pending")
 #  transaction_appeared_at           :date
 #  user_edited_amount                :boolean          default(FALSE)
+#  user_edited_due_date              :boolean          default(FALSE), not null
 #  user_skipped_at                   :datetime
 #  created_at                        :datetime         not null
 #  updated_at                        :datetime         not null
@@ -48,6 +50,7 @@
 #  index_bill_payments_on_context                   (context)
 #  index_bill_payments_on_counterparty_notified_at  (counterparty_notified_at)
 #  index_bill_payments_on_due_date                  (due_date)
+#  index_bill_payments_on_original_due_date         (original_due_date)
 #  index_bill_payments_on_payable                   (payable)
 #  index_bill_payments_on_skipped_by_id             (skipped_by_id)
 #  index_bill_payments_on_status                    (status)
@@ -91,14 +94,16 @@ class BillPayment < ApplicationRecord
 
   validates_presence_of :amount_in_cents, :account_id
 
-  before_create :set_bill_idempotency_key
-
   scope :not_canceled, -> { where(canceled_at: nil) }
   scope :canceled_by_user,
         -> { where.not(canceled_at: nil).where.not(canceler_id: nil) }
   scope :not_skipped, -> { where(user_skipped_at: nil) }
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
   scope :paid, -> { where.not(transaction_appeared_at: nil) }
+  scope :with_processed_transfer,
+        -> { joins(:transfer).where.not(transfer: { tp_id: nil }) }
+  scope :without_processed_transfer,
+        -> { left_joins(:transfer).where(transfer: { tp_id: nil }) }
   scope :eligible_for_transaction_association,
         -> { not_canceled.unpaid.incomplete.where(context: 'billpay') }
   scope :payable, -> { where(payable: true) }
@@ -213,12 +218,13 @@ class BillPayment < ApplicationRecord
             )
         }
 
+  before_create :set_bill_idempotency_key
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
   before_save :set_status
+  before_save :set_original_due_date
   after_save :instrument_save
-  after_save :update_transfer_notes, if: :saved_change_to_memo?
 
   enum status: {
          pending: PENDING_STATUS, # just created; default
@@ -409,6 +415,12 @@ class BillPayment < ApplicationRecord
     self.assign_attributes(status: new_status) if new_status.present?
   end
 
+  def set_original_due_date
+    if original_due_date.blank?
+      self.assign_attributes(original_due_date: due_date)
+    end
+  end
+
   def mark_skipped(skipped_by: nil)
     return true if skipped?
 
@@ -464,26 +476,6 @@ class BillPayment < ApplicationRecord
     )
   end
 
-  def update_payment_information(amount_in_cents:, user_edited: false)
-    check_limits(amount_in_cents: amount_in_cents) if bill&.autopay?
-    if errors.blank?
-      update_amount(
-        amount_in_cents: amount_in_cents,
-        user_edited_amount: user_edited
-      )
-    end
-  end
-
-  def update_amount_and_reissue(amount_in_cents:, user_edited: false)
-    check_limits(amount_in_cents: amount_in_cents) if bill&.autopay?
-    if errors.blank?
-      update_amount(
-        amount_in_cents: amount_in_cents,
-        user_edited_amount: user_edited
-      )
-    end
-  end
-
   def instrument_save
     if bill&.valid?
       bill.refresh_cached_schedule
@@ -503,29 +495,6 @@ class BillPayment < ApplicationRecord
     end
   end
 
-  def limit_checker(new_amount)
-    Limits::Checker.new(
-      from: bill.from,
-      to: bill.counterparty,
-      limit_type: limit_type,
-      date: due_date,
-      process_now: false,
-      amount_in_cents: new_amount,
-      obj_id_being_edited: transfer&.id
-    )
-  end
-
-  def limit_type
-    @limit_type ||=
-      if bill&.counterparty&.ach?
-        LimitRestriction::ACH_CREDIT_KEY
-      elsif bill&.counterparty&.check?
-        LimitRestriction::CHECK_ISSUE_KEY
-      else
-        'unknown'
-      end
-  end
-
   def completion_estimator
     return unless transfer.present?
 
@@ -535,30 +504,6 @@ class BillPayment < ApplicationRecord
         payment_method: transfer.provider,
         service: transfer.service
       )
-  end
-
-  def autopay_transfer_creation_params
-    {
-      user: bill.reload.creator,
-      data: {
-        amount_in_cents: amount_in_cents,
-        from_type: bill.from_type,
-        from_id: bill.from_id,
-        to_type: 'Counterparty',
-        to_id: bill.counterparty_id,
-        process_on: due_date,
-        source: self,
-        memo: bill.creator.name,
-        context: PaySomeone::Query::CONTEXT,
-        notes: bill.notes,
-        service:
-          if bill.counterparty.check?
-            Transfer::ON_DEMAND_SERVICE
-          else
-            Transfer::DEFAULT_SERVICE
-          end
-      }
-    }
   end
 
   def underfunded?
@@ -598,6 +543,11 @@ class BillPayment < ApplicationRecord
         .where('due_date <= ?', due_date)
   end
 
+  def autopay_transfer_creation_params
+    ::BillPayments::RelatedTransferCreator.new(bill_payment: self)
+      .creation_params
+  end
+
   private
 
   def preceding_payment_amount
@@ -628,10 +578,6 @@ class BillPayment < ApplicationRecord
     [available_to_reserve, amount_in_cents].min
   end
 
-  def update_transfer_notes
-    transfer.update(notes: memo) if transfer.present? && transfer.notes != memo
-  end
-
   def cancel_related_transfer(canceler: nil)
     return true if transfer.blank?
 
@@ -643,74 +589,5 @@ class BillPayment < ApplicationRecord
     end
 
     transfer.reload.status == Transfer::CANCELED_STATUS
-  end
-
-  def create_related_transfer
-    return false unless bill&.autopay?
-    return true if transfer.present?
-
-    transfer = xfer_creator.create
-    if transfer&.persisted?
-      reload
-      processed!
-    else
-      mark_errored(reason: 'Please contact your concierge or try again.')
-      return false
-    end
-  end
-
-  def check_limits(amount_in_cents:)
-    if bill&.autopay?
-      checker = limit_checker(amount_in_cents)
-      if checker.insufficient_funds?
-        errors.add(:amount_in_cents, message: <<~MSG.squish)
-          Your current balance is 
-          #{cents_to_dollars_string(account.current_balance)}, 
-          and not enough for this transfer.
-        MSG
-      end
-
-      if checker.errors.present?
-        errors.add(:amount_in_cents, message: <<~MSG.squish)
-        This payment will exceed your limit for 
-        #{due_date.strftime('%B %e')}. Either edit the 
-        amount or move it to another day.
-      MSG
-      end
-    end
-  end
-
-  def update_amount(amount_in_cents:, user_edited_amount:)
-    return false unless amount_in_cents.to_i > 0
-
-    if transfer.present? && !transfer.editable?
-      errors.add(:amount_in_cents, message: <<~MSG.squish)
-          Your auto-payment has already been 
-          processed and cannot be edited at this time.
-        MSG
-    end
-
-    return false if errors.present?
-
-    transfer_in_sync =
-      if bill.blank?
-        true
-      elsif bill.reload.autopay?
-        create_related_transfer
-      else
-        cancel_related_transfer
-      end
-    return false unless transfer_in_sync
-
-    transfer&.update(amount_in_cents: amount_in_cents)
-    update(
-      amount_in_cents: amount_in_cents,
-      user_edited_amount: user_edited_amount,
-      payable: bill&.autopay?
-    )
-  end
-
-  def xfer_creator
-    @xfer_creator ||= Transfers::Creator.new(**autopay_transfer_creation_params)
   end
 end

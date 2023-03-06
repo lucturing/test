@@ -58,7 +58,7 @@ module Affirm
           msg,
           {
             response_status: create_response.status,
-            response: create_response.data.to_h
+            response: create_response.to_h
           }
         )
 

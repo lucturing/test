@@ -77,8 +77,7 @@ module Mutations
     private
 
     def is_for_conversation?(alert)
-      alert.source.is_a?(Conversation) &&
-        current_user.cohort_features.include?('alert_rollups_v2')
+      alert.source.is_a?(Conversation)
     end
   end
 end

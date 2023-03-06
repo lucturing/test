@@ -39,18 +39,6 @@ describe Mutations::Admin::EditCohort do
       ).to eq OpenStruct.new(cohort: cohort, errors: [])
     end
 
-    it 'updates cohort features' do
-      expect(cohort.features).to eq []
-      subject.resolve(id: cohort.id, features: %w[overview_charts])
-      expect(cohort.reload.features).to eq %w[overview_charts]
-    end
-
-    it 'updates users in the cohort' do
-      expect(user.cohort_features).to eq []
-      subject.resolve(id: cohort.id, features: %w[overview_charts])
-      expect(user.reload.cohort_features).to eq %w[overview_charts]
-    end
-
     it 'deactivates a cohort' do
       expect(cohort.active).to eq true
       subject.resolve(id: cohort.id, active: false)
@@ -108,9 +96,9 @@ describe Mutations::Admin::EditCohort do
              .to_s
         expect(response.data['adminEditCohort']['cohort']['name']).to eq cohort
              .name
-        expect(response.data['adminEditCohort']['cohort']['features']).to eq %w[
-             overview_charts
-           ]
+
+        # c'est deprecated
+        expect(response.data['adminEditCohort']['cohort']['features']).to eq []
       end
     end
   end

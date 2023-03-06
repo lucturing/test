@@ -308,9 +308,10 @@ RSpec.describe Bill, :include_vault_client, type: :model do
   end
 
   describe '#historical_and_upcoming_schedule' do
-    let!(:bill) do
+    let(:bill) do
       create(
         :bill,
+        :skip_payment_creation,
         creator: user,
         account: account,
         frequency: 'monthly',
@@ -366,6 +367,49 @@ RSpec.describe Bill, :include_vault_client, type: :model do
             today,
             today + 1.month,
             today + 2.months,
+            today + 3.months,
+            today + 4.months,
+            today + 5.months,
+            today + 6.months,
+            today + 7.months,
+            today + 8.months,
+            today + 9.months,
+            today + 10.months,
+            today + 11.months,
+            today + 12.months
+          ]
+        )
+      end
+    end
+
+    context 'one-off rescheduled payments' do
+      let!(:old_skipped_bp) do
+        create :bill_payment, :skipped, bill: bill, due_date: today - 3.days
+      end
+      let!(:old_paid_bp) do
+        create :bill_payment, :paid, bill: bill, due_date: today - 4.days
+      end
+      let!(:next_bp) do
+        create :bill_payment,
+               bill: bill,
+               original_due_date: today,
+               due_date: today + 3.days
+      end
+      let!(:next_next_bp) do
+        create :bill_payment,
+               bill: bill,
+               original_due_date: today + 2.months,
+               due_date: today + 2.months - 3.days
+      end
+
+      it 'returns existing payments from the past 30 days + all scheduled dates up to a year in the future' do
+        expect(bill.historical_and_upcoming_schedule).to eq(
+          [
+            old_paid_bp.due_date,
+            old_skipped_bp.due_date,
+            next_bp.due_date,
+            today + 1.month,
+            next_next_bp.due_date,
             today + 3.months,
             today + 4.months,
             today + 5.months,

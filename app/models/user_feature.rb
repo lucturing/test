@@ -14,6 +14,9 @@
 #
 class UserFeature < ApplicationRecord
   PERSONAL_ACCOUNT = 'personal_account'
+  SMART_BILLS = 'smart_bills'
+  AFFIRM = 'affirm'
+
   has_many :user_feature_accesses
   has_many :users, through: :user_feature_accesses
 
@@ -24,7 +27,11 @@ class UserFeature < ApplicationRecord
            through: :enabled_user_feature_accesses,
            source: :user
 
-  enum name: { personal_account: 'personal_account' }
+  enum name: {
+         personal_account: PERSONAL_ACCOUNT,
+         smart_bills: SMART_BILLS,
+         affirm: AFFIRM
+       }
 
   def enable_for(user:)
     return true if enabled_for?(user: user)

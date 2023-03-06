@@ -63,7 +63,7 @@ module TransferrableValidations
       @errors << {
         field: 'amount_in_cents',
         error:
-          "This transfer will exceed your limit on #{limit_check_date.strftime('%B %e')}. Please contact your Concierge for more information."
+          "This transfer will exceed your limit on #{limit_check_date.strftime('%B %-d')}. Please contact your Concierge for more information."
       }
     end
 
@@ -125,7 +125,7 @@ module TransferrableValidations
       @errors << {
         field: 'amount_in_cents',
         error:
-          "Sorry, your linked #{from.nickname || ''} account cannot be used for another transfer until #{next_eligible_date ? next_eligible_date.strftime('%B %e') : 'a future date'}. Please contact your Concierge for more information."
+          "Sorry, your linked #{from.nickname || ''} account cannot be used for another transfer until #{next_eligible_date ? next_eligible_date.strftime('%B %-d') : 'a future date'}. Please contact your Concierge for more information."
       }
     end
   end
@@ -171,7 +171,7 @@ module TransferrableValidations
         @errors << {
           field: 'amount_in_cents',
           error:
-            "This transfer will exceed your limit on #{limit_check_date.strftime('%B %e')}. Either edit the amount or move it to another day."
+            "This transfer will exceed your limit on #{limit_check_date.strftime('%B %-d')}. Either edit the amount or move it to another day."
         }
       end
     end

@@ -51,10 +51,10 @@ module Alerts
 
     def update_status(action)
       return if comment.blank?
-      
+
       prior_alerts.map(&action)
       return unless alert.persisted? # Do not attempt to update missing alerts
-      
+
       alert.tap do |a|
         a.update(title: a.title || title, subtitle: dismissed_body)
         a.send(action)
@@ -62,9 +62,13 @@ module Alerts
     end
 
     def find_alert
-      Alert.where('created_at::DATE = ?', Date.current).find_or_initialize_by(
-        context: Alert.contexts[:actionable], user: user, source: convo
-      )
+      Alert
+        .where('created_at::DATE = ?', Date.current)
+        .find_or_initialize_by(
+          context: Alert.contexts[:actionable],
+          user: user,
+          source: convo
+        )
     end
 
     def prior_alerts
@@ -75,19 +79,25 @@ module Alerts
     end
 
     def unread_count
-      convo.comments.left_outer_joins(:comment_read_receipts).where.not(
-        creator: user
-      ).having(
-        'COUNT(comment_read_receipts.id) FILTER (WHERE comment_read_receipts.user_id = ?) < 1',
-        user.id
-      ).group('comments.id').length
+      convo
+        .comments
+        .left_outer_joins(:comment_read_receipts)
+        .where.not(creator: user)
+        .having(
+          'COUNT(comment_read_receipts.id) FILTER (WHERE comment_read_receipts.user_id = ?) < 1',
+          user.id
+        )
+        .group('comments.id')
+        .length
     end
 
     def comments_made_today_count
       @comments_made_today ||=
-        convo.comments.where('created_at::DATE = ?', Date.current).where.not(
-          creator: user
-        ).count
+        convo
+          .comments
+          .where('created_at::DATE = ?', Date.current)
+          .where.not(creator: user)
+          .count
     end
 
     def title

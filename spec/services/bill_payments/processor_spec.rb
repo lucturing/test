@@ -21,7 +21,7 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
       let(:bill) { create(:bill, :autopay, creator: user) }
 
       it 'updates the payments status' do
-        expect { subject.process }.to change { bill_payment.status }
+        expect { subject.process }.to change { bill_payment.reload.status }
           .from('pending')
           .to('processed')
       end
@@ -33,7 +33,14 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
       end
 
       it 'asks the parent bill to create the next payment' do
-        expect(bill_payment.bill).to receive(:create_upcoming_payments)
+        bill_double = instance_double('Bill')
+        expect(bill_double).to receive(:create_upcoming_payments)
+
+        allow_any_instance_of(Bill).to receive(
+          :create_upcoming_payments
+        ) do |b|
+          bill_double.create_upcoming_payments if b.id == bill.id
+        end
         subject.process
       end
 
@@ -76,20 +83,20 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
         end
 
         it 'makes errors available' do
-          dude_date = bill_payment.due_date.strftime('%B %e')
+          dude_date = bill_payment.due_date.strftime('%B %-d')
           subject.process
-          expect(subject.errors).to contain_exactly(
-            {
-              error:
-                "This transfer will exceed your limit on #{dude_date}. Either edit the amount or move it to another day.",
-              field: 'amount_in_cents'
-            },
-            {
-              error:
-                "Because of your upcoming transfer on #{dude_date} it exceeds your transfer limit. Either edit the amount or move it to another day.",
-              field: 'amount_in_cents'
-            }
-          )
+          expect(subject.errors).to eq [
+               {
+                 error:
+                   "This transfer will exceed your limit on #{dude_date}. Either edit the amount or move it to another day.",
+                 field: 'amount_in_cents'
+               },
+               {
+                 error:
+                   "Because of your upcoming transfer on #{dude_date} it exceeds your transfer limit. Either edit the amount or move it to another day.",
+                 field: 'amount_in_cents'
+               }
+             ]
           expect(
             bill_payment.reload.error_message
           ).to eq "This transfer will exceed your limit on #{dude_date}. Either edit the amount or move it to another day."

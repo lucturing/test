@@ -1,14 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe BillReservePresenter do
+  let(:today) { Date.parse('01-01-2023') }
   let(:user) { create :user, :with_account }
   let!(:account) do
-    user
-      .accounts
-      .first
-      .tap do |a|
-        a.update!(bill_reserve_window_days: Date.current.end_of_month.day + 1)
-      end
+    user.accounts.first.tap { |a| a.update!(bill_reserve_window_days: 30) }
   end
   let(:schedule_status_for) do
     ->(bill, date) do
@@ -33,8 +29,8 @@ RSpec.describe BillReservePresenter do
       )
     end
 
-    # weekends mess up all my math
-    Timecop.freeze(Date.current.beginning_of_week)
+    # Month changes and weekends all mess with the math
+    Timecop.freeze(today)
   end
 
   after { Timecop.return }
@@ -63,8 +59,8 @@ RSpec.describe BillReservePresenter do
           create :bill,
                  creator: user,
                  frequency: :monthly,
-                 starts_on: 1.month.from_now,
-                 day_one: Date.current.mday,
+                 starts_on: today + 1.month,
+                 day_one: today.mday,
                  emoji: '🍐'
         end
 
@@ -72,8 +68,8 @@ RSpec.describe BillReservePresenter do
           create :bill,
                  creator: user,
                  frequency: :weekly,
-                 starts_on: 3.weeks.from_now,
-                 day_one: 3.weeks.from_now.wday,
+                 starts_on: today + 3.weeks,
+                 day_one: (today + 3.weeks).wday,
                  emoji: '🤖'
         end
 
@@ -82,8 +78,8 @@ RSpec.describe BillReservePresenter do
                  creator: user,
                  frequency: :weekly,
                  deleted_at: Time.current,
-                 starts_on: 4.weeks.from_now,
-                 day_one: Date.current.mday,
+                 starts_on: today + 4.weeks,
+                 day_one: today.mday,
                  emoji: '⭐️'
         end
 
@@ -116,8 +112,8 @@ RSpec.describe BillReservePresenter do
           create :bill,
                  creator: user,
                  frequency: :monthly,
-                 starts_on: 1.day.ago,
-                 day_one: Date.current.mday,
+                 starts_on: today - 1.day,
+                 day_one: today.mday,
                  emoji: '🍐'
         end
 
@@ -125,8 +121,8 @@ RSpec.describe BillReservePresenter do
           create :bill,
                  creator: user,
                  frequency: :weekly,
-                 starts_on: 1.day.ago,
-                 day_one: 3.weeks.from_now.wday,
+                 starts_on: today - 1.day,
+                 day_one: (today + 3.weeks).wday,
                  emoji: '🤖'
         end
 
@@ -135,8 +131,8 @@ RSpec.describe BillReservePresenter do
                  creator: user,
                  frequency: :weekly,
                  deleted_at: Time.current,
-                 starts_on: 1.day.ago,
-                 day_one: Date.current.mday,
+                 starts_on: today - 1.day,
+                 day_one: today.mday,
                  emoji: '⭐️'
         end
         it 'presents the schedule for all active bills' do
@@ -166,7 +162,7 @@ RSpec.describe BillReservePresenter do
             create :bill_payment,
                    :paid,
                    bill: monthly_bill,
-                   due_date: 4.days.ago.to_date
+                   due_date: (today - 4.days).to_date
           end
 
           before { monthly_bill.reload }
@@ -175,7 +171,7 @@ RSpec.describe BillReservePresenter do
             expect(result.schedule).to include(
               {
                 bill_id: monthly_bill.id,
-                due_date: 4.days.ago.to_date.iso8601,
+                due_date: (today - 4.days).to_date.iso8601,
                 emoji: monthly_bill.emoji,
                 status: 'completed'
               }
@@ -190,7 +186,7 @@ RSpec.describe BillReservePresenter do
                 include(
                   {
                     bill_id: monthly_bill.id,
-                    due_date: 4.days.ago.to_date.iso8601,
+                    due_date: (today - 4.days).to_date.iso8601,
                     emoji: monthly_bill.emoji,
                     status: 'completed'
                   }
@@ -239,8 +235,8 @@ RSpec.describe BillReservePresenter do
                  reserve_mode: 'manual',
                  creator: user,
                  frequency: :monthly,
-                 starts_on: 1.day.ago,
-                 day_one: 1.day.from_now.mday,
+                 starts_on: today - 1.day,
+                 day_one: (today + 1.day).mday,
                  emoji: '🍐'
         end
 
@@ -248,8 +244,8 @@ RSpec.describe BillReservePresenter do
           create :bill,
                  creator: user,
                  frequency: :weekly,
-                 starts_on: 1.day.ago,
-                 day_one: 1.day.from_now.wday,
+                 starts_on: today - 1.day,
+                 day_one: (today + 1.day).wday,
                  emoji: '1️⃣'
         end
 
@@ -257,8 +253,8 @@ RSpec.describe BillReservePresenter do
           create :bill,
                  creator: user,
                  frequency: :weekly,
-                 starts_on: 1.day.ago,
-                 day_one: 2.days.from_now.wday,
+                 starts_on: today - 1.day,
+                 day_one: (today + 2.days).wday,
                  emoji: '2️⃣'
         end
 
@@ -266,8 +262,8 @@ RSpec.describe BillReservePresenter do
           create :bill,
                  creator: user,
                  frequency: :weekly,
-                 starts_on: 1.day.ago,
-                 day_one: 3.days.from_now.wday,
+                 starts_on: today - 1.day,
+                 day_one: (today + 3.days).wday,
                  emoji: '3️⃣'
         end
 
@@ -275,8 +271,8 @@ RSpec.describe BillReservePresenter do
           create :bill,
                  creator: user,
                  frequency: :weekly,
-                 starts_on: 1.week.from_now,
-                 day_one: 1.week.from_now.wday,
+                 starts_on: today + 1.week,
+                 day_one: (today + 1.week).wday,
                  emoji: '4️⃣'
         end
 
@@ -313,7 +309,7 @@ RSpec.describe BillReservePresenter do
         context 'bill payments are paid' do
           before do
             monthly_bill.bill_payments.next_in_window.update(
-              transaction_appeared_at: Time.current
+              transaction_appeared_at: today
             )
           end
 

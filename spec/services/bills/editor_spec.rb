@@ -23,18 +23,46 @@ RSpec.describe Bills::Editor do
   describe '#process' do
     context 'when updating the amount' do
       let(:data) { { amount_in_cents: 123_45 } }
+      let(:existing_bp) { bill.bill_payments.first }
 
-      it 'updates the amount and reissues the payments' do
+      it 'updates the amount and updates (not reissues) existing payments' do
+        existing_bp.update(
+          due_date: existing_bp.due_date + 1.day,
+          amount_in_cents: 101_00,
+          status: 'skipped'
+        )
         expect { subject.process }.to(
           change do
               [
                 bill.amount_in_cents,
-                bill.bill_payments.reload.not_canceled.first.amount_in_cents
+                existing_bp.reload.amount_in_cents,
+                existing_bp.status,
+                bill.bill_payments.count
               ]
             end
-            .from([100_00, 100_00])
-            .to([123_45, 123_45])
+            .from([100_00, 101_00, 'skipped', 1])
+            .to([123_45, 123_45, 'skipped', 1])
         )
+      end
+
+      context 'with errors' do
+        before do
+          allow_any_instance_of(BillPayment).to receive(:update).and_return(
+            false
+          )
+        end
+
+        it 'populates an error' do
+          subject.process
+          expect(subject.errors).to eq(
+            [
+              {
+                error: 'Unable to update all upcoming bills with new amount.',
+                field: 'amount_in_cents'
+              }
+            ]
+          )
+        end
       end
     end
 
@@ -66,7 +94,7 @@ RSpec.describe Bills::Editor do
 
     context 'when updating the day one of a monthly bill' do
       let(:today) { Date.parse('2023-02-01') }
-      let(:data) { { day_one: 31 } }
+      let(:data) { { day_one: 31, starts_on: today } }
 
       before { Timecop.freeze(today) }
       after { Timecop.return }
@@ -92,6 +120,51 @@ RSpec.describe Bills::Editor do
           expect { subject.process }.to_not(change { bill.reload.day_one })
           expect(subject.errors).to eq(
             [{ error: 'must be between 1 and 31', field: 'day_one' }]
+          )
+        end
+      end
+
+      context 'starts_on is after existing outstanding payments' do
+        let(:account) { create(:account, bill_reserve_window_days: 31) }
+        let(:data) { { day_one: 2, starts_on: Date.parse('2023-03-01') } }
+        let(:bp) { bill.bill_payments.first }
+
+        it 'does not cancel payments prior to the starts_on date' do
+          expect { subject.process }.to_not change { bp.reload.status }
+        end
+
+        it 'does not create payments prior to the starts_on date' do
+          subject.process
+          expect(
+            bill.reload.bill_payments.pluck(:status, :due_date)
+          ).to contain_exactly(
+            ['pending', Date.parse('Wed, 01 Feb 2023')],
+            ['canceled', Date.parse('Wed, 01 Mar 2023')],
+            ['pending', Date.parse('Thu, 02 Mar 2023')]
+          )
+        end
+      end
+
+      context 'starts_on is before existing outstanding payments' do
+        let(:account) { create(:account, bill_reserve_window_days: 31) }
+        let(:data) { { day_one: 2, starts_on: Date.parse('2023-02-01') } }
+        let(:bp) { bill.bill_payments.first }
+
+        it 'cancels payments prior to the starts_on date' do
+          expect { subject.process }.to change { bp.reload.status }.to(
+            'canceled'
+          )
+        end
+
+        it 'create payments on or after the starts_on date' do
+          subject.process
+          expect(
+            bill.reload.bill_payments.pluck(:status, :due_date)
+          ).to contain_exactly(
+            ['canceled', Date.parse('Wed, 01 Feb 2023')],
+            ['pending', Date.parse('Thu, 02 Feb 2023')],
+            ['canceled', Date.parse('Wed, 01 Mar 2023')],
+            ['pending', Date.parse('Sun, 02 Mar 2023')]
           )
         end
       end

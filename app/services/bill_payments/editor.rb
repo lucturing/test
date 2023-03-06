@@ -1,0 +1,197 @@
+module BillPayments
+  class Editor
+    include ApplicationHelper
+    attr_reader :errors,
+                :bill_payment,
+                :new_amount_in_cents,
+                :new_due_date,
+                :new_memo,
+                :new_name,
+                :editor
+    delegate :bill, :transfer, to: :bill_payment
+
+    def initialize(
+      bill_payment:,
+      amount_in_cents: nil,
+      due_date: nil,
+      memo: nil,
+      name: nil,
+      editor: ::Admin.system_account
+    )
+      @bill_payment = bill_payment
+      @new_amount_in_cents = amount_in_cents
+      @editor = editor || ::Admin.system_account
+      @new_memo = memo
+      @new_name = name
+      @new_due_date = due_date
+      @errors = []
+    end
+
+    def process
+      validate
+      return false unless errors.blank?
+
+      update_params = {
+        amount_in_cents: new_amount_in_cents,
+        user_edited_amount:
+          new_amount_in_cents.present? ? editor.is_a?(User) : nil,
+        due_date: new_due_date,
+        user_edited_due_date: new_due_date.present? ? editor.is_a?(User) : nil,
+        memo: new_memo.presence
+      }.compact
+
+      sync_transfer if update_params.key?(:amount_in_cents)
+      sync_bill if bill.present?
+
+      bill_payment
+        .update(update_params)
+        .tap do |success|
+          unless success
+            bill_payment.errors.each do |err|
+              errors << ({ field: err.attribute, error: err.full_message })
+            end
+          end
+        end
+    end
+
+    private
+
+    def validate
+      unless bill_payment.reload.editable?
+        errors << {
+          field: 'id',
+          error: 'This bill payment is no longer editable.'
+        }
+        return false
+      end
+
+      unless transfer&.reload.blank? || transfer.editable?
+        errors << {
+          field: 'id',
+          error:
+            'This bill payment is no longer editable - it has already been sent.'
+        }
+        return false
+      end
+
+      if new_amount_in_cents.present? && new_amount_in_cents < 1
+        errors << {
+          field: 'amount_in_cents',
+          error: 'Must be a positive amount.'
+        }
+      end
+
+      if transfer.present? && amount_or_due_datechanging?
+        if limit_checker.insufficient_funds?
+          errors << {
+            field: 'amount_in_cents',
+            error:
+              "Your current balance is #{cents_to_dollars_string(transfer.account.current_balance)}, and not enough for this payment."
+          }
+        elsif limit_checker.errors.present?
+          errors << {
+            field: 'amount_in_cents',
+            error:
+              "This payment will exceed your limit for #{(new_due_date || bill_payment.due_date).strftime('%B %-d')}. Either edit the amount or move it to another day."
+          }
+        end
+      end
+
+      if new_due_date.present? && new_due_date != bill_payment.due_date
+        if new_due_date.before?(Date.current)
+          errors << {
+            field: 'due_date',
+            error: 'Due date cannot be in the past.'
+          }
+        end
+      end
+    end
+
+    def amount_or_due_datechanging?
+      (
+        new_amount_in_cents.present? &&
+          new_amount_in_cents != bill_payment.amount_in_cents
+      ) || (new_due_date.present? && new_due_date != bill_payment.due_date)
+    end
+
+    def sync_bill
+      bill_params = {
+        name: new_name.presence,
+        notes: new_memo.presence
+      }.compact
+
+      bill.update(bill_params) if bill_params.present?
+    end
+
+    def sync_transfer
+      if transfer.present? && !transfer.editable?
+        errors << ({ field: 'new_amount_in_cents', error: <<~MSG.squish })
+            Your auto-payment has already been 
+            processed and cannot be edited at this time.
+          MSG
+
+        return false
+      end
+
+      transfer_in_sync =
+        if bill.blank?
+          true
+        elsif bill.reload.autopay?
+          create_related_transfer
+        else
+          cancel_related_transfer
+        end
+
+      return false unless transfer_in_sync
+
+      transfer&.update(
+        amount_in_cents: new_amount_in_cents || bill_payment.amount_in_cents,
+        process_on: new_due_date || bill_payment.due_date,
+        notes: new_memo.presence || transfer.notes
+      )
+      bill_payment.update(payable: bill&.autopay?)
+    end
+
+    def create_related_transfer
+      return true if transfer.present?
+
+      creator =
+        ::BillPayments::RelatedTransferCreator.new(bill_payment: bill_payment)
+      creator.process
+      @errors += creator.errors if creator.errors.present?
+    end
+
+    def cancel_related_transfer
+      return true if transfer.blank?
+
+      if transfer.status != Transfer::CANCELED_STATUS
+        transfer.cancel!(
+          by_user: editor.present?,
+          error_message: 'This bill payment has been canceled.'
+        )
+      end
+
+      transfer.reload.status == Transfer::CANCELED_STATUS
+    end
+
+    def limit_checker
+      @limit_checker ||=
+        Limits::Checker.new(
+          from: bill.from,
+          to: bill.counterparty,
+          limit_type:
+            if bill&.counterparty&.ach?
+              LimitRestriction::ACH_CREDIT_KEY
+            elsif bill&.counterparty&.check?
+              LimitRestriction::CHECK_ISSUE_KEY
+            else
+              'unknown'
+            end,
+          date: new_due_date || bill_payment.due_date,
+          process_now: false,
+          amount_in_cents: new_amount_in_cents || bill_payment.amount_in_cents,
+          obj_id_being_edited: transfer&.id
+        )
+    end
+  end
+end

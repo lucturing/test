@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_17_154457) do
+ActiveRecord::Schema.define(version: 2023_03_02_213608) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -570,6 +570,8 @@ ActiveRecord::Schema.define(version: 2023_02_17_154457) do
     t.string "error_message"
     t.datetime "user_skipped_at"
     t.bigint "skipped_by_id"
+    t.boolean "user_edited_due_date", default: false, null: false
+    t.datetime "original_due_date"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
@@ -578,6 +580,7 @@ ActiveRecord::Schema.define(version: 2023_02_17_154457) do
     t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["counterparty_notified_at"], name: "index_bill_payments_on_counterparty_notified_at"
     t.index ["due_date"], name: "index_bill_payments_on_due_date"
+    t.index ["original_due_date"], name: "index_bill_payments_on_original_due_date"
     t.index ["payable"], name: "index_bill_payments_on_payable"
     t.index ["skipped_by_id"], name: "index_bill_payments_on_skipped_by_id"
     t.index ["status"], name: "index_bill_payments_on_status"
@@ -702,10 +705,10 @@ ActiveRecord::Schema.define(version: 2023_02_17_154457) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.string "primary_color"
-    t.string "secondary_color"
     t.boolean "eligible_joint", default: false
     t.boolean "eligible_individual", default: false
+    t.string "primary_color"
+    t.string "secondary_color"
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1246,6 +1249,7 @@ ActiveRecord::Schema.define(version: 2023_02_17_154457) do
     t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"
     t.index ["linked"], name: "index_external_accounts_on_linked"
     t.index ["plaid_access_token"], name: "index_external_accounts_on_plaid_access_token"
+    t.index ["plaid_id"], name: "index_external_accounts_on_plaid_id"
     t.index ["plaid_webhook_id"], name: "index_external_accounts_on_plaid_webhook_id"
   end
 
@@ -2636,7 +2640,7 @@ ActiveRecord::Schema.define(version: 2023_02_17_154457) do
     t.datetime "locked_at"
     t.string "locked_by_type"
     t.integer "locked_by_id"
-    t.text "features", default: [], array: true
+    t.text "deprecated_features", default: [], array: true
     t.integer "cohort_id"
     t.integer "last_seen_content_update_id"
     t.integer "last_app_version"
@@ -2664,7 +2668,6 @@ ActiveRecord::Schema.define(version: 2023_02_17_154457) do
     t.index ["cached_global_id"], name: "index_users_on_cached_global_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
-    t.index ["features"], name: "index_users_on_features", using: :gin
     t.index ["fraud_synced_at"], name: "index_users_on_fraud_synced_at"
     t.index ["ivr_key_1"], name: "index_users_on_ivr_key_1"
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"

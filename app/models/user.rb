@@ -5,9 +5,9 @@
 #  id                            :bigint           not null, primary key
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
+#  deprecated_features           :text             default([]), is an Array
 #  failed_login_count            :integer          default(0)
 #  failed_two_factor_code_count  :integer          default(0)
-#  features                      :text             default([]), is an Array
 #  first_name_updated_at         :datetime
 #  first_recent_failed_login_at  :datetime
 #  fraud_synced_at               :datetime
@@ -57,7 +57,6 @@
 #  index_users_on_cached_global_id       (cached_global_id)
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
-#  index_users_on_features               (features) USING gin
 #  index_users_on_fraud_synced_at        (fraud_synced_at)
 #  index_users_on_ivr_key_1              (ivr_key_1)
 #  index_users_on_ivr_key_2              (ivr_key_2)
@@ -70,8 +69,6 @@
 class User < ApplicationRecord
   include ProductTestable
   include ReferralOwnerable
-
-  alias_attribute :cohort_features, :features
 
   DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
   LOGIN_RETRY_LIMIT = 5
@@ -206,14 +203,6 @@ class User < ApplicationRecord
 
   def fake_partner?
     email.include?('fake-partner') && email.include?('@askzeta.com')
-  end
-
-  def enable_feature(feature)
-    update(cohort_features: (cohort_features + [feature.to_s]).uniq)
-  end
-
-  def disable_feature(feature)
-    update(cohort_features: (cohort_features - [feature.to_s]).uniq)
   end
 
   def zeta_onboarding_status
@@ -369,7 +358,6 @@ class User < ApplicationRecord
   def set_cohort
     active_cohort = Cohort.where(active: true).last
     self.cohort_id = active_cohort&.id
-    self.cohort_features = active_cohort&.features || []
   end
 
   def main_account

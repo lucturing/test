@@ -20,12 +20,14 @@
 #  due_date                          :date             not null
 #  error_message                     :string
 #  memo                              :string
+#  original_due_date                 :datetime
 #  payable                           :boolean          default(FALSE)
 #  processed_at                      :datetime
 #  source_synced_at                  :datetime
 #  status                            :string           default("pending")
 #  transaction_appeared_at           :date
 #  user_edited_amount                :boolean          default(FALSE)
+#  user_edited_due_date              :boolean          default(FALSE), not null
 #  user_skipped_at                   :datetime
 #  created_at                        :datetime         not null
 #  updated_at                        :datetime         not null
@@ -48,6 +50,7 @@
 #  index_bill_payments_on_context                   (context)
 #  index_bill_payments_on_counterparty_notified_at  (counterparty_notified_at)
 #  index_bill_payments_on_due_date                  (due_date)
+#  index_bill_payments_on_original_due_date         (original_due_date)
 #  index_bill_payments_on_payable                   (payable)
 #  index_bill_payments_on_skipped_by_id             (skipped_by_id)
 #  index_bill_payments_on_status                    (status)

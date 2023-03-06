@@ -660,21 +660,38 @@ RSpec.describe RecurringSchedule do
           creator: user,
           frequency: 'semi_yearly',
           day_one: 1,
-          month_one: 3,
-          month_two: 9,
           day_two: 1,
-          starts_at: Date.parse('2020-06-01')
+          month_one: 9,
+          month_two: 3,
+          starts_at: starts_at
         )
       end
 
-      it 'returns the expected dates' do
-        Timecop.freeze(Date.parse('2020-06-01')) do
-          expect(subject.list).to eq [
-               Date.parse('2020-09-01'),
-               Date.parse('2021-03-01'),
-               Date.parse('2021-09-01'),
-               Date.parse('2022-03-01')
-             ]
+      context 'when starts_at is before any scheduled dates this year' do
+        let(:starts_at) { Date.parse('2020-06-01') }
+
+        it 'returns the expected dates' do
+          Timecop.freeze(Date.parse('2020-06-01')) do
+            expect(subject.list).to eq [
+                 Date.parse('2020-09-01'),
+                 Date.parse('2021-03-01'),
+                 Date.parse('2021-09-01')
+               ]
+          end
+        end
+      end
+
+      context 'starts_at is after one of the specified dates in this year' do
+        let(:starts_at) { Date.parse('2020-10-01') }
+
+        it 'returns the expected dates' do
+          Timecop.freeze(Date.parse('2020-06-01')) do
+            expect(subject.list).to eq [
+                 Date.parse('2020-09-01'),
+                 Date.parse('2021-03-01'),
+                 Date.parse('2021-09-01')
+               ]
+          end
         end
       end
     end

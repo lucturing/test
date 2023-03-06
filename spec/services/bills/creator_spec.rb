@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Bills::Creator do
+  let_it_be(:feature) { create(:user_feature, name: UserFeature::SMART_BILLS) }
   let_it_be(:account) { create(:account) }
   let_it_be(:user) { account.users.first }
   let_it_be(:cp) { create :counterparty, :ach, creator: user }
@@ -112,6 +113,19 @@ RSpec.describe Bills::Creator do
           ]
         )
       )
+    end
+
+    it 'enables the user for smart bills b/c if they can create a smart bill, they need access' do
+      expect_any_instance_of(Account).to receive(
+        :available_balance
+      ).and_return 100_00
+      expect(
+        user.user_features.map(&:name).include?(UserFeature::SMART_BILLS)
+      ).to eq false
+      creator.create
+      expect(
+        user.reload.user_features.map(&:name).include?(UserFeature::SMART_BILLS)
+      ).to eq true
     end
   end
 

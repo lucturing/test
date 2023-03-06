@@ -128,7 +128,7 @@ describe Mutations::CreateRecurringTransfer do
           expect(resp.errors).to eq [
                {
                  message:
-                   "This transfer will exceed your limit on #{expected_first_date.strftime('%B %e')}. Either edit the amount or move it to another day.",
+                   "This transfer will exceed your limit on #{expected_first_date.strftime('%B %-d')}. Either edit the amount or move it to another day.",
                  path: %w[attributes amountInCents]
                }
              ]

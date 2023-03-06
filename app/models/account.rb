@@ -212,6 +212,22 @@ class Account < ApplicationRecord
   scope :joint, -> { where(account_type: JOINT_TYPE) }
   scope :individual, -> { where(account_type: INDIVIDUAL_TYPE) }
 
+  scope :vip,
+        -> {
+          open
+            .joins(:monthly_account_snapshots)
+            .where(
+              monthly_account_snapshots: {
+                dd_payroll: true,
+                range_start: [
+                  Date.current.beginning_of_month,
+                  Date.current.beginning_of_month + 1.month
+                ]
+              }
+            )
+            .distinct
+        }
+
   ###############
   #### SETUP ####
   ###############
@@ -545,13 +561,6 @@ class Account < ApplicationRecord
 
   def setup_environment
     Accounts::EnvironmentSetup.new(account: self).process
-  end
-
-  def enable_for_migrating
-    unless miser?
-      raise FboMigration::Error.new("Account #{id} cannot be migrated")
-    end
-    users.map { |u| u.enable_feature(:fbo_migration) }
   end
 
   def update_from_tp(async: false)
