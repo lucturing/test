@@ -79,10 +79,16 @@ module ExternalAccounts
 
     def details
       return @details if @details
-      @details ||=
-        PlaidApi::Liabilities
-          .new(keyset: 'zeta')
-          .retrieve(access_token: obj.plaid_access_token)
+      begin
+        @details ||=
+          PlaidApi::Liabilities
+            .new(keyset: 'zeta')
+            .retrieve(access_token: obj.plaid_access_token)
+      rescue Plaid::ApiError => e
+        error = PlaidApi::ApiError.new(error: e)
+        obj.flag_unlinked if error.unlinked?
+        OpenStruct.new
+      end
     end
 
     def account_data

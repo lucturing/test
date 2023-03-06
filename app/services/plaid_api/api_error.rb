@@ -21,6 +21,10 @@ module PlaidApi
       )
     end
 
+    def unlinked?
+      error_code == 'ITEM_LOGIN_REQUIRED'
+    end
+
     def invalid_id?
       error_code == 'INVALID_ACCOUNT_ID'
     end
