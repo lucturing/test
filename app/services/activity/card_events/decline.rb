@@ -46,7 +46,8 @@ module Activity
           deliver_now: true,
           meta: {
             grouping: grouping,
-            alert_id: alert.id
+            alert_id: alert.id,
+            card_id: card_event.card_id
           },
           priority: 'high'
         ).create

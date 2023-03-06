@@ -83,7 +83,8 @@ RSpec.describe Activity::CardEvents::Decline do
         deliver_now: true,
         meta: {
           grouping: subject.grouping,
-          alert_id: a_kind_of(Integer)
+          alert_id: a_kind_of(Integer),
+          card_id: card.id
         },
         priority: 'high'
       ).and_return creator
