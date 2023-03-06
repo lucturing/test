@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_02_213608) do
+ActiveRecord::Schema.define(version: 2023_03_03_195100) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"

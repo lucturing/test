@@ -57,6 +57,7 @@
 #  index_users_on_cached_global_id       (cached_global_id)
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
+#  index_users_on_features               (features) USING gin
 #  index_users_on_fraud_synced_at        (fraud_synced_at)
 #  index_users_on_ivr_key_1              (ivr_key_1)
 #  index_users_on_ivr_key_2              (ivr_key_2)
