@@ -23,18 +23,20 @@ module Mutations
         unless cohort
           return(
             OpenStruct.new(
-              cohort: nil, errors: [error_response('id', 'does not exist')]
+              cohort: nil,
+              errors: [error_response('id', 'does not exist')]
             )
           )
         end
-
-        cohort.update_features(features) if features != nil # allow empty array
 
         cohort.update(active: active) if active != nil
 
         AdminLog.create(
           action: 'Mutations::Admin::EditCohort',
-          params: { id: id, features: features },
+          params: {
+            id: id,
+            features: features
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),

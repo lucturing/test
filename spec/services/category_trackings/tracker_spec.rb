@@ -14,7 +14,6 @@ RSpec.describe CategoryTrackings::Tracker do
   # let(:subject) do
   #   described_class.new(user: user, category: category, account: account)
   # end
-  # before { user.update(cohort_features: %w[category_threshold_notif]) }
   # describe '#new' do
   #   it 'requires an user and category arguments' do
   #     expect { described_class.new }.to raise_error ArgumentError

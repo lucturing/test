@@ -563,13 +563,6 @@ class Account < ApplicationRecord
     Accounts::EnvironmentSetup.new(account: self).process
   end
 
-  def enable_for_migrating
-    unless miser?
-      raise FboMigration::Error.new("Account #{id} cannot be migrated")
-    end
-    users.map { |u| u.enable_feature(:fbo_migration) }
-  end
-
   def update_from_tp(async: false)
     if async
       Accounts::UpdaterJob.perform_later(account_id: id)

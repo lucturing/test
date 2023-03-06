@@ -5,7 +5,6 @@ module Resolvers
 
       def resolve
         return [] unless current_admin
-        ::Feature.all
       end
     end
   end

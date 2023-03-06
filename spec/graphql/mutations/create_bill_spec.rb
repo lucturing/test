@@ -8,7 +8,9 @@ describe Mutations::CreateBill do
   let(:trans) { create(:tran, account: account) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-
+  let!(:bill_autopay_feature) do
+    create :user_feature, name: UserFeature::SMART_BILLS
+  end
   let(:args) do
     {
       emoji: '🌝',

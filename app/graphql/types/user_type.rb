@@ -34,7 +34,8 @@ module Types
     end
     field :features, [String], null: true
     def features
-      @object.cohort_features | @object.enabled_user_features.map(&:name)
+      # remove bill autopay after 5.3.0 mobile releases
+      @object.enabled_user_features.map(&:name) + ['bill_autopay']
     end
     field :first_name, String, null: true
     field :legal_first_name, String, null: true

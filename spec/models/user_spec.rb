@@ -5,9 +5,9 @@
 #  id                            :bigint           not null, primary key
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
+#  deprecated_features           :text             default([]), is an Array
 #  failed_login_count            :integer          default(0)
 #  failed_two_factor_code_count  :integer          default(0)
-#  features                      :text             default([]), is an Array
 #  first_name_updated_at         :datetime
 #  first_recent_failed_login_at  :datetime
 #  fraud_synced_at               :datetime
@@ -57,7 +57,6 @@
 #  index_users_on_cached_global_id       (cached_global_id)
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
-#  index_users_on_features               (features) USING gin
 #  index_users_on_fraud_synced_at        (fraud_synced_at)
 #  index_users_on_ivr_key_1              (ivr_key_1)
 #  index_users_on_ivr_key_2              (ivr_key_2)
@@ -288,7 +287,6 @@ RSpec.describe User, type: :model do
       expect(user).to receive(:set_cohort).and_call_original
       user.save
       expect(user.cohort).to eq cohort
-      expect(user.cohort_features).to eq cohort.features
     end
   end
 

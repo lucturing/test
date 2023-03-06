@@ -63,10 +63,6 @@ module Resolvers
           args[:products] = %w[liabilities]
           filters = { credit: { account_subtypes: ['credit card'] } }
 
-          if current_user.cohort_features.include?('extended_liablities')
-            filters[:loan] = { account_subtypes: %w[mortgage student] }
-          end
-
           args[:account_filters] = filters
         end
       end

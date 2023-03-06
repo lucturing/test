@@ -48,6 +48,7 @@ module Bills
     alias obj bill
 
     def create
+      backfill_smart_feature if bill.smart_reserve?
       validate_schedule
       validate_amount
       return bill if errors.present?
@@ -92,6 +93,12 @@ module Bills
           error: 'Must be a positive integer'
         }
       end
+    end
+
+    def backfill_smart_feature
+      return unless bill.smart_reserve?
+      feature = UserFeature.find_by(name: UserFeature::SMART_BILLS)
+      bill.account.users.map { |user| feature&.enable_for(user: user) }
     end
   end
 end
