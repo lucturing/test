@@ -126,7 +126,7 @@ module Mutations
                 args[:mailing_street_address_2] ||
                   args[:mailing_street_address2],
               mailing_zipcode: args[:mailing_zipcode],
-              skip_address_verify: args[:skip_address_verify],
+              skip_address_verify: true,
               ssn_last_4: args[:ssn]&.to_s&.last(4),
               ssn_token:
                 (TokenId::Ssn.tokenize(args[:ssn]) if args[:ssn].present?)
