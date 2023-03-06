@@ -106,7 +106,7 @@ module ExternalAccounts
 
     def data
       @data ||=
-        (details.liabilities.credit || []).select do |a|
+        (details&.liabilities&.credit || []).select do |a|
           a.account_id == obj.plaid_id
         end.first
     end
