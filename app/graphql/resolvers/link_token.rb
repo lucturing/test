@@ -67,7 +67,17 @@ module Resolvers
         end
       end
 
-      response = client.link_token_create(args)
+      response =
+        begin
+          client.link_token_create(args)
+        rescue Plaid::ApiError => error
+          e = PlaidApi::ApiError.new(error: e)
+          if e.item_removed?
+            return OpenStruct.new
+          else
+            raise error
+          end
+        end
       LinkLog.create(
         data: response,
         source: 'Resolvers::LinkToken',
