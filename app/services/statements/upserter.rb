@@ -21,13 +21,13 @@ module Statements
     end
 
     def process
-      return false if account.closed?
+      return nil if account.closed?
       if Statement.exists?(
            account: account,
            date: statement_date,
            scope: 'monthly_statement'
          )
-        return false
+        return nil
       end
       write_temp_file
       response = uploader.process
@@ -40,6 +40,8 @@ module Statements
             url: file_name,
             name: statement_date.strftime('%b - %Y')
           )
+      else
+        nil
       end
     end
 

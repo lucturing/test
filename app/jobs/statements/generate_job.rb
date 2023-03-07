@@ -24,9 +24,22 @@ module Statements
                 skip_notifications: skip_notifications
               ).process
           end
-
+        date = Date.parse("#{year}-#{month}-01")
         team.members.each do |user|
-          Statements::Notifier.new(user: user).process
+          ikey =
+            begin
+              IdempotencyKey.create(
+                key:
+                  "#{self.class.name}.#{date.strftime('%Y-%m-%d')}.#{user.id}",
+                location: self.class.name
+              )
+            rescue ActiveRecord::RecordNotUnique
+              nil
+            end
+
+          if ikey&.persisted?
+            AccountMailer.monthly_statement(user: user, date: date).deliver
+          end
         end
       else
         Statement.enqueue_all_account_monthly_statements(

@@ -18,7 +18,7 @@ RSpec.describe Statements::GenerateJob, type: :job do
     before { allow_any_instance_of(Statements::Upserter).to receive(:process) }
     it 'triggers the upserter' do
       month = 1.month.ago.month
-      year = 1.year.ago.year
+      year = 1.month.ago.year
       team = create(:team)
       account = create(:account, team: team)
 
@@ -39,8 +39,8 @@ RSpec.describe Statements::GenerateJob, type: :job do
         .and_call_original
 
       account.users.each do |user|
-        expect(Statements::Notifier).to receive(:new)
-          .with(user: user)
+        expect(AccountMailer).to receive(:monthly_statement)
+          .with(user: user, date: 1.month.ago.beginning_of_month.to_date)
           .and_call_original
       end
 
