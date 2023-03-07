@@ -9,11 +9,11 @@ accounts =
           .distinct(:account_id)
           .pluck(:account_id)
     )
-    .includes(:users)
+    .includes(:team)
 ct = accounts.count
 idx = 0
 accounts.find_each do |account|
   idx += 1
   puts "Updating #{idx} / #{ct}"
-  account.users.map { |user| feature.enable_for(owner: user) }
+  feature.enable_for(owner: account.team)
 end
