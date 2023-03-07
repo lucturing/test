@@ -30,7 +30,7 @@ module Mutations
         unless current_admin
           return(
             OpenStruct.new(
-              account: ::Account.none,
+              user: nil,
               errors: [error_response('admin', 'must be signed in')]
             )
           )
@@ -61,9 +61,9 @@ module Mutations
         end
 
         if enabled
-          user_feature.enable_for(user: user)
+          user_feature.enable_for(owner: user)
         else
-          user_feature.disable_for(user: user)
+          user_feature.disable_for(owner: user)
         end
         OpenStruct.new(user: user.reload, errors: [])
       end

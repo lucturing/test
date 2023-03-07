@@ -167,6 +167,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::EditEnabledBankFeatures
   field :admin_edit_enabled_user_feature,
         mutation: Mutations::Admin::EditEnabledUserFeature
+  field :admin_edit_enabled_team_feature,
+        mutation: Mutations::Admin::EditEnabledTeamFeature
   field :admin_edit_info_change_request,
         mutation: Mutations::Admin::EditInfoChangeRequest
   field :admin_edit_partner_offer, mutation: Mutations::Admin::EditPartnerOffer

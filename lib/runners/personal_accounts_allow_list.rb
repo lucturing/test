@@ -22,8 +22,8 @@ begin
   results =
     user_ids.map do |id|
       user = User.find(id)
-      feature.enable_for(user: user)
-      "#{id},#{feature.enabled_for?(user: user) ? 'Success' : 'Failure'}"
+      feature.enable_for(owner: user)
+      "#{id},#{feature.enabled_for?(owner: user) ? 'Success' : 'Failure'}"
     rescue StandardError => e
       "#{id},#{e}"
     end

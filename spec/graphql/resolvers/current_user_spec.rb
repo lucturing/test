@@ -151,9 +151,9 @@ describe Resolvers::CurrentUser do
     context 'with user-level features' do
       let!(:user_feature) { create :user_feature }
       let!(:user_feature_access) do
-        create :user_feature_access,
-               user_feature: user_feature,
-               user: user,
+        create :feature_access,
+               feature: user_feature,
+               owner: user,
                activated_at: Time.current
       end
 

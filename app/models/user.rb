@@ -57,7 +57,6 @@
 #  index_users_on_cached_global_id       (cached_global_id)
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
-#  index_users_on_features               (features) USING gin
 #  index_users_on_fraud_synced_at        (fraud_synced_at)
 #  index_users_on_ivr_key_1              (ivr_key_1)
 #  index_users_on_ivr_key_2              (ivr_key_2)
@@ -146,14 +145,15 @@ class User < ApplicationRecord
   has_many :risk_datum, as: :source
   has_many :link_logs
   has_many :monitoring_enrollments
-  has_many :user_feature_accesses
-  has_many :user_features, through: :user_feature_accesses
-  has_many :enabled_user_feature_accesses,
+  has_many :feature_accesses, as: :owner
+  has_many :features, through: :feature_accesses
+  has_many :enabled_feature_accesses,
            -> { enabled },
-           class_name: UserFeatureAccess.name
-  has_many :enabled_user_features,
-           through: :enabled_user_feature_accesses,
-           source: :user_feature
+           class_name: FeatureAccess.name,
+           as: :owner
+  has_many :enabled_features,
+           through: :enabled_feature_accesses,
+           source: :feature
   has_many :app_review_requests
   has_many :tax_filings
 

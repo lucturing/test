@@ -21,29 +21,24 @@ RSpec.describe Mailers::PersonalAccountClaimReminderJob, type: :job do
     let!(:no_account_granted_5_days_ago) do
       create(:user).tap do |u|
         create(
-          :user_feature_access,
-          user: u,
-          user_feature: feature,
+          :feature_access,
+          owner: u,
+          feature: feature,
           activated_at: 5.days.ago
         )
       end
     end
     let!(:no_account_no_access) do
       create(:user).tap do |u|
-        create(
-          :user_feature_access,
-          user: u,
-          user_feature: feature,
-          activated_at: nil
-        )
+        create(:feature_access, owner: u, feature: feature, activated_at: nil)
       end
     end
     let!(:no_account_granted_2_days_ago) do
       create(:user).tap do |u|
         create(
-          :user_feature_access,
-          user: u,
-          user_feature: feature,
+          :feature_access,
+          owner: u,
+          feature: feature,
           activated_at: 2.days.ago
         )
       end
@@ -52,9 +47,9 @@ RSpec.describe Mailers::PersonalAccountClaimReminderJob, type: :job do
       create(:user).tap do |u|
         create(:account, :individual, owners: [u])
         create(
-          :user_feature_access,
-          user: u,
-          user_feature: feature,
+          :feature_access,
+          owner: u,
+          feature: feature,
           activated_at: 5.days.ago
         )
       end

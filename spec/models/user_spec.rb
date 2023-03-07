@@ -74,8 +74,8 @@ RSpec.describe User, type: :model do
 
   describe 'associations' do
     subject { create :user }
-    it { should have_many(:user_features) }
-    it { should have_many(:enabled_user_features) }
+    it { should have_many(:features) }
+    it { should have_many(:enabled_features) }
 
     describe 'active_referral_links' do
       let!(:link) { create :referral_link, owner: user }

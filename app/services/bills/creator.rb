@@ -97,8 +97,8 @@ module Bills
 
     def backfill_smart_feature
       return unless bill.smart_reserve?
-      feature = UserFeature.find_by(name: UserFeature::SMART_BILLS)
-      bill.account.users.map { |user| feature&.enable_for(user: user) }
+      feature = TeamFeature.find_by(name: TeamFeature::SMART_BILLS)
+      feature&.enable_for(owner: bill.account.team)
     end
   end
 end

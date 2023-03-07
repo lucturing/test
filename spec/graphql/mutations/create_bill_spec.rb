@@ -9,7 +9,7 @@ describe Mutations::CreateBill do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let!(:bill_autopay_feature) do
-    create :user_feature, name: UserFeature::SMART_BILLS
+    create :team_feature, name: TeamFeature::SMART_BILLS
   end
   let(:args) do
     {

@@ -20,7 +20,7 @@ describe Mutations::Admin::EditEnabledUserFeature do
       it 'returns an error response' do
         ctx.update(current_admin: nil)
         expect(resolve).to eq OpenStruct.new(
-             account: ::Account.none,
+             user: nil,
              errors: [path: %w[attributes admin], message: 'must be signed in']
            )
       end
@@ -28,13 +28,11 @@ describe Mutations::Admin::EditEnabledUserFeature do
 
     context 'with an authenticated admin' do
       it 'enables the user feature' do
-        expect(user.enabled_user_features).to be_empty
+        expect(user.enabled_features).to be_empty
 
         resolve
 
-        expect(
-          user.reload.enabled_user_features
-        ).to contain_exactly user_feature
+        expect(user.reload.enabled_features).to contain_exactly user_feature
       end
     end
   end

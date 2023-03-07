@@ -34,7 +34,7 @@ module Types
     end
     field :features, [String], null: true
     def features
-      @object.enabled_user_features.map(&:name)
+      @object.enabled_features.map(&:name)
     end
     field :first_name, String, null: true
     field :legal_first_name, String, null: true

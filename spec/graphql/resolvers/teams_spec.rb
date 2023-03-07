@@ -2,6 +2,8 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Teams do
+  let!(:bills_feature) { create :team_feature, name: TeamFeature::SMART_BILLS }
+
   describe '#resolve' do
     let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -83,12 +85,15 @@ describe Resolvers::Teams do
               status
             }
           }
+          features
           bankClient
         }
       }
       GRAPHQL
 
     let(:response) { query(query_string, variables: {}, context: ctx) }
+
+    before { bills_feature.enable_for(owner: team) }
 
     it 'should return the expected response for a scheduled payment' do
       teams = response.data['teams']
@@ -110,7 +115,8 @@ describe Resolvers::Teams do
               { 'status' => 'active' }
             ]
           }
-        ]
+        ],
+        'features' => ['smart_bills']
       }
       team2 = {
         'id' => limited_team.id.to_s,
@@ -121,7 +127,8 @@ describe Resolvers::Teams do
         'members' => [{ 'firstName' => user.first_name }],
         'accounts' => [
           { 'id' => limited_team.accounts.first.id.to_s, 'physicalCards' => [] }
-        ]
+        ],
+        'features' => []
       }
 
       expect(teams).to match_array([team1, team2])

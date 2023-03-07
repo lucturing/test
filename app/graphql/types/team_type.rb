@@ -7,6 +7,10 @@ module Types
     field :accounts, [Types::AccountType], null: true
     field :avatar, Types::AssetType, null: true
     field :group_type, String, null: true
+    field :features, [String], null: true
+    def features
+      @object.enabled_features.map(&:name)
+    end
 
     def accounts
       @object.accounts.open

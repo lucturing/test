@@ -1,4 +1,4 @@
-feature = UserFeature.find_by(name: UserFeature::SMART_BILLS)
+feature = TeamFeature.find_by(name: TeamFeature::SMART_BILLS)
 accounts =
   Account
     .where(
@@ -15,5 +15,5 @@ idx = 0
 accounts.find_each do |account|
   idx += 1
   puts "Updating #{idx} / #{ct}"
-  account.users.map { |user| feature.enable_for(user: user) }
+  account.users.map { |user| feature.enable_for(owner: user) }
 end

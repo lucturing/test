@@ -42,6 +42,16 @@ class Team < ApplicationRecord
 
   has_many :categories
 
+  has_many :feature_accesses, as: :owner
+  has_many :features, through: :feature_accesses
+  has_many :enabled_feature_accesses,
+           -> { enabled },
+           class_name: FeatureAccess.name,
+           as: :owner
+  has_many :enabled_features,
+           through: :enabled_feature_accesses,
+           source: :feature
+
   after_save :instrument_update
   after_save :update_user_trackers
   after_create :generate_categories

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_03_195100) do
+ActiveRecord::Schema.define(version: 2023_03_06_220412) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -705,10 +705,10 @@ ActiveRecord::Schema.define(version: 2023_03_03_195100) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.boolean "eligible_joint", default: false
-    t.boolean "eligible_individual", default: false
     t.string "primary_color"
     t.string "secondary_color"
+    t.boolean "eligible_joint", default: false
+    t.boolean "eligible_individual", default: false
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1249,7 +1249,6 @@ ActiveRecord::Schema.define(version: 2023_03_03_195100) do
     t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"
     t.index ["linked"], name: "index_external_accounts_on_linked"
     t.index ["plaid_access_token"], name: "index_external_accounts_on_plaid_access_token"
-    t.index ["plaid_id"], name: "index_external_accounts_on_plaid_id"
     t.index ["plaid_webhook_id"], name: "index_external_accounts_on_plaid_webhook_id"
   end
 
@@ -1327,6 +1326,30 @@ ActiveRecord::Schema.define(version: 2023_03_03_195100) do
     t.datetime "completed_at"
     t.string "status", default: "unstarted", null: false
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
+  end
+
+  create_table "feature_accesses", force: :cascade do |t|
+    t.bigint "owner_id", null: false
+    t.bigint "feature_id", null: false
+    t.datetime "activated_at"
+    t.bigint "admin_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "owner_type", default: "User", null: false
+    t.index ["admin_id"], name: "index_feature_accesses_on_admin_id"
+    t.index ["feature_id"], name: "index_feature_accesses_on_feature_id"
+    t.index ["owner_id", "feature_id"], name: "index_feature_accesses_on_owner_id_and_feature_id", unique: true
+    t.index ["owner_id", "owner_type"], name: "index_feature_accesses_on_owner_id_and_owner_type"
+    t.index ["owner_id"], name: "index_feature_accesses_on_owner_id"
+  end
+
+  create_table "features", force: :cascade do |t|
+    t.string "name"
+    t.string "description"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "type", default: "UserFeature", null: false
+    t.index ["name"], name: "index_features_on_name", unique: true
   end
 
   create_table "idempotency_keys", force: :cascade do |t|
@@ -2557,27 +2580,6 @@ ActiveRecord::Schema.define(version: 2023_03_03_195100) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
-  create_table "user_feature_accesses", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.bigint "user_feature_id", null: false
-    t.datetime "activated_at"
-    t.bigint "admin_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["admin_id"], name: "index_user_feature_accesses_on_admin_id"
-    t.index ["user_feature_id"], name: "index_user_feature_accesses_on_user_feature_id"
-    t.index ["user_id", "user_feature_id"], name: "index_user_feature_accesses_on_user_id_and_user_feature_id", unique: true
-    t.index ["user_id"], name: "index_user_feature_accesses_on_user_id"
-  end
-
-  create_table "user_features", force: :cascade do |t|
-    t.string "name"
-    t.string "description"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["name"], name: "index_user_features_on_name", unique: true
-  end
-
   create_table "user_risk_scores", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "phone_number_score", default: 0, null: false
@@ -2714,14 +2716,13 @@ ActiveRecord::Schema.define(version: 2023_03_03_195100) do
 
   add_foreign_key "account_teams", "accounts"
   add_foreign_key "account_teams", "teams"
+  add_foreign_key "feature_accesses", "features"
   add_foreign_key "monitoring_enrollments", "users"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "tax_filings", "users"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
-  add_foreign_key "user_feature_accesses", "user_features"
-  add_foreign_key "user_feature_accesses", "users"
 
   create_view "bill_history_items", sql_definition: <<-SQL
       SELECT b.id AS bill_id,
