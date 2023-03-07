@@ -78,7 +78,7 @@ module CardEvents
       @merchant ||=
         Merchants::Upserter.new(
           name: merchant_data.name,
-          external_id: merchant_data.mid,
+          external_id: merchant_data.mid || card_event.external_id,
           mcc: merchant_data.mcc,
           address: merchant_data.address
         ).process
