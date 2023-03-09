@@ -9,7 +9,7 @@ module Accounts
 
     def item
       @item ||=
-        RecurringStreamItem.find_or_initialize_by(
+        RecurringItemStream.find_or_initialize_by(
           source: account,
           stream_id: stream_id
         )
@@ -21,7 +21,7 @@ module Accounts
           item.update(params)
         rescue ActiveRecord::RecordNotUnique
           @item =
-            RecurringStreamItem.find_or_initialize_by(
+            RecurringItemStream.find_or_initialize_by(
               source: account,
               stream_id: stream_id
             )

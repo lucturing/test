@@ -800,4 +800,13 @@ class Account < ApplicationRecord
       end
     end
   end
+
+  def sync_recurring_item_streams
+    Accounts::RecurringIdentifier
+      .new(account: a)
+      .possible_bills
+      .map do |data|
+        Accounts::RecurringStreamUpserter.new(account: a, data: data).process
+      end
+  end
 end
