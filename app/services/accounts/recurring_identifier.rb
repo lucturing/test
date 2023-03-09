@@ -24,7 +24,7 @@ module Accounts
       possible_bills = []
       clean_name_distribution.map do |key, v|
         bill_category_inclusion = []
-        v[:transactions].map do |cat|
+        v[:transactions].map do |t|
           bill_category_inclusion <<
             (
               WHITELIST_CATEGORIES.include?(t.category.name) ||
