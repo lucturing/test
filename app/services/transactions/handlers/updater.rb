@@ -84,7 +84,16 @@ module Transactions
         update_params = update_params.except(:name) if dont_name_change
 
         update_params[:owner_id] = owner_id if tx.owner_id.blank?
-
+        if tx.card_events.present?
+          update_params[:network_recurring_flagged] =
+            tx
+              .card_events
+              .map(&:raw_card_event)
+              .map do |ce|
+                ce.raw_response.dig('networkdata', 'pos', 'is_recurring')
+              end
+              .include?(true) || false
+        end
         tx.update(update_params)
 
         if run_transfer_disbursements

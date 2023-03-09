@@ -358,4 +358,11 @@ class Tran < ApplicationRecord
   def update_tp_data
     Transactions::TpUpdaterJob.perform_later(id: id) if interest
   end
+
+  def card_events_flagged_recurring?
+    card_events
+      .map(&:raw_card_event)
+      .map { |ce| ce.raw_response.dig('networkdata', 'pos', 'is_recurring') }
+      .include?(true) || false
+  end
 end

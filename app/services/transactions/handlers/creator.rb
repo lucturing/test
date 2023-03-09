@@ -27,6 +27,12 @@ module Transactions
         return false if create_params[:amount_in_cents] == 0
         @tx = Tran.create(create_params)
 
+        if tx.card_events.present?
+          tx.update(
+            network_recurring_flagged: tx.card_events_flagged_recurring?
+          )
+        end
+
         post_process if tx&.persisted?
         tx
       end

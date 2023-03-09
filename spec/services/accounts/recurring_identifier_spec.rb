@@ -14,7 +14,9 @@ RSpec.describe Accounts::RecurringIdentifier do
       account: account,
       category_id: category.id,
       name: 'pickles',
-      display_date: 1.month.ago
+      display_date: 1.month.ago,
+      tp_id: SecureRandom.hex,
+      amount_in_cents: -200
     )
   end
 
@@ -24,7 +26,9 @@ RSpec.describe Accounts::RecurringIdentifier do
       account: account,
       category_id: category.id,
       name: 'pickles',
-      display_date: 1.month.ago
+      display_date: 1.month.ago,
+      tp_id: SecureRandom.hex,
+      amount_in_cents: -200
     )
   end
 
@@ -34,7 +38,9 @@ RSpec.describe Accounts::RecurringIdentifier do
       account: account,
       category_id: category.id,
       name: 'pickles',
-      display_date: 1.month.ago
+      display_date: 1.month.ago,
+      tp_id: SecureRandom.hex,
+      amount_in_cents: -200
     )
   end
 
@@ -44,7 +50,9 @@ RSpec.describe Accounts::RecurringIdentifier do
       account: account,
       category_id: category.id,
       name: 'baconcandy',
-      display_date: 1.month.ago
+      display_date: 1.month.ago,
+      tp_id: SecureRandom.hex,
+      amount_in_cents: -200
     )
   end
 
