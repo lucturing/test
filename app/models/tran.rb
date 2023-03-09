@@ -362,6 +362,7 @@ class Tran < ApplicationRecord
   def card_events_flagged_recurring?
     card_events
       .map(&:raw_card_event)
+      .compact
       .map { |ce| ce.raw_response.dig('networkdata', 'pos', 'is_recurring') }
       .include?(true) || false
   end

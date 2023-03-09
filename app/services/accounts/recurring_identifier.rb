@@ -28,7 +28,8 @@ module Accounts
           bill_category_inclusion <<
             (
               WHITELIST_CATEGORIES.include?(t.category.name) ||
-                WHITELIST_CATEGORIES.include?(t.original_category)
+                WHITELIST_CATEGORIES.include?(t.original_category) ||
+                t.network_recurring_flagged
             )
         end
         ct = bill_category_inclusion.select { |val| val == true }.length
