@@ -6,6 +6,7 @@ describe Resolvers::Recommendations do
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:team) { create :team, members: account.users, accounts: [account] }
+  let!(:feature) { create :user_feature, :affirm }
 
   let(:context) { { current_user: user } }
 
@@ -132,6 +133,7 @@ describe Resolvers::Recommendations do
         before { stub_const('Recommendation::LOVE_NOTE_APP_VERSION', '5.0.0') }
 
         it 'should return the expected response' do
+          feature.enable_for(owner: user)
           recos = response.data.dig('recommendations')
           expect(recos).to contain_exactly(
             affirm,
@@ -140,6 +142,11 @@ describe Resolvers::Recommendations do
             sync,
             setup
           )
+        end
+
+        it 'doesnt return Affirm reco if user does not have feature' do
+          recos = response.data.dig('recommendations')
+          expect(recos).to contain_exactly(dd_tier, love_note, sync, setup)
         end
 
         it 'doesnt return Affirm reco if user has opted in' do

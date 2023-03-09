@@ -13,8 +13,8 @@ begin
     User
       .joins(:waitlists)
       .where(waitlists: { id: 4 })
-      .left_joins(:user_feature_accesses)
-      .where(user_feature_accesses: { activated_at: nil })
+      .left_joins(:feature_accesses)
+      .where(feature_accesses: { activated_at: nil })
       .pluck(:id)
 end
 

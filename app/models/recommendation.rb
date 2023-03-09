@@ -71,6 +71,9 @@ class Recommendation
     end
 
     def should_show_affirm?(user:, app_version:)
+      required_feature = UserFeature.affirm.first
+      return unless required_feature&.enabled_for?(owner: user)
+
       Users::AppVersionGate.new(
         required_version: Affirm::Status::MINIMUM_APP_VERSION,
         user_version: app_version
