@@ -13,10 +13,10 @@
 #
 # Indexes
 #
+#  feature-access-uniq                                (owner_id,owner_type,feature_id) UNIQUE
 #  index_feature_accesses_on_admin_id                 (admin_id)
 #  index_feature_accesses_on_feature_id               (feature_id)
 #  index_feature_accesses_on_owner_id                 (owner_id)
-#  index_feature_accesses_on_owner_id_and_feature_id  (owner_id,feature_id) UNIQUE
 #  index_feature_accesses_on_owner_id_and_owner_type  (owner_id,owner_type)
 #
 # Foreign Keys

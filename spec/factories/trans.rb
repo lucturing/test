@@ -23,6 +23,7 @@
 #  merchant_location            :string
 #  name                         :string           not null
 #  name_is_stable               :boolean          default(FALSE)
+#  network_recurring_flagged    :boolean          default(FALSE), not null
 #  occurred_at                  :datetime
 #  original_category            :string           default("other expense"), not null
 #  original_description         :string

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_08_204121) do
+ActiveRecord::Schema.define(version: 2023_03_09_221502) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -705,10 +705,10 @@ ActiveRecord::Schema.define(version: 2023_03_08_204121) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.string "primary_color"
-    t.string "secondary_color"
     t.boolean "eligible_joint", default: false
     t.boolean "eligible_individual", default: false
+    t.string "primary_color"
+    t.string "secondary_color"
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1250,6 +1250,7 @@ ActiveRecord::Schema.define(version: 2023_03_08_204121) do
     t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"
     t.index ["linked"], name: "index_external_accounts_on_linked"
     t.index ["plaid_access_token"], name: "index_external_accounts_on_plaid_access_token"
+    t.index ["plaid_id"], name: "index_external_accounts_on_plaid_id"
     t.index ["plaid_webhook_id"], name: "index_external_accounts_on_plaid_webhook_id"
   end
 
@@ -1339,7 +1340,7 @@ ActiveRecord::Schema.define(version: 2023_03_08_204121) do
     t.string "owner_type", default: "User", null: false
     t.index ["admin_id"], name: "index_feature_accesses_on_admin_id"
     t.index ["feature_id"], name: "index_feature_accesses_on_feature_id"
-    t.index ["owner_id", "feature_id"], name: "index_feature_accesses_on_owner_id_and_feature_id", unique: true
+    t.index ["owner_id", "owner_type", "feature_id"], name: "feature-access-uniq", unique: true
     t.index ["owner_id", "owner_type"], name: "index_feature_accesses_on_owner_id_and_owner_type"
     t.index ["owner_id"], name: "index_feature_accesses_on_owner_id"
   end
@@ -2460,6 +2461,7 @@ ActiveRecord::Schema.define(version: 2023_03_08_204121) do
     t.string "tp_card_id"
     t.boolean "zeta_ownership", default: false, null: false
     t.boolean "name_is_stable", default: false
+    t.boolean "network_recurring_flagged", default: false, null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
