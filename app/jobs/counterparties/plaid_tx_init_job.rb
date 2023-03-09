@@ -14,7 +14,7 @@ module Counterparties
         )
     rescue Plaid::ApiError => e
       error = PlaidApi::ApiError.new(error: e)
-      if error.not_ready? || error.product_not_supported?
+      if error.not_ready? || error.product_not_supported? || error.invalid_id?
         return true
       else
         raise e
