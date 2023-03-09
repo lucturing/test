@@ -72,9 +72,11 @@ module Accounts
 
     def transactions
       @transactions ||=
-        account.trans.real.not_hold.where(
+        account.trans.real.not_hold.debit.where(
           display_date:
-            3.months.ago.beginning_of_month..Time.current.beginning_of_month
+            3.months.ago.beginning_of_month..Time.current.beginning_of_month,
+          transfer_id: nil,
+          check_deposit_id: nil
         )
     end
   end
