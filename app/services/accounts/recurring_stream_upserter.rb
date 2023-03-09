@@ -1,0 +1,55 @@
+module Accounts
+  class RecurringStreamUpserter
+    attr_reader :account, :data
+
+    def initialize(account:, data:)
+      @data = OpenStruct.new(data)
+      @account = account
+    end
+
+    def item
+      @item ||=
+        RecurringStreamItem.find_or_initialize_by(
+          source: account,
+          stream_id: stream_id
+        )
+    end
+
+    def process
+      RedisMutex.with_lock("account.recurring_stream_upserter.#{account.id}") do
+        begin
+          item.update(params)
+        rescue ActiveRecord::RecordNotUnique
+          @item =
+            RecurringStreamItem.find_or_initialize_by(
+              source: account,
+              stream_id: stream_id
+            )
+          item.update(params)
+        end
+      end
+    rescue RedisMutex::LockError
+      return nil
+    end
+
+    # right now this limits to 1 stream per vendor per account.
+    def stream_id
+      "#{account.id}-#{data.merchant_name.parameterized}"
+    end
+
+    def params
+      {
+        average_amount_in_cents: data.average_amount_in_cents,
+        category: data.category,
+        description: data.description,
+        first_date: data.first_date,
+        frequency: data.frequency,
+        is_active: data.is_active,
+        last_amount_in_cents: data.last_amount_in_cents,
+        last_date: data.last_date,
+        merchant_name: data.merchant_name,
+        status: data.status
+      }
+    end
+  end
+end

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Transactions::RecurringIdentifier do
+RSpec.describe Accounts::RecurringIdentifier do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
 

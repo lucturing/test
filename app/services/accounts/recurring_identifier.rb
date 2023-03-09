@@ -1,0 +1,84 @@
+module Accounts
+  class RecurringIdentifier
+    attr_reader :account
+
+    # WHITELIST_CATEGORIES = [
+    #   'rent/mortgage',
+    #   'insurance',
+    #   'loan payment',
+    #   'utilities'
+    # ]
+
+    def initialize(account:)
+      @account = account
+    end
+
+    def process
+      possible_bills.map do |item|
+        RecurringStreamUpserter.new(data: item).process
+      end
+    end
+
+    def possible_bills
+      possible_bills = []
+      frequency_matched_distribution.map do |key, v|
+        # bill_category_inclusion = []
+        # v[:transactions]
+        #   .collect { |t| t.category.name }
+        #   .map do |cat|
+        #     bill_category_inclusion << WHITELIST_CATEGORIES.include?(cat)
+        #   end
+
+        if v[:transactions].select { |val| val == true }.length >= 2
+          # atleast 2 times it was a bill
+          sorted = v[:transactions].sort_by { |t| t.display_date }
+          first = sorted.first
+          last = sorted.last
+          possible_bills << {
+            last_date: last.occurred_at.to_date,
+            last_amount_in_cents: last.amount_in_cents,
+            merchant_name: last.name,
+            status: 'ACTIVE',
+            frequency: 'MONTHLY',
+            is_active: true,
+            first_date: first.occurred_at,
+            description: last.description,
+            category: last.category.name,
+            average_amount_in_cents:
+              (sorted.sum(:amount_in_cents).to_f / sorted.count).round
+          }
+        end
+      end
+      possible_bills
+    end
+
+    def frequency_matched_distribution
+      clean_name_distribution.reject { |k, v| v[:count] < 3 }
+    end
+
+    def clean_name_distribution
+      if !@distribution
+        @distribution = Hash.new(0)
+        transactions.each do |transaction|
+          key = transaction.name
+          if @distribution.has_key?(key)
+            @distribution[key][:count] += 1
+            @distribution[key][:transactions] << transaction
+          else
+            @distribution[key] = { count: 1, transactions: [transaction] }
+          end
+        end
+        @distribution = @distribution.sort_by { |k, v| v[:count] }.reverse.to_h
+      end
+      @distribution
+    end
+
+    def transactions
+      @transactions ||=
+        account.trans.real.not_hold.where(
+          display_date:
+            3.months.ago.beginning_of_month..Time.current.beginning_of_month
+        )
+    end
+  end
+end
