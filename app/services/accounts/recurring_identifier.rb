@@ -28,8 +28,8 @@ module Accounts
         #   .map do |cat|
         #     bill_category_inclusion << WHITELIST_CATEGORIES.include?(cat)
         #   end
-
-        if v[:transactions].select { |val| val == true }.length >= 2
+        tx_count = v[:transactions].count
+        if tx_count >= 2 && tx_count <= 4
           # atleast 2 times it was a bill
           sorted = v[:transactions].sort_by { |t| t.display_date }
           first = sorted.first
