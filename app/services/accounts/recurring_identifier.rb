@@ -31,8 +31,8 @@ module Accounts
                 WHITELIST_CATEGORIES.include?(t.original_category)
             )
         end
-        tx_count = v[:transactions].count
-        if tx_count >= 2 && tx_count <= 4
+        ct = bill_category_inclusion.select { |val| val == true }.length
+        if ct >= 2 && ct <= 4
           # atleast 2 times it was a bill
           sorted = v[:transactions].sort_by { |t| t.display_date }
           first = sorted.first
