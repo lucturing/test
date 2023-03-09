@@ -24,11 +24,13 @@ module Accounts
       possible_bills = []
       clean_name_distribution.map do |key, v|
         bill_category_inclusion = []
-        v[:transactions]
-          .collect { |t| t.category.name }
-          .map do |cat|
-            bill_category_inclusion << WHITELIST_CATEGORIES.include?(cat)
-          end
+        v[:transactions].map do |cat|
+          bill_category_inclusion <<
+            (
+              WHITELIST_CATEGORIES.include?(t.category.name) ||
+                WHITELIST_CATEGORIES.include?(t.original_category)
+            )
+        end
         tx_count = v[:transactions].count
         if tx_count >= 2 && tx_count <= 4
           # atleast 2 times it was a bill
@@ -38,7 +40,7 @@ module Accounts
           possible_bills <<
             OpenStruct.new(
               last_date: last.occurred_at.to_date,
-              last_amount_in_cents: last.amount_in_cents,
+              last_amount_in_cents: last.amount_in_cents.abs,
               merchant_name: last.name,
               status: 'ACTIVE',
               frequency: 'MONTHLY',
@@ -47,7 +49,7 @@ module Accounts
               description: last.description,
               category: last.category.name,
               average_amount_in_cents:
-                (sorted.sum(&:amount_in_cents).to_f / sorted.count).round
+                (sorted.sum(&:amount_in_cents).to_f / sorted.count).round.abs
             )
         end
       end
