@@ -1,0 +1,79 @@
+class BillSuggestion
+  attr_reader :item
+
+  delegate :id, to: :item
+
+  def initialize(plaid_recurring_stream:)
+    @item = plaid_recurring_stream
+  end
+
+  def day_one
+    starts_on.day
+  end
+
+  def day_two
+    second_starts_on&.day
+  end
+
+  def month_one
+    starts_on.month
+  end
+
+  def month_two
+    second_starts_on&.month
+  end
+
+  def last_date
+    item.last_date || 1.day.from_now.to_date
+  end
+
+  def starts_on
+    modified = last_date
+    modified += modifier while modified < Date.today
+    modified
+  end
+
+  def second_starts_on
+    return nil unless frequency == 'semi_monthly'
+
+    # arbitrarily using 2 weeks just to space it from starts_on, we dont
+    # get a date thats not the last date to use to figure out the proper
+    # spacing between first and second dates.
+    starts_on + 2.weeks
+  end
+
+  def category
+    'custom'
+  end
+
+  def frequency
+    case item.frequency
+    when 'WEEKLY'
+      'weekly'
+    when 'BIWEEKLY'
+      'every_other_week'
+    when 'SEMI_MONTHLY'
+      'semi_monthly'
+    when 'MONTHLY'
+      'monthly'
+    when 'ANNUALLY'
+      'yearly'
+    else
+      'monthly'
+    end
+  end
+
+  def name
+    item.merchant_name || item.description
+  end
+
+  def amount_in_cents
+    item.last_amount_in_cents || item.average_amount_in_cents
+  end
+
+  private
+
+  def modifier
+    RecurringSchedule.new(obj: OpenStruct.new(frequency: frequency)).modifier
+  end
+end

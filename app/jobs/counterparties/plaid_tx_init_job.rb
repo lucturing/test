@@ -1,0 +1,24 @@
+module Counterparties
+  class PlaidTxInitJob < ActiveJob::Base
+    queue_as :urgent
+
+    def perform(id:)
+      cp = Counterparty.find_by(id: id)
+      PlaidApi::Transactions
+        .new(keyset: cp.plaid_client)
+        .get(
+          access_token: cp.plaid_access_token,
+          account_id: cp.plaid_account_id,
+          to: Date.today,
+          from: 1.month.ago #arbitrary
+        )
+    rescue Plaid::ApiError => e
+      error = PlaidApi::ApiError.new(error: e)
+      if error.not_ready?
+        return true
+      else
+        raise e
+      end
+    end
+  end
+end

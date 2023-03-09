@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_06_220412) do
+ActiveRecord::Schema.define(version: 2023_03_08_204121) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -992,6 +992,7 @@ ActiveRecord::Schema.define(version: 2023_03_06_220412) do
     t.string "risk_score"
     t.integer "risk_overrider_id"
     t.datetime "risk_updated_at"
+    t.datetime "plaid_historical_update_completed_at"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -1956,6 +1957,31 @@ ActiveRecord::Schema.define(version: 2023_03_06_220412) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["card_event_id"], name: "index_raw_card_events_on_card_event_id", unique: true
+  end
+
+  create_table "recurring_item_streams", force: :cascade do |t|
+    t.string "source_type", null: false
+    t.integer "source_id", null: false
+    t.string "account_id"
+    t.string "stream_id", null: false
+    t.text "category", default: [], null: false, array: true
+    t.integer "category_id"
+    t.string "description", null: false
+    t.string "merchant_name", null: false
+    t.date "first_date"
+    t.date "last_date"
+    t.string "frequency"
+    t.text "transaction_ids", default: [], null: false, array: true
+    t.integer "average_amount_in_cents"
+    t.integer "last_amount_in_cents"
+    t.boolean "is_active", default: true, null: false
+    t.string "status"
+    t.string "personal_finance_primary_category"
+    t.string "personal_finance_detailed_category"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source_type", "source_id"], name: "index_recurring_item_streams_on_source_type_and_source_id"
+    t.index ["stream_id"], name: "index_recurring_item_streams_on_stream_id", unique: true
   end
 
   create_table "recurring_transfers", force: :cascade do |t|

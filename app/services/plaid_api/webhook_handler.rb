@@ -17,6 +17,8 @@ module PlaidApi
         handle_auth_update
       when 'ITEM'
         handle_item_update
+      when 'TRANSACTIONS'
+        handle_transactions_update
       end
       record.update(processed_at: Time.current)
     end
@@ -32,21 +34,24 @@ module PlaidApi
           counterparty_id: counterparty.id
         )
       elsif code == 'VERIFICATION_EXPIRED'
-        counterparty.update(plaid_verification_expired_at: Time.now.utc)
+        counterparty.update(plaid_verification_expired_at: Time.current)
+      end
+    end
+
+    def handle_transactions_update
+      if params.webhook_code == 'ERROR' || params&.error
+        handle_error_code
+      elsif params.webhook_code == 'HISTORICAL_UPDATE'
+        counterparty.update(plaid_historical_update_completed_at: Time.current)
+        counterparty.sync_plaid_recurring_data
       end
     end
 
     def handle_item_update
-      if params.webhook_code == 'ERROR'
+      if params.webhook_code == 'ERROR' || params&.error
         handle_error_code
-      elsif params.webhook_code == 'WEBHOOK_UPDATE_ACKNOWLEDGED'
-        # do nothing
       elsif params.webhook_code == 'USER_PERMISSION_REVOKED'
         counterparty.update(linked: false)
-      else
-        return unless params&.error
-        e = params.error['error_code']
-        Raven.capture_message("Unimplemented Item Webhook Handler: #{e}")
       end
     end
 
@@ -64,7 +69,7 @@ module PlaidApi
          )
         counterparty.update(linked: false)
       elsif e.in?(%w[ITEM_NOT_SUPPORTED INSUFFICIENT_CREDENTIALS])
-        counterparty.update(linked: false, deleted_at: Time.now.utc)
+        counterparty.update(linked: false, deleted_at: Time.current)
       else
         Raven.capture_message("Unimplemented Item Webhook Error Code: #{e}")
       end

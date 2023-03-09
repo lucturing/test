@@ -2,63 +2,64 @@
 #
 # Table name: counterparties
 #
-#  id                            :bigint           not null, primary key
-#  account_type                  :string           not null
-#  balances_supported            :boolean
-#  bank_city                     :string
-#  bank_name                     :string
-#  bank_postal_code              :string
-#  bank_state                    :string
-#  bank_street_line_1            :string
-#  bank_street_line_2            :string
-#  blacklisted_at                :datetime
-#  cached_routing_number         :string
-#  city                          :string
-#  context                       :string           default("transfer"), not null
-#  deleted_at                    :datetime
-#  email                         :string
-#  encrypted_account_number      :string
-#  identity_passed               :boolean          default(FALSE), not null
-#  last_available_balance        :integer          default(0), not null
-#  last_balance_updates_at       :datetime
-#  last_current_balance          :integer          default(0), not null
-#  linked                        :boolean          default(TRUE), not null
-#  mask                          :string
-#  name                          :string
-#  name_on_account               :string           not null
-#  payment_method                :string           default("ach")
-#  plaid_access_token            :string
-#  plaid_client                  :string
-#  plaid_data_first_load_at      :datetime
-#  plaid_institution_name        :string
-#  plaid_link_offline            :boolean          default(FALSE), not null
-#  plaid_provided_balance        :boolean          default(FALSE), not null
-#  plaid_public_token            :string
-#  plaid_status                  :string
-#  plaid_supported_products      :text             default([]), is an Array
-#  plaid_verification_expired_at :datetime
-#  plaid_verification_status     :string
-#  postal_code                   :string
-#  risk_score                    :string
-#  risk_updated_at               :datetime
-#  sardine_initially_synced_at   :datetime
-#  sardine_status                :string
-#  sardine_synced_at             :datetime
-#  scope                         :string           default("personal")
-#  state                         :string
-#  street_line_1                 :string
-#  street_line_2                 :string
-#  zeta_identity_assessment      :string           default("unknown"), not null
-#  created_at                    :datetime         not null
-#  updated_at                    :datetime         not null
-#  account_id                    :integer
-#  archived_tp_id                :string
-#  creator_id                    :integer          not null
-#  deleted_by_id                 :integer
-#  plaid_account_id              :string
-#  plaid_institution_id          :string
-#  plaid_webhook_id              :string
-#  risk_overrider_id             :integer
+#  id                                   :bigint           not null, primary key
+#  account_type                         :string           not null
+#  balances_supported                   :boolean
+#  bank_city                            :string
+#  bank_name                            :string
+#  bank_postal_code                     :string
+#  bank_state                           :string
+#  bank_street_line_1                   :string
+#  bank_street_line_2                   :string
+#  blacklisted_at                       :datetime
+#  cached_routing_number                :string
+#  city                                 :string
+#  context                              :string           default("transfer"), not null
+#  deleted_at                           :datetime
+#  email                                :string
+#  encrypted_account_number             :string
+#  identity_passed                      :boolean          default(FALSE), not null
+#  last_available_balance               :integer          default(0), not null
+#  last_balance_updates_at              :datetime
+#  last_current_balance                 :integer          default(0), not null
+#  linked                               :boolean          default(TRUE), not null
+#  mask                                 :string
+#  name                                 :string
+#  name_on_account                      :string           not null
+#  payment_method                       :string           default("ach")
+#  plaid_access_token                   :string
+#  plaid_client                         :string
+#  plaid_data_first_load_at             :datetime
+#  plaid_historical_update_completed_at :datetime
+#  plaid_institution_name               :string
+#  plaid_link_offline                   :boolean          default(FALSE), not null
+#  plaid_provided_balance               :boolean          default(FALSE), not null
+#  plaid_public_token                   :string
+#  plaid_status                         :string
+#  plaid_supported_products             :text             default([]), is an Array
+#  plaid_verification_expired_at        :datetime
+#  plaid_verification_status            :string
+#  postal_code                          :string
+#  risk_score                           :string
+#  risk_updated_at                      :datetime
+#  sardine_initially_synced_at          :datetime
+#  sardine_status                       :string
+#  sardine_synced_at                    :datetime
+#  scope                                :string           default("personal")
+#  state                                :string
+#  street_line_1                        :string
+#  street_line_2                        :string
+#  zeta_identity_assessment             :string           default("unknown"), not null
+#  created_at                           :datetime         not null
+#  updated_at                           :datetime         not null
+#  account_id                           :integer
+#  archived_tp_id                       :string
+#  creator_id                           :integer          not null
+#  deleted_by_id                        :integer
+#  plaid_account_id                     :string
+#  plaid_institution_id                 :string
+#  plaid_webhook_id                     :string
+#  risk_overrider_id                    :integer
 #
 # Indexes
 #

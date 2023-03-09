@@ -3,55 +3,6 @@ module PlaidApi
     RETRY_LIMIT = 5
     attr_reader :supported_products
 
-    def product_status(access_token:)
-      request =
-        Plaid::TransactionsGetRequest.new(
-          {
-            access_token: access_token,
-            start_date: 1.month.ago.to_date.iso8601,
-            end_date: Time.current.to_date.iso8601,
-            options: {
-              offset: 0
-            }
-          }
-        )
-      r = client.transactions_get(request)
-      'ready'
-    rescue ::Plaid::ApiError => e
-      error = PlaidApi::ApiError.new(error: e)
-      return 'unknown' unless error&.error_code
-      result =
-        case error&.error_code.to_s
-        when 'ITEM_LOGIN_REQUIRED'
-          'login_required'
-        when 'INVALID_REQUEST'
-          'retry'
-        when 'ITEM_NOT_SUPPORTED'
-          'not_supported'
-        when 'MFA_NOT_SUPPORTED'
-          'mfa_not_supported'
-        when 'PRODUCT_NOT_READY'
-          'not_ready'
-        when 'PRODUCTS_NOT_SUPPORTED'
-          'offline'
-        when 'NO_ACCOUNTS'
-          'offline'
-        else
-          'unknown'
-        end
-      if result == 'unknown'
-        ErrorLog.create(
-          location: "#{self.class}#product_status",
-          message: 'Plaid Item status not handled',
-          data: {
-            error_code: error&.error_code.to_s,
-            access_token: access_token
-          }
-        )
-      end
-      result
-    end
-
     def get_in_batches(access_token:, account_id:, from: 2.years.ago, to:)
       params = [
         access_token,

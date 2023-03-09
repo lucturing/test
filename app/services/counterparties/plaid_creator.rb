@@ -74,6 +74,7 @@ module Counterparties
 
       # Disabling
       # Counterparties::PlaidTransactionSyncJob.perform_later(id: cp.id)
+      Counterparties::PlaidTxInitJob.perform_later(id: cp.id)
 
       if cp.plaid_verification_status.nil?
         # might be authed, try and get creds

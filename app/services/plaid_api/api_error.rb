@@ -21,6 +21,10 @@ module PlaidApi
       )
     end
 
+    def invalid?
+      error_code == 'INVALID_REQUEST'
+    end
+
     def unlinked?
       error_code == 'ITEM_LOGIN_REQUIRED'
     end
@@ -45,6 +49,10 @@ module PlaidApi
       error_code == 'PRODUCTS_NOT_SUPPORTED'
     end
 
+    def item_not_supported?
+      error_code == 'ITEM_NOT_SUPPORTED'
+    end
+
     def product_access_not_granted?
       error_code == 'ACCESS_NOT_GRANTED'
     end
@@ -63,6 +71,14 @@ module PlaidApi
 
     def invalid_access_token?
       error_code == 'INVALID_ACCESS_TOKEN'
+    end
+
+    def mfa_not_supported?
+      error_code == 'MFA_NOT_SUPPORTED'
+    end
+
+    def no_accounts?
+      error_code == 'NO_ACCOUNTS'
     end
   end
 end

@@ -20,7 +20,7 @@ module PlaidApi
           end
           response[:data]
         else
-          { 'inflow_streams' => [], 'outflow_streams' => [] }
+          OpenStruct.new({ 'inflow_streams' => [], 'outflow_streams' => [] })
         end
       end
     end
