@@ -29,12 +29,12 @@ module PlaidApi
         params[3][:offset] = count
         data =
           fetch(
-            access_token: access_token,
-            from: from,
-            to: to,
+            access_token: params[0],
+            from: params[1],
+            to: params[2],
             options: {
-              offset: count,
-              account_ids: [account_id]
+              offset: params[3][:offset],
+              account_ids: params[3][:account_ids]
             }
           )
         yield data
@@ -43,14 +43,20 @@ module PlaidApi
     end
 
     def get(access_token:, account_id:, from: nil, to: nil)
+      params = [
+        access_token,
+        from,
+        to,
+        { offset: 0, account_ids: [account_id] }
+      ]
       data =
         fetch(
-          access_token: access_token,
-          from: from,
-          to: to,
+          access_token: params[0],
+          from: params[1],
+          to: params[2],
           options: {
-            offset: 0,
-            account_ids: [account_id]
+            offset: params[3][:offset],
+            account_ids: params[3][:account_ids]
           }
         )
       transactions = data.transactions || []

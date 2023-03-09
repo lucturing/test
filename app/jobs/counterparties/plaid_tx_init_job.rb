@@ -10,11 +10,11 @@ module Counterparties
           access_token: cp.plaid_access_token,
           account_id: cp.plaid_account_id,
           to: Date.today,
-          from: 1.month.ago #arbitrary
+          from: 2.days.ago #arbitrary
         )
     rescue Plaid::ApiError => e
       error = PlaidApi::ApiError.new(error: e)
-      if error.not_ready?
+      if error.not_ready? || error.product_not_supported?
         return true
       else
         raise e
