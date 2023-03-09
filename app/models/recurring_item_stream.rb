@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: plaid_recurring_streams
+# Table name: recurring_item_streams
 #
 #  id                                 :bigint           not null, primary key
 #  average_amount_in_cents            :integer
@@ -26,8 +26,8 @@
 #
 # Indexes
 #
-#  index_plaid_recurring_streams_on_source_type_and_source_id  (source_type,source_id)
-#  index_plaid_recurring_streams_on_stream_id                  (stream_id) UNIQUE
+#  index_recurring_item_streams_on_source_type_and_source_id  (source_type,source_id)
+#  index_recurring_item_streams_on_stream_id                  (stream_id) UNIQUE
 #
 class RecurringItemStream < ApplicationRecord
   belongs_to :source, polymorphic: true
