@@ -803,10 +803,10 @@ class Account < ApplicationRecord
 
   def sync_recurring_item_streams
     Accounts::RecurringIdentifier
-      .new(account: a)
+      .new(account: self)
       .possible_bills
       .map do |data|
-        Accounts::RecurringStreamUpserter.new(account: a, data: data).process
+        Accounts::RecurringStreamUpserter.new(account: self, data: data).process
       end
   end
 end

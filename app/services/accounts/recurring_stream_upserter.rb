@@ -34,7 +34,7 @@ module Accounts
 
     # right now this limits to 1 stream per vendor per account.
     def stream_id
-      "#{account.id}-#{data.merchant_name.parameterized}"
+      "#{account.id}-#{data.merchant_name.parameterize}"
     end
 
     def params
