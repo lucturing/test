@@ -21,7 +21,7 @@ module Accounts
 
     def possible_bills
       possible_bills = []
-      frequency_matched_distribution.map do |key, v|
+      clean_name_distribution.map do |key, v|
         # bill_category_inclusion = []
         # v[:transactions]
         #   .collect { |t| t.category.name }
@@ -34,26 +34,23 @@ module Accounts
           sorted = v[:transactions].sort_by { |t| t.display_date }
           first = sorted.first
           last = sorted.last
-          possible_bills << {
-            last_date: last.occurred_at.to_date,
-            last_amount_in_cents: last.amount_in_cents,
-            merchant_name: last.name,
-            status: 'ACTIVE',
-            frequency: 'MONTHLY',
-            is_active: true,
-            first_date: first.occurred_at,
-            description: last.description,
-            category: last.category.name,
-            average_amount_in_cents:
-              (sorted.sum(:amount_in_cents).to_f / sorted.count).round
-          }
+          possible_bills <<
+            OpenStruct.new(
+              last_date: last.occurred_at.to_date,
+              last_amount_in_cents: last.amount_in_cents,
+              merchant_name: last.name,
+              status: 'ACTIVE',
+              frequency: 'MONTHLY',
+              is_active: true,
+              first_date: first.occurred_at,
+              description: last.description,
+              category: last.category.name,
+              average_amount_in_cents:
+                (sorted.sum(&:amount_in_cents).to_f / sorted.count).round
+            )
         end
       end
       possible_bills
-    end
-
-    def frequency_matched_distribution
-      clean_name_distribution.reject { |k, v| v[:count] < 3 }
     end
 
     def clean_name_distribution
