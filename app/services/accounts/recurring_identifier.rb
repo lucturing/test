@@ -2,12 +2,13 @@ module Accounts
   class RecurringIdentifier
     attr_reader :account
 
-    # WHITELIST_CATEGORIES = [
-    #   'rent/mortgage',
-    #   'insurance',
-    #   'loan payment',
-    #   'utilities'
-    # ]
+    WHITELIST_CATEGORIES = [
+      'rent/mortgage',
+      'insurance',
+      'loan payment',
+      'utilities',
+      'student loans'
+    ]
 
     def initialize(account:)
       @account = account
@@ -22,12 +23,12 @@ module Accounts
     def possible_bills
       possible_bills = []
       clean_name_distribution.map do |key, v|
-        # bill_category_inclusion = []
-        # v[:transactions]
-        #   .collect { |t| t.category.name }
-        #   .map do |cat|
-        #     bill_category_inclusion << WHITELIST_CATEGORIES.include?(cat)
-        #   end
+        bill_category_inclusion = []
+        v[:transactions]
+          .collect { |t| t.category.name }
+          .map do |cat|
+            bill_category_inclusion << WHITELIST_CATEGORIES.include?(cat)
+          end
         tx_count = v[:transactions].count
         if tx_count >= 2 && tx_count <= 4
           # atleast 2 times it was a bill
