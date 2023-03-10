@@ -28,8 +28,7 @@ module Accounts
           bill_category_inclusion <<
             (
               WHITELIST_CATEGORIES.include?(t.category.name) ||
-                WHITELIST_CATEGORIES.include?(t.original_category) ||
-                t.network_recurring_flagged
+                WHITELIST_CATEGORIES.include?(t.original_category)
             )
         end
         ct = bill_category_inclusion.select { |val| val == true }.length
@@ -76,7 +75,7 @@ module Accounts
 
     def transactions
       @transactions ||=
-        account.trans.real.not_hold.debit.where(
+        account.trans.real.not_hold.debit.not_archived.where(
           display_date:
             3.months.ago.beginning_of_month..Time.current.beginning_of_month,
           transfer_id: nil,
