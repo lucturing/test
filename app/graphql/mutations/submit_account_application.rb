@@ -76,10 +76,19 @@ module Mutations
         )
       end
 
+      current_latest_pa = current_user.last_person_application&.external_id
+      partner_latest_pa =
+        current_user.onboarding_partner&.last_person_application&.external_id
+
+      missing_person_app =
+        if account_type == Account::JOINT_TYPE
+          current_latest_pa.blank? || partner_latest_pa.blank?
+        else
+          current_latest_pa.blank?
+        end
+
       # if the user doesnt have a TP id, fail out
-      unless current_user.last_person_application&.external_id &&
-               current_user.onboarding_partner.last_person_application
-                 &.external_id
+      if missing_person_app
         log_event(
           name: 'account-app-submission-failed',
           source: 'Mutations::SubmitAccountApplication',
@@ -104,7 +113,10 @@ module Mutations
         )
       end
 
-      if current_user.created_at < current_user.onboarding_partner.created_at
+      if account_type == ::Account::INDIVIDUAL_TYPE
+        user = current_user
+        partner = nil
+      elsif current_user.created_at < current_user.onboarding_partner.created_at
         user = current_user
         partner = current_user.onboarding_partner
       else
@@ -140,7 +152,7 @@ module Mutations
           completed_onboarding_at: Time.current,
           onboarding_status: User::ONBOARDING_STATUSES[:completed]
         )
-        partner.update(
+        partner&.update(
           completed_onboarding_at:
             current_user.onboarding_partner.completed_onboarding_at ||
               Time.current,
@@ -160,7 +172,7 @@ module Mutations
           completed_onboarding_at: Time.current,
           onboarding_status: 'error'
         )
-        partner.update(
+        partner&.update(
           completed_onboarding_at:
             current_user.onboarding_partner.completed_onboarding_at ||
               Time.current,

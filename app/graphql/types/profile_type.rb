@@ -29,7 +29,10 @@ module Types
     field :mailing_street_address_2, String, null: true
     field :mailing_zipcode, String, null: true
     field :mailing_city, String, null: true
-
+    field :ssn_set, Boolean, null: true
+    def ssn_set
+      @object.ssn_last_4.present? && @object.ssn_token.present?
+    end
     field :dec_2021_attestation_at, GraphQL::Types::ISO8601Date, null: true
     field :rdc_jan_2022_attestation_at, GraphQL::Types::ISO8601Date, null: true
     field :june_2022_attested_at, GraphQL::Types::ISO8601Date, null: true

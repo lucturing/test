@@ -29,6 +29,15 @@ module ApplicationHelper
     "#{host_url}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
   end
 
+  def route_to_content_hub(path)
+    host_url =
+      ENV.fetch(
+        'CONTENT_HUB_URL',
+        ENV.fetch('ASKZETA_URL', 'https://askzeta.com')
+      )
+    "#{host_url}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
+  end
+
   def deeplink_to_app(path)
     host = ENV.fetch('WEB_HOST', 'card.askzeta.com')
     "https://#{host}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')

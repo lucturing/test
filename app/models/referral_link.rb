@@ -169,7 +169,15 @@ class ReferralLink < ApplicationRecord
   end
 
   def share_url
-    slug.present? ? route_to_askzeta("invite/#{slug}") : nil
+    return nil if slug.blank?
+    case referral_offer.code
+    when ReferralOffer::SOLO_PASS
+      route_to_content_hub("solo-pass-invite/#{slug}")
+    when ReferralOffer::DEFAULT
+      route_to_askzeta("invite/#{slug}")
+    else
+      nil
+    end
   end
 
   def record_system_log(event:, message:, data: {})
