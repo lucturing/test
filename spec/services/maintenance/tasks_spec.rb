@@ -303,7 +303,6 @@ RSpec.describe Maintenance::Tasks do
       expect(Conversations::StatusReminderJob).to receive(:perform_later)
       expect(AccountApplications::ReminderJob).to receive(:perform_later)
 
-      # expect(Accounts::StatementSyncJob).to receive(:perform_later)
       expect(Categories::FrequentlyUsedUpdaterJob).to receive(:perform_later)
       expect(System::MetricsNotifierJob).to receive(:perform_later)
       expect(ExternalAccounts::UpdateJob).to receive(:perform_later)
@@ -315,15 +314,12 @@ RSpec.describe Maintenance::Tasks do
       expect(Users::BirthdayJob).to receive(:perform_later)
       expect(Counterparties::PlaidBalanceUpdaterJob).to receive(:perform_later)
 
-      # expect(Reports::DailyToplineJob).to receive(:perform_later)
       expect(Transfers::DepositNotifierJob).to receive(:perform_later)
       expect(Transactions::HoldReleaserJob).to receive(:perform_later)
       expect(Accounts::RiskUpdaterJob).to receive(:perform_later)
       expect(Banks::FeatureGateUpdaterJob).to receive(:perform_later)
+      expect(Accounts::RecurringIdentifierJob).to receive(:perform_later)
 
-      # disabled 1/5/2023
-      # expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
-      # expect(Fraud::CounterpartySyncJob).to receive(:perform_later)
       expect(Fraud::ScreeningSyncJob).to receive(:perform_later)
       expect(Referrals::PayoutJob).to receive(:perform_later)
       expect(Referrals::ExpirationJob).to receive(:perform_later)

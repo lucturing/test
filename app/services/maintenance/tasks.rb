@@ -137,10 +137,9 @@ module Maintenance
       AccountApplications::ReminderJob.perform_later
       AccountApplications::ManualReview::DocumentationNeededJob.perform_later
 
-      # StatementSyncJob is not needed for Piermont as we generate our own statements.
-      # Accounts::StatementSyncJob.perform_later
       Accounts::FundAccountJob.perform_later
       Accounts::RiskUpdaterJob.perform_later
+      Accounts::RecurringIdentifierJob.perform_later
 
       Counterparties::PlaidBalanceUpdaterJob.perform_later
 
@@ -151,7 +150,6 @@ module Maintenance
       Categories::FrequentlyUsedUpdaterJob.perform_later
       System::MetricsNotifierJob.perform_later
 
-      # DataSync::PreprodSyncJob.perform_later if ENV['SERVER_ENV'] == 'preprod'
       ExternalAccounts::UpdateJob.perform_later
 
       Bills::EnsureUpcomingPaymentsJob.perform_later
@@ -167,20 +165,12 @@ module Maintenance
 
       Transfers::DepositNotifierJob.perform_later
 
-      # Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
       Statements::GenerateJob.perform_later if p_time.day == STATEMENTS_DAY
       if p_time.day == ENGAGEMENT_CALC_DAY
         Engagement::BankProfileUpdaterJob.perform_later
       end
 
-      # disabled 1/5/2023
-      # if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
-      #   Fraud::CounterpartySyncJob.perform_later
-      # end
-      # if ENV['SARDINE_USER_SYNC_ENABLED'] == 'true'
-      #   Fraud::SubmitOnboardingDataJob.perform_later
-      # end
       Fraud::ScreeningSyncJob.perform_later
       Referrals::PayoutJob.perform_later
       Referrals::ExpirationJob.perform_later
