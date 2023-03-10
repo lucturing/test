@@ -48,7 +48,8 @@ module Accounts
         last_amount_in_cents: data.last_amount_in_cents,
         last_date: data.last_date,
         merchant_name: data.merchant_name,
-        status: data.status
+        status: data.status,
+        transaction_ids: data.transaction_ids
       }
     end
   end

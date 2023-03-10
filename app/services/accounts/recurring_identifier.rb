@@ -49,7 +49,8 @@ module Accounts
               description: last.description,
               category: last.category.name,
               average_amount_in_cents:
-                (sorted.sum(&:amount_in_cents).to_f / sorted.count).round.abs
+                (sorted.sum(&:amount_in_cents).to_f / sorted.count).round.abs,
+              transaction_ids: v[:transactions].map(&:id).compact
             )
         end
       end
