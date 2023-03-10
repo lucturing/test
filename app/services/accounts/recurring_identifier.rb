@@ -76,12 +76,19 @@ module Accounts
 
     def transactions
       @transactions ||=
-        account.trans.real.not_hold.debit.not_archived.where(
-          display_date:
-            3.months.ago.beginning_of_month..Time.current.beginning_of_month,
-          transfer_id: nil,
-          check_deposit_id: nil
-        )
+        account
+          .trans
+          .real
+          .not_hold
+          .debit
+          .not_archived
+          .where(
+            display_date:
+              3.months.ago.beginning_of_month..Time.current.beginning_of_month,
+            transfer_id: nil,
+            check_deposit_id: nil
+          )
+          .where('amount_in_cents < -1000')
     end
   end
 end
