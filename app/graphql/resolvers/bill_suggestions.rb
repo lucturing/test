@@ -20,7 +20,10 @@ module Resolvers
         end
       else
         queryable_sources =
-          ::Counterparty.plaid.where(linked: true, creator_id: current_user.id)
+          ::Counterparty
+            .plaid
+            .where(linked: true, creator_id: current_user.id)
+            .to_a
         current_user.accounts.open.map { |a| queryable_sources << a }
       end
       RecurringItemStream
