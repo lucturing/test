@@ -1,7 +1,7 @@
 class BillSuggestion
   attr_reader :item
 
-  delegate :id, to: :item
+  delegate :id, :source, to: :item
 
   def initialize(plaid_recurring_stream:)
     @item = plaid_recurring_stream

@@ -87,6 +87,15 @@ describe Resolvers::BillSuggestions do
             monthTwo
             startsOn
             category
+            source {
+              ... on Counterparty {
+                id
+                name
+              }
+              ... on Account {
+                id
+              }
+            }
           }
         }
       GRAPHQL
@@ -108,7 +117,11 @@ describe Resolvers::BillSuggestions do
               'monthOne' => presented.month_one,
               'monthTwo' => presented.month_two,
               'startsOn' => presented.starts_on.iso8601,
-              'category' => presented.category
+              'category' => presented.category,
+              'source' => {
+                'id' => cp.id.to_s,
+                'name' => cp.name
+              }
             }
           ]
         )

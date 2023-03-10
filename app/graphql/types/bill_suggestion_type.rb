@@ -16,5 +16,6 @@ module Types
     field :month_two, Integer, null: true
     field :starts_on, GraphQL::Types::ISO8601Date, null: true
     field :category, String, null: true
+    field :source, Types::Union::TransferrableSource, null: true
   end
 end
