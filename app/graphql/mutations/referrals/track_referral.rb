@@ -27,7 +27,12 @@ module Mutations
             nil
           end
 
-        link = ReferralLink.find_by(slug: slug)
+        link =
+          if existing_log
+            existing_log.referral_link
+          else
+            ReferralLink.find_by(slug: slug)
+          end
 
         if link.blank?
           return(
@@ -41,7 +46,7 @@ module Mutations
           )
         end
 
-        if link.deactivated?
+        if link.deactivated? || link.consumed_at?
           return(
             OpenStruct.new(
               referrer_name: nil,

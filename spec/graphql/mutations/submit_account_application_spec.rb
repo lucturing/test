@@ -78,6 +78,20 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
             onboarding_status: User::ONBOARDING_STATUSES[:completed]
           )
         end
+
+        context 'when the user does not have an onboarding partner' do
+          it 'does not explode' do
+            relationship.destroy!
+
+            expect(
+              subject.resolve(account_type: 'individual')
+            ).to have_attributes(
+              account_application: a_kind_of(AccountApplication),
+              errors: [],
+              onboarding_status: User::ONBOARDING_STATUSES[:completed]
+            )
+          end
+        end
       end
 
       context 'with a user that has been KYC-denied before' do

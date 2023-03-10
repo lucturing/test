@@ -51,6 +51,31 @@ describe Mutations::Referrals::TrackReferral do
           expect(result.referral_token).to_not eq(existing.token)
         end
       end
+
+      context 'no valid slug, but a valid cookie' do
+        it 'returns the log associated with the recent impression' do
+          result =
+            described_class
+              .new(
+                object: nil,
+                context: {
+                  cookies: {
+                    'ZJCReferrerToken' => 'tokeneroni'
+                  }
+                },
+                field: nil
+              )
+              .resolve(slug: '')
+
+          expect(result).to have_attributes(
+            referrer_name: existing.referral_link.owner.first_name,
+            referral_token: 'tokeneroni',
+            referred_amount_in_cents:
+              existing.referral_offer.referred_payout_in_cents,
+            referrer_type: 'User'
+          )
+        end
+      end
     end
 
     context 'with a valid slug for a users link' do
@@ -97,6 +122,21 @@ describe Mutations::Referrals::TrackReferral do
                owner: user,
                referral_offer: offer,
                deactivated_at: Time.current
+      end
+
+      it 'returns errors' do
+        expect(subject.resolve(slug: link.slug)).to have_attributes(
+          errors: [{ message: 'Is invalid', path: %w[attributes referralLink] }]
+        )
+      end
+    end
+
+    context 'with a slug for a consumed link' do
+      let!(:link) do
+        create :referral_link,
+               owner: user,
+               referral_offer: offer,
+               consumed_at: Time.current
       end
 
       it 'returns errors' do
