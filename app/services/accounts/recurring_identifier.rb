@@ -88,7 +88,7 @@ module Accounts
             transfer_id: nil,
             check_deposit_id: nil
           )
-          .where('amount_in_cents < -1000')
+          .not_microdeposit
     end
   end
 end
