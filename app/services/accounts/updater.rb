@@ -11,12 +11,14 @@ module Accounts
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
 
-      # Update every account not updated in last 8 hours
+      # Update every account not updated in last 8 hours that has a funded balance
+      # $0 accounts we're going to rely on a) the user opening their app or b) a webhook
       Account
         .not_demo
         .not_closed
         .open
         .where('last_updated_at <= ?', 8.hours.ago)
+        .where('last_current_balance > 0')
         .order(:last_updated_at)
         .select(:id)
         .pluck(:id)

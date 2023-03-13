@@ -1,12 +1,19 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::Updater do
-  let!(:account) { create(:account) }
+  let!(:account) { create(:account, last_current_balance: 100) }
 
   describe '.enqueue' do
     before do
       @accounts = []
-      5.times { @accounts << create(:account, last_updated_at: 8.hours.ago) }
+      5.times do
+        @accounts <<
+          create(
+            :account,
+            last_updated_at: 8.hours.ago,
+            last_current_balance: 100
+          )
+      end
     end
 
     it 'it enqueues a job for the expected slice size plus any never updated accounts' do
@@ -95,6 +102,7 @@ RSpec.describe Accounts::Updater do
       end
 
       it 'calls the closer if theres no balance' do
+        account.update(last_current_balance: 0)
         closer =
           Accounts::Closer.new(account: account, by: Admin.system_account)
         expect(closer).to receive(:mark_closed)
