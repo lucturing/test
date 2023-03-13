@@ -1,1 +1,1 @@
-Account.vip.map { |mas| mas.account.update_card_limits }
+Account.vip.map(&:update_card_limits)
