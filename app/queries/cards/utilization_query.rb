@@ -18,11 +18,7 @@ module Cards
     end
 
     def card_limit
-      if ENV.fetch('CARD_LIMIT_RESTRICTIONS', false)
-        real_limit || DEFAULT_CARD_LIMIT_IN_CENTS
-      else
-        DEFAULT_CARD_LIMIT_IN_CENTS
-      end
+      real_limit || DEFAULT_CARD_LIMIT_IN_CENTS
     end
 
     def result
