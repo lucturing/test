@@ -89,29 +89,15 @@ module PlaidApi
             success: false
           }
         )
-      elsif error.plaid_server_error?
-        SlackNotifier.send(
-          "Plaid API Error for #{counterparty&.pfm_institution&.name} for Counterparty #{
-            counterparty&.id
-          } in PlaidAdapter::Account",
-          eng: true
-        )
       elsif error.item_removed?
         counterparty.flag_unlinked if counterparty.linked?
       else
         dont_log =
           error.credentials_dont_work? || error.product_not_supported? ||
             error.product_access_not_granted? || error.institution_offline? ||
-            error.institution_no_longer_supported?
+            error.institution_no_longer_supported? || error.plaid_server_error?
         unless dont_log
-          Raven.capture_message(
-            'Counterparty Plaid Error in updater',
-            extra: {
-              counterparty_id: counterparty.id,
-              error_msg: error.message,
-              error_code: error.error_code
-            }
-          )
+          raise error.error # the original error
         end
       end
 
