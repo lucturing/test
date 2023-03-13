@@ -39,14 +39,9 @@ module Cards
     def velocity
       @velocity ||=
         card
-          .account
           .trans
-          .where.not(external_trace_id: nil)
           .not_archived
           .where(bank_timestamp: velocity_range)
-          .joins(:card_events)
-          .where(card_events: { card: card })
-          .distinct(:id)
           .sum(:amount_in_cents)
     end
 
