@@ -19,7 +19,7 @@ module Transfers
 
     def derived_service
       return Transfer::DEFAULT_SERVICE if force_standard?
-      if from_counterparty && account.is_vip
+      if from_counterparty && account.is_vip?
         Transfer::SAMEDAY_SERVICE
       elsif first_incoming_ach?
         Transfer::SAMEDAY_SERVICE

@@ -13,7 +13,7 @@ module Activity
 
       def process
         return false unless account && team
-        return false if team.accounts.select(&:is_vip).present?
+        return false if team.accounts.select(&:is_vip?).present?
 
         title = 'Status Alert ⚠️'
         alert =

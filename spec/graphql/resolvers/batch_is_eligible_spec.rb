@@ -32,7 +32,7 @@ describe Resolvers::BatchIsEligible do
       let(:goal) { create(:goal, account: account, creator: user) }
 
       it 'queries the same day if the involved account between from and to is ach and vip' do
-        allow_any_instance_of(Account).to receive(:is_vip).and_return true
+        allow_any_instance_of(Account).to receive(:is_vip?).and_return true
         expect(BatchTracker).to receive(:processed?).with(
           batch_type: 'sameday_transfers',
           date: date
@@ -47,7 +47,7 @@ describe Resolvers::BatchIsEligible do
       end
 
       it 'queries the standard if the involved account between from and to is ach pull and not vip' do
-        expect_any_instance_of(Account).to receive(:is_vip).and_return false
+        expect_any_instance_of(Account).to receive(:is_vip?).and_return false
         expect(BatchTracker).to receive(:processed?).with(
           batch_type: 'standard_transfers',
           date: date
@@ -62,7 +62,7 @@ describe Resolvers::BatchIsEligible do
       end
 
       it 'queries the standard if the involved account between from and to is ach push and vip' do
-        allow_any_instance_of(Account).to receive(:is_vip).and_return true
+        allow_any_instance_of(Account).to receive(:is_vip?).and_return true
         expect(BatchTracker).to receive(:processed?).with(
           batch_type: 'standard_transfers',
           date: date

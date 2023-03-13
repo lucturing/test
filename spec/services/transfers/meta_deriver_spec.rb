@@ -82,7 +82,7 @@ RSpec.describe Transfers::MetaDeriver do
           end
 
           context 'for a vip account' do
-            before { allow(account).to receive(:is_vip).and_return true }
+            before { allow(account).to receive(:is_vip?).and_return true }
 
             it 'returns sameday' do
               expect(subject.derived_service).to eq Transfer::SAMEDAY_SERVICE

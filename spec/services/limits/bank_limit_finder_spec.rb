@@ -33,6 +33,17 @@ RSpec.describe Limits::BankLimitFinder do
       it 'returns the amount in cents of the banks limit' do
         expect(subject).to eq bank.standard_day_physical_card_limit
       end
+
+      context 'account is vip' do
+        before do
+          account.update(first_direct_deposit_at: 1.month.ago)
+          expect_any_instance_of(Account).to receive(:is_vip?).and_return true
+        end
+
+        it 'returns the vip limit fro mthe bank' do
+          expect(subject).to eq bank.vip_day_virtual_card_limit
+        end
+      end
     end
 
     context 'virtual_card limit' do
@@ -49,6 +60,17 @@ RSpec.describe Limits::BankLimitFinder do
         before { account.update(first_direct_deposit_at: Time.current) }
         it 'returns the amount in cents of the banks limit' do
           expect(subject).to eq bank.standard_day_virtual_card_limit
+        end
+      end
+
+      context 'account is vip' do
+        before do
+          account.update(first_direct_deposit_at: 1.month.ago)
+          expect_any_instance_of(Account).to receive(:is_vip?).and_return true
+        end
+
+        it 'returns the vip limit fro mthe bank' do
+          expect(subject).to eq bank.vip_day_virtual_card_limit
         end
       end
 

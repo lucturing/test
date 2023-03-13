@@ -14,6 +14,8 @@ module Tiers
           obj.bank_features.find_by(name: feature).disable!
         end
 
+        obj.update_card_limits
+
         obj.owners.each do |owner|
           Referrals::Vip.new(user: owner, team: obj.team).disable
 

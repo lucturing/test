@@ -13,8 +13,8 @@ module Types
           String,
           null: true,
           method: :max_earnable_apy_string
-    field :on_dd_tier, Boolean, null: true
-    field :is_vip, Boolean, null: true
+    field :on_dd_tier, Boolean, null: true, method: :on_dd_tier?
+    field :is_vip, Boolean, null: true, method: :is_vip?
 
     field :features,
           [String],

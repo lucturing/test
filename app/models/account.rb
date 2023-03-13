@@ -410,17 +410,16 @@ class Account < ApplicationRecord
     DD_TIER_INTEREST_RATE * 100
   end
 
-  def on_dd_tier
-    current_month_snapshot&.dd_payroll || false
+  def on_dd_tier?
+    current_month_snapshot&.dd_payroll? || false
   end
 
-  def next_month_on_dd_tier
-    next_month_snapshot&.dd_payroll || false
+  def next_month_on_dd_tier?
+    next_month_snapshot&.dd_payroll? || false
   end
 
-  # this will get factored into several things later
-  def is_vip
-    on_dd_tier || next_month_on_dd_tier
+  def is_vip?
+    on_dd_tier? || next_month_on_dd_tier?
   end
 
   def max_earnable_apy_string
@@ -799,6 +798,10 @@ class Account < ApplicationRecord
         card.update_risk_limits
       end
     end
+  end
+
+  def update_card_limits
+    cards.not_canceled.map(&:update_risk_limits)
   end
 
   def sync_recurring_item_streams

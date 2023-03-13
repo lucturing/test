@@ -53,6 +53,8 @@
 #  state_abbr                       :string
 #  street_address_1                 :string
 #  street_address_2                 :string
+#  vip_day_physical_card_limit      :integer          default(500000), not null
+#  vip_day_virtual_card_limit       :integer          default(500000), not null
 #  virtual_cards                    :boolean          default(FALSE), not null
 #  wires                            :boolean          default(FALSE), not null
 #  created_at                       :datetime         not null

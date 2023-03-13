@@ -13,7 +13,7 @@ module Activity
 
       def process
         return false unless team && tx
-        if team.accounts.where.not(id: tx.account_id).select(&:is_vip).present?
+        if team.accounts.where.not(id: tx.account_id).select(&:is_vip?).present?
           return false
         end
 

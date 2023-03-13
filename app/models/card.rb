@@ -103,6 +103,8 @@ class Card < ApplicationRecord
 
   after_commit :instrument_update
 
+  delegate :is_vip?, to: :account
+
   def cardholder_name
     user.legal_name
   end

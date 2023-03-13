@@ -42,7 +42,9 @@ module Tiers
         end
 
         notify_owners if new_enablement
+
         enable_vip_referrals
+        obj.update_card_limits
         FEATURES.map do |feature|
           obj.bank_features.find_by(name: feature).enable!
         end

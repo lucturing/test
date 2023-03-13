@@ -33,7 +33,7 @@ module Resolvers
         if pseudo&.from && pseudo&.involved_account
           auto_sameday =
             pseudo.from.is_a?(::Counterparty) && pseudo.from.ach? &&
-              pseudo.involved_account.is_vip
+              pseudo.involved_account.is_vip?
           auto_sameday ? BatchTracker::SAMEDAY_TRANSFER_KEY : batch_type
         else
           batch_type

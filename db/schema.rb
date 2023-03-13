@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_09_221502) do
+ActiveRecord::Schema.define(version: 2023_03_13_135322) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -469,6 +469,8 @@ ActiveRecord::Schema.define(version: 2023_03_09_221502) do
     t.boolean "check_issue"
     t.boolean "active", default: true, null: false
     t.boolean "billpay_auto", default: false
+    t.integer "vip_day_physical_card_limit", default: 500000, null: false
+    t.integer "vip_day_virtual_card_limit", default: 500000, null: false
     t.index ["active"], name: "index_banks_on_active"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end

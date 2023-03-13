@@ -61,7 +61,9 @@ module Limits
       if override&.applicable?
         return override.amount_in_cents
       else
-        field = "#{account.risk_score}_#{period}_#{limit_type}_limit"
+        risk = obj.is_a?(Card) && obj.is_vip? ? 'vip' : account.risk_score
+
+        field = "#{risk}_#{period}_#{limit_type}_limit"
 
         if bank.respond_to?(field.to_sym)
           bank.send(field)
