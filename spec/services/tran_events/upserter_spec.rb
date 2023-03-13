@@ -86,6 +86,52 @@ RSpec.describe TranEvents::Upserter do
         expect(tx.reload.subaccount_id).to eq goal.id
         expect(goal.reload.balance_in_cents).to eq 880
       end
+
+      it 'reverts a transaction and unassociates the subaccount if the amount on the tx changes to more than the balance' do
+        expect(goal.reload.balance_in_cents).to eq 1000
+        hold_data =
+          data.merge(
+            'amount' => '-1.00',
+            'type' => 'hold',
+            'id' => 'ttx_11gjz4x2d4gcj2'
+          )
+        up = described_class.new(data: hold_data, account: account)
+        tx = up.process
+
+        # card transactions arent applied directly to goals at this stage
+        expect(tx.reload.subaccount_id).to eq nil
+        Transactions::SubaccountAdjuster
+          .new(tx: tx, subaccount: goal)
+          .apply(allow_credit: true)
+        expect(goal.reload.balance_in_cents).to eq 900
+
+        release_data =
+          data.merge(
+            'amount' => '1.00',
+            'type' => 'hold_release',
+            'id' => 'ttx_11gjz4x2d4gcj3'
+          )
+        up = described_class.new(data: release_data, account: account)
+        tx2 = up.process
+        expect(tx2.id).to eq tx.id
+
+        # dont unset the goal id on reverting
+        expect(tx.reload.subaccount_id).to eq goal.id
+        expect(goal.reload.balance_in_cents).to eq 1000
+
+        clearance_data =
+          data.merge(
+            'amount' => '-12.00',
+            'type' => 'withdrawal',
+            'id' => 'ttx_11gjz4x2d4gcj4'
+          )
+        up = described_class.new(data: clearance_data, account: account)
+        tx3 = up.process
+        expect(tx3.id).to eq tx.id
+
+        expect(tx.reload.subaccount_id).to eq nil
+        expect(goal.reload.balance_in_cents).to eq 1000
+      end
     end
 
     it 'creates a TranEvent with the expected info' do

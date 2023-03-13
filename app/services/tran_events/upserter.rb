@@ -161,10 +161,13 @@ module TranEvents
 
           # we must always apply to maintain the relationship to the subaccount
           # and let the adjuster handle whether the ledger needs modified or not
-          @subaccount_adjuster.apply(
-            allow_credit: true,
-            bypass_association_check: true
-          )
+          # if it fails, unassociate the TX
+          unless @subaccount_adjuster.apply(
+                   allow_credit: true,
+                   bypass_association_check: true
+                 )
+            tx.update(subaccount_id: nil)
+          end
         elsif tx.bill_payment
           # the tx has been applied to a bill payment
           # Right now this doesnt need to do anything, but in future
