@@ -36,7 +36,8 @@ module Mutations
         )
       end
 
-      if xfer.from_type == 'Counterparty' || xfer.to_type == 'Counterparty'
+      if xfer.context != PaySomeone::Query::CONTEXT &&
+           (xfer.from_type == 'Counterparty' || xfer.to_type == 'Counterparty')
         unless xfer.creator_id == current_user.id
           return(
             OpenStruct.new(
