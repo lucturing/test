@@ -52,6 +52,7 @@ FactoryBot.define do
 
     account { create(:account) }
     sequence :tp_id
+    bank_client { 'fbo' }
 
     after(:build) { |c| c.user ||= c.account.users.first }
 

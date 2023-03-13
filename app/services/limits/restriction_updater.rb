@@ -53,6 +53,7 @@ module Limits
           limit_restriction_change: limit_restriction_change
         ).process
       end
+      limit_restriction.update(admin_overrider: nil, revert_on: nil)
       limit_restriction_change.reload
     end
 

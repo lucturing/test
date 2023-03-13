@@ -171,6 +171,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::EditEnabledTeamFeature
   field :admin_edit_info_change_request,
         mutation: Mutations::Admin::EditInfoChangeRequest
+  field :admin_edit_limit_restriction,
+        mutation: Mutations::Admin::AdminEditLimitRestriction
   field :admin_edit_partner_offer, mutation: Mutations::Admin::EditPartnerOffer
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction

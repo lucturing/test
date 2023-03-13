@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_13_135322) do
+ActiveRecord::Schema.define(version: 2023_03_13_165355) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1558,9 +1558,12 @@ ActiveRecord::Schema.define(version: 2023_03_13_135322) do
     t.datetime "amount_updated_at"
     t.datetime "last_synced_at"
     t.text "restricted_mccs", default: [], array: true
+    t.integer "admin_overrider_id"
+    t.date "revert_on"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"
+    t.index ["revert_on"], name: "index_limit_restrictions_on_revert_on"
   end
 
   create_table "link_logs", force: :cascade do |t|

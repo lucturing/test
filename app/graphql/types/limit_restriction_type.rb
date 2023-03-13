@@ -16,5 +16,7 @@ module Types
           GraphQL::Types::ISO8601DateTime,
           null: true,
           description: 'When the limit was last synced with banking network'
+    field :admin_overrider, Types::AdminType, null: true
+    field :revert_on, GraphQL::Types::ISO8601Date, null: true
   end
 end

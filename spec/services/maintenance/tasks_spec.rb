@@ -321,6 +321,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Accounts::RecurringIdentifierJob).to receive(:perform_later)
 
       expect(Fraud::ScreeningSyncJob).to receive(:perform_later)
+      expect(Limits::RevertOverrideJob).to receive(:perform_later)
       expect(Referrals::PayoutJob).to receive(:perform_later)
       expect(Referrals::ExpirationJob).to receive(:perform_later)
 

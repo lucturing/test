@@ -9,6 +9,15 @@ module Limits
       end
 
       def update(limit_restriction)
+        reversion_operation = false
+        if limit_restriction.overridden?
+          if limit_restriction.should_revert?
+            reversion_operation = true
+          else
+            return false
+          end
+        end
+
         amount =
           Limits::BankLimitFinder.amount_for(
             obj: limit_restriction.limited_object,
@@ -17,23 +26,22 @@ module Limits
           )
         return true if limit_restriction.amount_in_cents == amount
 
-        if obj.respond_to?(:risk_score)
-          Limits::RestrictionUpdater.new(
-            limit_restriction: limit_restriction,
-            amount_in_cents: amount,
-            notes: "#{obj.class} risk score updated to #{obj.risk_score}",
-            creator: Admin.system_account,
-            process_on: Date.current
-          ).process
-        else
-          Limits::RestrictionUpdater.new(
-            limit_restriction: limit_restriction,
-            amount_in_cents: amount,
-            notes: "#{obj.class} limit restriction updated to #{amount}",
-            creator: Admin.system_account,
-            process_on: Date.current
-          ).process
-        end
+        notes =
+          if reversion_operation
+            "#{obj.class} reverting limit override"
+          elsif obj.respond_to?(:risk_score)
+            "#{obj.class} risk score updated to #{obj.risk_score}"
+          else
+            "#{obj.class} limit restriction updated to #{amount}"
+          end
+
+        Limits::RestrictionUpdater.new(
+          limit_restriction: limit_restriction,
+          amount_in_cents: amount,
+          notes: notes,
+          creator: Admin.system_account,
+          process_on: Date.current
+        ).process
       end
 
       def create(type, period)

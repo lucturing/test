@@ -10,14 +10,17 @@
 #  limited_object_type :string           not null
 #  period              :string           not null
 #  restricted_mccs     :text             default([]), is an Array
+#  revert_on           :date
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
+#  admin_overrider_id  :integer
 #  limited_object_id   :integer          not null
 #
 # Indexes
 #
 #  index_limit_restrictions_on_limit_type  (limit_type)
 #  index_limit_restrictions_on_period      (period)
+#  index_limit_restrictions_on_revert_on   (revert_on)
 #  unique_limit_restriction_lockout        (limited_object_type,limited_object_id,limit_type,period) UNIQUE
 #
 class LimitRestriction < ApplicationRecord
@@ -53,7 +56,7 @@ class LimitRestriction < ApplicationRecord
   RISK_UPDATED_CONTEXT = 'risk_score_updated'
 
   belongs_to :limited_object, polymorphic: true
-
+  belongs_to :admin_overrider, class_name: 'Admin', optional: true
   before_save :set_amount_updated_at, if: :will_save_change_to_amount_in_cents?
   after_save :enqueue_tp_sync, if: :needs_synced?
   after_save :enqueue_backup_tp_sync, if: :needs_synced?
@@ -71,6 +74,10 @@ class LimitRestriction < ApplicationRecord
             }
 
   class << self
+    def due_for_reverting
+      all.where.not(revert_on: nil).where('revert_on <= ?', Date.today)
+    end
+
     def limited_limit_type?(lt)
       unless lt.in?(ALL_LIMIT_TYPES)
         raise Exception.new("#{lt} is not a valid limit type")
@@ -102,6 +109,14 @@ class LimitRestriction < ApplicationRecord
     ::Limits::SyncJob
       .set(wait_until: 10.minutes.from_now)
       .perform_later(limit_restriction_id: id)
+  end
+
+  def overridden?
+    admin_overrider_id.present?
+  end
+
+  def should_revert?
+    revert_on && revert_on <= Date.today
   end
 
   private

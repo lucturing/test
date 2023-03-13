@@ -10,14 +10,17 @@
 #  limited_object_type :string           not null
 #  period              :string           not null
 #  restricted_mccs     :text             default([]), is an Array
+#  revert_on           :date
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
+#  admin_overrider_id  :integer
 #  limited_object_id   :integer          not null
 #
 # Indexes
 #
 #  index_limit_restrictions_on_limit_type  (limit_type)
 #  index_limit_restrictions_on_period      (period)
+#  index_limit_restrictions_on_revert_on   (revert_on)
 #  unique_limit_restriction_lockout        (limited_object_type,limited_object_id,limit_type,period) UNIQUE
 #
 require 'rails_helper'
