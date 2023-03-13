@@ -8,7 +8,7 @@ module Resolvers
       return ContentUpdate.none unless current_user
       queryable_version = app_version.gsub('.', '').to_i
 
-      segments = current_user.accounts.any?(&:is_vip) ? 'vip' : nil
+      segments = current_user.accounts.any?(&:is_vip?) ? 'vip' : nil
 
       updates =
         if current_user.last_seen_content_update_id
