@@ -24,6 +24,7 @@
 #  unique_limit_restriction_lockout        (limited_object_type,limited_object_id,limit_type,period) UNIQUE
 #
 class LimitRestriction < ApplicationRecord
+  CARD_MAX_LIMIT = 500_000
   ACH_CREDIT_KEY = 'ach_credit'
   ACH_DEBIT_KEY = 'ach_debit'
   BOOK_KEY = 'book'

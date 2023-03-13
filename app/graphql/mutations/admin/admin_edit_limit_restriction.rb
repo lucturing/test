@@ -67,6 +67,21 @@ module Mutations
           )
         end
 
+        if lr.limited_object.is_a?(Card) &&
+             amount_in_cents > LimitRestriction::CARD_MAX_LIMIT
+          return(
+            OpenStruct.new(
+              limit_restriction: nil,
+              errors: [
+                error_response(
+                  'amount_in_cents',
+                  'Exceeds the maximum limit set by the bank.'
+                )
+              ]
+            )
+          )
+        end
+
         updated =
           lr.update(
             amount_in_cents: amount_in_cents,
