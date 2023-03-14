@@ -1,6 +1,7 @@
 class ReferralMailer < ApplicationMailer
   def converted(recipient:, log:)
     return false unless log.referral_link.owner_id == recipient.id
+    return false unless log.referral_offer&.code == ReferralOffer::DEFAULT
 
     @recipient = recipient
     @referred_users = log.referred_account.users.map(&:first_name).to_sentence

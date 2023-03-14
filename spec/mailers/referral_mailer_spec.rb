@@ -53,6 +53,10 @@ RSpec.describe ReferralMailer, type: :mailer do
       ).to eq 'https://www.askzeta.com/referral-terms-and-conditions'
       expect(links.second.text).to eq 'Referral Agreement'
     end
+
+    context 'referral link is not default' do
+      it 'does not send the email'
+    end
   end
 
   describe '#referrer_converted_full' do
