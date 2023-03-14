@@ -1,0 +1,19 @@
+container
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/application_reminder.png"}
+      spacer{size="16"}
+      
+      p Hi #{@user.first_name},
+      
+      spacer{size="16"}
+
+      p Thanks a ton for your interest in Zeta!
+      p Unfortunately, we could not open your Zeta Personal Account.
+      p 
+        | If you think we might have made a mistake, feel free to send us 
+        | an email. Otherwise, we hope our paths cross again in the future.
+    
+      p With regrets,
+      p Team Zeta
+      p PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION.

@@ -2,6 +2,14 @@ class DocumentationRequestMailer < ApplicationMailer
   def application_manual_review(user:, doc_req:, reminder: false)
     @user = user
     @doc_req = doc_req
+    @account_type =
+      if doc_req.source&.account_application&.joint?
+        ' Joint'
+      elsif doc_req.source&.account_application&.individual?
+        ' Personal'
+      else
+        ''
+      end
     @reminder = reminder
     bcc = ENV['SERVER_ENV'] == 'production' ? 'vip@askzeta.com' : nil
 
@@ -16,7 +24,8 @@ class DocumentationRequestMailer < ApplicationMailer
       )
     end
 
-    subject = 'Zeta Account Application Review - Documentation Needed'
+    subject =
+      "Zeta#{@account_type} Account Application Review - Documentation Needed"
 
     mail(
       to: user.delivery_email,

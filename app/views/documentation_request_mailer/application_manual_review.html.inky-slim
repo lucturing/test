@@ -1,6 +1,4 @@
 container
-  
-
   row
     columns
       p Hi #{@user.first_name},
@@ -8,7 +6,7 @@ container
       br
       p 
         | Looks like we need a little more documentation from 
-        | you before we can open your Zeta Account. 
+        | you before we can open your Zeta#{@account_type} Account. 
         | Can you please send us the documents below for us to 
         | review? To protect your information, please DO NOT 
         | email us these documents! Instead, use 

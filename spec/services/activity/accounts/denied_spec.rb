@@ -38,6 +38,40 @@ RSpec.describe Activity::Accounts::Denied do
       expect(evt.source).to eq 'ruby'
       expect(evt.target).to eq 'mixpanel'
     end
+
+    context 'personal account' do
+      let(:account_app) do
+        create(:account_application, :individual, user_ids: [user.id])
+      end
+
+      it 'sends the right mailer' do
+        expect(AccountApplicationMailer).to_not receive(:rejected)
+
+        mailer = PersonalAccountMailer.rejected(user: user)
+        expect(mailer).to receive(:deliver)
+        expect(PersonalAccountMailer).to receive(:rejected).with(
+          user: user
+        ).and_return mailer
+        described_class.new(activity_event: event).process
+      end
+    end
+
+    context 'joint account' do
+      let(:account_app) do
+        create(:account_application, :joint, user_ids: [user.id])
+      end
+
+      it 'sends the right mailer' do
+        expect(PersonalAccountMailer).to_not receive(:rejected)
+
+        mailer = AccountApplicationMailer.rejected(user)
+        expect(mailer).to receive(:deliver)
+        expect(AccountApplicationMailer).to receive(:rejected).with(
+          user
+        ).and_return mailer
+        described_class.new(activity_event: event).process
+      end
+    end
   end
 
   describe '#process_async' do
