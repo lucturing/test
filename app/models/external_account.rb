@@ -41,7 +41,6 @@
 #  index_external_accounts_on_deleted_at          (deleted_at)
 #  index_external_accounts_on_linked              (linked)
 #  index_external_accounts_on_plaid_access_token  (plaid_access_token)
-#  index_external_accounts_on_plaid_id            (plaid_id)
 #  index_external_accounts_on_plaid_webhook_id    (plaid_webhook_id)
 #
 class ExternalAccount < ApplicationRecord

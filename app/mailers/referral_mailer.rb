@@ -1,7 +1,7 @@
 class ReferralMailer < ApplicationMailer
   def converted(recipient:, log:)
     return false unless log.referral_link.owner_id == recipient.id
-    return false unless log.referral_offer&.code == ReferralOffer::DEFAULT
+    return false unless log.referral_offer.code == ReferralOffer::DEFAULT
 
     @recipient = recipient
     @referred_users = log.referred_account.users.map(&:first_name).to_sentence
@@ -28,6 +28,7 @@ class ReferralMailer < ApplicationMailer
 
   def referrer_converted_full(recipient:, log:)
     return false unless log.referral_link.owner_id == recipient.id
+    return false unless log.referral_offer.code == ReferralOffer::DEFAULT
 
     @recipient = recipient
     @referred_users =
@@ -58,6 +59,7 @@ class ReferralMailer < ApplicationMailer
 
   def referred_converted_full(recipient:, log:)
     return false unless log.referred_user_id == recipient.id
+    return false unless log.referral_offer.code == ReferralOffer::DEFAULT
 
     @recipient = recipient
     @referrer = log.referrer_name
