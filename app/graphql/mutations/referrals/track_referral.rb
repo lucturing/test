@@ -20,7 +20,7 @@ module Mutations
         cookie_token = cookies['ZJCReferrerToken']
         existing_log =
           if cookie_token.present?
-            ReferralLog.valid.impressions.find_by(
+            ReferralLog.valid.not_consumed.impressions.find_by(
               token: cookie_token,
               created_at: 1.week.ago..Time.current
             )

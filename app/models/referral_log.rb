@@ -89,12 +89,8 @@ class ReferralLog < ApplicationRecord
   scope :fully_converted, -> { where.not(converted_full_at: nil) }
   scope :not_processed, -> { where(processed_at: nil) }
   scope :claimed, -> { where.not(referred_user: nil) }
-  scope :valid,
-        -> {
-          joins(:referral_link)
-            .where(invalidated_at: nil)
-            .merge(ReferralLink.active)
-        }
+  scope :valid, -> { where(invalidated_at: nil) }
+  scope :not_consumed, -> { joins(:referral_link).merge(ReferralLink.active) }
 
   scope :eligible_for_processing, -> { valid.fully_converted.not_processed }
   scope :for_processing_on,
