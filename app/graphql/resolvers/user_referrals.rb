@@ -14,6 +14,7 @@ module Resolvers
           }
         )
         .valid
+        .not_consumed
         .claimed
     end
   end
