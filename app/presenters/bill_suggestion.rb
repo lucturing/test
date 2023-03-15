@@ -42,8 +42,9 @@ class BillSuggestion
     starts_on + 2.weeks
   end
 
+  # needs kept in sync w/ expected mobile categories
   def category
-    'custom'
+    'Custom'
   end
 
   def frequency

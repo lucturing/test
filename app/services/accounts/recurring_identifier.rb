@@ -86,7 +86,8 @@ module Accounts
             display_date:
               3.months.ago.beginning_of_month..Time.current.beginning_of_month,
             transfer_id: nil,
-            check_deposit_id: nil
+            check_deposit_id: nil,
+            bill_payment_id: nil
           )
           .not_microdeposit
     end
