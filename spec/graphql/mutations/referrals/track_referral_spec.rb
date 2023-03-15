@@ -39,6 +39,24 @@ describe Mutations::Referrals::TrackReferral do
         )
       end
 
+      context 'slug is not for specified referral offer' do
+        it 'returns errors' do
+          expect(
+            subject.resolve(
+              slug: link.slug,
+              offer_code: ReferralOffer::SOLO_PASS
+            )
+          ).to have_attributes(
+            errors: [
+              {
+                message: 'Could not be found',
+                path: %w[attributes referralLink]
+              }
+            ]
+          )
+        end
+      end
+
       context 'cookie token is for a different referral link' do
         it 'returns a new log' do
           result = subject.resolve(slug: link.slug)
