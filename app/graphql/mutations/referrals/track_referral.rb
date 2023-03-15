@@ -16,7 +16,7 @@ module Mutations
       field :referrer_type, String, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(slug: nil, offer_code: ReferralOffer::DEFAULT)
+      def resolve(slug: nil, offer_code: nil)
         cookie_token = cookies['ZJCReferrerToken']
         existing_log =
           if cookie_token.present?
@@ -32,9 +32,15 @@ module Mutations
           if existing_log
             existing_log.referral_link
           else
-            ReferralLink
-              .joins(:referral_offer)
-              .find_by(slug: slug, referral_offer: { code: offer_code })
+            links =
+              if offer_code.present?
+                ReferralLink
+                  .joins(:referral_offer)
+                  .where(referral_offer: { code: offer_code })
+              else
+                ReferralLink.all
+              end
+            links.find_by(slug: slug)
           end
 
         if link.blank?
