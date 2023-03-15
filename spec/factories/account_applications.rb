@@ -51,5 +51,13 @@ FactoryBot.define do
     trait :fbo do
       bank_client { Vault::Client::TP_FBO_KEY }
     end
+
+    trait :rejected do
+      status { Treasury::Utils::REJECTED_STATUS }
+    end
+
+    trait :manual_review do
+      status { Treasury::Utils::MANUAL_REVIEW }
+    end
   end
 end

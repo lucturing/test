@@ -22,10 +22,12 @@ module Activity
           source: 'ruby',
           target: 'mixpanel'
         )
-        tp_id = user.person_applications.last.external_id
-        reason = account_app.kyc_status.dig("#{tp_id}", 'reason')
 
-        AccountApplicationMailer.rejected(user).deliver
+        if account_app.joint?
+          AccountApplicationMailer.rejected(user).deliver
+        elsif account_app.individual?
+          PersonalAccountMailer.rejected(user: user).deliver
+        end
       end
 
       def process_async

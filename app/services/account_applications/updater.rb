@@ -78,13 +78,13 @@ module AccountApplications
         account_application.users.map do |u|
           event_already_exists =
             ActivityEvent
-              .where(event: 'account_denied', user: u)
+              .where(event: Activity::Accounts::Denied::EVENT, user: u)
               .select { |ae| ae.meta['id'] == account_application.id }
               .present?
 
           next if event_already_exists
           ActivityEvent.create(
-            event: 'account_denied',
+            event: Activity::Accounts::Denied::EVENT,
             user: u,
             meta: {
               id: account_application.id

@@ -23,6 +23,10 @@ RSpec.describe ReferralMailer, type: :mailer do
     let(:mail) { described_class.converted(recipient: referrer, log: log) }
     let(:body) { Nokogiri.HTML(mail.body.encoded) }
 
+    it 'renders the email' do
+      expect(mail.body).to_not eq ''
+    end
+
     it 'renders the headers' do
       expect(mail.subject).to eq('Someone took your advice 👀')
       expect(mail.to).to eq([referrer.delivery_email])
@@ -52,6 +56,20 @@ RSpec.describe ReferralMailer, type: :mailer do
         links.second.attr(:href)
       ).to eq 'https://www.askzeta.com/referral-terms-and-conditions'
       expect(links.second.text).to eq 'Referral Agreement'
+    end
+
+    context 'referral link is not default' do
+      let(:offer) do
+        create :referral_offer,
+               code: ReferralOffer::SOLO_PASS,
+               referred_payout_in_cents: 20_00,
+               referrer_payout_in_cents: 99_00
+      end
+
+      it 'does not render the email' do
+        # Instance of ActionMailer::Base::NullMail
+        expect(mail.body).to eq ''
+      end
     end
   end
 
@@ -91,6 +109,19 @@ RSpec.describe ReferralMailer, type: :mailer do
       ).to eq 'https://www.askzeta.com/referral-terms-and-conditions'
       expect(links.second.text).to eq 'Referral Agreement'
     end
+    context 'referral link is not default' do
+      let(:offer) do
+        create :referral_offer,
+               code: ReferralOffer::SOLO_PASS,
+               referred_payout_in_cents: 20_00,
+               referrer_payout_in_cents: 99_00
+      end
+
+      it 'does not render the email' do
+        # Instance of ActionMailer::Base::NullMail
+        expect(mail.body).to eq ''
+      end
+    end
   end
 
   describe '#referred_converted_full' do
@@ -127,6 +158,19 @@ RSpec.describe ReferralMailer, type: :mailer do
         links.second.attr(:href)
       ).to eq 'https://www.askzeta.com/referral-terms-and-conditions'
       expect(links.second.text).to eq 'Referral Agreement'
+    end
+    context 'referral link is not default' do
+      let(:offer) do
+        create :referral_offer,
+               code: ReferralOffer::SOLO_PASS,
+               referred_payout_in_cents: 20_00,
+               referrer_payout_in_cents: 99_00
+      end
+
+      it 'does not render the email' do
+        # Instance of ActionMailer::Base::NullMail
+        expect(mail.body).to eq ''
+      end
     end
   end
 end
