@@ -3,6 +3,7 @@ module Mutations
     class TrackReferral < BaseMutation
       description 'Creates a new impression for a visit to a referrals landing page'
 
+      argument :offer_code, String, required: false
       argument :slug,
                String,
                required: false,
@@ -15,7 +16,7 @@ module Mutations
       field :referrer_type, String, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(slug: nil)
+      def resolve(slug: nil, offer_code: ReferralOffer::DEFAULT)
         cookie_token = cookies['ZJCReferrerToken']
         existing_log =
           if cookie_token.present?
@@ -31,7 +32,9 @@ module Mutations
           if existing_log
             existing_log.referral_link
           else
-            ReferralLink.find_by(slug: slug)
+            ReferralLink
+              .joins(:referral_offer)
+              .find_by(slug: slug, referral_offer: { code: offer_code })
           end
 
         if link.blank?
