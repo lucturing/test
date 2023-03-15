@@ -22,28 +22,39 @@ module Referrals
       # These records should get expired daily, but just in case:
       return if existing_referral_log.impression_expired?
 
-      log_blank_account_conversion if account.blank?
+      if account.blank?
+        log_blank_account_conversion
+        return
+      end
 
       RedisMutex.with_lock("#{self.class.name}.convert.#{account.id}") do
         if existing_referral_log.converted_at.blank?
-          if existing_referral_log.update(
-               referred_account: account,
-               converted_at: Time.current
-             )
-            ::Fraud::Referrals::LinkAnalyzer.new(
-              existing_referral_log.referral_link
-            ).process
-            update_parent_link_consumption_count
-            if existing_referral_log.referral_link&.owner&.is_a?(User)
-              AnalyticsEvent.create(
-                user: existing_referral_log.referral_link&.owner,
-                name: 'referral-interaction',
-                data: {
-                  interaction: 'user-converted',
-                  referralLinkId: existing_referral_log.referral_link.id
-                }
-              )
-            end
+          existing_referral_log.update(
+            referred_account: account,
+            converted_at: Time.current
+          )
+          if existing_referral_log.referral_offer.conversion_trigger ==
+               'account_approved'
+            account.update(
+              qualified_for_referral_full_conversion_at: Time.current
+            )
+          end
+
+          ::Fraud::Referrals::LinkAnalyzer.new(
+            existing_referral_log.referral_link
+          ).process
+
+          update_parent_link_consumption_count
+
+          if existing_referral_log.referral_link&.owner&.is_a?(User)
+            AnalyticsEvent.create(
+              user: existing_referral_log.referral_link&.owner,
+              name: 'referral-interaction',
+              data: {
+                interaction: 'user-converted',
+                referralLinkId: existing_referral_log.referral_link.id
+              }
+            )
           end
         end
       ensure
@@ -68,21 +79,6 @@ module Referrals
           existing_referral_log.referral_link
         ).process
 
-        ActivityEvent.create(
-          event: Activity::Referrals::ReferrerConvertedFull::EVENT,
-          user: existing_referral_log.referral_link.owner,
-          meta: {
-            id: existing_referral_log.id
-          }
-        )
-
-        ActivityEvent.create(
-          event: Activity::Referrals::ReferredConvertedFull::EVENT,
-          user: existing_referral_log.referred_user,
-          meta: {
-            id: existing_referral_log.id
-          }
-        )
         AnalyticsEvent.create(
           user: existing_referral_log.referral_link.owner,
           name: 'referral-interaction',
@@ -91,6 +87,27 @@ module Referrals
             referralLinkId: existing_referral_log.referral_link.id
           }
         )
+        return if existing_referral_log.referral_offer.payout_trigger == 'none'
+
+        if existing_referral_log.referral_offer.referrer_payout_in_cents > 0
+          ActivityEvent.create(
+            event: Activity::Referrals::ReferrerConvertedFull::EVENT,
+            user: existing_referral_log.referral_link.owner,
+            meta: {
+              id: existing_referral_log.id
+            }
+          )
+        end
+
+        if existing_referral_log.referral_offer.referred_payout_in_cents > 0
+          ActivityEvent.create(
+            event: Activity::Referrals::ReferredConvertedFull::EVENT,
+            user: existing_referral_log.referred_user,
+            meta: {
+              id: existing_referral_log.id
+            }
+          )
+        end
       end
     end
 

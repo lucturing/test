@@ -72,8 +72,10 @@ RSpec.describe Referrals::Conversion do
       it 'processes the parent links fraud analysis' do
         analyzer_double = instance_double('::Fraud::Referrals::LinkAnalyzer')
         expect(::Fraud::Referrals::LinkAnalyzer).to receive(:new)
-          .with(referral_log.referral_link) { analyzer_double }
-        expect(analyzer_double).to receive(:process)
+          .with(referral_log.referral_link)
+          .at_least(1)
+          .times { analyzer_double }
+        expect(analyzer_double).to receive(:process).at_least(1).times
 
         subject.convert
       end

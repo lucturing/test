@@ -230,6 +230,7 @@ class ReferralLog < ApplicationRecord
 
   def notify_on_conversion
     return unless referral_link.owner.is_a?(User)
+    return if referral_link.referral_offer.payout_trigger === 'none'
 
     if converted_at? && referred_account_id.present?
       ActivityEvent.create(
