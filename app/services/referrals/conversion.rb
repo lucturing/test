@@ -68,21 +68,25 @@ module Referrals
           existing_referral_log.referral_link
         ).process
 
-        ActivityEvent.create(
-          event: Activity::Referrals::ReferrerConvertedFull::EVENT,
-          user: existing_referral_log.referral_link.owner,
-          meta: {
-            id: existing_referral_log.id
-          }
-        )
+        if existing_referral_log.referral_offer.referrer_payout_in_cents > 0
+          ActivityEvent.create(
+            event: Activity::Referrals::ReferrerConvertedFull::EVENT,
+            user: existing_referral_log.referral_link.owner,
+            meta: {
+              id: existing_referral_log.id
+            }
+          )
+        end
 
-        ActivityEvent.create(
-          event: Activity::Referrals::ReferredConvertedFull::EVENT,
-          user: existing_referral_log.referred_user,
-          meta: {
-            id: existing_referral_log.id
-          }
-        )
+        if existing_referral_log.referral_offer.referred_payout_in_cents > 0
+          ActivityEvent.create(
+            event: Activity::Referrals::ReferredConvertedFull::EVENT,
+            user: existing_referral_log.referred_user,
+            meta: {
+              id: existing_referral_log.id
+            }
+          )
+        end
         AnalyticsEvent.create(
           user: existing_referral_log.referral_link.owner,
           name: 'referral-interaction',

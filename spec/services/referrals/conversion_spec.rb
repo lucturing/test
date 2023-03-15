@@ -194,6 +194,36 @@ RSpec.describe Referrals::Conversion do
           )
         end
 
+        context 'when payout for referred is $0' do
+          let(:referral_offer) do
+            create :referral_offer,
+                   referrer_payout_in_cents: 0,
+                   referred_payout_in_cents: 0,
+                   day_limit_from_conversion_to_payout: 30
+          end
+
+          let!(:referral_log) do
+            create :referral_log,
+                   referral_offer: referral_offer,
+                   converted_at: 1.day.ago,
+                   token: token,
+                   referred_user: user
+          end
+
+          it 'does not send activity events' do
+            expect { subject.convert_full }.to_not(
+              change do
+                ActivityEvent.where(
+                  event: [
+                    Activity::Referrals::ReferrerConvertedFull::EVENT,
+                    Activity::Referrals::ReferredConvertedFull::EVENT
+                  ]
+                ).count
+              end
+            )
+          end
+        end
+
         it 'marks the referral log as converted fully' do
           expect { subject.convert_full }.to change {
               referral_log.reload.converted_full_at
@@ -233,7 +263,7 @@ RSpec.describe Referrals::Conversion do
         end
 
         it 'does not mark the log as converted or associate an account' do
-          expect { subject.convert }.to_not(
+          expect { subject.convert_full }.to_not(
             change { ReferralLog.pluck(:converted_full_at, :invalidated_at) }
           )
         end
