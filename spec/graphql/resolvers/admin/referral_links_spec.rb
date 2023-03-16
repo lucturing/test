@@ -57,6 +57,7 @@ describe Resolvers::Admin::ReferralLinks do
             cardTitle
             code
             createdAt
+            consumedAt
             deactivatedAt
             flagLevel
             flaggedAt
@@ -97,6 +98,7 @@ describe Resolvers::Admin::ReferralLinks do
                'cardTitle' => nil,
                'code' => referral.code,
                'createdAt' => referral.created_at.iso8601,
+               'consumedAt' => nil,
                'deactivatedAt' => nil,
                'flaggedAt' => nil,
                'flagLevel' => nil,

@@ -11,6 +11,7 @@ module Types
     field :code, String, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :deactivated_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :consumed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :flag_level, String, null: true
     field :flagged_at, GraphQL::Types::ISO8601DateTime, null: true
     field :last_snoozed_at, GraphQL::Types::ISO8601DateTime, null: true
