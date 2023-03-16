@@ -2,7 +2,6 @@ require 'rails_helper'
 
 RSpec.describe Accounts::EnvironmentSetup do
   let!(:account) { create(:account, skip_environment_setup: true) }
-
   before do
     account
       .account_application
@@ -38,7 +37,7 @@ RSpec.describe Accounts::EnvironmentSetup do
         .to(a_kind_of(Counterparty))
     end
 
-    it 'sets up features' do
+    it 'sets up bank-level features' do
       account.bank_features.destroy_all
       expect(account.bank_features).to be_empty
       subject.process

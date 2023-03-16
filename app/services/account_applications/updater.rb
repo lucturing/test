@@ -158,6 +158,7 @@ module AccountApplications
       account_application.users.map do |user|
         Fraud::SubmitOnboardingDataJob.perform_later(user_id: user.id)
         Accounts::OwnerAssigner.new(account: account, user: user).process
+        UserFeature.set_up_for(user)
       end
 
       Teams::AccountApplicationHandler.new(account_application, account).assign!

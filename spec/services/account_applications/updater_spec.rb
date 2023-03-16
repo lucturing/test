@@ -18,6 +18,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
            user_ids: [primary_user.id, partner.id],
            person_application_ids: [person_application.id]
   end
+  let!(:user_feature) { create :user_feature, name: 'personal_account' }
 
   describe '#process' do
     describe 'success', :mock_sardine do
@@ -79,6 +80,21 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
               .with(user_id: partner.id)
 
             subject.process
+          end
+
+          it 'sets up user-level features' do
+            expect { subject.process }.to change {
+                [primary_user, partner].map { |u|
+                  u.reload.features.pluck(:name)
+                }
+              }
+              .from([[], []])
+              .to(
+                [
+                  [UserFeature::PERSONAL_ACCOUNT],
+                  [UserFeature::PERSONAL_ACCOUNT]
+                ]
+              )
           end
 
           context 'skip_notifications is true on application' do

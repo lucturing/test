@@ -17,5 +17,27 @@ class UserFeature < Feature
   PERSONAL_ACCOUNT = 'personal_account'
   AFFIRM = 'affirm'
 
+  ENABLED_BY_DEFAULT = [PERSONAL_ACCOUNT]
+
   enum name: { personal_account: PERSONAL_ACCOUNT, affirm: AFFIRM }
+
+  def self.set_up_for(user)
+    ENABLED_BY_DEFAULT.each do |feature_name|
+      feature = find_by(name: feature_name)
+      if feature.blank?
+        ErrorLog.create(
+          message:
+            "Failed to enable #{feature_name} feature (not found) for User",
+          location: "#{self.class.name}#set_up_for",
+          source: user,
+          data: {
+            feature_name: feature_name,
+            user_id: user.id
+          }
+        )
+        return
+      end
+      feature.enable_for(owner: user)
+    end
+  end
 end

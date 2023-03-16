@@ -37,22 +37,6 @@ class FeatureAccess < ApplicationRecord
   end
 
   def notify_user
-    unless feature.name == UserFeature::PERSONAL_ACCOUNT &&
-             activated_at.present? && owner.is_a?(User)
-      return
-    end
-
-    begin
-      return if owner.accounts.individual.open.exists?
-
-      IdempotencyKey.create(
-        key: "#{feature.name}-enabled-for-user-#{owner.id}",
-        location: self.class.name,
-        user_id: owner.id
-      )
-      PersonalAccountMailer.allow_list_enabled(user: owner).deliver
-    rescue ActiveRecord::RecordNotUnique
-      nil
-    end
+    # enablement/access-granted emails can be sent here
   end
 end

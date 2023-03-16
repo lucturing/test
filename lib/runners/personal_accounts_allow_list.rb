@@ -1,33 +1,38 @@
-if !UserFeature.exists?(name: 'personal_account')
-  UserFeature.create!(
-    name: 'personal_account',
-    description:
-      'Allows a user to open an individual account via self-serve in the Zeta App'
-  )
-end
-
 feature = UserFeature.find_by(name: 'personal_account')
-user_ids = nil
+users = nil
+
 begin
-  user_ids =
+  users =
     User
-      .joins(:waitlists)
-      .where(waitlists: { id: 4 })
-      .left_joins(:feature_accesses)
-      .where(feature_accesses: { activated_at: nil })
-      .pluck(:id)
+      .includes(:accounts)
+      .joins(:accounts)
+      .where(accounts: Account.not_demo.open)
+      .distinct
 end
 
 begin
   results =
-    user_ids.map do |id|
-      user = User.find(id)
-      feature.enable_for(owner: user)
-      "#{id},#{feature.enabled_for?(owner: user) ? 'Success' : 'Failure'}"
+    users.map do |user|
+      if user.accounts.where(demo: true).zero?
+        feature.enable_for(owner: user)
+        "#{user.id},#{feature.enabled_for?(owner: user) ? 'Success' : 'Failure'},"
+      else
+        "#{user.id},Failure,Has demo account(s)"
+      end
     rescue StandardError => e
-      "#{id},#{e}"
+      "#{user.id},Failure,#{e}"
     end
 
-  puts 'User ID,Result'
+  puts 'User ID,Result,Reason'
   puts results.join("\n")
 end
+
+# Below: Querying users to roll over from waitlist to feature-enabled
+# begin
+#   users =
+#     User
+#       .joins(:waitlists)
+#       .where(waitlists: { id: 4 })
+#       .left_joins(:feature_accesses)
+#       .where(feature_accesses: { activated_at: nil })
+# end
