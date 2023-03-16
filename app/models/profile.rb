@@ -223,6 +223,8 @@ class Profile < ApplicationRecord
   end
 
   def release_ssn
+    return if ssn_token.blank?
+
     TokenId::Ssn.delete_idempotency(
       token: ssn_token,
       idempotency_key: user.universal_id

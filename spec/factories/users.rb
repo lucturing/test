@@ -68,7 +68,11 @@
 
 FactoryBot.define do
   factory :user do
-    transient { account_bank_client { nil } }
+    transient do
+      account_bank_client { nil }
+      email { nil }
+      phone_number { nil }
+    end
 
     association(:pfm_user)
 
@@ -99,6 +103,17 @@ FactoryBot.define do
             owners: [u, u.onboarding_partner].compact,
             **{ bank_client: e.account_bank_client }.compact
           )
+      end
+    end
+
+    after(:create) do |u, e|
+      if e.phone_number || e.email
+        u.pfm_user.update(
+          {
+            email: e.email.presence,
+            phone_number: e.phone_number.presence
+          }.compact
+        )
       end
     end
   end
