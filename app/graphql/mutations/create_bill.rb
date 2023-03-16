@@ -77,6 +77,14 @@ module Mutations
              ID,
              required: false,
              description: 'The original bill that this bill replaces'
+    argument :bill_suggestion_id,
+             ID,
+             required: false,
+             description: 'The ID of a suggested bill promoted to this bill'
+    argument :category,
+             String,
+             required: false,
+             description: 'The category chosen for the bill'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true

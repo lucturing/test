@@ -2,7 +2,8 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::BillSuggestions do
-  let_it_be(:user) { create(:user) }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
   let_it_be(:cp) do
     create(
       :counterparty,
@@ -55,6 +56,27 @@ describe Resolvers::BillSuggestions do
             )
 
           expect(response.map(&:item)).to eq [item]
+        end
+      end
+
+      describe 'by team with items for account' do
+        let_it_be(:account_item) do
+          RecurringItemStream.create(
+            merchant_name: 'HighTown Medical Marijuana',
+            last_amount_in_cents: 9999,
+            average_amount_in_cents: 5680,
+            description: 'The best bud in Alaska',
+            frequency: 'MONTHLY',
+            last_date: 1.week.ago.to_date,
+            stream_id: SecureRandom.hex,
+            source: account
+          )
+        end
+
+        it 'returns expected bill suggestions' do
+          response = subject.resolve(team_id: account.team.id)
+
+          expect(response.map(&:item)).to match_array([item, account_item])
         end
       end
 

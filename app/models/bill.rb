@@ -8,6 +8,7 @@
 #  autopay                         :boolean          default(FALSE)
 #  autopay_enabled_at              :datetime
 #  cached_schedule                 :jsonb
+#  category                        :string
 #  day_one                         :integer          not null
 #  day_two                         :integer
 #  deleted_at                      :datetime

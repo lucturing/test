@@ -3,6 +3,7 @@
 # Table name: recurring_item_streams
 #
 #  id                                 :bigint           not null, primary key
+#  archived_at                        :datetime
 #  average_amount_in_cents            :integer
 #  category                           :text             default([]), not null, is an Array
 #  description                        :string           not null
@@ -14,18 +15,22 @@
 #  merchant_name                      :string           not null
 #  personal_finance_detailed_category :string
 #  personal_finance_primary_category  :string
+#  promoted_at                        :datetime
 #  source_type                        :string           not null
 #  status                             :string
 #  transaction_ids                    :text             default([]), not null, is an Array
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null
 #  account_id                         :string
+#  bill_id                            :integer
 #  category_id                        :integer
 #  source_id                          :integer          not null
 #  stream_id                          :string           not null
 #
 # Indexes
 #
+#  index_recurring_item_streams_on_archived_at                (archived_at)
+#  index_recurring_item_streams_on_promoted_at                (promoted_at)
 #  index_recurring_item_streams_on_source_type_and_source_id  (source_type,source_id)
 #  index_recurring_item_streams_on_stream_id                  (stream_id) UNIQUE
 #

@@ -24,7 +24,8 @@ module Bills
               attrs.except(
                 :split_data,
                 :original_trans_id,
-                :bill_counterparty_id
+                :bill_counterparty_id,
+                :bill_suggestion_id
               )
             )
             .tap do |b|
@@ -53,16 +54,6 @@ module Bills
       validate_amount
       return bill if errors.present?
 
-      # @TODO - remove this once 4.0.3 is the dominant version
-      unless bill.bill_counterparty
-        bill.bill_counterparty =
-          BillCounterparty.new(
-            account: bill.account,
-            name: bill.name,
-            creator: user
-          )
-      end
-
       bill.save if bill.valid?
 
       if !bill.persisted?
@@ -79,6 +70,11 @@ module Bills
         if first_payment && bill.source.bill_payment_id.nil?
           bill.source.update(bill_payment_id: first_payment.id)
         end
+      end
+
+      if data.bill_suggestion_id
+        bs = RecurringItemStream.find_by(id: data.bill_suggestion_id)
+        bs.promote!(bill: bill)
       end
 
       bill

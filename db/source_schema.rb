@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_13_165355) do
+ActiveRecord::Schema.define(version: 2023_03_15_175828) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -619,6 +619,7 @@ ActiveRecord::Schema.define(version: 2023_03_13_165355) do
     t.string "reserve_mode", default: "smart", null: false
     t.jsonb "cached_schedule", default: []
     t.string "emoji", default: "🦄", null: false
+    t.string "category"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["cached_schedule"], name: "index_bills_on_cached_schedule", using: :gin
@@ -1985,6 +1986,11 @@ ActiveRecord::Schema.define(version: 2023_03_13_165355) do
     t.string "personal_finance_detailed_category"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "promoted_at"
+    t.datetime "archived_at"
+    t.integer "bill_id"
+    t.index ["archived_at"], name: "index_recurring_item_streams_on_archived_at"
+    t.index ["promoted_at"], name: "index_recurring_item_streams_on_promoted_at"
     t.index ["source_type", "source_id"], name: "index_recurring_item_streams_on_source_type_and_source_id"
     t.index ["stream_id"], name: "index_recurring_item_streams_on_stream_id", unique: true
   end

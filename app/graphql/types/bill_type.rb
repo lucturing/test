@@ -81,6 +81,7 @@ module Types
     def bill_counterparty
       ::BillCounterparty.find_by(id: @object.deprecated_bill_counterparty_id)
     end
+    field :category, String, null: true
     field :creator, Types::UserType, null: true
     field :deleter, Types::UserType, null: true
     field :deleted_at, String, null: true

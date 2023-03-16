@@ -18,7 +18,8 @@ RSpec.describe Bills::Creator do
       account_id: account.id,
       autopay: true,
       counterparty_id: cp.id,
-      from: account
+      from: account,
+      category: 'Insurance'
     }
   end
 
@@ -85,16 +86,6 @@ RSpec.describe Bills::Creator do
       creator.create
     end
 
-    it 'creates a bill counterparty to keep mobile happy' do
-      expect_any_instance_of(Account).to receive(
-        :available_balance
-      ).and_return 100_00
-      expect { creator.create }.to change(BillCounterparty, :count).by(1)
-      expect(creator.bill.bill_counterparty.name).to eq creator.bill.name
-      expect(creator.bill.bill_counterparty.account).to eq creator.bill.account
-      expect(creator.bill.bill_counterparty.creator).to eq creator.bill.creator
-    end
-
     it 'doesnt create the bill if there are validation errors' do
       creator.errors << { field: 'random', error: 'is not valid' }
       creator.create
@@ -131,6 +122,16 @@ RSpec.describe Bills::Creator do
           .map(&:name)
           .include?(TeamFeature::SMART_BILLS)
       ).to eq true
+    end
+
+    it 'promotes a bill suggestion if present' do
+      expect_any_instance_of(Account).to receive(
+        :available_balance
+      ).and_return 100_00
+      bs = create(:recurring_item_stream)
+      data[:bill_suggestion_id] = bs.id
+      creator.create
+      expect(bs.reload.bill).to eq creator.bill
     end
   end
 

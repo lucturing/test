@@ -31,23 +31,10 @@
 #
 FactoryBot.define do
   factory :recurring_item_stream do
-    source_type { 'MyString' }
-    source_id { 1 }
-    account_id { 'MyString' }
-    stream_id { 'MyString' }
-    category { 'MyText' }
-    category_id { 1 }
-    description { 'MyString' }
-    merchant_name { 'MyString' }
-    first_date { '2023-03-08' }
-    last_date { '2023-03-08' }
-    frequency { 'MyString' }
-    transaction_ids { 'MyText' }
-    average_amount_in_cents { 1 }
-    last_amount_in_cents { 1 }
-    is_active { false }
-    status { 'MyString' }
-    personal_finance_primary_category { 'MyString' }
-    personal_finance_detailed_category { 'MyString' }
+    source { create(:counterparty, creator: create(:user)) }
+
+    description { 'Recurring' }
+    merchant_name { 'Recurring' }
+    stream_id { SecureRandom.hex }
   end
 end
