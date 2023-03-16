@@ -12,6 +12,11 @@ module Mutations
     argument :platform, String, required: false
     argument :device_name, String, required: false
     argument :os_platform, String, required: false
+    argument :referrer_token,
+             String,
+             required: false,
+             description:
+               'Unique token that can be used to associate this user to a referral link for attribution'
 
     field :global_tracking_id, String, null: true
     field :needs_beta_listed, Boolean, null: true
@@ -34,10 +39,12 @@ module Mutations
       platform: 'mobile',
       global_tracking_id: nil,
       duuid: nil,
+      referrer_token: nil,
       device_name: nil,
       os_platform: nil
     )
       return unless email.present? && password.present?
+      token = referrer_token || cookies&.fetch('ZJCReferrerToken', nil)
       @app_version = app_version
 
       pfm_user = PfmUser.find_by(email: email.downcase)
@@ -217,6 +224,9 @@ module Mutations
         event: Activity::Users::LoginSucceeded::EVENT,
         user: user
       )
+      if token.present?
+        ::Referrals::Conversion.new(token: token, user: user).record
+      end
 
       {
         user: user,

@@ -16,6 +16,31 @@ describe Mutations::Login do
         expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
       end
 
+      context 'referral token is present in cookies' do
+        let(:log) { create :referral_log }
+        let(:ctx) { { cookies: { 'ZJCReferrerToken' => log.token } } }
+
+        it 'associates the user with the referral link' do
+          expect {
+            subject.resolve(email: user.email, password: 'P@ssw0rd')
+          }.to change { log.reload.referred_user }.from(nil).to(user)
+        end
+      end
+
+      context 'referral token is present in params' do
+        let(:log) { create :referral_log }
+
+        it 'associates the user with the referral link' do
+          expect {
+            subject.resolve(
+              email: user.email,
+              password: 'P@ssw0rd',
+              referrer_token: log.token
+            )
+          }.to change { log.reload.referred_user }.from(nil).to(user)
+        end
+      end
+
       context 'when device is not recognized as belonging to this user' do
         context '2fa feature flag enabled' do
           before do
