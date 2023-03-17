@@ -74,14 +74,17 @@ module Accounts
             sorted = v[:transactions].sort_by(&:occurred_at)
             first = sorted.first.occurred_at
             last = sorted.last.occurred_at
-            return false if first.month === last.month
-            eligible_days = []
-            d = first - 6.days
-            while d < first + 6.days
-              eligible_days << d.day
-              d += 1.day
+            if first.month == last.month
+              false
+            else
+              eligible_days = []
+              d = first - 6.days
+              while d < first + 6.days
+                eligible_days << d.day
+                d += 1.day
+              end
+              eligible_days.include?(last.day)
             end
-            eligible_days.include?(last.day)
           else
             false
           end
