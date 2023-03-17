@@ -92,6 +92,7 @@ module Accounts
       account
         .cards
         .not_canceled
+        .where.not(status: Card::ACTIVE)
         .map { |card| Cards::UpdateJob.perform_later(id: card.id) }
     end
 

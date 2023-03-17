@@ -87,7 +87,6 @@ module Maintenance
       # KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
       if p_time.hour.in?(STATUS_UPDATE_HOURS)
         Transfers::UpdaterJob.perform_later
-        Cards::UpdateJob.perform_later
       end
 
       if p_time.hour.in?(ENGAGEMENT_UPDATE_HOURS)
