@@ -268,10 +268,13 @@ class Bill < ApplicationRecord
       .where(canceler_id: nil)
   end
 
-  def associatable_bill_payments
-    bill_payments.eligible_for_transaction_association.where(
-      due_date: 1.month.ago.to_date..6.months.from_now
-    )
+  def associatable_bill_payments(include_paid: false, timezone: nil)
+    bill_payments
+      .eligible_for_transaction_association(
+        include_paid: include_paid,
+        timezone: timezone || User::DEFAULT_TIMEZONE
+      )
+      .where(due_date: 1.month.ago.to_date..6.months.from_now)
   end
 
   # Keep around for the old stuff
