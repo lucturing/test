@@ -67,10 +67,21 @@ module Accounts
             # the merchant has some trans in excluded categories and they
             # constitute atleast half of the set, is bad
             false
-          elsif v[:transactions].count >= 2 && v[:transactions].count <= 4
+          elsif v[:transactions].count === 3
             # the merchant is not explicitly good or bad, so rely on frequency
             # for monthly
-            true
+            # need to do a time distance check to see if the days are reasonably close
+            sorted = v[:transactions].sort_by(&:occurred_at)
+            first = sorted.first.occurred_at
+            last = sorted.last.occurred_at
+            return false if first.month === last.month
+            eligible_days = []
+            d = first - 6.days
+            while d < first + 6.days
+              eligible_days << d.day
+              d += 1.day
+            end
+            eligible_days.include?(last.day)
           else
             false
           end
