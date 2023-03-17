@@ -96,13 +96,7 @@ module April
             )
           end
         end
-      end
-
-      if atleast_one_filed?
-        tax_filing.update(
-          status: 'FILED',
-          filing_submitted_at: tax_filing.filing_submitted_at || Time.current
-        )
+        return
       end
 
       if atleast_one_rejected?
@@ -119,20 +113,31 @@ module April
             )
           end
         end
+        return
+      end
+
+      if atleast_one_filed?
+        tax_filing.update(
+          status: 'FILED',
+          filing_submitted_at: tax_filing.filing_submitted_at || Time.current
+        )
+        return
       end
 
       if atleast_one_in_progress?
         tax_filing.update(
           status: 'IN_PROGRESS',
-          filing_started_at: Time.current
+          filing_started_at: tf.filing_started_at || Time.current
         )
+        return
       end
 
       if atleast_one_canceled?
         tax_filing.update(
           status: 'CANCELLED',
-          filing_cancelled_at: Time.current
+          filing_cancelled_at: tf.filing_canceled_at || Time.current
         )
+        return
       end
     end
   end
