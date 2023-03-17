@@ -101,7 +101,7 @@ module April
       if atleast_one_filed?
         tax_filing.update(
           status: 'FILED',
-          submitted_at: tax_filing.submitted_at || Time.current
+          filing_submitted_at: tax_filing.submitted_at || Time.current
         )
       end
 
