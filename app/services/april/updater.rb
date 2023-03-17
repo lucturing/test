@@ -69,13 +69,13 @@ module April
         last_state_submission_date: state_submission_date,
         last_federal_submission_date: fed_submission_date,
         federal_tax_liability:
-          if fed_tax_liability
+          if fed_tax_liability.present?
             (BigDecimal(fed_tax_liability) * 100).to_i
           else
             fed_tax_liability
           end,
         state_tax_liability:
-          if state_tax_liability
+          if state_tax_liability.present?
             (BigDecimal(state_tax_liability) * 100).to_i
           else
             state_tax_liability
