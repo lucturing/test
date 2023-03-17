@@ -16,22 +16,18 @@ module Accounts
     end
 
     def process
-      if data.category == 'credit card payment' ||
-           RedisMutex.with_lock(
-             "account.recurring_stream_upserter.#{account.id}"
-           ) do
-             begin
-               item.update(params)
-             rescue ActiveRecord::RecordNotUnique
-               @item =
-                 RecurringItemStream.find_or_initialize_by(
-                   source: account,
-                   stream_id: stream_id
-                 )
-               item.update(params)
-             end
-           end
-        return nil
+      return nil if data.category == 'credit card payment'
+      RedisMutex.with_lock("account.recurring_stream_upserter.#{account.id}") do
+        begin
+          item.update(params)
+        rescue ActiveRecord::RecordNotUnique
+          @item =
+            RecurringItemStream.find_or_initialize_by(
+              source: account,
+              stream_id: stream_id
+            )
+          item.update(params)
+        end
       end
     rescue RedisMutex::LockError
       return nil
