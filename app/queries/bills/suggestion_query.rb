@@ -6,6 +6,7 @@ module Bills
           .where(source: sources)
           .not_promoted
           .not_archived
+          .active
           .map { |prs| BillSuggestion.new(plaid_recurring_stream: prs) }
       end
 

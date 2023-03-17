@@ -42,6 +42,7 @@ class RecurringItemStream < ApplicationRecord
 
   scope :not_archived, -> { where(archived_at: nil) }
   scope :not_promoted, -> { where(promoted_at: nil) }
+  scope :active, -> { where(is_active: true) }
 
   def archive!
     update(archived_at: Time.current) unless archived_at
