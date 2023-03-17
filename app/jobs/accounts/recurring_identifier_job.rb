@@ -13,6 +13,7 @@ module Accounts
           .where(
             transfer_id: nil,
             check_deposit_id: nil,
+            bill_payment_id: nil,
             occurred_at: 24.hours.ago..Time.current,
             category: {
               name: Accounts::RecurringIdentifier::WHITELIST_CATEGORIES
