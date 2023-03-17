@@ -7,7 +7,19 @@ module Accounts
       'insurance',
       'loan payment',
       'utilities',
-      'student loans'
+      'student loans',
+      'education'
+    ]
+
+    EXCLUDED_CATEGORIES = [
+      'cash',
+      'eating out',
+      'groceries',
+      'personal care',
+      'transportation',
+      'ride share',
+      'shopping',
+      'travel'
     ]
 
     def initialize(account:)
@@ -24,19 +36,50 @@ module Accounts
       possible_bills = []
       clean_name_distribution.map do |key, v|
         bill_category_inclusion = []
+        cat_exclusion = []
         v[:transactions].map do |t|
           bill_category_inclusion <<
             (
               WHITELIST_CATEGORIES.include?(t.category.name) ||
                 WHITELIST_CATEGORIES.include?(t.original_category)
             )
+          cat_exclusion <<
+            (
+              (
+                EXCLUDED_CATEGORIES.include?(t.category.name) ||
+                  EXCLUDED_CATEGORIES.include?(t.original_category)
+              )
+            )
         end
-        ct = bill_category_inclusion.select { |val| val == true }.length
-        if ct >= 2 && ct <= 4
-          # atleast 2 times it was a bill
+        exclusion_percent =
+          if cat_exclusion.present?
+            exc_ct = cat_exclusion.select { |t| t == true }.count
+            exc_ct.to_f / cat_exclusion.count
+          else
+            0
+          end
+
+        promote =
+          if bill_category_inclusion.detect { |t| t == true }
+            # the merchant has transactions in the allow list
+            true
+          elsif exclusion_percent >= 0.5
+            # the merchant has some trans in excluded categories and they
+            # constitute atleast half of the set, is bad
+            false
+          elsif v[:transactions].count >= 2 && v[:transactions].count <= 4
+            # the merchant is not explicitly good or bad, so rely on frequency
+            # for monthly
+            true
+          else
+            false
+          end
+
+        if promote
           sorted = v[:transactions].sort_by { |t| t.display_date }
           first = sorted.first
           last = sorted.last
+
           possible_bills <<
             OpenStruct.new(
               last_date: last.occurred_at.to_date,
