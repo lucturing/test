@@ -59,9 +59,11 @@
 require 'rails_helper'
 
 RSpec.describe BillPayment, :include_vault_client, type: :model do
-  let(:account) { create(:account, :with_limits, bill_reserve_window_days: 14) }
-  let(:user) { account.users.first }
-  let(:bill) do
+  let!(:account) do
+    create(:account, :with_limits, bill_reserve_window_days: 14)
+  end
+  let!(:user) { account.users.first }
+  let!(:bill) do
     create(
       :bill,
       creator: user,
@@ -266,7 +268,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
   end
 
   describe 'complex scopes' do
-    let(:bill) do
+    let!(:bill) do
       -> do
         create(
           :bill,
@@ -285,9 +287,10 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
              account: account,
              bill: bill.()
     end
-    let!(:unpaid_out_of_window) do
+    let!(:paid_prior_to_window) do
       create :bill_payment,
-             due_date: 40.days.from_now,
+             :paid,
+             due_date: 3.days.ago,
              account: account,
              bill: bill.()
     end
@@ -312,13 +315,30 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
              account: account,
              bill: bill.()
     end
-
     let!(:errored_in_window) do
       create :bill_payment,
              :errored,
              due_date: 2.days.ago,
              account: account,
              bill: bill.()
+    end
+
+    describe '#eligible_for_transaction_association' do
+      it 'only returns bill payments less than six months away' do
+        expect(
+          described_class.eligible_for_transaction_association.pluck(:id)
+        ).to contain_exactly(unpaid_in_window.id)
+      end
+
+      context 'gelly bills' do
+        it 'returns bill payments less than six months away, or unpaid past-due' do
+          expect(
+            described_class
+              .eligible_for_transaction_association(include_paid: true)
+              .pluck(:id)
+          ).to contain_exactly(*[paid_in_window, unpaid_in_window].map(&:id))
+        end
+      end
     end
 
     describe '.for_reserve_target' do

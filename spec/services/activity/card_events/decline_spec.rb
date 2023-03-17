@@ -165,7 +165,7 @@ RSpec.describe Activity::CardEvents::Decline do
       )
       expect(
         subject.body
-      ).to eq 'Your purchase at Amazon will put you over your $0.00 daily debit card limit.'
+      ).to eq 'Your purchase at Amazon will put you over your $10,000.00 daily debit card limit.'
     end
     it 'returns the expected body for suspended' do
       card_event.update(decline_reason: 'Card Suspended')

@@ -104,8 +104,35 @@ class BillPayment < ApplicationRecord
         -> { joins(:transfer).where.not(transfer: { tp_id: nil }) }
   scope :without_processed_transfer,
         -> { left_joins(:transfer).where(transfer: { tp_id: nil }) }
+
+  scope :paid_but_not_past_due,
+        ->(timezone: nil) {
+          paid.where(
+            'due_date >= ?',
+            Time
+              .current
+              .in_time_zone(timezone || User::DEFAULT_TIMEZONE)
+              .to_date
+          )
+        }
   scope :eligible_for_transaction_association,
-        -> { not_canceled.unpaid.incomplete.where(context: 'billpay') }
+        ->(include_paid: false, timezone: nil) {
+          if include_paid
+            paid_but_not_past_due(timezone: timezone || User::DEFAULT_TIMEZONE)
+              .or(unpaid)
+              .where.not(
+                status: [
+                  SKIPPED_STATUS,
+                  ERROR_STATUS,
+                  CANCELED_STATUS,
+                  EXPIRED_STATUS
+                ]
+              )
+              .where(context: 'billpay')
+          else
+            not_canceled.unpaid.incomplete.where(context: 'billpay')
+          end
+        }
   scope :payable, -> { where(payable: true) }
   scope :tracked, -> { where(payable: false) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }

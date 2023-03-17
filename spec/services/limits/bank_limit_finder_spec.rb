@@ -37,10 +37,10 @@ RSpec.describe Limits::BankLimitFinder do
       context 'account is vip' do
         before do
           account.update(first_direct_deposit_at: 1.month.ago)
-          expect_any_instance_of(Account).to receive(:is_vip?).and_return true
+          allow_any_instance_of(Account).to receive(:is_vip?).and_return true
         end
 
-        it 'returns the vip limit fro mthe bank' do
+        it 'returns the vip limit from the bank' do
           expect(subject).to eq bank.vip_day_virtual_card_limit
         end
       end
@@ -66,10 +66,10 @@ RSpec.describe Limits::BankLimitFinder do
       context 'account is vip' do
         before do
           account.update(first_direct_deposit_at: 1.month.ago)
-          expect_any_instance_of(Account).to receive(:is_vip?).and_return true
+          allow_any_instance_of(Account).to receive(:is_vip?).and_return true
         end
 
-        it 'returns the vip limit fro mthe bank' do
+        it 'returns the vip limit from the bank' do
           expect(subject).to eq bank.vip_day_virtual_card_limit
         end
       end

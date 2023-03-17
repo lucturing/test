@@ -132,11 +132,40 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       )
     end
 
-    let(:bp1) { create :bill_payment, due_date: 2.weeks.ago, bill: bill }
-    let(:bp2) { create :bill_payment, due_date: 7.months.from_now, bill: bill }
+    let_it_be(:two_weeks_past_due) do
+      create :bill_payment, due_date: 2.weeks.ago, bill: bill
+    end
+    let_it_be(:paid_in_past) do
+      create :bill_payment, :paid, due_date: 1.day.ago, bill: bill
+    end
+    let_it_be(:paid) do
+      create :bill_payment, :paid, due_date: Date.current, bill: bill
+    end
+    let_it_be(:due_in_seven_months) do
+      create :bill_payment, due_date: 7.months.from_now, bill: bill
+    end
+    let_it_be(:canceled) do
+      create :bill_payment, :canceled, due_date: 1.day.from_now, bill: bill
+    end
+    let_it_be(:skipped) do
+      create :bill_payment, :skipped, due_date: 2.days.from_now, bill: bill
+    end
+    let_it_be(:errored) do
+      create :bill_payment, :errored, due_date: 3.days.from_now, bill: bill
+    end
 
     it 'only returns bill payments less than six months away' do
-      expect(bill.associatable_bill_payments).to contain_exactly(bp1)
+      expect(bill.associatable_bill_payments).to contain_exactly(
+        two_weeks_past_due
+      )
+    end
+
+    context 'gelly bills' do
+      it 'returns bill payments less than six months away, or unpaid past-due' do
+        expect(
+          bill.associatable_bill_payments(include_paid: true).pluck(:id)
+        ).to contain_exactly(*[two_weeks_past_due, paid].map(&:id))
+      end
     end
   end
 

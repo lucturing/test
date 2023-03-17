@@ -159,7 +159,7 @@ describe Resolvers::CurrentUser do
 
       it 'returns the correct information' do
         expect(response.data['currentUser']['features']).to match_array(
-          [user_feature.name, 'bill_autopay']
+          [user_feature.name]
         )
       end
     end
@@ -236,7 +236,7 @@ describe Resolvers::CurrentUser do
           'activeProductTests' => [
             { 'name' => test.product_test.name, 'variant' => test.variant }
           ],
-          'features' => ['bill_autopay'],
+          'features' => [],
           'infoChangeRequestId' => nil,
           'canApplyForAccount' => true
         }
