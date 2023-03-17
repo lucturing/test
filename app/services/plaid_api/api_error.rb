@@ -21,6 +21,10 @@ module PlaidApi
       )
     end
 
+    def server_error?
+      message&.include?('server returns an error')
+    end
+
     def invalid?
       error_code == 'INVALID_REQUEST'
     end

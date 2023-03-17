@@ -61,6 +61,8 @@ module PlaidApi
               end
           }
         )
+
+      ## HERE
       response = client.accounts_balance_get(request)
       { response: response, retry: false, success: true }
     rescue Plaid::ApiError => e
@@ -81,7 +83,7 @@ module PlaidApi
     def response_for_plaid_exception(error)
       if unlink_error_codes.include?(error.error_code)
         counterparty.flag_unlinked if counterparty.linked?
-      elsif error.not_ready? || error.limited?
+      elsif error.not_ready? || error.limited? || error.server_error?
         return(
           {
             response: OpenStruct.new(accounts: []),
