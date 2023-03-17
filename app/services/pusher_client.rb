@@ -24,7 +24,7 @@ class PusherClient
     else
       return false
     end
-  rescue Pusher::HTTPError
+  rescue Pusher::HTTPError, Pusher::Error
     return false
   end
 
