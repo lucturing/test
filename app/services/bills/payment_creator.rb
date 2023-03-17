@@ -9,7 +9,7 @@ module Bills
       @reissue = reissue
 
       # leave the past alone
-      @starting_from = [Date.current, starting_from].compact.max
+      @starting_from = [users_current_date, starting_from].compact.max
       @payments = []
     end
 
@@ -56,6 +56,15 @@ module Bills
     end
 
     private
+
+    def users_current_date
+      # handle the case where the user tries to create a bill for today,
+      # but the server time (in UTC) has already rolled over to the next day
+      Time
+        .current
+        .in_time_zone(bill.creator.timezone || User::DEFAULT_TIMEZONE)
+        .to_date
+    end
 
     def eligible_dates
       @eligible_dates ||=

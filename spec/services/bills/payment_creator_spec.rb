@@ -162,7 +162,7 @@ RSpec.describe Bills::PaymentCreator do
           pmt = subject.payments.first
           expect(pmt.account).to eq account
           expect(pmt.amount_in_cents).to eq 123_45
-          expect(pmt.due_date).to eq Date.parse('2021-02-05')
+          expect(pmt.due_date).to eq Date.parse('2021-01-05')
         end
       end
     end
