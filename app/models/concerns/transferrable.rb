@@ -63,20 +63,6 @@ module Transferrable
       derived_provider = Transfers::ProviderDeriver.which_for(self)
       if derived_provider == 'unknown'
         self.provider = derived_provider
-        ErrorLog.create(
-          location: "#{self.class}#ensure_provider_and_limit",
-          message: "Transfer #{id} is cannot determine its provider",
-          data: {
-            id: id,
-            provider: provider,
-            derived_provider: derived_provider,
-            from_id: from_id,
-            from_type: from_type,
-            to_id: to_id,
-            to_type: to_type
-          },
-          source: persisted? ? self : nil
-        )
       elsif provider && provider == derived_provider
         # continue
       elsif provider && provider != derived_provider && provider != 'unknown'
