@@ -85,6 +85,44 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
   end
 
+  describe '#taggable?' do
+    it 'is true when the bill payment is untagged and in the future' do
+      expect(bp.taggable?).to be true
+    end
+
+    it 'is false when the bill payment is auto-payable' do
+      bp.update(payable: true)
+      expect(bp.taggable?).to be false
+    end
+
+    it 'is false when the bill payment is tagged and for a smart bill' do
+      bill.update(reserve_mode: 'smart')
+      bp.update(transaction_appeared_at: Time.current)
+      expect(bp.taggable?).to be false
+    end
+
+    it 'is true when the bill payment is tagged and for a flex bill' do
+      bill.update(reserve_mode: 'manual')
+      bp.update(transaction_appeared_at: Time.current)
+      expect(bp.taggable?).to be true
+    end
+
+    it 'is false when the bill payment is errored, expired, skipped, or canceled',
+       :aggregate_failures do
+      expect(bp.taggable?).to be true
+      bp.error!
+      expect(bp.taggable?).to be false
+      bp.canceled!
+      expect(bp.taggable?).to be false
+      bp.skipped!
+      expect(bp.taggable?).to be false
+      bp.expired!
+      expect(bp.taggable?).to be false
+      bp.pending!
+      expect(bp.taggable?).to be true
+    end
+  end
+
   describe '#in_reserve_window?' do
     context 'payment in account reserve window' do
       let(:bp) do

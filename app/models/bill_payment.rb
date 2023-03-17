@@ -78,6 +78,13 @@ class BillPayment < ApplicationRecord
     EXPIRED_STATUS
   ]
 
+  UNTAGGABLE_STATUSES = [
+    ERROR_STATUS,
+    CANCELED_STATUS,
+    EXPIRED_STATUS,
+    SKIPPED_STATUS
+  ]
+
   delegate :frequency, to: :bill, allow_nil: true
 
   belongs_to :account
@@ -277,6 +284,14 @@ class BillPayment < ApplicationRecord
         .pluck(:id)
         .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }
     end
+  end
+
+  # AKA available to be tagged to a transaction
+  def taggable?
+    return false if payable?
+    return false if bill.smart? && transaction_appeared_at?
+    return false if status.in?(UNTAGGABLE_STATUSES)
+    true
   end
 
   def should_update_prediction_data?

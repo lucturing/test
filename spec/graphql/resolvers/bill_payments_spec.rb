@@ -54,6 +54,9 @@ describe Resolvers::BillPayments, :include_vault_client do
             amountInCents
             reservedInCents
             originalDueDate
+            editable
+            payable
+            taggable
             transfer {
               id
               status
@@ -95,6 +98,9 @@ describe Resolvers::BillPayments, :include_vault_client do
               'originalDueDate' => pmt.original_due_date.to_date.iso8601,
               'reservedInCents' => 0, # no account balance so no reserve for you
               'sourceSynced' => false,
+              'editable' => true,
+              'payable' => false,
+              'taggable' => true,
               'billCounterparty' => {
                 'id' => bcp.id.to_s
               },
