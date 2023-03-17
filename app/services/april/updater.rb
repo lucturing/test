@@ -68,8 +68,8 @@ module April
         federal_return_status: fed_status,
         last_state_submission_date: state_submission_date,
         last_federal_submission_date: fed_submission_date,
-        federal_tax_liability: fed_tax_liability,
-        state_tax_liability: state_tax_liability,
+        federal_tax_liability: fed_tax_liability ? (BigDecimal(fed_tax_liability) * 100).to_i,
+        state_tax_liability: state_tax_liability ? (BigDecimal(state_tax_liability) * 100).to_i,
         only_filing_federal: !filing_state_taxes?,
         last_data_update_at: Time.current,
         next_update_at: next_update_at
