@@ -64,8 +64,9 @@ module Canary
             bill.bill_payments.where('due_date >= ?', Date.current)
 
           return if future_synced_payments.present?
-
-          log "Liability Bill #{bill.id} has not populated a future payment"
+          bill.create_upcoming_payments
+          # disable logging
+          # log "Liability Bill #{bill.id} has not populated a future payment"
         end
 
         def check_that_its_syncing
@@ -76,8 +77,8 @@ module Canary
               .where(source_synced_at: nil)
 
           return if past_untracked_payments.count < 2
-
-          log "Liability Bill #{bill.id} has too many unsynced bill payments"
+          # disable for now
+          # log "Liability Bill #{bill.id} has too many unsynced bill payments"
         end
       end
     end
