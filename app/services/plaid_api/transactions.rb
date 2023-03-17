@@ -126,6 +126,13 @@ module PlaidApi
       set_supported_products(response.item)
 
       { data: response, retry: false, success: true }
+    rescue Plaid::ApiError => e
+      error = PlaidApi::ApiError.new(error: e)
+      if error.invalid_id?
+        { data: [], retry: false, success: false }
+      else
+        raise e
+      end
     rescue Faraday::SSLError => e
       Raven.capture_message(
         'Plaid SSLError in Transactions',

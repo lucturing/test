@@ -8,6 +8,13 @@ module PlaidApi
         )
       response = client.item_public_token_exchange(request)
       response.access_token
+    rescue Plaid::ApiError => e
+      error = PlaidApi::ApiError.new(error: e)
+      if error.transfer_blocked?
+        return nil
+      else
+        raise e
+      end
     end
   end
 end

@@ -21,6 +21,10 @@ module PlaidApi
       )
     end
 
+    def transfer_blocked?
+      error_code == 'BANK_TRANSFER_ACCOUNT_BLOCKED'
+    end
+
     def server_error?
       message&.include?('server returns an error')
     end
@@ -82,7 +86,7 @@ module PlaidApi
     end
 
     def no_accounts?
-      error_code == 'NO_ACCOUNTS'
+      error_code == 'NO_ACCOUNTS' || error_code == 'NO_AUTH_ACCOUNTS'
     end
   end
 end

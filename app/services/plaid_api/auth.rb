@@ -19,6 +19,13 @@ module PlaidApi
       response = retrieve(access_token: access_token)
       return nil unless response&.accounts
       response.accounts.select { |a| a.account_id == account_id }.first
+    rescue Plaid::ApiError => e
+      error = PlaidApi::Error.new(error: e)
+      if error.no_accounts?
+        return OpenStruct.new
+      else
+        raise e
+      end
     end
 
     def reset_sandbox_login(token:)
