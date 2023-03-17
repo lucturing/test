@@ -71,22 +71,19 @@ module Accounts
             # the merchant is not explicitly good or bad, so rely on frequency
             # for monthly
             # need to do a time distance check to see if the days are reasonably close
-            sorted = v[:transactions].sort_by(&:occurred_at)
-            first = sorted.first.occurred_at
-            last = sorted.last.occurred_at
-            if first.month == last.month
+            first, second, third = v[:transactions].map(&:occurred_at).sort
+
+            # if theyre all in the same month, no go.
+            false if [first.month, second.month, third.month].uniq.count == 1
+
+            # if the second transaction isnt within a normal monthly bill range
+            false if !second.between?(first + 2.weeks, first + 1.month + 1.week)
+
+            # if the third transaction isnt within a normal monthly bill range
+            if !third.between?(second + 2.weeks, second + 1.month + 1.week)
               false
-            else
-              eligible_days = []
-              d = first - 6.days
-              while d < first + 6.days
-                eligible_days << d.day
-                d += 1.day
-              end
-              eligible_days.include?(last.day)
             end
-          else
-            false
+            true
           end
 
         if promote
