@@ -89,7 +89,6 @@ module Accounts
             check_deposit_id: nil,
             bill_payment_id: nil
           )
-          .not_microdeposit
           .joins(:category)
           .where.not(category: { name: 'credit card payment' })
     end
