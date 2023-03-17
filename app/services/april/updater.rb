@@ -127,7 +127,7 @@ module April
       if atleast_one_in_progress?
         tax_filing.update(
           status: 'IN_PROGRESS',
-          filing_started_at: tf.filing_started_at || Time.current
+          filing_started_at: tax_filing.filing_started_at || Time.current
         )
         return
       end
@@ -135,7 +135,7 @@ module April
       if atleast_one_canceled?
         tax_filing.update(
           status: 'CANCELLED',
-          filing_cancelled_at: tf.filing_canceled_at || Time.current
+          filing_cancelled_at: tax_filing.filing_canceled_at || Time.current
         )
         return
       end
