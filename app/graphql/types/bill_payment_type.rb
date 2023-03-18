@@ -56,6 +56,7 @@ module Types
 
     field :editable, Boolean, null: true, method: :editable?
     field :payable, Boolean, null: true, method: :payable?
+    field :taggable, Boolean, null: true, method: :taggable?
     field :status, String, null: true
     field :reserved_in_cents, Integer, null: true
     field :underfunded, Boolean, null: true, method: :underfunded?
