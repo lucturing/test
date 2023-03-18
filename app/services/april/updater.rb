@@ -92,10 +92,10 @@ module April
       if all_accepted? || (federal_accepted? && !filing_state_taxes?)
         previous_status = tax_filing.status
         tax_filing.update(
-          status: 'COMPLETED',
+          status: 'ACCEPTED',
           filing_completed_at: tax_filing.filing_completed_at || Time.current
         )
-        if previous_status != 'COMPLETED'
+        if previous_status != 'ACCEPTED'
           tax_filing.filing_users.map do |u|
             ActivityEvent.create(
               user: u,
