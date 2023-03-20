@@ -502,7 +502,7 @@ class User < ApplicationRecord
         1367, #anna
         1373 #dennis
       ]
-    )
+    ) || (email&.end_with?('@askzeta.com') && email != DEMO_EMAIL)
   end
 
   def push_tokens
