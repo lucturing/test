@@ -21,9 +21,11 @@ module Activity
 
         return false unless eligible?
 
-        if meta['skip_cache'] != true
-          # only receive 1 push for each decline reason type once a day.
-          return false if cache&.value.present?
+        if ENV['SERVER_ENV'] != 'preprod'
+          if meta['skip_cache'] != true
+            # only receive 1 push for each decline reason type once a day.
+            return false if cache&.value.present?
+          end
         end
 
         alert =
