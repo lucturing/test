@@ -63,8 +63,7 @@ module Webhooks
     end
 
     def process
-      # Not a real webhook currently, this drives from HT
-
+      # Not a real webhook currently, this comes from HT
       if event == 'transaction.update'
         a = Account.find_by(tp_id: obj_id)
         Accounts::UpdaterJob.perform_later(account_id: a.id) if a
@@ -74,12 +73,14 @@ module Webhooks
 
       return unless updatable_object
 
-      if updatable_object.is_a?(Account) && updatable_object.last_updated_at &&
-           updatable_object.last_updated_at >= 5.minutes.ago
-        record.update(processed_at: Time.current)
-        return true
-      elsif updatable_object.is_a?(Account)
-        updatable_object.update_from_tp(async: true)
+      if updatable_object.is_a?(Account)
+        if ENV['SERVER_ENV'] != 'preprod' && updatable_object.last_updated_at &&
+             updatable_object.last_updated_at < 2.minutes.ago
+          # too many updates - dont clog the queue
+          record.update(processed_at: Time.current)
+        else
+          updatable_object.update_from_tp(async: true)
+        end
       elsif updatable_object.respond_to?(:update_from_tp)
         updatable_object.update_from_tp
       elsif updatable_object.respond_to?(:update_from_source)
