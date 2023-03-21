@@ -31,7 +31,7 @@ module Teams
     end
 
     def initialize(team:)
-      @team = team
+      @team = team.reload # make sure we have fresh relational data
     end
 
     def derive
