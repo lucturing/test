@@ -5,7 +5,7 @@ RSpec.describe Referrals::Payout do
   let_it_be(:referrer_account) { referrer.accounts.last }
   let_it_be(:referred) { create :user, :with_account }
   let_it_be(:referred_account) { referred.accounts.last }
-  let_it_be(:offer) do
+  let_it_be(:offer, reload: true) do
     create :referral_offer,
            max_referrer_payout_in_cents: 100_00,
            referrer_payout_in_cents: 25_00,
@@ -80,6 +80,60 @@ RSpec.describe Referrals::Payout do
           referred_payout_code: ReferralLog::EARNED_STATUS,
           payout_cancellation_reason: nil
         )
+      end
+
+      context 'referral offer has $0 referrer payout' do
+        before do
+          offer.update(referrer_payout_in_cents: 0)
+          log.update(referrer_payout_in_cents: 0)
+        end
+
+        it 'marks the referral log as processed' do
+          subject.process
+
+          expect(log.reload).to have_attributes(
+            processed_at: a_kind_of(Time),
+            actual_referrer_payout_in_cents: 0,
+            referrer_payout_cap_utilization: 0,
+            referrer_payout_code: ReferralLog::EARNED_STATUS,
+            referred_payout_in_cents: 10_00,
+            referred_payout_code: ReferralLog::EARNED_STATUS,
+            payout_cancellation_reason: nil
+          )
+        end
+
+        it 'does not attempt to pay out the referrer' do
+          expect { subject.process }.to_not(
+            change { InternalAdjustment.where(to: referrer.accounts).count }
+          )
+        end
+      end
+
+      context 'referral offer has $0 referred payout' do
+        before do
+          offer.update(referred_payout_in_cents: 0)
+          log.update(referred_payout_in_cents: 0)
+        end
+
+        it 'marks the referral log as processed' do
+          subject.process
+
+          expect(log.reload).to have_attributes(
+            processed_at: a_kind_of(Time),
+            actual_referrer_payout_in_cents: 25_00,
+            referrer_payout_cap_utilization: 25_00,
+            referrer_payout_code: ReferralLog::EARNED_STATUS,
+            referred_payout_in_cents: 0,
+            referred_payout_code: nil,
+            payout_cancellation_reason: nil
+          )
+        end
+
+        it 'does not attempt to pay out the referred user' do
+          expect { subject.process }.to_not(
+            change { InternalAdjustment.where(to: referred.accounts).count }
+          )
+        end
       end
     end
 

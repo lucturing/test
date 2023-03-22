@@ -5,7 +5,7 @@ module Referrals
 
     attr_reader :log
     delegate :referral_link, to: :log
-    delegate :owner, to: :referral_link
+    delegate :owner, :referral_offer, to: :referral_link
     delegate :active_referral_offer, to: :owner
 
     def initialize(referral_log:)
@@ -16,8 +16,14 @@ module Referrals
       return if log.blank? || log.processed_at?
       return record_processing if log.invalid? || referral_link.deactivated?
 
-      pay_referrer
-      pay_referred
+      if referral_offer.referrer_payout_in_cents > 0 &&
+           log.referrer_payout_in_cents > 0
+        pay_referrer
+      end
+      if referral_offer.referred_payout_in_cents > 0 &&
+           log.referred_payout_in_cents > 0
+        pay_referred
+      end
       record_processing
     end
 
