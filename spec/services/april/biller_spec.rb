@@ -45,12 +45,13 @@ RSpec.describe April::Biller do
             source: tax_filing,
             billing_account: account
           )
-        expect(charger).to receive(:process)
+        expect(charger).to receive(:process).and_call_original
         expect(InternalAdjustments::ChargeCreator).to receive(:new).with(
           source: tax_filing,
           billing_account: account,
           ikey: biller.ikey
         ).and_return charger
+        expect_any_instance_of(InternalAdjustment).to receive(:process)
         biller.process
       end
 

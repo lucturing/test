@@ -42,7 +42,7 @@ module April
         return false
       end
 
-      charger.process
+      ia = charger.process
       if charger.errors.present?
         ErrorLog.create(
           location: "#{self.class.name}#process",
@@ -62,6 +62,7 @@ module April
         )
         return false
       else
+        ia.process
         tax_filing.update(billed_at: Time.current, billing_status: 'COMPLETED')
         return true
       end
