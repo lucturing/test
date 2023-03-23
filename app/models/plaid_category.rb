@@ -181,7 +181,7 @@ class PlaidCategory
         '12010000' => {
           'grouping' => 'place',
           'hierarchy' => 'Community, Government Lobbyists',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '12011000' => {
           'grouping' => 'place',
@@ -191,23 +191,23 @@ class PlaidCategory
         '12012000' => {
           'grouping' => 'place',
           'hierarchy' => 'Community, Law Enforcement',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '12012001' => {
           'grouping' => 'place',
           'hierarchy' => 'Community, Law Enforcement, Police Stations',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '12012002' => {
           'grouping' => 'place',
           'hierarchy' => 'Community, Law Enforcement, Fire Stations',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '12012003' => {
           'grouping' => 'place',
           'hierarchy' =>
             'Community, Law Enforcement, Correctional Institutions',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '12013000' => {
           'grouping' => 'place',
@@ -867,17 +867,17 @@ class PlaidCategory
         '15000000' => {
           'grouping' => 'special',
           'hierarchy' => 'Interest',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '15001000' => {
           'grouping' => 'special',
           'hierarchy' => 'Interest, Interest Earned',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '15002000' => {
           'grouping' => 'special',
           'hierarchy' => 'Interest, Interest Charged',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '16000000' => {
           'grouping' => 'special',
@@ -887,7 +887,7 @@ class PlaidCategory
         '16001000' => {
           'grouping' => 'special',
           'hierarchy' => 'Payment, Credit Card',
-          'bill_type' => 'Credit cards'
+          'bill_type' => 'Credit Cards'
         },
         '16002000' => {
           'grouping' => 'special',
@@ -1488,7 +1488,7 @@ class PlaidCategory
         '18012002' => {
           'grouping' => 'place',
           'hierarchy' => 'Service, Computers, Software Development',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '18013000' => {
           'grouping' => 'place',
@@ -1650,7 +1650,7 @@ class PlaidCategory
         '18020013' => {
           'grouping' => 'place',
           'hierarchy' => 'Service, Financial, ATMs',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '18020014' => {
           'grouping' => 'place',
@@ -2811,7 +2811,7 @@ class PlaidCategory
         '21005000' => {
           'grouping' => 'special',
           'hierarchy' => 'Transfer, Credit',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '21006000' => {
           'grouping' => 'special',
@@ -2821,32 +2821,32 @@ class PlaidCategory
         '21007000' => {
           'grouping' => 'special',
           'hierarchy' => 'Transfer, Deposit',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '21007001' => {
           'grouping' => 'special',
           'hierarchy' => 'Transfer, Deposit, Check',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '21007002' => {
           'grouping' => 'special',
           'hierarchy' => 'Transfer, Deposit, ATM',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '21008000' => {
           'grouping' => 'special',
           'hierarchy' => 'Transfer, Keep the Change Savings Program',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '21009000' => {
           'grouping' => 'special',
           'hierarchy' => 'Transfer, Payroll',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '21009001' => {
           'grouping' => 'special',
           'hierarchy' => 'Transfer, Payroll, Benefits',
-          'bill_type' => 'Not a bill'
+          'bill_type' => 'Custom'
         },
         '21010000' => {
           'grouping' => 'special',
