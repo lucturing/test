@@ -49,8 +49,8 @@ class BillSuggestion
     if item.category_id
       cat = PlaidCategory.find_by_id(item.category_id)
       cat ? cat['bill_type'] || DEFAULT_CATEGORY : DEFAULT_CATEGORY
-    elsif item.categories&.first
-      zeta_category_map[item.categories.first] || DEFAULT_CATEGORY
+    elsif item.category&.first
+      zeta_category_map[item.category.first] || DEFAULT_CATEGORY
     else
       DEFAULT_CATEGORY
     end
