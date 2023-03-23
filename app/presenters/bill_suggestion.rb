@@ -49,6 +49,8 @@ class BillSuggestion
     if item.category_id
       cat = PlaidCategory.find_by_id(item.category_id)
       cat ? cat['bill_type'] || DEFAULT_CATEGORY : DEFAULT_CATEGORY
+    elsif item.categories&.first
+      zeta_category_map[item.categories.first] || DEFAULT_CATEGORY
     else
       DEFAULT_CATEGORY
     end
@@ -77,6 +79,33 @@ class BillSuggestion
 
   def amount_in_cents
     item.last_amount_in_cents || item.average_amount_in_cents
+  end
+
+  def zeta_category_map
+    {
+      'car' => 'Other',
+      'credit card payment' => 'Credit Cards',
+      'education' => 'Other',
+      'entertainment' => 'Other',
+      'fees' => 'Subscriptions',
+      'gifts & philanthropy' => 'Subscriptions',
+      'groceries' => 'Food',
+      'health' => 'Health',
+      'personal care' => 'Health',
+      'insurance' => 'Insurance',
+      'kids' => 'Kids',
+      'loan payment' => 'Loans',
+      'other expense' => 'Custom',
+      'pets' => 'Health',
+      'transportation' => 'Other',
+      'rent/mortgage' => 'Rent',
+      'shopping' => 'Other',
+      'student loans' => 'Loans',
+      'taxes' => 'Taxes',
+      'travel' => 'Other',
+      'utilities' => 'Utilities',
+      'work expenses' => 'Subscriptions'
+    }
   end
 
   private
