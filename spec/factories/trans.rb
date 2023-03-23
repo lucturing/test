@@ -18,7 +18,6 @@
 #  fingerprint                  :string
 #  hold_released_at             :datetime
 #  interest                     :boolean          default(FALSE), not null
-#  internal_adjustment          :boolean          default(FALSE), not null
 #  merchant_hold_expires_at     :datetime
 #  merchant_location            :string
 #  name                         :string           not null

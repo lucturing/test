@@ -181,9 +181,7 @@ RSpec.describe Transactions::Via do
 
       context 'fee' do
         let(:tran) do
-          create :tran,
-                 internal_adjustment: true,
-                 transfer: create(:transfer, :fee, account: account)
+          create :tran, transfer: create(:transfer, :fee, account: account)
         end
 
         it 'is nil' do
