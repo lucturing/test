@@ -1,4 +1,6 @@
 class BillSuggestion
+  DEFAULT_CATEGORY = 'Custom'
+
   attr_reader :item
 
   delegate :id, :source, to: :item
@@ -44,7 +46,12 @@ class BillSuggestion
 
   # needs kept in sync w/ expected mobile categories
   def category
-    'Custom'
+    if item.category_id
+      cat = PlaidCategory.find_by_id(item.category_id)
+      cat ? cat['bill_type'] || DEFAULT_CATEGORY : DEFAULT_CATEGORY
+    else
+      DEFAULT_CATEGORY
+    end
   end
 
   def frequency
