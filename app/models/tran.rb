@@ -18,7 +18,6 @@
 #  fingerprint                  :string
 #  hold_released_at             :datetime
 #  interest                     :boolean          default(FALSE), not null
-#  internal_adjustment          :boolean          default(FALSE), not null
 #  merchant_hold_expires_at     :datetime
 #  merchant_location            :string
 #  name                         :string           not null
@@ -204,7 +203,6 @@ class Tran < ApplicationRecord
   before_create :set_display_date
   before_create :ensure_category
   before_save :ensure_category
-  before_save :set_internal_transfer, if: :saved_change_to_transfer_id?
   before_save :update_status_timeline
   after_save :update_tp_data, if: :saved_change_to_interest
   after_create :update_tp_data
@@ -285,6 +283,10 @@ class Tran < ApplicationRecord
     end
   end
 
+  def internal_adjustment?
+    transfer&.source_type === InternalAdjustment.name
+  end
+
   def transaction_type
     if interest?
       INTEREST_TYPE
@@ -309,12 +311,6 @@ class Tran < ApplicationRecord
     return nil if internal_adjustment?
 
     transfer
-  end
-
-  def set_internal_transfer
-    if transfer&.source_type == InternalAdjustment.name
-      internal_adjustment = true
-    end
   end
 
   def source_id

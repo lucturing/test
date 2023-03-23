@@ -588,7 +588,6 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
       let(:tran) do
         create :tran,
                amount_in_cents: -20_00,
-               internal_adjustment: true,
                transfer:
                  create(
                    :transfer,
