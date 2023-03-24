@@ -74,8 +74,10 @@ module Webhooks
       return unless updatable_object
 
       if updatable_object.is_a?(Account)
-        if ENV['SERVER_ENV'] != 'preprod' && updatable_object.last_updated_at &&
-             updatable_object.last_updated_at.before?(30.seconds.ago)
+        if ENV['SERVER_ENV'] == 'preprod'
+          updatable_object.update_from_tp(async: true)
+        elsif !updatable_object.last_updated_at ||
+              updatable_object.last_updated_at.before?(30.seconds.ago)
           updatable_object.update_from_tp(async: true)
         else
           # too many updates - dont clog the queue
