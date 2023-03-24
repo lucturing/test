@@ -2,7 +2,7 @@ module April
   class EligibilityChecker
     attr_reader :user
 
-    SUPPORTED_STATES = %w[AK FL NV SD TN TX WY NY CA]
+    SUPPORTED_STATES = %w[AK FL NV SD TN TX WY NY CA WA]
 
     def initialize(user:)
       @user = user
