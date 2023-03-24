@@ -75,11 +75,11 @@ module Webhooks
 
       if updatable_object.is_a?(Account)
         if ENV['SERVER_ENV'] != 'preprod' && updatable_object.last_updated_at &&
-             updatable_object.last_updated_at < 2.minutes.ago
+             updatable_object.last_updated_at.before?(30.seconds.ago)
+          updatable_object.update_from_tp(async: true)
+        else
           # too many updates - dont clog the queue
           record.update(processed_at: Time.current)
-        else
-          updatable_object.update_from_tp(async: true)
         end
       elsif updatable_object.respond_to?(:update_from_tp)
         updatable_object.update_from_tp
