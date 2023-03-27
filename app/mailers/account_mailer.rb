@@ -196,7 +196,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Team Zeta <support@askzeta.com>',
-      subject: 'You can now earn up to 2.18% on your Zeta Account!'
+      subject: 'You can now earn up to 2.43% on your Zeta Account!'
     )
   end
 

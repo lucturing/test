@@ -7,8 +7,8 @@ container
         | Hi #{@user.first_name},
         spacer{size="16"}
       p
-        ' Some good news — as of February 1, 2023 you can now earn up to 2.18% APY<sup>1</sup> 
-        ' with your Zeta Joint Account! Our standard account rate is now 0.54% APY and VIPs will earn 2.18%
+        ' Some good news — as of April 1, 2023 you can now earn up to 2.43% APY<sup>1</sup> 
+        ' with your Zeta Joint Account! Our standard account rate is now 0.60% APY and VIPs will earn 2.43%
         a<>[href="https://www.askzeta.com/help/what-is-zetas-vip-tier"] (here's how to get VIP status).
 
       p 
