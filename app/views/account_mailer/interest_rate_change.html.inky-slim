@@ -5,21 +5,21 @@ container
       spacer{size="16"}
       p
         | Hi #{@user.first_name},
-        spacer{size="16"}
       p
         ' Some good news — as of April 1, 2023 you can now earn up to 2.43% APY<sup>1</sup> 
         ' with your Zeta Joint Account! Our standard account rate is now 0.60% APY and VIPs will earn 2.43%
         a<>[href="https://www.askzeta.com/help/what-is-zetas-vip-tier"] (here's how to get VIP status).
 
       p 
-        ' Wondering why your rate has increased? The Federal Reserve recently raised the 
+        strong Wondering why your rate has increased? 
+        ' The Federal Reserve recently raised the 
         ' federal funds rate, which is the rate at which banks can loan money 
         ' to each other and the number that generally influences the overall interest rate 
         ' landscape. As a result, our partner bank is paying us more for deposits — and we want to pass that 💰 back to you!
         br
         br
 
-      p We hope Zeta Joint Accounts and higher APY will help your relationship thrive! Thanks for being part of the Zeta community.
+      p We hope Zeta Accounts and higher APY will help you thrive! Thanks for being part of the Zeta community.
 
       br
       p
