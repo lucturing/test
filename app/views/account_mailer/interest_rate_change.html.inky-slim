@@ -2,12 +2,11 @@ container
   row
     columns
       img.text-left{style="width: 175px;" width=175 src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_circle.png"}
-      spacer{size="16"}
       p
         | Hi #{@user.first_name},
       p
         ' Some good news — as of April 1, 2023 you can now earn up to 2.43% APY<sup>1</sup> 
-        ' with your Zeta Joint Account! Our standard account rate is now 0.60% APY and VIPs will earn 2.43%
+        ' with your Zeta Account! Our standard account rate is now 0.60% APY and VIPs will earn 2.43%
         a<>[href="https://www.askzeta.com/help/what-is-zetas-vip-tier"] (here's how to get VIP status).
 
       p 
@@ -21,17 +20,16 @@ container
 
       p We hope Zeta Accounts and higher APY will help you thrive! Thanks for being part of the Zeta community.
 
-      br
       p
         ' Cheers,
         br
         ' Team Zeta
 
       spacer{size="32"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Head to your Zeta Joint Account"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Head to your Zeta Account"}
       br
 
 
       p  
-        ' <sub>1<sub>
+        <sub>1<sub>
         a<>[href="https://www.askzeta.com/zeta-piermont-account-agreement"] Zeta-Piermont Account and Cardholder Agreement
