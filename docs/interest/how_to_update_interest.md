@@ -30,7 +30,9 @@ These values is what impacts what the user sees in-app, what gets paid out, and 
 After updating and deploying these changes, you can send the mailer. IMPORTANT: Before sending, be sure to verify the subject line % and the % and date in the email copy.
 
 ```ruby
-Account.where(interest_eligible: true).fbo.not_closed.not_pending_closure.pluck(:id).map do |id|    
-  Accounts::InterestChangeNotifierJob.perform_later(id: id)
-end; nil
+AccountOwnership.joins(:account).where(
+  account: { status: 'open', close_requested_at: nil, closed_at: nil, interest_eligible: true }
+).distinct(:user_id).pluck(:user_id).map do |id|
+  Users::InterestChangeNotifierJob.perform_later(id: id)  
+end
 ```
