@@ -441,7 +441,7 @@ RSpec.describe Transactions::Processor do
 
     it 'doesnt change the account funded and event if the account is already funded' do
       t = Time.current.beginning_of_minute
-      account.update(initially_funded_at: t)
+      account.update(initially_funded_at: t, first_transaction_at: Time.current)
       orig_count = AnalyticsEvent.count
       subject.update_account_timestamps
       expect(AnalyticsEvent.count).to eq orig_count

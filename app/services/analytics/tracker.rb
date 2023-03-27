@@ -16,6 +16,7 @@ module Analytics
       p2_claimed: 'P2_Claimed',
       p2_invited: 'P2_Invited',
       recurring_transfer_created: 'Auto_Transfer_Created',
+      first_credit_transaction: 'First_Credit',
       funding_initiated: 'Funding_Initiated',
       funding_initiated_within_24hr: 'Funding_24_hours',
       funded: 'First_Time_Funding',
@@ -138,6 +139,22 @@ module Analytics
 
       track(
         EVENTS.fetch(:funded),
+        trackers: %i[branch facebook google_analytics firebase]
+      )
+    end
+
+    def track_first_credit_transaction(account:)
+      # Do not fire this event if user already has funded accounts
+      if user
+           .accounts
+           .where.not(id: account.id)
+           .where.not(first_transaction_at: nil)
+           .exists?
+        return
+      end
+
+      track(
+        EVENTS.fetch(:first_credit_transaction),
         trackers: %i[branch facebook google_analytics firebase]
       )
     end

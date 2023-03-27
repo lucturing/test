@@ -51,6 +51,10 @@ module Transactions
         mark_first_transaction(
           transaction: transactions.order(:occurred_at).first
         )
+        Analytics::Tracker.track_first_credit_transaction(
+          user: account.users.order(:created_at).first,
+          account: account
+        )
       end
 
       if account.initially_funded_at.nil? &&
