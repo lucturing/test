@@ -572,6 +572,10 @@ class Account < ApplicationRecord
 
   def mark_first_transaction(transaction:)
     update(first_transaction_at: transaction.display_date)
+    Analytics::Tracker.track_first_credit_transaction(
+      user: users.order(:created_at).first,
+      account: self
+    )
   end
 
   def update_bill_reserve_window(days: 14)

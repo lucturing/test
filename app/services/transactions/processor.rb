@@ -47,13 +47,9 @@ module Transactions
           end
         end
 
-      if first_transaction_at.nil? && transactions.count > 0
+      if first_transaction_at.nil? && transactions.not_microdeposit.count > 0
         mark_first_transaction(
           transaction: transactions.order(:occurred_at).first
-        )
-        Analytics::Tracker.track_first_credit_transaction(
-          user: account.users.order(:created_at).first,
-          account: account
         )
       end
 
