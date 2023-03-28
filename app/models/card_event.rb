@@ -67,17 +67,17 @@ class CardEvent < ApplicationRecord
     pending: 'pending'
   }
 
-  NOTIFIABLE_DECLINE_REASONS = [
-    'Invalid CVV',
-    'Incorrect PIN',
-    'AVS Decline',
-    'Card Expiration Mismatch',
-    'Denied by Card Controls: Usage Limit Reached',
-    'Denied By Card Controls: Blocked Merchant',
-    'Card Suspended',
-    'NSF',
-    'Card Not Active'
-  ]
+  NOTIFIABLE_DECLINE_REASONS = {
+    'invalid cvv' => :invalid_cvv,
+    'incorrect pin' => :incorrect_pin,
+    'avs decline' => :avs_decline,
+    'card expiration mismatch' => :card_expiration_mismatch,
+    'denied by card controls: usage limit reached' => :usage_limit_reached,
+    'denied by card controls: blocked merchant' => :blocked_merchant,
+    'card suspended' => :card_suspended,
+    'nsf' => :nsf,
+    'card not active' => :card_not_active
+  }
 
   # Events we don't expect to see a corresponding tran for
   STANDALONE_EVENTS = [ACCOUNT_VERIFICATION, BALANCE_INQUIRY]
@@ -125,7 +125,13 @@ class CardEvent < ApplicationRecord
   end
 
   def notifiable?
-    decline_reason.in?(NOTIFIABLE_DECLINE_REASONS)
+    decline_reason&.downcase.in?(NOTIFIABLE_DECLINE_REASONS.keys)
+  end
+
+  def decline_category
+    return nil if decline_reason.blank?
+
+    NOTIFIABLE_DECLINE_REASONS[decline_reason.downcase] || :other
   end
 
   def is_out_of_network_atm?

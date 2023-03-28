@@ -5,7 +5,12 @@ module Activity
 
       EVENT = 'card_declined'
 
-      delegate :card, :decline_reason, :denied?, :clean_name, to: :card_event
+      delegate :card,
+               :decline_reason,
+               :decline_category,
+               :denied?,
+               :clean_name,
+               to: :card_event
 
       def card_event
         @card_event ||= CardEvent.find_by(id: meta['id'])
@@ -35,8 +40,12 @@ module Activity
             subtitle: body,
             source: card,
             event: EVENT,
-            meta: meta.merge(grouping: grouping, reason: reason),
-            team: card&.account&.team
+            meta:
+              meta.merge(
+                grouping: grouping,
+                reason: decline_reason&.downcase || ''
+              ),
+            team: team
           )
 
         PushNotifications::Creator.new(
@@ -49,7 +58,8 @@ module Activity
           meta: {
             grouping: grouping,
             alert_id: alert.id,
-            card_id: card_event.card_id
+            card_id: card_event.card_id,
+            team_id: team&.id
           },
           priority: 'high'
         ).create
@@ -61,14 +71,11 @@ module Activity
         process
       end
 
-      def reason
-        @reason ||= decline_reason&.downcase || ''
-      end
-
       def title
-        if reason == 'nsf'
+        case decline_category
+        when :nsf
           '⚠️ Action Required: Insufficient funds'
-        elsif reason.include?('not active')
+        when :card_not_active
           '⚠️ Action Required: Activate Card'
         else
           '⚠️ Card Declined'
@@ -76,28 +83,37 @@ module Activity
       end
 
       def body
-        if reason.include?('usage limit reached')
+        case decline_category
+        when :invalid_cvv
+          "Your debit card ending in #{card.last_four} was declined at #{clean_name} because the CVV was incorrect. Double-check your card details and try again."
+        when :incorrect_pin
+          "Your debit card ending in #{card.last_four} was declined at #{clean_name} because the PIN was incorrect. Double-check your card details and try again."
+        when :card_expiration_mismatch
+          "Your debit card ending in #{card.last_four} was declined at #{clean_name} because the expiry date was incorrect. Double-check your card details and try again."
+        when :avs_decline
+          "Your debit card ending in #{card.last_four} was declined at #{clean_name} because the address was incorrect. Double-check your card details and try again."
+        when :card_suspended
+          "Your #{team_name} card ending in #{card.last_four} is suspended and cannot be used at #{clean_name}. Tap here for more information."
+        when :usage_limit_reached
           "Your purchase at #{clean_name} will put you over your #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit."
-        elsif reason == 'nsf'
-          "Your account balance is too low for your #{clean_name} purchase. Tap here to make a deposit."
-        elsif reason.include?('not active')
-          "Tap here to activate your card, so you can use it at #{clean_name}."
-        elsif reason.include?('blocked merchant')
-          "Your authorization at #{clean_name} was declined because your balance is too low. Tap here to make a deposit."
+        when :blocked_merchant
+          "Your authorization at #{clean_name} was declined because your #{team_name} balance is too low. Tap here to make a deposit."
+        when :card_not_active
+          "Tap here to activate your #{team_name} card ending in #{card.last_four} to use it at #{clean_name}."
+        when :nsf
+          "Your #{team_name} balance is too low for your #{clean_name} purchase with your debit card ending in #{card.last_four}. Tap here to make a deposit."
         else
           "Your purchase at #{clean_name} was declined because the information was incorrect. Try again or tap here to message your Concierge."
         end
       end
 
       def grouping
-        if reason == 'nsf'
+        case decline_category
+        when :nsf, :blocked_merchant
           'move_money'
-        elsif reason.include?('not active')
+        when :card_not_active, :card_suspended, :invalid_cvv, :incorrect_pin,
+             :avs_decline, :card_expiration_mismatch
           card.physical? ? 'physical_cards' : 'virtual_cards'
-        elsif reason.include?('suspended')
-          card.physical? ? 'physical_cards' : 'virtual_cards'
-        elsif reason.include?('blocked merchant')
-          'overview'
         else
           'messages'
         end
@@ -105,12 +121,20 @@ module Activity
 
       private
 
+      def team_name
+        team.individual? ? 'Personal Account' : "Team #{team.name}"
+      end
+
       def daily_cache_key
         "card-decline-#{card.id}-#{Date.today}-#{decline_reason}"
       end
 
       def cache
         Caching::SimpleValue.new(daily_cache_key, expire_in: 24.hours)
+      end
+
+      def team
+        @team ||= card&.account&.team
       end
     end
   end

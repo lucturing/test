@@ -55,8 +55,10 @@ RSpec.describe Activity::CardEvents::Decline do
     context 'alert' do
       before { card_event.update(decline_reason: 'nsf') }
       it_behaves_like 'an activity that creates an alert' do
-        let(:title) { subject.title }
-        let(:body) { subject.body }
+        let(:title) { '⚠️ Action Required: Insufficient funds' }
+        let(:body) do
+          "Your Team #{account.team.name} balance is too low for your #{card_event.clean_name} purchase with your debit card ending in #{card.last_four}. Tap here to make a deposit."
+        end
         let(:source) { card }
         let(:meta) do
           event.meta.merge(grouping: subject.grouping, reason: 'nsf')
@@ -84,7 +86,8 @@ RSpec.describe Activity::CardEvents::Decline do
         meta: {
           grouping: subject.grouping,
           alert_id: a_kind_of(Integer),
-          card_id: card.id
+          card_id: card.id,
+          team_id: account.team.id
         },
         priority: 'high'
       ).and_return creator
@@ -143,21 +146,37 @@ RSpec.describe Activity::CardEvents::Decline do
       'Your purchase at Amazon was declined because the information was incorrect. Try again or tap here to message your Concierge.'
     end
 
+    it 'returns the expected body for blocked merchant' do
+      card_event.update(
+        decline_reason: 'Denied By Card Controls: Blocked Merchant'
+      )
+      expect(
+        subject.body
+      ).to eq "Your authorization at Amazon was declined because your Team #{account.team.name} balance is too low. Tap here to make a deposit."
+    end
     it 'returns the expected body for invalid cvv' do
       card_event.update(decline_reason: 'Invalid CVV')
-      expect(subject.body).to eq generic
+      expect(
+        subject.body
+      ).to eq "Your debit card ending in #{card.last_four} was declined at Amazon because the CVV was incorrect. Double-check your card details and try again."
     end
     it 'returns the expected body for incorrect pin' do
       card_event.update(decline_reason: 'Incorrect PIN')
-      expect(subject.body).to eq generic
+      expect(
+        subject.body
+      ).to eq "Your debit card ending in #{card.last_four} was declined at Amazon because the PIN was incorrect. Double-check your card details and try again."
     end
     it 'returns the expected body for avs' do
       card_event.update(decline_reason: 'AVS Decline')
-      expect(subject.body).to eq generic
+      expect(
+        subject.body
+      ).to eq "Your debit card ending in #{card.last_four} was declined at Amazon because the address was incorrect. Double-check your card details and try again."
     end
     it 'returns the expected body for bad expiry' do
       card_event.update(decline_reason: 'Card Expiration Mismatch')
-      expect(subject.body).to eq generic
+      expect(
+        subject.body
+      ).to eq "Your debit card ending in #{card.last_four} was declined at Amazon because the expiry date was incorrect. Double-check your card details and try again."
     end
     it 'returns the expected body for limit exceeded' do
       card_event.update(
@@ -169,7 +188,9 @@ RSpec.describe Activity::CardEvents::Decline do
     end
     it 'returns the expected body for suspended' do
       card_event.update(decline_reason: 'Card Suspended')
-      expect(subject.body).to eq generic
+      expect(
+        subject.body
+      ).to eq "Your Team #{account.team.name} card ending in #{card.last_four} is suspended and cannot be used at Amazon. Tap here for more information."
     end
     it 'returns the expected body for anything else' do
       card_event.update(decline_reason: 'other')
@@ -179,32 +200,57 @@ RSpec.describe Activity::CardEvents::Decline do
       card_event.update(decline_reason: 'NSF')
       expect(
         subject.body
-      ).to eq 'Your account balance is too low for your Amazon purchase. Tap here to make a deposit.'
+      ).to eq "Your Team #{account.team.name} balance is too low for your #{card_event.clean_name} purchase with your debit card ending in #{card.last_four}. Tap here to make a deposit."
     end
     it 'returns the expected body for unactivated' do
       card_event.update(decline_reason: 'Card Not Active')
       expect(
         subject.body
-      ).to eq 'Tap here to activate your card, so you can use it at Amazon.'
+      ).to eq "Tap here to activate your Team #{account.team.name} card ending in #{card.last_four} to use it at Amazon."
+    end
+
+    context 'for a personal account' do
+      before { account.update!(account_type: 'individual') }
+
+      it 'returns the expected body for unactivated' do
+        card_event.update(decline_reason: 'Card Not Active')
+        expect(
+          subject.body
+        ).to eq "Tap here to activate your Personal Account card ending in #{card.last_four} to use it at Amazon."
+      end
+      it 'returns the expected body for NSF' do
+        card_event.update(decline_reason: 'NSF')
+        expect(
+          subject.body
+        ).to eq "Your Personal Account balance is too low for your #{card_event.clean_name} purchase with your debit card ending in #{card.last_four}. Tap here to make a deposit."
+      end
+      it 'returns the expected body for blocked merchant' do
+        card_event.update(
+          decline_reason: 'Denied By Card Controls: Blocked Merchant'
+        )
+        expect(
+          subject.body
+        ).to eq 'Your authorization at Amazon was declined because your Personal Account balance is too low. Tap here to make a deposit.'
+      end
     end
   end
 
   describe '#grouping' do
     it 'returns the expected grouping for invalid cvv' do
       card_event.update(decline_reason: 'Invalid CVV')
-      expect(subject.grouping).to eq 'messages'
+      expect(subject.grouping).to eq 'physical_cards'
     end
     it 'returns the expected grouping for incorrect pin' do
       card_event.update(decline_reason: 'Incorrect PIN')
-      expect(subject.grouping).to eq 'messages'
+      expect(subject.grouping).to eq 'physical_cards'
     end
     it 'returns the expected grouping for avs' do
       card_event.update(decline_reason: 'AVS Decline')
-      expect(subject.grouping).to eq 'messages'
+      expect(subject.grouping).to eq 'physical_cards'
     end
     it 'returns the expected grouping for bad expiry' do
       card_event.update(decline_reason: 'Card Expiration Mismatch')
-      expect(subject.grouping).to eq 'messages'
+      expect(subject.grouping).to eq 'physical_cards'
     end
     it 'returns the expected grouping for limit exceeded' do
       card_event.update(
@@ -225,6 +271,12 @@ RSpec.describe Activity::CardEvents::Decline do
     it 'returns the expected grouping for anything else' do
       card_event.update(decline_reason: 'other')
       expect(subject.grouping).to eq 'messages'
+    end
+    it 'returns the expected grouping for blocked merchant' do
+      card_event.update(
+        decline_reason: 'Denied by Card Controls: Blocked Merchant'
+      )
+      expect(subject.grouping).to eq 'move_money'
     end
     it 'returns the expected grouping for NSF' do
       card_event.update(decline_reason: 'NSF')
