@@ -69,7 +69,9 @@ module Transactions
         }
       else
         ActiveRecord::Base.transaction do
-          tx.bill_payment.update(transaction_appeared_at: nil)
+          if tx.bill_payment.reload.trans.where.not(id: tx.id).empty?
+            tx.bill_payment.update(transaction_appeared_at: nil)
+          end
           tx.update(bill_payment_id: nil, spend_from_editor: editor)
         end
         if tx.subaccount&.active?
@@ -87,7 +89,6 @@ module Transactions
       payment_swap =
         tx.bill_payment_id && params.bill_payment_id &&
           tx.bill_payment_id != params.bill_payment_id
-
       subaccount_to_payment = tx.subaccount_id && params.bill_payment_id
       payment_to_subaccount = tx.bill_payment_id && params.subaccount_id
 
@@ -237,7 +238,9 @@ module Transactions
         end
 
         if tx.update(bill_payment_id: new_payment.id)
-          new_payment.update(transaction_appeared_at: tx.occurred_at)
+          unless new_payment.transaction_appeared_at?
+            new_payment.update(transaction_appeared_at: tx.occurred_at)
+          end
         end
       end
     end
@@ -257,7 +260,9 @@ module Transactions
         revert_from_subaccount(subaccount: tx.subaccount)
       end
 
-      tx.bill_payment.update(transaction_appeared_at: nil)
+      unless tx.bill_payment.reload.trans.where.not(id: tx.id).empty?
+        tx.bill_payment.update(transaction_appeared_at: nil)
+      end
       handle_new_payment_assignment
 
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
@@ -280,18 +285,21 @@ module Transactions
         }
       end
       return if @errors.present?
-      if new_payment.trans.present?
-        @errors << {
-          field: 'bill_payment_id',
-          error: 'That payment is already associated with a transaction'
-        }
-      end
 
       if new_payment.payable? && new_payment.paid?
         @errors << {
           field: 'bill_payment_id',
           error:
             'That payment was directly paid and cannot be associated manually'
+        }
+      end
+
+      return if @errors.present?
+
+      unless new_payment.taggable?
+        @errors << {
+          field: 'bill_payment_id',
+          error: 'That payment is already associated with a transaction'
         }
       end
     end
@@ -315,7 +323,10 @@ module Transactions
       return false if @errors.present?
 
       ActiveRecord::Base.transaction do
-        if tx.bill_payment.update(transaction_appeared_at: nil)
+        update_bp_timestamp =
+          tx.bill_payment.reload.trans.where.not(id: tx.id).exists? ||
+            tx.bill_payment.update(transaction_appeared_at: nil)
+        if update_bp_timestamp
           if tx.update(bill_payment_id: nil)
             apply_to_subaccount(subaccount: new_subaccount)
           end

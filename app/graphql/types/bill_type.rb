@@ -18,7 +18,7 @@ module Types
           user_version: current_app_version
         ).access_permitted?
 
-      unless transaction_id
+      if transaction_id.nil?
         return(
           @object.associatable_bill_payments(
             include_paid: app_version_supports_tagging_paid_payments,
@@ -27,7 +27,14 @@ module Types
         )
       end
       tx = Tran.find_by(id: transaction_id)
-      if tx && tx.bill_payment_id && tx.bill_payment&.bill_id == @object.id
+      payments =
+        @object.associatable_bill_payments(
+          include_paid: app_version_supports_tagging_paid_payments,
+          timezone: current_user.timezone
+        )
+
+      if tx&.bill_payment && tx.bill_payment.bill_id == @object.id &&
+           !payments.include?(tx&.bill_payment)
         (
           @object.associatable_bill_payments(
             include_paid: app_version_supports_tagging_paid_payments,
@@ -35,12 +42,7 @@ module Types
           ) + [tx.bill_payment]
         ).compact
       else
-        return(
-          @object.associatable_bill_payments(
-            include_paid: app_version_supports_tagging_paid_payments,
-            timezone: current_user.timezone
-          )
-        )
+        return payments
       end
     end
     field :autopay,

@@ -73,6 +73,7 @@ module Types
     end
 
     field :transfer, Types::TransferType, null: true
+    field :transactions, [Types::TransactionType], null: true, method: :trans
     field :transaction, Types::TransactionType, null: true
     def transaction
       @object.trans.first
