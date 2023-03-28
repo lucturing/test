@@ -12,7 +12,7 @@
 #  interest_payment_errors             :string
 #  interest_payment_status             :string
 #  interest_processed_at               :datetime
-#  interest_rate                       :decimal(5, 5)    default(0.0054), not null
+#  interest_rate                       :decimal(5, 5)    default(0.006), not null
 #  month                               :integer          not null
 #  range_start                         :date
 #  starting_available_balance_in_cents :integer

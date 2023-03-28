@@ -1,6 +1,6 @@
 module Fake
   module Generators
-    DEFAULT_PASSWORD = 'P@ssw0rd'
+    DEFAULT_PASSWORD = 'Test1234'
     class Account
       attr_reader :primary,
                   :partner,
@@ -14,7 +14,7 @@ module Fake
                   :account_application,
                   :aa_submitter
 
-      def initialize(name: 'Demo', bank_client: Vault::Client::TP_MISER_KEY)
+      def initialize(name: 'Demo', bank_client: Vault::Client::TP_FBO_KEY)
         @bank_client = bank_client
         @name = name
       end

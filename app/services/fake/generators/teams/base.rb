@@ -1,0 +1,134 @@
+module Fake
+  module Generators
+    module Teams
+      class Base
+        DEFAULT_PASSWORD = 'Test1234'
+
+        def next_email
+          base = "#{email_prefix}+#{Date.today.strftime('%m%d%y')}"
+          seq = base
+          match = PfmUser.find_by(email: "#{seq}@askzeta.com")
+          to_return = seq
+          i = 0
+          while match.present?
+            if i == 25
+              seq += "#{base}a"
+              i = 0
+            elsif i == 50
+              seq += "#{base}b"
+              i = 0
+            end
+
+            modifier = ('a'..'z').to_a[i]
+            to_return = seq + modifier
+            match = PfmUser.find_by(email: "#{to_return}@askzeta.com")
+            i += 1
+          end
+          "#{to_return}@askzeta.com"
+        end
+
+        def create_user(primary: false)
+          User.transaction do
+            info = get_fake_user_info
+            pfm_user = create_new_pfm_user(info)
+            user =
+              User
+                .create!(
+                  pfm_user: pfm_user,
+                  completed_onboarding_at: Time.current,
+                  user_type: primary ? 'primary' : 'partner'
+                )
+                .tap do |u|
+                  ssn = Faker::IDNumber.valid.gsub(/^./, '1').gsub('-', '')
+                  u.profile.update!(
+                    legal_first_name: info.first_name,
+                    ssn_token: TokenId::Ssn.tokenize(ssn).id,
+                    ssn_last_4: ssn.last(4),
+                    date_of_birth: 18.years.ago - 1.day,
+                    street_address_1: info.street_address_1,
+                    street_address_2: info.street_address_2,
+                    city: info.city,
+                    state: info.state,
+                    zipcode: info.zipcode,
+                    mailing_street_address_1: info.street_address_1,
+                    mailing_street_address_2: info.street_address_2,
+                    mailing_city: info.city,
+                    mailing_state: info.state,
+                    mailing_zipcode: info.zipcode
+                  )
+                end
+          end
+        rescue ActiveRecord
+        end
+
+        def get_fake_user_info
+          first_name = Faker::Name.first_name
+          last_name = Faker::Name.first_name
+          address =
+            OpenStruct.new(
+              street_address_1: Faker::Address.street_address,
+              street_address_2: Faker::Address.secondary_address,
+              city: Faker::Address.city.first(18),
+              state: 'CA',
+              zipcode: '90210'
+            )
+
+          OpenStruct.new(
+            email: next_email,
+            first_name: first_name,
+            last_name: last_name,
+            phone_number: Faker::PhoneNumber.cell_phone_in_e164.last(10),
+            street_address_1: address.street_address_1,
+            street_address_2: address.street_address_2,
+            city: address.city,
+            state: address.state,
+            zipcode: address.zipcode
+          )
+        end
+
+        def create_new_pfm_user(info = get_fake_user_info)
+          PfmUser.create!(
+            email: info.email,
+            password: DEFAULT_PASSWORD,
+            first_name: info.first_name,
+            phone_number: info.phone_number,
+            last_name: info.last_name
+          )
+        end
+
+        def poll_for_approval
+          count = 10
+
+          while count > 0 &&
+                  (
+                    account_application.reload.status != 'approved' ||
+                      account_application.reload.account.blank?
+                  )
+            sleep 6
+            AccountApplications::Updater.new(
+              account_application: account_application
+            ).process
+
+            count -= 1
+          end
+
+          account_application.account.presence || account_application
+        end
+
+        def create_team
+          @teams =
+            begin
+              creator =
+                ::Teams::Creator.new(
+                  members: users,
+                  name: name,
+                  creator: users.first
+                )
+              creator.create
+              [creator.result]
+            end
+        end
+      end
+    end
+  end
+end

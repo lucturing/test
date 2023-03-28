@@ -116,6 +116,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_cx_email, resolver: Resolvers::Admin::CxEmail
   field :admin_cx_emails, resolver: Resolvers::Admin::CxEmails
   field :admin_email_logs, resolver: Resolvers::Admin::AdminEmailLogs
+  field :admin_fake_generator, resolver: Resolvers::Admin::FakeGenerator
   field :admin_features, resolver: Resolvers::Admin::Features
   field :admin_goals, resolver: Resolvers::Admin::Goals
   field :admin_goal, resolver: Resolvers::Admin::Goal
