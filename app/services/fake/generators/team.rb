@@ -36,7 +36,7 @@ module Fake
       def generate_bills
         accounts.map do |account|
           rand(3..6).times do
-            freq = %w[monthly weekly daily].sample
+            freq = %w[monthly weekly yearly].sample
             day_one = freq == 'weekly' ? rand(1..7) : rand(1..28)
 
             creator =
