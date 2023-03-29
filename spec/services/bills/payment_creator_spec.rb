@@ -52,6 +52,9 @@ RSpec.describe Bills::PaymentCreator do
           ).by(1)
           expect(tx.reload.bill_payment).to_not eq nil
           expect(tx.bill_payment.due_date).to eq tx.occurred_at
+          expect(tx.bill_payment.transaction_appeared_at).to eq tx.occurred_at
+               .to_date
+          expect(tx.bill_payment.status).to eq BillPayment.statuses[:completed]
         end
       end
 
