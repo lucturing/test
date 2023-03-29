@@ -69,7 +69,7 @@ module Fake
                   name: Faker::Company.name,
                   emoji: %w[🏆 🎯 🎉 🎁 🎈].sample,
                   category:
-                    BillSuggestion
+                    ::BillSuggestion
                       .new(plaid_recurring_stream: nil)
                       .zeta_category_map
                       .values
