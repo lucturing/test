@@ -91,6 +91,7 @@ module Bills
 
       if matched_pmt.present?
         bill.source.update(bill_payment_id: matched_pmt.id)
+        matched_pmt.update(transaction_appeared_at: bill.source.occurred_at)
       else
         bp =
           BillPayment.create(

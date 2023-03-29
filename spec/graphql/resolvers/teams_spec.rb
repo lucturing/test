@@ -76,6 +76,7 @@ describe Resolvers::Teams do
           name
           featureLimited
           groupType
+          isVip
           members {
             firstName
           }
@@ -102,6 +103,7 @@ describe Resolvers::Teams do
         'name' => team.name,
         'featureLimited' => false,
         'groupType' => 'couple',
+        'isVip' => false,
         'members' => [
           { 'firstName' => user.first_name },
           { 'firstName' => user.onboarding_partner.first_name }
@@ -122,6 +124,7 @@ describe Resolvers::Teams do
         'id' => limited_team.id.to_s,
         'name' => limited_team.name,
         'featureLimited' => true,
+        'isVip' => false,
         'groupType' => 'couple',
         'bankClient' => 'miser',
         'members' => [{ 'firstName' => user.first_name }],
