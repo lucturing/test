@@ -4,10 +4,16 @@ module Mutations
       argument :persona, String, required: true
       argument :include_bills, Boolean, required: false
       argument :include_goals, Boolean, required: false
+      argument :include_bill_suggestions, Boolean, required: false
 
       field :id, ID, null: true
 
-      def resolve(persona:, include_bills: false, include_goals: false)
+      def resolve(
+        persona:,
+        include_bills: false,
+        include_goals: false,
+        include_bill_suggestions: false
+      )
         unless current_admin
           return(
             OpenStruct.new(
@@ -33,7 +39,8 @@ module Mutations
             job_data: {
               persona: persona,
               include_bills: include_bills,
-              include_goals: include_goals
+              include_goals: include_goals,
+              include_bill_suggestions: include_bill_suggestions
             }
           )
         Fake::GeneratorJob.perform_later(id: job.id)

@@ -13,11 +13,7 @@
 class FakeGenerator < ApplicationRecord
   def process
     generator =
-      Fake::Generators::Team.new(
-        persona: job_data['persona'],
-        include_bills: job_data['include_bills'],
-        include_goals: job_data['include_goals']
-      )
+      Fake::Generators::Team.new(persona: job_data['persona'], opts: job_data)
     generator.process
     update(
       processed_at: Time.current,
