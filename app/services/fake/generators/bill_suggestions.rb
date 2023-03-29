@@ -1,6 +1,6 @@
 module Fake
   module Generators
-    class BillSuggestion
+    class BillSuggestions
       attr_reader :source
 
       def initialize(source:)
