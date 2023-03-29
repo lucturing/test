@@ -16,6 +16,11 @@ module Types
       @object.accounts.open
     end
 
+    field :is_vip, Boolean, null: true
+    def is_vip
+      @object.accounts.vip.exists?
+    end
+
     # fbo migration
     field :bank_client,
           Types::Enum::BankClientType,
