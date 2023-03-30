@@ -11,6 +11,7 @@
 #  first_name_updated_at         :datetime
 #  first_recent_failed_login_at  :datetime
 #  fraud_synced_at               :datetime
+#  is_cab                        :boolean          default(FALSE), not null
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
 #  kyc_application_denied_at     :datetime

@@ -28,6 +28,7 @@ module Types
     end
     field :internal_status, String, null: true
     field :invitations, [Types::InvitationType], null: true
+    field :is_cab, Boolean, null: true
     field :last_name, String, null: true
     field :locked_at, String, null: true
     field :last_app_version, Integer, null: true

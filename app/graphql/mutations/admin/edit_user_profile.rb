@@ -30,6 +30,8 @@ module Mutations
       argument :mailing_street_address_2, String, required: false
       argument :mailing_zipcode, String, required: false
 
+      argument :is_cab, Boolean, required: false
+
       field :user, Types::UserType, null: true
       field :errors, [Types::ErrorType], null: true
 
@@ -151,6 +153,8 @@ module Mutations
           browser: context.dig(:log_params, :browser),
           note: args[:note]
         )
+
+        user.update(is_cab: args[:is_cab]) if !args[:is_cab].nil?
 
         updated_fields =
           args

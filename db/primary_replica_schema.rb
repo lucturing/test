@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_28_192532) do
+ActiveRecord::Schema.define(version: 2023_03_30_210859) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -145,7 +145,7 @@ ActiveRecord::Schema.define(version: 2023_03_28_192532) do
     t.integer "consecutive_overdraft_days", default: 0, null: false
     t.datetime "qualified_for_referral_full_conversion_at"
     t.string "closure_workflow", default: "standard"
-    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.006", null: false
+    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0054", null: false
     t.datetime "ach_trusted_at"
     t.string "tier"
     t.string "account_type", default: "joint", null: false
@@ -708,10 +708,10 @@ ActiveRecord::Schema.define(version: 2023_03_28_192532) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "default", default: false, null: false
-    t.boolean "eligible_joint", default: false
-    t.boolean "eligible_individual", default: false
     t.string "primary_color"
     t.string "secondary_color"
+    t.boolean "eligible_joint", default: false
+    t.boolean "eligible_individual", default: false
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
@@ -1253,7 +1253,6 @@ ActiveRecord::Schema.define(version: 2023_03_28_192532) do
     t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"
     t.index ["linked"], name: "index_external_accounts_on_linked"
     t.index ["plaid_access_token"], name: "index_external_accounts_on_plaid_access_token"
-    t.index ["plaid_id"], name: "index_external_accounts_on_plaid_id"
     t.index ["plaid_webhook_id"], name: "index_external_accounts_on_plaid_webhook_id"
   end
 
@@ -1652,7 +1651,7 @@ ActiveRecord::Schema.define(version: 2023_03_28_192532) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "interest_amount_in_cents", default: 0, null: false
-    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.006", null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.0054", null: false
     t.boolean "dd_payroll"
     t.datetime "dd_payroll_set_at"
     t.date "range_start"
@@ -2712,6 +2711,7 @@ ActiveRecord::Schema.define(version: 2023_03_28_192532) do
     t.datetime "store_review_prompted_at"
     t.string "cached_global_id"
     t.datetime "kyc_application_denied_at"
+    t.boolean "is_cab", default: false, null: false
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cached_global_id"], name: "index_users_on_cached_global_id"

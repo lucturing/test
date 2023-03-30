@@ -8,6 +8,7 @@
 #  category                           :text             default([]), not null, is an Array
 #  description                        :string           not null
 #  first_date                         :date
+#  flow                               :string           default("bill"), not null
 #  frequency                          :string
 #  is_active                          :boolean          default(TRUE), not null
 #  last_amount_in_cents               :integer
@@ -15,7 +16,9 @@
 #  merchant_name                      :string           not null
 #  personal_finance_detailed_category :string
 #  personal_finance_primary_category  :string
+#  primary_date                       :date
 #  promoted_at                        :datetime
+#  secondary_date                     :date
 #  source_type                        :string           not null
 #  status                             :string
 #  transaction_ids                    :text             default([]), not null, is an Array
@@ -30,6 +33,7 @@
 # Indexes
 #
 #  index_recurring_item_streams_on_archived_at                (archived_at)
+#  index_recurring_item_streams_on_flow                       (flow)
 #  index_recurring_item_streams_on_promoted_at                (promoted_at)
 #  index_recurring_item_streams_on_source_type_and_source_id  (source_type,source_id)
 #  index_recurring_item_streams_on_stream_id                  (stream_id) UNIQUE
