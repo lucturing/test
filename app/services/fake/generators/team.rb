@@ -32,7 +32,7 @@ module Fake
 
         creator.generate
         @teams = creator.teams.map(&:reload)
-        accounts.map do |account|
+        accounts.map do |a|
           ::Fake::Generators::Bills.new(source: a).process if include_bills
           ::Fake::Generators::Goals.new(source: a).process if include_goals
           if include_bill_suggestions
