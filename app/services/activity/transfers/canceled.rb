@@ -53,7 +53,11 @@ module Activity
                 Transfer::PLAID_MANUAL_VERIF_FAILED_CODE
             "Don't let your micro deposits expire. Verify your #{cp.name || 'linked'} account now, and start sharing Zeta."
           elsif transfer.cancelation_code == Transfer::NSF_FAILED_CODE
-            "Your #{cp.name || 'linked'} account balance was less than your #{cents_to_dollars_string(transfer.amount_in_cents)} transfer. Don't worry, we'll try again tomorrow. Tap here if you need to edit your transfer."
+            if transfer.retry_on_cancel
+              "Your #{cp.name || 'linked'} account balance was less than your #{cents_to_dollars_string(transfer.amount_in_cents)} transfer. Don't worry, we'll try again tomorrow. Tap here if you need to edit your transfer."
+            else
+              "Your #{cp.name || 'linked'} account balance was less than your #{cents_to_dollars_string(transfer.amount_in_cents)} transfer."
+            end
           else
             'Your transfer was canceled.'
           end

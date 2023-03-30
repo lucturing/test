@@ -143,7 +143,43 @@ RSpec.describe Activity::Transfers::Canceled do
       end
     end
 
-    context 'for a NSF failed' do
+    context 'for a NSF failed for a transfer that wont retry' do
+      before do
+        transfer.update(
+          cancelation_code: Transfer::NSF_FAILED_CODE,
+          retry_on_cancel: false
+        )
+        allow(ActivityEvent).to receive(:create)
+      end
+
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { '⚠️ Alert: Your transfer was canceled' }
+        let(:body) do
+          'Your Chime account balance was less than your $123.45 transfer.'
+        end
+        let(:meta) { event.meta.merge(grouping: 'transfers') }
+        let(:source) { transfer }
+        let(:team) { user_team }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { '⚠️ Alert: Your transfer was canceled' }
+        let(:body) do
+          'Your Chime account balance was less than your $123.45 transfer.'
+        end
+        let(:meta) do
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'transfers',
+            team_id: user_team.id
+          )
+        end
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
+    end
+
+    context 'for a NSF failed for a transfer that will retry' do
       before do
         transfer.update(cancelation_code: Transfer::NSF_FAILED_CODE)
         allow(ActivityEvent).to receive(:create)
