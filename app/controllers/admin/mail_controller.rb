@@ -175,7 +175,8 @@ class Admin::MailController < AdminController
           recipient:
             OpenStruct.new(
               delivery_email: 'test@askzeta.com',
-              first_name: 'Ciri'
+              first_name: 'Ciri',
+              id: 1
             ),
           log:
             OpenStruct.new(
@@ -185,7 +186,9 @@ class Admin::MailController < AdminController
                     OpenStruct.new(first_name: 'Yennefer'),
                     OpenStruct.new(first_name: 'Geralt')
                   ]
-                )
+                ),
+              referral_link: OpenStruct.new(owner_id: 1),
+              referral_offer: OpenStruct.new(code: ReferralOffer::DEFAULT)
             )
         )
       elsif params[:t] == 'deactivated_referral_link'
