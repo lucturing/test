@@ -46,25 +46,29 @@ module PlaidApi
     end
 
     def safe_fetch(balances_supported: true)
-      # client id and secret oddly are required here.
-      request =
-        Plaid::AccountsBalanceGetRequest.new(
-          {
-            access_token: token,
-            client_id: client_id,
-            secret: secret,
-            options:
-              if counterparty.plaid_institution_id == 'ins_128026'
-                { min_last_updated_datetime: 2.days.ago.iso8601 }
-              else
-                nil
-              end
-          }
-        )
+      if realtime_balances
+        request =
+          Plaid::AccountsBalanceGetRequest.new(
+            {
+              access_token: token,
+              client_id: client_id,
+              secret: secret,
+              options:
+                if counterparty.plaid_institution_id == 'ins_128026'
+                  { min_last_updated_datetime: 2.days.ago.iso8601 }
+                else
+                  nil
+                end
+            }
+          )
 
-      ## HERE
-      response = client.accounts_balance_get(request)
-      { response: response, retry: false, success: true }
+        response = client.accounts_balance_get(request)
+        { response: response, retry: false, success: true }
+      else
+        request = Plaid::AccountsGetRequest.new({ access_token: token })
+        response = client.accounts_get(request)
+        { response: response&.accounts, retry: false, success: true }
+      end
     rescue Plaid::ApiError => e
       response_for_plaid_exception(PlaidApi::ApiError.new(error: e))
     rescue Faraday::TimeoutError, Faraday::ConnectionFailed
