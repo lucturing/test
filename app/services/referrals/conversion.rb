@@ -33,7 +33,7 @@ module Referrals
             referred_account: account,
             converted_at: Time.current
           )
-          if existing_referral_log.referral_offer.conversion_trigger ==
+          if existing_referral_log.referral_offer.payout_trigger ==
                'account_approved'
             account.update(
               qualified_for_referral_full_conversion_at: Time.current
