@@ -67,7 +67,7 @@ module PlaidApi
       else
         request = Plaid::AccountsGetRequest.new({ access_token: token })
         response = client.accounts_get(request)
-        { response: response&.accounts, retry: false, success: true }
+        { response: response, retry: false, success: true }
       end
     rescue Plaid::ApiError => e
       response_for_plaid_exception(PlaidApi::ApiError.new(error: e))
