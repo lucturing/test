@@ -20,7 +20,7 @@ module PlaidApi
       return nil unless response&.accounts
       response.accounts.select { |a| a.account_id == account_id }.first
     rescue Plaid::ApiError => e
-      error = PlaidApi::Error.new(error: e)
+      error = PlaidApi::ApiError.new(error: e)
       if error.no_accounts?
         return OpenStruct.new
       else
