@@ -5,15 +5,15 @@ module Types
     field :feature_limited, Boolean, null: true
     field :members, [Types::UserType], null: true
     field :accounts, [Types::AccountType], null: true
+    def accounts
+      @object.archived? ? @object.accounts : @object.accounts.open
+    end
+
     field :avatar, Types::AssetType, null: true
     field :group_type, String, null: true
     field :features, [String], null: true
     def features
       @object.enabled_features.map(&:name)
-    end
-
-    def accounts
-      @object.accounts.open
     end
 
     field :is_vip, Boolean, null: true

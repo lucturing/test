@@ -78,6 +78,10 @@ class Team < ApplicationRecord
     GROUP_TYPES[:COUPLE]
   end
 
+  def archived?
+    archived_at.present?
+  end
+
   def individual?
     group_type == GROUP_TYPES[:INDIVIDUAL]
   end
