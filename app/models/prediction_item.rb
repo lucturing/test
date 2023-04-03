@@ -32,6 +32,7 @@ class PredictionItem < ApplicationRecord
   belongs_to :resolver, polymorphic: true, optional: true
 
   has_many :possible_trans, dependent: :destroy
+  has_many :prediction_feedbacks
 
   validates_presence_of :account_id
 
@@ -52,8 +53,12 @@ class PredictionItem < ApplicationRecord
     Predictive::TransDeriverJob.perform_later(id: id)
   end
 
+  def resolved?
+    resolved_at.present?
+  end
+
   def resolve(resolver: nil, resolution: '')
-    possible_tran.where(expired_at: nil).update_all(expired_at: Time.now.utc)
+    possible_tran.where(expired_at: nil).update_all(expired_at: Time.current)
     update(
       resolved_at: Time.now.utc,
       resolver: resolver,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_30_210859) do
+ActiveRecord::Schema.define(version: 2023_04_03_193152) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1819,6 +1819,17 @@ ActiveRecord::Schema.define(version: 2023_03_30_210859) do
     t.index ["prediction_item_id"], name: "index_possible_trans_on_prediction_item_id"
     t.index ["subaccount_id"], name: "index_possible_trans_on_subaccount_id"
     t.index ["transfer_id"], name: "index_possible_trans_on_transfer_id"
+  end
+
+  create_table "prediction_feedbacks", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "prediction_item_id", null: false
+    t.integer "possible_tran_id"
+    t.jsonb "response"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["prediction_item_id"], name: "index_prediction_feedbacks_on_prediction_item_id"
+    t.index ["user_id"], name: "index_prediction_feedbacks_on_user_id"
   end
 
   create_table "prediction_items", force: :cascade do |t|

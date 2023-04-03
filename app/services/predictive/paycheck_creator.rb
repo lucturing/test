@@ -11,6 +11,7 @@ module Predictive
     def process
       create_prediction_item unless prediction_item
       return unless prediction_item.persisted? && scheduler
+      return if prediction_item.resolved?
 
       # it is possible that direct deposits to the account may stop
       # e.g. job change, termination, time off, moving away from Zeta
