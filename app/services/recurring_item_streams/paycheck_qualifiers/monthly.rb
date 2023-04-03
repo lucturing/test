@@ -11,7 +11,7 @@ module RecurringItemStreams
         trans.present? && trans.count > 1 && fits_date_distance?
       end
 
-      def qualified_monthly_date_distance?
+      def fits_date_distance?
         i = 0
         match_set = []
         sorted = trans.sort(&:occurred_at)
