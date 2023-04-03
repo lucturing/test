@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Accounts do
-  let!(:account) { create(:account) }
+  let!(:account) { create(:account, mask: 123) }
   let!(:user) { account.users.first }
   let(:context) { { current_user: user } }
   let(:subject) do
@@ -88,7 +88,7 @@ describe Resolvers::Accounts do
           [
             {
               'id' => account.id.to_s,
-              'mask' => account.mask,
+              'mask' => '0123',
               'overAgeThreshold' => false,
               'balances' => {
                 'totalBalance' => 0,

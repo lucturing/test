@@ -6,6 +6,7 @@ module Types
 
       value 'all'
       value 'monthly'
+      value 'tax'
     end
   end
 end

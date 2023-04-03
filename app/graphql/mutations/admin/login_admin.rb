@@ -6,7 +6,7 @@ module Mutations
       argument :email, String, required: true
       argument :password, String, required: true
 
-      field :admin, Types::UserType, null: true
+      field :admin, Types::AdminType, null: true
       field :token, String, null: true
       field :errors, [Types::ErrorType], null: false
 

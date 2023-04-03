@@ -24,7 +24,8 @@ class Statement < ApplicationRecord
 
   validates_presence_of :scope, :url, :account_id
 
-  scope :monthly, -> { where(scope: 'monthly') }
+  scope :monthly, -> { where(scope: %w[monthly monthly_statement]) }
+  scope :tax, -> { where(scope: 'tax_document') }
   before_create :set_access_token
 
   def self.enqueue_all_account_monthly_statements(

@@ -13,6 +13,9 @@ class Types::AdminAccountType < Types::BaseObject
 
   field :id, ID, null: true
   field :mask, Int, null: true
+  def mask
+    @object.mask.to_s.rjust(4, '0')
+  end
   field :bank_client, String, null: true
   field :balances, Types::AccountBalancesType, null: true
   field :created_at, GraphQL::Types::ISO8601DateTime, null: true

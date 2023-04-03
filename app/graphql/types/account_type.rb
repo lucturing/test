@@ -22,7 +22,10 @@ module Types
           description: 'The features enabled for an account',
           method: :enabled_bank_features
 
-    field :mask, Int, null: true
+    field :mask, String, null: true
+    def mask
+      @object.mask.to_s.rjust(4, '0')
+    end
     field :bill_reserve_window_days,
           Int,
           null: true,

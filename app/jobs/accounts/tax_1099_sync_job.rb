@@ -4,7 +4,7 @@ module Accounts
 
     def perform(id:)
       account = Account.find_by(id: id)
-      filing_year = Taxfiling.current_filint_year
+      filing_year = Taxfiling.current_filing_year
 
       r =
         account.vault_client.statement_api.client.get(
@@ -29,7 +29,8 @@ module Accounts
               date: "#{filing_year}-12-31",
               scope: 'monthly_statement',
               url: file_name,
-              name: "#{filing_year} 1099-INT"
+              name:
+                "#{filing_year} 1099-INT (#{account.mask.to_s.rjust(4, '0')})"
             )
           unless statement.persisted?
             raise Exception.new('1099 sync failed for account')
