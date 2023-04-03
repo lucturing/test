@@ -22,8 +22,8 @@ module Predictive
         spawn_check_deposit
       elsif source.is_a?(Transfer)
         spawn_transfer
-      elsif source.is_a?(Tran) && code == 'paycheck'
-        spawn_paycheck
+      elsif source.is_a?(RecurringItemStream) && code == 'paycheck'
+        PaycheckCreator.new(stream: source).process
       elsif source.is_a?(BillPayment)
         spawn_bill_payment
       else
@@ -100,21 +100,6 @@ module Predictive
         amount_in_cents: -amount_in_cents,
         zeta_ownership: false # tracked only bills dont have an ownership indicator
       )
-    end
-
-    def spawn_paycheck
-      if confidence_score > 80
-        PossibleTran.create(
-          account: account,
-          occurred_at: source.occurred_at + 1.month,
-          expire_on: source.occurred_at + 1.month,
-          name: source.name,
-          description: source.description,
-          prediction_item: item,
-          amount_in_cents: source.amount_in_cents,
-          owner_id: source.owner_id
-        )
-      end
     end
   end
 end

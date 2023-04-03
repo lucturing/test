@@ -48,11 +48,22 @@ class RecurringItemStream < ApplicationRecord
   scope :not_promoted, -> { where(promoted_at: nil) }
   scope :active, -> { where(is_active: true) }
 
+  after_create :run_predictions
+
   def archive!
     update(archived_at: Time.current) unless archived_at
   end
 
   def promote!(bill:)
     update(promoted_at: Time.current, bill: bill) unless promoted_at
+  end
+
+  def run_predictions
+    return unless flow == RecurringItemStreams::Paychecks::FLOW
+    Predictive::PaycheckCreator.new(stream: self).process
+  end
+
+  def trans
+    @trans ||= Tran.where(id: transaction_ids)
   end
 end

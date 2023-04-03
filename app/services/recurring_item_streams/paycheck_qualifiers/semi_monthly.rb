@@ -63,7 +63,7 @@ module RecurringItemStreams
         if mid_biz_day_of_month == d
           # last paycheck was mid month, so assume last day of month (adjusted)
           # for business days
-          adjust_for_banking_days(d.end_of_month)
+          adjust_for_banking_days(d.end_of_month).to_date
         else
           # last paycheck was on the end of month, whether thats
           # intentional because its supposed to be on the last day of the month
@@ -72,7 +72,7 @@ module RecurringItemStreams
           # expected date would be the 15th.
           adjust_for_banking_days(
             Date.new((d + 1.month).year, (d + 1.month).month, 15)
-          )
+          ).to_date
         end
       end
     end
