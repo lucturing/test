@@ -40,6 +40,7 @@ module Accounts
 
     def params
       {
+        flow: data.flow,
         average_amount_in_cents: data.average_amount_in_cents,
         category: [data.category],
         description: data.description,

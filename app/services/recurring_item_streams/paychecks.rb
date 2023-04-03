@@ -1,0 +1,81 @@
+module RecurringItemStreams
+  class Paychecks < Base
+    FLOW = 'paycheck'
+    LIMITED_CATEGORIES = ['other income', 'paycheck']
+
+    def items
+      return @items if @items.present?
+      clean_name_distribution.map { |key, v| decision(v[:transactions]) }
+
+      @items
+    end
+
+    def transactions
+      @transactions ||=
+        account
+          .trans
+          .real
+          .not_hold
+          .not_archived
+          .credit
+          .where(
+            transfer_id: nil,
+            check_deposit_id: nil,
+            bill_payment_id: nil,
+            direct_deposit: true
+          )
+          .joins(:category)
+          .where(category: { name: LIMITED_CATEGORIES })
+    end
+
+    def qualifiers_for(trans)
+      @qualifiers_for ||=
+        {
+          'monthly' => PaycheckQualifiers::Monthly.new(trans: trans).qualifies?,
+          'semi_monthly' =>
+            PaycheckQualifiers::SemiMonthly.new(trans: trans).qualifies?,
+          'every_other_week' =>
+            PaycheckQualifiers::EveryOtherWeek.new(trans: trans).qualifies?,
+          'weekly' => PaycheckQualifiers::Weekly.new(trans: trans).qualifies?
+        }
+    end
+
+    def decision(trans)
+      sorted = v[:transactions].sort_by { |t| t.display_date }
+      matchers = qualifiers_for(sorted)
+
+      return unless matchers.values.include?(true)
+
+      attrs = {
+        flow: FLOW,
+        last_date: sorted.last.occurred_at.to_date,
+        last_amount_in_cents: sorted.last.amount_in_cents.abs,
+        merchant_name: sorted.last.name,
+        status: 'ACTIVE',
+        first_date: sorted.first.occurred_at,
+        description: sorted.last.description,
+        category: 'paycheck',
+        is_active: true,
+        average_amount_in_cents:
+          (sorted.sum(&:amount_in_cents).to_f / sorted.count).round.abs,
+        transaction_ids: sorted.map(&:id).compact
+      }
+
+      @items <<
+        OpenStruct.new(
+          attrs.merge(
+            frequency:
+              if matchers['monthly']
+                'MONTHLY'
+              elsif matchers['semi_monthly']
+                'SEMI_MONTHLY'
+              elsif matchers['every_other_week']
+                'BIWEEKLY'
+              elsif matchers['weekly']
+                'WEEKLY'
+              end
+          )
+        )
+    end
+  end
+end
