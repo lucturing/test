@@ -6,18 +6,16 @@ module RecurringItemStreams
     class EveryOtherWeek < Base
       DAY_BUFFER = 1
 
+      # qualifies if we have 1 date and it doesnt fall in expected set
       def qualifies?
-        return false unless trans.present?
-        if trans.count == 1
-          if !trans.first.occurred_at.day.in?(
-               [1, 15, trans.first.occurred_at.end_of_month.day]
-             )
-            return true
-          elsif trans.first.occurred_at.friday?
-            return true
-          else
-            return false
-          end
+        return false unless dates.present?
+        if dates.count == 1
+          expected_dates =
+            SemiMonthly.new(trans: trans).eligible_payroll_dates_for_set
+
+          # if its on a a semi monthly date, assume its semi monthly and not
+          # every other week
+          return !expected_dates.include?(dates.last)
         end
 
         fits_date_distance?
@@ -26,15 +24,22 @@ module RecurringItemStreams
       def fits_date_distance?
         i = 0
         match_set = []
-        sorted = trans.sort(&:occurred_at)
 
-        while i < sorted.length
-          expected = sorted[i].occurred_at + 2.weeks
-          expected_range = [expected - DAY_BUFFER.days, expected]
-          match_set << sorted[i + 1].occurred_at.between?(expected_range)
+        while i < dates.length
+          expected = dates[i] + 2.weeks
+
+          if dates[i + 1]
+            match_set <<
+              dates[i + 1].between?(expected - DAY_BUFFER.days, expected)
+          end
+          i += 1
         end
 
-        match_set.uniq == [TRUE]
+        match_set.uniq == [true]
+      end
+
+      def projected_next_day
+        dates.last + 2.weeks
       end
     end
   end

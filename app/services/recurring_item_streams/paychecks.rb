@@ -26,6 +26,7 @@ module RecurringItemStreams
           )
           .joins(:category)
           .where(category: { name: LIMITED_CATEGORIES })
+          .order(:occurred_at)
     end
 
     def qualifiers_for(trans)
@@ -41,7 +42,7 @@ module RecurringItemStreams
     end
 
     def decision(trans)
-      sorted = trans.sort_by { |t| t.display_date }
+      sorted = trans.sort_by(&:occurred_at)
       matchers = qualifiers_for(sorted)
 
       return unless matchers.values.include?(true)
@@ -52,7 +53,7 @@ module RecurringItemStreams
         last_amount_in_cents: sorted.last.amount_in_cents.abs,
         merchant_name: sorted.last.name,
         status: 'ACTIVE',
-        first_date: sorted.first.occurred_at,
+        first_date: sorted.first.occurred_at.to_date,
         description: sorted.last.description,
         category: 'paycheck',
         is_active: true,

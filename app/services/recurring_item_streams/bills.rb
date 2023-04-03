@@ -17,7 +17,7 @@ module RecurringItemStreams
           .debit
           .not_archived
           .where(
-            display_date:
+            occurred_at:
               3.months.ago.beginning_of_month..Time.current.beginning_of_month,
             transfer_id: nil,
             check_deposit_id: nil,
@@ -46,7 +46,7 @@ module RecurringItemStreams
           status: 'ACTIVE',
           frequency: 'MONTHLY', # to update with other freqs when available
           is_active: true,
-          first_date: sorted.first.occurred_at,
+          first_date: sorted.first.occurred_at.to_date,
           description: sorted.last.description,
           category: sorted.last.category.name,
           average_amount_in_cents:

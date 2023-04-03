@@ -7,25 +7,46 @@ module RecurringItemStreams
     class Monthly < Base
       DAY_BUFFER = 4 #holidays and weekends
 
+      # doesnt qualify if we have 1 date only
       def qualifies?
-        trans.present? && trans.count > 1 && fits_date_distance?
+        dates.present? && dates.count > 1 && fits_date_distance?
       end
 
       def fits_date_distance?
         i = 0
         match_set = []
-        sorted = trans.sort(&:occurred_at)
 
-        while i < sorted.length
-          expected = sorted[i].occurred_at + 1.month
-          expected_range = [
-            expected - DAY_BUFFER.days,
-            expected + DAY_BUFFER.days
-          ]
-          match_set << sorted[i + 1].occurred_at.between?(expected_range)
+        while i < dates.length
+          expected = dates[i] + 1.month
+          if dates[i + 1]
+            match_set <<
+              dates[i + 1].between?(
+                expected - DAY_BUFFER.days,
+                expected + DAY_BUFFER.days
+              )
+          end
+          i += 1
         end
 
-        match_set.uniq == [TRUE]
+        match_set.uniq == [true]
+      end
+
+      def projected_next_day
+        if day_distribution.keys.include?(1)
+          # if this ever happened on the first of the month
+          # we can assume its always the first of the month
+          # because occurrence on another day is b/c of bank day
+          # adjustments.
+          dates.last += 1.day while dates.last.day != 1
+          (dates.last + 1.month).beginning_of_month.to_date
+        elsif dates.last ==
+              adjust_for_banking_days(dates.last.end_of_month.to_date)
+          # if the last occurrence date is the end of the month (adjusted)
+          # then assume its going to be the last day of the next month (adjusted)
+          adjusted_for_banking_days((dates.last + 1.month).end_of_month)
+        else
+          adjusted_for_banking_days(dates.last + 1.month)
+        end
       end
     end
   end

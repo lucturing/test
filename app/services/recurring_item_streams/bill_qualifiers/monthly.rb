@@ -4,8 +4,8 @@ module RecurringItemStreams
       EXCLUSION_PERCENT = 0.5
 
       def qualifies?
-        return false unless trans.count === 3
         return true if in_default_allowed_categories?
+        return false unless trans.count === 3
         return false if high_category_exclusions?
 
         qualified_monthly_date_distance?
