@@ -808,12 +808,7 @@ class Account < ApplicationRecord
     cards.not_canceled.map(&:update_risk_limits)
   end
 
-  def sync_recurring_item_streams
-    Accounts::RecurringIdentifier
-      .new(account: self)
-      .possible_bills
-      .map do |data|
-        Accounts::RecurringStreamUpserter.new(account: self, data: data).process
-      end
+  def sync_recurring_item_streams(flow:)
+    Accounts::RecurringIdentifier.new(account: self, flow: flow).process
   end
 end
