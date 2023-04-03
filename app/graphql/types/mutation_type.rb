@@ -112,6 +112,7 @@ class Types::MutationType < Types::BaseObject
   field :validate_limit, mutation: Mutations::ValidateLimit
   field :verify_user, mutation: Mutations::VerifyUser
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset
+  field :verify_secure_reentry, mutation: Mutations::VerifySecureReentry
   field :verify_two_factor_code, mutation: Mutations::VerifyTwoFactorCode
 
   # Admin

@@ -9,10 +9,14 @@ describe Mutations::SendPasswordReset do
   describe '#resolve' do
     it 'always returns a response of ok' do
       expect(subject.resolve(email: '')).to eq OpenStruct.new(
-           ok: true, login_unlocks_at: nil
+           ok: true,
+           login_unlocks_at: nil,
+           universal_id: nil
          )
       expect(subject.resolve(email: user.email)).to eq OpenStruct.new(
-           ok: true, login_unlocks_at: nil
+           ok: true,
+           login_unlocks_at: nil,
+           universal_id: pfm_user.universal_id
          )
     end
 
@@ -29,7 +33,11 @@ describe Mutations::SendPasswordReset do
 
       it 'is ok' do
         expect(subject.resolve(email: pfm_user.email)).to eq(
-          OpenStruct.new(ok: true, login_unlocks_at: nil)
+          OpenStruct.new(
+            ok: true,
+            login_unlocks_at: nil,
+            universal_id: pfm_user.universal_id
+          )
         )
       end
 
@@ -62,7 +70,9 @@ describe Mutations::SendPasswordReset do
   describe '#response' do
     it 'returns ok' do
       expect(subject.response).to eq OpenStruct.new(
-           ok: true, login_unlocks_at: nil
+           ok: true,
+           login_unlocks_at: nil,
+           universal_id: nil
          )
     end
   end
