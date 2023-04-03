@@ -39,8 +39,7 @@ RSpec.describe RecurringItemStreams::Bills do
         )
       end
 
-      it 'returns a paycheck item' do
-        # binding.pry
+      it 'returns a bill item' do
         expect(subject.items).to eq(
           [
             OpenStruct.new(

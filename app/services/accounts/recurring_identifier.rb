@@ -16,7 +16,9 @@ module Accounts
     end
 
     def process
-      items.map { |item| RecurringStreamUpserter.new(data: item).process }
+      items.map do |item|
+        RecurringStreamUpserter.new(account: account, data: item).process
+      end
     end
   end
 end
