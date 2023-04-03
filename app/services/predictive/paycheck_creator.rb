@@ -63,7 +63,7 @@ module Predictive
         'WEEKLY' => RecurringItemStreams::PaycheckQualifiers::Weekly
       }[
         stream.frequency
-      ]&.new(trans: trans)
+      ]&.new(trans: stream.trans)
     end
   end
 end
