@@ -38,7 +38,9 @@ module RecurringItemStreams
           # because occurrence on another day is b/c of bank day
           # adjustments.
           dates.last += 1.day while dates.last.day != 1
-          (dates.last + 1.month).beginning_of_month.to_date
+          d = (dates.last + 1.month).beginning_of_month.to_date
+          d += 1.month while d < Date.current
+          adjust_for_banking_days(d)
         elsif dates.last ==
               adjust_for_banking_days(dates.last.end_of_month.to_date)
           # if the last occurrence date is the end of the month (adjusted)

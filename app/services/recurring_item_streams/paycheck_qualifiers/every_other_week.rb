@@ -39,7 +39,9 @@ module RecurringItemStreams
       end
 
       def projected_next_day
-        dates.last + 2.weeks
+        d = dates.last + 2.weeks
+        d += 2.weeks while d <= Date.current
+        d
       end
     end
   end

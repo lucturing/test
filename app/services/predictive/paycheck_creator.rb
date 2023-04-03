@@ -24,7 +24,7 @@ module Predictive
       @possible_tran =
         PossibleTran.create(
           account: prediction_item.account,
-          prediction_item: item,
+          prediction_item: prediction_item,
           occurred_at: expected_date,
           expire_on: expected_date + 1.day,
           name: stream.merchant_name,

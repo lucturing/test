@@ -14,7 +14,9 @@ module RecurringItemStreams
       end
 
       def projected_next_day
-        dates.last + 1.week
+        d = dates.last + 1.week
+        d += 1.week while d <= Date.current
+        d
       end
 
       def fits_date_distance?
