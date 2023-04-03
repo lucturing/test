@@ -22,7 +22,8 @@ module RecurringItemStreams
             transfer_id: nil,
             check_deposit_id: nil,
             bill_payment_id: nil,
-            direct_deposit: true
+            direct_deposit: true,
+            occurred_at: 3.months.ago.beginning_of_month..Time.current
           )
           .joins(:category)
           .where(category: { name: LIMITED_CATEGORIES })
