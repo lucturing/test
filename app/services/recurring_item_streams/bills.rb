@@ -29,7 +29,7 @@ module RecurringItemStreams
 
     def qualifiers_for(trans)
       @qualifiers_for ||=
-        { 'monthly' => BillQualifiers::Monthly.new(trans: sorted).qualifies? }
+        { 'monthly' => BillQualifiers::Monthly.new(trans: trans).qualifies? }
     end
 
     def decision(trans)

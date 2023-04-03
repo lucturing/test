@@ -41,7 +41,7 @@ module RecurringItemStreams
     end
 
     def decision(trans)
-      sorted = v[:transactions].sort_by { |t| t.display_date }
+      sorted = trans.sort_by { |t| t.display_date }
       matchers = qualifiers_for(sorted)
 
       return unless matchers.values.include?(true)
