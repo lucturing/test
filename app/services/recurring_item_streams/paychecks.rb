@@ -28,6 +28,7 @@ module RecurringItemStreams
           .where('trans.amount_in_cents < ?', 10_000_00)
           .where('trans.name not ilike ?', '%Jpmorgan Chase%')
           .where('trans.name not ilike ?', '%Irs Treas%')
+          .where('trans.name not ilike ?', '%Tcs Treas%')
           .joins(:category)
           .where(category: { name: LIMITED_CATEGORIES })
           .order(:occurred_at)
