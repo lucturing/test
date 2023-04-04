@@ -24,6 +24,7 @@
 #
 # Indexes
 #
+#  dupe_check                                        (prediction_item_id,occurred_at,account_id) UNIQUE
 #  index_possible_trans_on_account_id                (account_id)
 #  index_possible_trans_on_bill_payment_id           (bill_payment_id)
 #  index_possible_trans_on_category_id               (category_id)

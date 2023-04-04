@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_03_193152) do
+ActiveRecord::Schema.define(version: 2023_04_04_184040) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1816,6 +1816,7 @@ ActiveRecord::Schema.define(version: 2023_04_03_193152) do
     t.index ["expire_on", "expired_at"], name: "index_possible_trans_on_expire_on_and_expired_at"
     t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
     t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"
+    t.index ["prediction_item_id", "occurred_at", "account_id"], name: "dupe_check", unique: true
     t.index ["prediction_item_id"], name: "index_possible_trans_on_prediction_item_id"
     t.index ["subaccount_id"], name: "index_possible_trans_on_subaccount_id"
     t.index ["transfer_id"], name: "index_possible_trans_on_transfer_id"

@@ -51,6 +51,7 @@ class RecurringItemStream < ApplicationRecord
   scope :active, -> { where(is_active: true) }
 
   after_create :run_predictions
+  after_save :run_predictions, if: :saved_change_to_transaction_ids?
 
   def archive!
     update(archived_at: Time.current) unless archived_at
