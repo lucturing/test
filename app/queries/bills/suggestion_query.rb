@@ -4,6 +4,7 @@ module Bills
       def from_sources(sources:)
         RecurringItemStream
           .where(source: sources)
+          .bills
           .not_promoted
           .not_archived
           .active

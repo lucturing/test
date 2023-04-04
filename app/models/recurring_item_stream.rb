@@ -49,6 +49,8 @@ class RecurringItemStream < ApplicationRecord
   scope :not_archived, -> { where(archived_at: nil) }
   scope :not_promoted, -> { where(promoted_at: nil) }
   scope :active, -> { where(is_active: true) }
+  scope :bills, -> { where(flow: 'bill') }
+  scope :paychecks, -> { where(flow: 'paycheck') }
 
   after_create :run_predictions
   after_save :run_predictions, if: :saved_change_to_transaction_ids?
