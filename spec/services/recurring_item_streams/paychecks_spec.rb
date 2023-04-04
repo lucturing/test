@@ -52,7 +52,7 @@ RSpec.describe RecurringItemStreams::Paychecks do
               is_active: true,
               average_amount_in_cents: 75_000,
               transaction_ids: [tx1.id, tx2.id],
-              frequency: 'MONTHLY'
+              frequency: 'monthly'
             )
           ]
         )
@@ -104,7 +104,7 @@ RSpec.describe RecurringItemStreams::Paychecks do
           RecurringItemStreams::PaycheckQualifiers::Weekly
         ).to receive(:qualifies?).and_return false
         expect(subject.decision([tx1])).to eq(
-          [OpenStruct.new(expected.merge(frequency: 'MONTHLY'))]
+          [OpenStruct.new(expected.merge(frequency: 'monthly'))]
         )
       end
     end
@@ -124,7 +124,7 @@ RSpec.describe RecurringItemStreams::Paychecks do
           RecurringItemStreams::PaycheckQualifiers::Weekly
         ).to receive(:qualifies?).and_return false
         expect(subject.decision([tx1])).to eq(
-          [OpenStruct.new(expected.merge(frequency: 'SEMI_MONTHLY'))]
+          [OpenStruct.new(expected.merge(frequency: 'semi_monthly'))]
         )
       end
     end
@@ -144,7 +144,7 @@ RSpec.describe RecurringItemStreams::Paychecks do
           RecurringItemStreams::PaycheckQualifiers::Weekly
         ).to receive(:qualifies?).and_return false
         expect(subject.decision([tx1])).to eq(
-          [OpenStruct.new(expected.merge(frequency: 'BIWEEKLY'))]
+          [OpenStruct.new(expected.merge(frequency: 'every_other_week'))]
         )
       end
     end
@@ -164,7 +164,7 @@ RSpec.describe RecurringItemStreams::Paychecks do
           RecurringItemStreams::PaycheckQualifiers::Weekly
         ).to receive(:qualifies?).and_return true
         expect(subject.decision([tx1])).to eq(
-          [OpenStruct.new(expected.merge(frequency: 'WEEKLY'))]
+          [OpenStruct.new(expected.merge(frequency: 'weekly'))]
         )
       end
     end

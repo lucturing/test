@@ -113,7 +113,11 @@ class PossibleTran < ApplicationRecord
   end
 
   def recurring_transfer_frequency
-    transfer&.recurring_transfer&.frequency
+    if transfer
+      transfer&.recurring_transfer&.frequency
+    elsif prediction_item.code == 'paycheck'
+      prediction_item.source.frequency
+    end
   end
 
   def notes

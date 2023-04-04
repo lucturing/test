@@ -68,13 +68,13 @@ module RecurringItemStreams
           attrs.merge(
             frequency:
               if matchers['monthly']
-                'MONTHLY'
+                'monthly'
               elsif matchers['semi_monthly']
-                'SEMI_MONTHLY'
+                'semi_monthly'
               elsif matchers['every_other_week']
-                'BIWEEKLY'
+                'every_other_week'
               elsif matchers['weekly']
-                'WEEKLY'
+                'weekly'
               end
           )
         )
