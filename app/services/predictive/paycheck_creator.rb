@@ -58,10 +58,11 @@ module Predictive
     # its expected that the stream will get upserted whenever a paycheck arrives updating the transaction ids that are associated with it so we'll have one in the future continually.
     def scheduler
       {
-        'MONTHLY' => RecurringItemStreams::PaycheckQualifiers::Monthly,
-        'SEMI_MONTHLY' => RecurringItemStreams::PaycheckQualifiers::SemiMonthly,
-        'BIWEEKLY' => RecurringItemStreams::PaycheckQualifiers::EveryOtherWeek,
-        'WEEKLY' => RecurringItemStreams::PaycheckQualifiers::Weekly
+        'monthly' => RecurringItemStreams::PaycheckQualifiers::Monthly,
+        'semi_monthly' => RecurringItemStreams::PaycheckQualifiers::SemiMonthly,
+        'every_other_week' =>
+          RecurringItemStreams::PaycheckQualifiers::EveryOtherWeek,
+        'weekly' => RecurringItemStreams::PaycheckQualifiers::Weekly
       }[
         stream.frequency
       ]&.new(trans: stream.trans)
