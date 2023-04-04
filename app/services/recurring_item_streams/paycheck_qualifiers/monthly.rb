@@ -45,9 +45,9 @@ module RecurringItemStreams
               adjust_for_banking_days(dates.last.end_of_month.to_date)
           # if the last occurrence date is the end of the month (adjusted)
           # then assume its going to be the last day of the next month (adjusted)
-          adjusted_for_banking_days((dates.last + 1.month).end_of_month)
+          adjust_for_banking_days((dates.last + 1.month).end_of_month)
         else
-          adjusted_for_banking_days(dates.last + 1.month)
+          adjust_for_banking_days(dates.last + 1.month)
         end
       end
     end
