@@ -26,7 +26,8 @@ module Accounts
             bill_payment_id: nil,
             occurred_at: 24.hours.ago..Time.current,
             category: {
-              name: RecurringItemStreams::BillQualifiers::WHITELIST_CATEGORIES
+              name:
+                RecurringItemStreams::BillQualifiers::Base::WHITELIST_CATEGORIES
             }
           )
           .distinct(:account_id)

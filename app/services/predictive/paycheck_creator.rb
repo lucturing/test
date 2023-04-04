@@ -31,7 +31,8 @@ module Predictive
           amount_in_cents: stream.last_amount_in_cents,
           description: stream.description,
           owner_id: nil, # will update at some point.
-          zeta_ownership: false
+          zeta_ownership: false,
+          category: stream.trans.last.category
         )
 
       unless possible_tran.persisted?
