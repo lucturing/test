@@ -25,6 +25,12 @@ module Transactions
       trigger_webhooks
       handle_notifications
       account.update_virtual_card_initial_limits
+      if transactions.direct_deposit.present?
+        account.sync_recurring_item_streams(
+          flow: RecurringItemStreams::Paychecks::FLOW
+        )
+      end
+
       transactions
         .where(processed_data_at: nil)
         .update_all(processed_data_at: Time.now.utc)
