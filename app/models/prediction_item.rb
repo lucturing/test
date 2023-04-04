@@ -40,7 +40,7 @@ class PredictionItem < ApplicationRecord
 
   scope :active, -> { where(resolved_at: nil) }
 
-  def run_predict(now: false)
+  def run_predict(now: true)
     unless source_type.in?(
              %w[CheckDeposit Transfer BillPayment RecurringItemStream]
            )
