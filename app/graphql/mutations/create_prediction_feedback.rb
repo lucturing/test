@@ -5,7 +5,10 @@ module Mutations
     argument :possible_tran_id, ID, required: true
     argument :owner_id, ID, required: false
     argument :frequency, String, required: false
-    argument :next_date, GraphQL::Types::ISO8601Date, required: false
+    argument :first_date, GraphQL::Types::ISO8601Date, required: false
+    argument :second_date, GraphQL::Types::ISO8601Date, required: false
+    argument :first_day, Int, required: false
+    argument :second_day, Int, required: false
     argument :should_archive, Boolean, required: false
 
     field :possible_tran, Types::TransactionType, null: true
@@ -15,7 +18,10 @@ module Mutations
       possible_tran_id:,
       owner_id: nil,
       frequency: nil,
-      next_date: nil,
+      first_date: nil,
+      second_date: nil,
+      first_day: nil,
+      second_day: nil,
       should_archive: false
     )
       unless current_user
@@ -50,8 +56,11 @@ module Mutations
           response: {
             owner_id: owner_id,
             frequency: frequency,
-            next_date: next_date,
-            should_archive: should_archive
+            should_archive: should_archive,
+            first_date: first_date,
+            second_date: second_date,
+            first_day: first_day,
+            second_day: second_day
           }
         )
 
