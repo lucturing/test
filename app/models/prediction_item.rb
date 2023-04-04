@@ -58,9 +58,9 @@ class PredictionItem < ApplicationRecord
   end
 
   def resolve(resolver: nil, resolution: '')
-    possible_tran.where(expired_at: nil).update_all(expired_at: Time.current)
+    possible_trans.where(expired_at: nil).update_all(expired_at: Time.current)
     update(
-      resolved_at: Time.now.utc,
+      resolved_at: Time.current,
       resolver: resolver,
       resolution: resolution
     )
