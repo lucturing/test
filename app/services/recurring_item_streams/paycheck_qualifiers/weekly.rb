@@ -31,8 +31,15 @@ module RecurringItemStreams
           end
           i += 1
         end
-
-        match_set.uniq == [true]
+        if match_set.uniq == [true]
+          # fits exact weekly space
+          true
+        elsif match_set.select { |v| v }.count.to_f / match_set.count > 0.75
+          # atleast 75% are on week schedule
+          true
+        else
+          false
+        end
       end
     end
   end

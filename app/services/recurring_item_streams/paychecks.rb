@@ -25,7 +25,7 @@ module RecurringItemStreams
             direct_deposit: true,
             occurred_at: 3.months.ago.beginning_of_month..Time.current
           )
-          .where('trans.amount_in_cents < ?', 10_000_000)
+          .where('trans.amount_in_cents < ?', 10_000_00)
           .where('trans.name not ilike ?', '%Jpmorgan Chase%')
           .where('trans.name not ilike ?', '%Irs Treas%')
           .joins(:category)
@@ -34,15 +34,14 @@ module RecurringItemStreams
     end
 
     def qualifiers_for(trans)
-      @qualifiers_for ||=
-        {
-          'monthly' => PaycheckQualifiers::Monthly.new(trans: trans).qualifies?,
-          'semi_monthly' =>
-            PaycheckQualifiers::SemiMonthly.new(trans: trans).qualifies?,
-          'every_other_week' =>
-            PaycheckQualifiers::EveryOtherWeek.new(trans: trans).qualifies?,
-          'weekly' => PaycheckQualifiers::Weekly.new(trans: trans).qualifies?
-        }
+      {
+        'monthly' => PaycheckQualifiers::Monthly.new(trans: trans).qualifies?,
+        'semi_monthly' =>
+          PaycheckQualifiers::SemiMonthly.new(trans: trans).qualifies?,
+        'every_other_week' =>
+          PaycheckQualifiers::EveryOtherWeek.new(trans: trans).qualifies?,
+        'weekly' => PaycheckQualifiers::Weekly.new(trans: trans).qualifies?
+      }
     end
 
     def decision(trans)
