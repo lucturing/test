@@ -68,12 +68,10 @@ class CxEmail < ApplicationRecord
   has_many :cx_attachments
 
   def deliver
-    update(to: delivery_email) if ENV['SERVER_ENV'] != 'production'
-
     response =
       MailgunClient.new.send(
         from: from,
-        to: delivery_email,
+        to: to,
         subject: subject,
         content: conversation.stringified_email_log,
         attachments: cx_attachments,
@@ -83,10 +81,6 @@ class CxEmail < ApplicationRecord
       status_code: response.code,
       delivered_at: response.code.to_s.in?(%w[200 201 202]) ? Time.now.utc : nil
     )
-  end
-
-  def delivery_email
-    ENV['SERVER_ENV'] == 'production' ? to : 'test@askzeta.com'
   end
 
   def inbox_url

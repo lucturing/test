@@ -28,7 +28,7 @@ class AccountApplicationMailer < ApplicationMailer
       )
     end
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: '"Aditi, CEO of Zeta" <hello@askzeta.com>',
       subject: "You're Approved - Welcome to Zeta"
     )
@@ -44,7 +44,7 @@ class AccountApplicationMailer < ApplicationMailer
       mailer: 'rejected'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Team Zeta <hello@askzeta.com>',
       subject: 'Your Zeta Account Application'
     )
@@ -60,7 +60,7 @@ class AccountApplicationMailer < ApplicationMailer
       mailer: 'individual_account_approved'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Welcome to your Zeta Personal Account'
     )

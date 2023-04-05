@@ -13,7 +13,7 @@ RSpec.describe AccountApplicationMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(mail.subject).to eq("You're Approved - Welcome to Zeta")
-      expect(mail.to).to eq([user.delivery_email])
+      expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['hello@askzeta.com'])
     end
 

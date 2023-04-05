@@ -29,7 +29,7 @@ RSpec.describe ReferralMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(mail.subject).to eq('Someone took your advice 👀')
-      expect(mail.to).to eq([referrer.delivery_email])
+      expect(mail.to).to eq([referrer.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 
@@ -81,7 +81,7 @@ RSpec.describe ReferralMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(mail.subject).to eq('Cha-Ching: Referral Bonus Time')
-      expect(mail.to).to eq([referrer.delivery_email])
+      expect(mail.to).to eq([referrer.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 
@@ -132,7 +132,7 @@ RSpec.describe ReferralMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(mail.subject).to eq('Cha-Ching: $20 Bonus Earned')
-      expect(mail.to).to eq([referred.delivery_email])
+      expect(mail.to).to eq([referred.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 

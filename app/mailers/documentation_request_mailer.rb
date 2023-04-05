@@ -28,7 +28,7 @@ class DocumentationRequestMailer < ApplicationMailer
       "Zeta#{@account_type} Account Application Review - Documentation Needed"
 
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Team Zeta <vip@askzeta.com>',
       bcc: bcc,
       subject: subject
@@ -50,11 +50,7 @@ class DocumentationRequestMailer < ApplicationMailer
 
     subject = 'Zeta Account Application Review - Documentation Needed'
 
-    mail(
-      to: user.delivery_email,
-      from: 'Team Zeta <vip@askzeta.com>',
-      subject: subject
-    )
+    mail(to: user.email, from: 'Team Zeta <vip@askzeta.com>', subject: subject)
   end
 
   def manually_sent_reminder(user:, doc_req:)
@@ -72,11 +68,7 @@ class DocumentationRequestMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'MANUAL-documentation-request-reminder'
     subject = '🚨 Action Required: Account Status Pending'
 
-    mail(
-      to: user.delivery_email,
-      from: 'Team Zeta <vip@askzeta.com>',
-      subject: subject
-    )
+    mail(to: user.email, from: 'Team Zeta <vip@askzeta.com>', subject: subject)
   end
 
   def manually_sent_partner_reminder(user:)
@@ -93,10 +85,6 @@ class DocumentationRequestMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'MANUAL-documentation-request-partner-reminder'
     subject = '🚨 Reminder: Account Status Pending'
 
-    mail(
-      to: user.delivery_email,
-      from: 'Team Zeta <vip@askzeta.com>',
-      subject: subject
-    )
+    mail(to: user.email, from: 'Team Zeta <vip@askzeta.com>', subject: subject)
   end
 end

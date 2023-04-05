@@ -7,7 +7,7 @@ RSpec.describe PersonalAccountMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(mail.subject).to eq('Your Personal Zeta Account Application')
-      expect(mail.to).to eq([user.delivery_email])
+      expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['hello@askzeta.com'])
     end
 

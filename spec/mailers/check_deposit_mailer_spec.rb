@@ -19,7 +19,7 @@ RSpec.describe CheckDepositMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(mail.subject).to eq('We received your check')
-      expect(mail.to).to eq([user.delivery_email])
+      expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 
@@ -42,7 +42,7 @@ RSpec.describe CheckDepositMailer, type: :mailer do
 
       it 'renders the headers' do
         expect(mail.subject).to eq("We received #{possessive_name} check")
-        expect(mail.to).to eq([partner.delivery_email])
+        expect(mail.to).to eq([partner.email])
         expect(mail.from).to eq(['concierge@askzeta.com'])
       end
 

@@ -22,7 +22,7 @@ class PaysomeoneMailer < ApplicationMailer
       "Your #{'payment'.pluralize(count)} #{'is'.pluralize(count)} on the way"
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: subject
     )

@@ -15,7 +15,7 @@ class WireMailer < ApplicationMailer
       )
     end
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your wire is under review'
     )
@@ -36,7 +36,7 @@ class WireMailer < ApplicationMailer
       )
     end
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your wire is on the way'
     )

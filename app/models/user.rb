@@ -375,14 +375,6 @@ class User < ApplicationRecord
     AccountApplication.where('user_ids @> ?', "{#{id}}")
   end
 
-  def delivery_email
-    if ENV['SERVER_ENV'] == 'production'
-      email
-    else
-      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
-    end
-  end
-
   def transactions
     Transactions::FilteredQuery.new(user: self).transactions
   end

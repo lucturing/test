@@ -17,7 +17,7 @@ class CardMailer < ApplicationMailer
     )
 
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
@@ -34,7 +34,7 @@ class CardMailer < ApplicationMailer
     )
 
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <vip@askzeta.com>',
       subject: 'Your Zeta card should be there soon'
     )

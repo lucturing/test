@@ -21,13 +21,15 @@ RSpec.describe Users::InvitationReminderJob, type: :job do
   it 'sends the reminder mailer to both users for each unclaimed invitation over 5 days old' do
     inv =
       create(:invitation, sender: user, created_at: 5.days.ago.beginning_of_day)
-    mailer_obj = InvitationMailer.reminder(inv, inv.delivery_email)
+    mailer_obj = InvitationMailer.reminder(inv, inv.email)
     mailer_obj2 = InvitationMailer.reminder(inv, inv.sender.email)
     expect(mailer_obj).to receive(:deliver)
     expect(mailer_obj2).to receive(:deliver)
-    expect(InvitationMailer).to receive(:reminder).with(inv, inv.delivery_email)
+    expect(InvitationMailer).to receive(:reminder)
+      .with(inv, inv.email)
       .and_return(mailer_obj)
-    expect(InvitationMailer).to receive(:reminder).with(inv, inv.sender.email)
+    expect(InvitationMailer).to receive(:reminder)
+      .with(inv, inv.sender.email)
       .and_return(mailer_obj2)
     perform
   end
@@ -37,9 +39,9 @@ RSpec.describe Users::InvitationReminderJob, type: :job do
       create(:invitation, sender: user, created_at: 2.days.ago.beginning_of_day)
     mailer_obj = InvitationMailer.early_reminder(inv)
     expect(mailer_obj).to receive(:deliver)
-    expect(InvitationMailer).to receive(:early_reminder).with(inv).and_return(
-      mailer_obj
-    )
+    expect(InvitationMailer).to receive(:early_reminder)
+      .with(inv)
+      .and_return(mailer_obj)
     perform
   end
 

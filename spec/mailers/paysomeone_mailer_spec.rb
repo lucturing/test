@@ -20,7 +20,7 @@ RSpec.describe PaysomeoneMailer, type: :mailer do
 
       it 'renders the headers' do
         expect(mail.subject).to eq('Your payment is on the way')
-        expect(mail.to).to eq([user.delivery_email])
+        expect(mail.to).to eq([user.email])
         expect(mail.from).to eq([concierge_email])
       end
     end
@@ -47,7 +47,7 @@ RSpec.describe PaysomeoneMailer, type: :mailer do
 
       it 'renders the headers' do
         expect(mail.subject).to eq('Your payments are on the way')
-        expect(mail.to).to eq([user.delivery_email])
+        expect(mail.to).to eq([user.email])
         expect(mail.from).to eq([concierge_email])
       end
     end

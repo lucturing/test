@@ -24,7 +24,7 @@ class AccountMailer < ApplicationMailer
     end
 
     mail(
-      to: (admin ? admin.email : user.delivery_email),
+      to: (admin ? admin.email : user.email),
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Zeta Direct Deposit Form'
     )
@@ -34,7 +34,7 @@ class AccountMailer < ApplicationMailer
     @user = user
     @cta_url = statements_url
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta VIP <vip@askzeta.com>',
       subject: 'Updated 1099-INT form is available'
     )
@@ -57,7 +57,7 @@ class AccountMailer < ApplicationMailer
       mailer: 'monthly_statement'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject:
         "#{
@@ -88,7 +88,7 @@ class AccountMailer < ApplicationMailer
       mailer: 'close_account'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your request to close your account'
     )
@@ -105,7 +105,7 @@ class AccountMailer < ApplicationMailer
       mailer: 'account_close_warning'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Are you still interested in you Zeta Account?'
     )
@@ -120,7 +120,7 @@ class AccountMailer < ApplicationMailer
       mailer: 'account_locked'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <vip@askzeta.com>',
       subject: 'Your Zeta Account Requires Attention'
     )
@@ -135,7 +135,7 @@ class AccountMailer < ApplicationMailer
       mailer: 'account_unlocked'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge  <vip@askzeta.com>',
       subject: 'Your Zeta Account Requires Attention'
     )
@@ -152,7 +152,7 @@ class AccountMailer < ApplicationMailer
       mailer: 'overdrawn_reminder'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge  <concierge@askzeta.com>',
       subject: 'Your account balance is below $0'
     )
@@ -174,7 +174,7 @@ class AccountMailer < ApplicationMailer
       mailer: 'charge_off'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge  <vip@askzeta.com>',
       subject: 'Your account balance is below $0'
     )
@@ -213,7 +213,7 @@ class AccountMailer < ApplicationMailer
       mailer: 'june_2022_attestation'
     )
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Team Zeta <concierge@askzeta.com>',
       subject: "Updates to our legal agreements effective #{@effective_date}."
     )
@@ -233,7 +233,7 @@ class AccountMailer < ApplicationMailer
     end
 
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Team Zeta <concierge@askzeta.com>',
       subject: "You've been upgraded to a Zeta VIP"
     )

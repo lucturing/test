@@ -8,7 +8,7 @@ RSpec.describe ChangeRequestMailer, type: :mailer do
     let(:mail) { described_class.reminder(request: request) }
     it 'renders the headers' do
       expect(mail.subject).to eq('We need some more information')
-      expect(mail.to).to eq([user.delivery_email])
+      expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 
@@ -67,7 +67,7 @@ RSpec.describe ChangeRequestMailer, type: :mailer do
       expect(mail.subject).to eq(
         "We've received a request to update your personal information"
       )
-      expect(mail.to).to eq([user.delivery_email])
+      expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 

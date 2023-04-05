@@ -17,7 +17,7 @@ class BankHolidayMailer < ApplicationMailer
     end
 
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: "#{date.strftime('%A')} is a bank holiday"
     )

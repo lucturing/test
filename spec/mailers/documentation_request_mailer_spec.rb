@@ -27,7 +27,7 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
       expect(mail.subject).to eq(
         'Zeta Joint Account Application Review - Documentation Needed'
       )
-      expect(mail.to).to eq([doc_req.user.delivery_email])
+      expect(mail.to).to eq([doc_req.user.email])
       expect(mail.from).to eq(['vip@askzeta.com'])
     end
 
@@ -63,7 +63,7 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
         expect(mail.subject).to eq(
           'Zeta Personal Account Application Review - Documentation Needed'
         )
-        expect(mail.to).to eq([doc_req.user.delivery_email])
+        expect(mail.to).to eq([doc_req.user.email])
         expect(mail.from).to eq(['vip@askzeta.com'])
       end
 

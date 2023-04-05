@@ -20,7 +20,7 @@ class ChangeRequestMailer < ApplicationMailer
     @cta_url = messages_url
 
     mail(
-      to: request.user.delivery_email,
+      to: request.user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: "We've received a request to update your personal information"
     )
@@ -41,7 +41,7 @@ class ChangeRequestMailer < ApplicationMailer
     @cta_url = messages_url
 
     mail(
-      to: request.user.delivery_email,
+      to: request.user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your address change has been approved'
     )
@@ -62,7 +62,7 @@ class ChangeRequestMailer < ApplicationMailer
     @cta_url = overview_url
 
     mail(
-      to: request.user.delivery_email,
+      to: request.user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'We need some more information'
     )

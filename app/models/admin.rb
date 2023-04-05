@@ -94,8 +94,4 @@ class Admin < ApplicationRecord
       exp: expires_on.present? ? expires_on.to_i : 1.year.from_now.to_i
     )
   end
-
-  def delivery_email
-    email
-  end
 end

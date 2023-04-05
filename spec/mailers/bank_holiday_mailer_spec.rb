@@ -9,7 +9,7 @@ RSpec.describe BankHolidayMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(mail.subject).to eq('Monday is a bank holiday')
-      expect(mail.to).to eq([user.delivery_email])
+      expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 

@@ -26,7 +26,7 @@ RSpec.describe MessageMailer, type: :mailer do
       expect(mail.subject).to eq(
         "New message from Zeta Concierge and #{user.onboarding_partner.first_name}"
       )
-      expect(mail.to).to eq([user.delivery_email])
+      expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 

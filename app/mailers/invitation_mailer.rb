@@ -21,7 +21,7 @@ class InvitationMailer < ApplicationMailer
         "I signed us up for Zeta's Joint Accounts!"
       end
     mail(
-      to: invitation.delivery_email,
+      to: invitation.email,
       from: "#{@sender.first_name} via Zeta <hello@askzeta.com>",
       subject: subject
     )
@@ -60,7 +60,7 @@ class InvitationMailer < ApplicationMailer
     )
 
     mail(
-      to: invitation.delivery_email,
+      to: invitation.email,
       from: '<hello@askzeta.com>',
       subject: "You've got an unclaimed invite from #{@sender.first_name}"
     )

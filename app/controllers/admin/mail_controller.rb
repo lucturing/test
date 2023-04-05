@@ -123,7 +123,7 @@ class Admin::MailController < AdminController
         DocumentationRequestMailer.application_manual_review(
           user:
             OpenStruct.new(
-              delivery_email: 'test@askzeta.com',
+              email: 'test@askzeta.com',
               first_name: 'boop'
             ),
           doc_req:
@@ -138,7 +138,7 @@ class Admin::MailController < AdminController
         DocumentationRequestMailer.manually_sent_reminder(
           user:
             OpenStruct.new(
-              delivery_email: 'test@askzeta.com',
+              email: 'test@askzeta.com',
               first_name: 'Jebbery',
               partner: OpenStruct.new(first_name: 'Booplet')
             ),
@@ -154,7 +154,7 @@ class Admin::MailController < AdminController
         DocumentationRequestMailer.manually_sent_partner_reminder(
           user:
             OpenStruct.new(
-              delivery_email: 'test@askzeta.com',
+              email: 'test@askzeta.com',
               first_name: 'Daddy Warbucks',
               partner: OpenStruct.new(first_name: 'Annie')
             )
@@ -174,7 +174,7 @@ class Admin::MailController < AdminController
         ReferralMailer.converted(
           recipient:
             OpenStruct.new(
-              delivery_email: 'test@askzeta.com',
+              email: 'test@askzeta.com',
               first_name: 'Ciri',
               id: 1
             ),
@@ -195,7 +195,7 @@ class Admin::MailController < AdminController
         ReferralMailer.deactivated_referral_link(
           recipient:
             OpenStruct.new(
-              delivery_email: 'test@askzeta.com',
+              email: 'test@askzeta.com',
               first_name: 'Todd'
             )
         )

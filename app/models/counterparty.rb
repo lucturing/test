@@ -325,14 +325,6 @@ class Counterparty < ApplicationRecord
     return true
   end # nothing to update
 
-  def delivery_email
-    if ENV['SERVER_ENV'] == 'production'
-      email
-    else
-      "test+#{ENV['SERVER_ENV'].downcase}-recipient@askzeta.com"
-    end
-  end
-
   def update_risk_score(
     new_score,
     risk_overrider: nil,

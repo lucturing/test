@@ -20,7 +20,7 @@ class CheckDepositMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'check-deposit-pending'
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: "We received #{@creator_possessive} check"
     )
@@ -44,7 +44,7 @@ class CheckDepositMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'check-deposit-submitted'
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: "#{@creator_possessive.capitalize} check was submitted"
     )
@@ -73,7 +73,7 @@ class CheckDepositMailer < ApplicationMailer
       end
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
@@ -108,7 +108,7 @@ class CheckDepositMailer < ApplicationMailer
       end
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )

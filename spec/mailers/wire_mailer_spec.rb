@@ -28,7 +28,7 @@ RSpec.describe WireMailer, type: :mailer do
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Your wire is under review',
-          to: [user.delivery_email],
+          to: [user.email],
           from: ['concierge@askzeta.com']
         )
       end
@@ -109,7 +109,7 @@ RSpec.describe WireMailer, type: :mailer do
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Your wire is on the way',
-          to: [user.delivery_email],
+          to: [user.email],
           from: ['concierge@askzeta.com']
         )
       end

@@ -58,7 +58,7 @@ RSpec.describe TransferMailer, type: :mailer do
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Your payment is on the way.',
-          to: [counterparty.delivery_email],
+          to: [counterparty.email],
           from: ['hello@askzeta.com']
         )
       end
@@ -91,7 +91,7 @@ RSpec.describe TransferMailer, type: :mailer do
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Your payment is on the way.',
-          to: [counterparty.delivery_email],
+          to: [counterparty.email],
           from: ['hello@askzeta.com']
         )
       end
@@ -127,7 +127,7 @@ RSpec.describe TransferMailer, type: :mailer do
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Your payment is on the way.',
-          to: [counterparty.delivery_email],
+          to: [counterparty.email],
           from: ['hello@askzeta.com']
         )
       end
@@ -189,7 +189,7 @@ RSpec.describe TransferMailer, type: :mailer do
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Reminder: Your scheduled payment will process tomorrow',
-          to: [user.delivery_email],
+          to: [user.email],
           from: ['concierge@askzeta.com']
         )
       end
@@ -241,7 +241,7 @@ RSpec.describe TransferMailer, type: :mailer do
       it 'renders the headers' do
         expect(mail).to have_attributes(
           subject: 'Reminder: Your scheduled payments will process tomorrow',
-          to: [user.delivery_email],
+          to: [user.email],
           from: ['concierge@askzeta.com']
         )
       end

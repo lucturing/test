@@ -10,7 +10,7 @@ class TransferMailer < ApplicationMailer
     if @user.is_a?(User) && @user.persisted?
       EmailLog.create(
         user: @user,
-        email: @user.delivery_email,
+        email: @user.email,
         mailer_class: self.class.name,
         mailer: __callee__
       )
@@ -18,7 +18,7 @@ class TransferMailer < ApplicationMailer
 
     headers['X-MC-Tags'] = 'recurring-payment-reminder'
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject:
         "Reminder: Your scheduled #{'payment'.pluralize(@transfers.count)} will process tomorrow"
@@ -44,7 +44,7 @@ class TransferMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'transfer-returned'
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your transfer was returned'
     )
@@ -70,7 +70,7 @@ class TransferMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'transfer-refunded'
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your payment was canceled'
     )
@@ -98,7 +98,7 @@ class TransferMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'transfer-cashed'
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your check was cashed'
     )
@@ -138,7 +138,7 @@ class TransferMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'transfer-error'
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your transfer was canceled'
     )
@@ -176,7 +176,7 @@ class TransferMailer < ApplicationMailer
       end
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
@@ -200,7 +200,7 @@ class TransferMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'transfer-counterparty-notification'
 
     mail(
-      to: @counterparty.delivery_email,
+      to: @counterparty.email,
       from: "#{@user.name} via Zeta <hello@askzeta.com>",
       subject: 'Your payment is on the way.'
     )

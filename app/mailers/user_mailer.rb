@@ -13,7 +13,7 @@ class UserMailer < ApplicationMailer
     end
     headers['X-MC-Tags'] = 'user-two-factor-code'
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Two-Factor Authentication Code'
     )
@@ -36,7 +36,7 @@ class UserMailer < ApplicationMailer
     end
     headers['X-MC-Tags'] = 'user-profile-changed'
     mail(
-      to: user.delivery_email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your Zeta Account profile information was updated'
     )
@@ -47,7 +47,7 @@ class UserMailer < ApplicationMailer
 
     headers['X-MC-Tags'] = 'user-reset-password'
     mail(
-      to: pfm_user.delivery_email,
+      to: pfm_user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'You asked to reset your password.'
     )

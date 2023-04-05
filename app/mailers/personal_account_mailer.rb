@@ -5,7 +5,7 @@ class PersonalAccountMailer < ApplicationMailer
     log_email(__callee__)
 
     mail(
-      to: @user.delivery_email,
+      to: @user.email,
       from: 'Team Zeta <hello@askzeta.com>',
       subject: 'Your Personal Zeta Account Application'
     )

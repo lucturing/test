@@ -161,14 +161,6 @@ class PfmUser < PfmBase
     self.phone_number = phone_number.gsub(/[^0-9]/, '') if phone_number
   end
 
-  def delivery_email
-    if ENV['SERVER_ENV'] == 'production' || user&.team_member?
-      email
-    else
-      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
-    end
-  end
-
   def should_update_hive?
     saved_change_to_email? || saved_change_to_first_name? ||
       saved_change_to_last_name?

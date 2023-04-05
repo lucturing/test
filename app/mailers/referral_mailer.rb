@@ -20,7 +20,7 @@ class ReferralMailer < ApplicationMailer
     subject = 'Someone took your advice 👀'
 
     mail(
-      to: recipient.delivery_email,
+      to: recipient.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
@@ -51,7 +51,7 @@ class ReferralMailer < ApplicationMailer
     subject = 'Cha-Ching: Referral Bonus Time'
 
     mail(
-      to: recipient.delivery_email,
+      to: recipient.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
@@ -88,7 +88,7 @@ class ReferralMailer < ApplicationMailer
     subject = "Cha-Ching: #{@payout} Bonus Earned"
 
     mail(
-      to: recipient.delivery_email,
+      to: recipient.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
@@ -110,7 +110,7 @@ class ReferralMailer < ApplicationMailer
     subject = 'Referral Review'
 
     mail(
-      to: recipient.delivery_email,
+      to: recipient.email,
       from: 'Team Zeta <concierge@askzeta.com>',
       subject: subject
     )

@@ -26,7 +26,7 @@ class MessageMailer < ApplicationMailer
         .presence || 'your partner'
 
     mail(
-      to: digest.user.delivery_email,
+      to: digest.user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: "New message from #{@senders}"
     )
@@ -47,7 +47,7 @@ class MessageMailer < ApplicationMailer
     end
     headers['X-MC-Tags'] = 'message-from-admin'
     mail(
-      to: digest.user.delivery_email,
+      to: digest.user.email,
       from: 'Zeta Concierge <vip@askzeta.com>',
       subject: 'New message from Zeta'
     )
