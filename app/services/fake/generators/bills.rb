@@ -13,7 +13,7 @@ module Fake
           day_one = freq == 'weekly' ? rand(1..7) : rand(1..28)
 
           creator =
-            Bills::Creator.new(
+            ::Bills::Creator.new(
               user: source.users.first,
               data: {
                 account_id: source.id,

@@ -9,7 +9,7 @@ module Fake
 
       def process
         rand(3..6).times do
-          Goals::Creator.new(
+          ::Goals::Creator.new(
             user: source.users.first,
             data: {
               nickname: Faker::Company.bs,
