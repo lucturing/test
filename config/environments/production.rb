@@ -117,12 +117,24 @@ Rails.application.configure do
     Rails.application.routes.default_url_options[:host] = ENV.fetch('HOST')
   end
   config.action_mailer.delivery_method = :smtp
-  config.action_mailer.smtp_settings = {
-    address: 'smtp.mandrillapp.com',
-    port: 587,
-    user_name: 'Zeta',
-    password: ENV['MANDRILL_KEY']
-  }
+
+  if ENV['MAILTRAP_USERNAME'].present?
+    config.action_mailer.smtp_settings = {
+      user_name: ENV['MAILTRAP_USERNAME'],
+      password: ENV['MAILTRAP_PASSWORD'],
+      address: 'sandbox.smtp.mailtrap.io',
+      domain: 'sandbox.smtp.mailtrap.io',
+      port: '2525',
+      authentication: :cram_md5
+    }
+  else
+    config.action_mailer.smtp_settings = {
+      address: 'smtp.mandrillapp.com',
+      port: 587,
+      user_name: 'Zeta',
+      password: ENV['MANDRILL_KEY']
+    }
+  end
 
   config.cache_store =
     :mem_cache_store,
