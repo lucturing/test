@@ -1,7 +1,7 @@
 module Limits
   module Overrides
     class VirtualCard
-      INITIAL_VIRTUAL_CARD_LIMIT = 0
+      INITIAL_VIRTUAL_CARD_LIMIT = 1000_00 # $1k
       attr_reader :account
 
       def initialize(account:)
