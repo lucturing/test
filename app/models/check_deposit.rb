@@ -52,7 +52,8 @@ class CheckDeposit < ApplicationRecord
     SENT_STATUS,
     RETURNED_STATUS,
     SUBMITTED_STATUS,
-    ERRORED_STATUS
+    ERRORED_STATUS,
+    OCR_FAILED_STATUS
   ]
 
   belongs_to :creator, class_name: 'User'

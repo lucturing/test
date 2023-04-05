@@ -126,7 +126,17 @@ module CheckDeposits
         )
       end
 
-      deposit_response.data['id'] ? handle_submitted : handle_failed_submit
+      if deposit_response.data['id']
+        if deposit_response.data['status'].in?(CheckDeposit::OCR_FAILED_STATUS)
+          @errors << {
+            front_image:
+              'Cannot read check. Please retake photo. Have steady hands, good lighting, and four check corners visible.'
+          }
+        end
+        handle_submitted
+      else
+        handle_failed_submit
+      end
     end
 
     def handle_submitted

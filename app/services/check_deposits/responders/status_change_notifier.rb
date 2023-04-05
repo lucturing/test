@@ -20,10 +20,13 @@ module CheckDeposits
         when CheckDeposit::SENT_STATUS
           # users will receive info via TX notifications
           nil
-        when CheckDeposit::ERRORED_STATUS, CheckDeposit::OCR_FAILED_STATUS
+        when CheckDeposit::ERRORED_STATUS
           handle_errored
         when CheckDeposit::RETURNED_STATUS
           handle_returned
+        when CheckDeposit::OCR_FAILED_STATUS
+          # this needs handled. its a convo w/ @brett
+          nil
         else
           nil
         end
