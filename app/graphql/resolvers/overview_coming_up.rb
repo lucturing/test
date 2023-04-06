@@ -41,20 +41,11 @@ module Resolvers
 
       ptxs =
         if account
-          base =
-            if current_user.team_member?
-              account.possible_trans
-            else
-              account
-                .possible_trans
-                .joins(:prediction_item)
-                .where.not(
-                  prediction_item: {
-                    source_type: 'RecurringItemStream'
-                  }
-                )
-            end
-          base.not_expired.where(display_date: range).order(:display_date)
+          account
+            .possible_trans
+            .not_expired
+            .where(display_date: range)
+            .order(:display_date)
         else
           PossibleTran.none
         end
