@@ -95,6 +95,20 @@ class LimitRestriction < ApplicationRecord
         (Date.current - 30.day).beginning_of_day..Date.current.end_of_day
       end
     end
+
+    def unsynced
+      where(
+        'amount_updated_at > last_synced_at OR (amount_updated_at IS NOT NULL AND last_synced_at IS NULL)'
+      ).where(
+        limited_object_type: Card.name,
+        id:
+          Card
+            .virtual
+            .active
+            .joins(:limit_restrictions)
+            .select('limit_restrictions.id')
+      )
+    end
   end
 
   def needs_synced?
@@ -103,6 +117,10 @@ class LimitRestriction < ApplicationRecord
 
   def enqueue_tp_sync
     ::Limits::SyncJob.perform_later(limit_restriction_id: id)
+  end
+
+  def sync
+    ::Limits::Sync.new(limit_restriction: self).process
   end
 
   # redundancy sync just in case.

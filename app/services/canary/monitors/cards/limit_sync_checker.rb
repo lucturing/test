@@ -10,8 +10,14 @@ module Canary
 
         def process
           return if card.present? && !card.active?
+          unsynced = unsynced_limits
 
-          if unsynced_limits.present?
+          if unsynced.present?
+            unsynced.map(&:sync)
+            unsynced = unsynced_limits
+          end
+
+          if unsynced.present?
             Escalations::Sre.notify(
               "#{unsynced_limits.count} limit restriction(s) have not propagated to TP",
               {
@@ -25,42 +31,17 @@ module Canary
                   end
               }
             )
-            ErrorLog.create(
-              data: {
-                ids: unsynced_limits.pluck(:id).sort
-              },
-              location: self.class.name,
-              message: 'Limit Restrictions have not propagated to TP'
-            )
           end
         end
 
         private
 
         def unsynced_limits
-          @unsynced_limits ||=
-            if card.present?
-              card.limit_restrictions.where(query_conditions)
-            else
-              LimitRestriction
-                .where(query_conditions)
-                .where(
-                  limited_object_type: Card.name,
-                  id:
-                    Card
-                      .virtual
-                      .active
-                      .joins(:limit_restrictions)
-                      .select('limit_restrictions.id')
-                )
-            end
-        end
-
-        def query_conditions
-          @query_conditions ||= <<~SQL.squish
-            amount_updated_at > last_synced_at 
-            OR (amount_updated_at IS NOT NULL AND last_synced_at IS NULL)
-          SQL
+          if card
+            LimitRestriction.unsynced
+          else
+            LimitRestriction.unsynced.where(limited_object: card)
+          end
         end
       end
     end
