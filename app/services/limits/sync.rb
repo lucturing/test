@@ -12,7 +12,11 @@ module Limits
     def process(autoverify: true)
       return false unless limited_object.is_a?(Card)
       return false if limited_object.deactivated?
-      return false if limited_object.account.closed?
+      if limited_object.account.closed?
+        limit_restriction.last_synced_at = Time.current
+        limit_restriction.save(touch: false) # ceases syncing
+        return false
+      end
 
       if update_response.success?
         limit_restriction.last_synced_at = Time.current
