@@ -5,10 +5,7 @@ module Users
 
     def perform(user_id:)
       user = User.find_by(id: user_id)
-      profile = user&.profile
-      raise SafeJobRetryError, 'User could not be found' if user.blank?
-
-      return false if user.accounts.fbo.blank?
+      return false if user.blank? || user.accounts.fbo.blank?
 
       vault_client = Vault::Client.new(context: Vault::Client::TP_FBO_KEY)
       person_ids =
@@ -17,6 +14,9 @@ module Users
           .joins(:account)
           .where(accounts: { bank_client: :fbo })
           .pluck(:tp_owner_id)
+
+      profile = user&.profile
+
       params = {
         email: user.email,
         phone_number: user.phone_number,
