@@ -38,9 +38,9 @@ module Canary
 
         def unsynced_limits
           if card
-            LimitRestriction.unsynced
-          else
             LimitRestriction.unsynced.where(limited_object: card)
+          else
+            LimitRestriction.unsynced
           end
         end
       end
