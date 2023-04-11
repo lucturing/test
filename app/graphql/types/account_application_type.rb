@@ -9,7 +9,7 @@ module Types
     field :created_at, GraphQL::Types::ISO8601Date, null: true
     field :kyc_status, String, null: true
     def kyc_status
-      @object.kyc_status&.to_json
+      @object&.kyc_status&.to_json
     end
     field :status, String, null: true
 
