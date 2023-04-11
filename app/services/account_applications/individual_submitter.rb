@@ -17,7 +17,7 @@ module AccountApplications
 
     def initialize(
       person_application:,
-      skip_notifications: true,
+      skip_notifications: false,
       override_ikey: false,
       automatically_issue_cards: false,
       skip_kyc: true
