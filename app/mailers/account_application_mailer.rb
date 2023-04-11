@@ -19,14 +19,8 @@ class AccountApplicationMailer < ApplicationMailer
 
     @needs_funding = needs_funding
     headers['X-MC-Tags'] = 'account-approved'
-    if user.is_a?(User) && user.persisted?
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: 'AccountApplicationMailer',
-        mailer: 'approved'
-      )
-    end
+    log_email(__callee__)
+
     mail(
       to: user.email,
       from: '"Aditi, CEO of Zeta" <hello@askzeta.com>',
@@ -34,19 +28,26 @@ class AccountApplicationMailer < ApplicationMailer
     )
   end
 
-  def rejected(user)
+  def rejected_joint(user)
     @user = user
     headers['X-MC-Tags'] = 'account-denied'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountApplicationMailer',
-      mailer: 'rejected'
-    )
+    log_email(__callee__)
     mail(
       to: user.email,
       from: 'Team Zeta <hello@askzeta.com>',
       subject: 'Your Zeta Account Application'
+    )
+  end
+
+  def rejected_individual(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'personal-account-rejected'
+    log_email(__callee__)
+
+    mail(
+      to: @user.email,
+      from: 'Team Zeta <hello@askzeta.com>',
+      subject: 'Your Personal Zeta Account Application'
     )
   end
 
@@ -64,5 +65,16 @@ class AccountApplicationMailer < ApplicationMailer
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Welcome to your Zeta Personal Account'
     )
+  end
+
+  def log_email(mailer)
+    if @user.is_a?(User) && @user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @user.email,
+        mailer_class: self.class.name,
+        mailer: mailer
+      )
+    end
   end
 end

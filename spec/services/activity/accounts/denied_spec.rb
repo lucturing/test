@@ -21,9 +21,9 @@ RSpec.describe Activity::Accounts::Denied do
 
   describe '#process' do
     it 'sends the normal rejected mailer if theres no found account app' do
-      mailer = AccountApplicationMailer.rejected(user)
+      mailer = AccountApplicationMailer.rejected_joint(user)
       expect(mailer).to receive(:deliver)
-      expect(AccountApplicationMailer).to receive(:rejected).with(
+      expect(AccountApplicationMailer).to receive(:rejected_joint).with(
         user
       ).and_return mailer
       described_class.new(activity_event: event_missing_app).process
@@ -45,11 +45,9 @@ RSpec.describe Activity::Accounts::Denied do
       end
 
       it 'sends the right mailer' do
-        expect(AccountApplicationMailer).to_not receive(:rejected)
-
-        mailer = PersonalAccountMailer.rejected(user: user)
+        mailer = AccountApplicationMailer.rejected_individual(user: user)
         expect(mailer).to receive(:deliver)
-        expect(PersonalAccountMailer).to receive(:rejected).with(
+        expect(AccountApplicationMailer).to receive(:rejected_individual).with(
           user: user
         ).and_return mailer
         described_class.new(activity_event: event).process
@@ -62,11 +60,9 @@ RSpec.describe Activity::Accounts::Denied do
       end
 
       it 'sends the right mailer' do
-        expect(PersonalAccountMailer).to_not receive(:rejected)
-
-        mailer = AccountApplicationMailer.rejected(user)
+        mailer = AccountApplicationMailer.rejected_joint(user)
         expect(mailer).to receive(:deliver)
-        expect(AccountApplicationMailer).to receive(:rejected).with(
+        expect(AccountApplicationMailer).to receive(:rejected_joint).with(
           user
         ).and_return mailer
         described_class.new(activity_event: event).process

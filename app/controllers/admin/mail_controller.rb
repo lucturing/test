@@ -83,8 +83,10 @@ class Admin::MailController < AdminController
               team: OpenStruct.new(name: 'bobs')
             )
         )
-      elsif params[:t] == 'rejected'
-        AccountApplicationMailer.rejected(user)
+      elsif params[:t] == 'rejected_joint'
+        AccountApplicationMailer.rejected_joint(user)
+      elsif params[:t] == 'rejected_individual'
+        AccountApplicationMailer.rejected_individual(user: user)
       elsif params[:t] == 'approved'
         account = Account.all.sample(1).first
         if params[:userType] == 'partner'
@@ -121,11 +123,7 @@ class Admin::MailController < AdminController
         AccountMailer.overdrawn_reminder(user: user, account: Account.first)
       elsif params[:t] == 'doc_request'
         DocumentationRequestMailer.application_manual_review(
-          user:
-            OpenStruct.new(
-              email: 'test@askzeta.com',
-              first_name: 'boop'
-            ),
+          user: OpenStruct.new(email: 'test@askzeta.com', first_name: 'boop'),
           doc_req:
             DocumentationRequest.new(
               file_request_link: 'https://placekitten.com/',
@@ -194,10 +192,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'deactivated_referral_link'
         ReferralMailer.deactivated_referral_link(
           recipient:
-            OpenStruct.new(
-              email: 'test@askzeta.com',
-              first_name: 'Todd'
-            )
+            OpenStruct.new(email: 'test@askzeta.com', first_name: 'Todd')
         )
       elsif params[:t] == 'card_sent'
         CardMailer.sent(user: user, account: Account.first)

@@ -9,7 +9,7 @@ module Activity
 
       def process
         unless account_app
-          AccountApplicationMailer.rejected(user).deliver
+          AccountApplicationMailer.rejected_joint(user).deliver
           return
         end
 
@@ -24,9 +24,9 @@ module Activity
         )
 
         if account_app.joint?
-          AccountApplicationMailer.rejected(user).deliver
+          AccountApplicationMailer.rejected_joint(user).deliver
         elsif account_app.individual?
-          PersonalAccountMailer.rejected(user: user).deliver
+          AccountApplicationMailer.rejected_individual(user: user).deliver
         end
       end
 
