@@ -43,7 +43,8 @@ module Accounts
         flow: data.flow,
         average_amount_in_cents: data.average_amount_in_cents,
         category: [data.category],
-        description: data.description || data.merchant_name,
+        description:
+          data.description.present? ? data.description : data.merchant_name,
         first_date: data.first_date,
         frequency: data.frequency,
         is_active: data.is_active,
