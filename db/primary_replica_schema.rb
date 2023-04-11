@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_04_184040) do
+ActiveRecord::Schema.define(version: 2023_04_06_173003) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1768,8 +1768,16 @@ ActiveRecord::Schema.define(version: 2023_04_04_184040) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "awaiting_documentation", default: false
+    t.string "kyc_model", default: "tp_alloy", null: false
+    t.string "kyc_status"
+    t.string "initial_kyc_status"
+    t.datetime "invalidated_at"
+    t.datetime "kyced_at"
+    t.string "evaluation_id"
     t.index ["awaiting_documentation"], name: "index_person_applications_on_awaiting_documentation"
+    t.index ["evaluation_id"], name: "index_person_applications_on_evaluation_id", unique: true
     t.index ["external_id"], name: "index_person_applications_on_external_id"
+    t.index ["kyc_status"], name: "index_person_applications_on_kyc_status"
     t.index ["user_id"], name: "index_person_applications_on_user_id"
   end
 
