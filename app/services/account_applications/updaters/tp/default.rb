@@ -13,9 +13,7 @@ module AccountApplications
         end
 
         def process
-          return nil unless account_application && account_application.tp_id
-
-          if !response.success? || !data&.status
+          unless data&.status
             enqueue_later
             return
           end
@@ -28,10 +26,23 @@ module AccountApplications
         end
 
         def response
-          @response ||=
-            account_application.vault_client.apply_api.get(
-              id: account_application.tp_id
-            )
+          return @response if @response
+          if account_application.tp_id
+            @response ||=
+              account_application.vault_client.apply_api.get(
+                id: account_application.tp_id
+              )
+          elsif account_application.status.in?(
+                [
+                  Treasury::Utils::REJECTED_STATUS,
+                  Treasury::Utils::MANUAL_REVIEW
+                ]
+              )
+            @response =
+              OpenStruct.new(
+                data: OpenStruct.new(status: account_application.status)
+              )
+          end
         end
 
         def handle_response
