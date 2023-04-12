@@ -75,6 +75,16 @@ module Resolvers
           if e.item_removed?
             return OpenStruct.new
           else
+            ErrorLog.create(
+              location: 'Resolvers::LinkToken',
+              message: 'link token failed to create',
+              data: {
+                error: error,
+                args: args,
+                obj_id: obj_id,
+                obj_type: obj_type
+              }
+            )
             raise error
           end
         end
