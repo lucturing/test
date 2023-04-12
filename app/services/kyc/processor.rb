@@ -14,19 +14,17 @@ module Kyc
 
       unless person_application.kyc_status
         if kyc_datum&.outcome == Alloy::Utils::APPROVED
-          person -
-            application.update(kyc_status: PersonApplication::APPROVED_STATUS)
-          next
+          person_application.update(
+            kyc_status: PersonApplication::APPROVED_STATUS
+          )
         elsif kyc_datum&.outcome == Alloy::Utils::DENIED
-          person -
-            application.update(kyc_status: PersonApplication::DENIED_STATUS)
-          next
+          person_application.update(
+            kyc_status: PersonApplication::DENIED_STATUS
+          )
         elsif kyc_datum&.outcome == Alloy::Utils::MANUAL_REVIEW
-          person -
-            application.update(
-              kyc_status: PersonApplication::MANUAL_REVIEW_STATUS
-            )
-          next
+          person_application.update(
+            kyc_status: PersonApplication::MANUAL_REVIEW_STATUS
+          )
         end
       end
 
