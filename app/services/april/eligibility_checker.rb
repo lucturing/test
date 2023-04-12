@@ -17,24 +17,19 @@ module April
       end
     end
 
-    def invalid_state?
-      return true unless user.profile&.state
-      !user.profile.state.upcase.in?(supported_states)
-    end
-
-    def special_allow?
-      user&.team_member?
-    end
-
     def status
-      return 'eligible' if special_allow?
+      return 'eligible' if user&.team_member?
+      unless user.profile&.state &&
+               user.profile.state.upcase.in?(supported_states)
+        return 'invalid_state'
+      end
 
-      if invalid_state?
-        'invalid_state'
-      elsif user.current_tax_filing&.locked?
-        'partner_locked'
-      elsif user.current_tax_filing.present? && !user.current_tax_filing.locked?
+      return 'partner_locked' if user.current_tax_filing&.locked?
+
+      if user.current_tax_filing.present? && !user.current_tax_filing.locked?
         'eligible'
+      else
+        'invalid_state'
       end
     end
   end
