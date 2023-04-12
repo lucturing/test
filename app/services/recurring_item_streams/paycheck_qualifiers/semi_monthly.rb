@@ -30,7 +30,7 @@ module RecurringItemStreams
         eligible_set = []
         months = dates.map(&:beginning_of_month).uniq
         months.map do |month|
-          [1, 15, month.end_of_month.day].map do |day_num|
+          [1, 15, 16, month.end_of_month.day].map do |day_num|
             eligible_set <<
               adjust_for_banking_days(
                 Date.new(month.year, month.month, day_num)

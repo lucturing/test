@@ -53,6 +53,7 @@ RSpec.describe RecurringItemStreams::PaycheckQualifiers::SemiMonthly do
       expect(subject.eligible_payroll_dates_for_set).to eq [
            Date.new(2023, 3, 1),
            Date.new(2023, 3, 15),
+           Date.new(2023, 3, 16),
            Date.new(2023, 3, 31),
            Date.new(2023, 4, 14),
            Date.new(2023, 4, 28)
