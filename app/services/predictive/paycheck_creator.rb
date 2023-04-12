@@ -28,7 +28,7 @@ module Predictive
         prediction_item
           .possible_trans
           .not_expired
-          .where('occurred_at <= ?', stream.trans.max(:occurred_at))
+          .where('occurred_at <= ?', stream.trans.maximum(:occurred_at))
           .update_all(expired_at: Time.current)
       end
 
