@@ -4,6 +4,24 @@ module PersonApplications
       module Responders
         class Success < Base
           def process
+            if data&.evaluation_token && !data&.summary&.dig('outcome')
+              ErrorLog.create(
+                location: "#{self.class}#process",
+                source: person_application,
+                message: 'Alloy response has no summary',
+                data: {
+                  evaluation_id: data.evaluation_token,
+                  outcome: data
+                }
+              )
+              @response =
+                pa
+                  .vault_client
+                  .alloy_evaluation_api
+                  .get_evaluation(id: pa.evaluation_id)
+                  .data
+            end
+
             kyc_datum.update(params)
 
             unless kyc_datum.persisted?
