@@ -50,8 +50,9 @@ module Transactions
 
     def flag_direct_deposits
       matchers = transactions.select { |tx| tx.direct_deposit }
+      return unless matchers.present?
 
-      if matchers.present? && !account.first_direct_deposit_at
+      unless account.first_direct_deposit_at
         account.update(first_direct_deposit_at: Time.current)
       end
 
@@ -71,6 +72,10 @@ module Transactions
           }
         ).process
       end
+
+      account.sync_recurring_item_streams(
+        flow: RecurringItemStreams::Paychecks::FLOW
+      )
     end
 
     def transfer_detected?(tx)

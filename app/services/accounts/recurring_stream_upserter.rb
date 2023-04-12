@@ -18,6 +18,7 @@ module Accounts
     def process
       return nil if data.category == 'credit card payment'
       RedisMutex.with_lock("account.recurring_stream_upserter.#{account.id}") do
+        already_exists = item.persisted?
         begin
           item.update(params)
         rescue ActiveRecord::RecordNotUnique
@@ -26,8 +27,16 @@ module Accounts
               source: account,
               stream_id: stream_id
             )
+          already_exists = true
           item.update(params)
         end
+        trans = Tran.where(id: item.transaction_ids)
+
+        should_run_predictions =
+          trans.exists?(recurring_item_stream_id: nil) && already_exists &&
+            item.reload.prediction_item
+        item.prediction_item.run_predict if should_run_predictions
+        trans.update_all(recurring_item_stream_id: item.id)
       end
     rescue RedisMutex::LockError
       return nil

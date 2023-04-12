@@ -51,6 +51,7 @@
 #  name_editor_id               :integer
 #  owner_id                     :bigint
 #  parent_id                    :integer
+#  recurring_item_stream_id     :integer
 #  spend_from_editor_id         :integer
 #  subaccount_id                :integer
 #  tp_ach_id                    :string
@@ -85,6 +86,7 @@
 #  index_trans_on_pending                      (pending)
 #  index_trans_on_processed_data_at            (processed_data_at)
 #  index_trans_on_processed_notifications_at   (processed_notifications_at)
+#  index_trans_on_recurring_item_stream_id     (recurring_item_stream_id)
 #  index_trans_on_release_hold_on              (release_hold_on)
 #  index_trans_on_subaccount_id                (subaccount_id)
 #  index_trans_on_tp_book_id                   (tp_book_id)
@@ -123,6 +125,7 @@ class Tran < ApplicationRecord
   has_one :bill, through: :bill_payment
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
+  belongs_to :recurring_item_stream, optional: true
 
   has_many :card_events
   has_many :cx_complaint_trans

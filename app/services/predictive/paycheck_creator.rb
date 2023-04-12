@@ -24,6 +24,14 @@ module Predictive
           )
       end
 
+      if stream.trans.present?
+        prediction_item
+          .possible_trans
+          .not_expired
+          .where(display_date: stream.trans.pluck(:display_date))
+          .update_all(expired_at: Time.current)
+      end
+
       return unless prediction_item.persisted? && scheduler
       return if prediction_item.resolved?
 

@@ -43,7 +43,7 @@ class RecurringItemStream < ApplicationRecord
   belongs_to :bill, optional: true
 
   has_one :prediction_item, as: :source
-
+  has_many :trans
   validates_presence_of :source_id, :source_type, :merchant_name, :description
 
   scope :not_archived, -> { where(archived_at: nil) }

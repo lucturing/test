@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_11_162216) do
+ActiveRecord::Schema.define(version: 2023_04_12_183938) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2514,6 +2514,7 @@ ActiveRecord::Schema.define(version: 2023_04_11_162216) do
     t.boolean "zeta_ownership", default: false, null: false
     t.boolean "name_is_stable", default: false
     t.boolean "network_recurring_flagged", default: false, null: false
+    t.integer "recurring_item_stream_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -2533,6 +2534,7 @@ ActiveRecord::Schema.define(version: 2023_04_11_162216) do
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
+    t.index ["recurring_item_stream_id"], name: "index_trans_on_recurring_item_stream_id"
     t.index ["release_hold_on"], name: "index_trans_on_release_hold_on"
     t.index ["subaccount_id"], name: "index_trans_on_subaccount_id"
     t.index ["tp_book_id"], name: "index_trans_on_tp_book_id"
