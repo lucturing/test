@@ -9,6 +9,10 @@ module Kyc
       end
 
       def process
+        unless account_application.status == Treasury::Utils::MANUAL_REVIEW
+          return
+        end
+
         RedisMutex.with_lock("#{self.class.name}.handle_manual_review.#{id}") do
           if account_application.reload.manual_review_mailers_sent_at.present?
             return true
