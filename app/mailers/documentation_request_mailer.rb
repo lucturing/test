@@ -3,9 +3,9 @@ class DocumentationRequestMailer < ApplicationMailer
     @user = user
     @doc_req = doc_req
     @account_type =
-      if doc_req.source&.account_application&.joint?
+      if doc_req.source&.account_applications.last&.joint?
         ' Joint'
-      elsif doc_req.source&.account_application&.individual?
+      elsif doc_req.source&.account_applications.last&.individual?
         ' Personal'
       else
         ''

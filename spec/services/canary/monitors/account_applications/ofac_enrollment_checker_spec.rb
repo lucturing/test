@@ -11,9 +11,7 @@ RSpec.describe Canary::Monitors::AccountApplications::OfacEnrollmentChecker do
         person_application = create(:person_application, user: user)
 
         account_application = account.account_application
-        account_application.update(
-          person_application_ids: [person_application.id]
-        )
+        account_application.update(person_applications: [person_application])
 
         expect { process }.to change(ErrorLog, :count).by(1)
       end
@@ -26,9 +24,7 @@ RSpec.describe Canary::Monitors::AccountApplications::OfacEnrollmentChecker do
         person_application = create(:person_application, user: user)
 
         account_application = account.account_application
-        account_application.update(
-          person_application_ids: [person_application.id]
-        )
+        account_application.update(person_applications: [person_application])
 
         MonitoringEnrollment.create(
           user: user,
@@ -48,9 +44,7 @@ RSpec.describe Canary::Monitors::AccountApplications::OfacEnrollmentChecker do
         person_application = create(:person_application, user: user)
 
         account_application = account.account_application
-        account_application.update(
-          person_application_ids: [person_application.id]
-        )
+        account_application.update(person_applications: [person_application])
 
         MonitoringEnrollment.create(
           user: user,

@@ -5,7 +5,10 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
     let(:user) { create :user }
     let(:pa) { create :person_application, user: user }
     let!(:account_app) do
-      create(:account_application, :joint, person_application_ids: [pa.id])
+      create(:account_application, :joint).tap do |obj|
+        obj.update(person_applications: [pa])
+        obj
+      end
     end
     let(:doc_req) do
       create :documentation_request,
@@ -52,11 +55,10 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
 
     context 'personal account' do
       let!(:account_app) do
-        create(
-          :account_application,
-          :individual,
-          person_application_ids: [pa.id]
-        )
+        create(:account_application, account_type: 'individual').tap do |obj|
+          obj.update(person_applications: [pa])
+          obj
+        end
       end
 
       it 'renders the headers' do

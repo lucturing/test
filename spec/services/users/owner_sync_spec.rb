@@ -6,11 +6,10 @@ RSpec.describe Users::OwnerSync do
   let(:tp_id) { 'pp_1' }
   let!(:pa) { user.person_applications.create(external_id: tp_id) }
   let!(:account_app) do
-    account.create_account_application(
-      person_application_ids: [pa.id],
-      user_ids: [user.id],
-      product: 'personal_checking'
-    )
+    create(:account_application, account: account).tap do |obj|
+      obj.update(person_applications: [pa])
+      obj
+    end
   end
   let(:subject) { described_class.new(account: account, user: user) }
 

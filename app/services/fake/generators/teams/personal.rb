@@ -15,10 +15,19 @@ module Fake
 
         def generate
           @users = [create_user(primary: true)]
-          submitter = Users::OpenIndividualAccount.new(user: users.first)
+          creator =
+            PersonApplications::Creator.new(
+              user: users.first,
+              kyc_model: Alloy::Utils::ZETA_MODEL
+            )
+          creator.process
+          submitter =
+            AccountApplications::Creator.new(
+              person_applications: [creator.person_application],
+              account_type: ::Account::INDIVIDUAL_TYPE
+            )
           submitter.process
           @account_application = submitter.account_application
-
           poll_for_approval
           @teams << account_application.account.team
         end

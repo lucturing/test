@@ -63,7 +63,7 @@ class DocumentationRequest < ApplicationRecord
     return true if completed_at?
 
     if source.is_a?(PersonApplication)
-      account_app = source.account_application
+      account_app = source.account_applications.last
       if account_app.blank? ||
            account_app.status != Treasury::Utils::MANUAL_REVIEW ||
            account_app.archived_at.present? || account_app&.account.present?

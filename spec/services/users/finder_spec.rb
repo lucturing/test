@@ -184,9 +184,10 @@ RSpec.describe Users::Finder do
       end
 
       let!(:aa) do
-        create :account_application,
-               person_application_ids: [pa],
-               tp_id: 'aact_123'
+        create(:account_application, tp_id: 'aact_123').tap do |obj|
+          obj.update(person_applications: [pa])
+          obj
+        end
       end
 
       it 'returns the correct users' do

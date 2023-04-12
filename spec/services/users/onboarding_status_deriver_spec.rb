@@ -22,33 +22,31 @@ RSpec.describe Users::OnboardingStatusDeriver do
     end
 
     context 'and the user has an account application' do
-      before do
-        pa = user.person_applications.create(external_id: 'pa_123')
-        @aa =
-          AccountApplication.create(
-            user_ids: [user.id],
-            person_application_ids: [pa.id],
-            product: 'personal_checking'
-          )
+      let(:pa) { user.person_applications.create(external_id: 'pa_123') }
+      let(:aa) do
+        create(:account_application).tap do |obj|
+          obj.update(person_applications: [pa])
+          obj
+        end
       end
 
       it 'sets the correct status for an approved app' do
-        @aa.update(status: 'approved')
+        aa.update(status: 'approved')
         expect(subject.status).to eq 'application_approved'
       end
 
       it 'sets the correct status for an rejected app' do
-        @aa.update(status: 'rejected')
+        aa.update(status: 'rejected')
         expect(subject.status).to eq 'application_rejected'
       end
 
       it 'sets the correct status for an manual_review app' do
-        @aa.update(status: 'manual_review')
+        aa.update(status: 'manual_review')
         expect(subject.status).to eq 'application_pending'
       end
 
       it 'sets the correct status for a pending app' do
-        @aa.update(status: 'pending')
+        aa.update(status: 'pending')
         expect(subject.status).to eq 'application_pending'
       end
     end

@@ -29,33 +29,12 @@ module Mutations
         )
       end
       bill_info = BillInfo.find_by(id: id)
-      unless bill_info &&
-               bill_info.account.users.map(&:id).include?(current_user.id)
-        return(
-          OpenStruct.new(
-            bill_info: nil,
-            account: nil,
-            errors: [error_response('id', 'could not be found')]
-          )
+      return(
+        OpenStruct.new(
+          bill_info: bill_info,
+          account: bill_info.account,
+          errors: []
         )
-      end
-
-      if shared_split_data && shared_split_data.length > 0
-        bill_info.update(shared_split_data: JSON.parse(shared_split_data))
-      end
-
-      if data
-        updated_data = JSON.parse(data)
-        amounts = updated_data.map { |seg| seg['amountInCents'] }.map(&:to_i)
-        bill_target = amounts.sum
-        bill_info.update(data: updated_data)
-        bill_info.account.update(bill_reserve_target_in_cents: bill_target)
-      end
-
-      OpenStruct.new(
-        bill_info: bill_info,
-        account: bill_info.account,
-        errors: []
       )
     end
   end

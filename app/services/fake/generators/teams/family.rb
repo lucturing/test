@@ -42,29 +42,34 @@ module Fake
 
         def submit_account_application
           @submitter =
-            AccountApplications::FamilySubmitter.new(
+            AccountApplications::Creator.new(
               person_applications: person_applications,
-              team_id: teams.first.id
+              team_id: teams.first.id,
+              account_type: ::Account::JOINT_TYPE
             )
           submitter.process
           @account_application = submitter.account_application
         end
 
         def submit_person_applications
-          pa_submitters =
-            users.map do |user|
-              PersonApplications::Submitter.new(
-                person_application:
-                  user.person_applications.create(bank_client: bank_client)
+          @person_applications = []
+          users.map do |user|
+            creator =
+              PersonApplications::Creator.new(
+                user: user,
+                bank_client: bank_client,
+                kyc_model: Alloy::Utils::ZETA_MODEL
               )
-            end
+            creator.process
+            @person_applications << creator.person_application
+          end
 
-          if pa_submitters.map(&:process).any? { |r| r == false }
+          if @person_applications.select { |pa| pa.external_id.nil? }.present?
             raise "Person Application submission failed for users (#{
                     users.pluck(:id).join(', ')
                   })"
           end
-          @person_applications = pa_submitters.map(&:pa)
+          @person_applications
         end
       end
     end

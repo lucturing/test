@@ -6,7 +6,7 @@ module PersonApplications
       pa = PersonApplication.find_by(id: id)
       return unless pa && pa.external_id
 
-      Kyc::Sync.new(person_application_id: pa.external_id).process
+      ::Kyc::Sync.new(person_application_id: pa.external_id).process
       return if pa.reload.kyc_datum.present?
       return unless retry_job
       if pa.created_at > 10.minutes.ago

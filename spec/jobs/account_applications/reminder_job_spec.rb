@@ -32,11 +32,14 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
       )
     end
     let!(:denied_app) do
-      create(
-        :account_application,
-        user_ids: [denied_user.id],
-        response: 'denied'
-      )
+      create(:account_application, status: 'denied').tap do |obj|
+        obj.update(
+          person_applications: [
+            create(:person_application, user: denied_user, kyc_status: 'denied')
+          ]
+        )
+        obj
+      end
     end
 
     it 'sends a reminder to each user who has not completed from 2 days ago' do

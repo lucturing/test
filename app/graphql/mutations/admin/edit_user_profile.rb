@@ -131,7 +131,7 @@ module Mutations
               skip_address_verify: true,
               ssn_last_4: args[:ssn]&.to_s&.last(4),
               ssn_token:
-                (TokenId::Ssn.tokenize(args[:ssn]) if args[:ssn].present?)
+                (TokenId::Ssn.tokenize(args[:ssn]).id if args[:ssn].present?)
             }.compact
           )
         if profile_updater.valid_params? && errors.blank?
@@ -147,7 +147,7 @@ module Mutations
 
         AdminLog.create(
           action: 'Mutations::Admin::EditUserProfile',
-          params: deep_redact(args),
+          params: Alloy::Utils.deep_redact(args),
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
@@ -174,7 +174,7 @@ module Mutations
           message: recent_activity_msg,
           object: user,
           data: {
-            **deep_redact(args)
+            **Alloy::Utils.deep_redact(args)
           },
           creator: current_admin
         )
@@ -185,21 +185,6 @@ module Mutations
           user: nil,
           errors: [error_response('ssn', 'Encountered an error tokenizing SSN')]
         )
-      end
-
-      def deep_redact(value)
-        if value.is_a?(Hash)
-          value.each do |k, v|
-            if v.is_a?(Hash)
-              value[k] = deep_redact(v)
-            elsif k.match?(/ssn/i)
-              value[k] = 'REDACTED'
-            else
-              value[k] = v
-            end
-          end
-        end
-        value
       end
     end
   end

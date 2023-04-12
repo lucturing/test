@@ -4,9 +4,11 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
   let!(:user) { create(:user) }
   let!(:partner) { create(:user) }
   let!(:account_app) do
-    create :account_application,
-           status: Treasury::Utils::MANUAL_REVIEW,
-           person_application_ids: [doc_req.source.id, partner_app.id]
+    create(:account_application, status: Treasury::Utils::MANUAL_REVIEW)
+      .tap do |obj|
+      obj.update(person_applications: [doc_req.source, partner_app])
+      obj
+    end
   end
 
   let!(:user_app) do

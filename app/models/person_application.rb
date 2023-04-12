@@ -8,6 +8,7 @@
 #  initial_kyc_status     :string
 #  invalidated_at         :datetime
 #  kyc_model              :string           default("tp_alloy"), not null
+#  kyc_required           :boolean          default(TRUE)
 #  kyc_status             :string
 #  kyced_at               :datetime
 #  submitted_at           :datetime
@@ -15,6 +16,7 @@
 #  updated_at             :datetime         not null
 #  evaluation_id          :string
 #  external_id            :string
+#  kyced_parent_id        :integer
 #  user_id                :integer          not null
 #
 # Indexes
@@ -26,33 +28,45 @@
 #  index_person_applications_on_user_id                 (user_id)
 #
 class PersonApplication < ApplicationRecord
+  APPROVED_STATUS = 'approved'
+  DENIED_STATUS = 'denied'
+  MANUAL_REVIEW_STATUS = 'manual_review'
+
   belongs_to :user
+  belongs_to :kyced_parent, class_name: 'PersonApplication', optional: true
   has_one :kyc_datum
   has_one :documentation_request, as: :source
+  has_many :account_person_applications
+  has_many :account_applications, through: :account_person_applications
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+
+  scope :valid, -> { where(invalidated_at: nil) }
   scope :submitted, -> { where.not(external_id: nil) }
 
-  scope :approved,
-        -> {
-          submitted
-            .left_joins(:kyc_datum)
-            .where(
-              id:
-                AccountApplication
-                  .where(status: Treasury::Utils::APPROVED_STATUS)
-                  .select('unnest(person_application_ids)::BIGINT')
-            )
-            .or(submitted.left_joins(:kyc_datum).merge(::KycDatum.approved))
-            .distinct
-        }
+  # any app not submitted for KYC yet, or that is approved is re-usable
+  # if not invalidated
+  scope :usable, -> { valid.where(kyc_status: ['approved', nil]) }
+  scope :approved, -> { where(kyc_status: 'approved') }
+  scope :denied, -> { where(kyc_status: 'denied') }
+  scope :manual_review, -> { where(kyc_status: 'manual_review') }
 
-  def account_application
-    AccountApplication.find_by('person_application_ids @> ARRAY[?]::TEXT[]', id)
-  end
+  after_save :unset_kyc_required, if: :saved_change_to_kyc_status?
 
   def alloy_entity_token
-    kyc_datum&.alloy&.fetch('entity_token', nil)
+    evaluation_id || kyc_datum&.alloy&.fetch('entity_token', nil)
+  end
+
+  def invalidate
+    update(invalidated_at: Time.current) unless invalidated_at
+  end
+
+  def unset_kyc_required
+    update(kyc_required: false) if kyc_status == APPROVED_STATUS
+  end
+
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: bank_client)
   end
 end

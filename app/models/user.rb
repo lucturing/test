@@ -128,6 +128,7 @@ class User < ApplicationRecord
   has_many :survey_responses
   has_many :person_applications
   has_many :kyc_data, through: :person_applications
+  has_many :account_applications, through: :person_applications
   has_many :subaccounts, through: :accounts
   has_many :goals, through: :accounts
   has_many :team_memberships, dependent: :destroy
@@ -370,11 +371,6 @@ class User < ApplicationRecord
     "#{first_name} #{last_name}"
   end
 
-  def account_applications
-    return AccountApplication.none unless id.present?
-    AccountApplication.where('user_ids @> ?', "{#{id}}")
-  end
-
   def transactions
     Transactions::FilteredQuery.new(user: self).transactions
   end
@@ -607,7 +603,7 @@ class User < ApplicationRecord
   end
 
   def awaiting_documentation?
-    last_person_application&.account_application&.status ==
+    last_person_application&.account_applications&.last&.status ==
       Treasury::Utils::MANUAL_REVIEW &&
       last_person_application.awaiting_documentation?
   end

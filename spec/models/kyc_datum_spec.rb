@@ -31,10 +31,10 @@ RSpec.describe KycDatum, type: :model do
   let(:kyc_datum) { create :kyc_datum, person_application: person_application }
   let(:person_application) { create :person_application }
   let!(:account_application) do
-    create(
-      :account_application,
-      person_application_ids: [person_application.id]
-    )
+    create(:account_application).tap do |obj|
+      obj.update(person_applications: [person_application])
+      obj
+    end
   end
 
   describe '#manual_review?' do

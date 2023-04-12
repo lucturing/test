@@ -81,7 +81,7 @@ describe Resolvers::Account do
         expect(response.data['account']).to eq(
           'id' => account.id.to_s,
           'apy' => '%.2f' % account.apy,
-          'mask' => account.mask,
+          'mask' => account.mask.to_s,
           'balances' => {
             'totalBalance' => 0,
             'savingsBalance' => 0,

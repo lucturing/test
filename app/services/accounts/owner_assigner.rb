@@ -13,7 +13,6 @@ module Accounts
       return false if AccountOwnership.exists?(account: account, user: user)
       @account_ownership = AccountOwnership.create(account: account, user: user)
       if account_ownership.persisted?
-        update_bill_info
         sync_owner_id
       else
         ErrorLog.create(
@@ -26,15 +25,6 @@ module Accounts
           source: account
         )
       end
-    end
-
-    def update_bill_info
-      account.reload unless account.users.include?(user)
-      unless BillInfo.exists?(account: account)
-        account.bill_info = BillInfo.create(account: account)
-      end
-      account.bill_info.ensure_shared_split_is_valid
-      account.bill_info.save
     end
 
     def sync_owner_id

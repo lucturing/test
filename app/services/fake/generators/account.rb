@@ -71,32 +71,38 @@ module Fake
 
       def submit_account_application
         @aa_submitter =
-          AccountApplications::Submitter.new(
-            user_application: person_applications.first,
-            partner_application: person_applications.last,
+          AccountApplications::Creator.new(
+            person_applications: [
+              person_applications.first,
+              person_applications.last
+            ],
             team_id: team.id,
             skip_notifications: false,
-            automatically_issue_cards: false
+            account_type: Account::JOINT_TYPE
           )
         aa_submitter.process
         @account_application = aa_submitter.account_application
       end
 
       def submit_person_applications
-        @pa_submitters =
-          users.map do |user|
-            PersonApplications::Submitter.new(
-              person_application:
-                user.person_applications.create(bank_client: bank_client)
+        @person_applications = []
+        users.map do |user|
+          creator =
+            PersonApplications::Creator.new(
+              user: user,
+              bank_client: bank_client,
+              kyc_model: Alloy::Utils::ZETA_MODEL
             )
-          end
+          creator.process
+          creator.person_application
+        end
 
-        if pa_submitters.map(&:process).any? { |r| r == false }
+        if @person_applications.select { |pa| pa.external_id.nil? }.present?
           raise "Person Application submission failed for users (#{
                   users.pluck(:id).join(', ')
                 })"
         end
-        @person_applications = pa_submitters.map(&:pa)
+        @person_applications
       end
 
       def create_user(primary: false)

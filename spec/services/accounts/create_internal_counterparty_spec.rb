@@ -6,29 +6,6 @@ RSpec.describe Accounts::CreateInternalCounterparty do
   subject { described_class.new(account: account) }
 
   describe '#create', :include_vault_client do
-    context 'account is not yet persisted' do
-      let!(:account) { build(:account) }
-
-      it 'logs an error' do
-        expect { subject.create }.to(
-          change { ErrorLog.last }
-            .from(nil)
-            .to(
-              an_object_having_attributes(
-                source: account,
-                message:
-                  'Internal Counterparty registration encountered errors',
-                location: "#{described_class}#create",
-                data: {
-                  'errors' =>
-                    'Cannot create internal counterparty before account is persisted'
-                }
-              )
-            )
-        )
-      end
-    end
-
     context 'successful TP response' do
       it "populates the account's internal counterparty" do
         expect { subject.create }.to change {

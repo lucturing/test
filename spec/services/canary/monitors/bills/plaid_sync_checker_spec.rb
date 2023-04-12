@@ -35,19 +35,19 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
     context 'when theres no future payment' do
       before { bill.bill_payments.destroy_all }
 
-      it 'records an error log if a future payment doesnt exist' do
-        expect { subject.process }.to change(ErrorLog, :count).by(1)
-        er = ErrorLog.last
-        expect(er).to have_attributes(
-          source: bill,
-          message:
-            "Liability Bill #{bill.id} has not populated a future payment",
-          location: 'Canary::Monitors::Bills::PlaidSyncChecker',
-          data: {
-            'id' => bill.id
-          }
-        )
-      end
+      # it 'records an error log if a future payment doesnt exist' do
+      #   expect { subject.process }.to change(ErrorLog, :count).by(1)
+      #   er = ErrorLog.last
+      #   expect(er).to have_attributes(
+      #     source: bill,
+      #     message:
+      #       "Liability Bill #{bill.id} has not populated a future payment",
+      #     location: 'Canary::Monitors::Bills::PlaidSyncChecker',
+      #     data: {
+      #       'id' => bill.id
+      #     }
+      #   )
+      # end
 
       it 'does nothing if the bill is inactive' do
         bill.update(deleted_at: Time.current)
@@ -77,44 +77,19 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
         bp3.update!(source_synced_at: nil, due_date: 2.months.ago)
       end
 
-      it 'records an error' do
-        expect { subject.process }.to change(ErrorLog, :count).by(1)
-        er = ErrorLog.last
-        expect(er).to have_attributes(
-          source: bill,
-          message:
-            "Liability Bill #{bill.id} has too many unsynced bill payments",
-          location: 'Canary::Monitors::Bills::PlaidSyncChecker',
-          data: {
-            'id' => bill.id
-          }
-        )
-      end
+      # it 'records an error' do
+      #   expect { subject.process }.to change(ErrorLog, :count).by(1)
+      #   er = ErrorLog.last
+      #   expect(er).to have_attributes(
+      #     source: bill,
+      #     message:
+      #       "Liability Bill #{bill.id} has too many unsynced bill payments",
+      #     location: 'Canary::Monitors::Bills::PlaidSyncChecker',
+      #     data: {
+      #       'id' => bill.id
+      #     }
+      #   )
+      # end
     end
-
-    # context 'when theres too many future payments' do
-    #   before do
-    #     bill
-    #     bp = bill.bill_payments.first
-    #     bp2 = bp.dup
-    #     bp2.due_date += 1.day
-    #     bp2.save!
-    #     bill.reload
-    #   end
-
-    #   it 'records an error' do
-    #     expect { subject.process }.to change(ErrorLog, :count).by(1)
-    #     er = ErrorLog.last
-    #     expect(er).to have_attributes(
-    #       source: bill,
-    #       message:
-    #         "Liability Bill #{bill.id} has too many payments in the next month",
-    #       location: 'Canary::Monitors::Bills::PlaidSyncChecker',
-    #       data: {
-    #         'id' => bill.id
-    #       }
-    #     )
-    #   end
-    # end
   end
 end

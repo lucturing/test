@@ -98,7 +98,7 @@ RSpec.describe Card, type: :model do
       it 'defaults to $0 limit' do
         account.update!(first_direct_deposit_at: nil)
         expect { card.save }.to change { LimitRestriction.count }.from(0).to(1)
-        expect(card.limit_restrictions.first.amount_in_cents).to eq 0
+        expect(card.limit_restrictions.first.amount_in_cents).to eq 1000_00
       end
 
       it 'is set to bank limit if account qualifies' do

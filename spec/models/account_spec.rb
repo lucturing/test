@@ -116,7 +116,15 @@ RSpec.describe Account, type: :model do
   end
 
   describe '#set_default_interest_rate' do
-    let(:account) { build(:account, default_interest_rate: nil) }
+    let(:account) do
+      Account.new(
+        account_application: build(:account_application),
+        tp_id: 'abc123',
+        status: 'open',
+        bank: create(:bank),
+        default_interest_rate: nil
+      )
+    end
 
     it 'is called on before_create' do
       expect(account).to receive(:set_default_interest_rate).and_call_original
@@ -158,7 +166,14 @@ RSpec.describe Account, type: :model do
   end
 
   describe '#setup_environment', :include_vault_client do
-    let(:account) { build(:account, skip_environment_setup: false) }
+    let(:account) do
+      Account.new(
+        account_application: build(:account_application),
+        tp_id: 'abc123',
+        status: 'open',
+        bank: create(:bank)
+      )
+    end
 
     it 'is called on create' do
       expect(account.persisted?).to eq false

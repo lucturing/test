@@ -95,13 +95,5 @@
                     strong Status:
                   .col
                     = app.status
-                .row.justify-content-between
-                  .col
-                    strong Submitted At:
-                  .col
-                    - if app.response_timestamp
-                      = admin_time(app.response_timestamp)
-                    - else
-                      ' Not Submitted
-
+               
 

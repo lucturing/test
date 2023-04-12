@@ -38,8 +38,6 @@ module Resolvers
             .distinct(:id)
       end
 
-      bill_infos = accounts.map(&:bill_info)
-
       existing_ids = bills.pluck(:id)
       bills = bills.to_a
 
@@ -49,58 +47,6 @@ module Resolvers
         .distinct(:id)
         .map { |bill| bills << bill unless existing_ids.include?(bill.id) }
 
-      if bill_infos.present?
-        bill_infos.map do |bill_info|
-          bill_info.data.map do |bi|
-            if (
-                 begin
-                   bi['amountInCents'].to_i
-                 rescue TypeError
-                   0
-                 end
-               ) <= 0
-              next
-            end
-            id = "bill-info-#{bi['name']}"
-            bp =
-              OpenStruct.new(
-                ::BillPayment.new.attributes.symbolize_keys.merge(
-                  id: "#{id}-pmt",
-                  amount_in_cents: bi['amountInCents'],
-                  account: nil,
-                  bill: nil,
-                  bill_counterparty: nil,
-                  creator: nil,
-                  canceler: nil,
-                  editable?: false,
-                  trans: [],
-                  transfer: nil
-                )
-              )
-            bills <<
-              OpenStruct.new(
-                ::Bill.new.attributes.symbolize_keys.merge(
-                  account: nil,
-                  amount_in_cents: bi['amountInCents'],
-                  bill_counterparty: nil,
-                  bill_payments: [bp],
-                  creator: current_user,
-                  deleter: nil,
-                  frequency: 'monthly',
-                  id: id,
-                  name: bi['name'],
-                  next_outstanding_bill_payment: bp,
-                  source: nil,
-                  counterparty: nil,
-                  upcoming_or_uncashed_bill_payments: [bp],
-                  schedule: nil,
-                  transfer: nil,
-                  bill_payments_for_reserve_list: ::BillPayment.none
-                )
-              )
-          end
-        end
-      end
       bills
     end
 

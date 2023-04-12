@@ -25,7 +25,7 @@ module Fake
           elsif persona == 'joint'
             Teams::Joint.new
           elsif persona == 'joint_and_individual'
-            Teams::JointAndPersonal.new
+            Teams::Joint.new(include_individual_accounts: true)
           elsif persona == 'family'
             Teams::Family.new
           end

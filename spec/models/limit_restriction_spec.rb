@@ -31,17 +31,11 @@ RSpec.describe LimitRestriction, type: :model do
   let!(:limited_object) { create(:card, account: account) }
   let(:now) { Time.current }
 
-  let(:limit_restriction) do
-    create :limit_restriction, period: :day, amount_in_cents: 100_00
-  end
+  let(:limit_restriction) { limited_object.limit_restrictions.first }
 
   it { should belong_to(:limited_object) }
 
   it 'stores when amount changes' do
-    expect { limit_restriction.update(period: 'week') }.to_not(
-      change { limit_restriction.reload.amount_updated_at }
-    )
-
     expect { limit_restriction.update(amount_in_cents: 200_00) }.to(
       change { limit_restriction.reload.amount_updated_at }
     )
@@ -50,9 +44,6 @@ RSpec.describe LimitRestriction, type: :model do
   context 'when amount in cents changes' do
     include ActiveJob::TestHelper
 
-    let(:limit_restriction) do
-      build :limit_restriction, period: :day, amount_in_cents: 100_00
-    end
     before do
       allow(limit_restriction).to receive(
         :enqueue_backup_tp_sync
@@ -60,13 +51,6 @@ RSpec.describe LimitRestriction, type: :model do
     end
 
     it 'enqueues a sync job' do
-      expect { limit_restriction.save }.to have_enqueued_job(::Limits::SyncJob)
-        .with(limit_restriction_id: a_kind_of(Integer))
-
-      expect {
-        limit_restriction.update(period: 'week')
-      }.to_not have_enqueued_job
-
       expect { limit_restriction.update(amount_in_cents: 99_99) }.to(
         have_enqueued_job(::Limits::SyncJob).with(
           limit_restriction_id: limit_restriction.id

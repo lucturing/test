@@ -33,11 +33,18 @@ RSpec.describe AccountApplications::ManualReview::DocumentationNeededJob,
       )
     end
     let!(:manual_review_app) do
-      create(
-        :account_application,
-        user_ids: [manual_review_user.id],
-        response: 'manual_review'
-      )
+      create(:account_application, status: 'manual_review').tap do |obj|
+        obj.update(
+          person_applications: [
+            create(
+              :person_application,
+              user: manual_review_user,
+              kyc_status: 'manual_review'
+            )
+          ]
+        )
+        obj
+      end
     end
 
     it 'sends to user who owes docs 2 days after entering manual review' do

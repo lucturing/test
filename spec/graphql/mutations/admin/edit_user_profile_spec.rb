@@ -52,7 +52,7 @@ describe Mutations::Admin::EditUserProfile do
             note: 'lol'
           }
           allow(TokenId::Ssn).to receive(:tokenize)
-            .with('123456789') { 'tkn_123456' }
+            .with('123456789') { OpenStruct.new(id: 'tkn_123456') }
 
           expect { subject.resolve(**args) }.to change { SystemLog.count }.by(1)
 
@@ -85,7 +85,7 @@ describe Mutations::Admin::EditUserProfile do
             note: 'lol'
           }
           allow(TokenId::Ssn).to receive(:tokenize)
-            .with('123456789') { 'tkn_123456' }
+            .with('123456789') { OpenStruct.new(id: 'tkn_123456') }
 
           expect { subject.resolve(**args) }.to change { AdminLog.count }.by(1)
 
@@ -192,7 +192,7 @@ describe Mutations::Admin::EditUserProfile do
           context 'tokenization is successful' do
             before do
               allow(TokenId::Ssn).to receive(:tokenize)
-                .with('123456789') { 'tkn_yayanewtoken' }
+                .with('123456789') { OpenStruct.new(id: 'tkn_yayanewtoken') }
             end
 
             it 'updates the user' do

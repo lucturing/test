@@ -117,9 +117,10 @@ describe Resolvers::CurrentUser do
         create :person_application, user: user, awaiting_documentation: true
       end
       let!(:aa) do
-        create :account_application,
-               person_application_ids: [pa.id],
-               status: Treasury::Utils::MANUAL_REVIEW
+        obj =
+          create :account_application, status: Treasury::Utils::MANUAL_REVIEW
+        obj.update(person_applications: [pa])
+        obj
       end
 
       it 'returns the correct value for awaitingDocumentation' do

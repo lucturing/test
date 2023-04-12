@@ -3,7 +3,12 @@ require 'rails_helper'
 RSpec.describe AccountApplications::UpdaterJob, type: :job do
   include ActiveJob::TestHelper
   let(:user) { create(:user) }
-  let(:app) { create(:account_application, user_ids: [user.id]) }
+  let(:app) do
+    create(:account_application).tap do |obj|
+      obj.update(person_applications: [create(:person_application, user: user)])
+      obj
+    end
+  end
 
   let(:perform) { described_class.new.perform(id: app.id) }
 

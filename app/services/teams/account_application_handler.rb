@@ -50,7 +50,7 @@ module Teams
         "Failed to assign team to account ##{account&.id}",
         {
           account_id: account&.id,
-          account_application_id: account_application.id,
+          account_application_id: application.id,
           team_id: team&.id
         }
       )

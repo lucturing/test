@@ -8,6 +8,7 @@
 #  initial_kyc_status     :string
 #  invalidated_at         :datetime
 #  kyc_model              :string           default("tp_alloy"), not null
+#  kyc_required           :boolean          default(TRUE)
 #  kyc_status             :string
 #  kyced_at               :datetime
 #  submitted_at           :datetime
@@ -15,6 +16,7 @@
 #  updated_at             :datetime         not null
 #  evaluation_id          :string
 #  external_id            :string
+#  kyced_parent_id        :integer
 #  user_id                :integer          not null
 #
 # Indexes
@@ -28,45 +30,19 @@
 require 'rails_helper'
 
 RSpec.describe PersonApplication, type: :model do
-  describe '.approved' do
-    let!(:approved_pa) { create :person_application }
-    let!(:other_approved_pa) { create :person_application }
-    let!(:approved_but_partner_rejected) { create :person_application }
-    let!(:rejected_pa) { create :person_application }
-    let!(:manual_review_pa) { create :person_application }
-    let!(:unsubmitted_pa) { create :person_application }
+  describe '#unset_kyc_required' do
+    let(:pa) { create(:person_application, kyc_status: nil) }
 
-    let!(:approved_kyc_result) do
-      create :kyc_datum,
-             :approved,
-             person_application: approved_but_partner_rejected
+    it 'changes the requirement when the status moves to approved' do
+      expect(pa.kyc_required).to eq true
+      pa.update(kyc_status: 'approved')
+      expect(pa.kyc_required).to eq false
     end
 
-    let!(:approved) do
-      create :account_application,
-             status: 'approved',
-             person_application_ids: [approved_pa.id, other_approved_pa.id]
-    end
-    let!(:rejected) do
-      create :account_application,
-             status: 'rejected',
-             person_application_ids: [
-               rejected_pa.id,
-               approved_but_partner_rejected.id
-             ]
-    end
-    let!(:manual_review) do
-      create :account_application,
-             status: 'manual_review',
-             person_application_ids: [manual_review_pa.id]
-    end
-
-    it 'returns person applications associated with an approved account app or kyc data' do
-      expect(described_class.approved).to contain_exactly(
-        approved_pa,
-        other_approved_pa,
-        approved_but_partner_rejected
-      )
+    it 'doesnt unset the requirement when the status hits a different one' do
+      expect(pa.kyc_required).to eq true
+      pa.update(kyc_status: 'manual_review')
+      expect(pa.kyc_required).to eq true
     end
   end
 end

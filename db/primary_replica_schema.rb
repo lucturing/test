@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_06_173003) do
+ActiveRecord::Schema.define(version: 2023_04_11_162216) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -31,10 +31,7 @@ ActiveRecord::Schema.define(version: 2023_04_06_173003) do
     t.string "status", default: "pending", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.string "response_status_code"
-    t.string "response"
-    t.datetime "response_timestamp"
-    t.text "user_ids", array: true
+    t.text "deprecated_user_ids", array: true
     t.string "tp_id"
     t.integer "account_id"
     t.string "product", null: false
@@ -42,9 +39,8 @@ ActiveRecord::Schema.define(version: 2023_04_06_173003) do
     t.datetime "archived_at"
     t.integer "archiver_id"
     t.string "idempotency_key", null: false
-    t.jsonb "kyc_status", default: {}, null: false
     t.string "bank_client", default: "miser", null: false
-    t.text "person_application_ids", default: [], null: false, array: true
+    t.text "deprecated_person_application_ids", default: [], null: false, array: true
     t.integer "team_id"
     t.boolean "skip_notifications", default: false
     t.boolean "automatically_issue_cards", default: false, null: false
@@ -54,16 +50,17 @@ ActiveRecord::Schema.define(version: 2023_04_06_173003) do
     t.datetime "manual_review_mailers_sent_at"
     t.date "send_manual_review_reminders_on"
     t.string "account_type", default: "joint", null: false
+    t.string "kyc_model", default: "tp_alloy", null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
+    t.index ["deprecated_person_application_ids"], name: "index_account_applications_on_deprecated_person_application_ids", using: :gin
+    t.index ["deprecated_user_ids"], name: "index_account_applications_on_deprecated_user_ids", using: :gin
     t.index ["idempotency_key"], name: "index_account_applications_on_idempotency_key", unique: true
     t.index ["original_status"], name: "index_account_applications_on_original_status"
-    t.index ["person_application_ids"], name: "index_account_applications_on_person_application_ids", using: :gin
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["send_manual_review_reminders_on"], name: "index_account_applications_on_send_manual_review_reminders_on"
     t.index ["status"], name: "index_account_applications_on_status"
-    t.index ["user_ids"], name: "index_account_applications_on_user_ids", using: :gin
   end
 
   create_table "account_ownerships", force: :cascade do |t|
@@ -75,6 +72,16 @@ ActiveRecord::Schema.define(version: 2023_04_06_173003) do
     t.string "role", default: "owner"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
+  end
+
+  create_table "account_person_applications", force: :cascade do |t|
+    t.integer "person_application_id", null: false
+    t.integer "account_application_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_application_id", "person_application_id"], name: "unique_person_for_application", unique: true
+    t.index ["account_application_id"], name: "index_account_person_applications_on_account_application_id"
+    t.index ["person_application_id"], name: "index_account_person_applications_on_person_application_id"
   end
 
   create_table "account_teams", force: :cascade do |t|
@@ -1774,6 +1781,8 @@ ActiveRecord::Schema.define(version: 2023_04_06_173003) do
     t.datetime "invalidated_at"
     t.datetime "kyced_at"
     t.string "evaluation_id"
+    t.boolean "kyc_required", default: true
+    t.integer "kyced_parent_id"
     t.index ["awaiting_documentation"], name: "index_person_applications_on_awaiting_documentation"
     t.index ["evaluation_id"], name: "index_person_applications_on_evaluation_id", unique: true
     t.index ["external_id"], name: "index_person_applications_on_external_id"
@@ -2814,7 +2823,7 @@ ActiveRecord::Schema.define(version: 2023_04_06_173003) do
        LEFT JOIN team_memberships tm ON ((tm.user_id = u.id)))
        LEFT JOIN teams t ON ((tm.team_id = t.id)))
        LEFT JOIN relationships r ON ((r.user_ids @> ARRAY[(u.id)::text])))
-       LEFT JOIN account_applications app ON ((app.user_ids @> ARRAY[(u.id)::text])))
+       LEFT JOIN account_applications app ON ((app.deprecated_user_ids @> ARRAY[(u.id)::text])))
        LEFT JOIN accounts a ON ((a.id = app.account_id)))
        LEFT JOIN analytics_profiles user_ap ON ((u.id = user_ap.user_id)))
        LEFT JOIN analytics_profiles partner_ap ON (((r.user_ids @> ARRAY[(partner_ap.user_id)::text]) AND (partner_ap.user_id <> u.id))))

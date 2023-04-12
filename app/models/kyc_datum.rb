@@ -26,24 +26,20 @@
 #  index_kyc_data_on_person_application_id  (person_application_id)
 #
 class KycDatum < ApplicationRecord
-  APPROVED = 'Approved'
-  DENIED = 'Denied'
-  MANUAL_REVIEW = 'Manual Review'
-
   belongs_to :person_application, optional: true
   has_one :user, through: :person_application
 
-  scope :denied, -> { where(outcome: DENIED) }
-  scope :approved, -> { where(outcome: APPROVED) }
+  scope :denied, -> { where(outcome: Alloy::Utils::DENIED) }
+  scope :approved, -> { where(outcome: Alloy::Utils::APPROVED) }
 
   after_create :update_fraud
 
   def denied?
-    outcome == DENIED
+    outcome == Alloy::Utils::DENIED
   end
 
   def approved?
-    outcome == APPROVED
+    outcome == Alloy::Utils::APPROVED
   end
 
   def manual_review?
@@ -58,13 +54,10 @@ class KycDatum < ApplicationRecord
 
   def account_app_is_in_manual_review?
     return false if person_application.blank?
-
-    account_apps =
-      AccountApplication.not_archived.where(
-        "person_application_ids @> '{?}'",
-        person_application_id
-      )
-    account_apps.any? { |app| app.status == 'manual_review' }
+    person_application
+      .account_applications
+      .not_archived
+      .any? { |app| app.status == Treasury::Utils::MANUAL_REVIEW }
   end
 
   def update_fraud

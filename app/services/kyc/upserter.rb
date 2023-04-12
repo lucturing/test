@@ -41,7 +41,7 @@ module Kyc
       to_save.merge(
         outcome: kd.outcome.presence || outcome,
         outcome_reasons: kd.outcome_reasons.presence || outcome_reasons,
-        alloy_full: kd.alloy_full || deep_redact(data.alloy_full)
+        alloy_full: kd.alloy_full || Alloy::Utils.deep_redact(data.alloy_full)
       )
 
       Kyc::ProcessorJob.perform_later(id: kd.id) if kd.update(params)
@@ -56,7 +56,7 @@ module Kyc
           outcome: outcome,
           outcome_reasons: outcome_reasons,
           alloy: data.alloy,
-          alloy_full: deep_redact(data.alloy_full),
+          alloy_full: Alloy::Utils.deep_redact(data.alloy_full),
           apply_true: data.apply_true,
           external_created_at: data.created_at,
           external_updated_at: data.updated_at,
@@ -65,21 +65,6 @@ module Kyc
           object_id: person_application_id,
           person_application_id: person_app&.id
         }
-    end
-
-    def deep_redact(value)
-      if value.is_a?(Hash)
-        value.each do |k, v|
-          if v.is_a?(Hash)
-            value[k] = deep_redact(v)
-          elsif k.match?(/ssn|tin/i)
-            value[k] = 'REDACTED'
-          else
-            value[k] = v
-          end
-        end
-      end
-      value
     end
   end
 end

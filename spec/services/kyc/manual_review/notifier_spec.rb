@@ -15,9 +15,10 @@ RSpec.describe Kyc::ManualReview::Notifier do
   end
 
   let!(:account_app) do
-    create :account_application,
-           status: 'manual_review',
-           person_application_ids: [person_app.id, partner_app.id]
+    create(:account_application, status: 'manual_review').tap do |obj|
+      obj.update(person_applications: [person_app, partner_app])
+      obj
+    end
   end
 
   let(:datum) do

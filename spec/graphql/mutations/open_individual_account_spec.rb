@@ -21,12 +21,10 @@ describe Mutations::OpenIndividualAccount, :include_vault_client do
 
     context 'with an authenticated user' do
       context 'user can open an individual account' do
-        let!(:pa) { create :person_application, user: user }
         let!(:aa) do
-          create :account_application,
-                 person_application_ids: [pa.id],
-                 account: user.accounts.first
+          create :account_application, :individual, account: user.accounts.first
         end
+        let!(:pa) { aa.person_applications.first }
 
         it 'returns the expected response' do
           expect(subject.resolve(**params)).to have_attributes(
@@ -76,12 +74,10 @@ describe Mutations::OpenIndividualAccount, :include_vault_client do
   end
 
   describe 'integration' do
-    let!(:pa) { create :person_application, user: user }
     let!(:aa) do
-      create :account_application,
-             person_application_ids: [pa.id],
-             account: user.accounts.first
+      create :account_application, :individual, account: user.accounts.first
     end
+    let!(:pa) { aa.person_applications.first }
     let(:gql_string) { <<-GRAPHQL }
       mutation openIndividualAccount($input: OpenIndividualAccountInput!) {
         openIndividualAccount(input: $input) {

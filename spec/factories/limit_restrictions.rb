@@ -25,7 +25,7 @@
 #
 FactoryBot.define do
   factory :limit_restriction do
-    limit_type { 'card' }
+    limit_type { 'physical_card' }
     limited_object { create(:card) }
     period { 'day' }
     amount_in_cents { 50_000 }

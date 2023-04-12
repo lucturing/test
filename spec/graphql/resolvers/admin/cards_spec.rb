@@ -89,10 +89,10 @@ describe Resolvers::Admin::Cards do
           {
             id: card.id.to_s,
             utilization: {
-              'limitAmountInCents' => 2500_00,
+              'limitAmountInCents' => 10000_00,
               'velocity' => 0,
               'percUtilized' => 0,
-              'remainingVelocity' => 2500_00
+              'remainingVelocity' => 10000_00
             }
           }.stringify_keys
         )

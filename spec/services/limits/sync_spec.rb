@@ -6,7 +6,6 @@ RSpec.describe Limits::Sync do
       :card,
       :virtual,
       :activated,
-      :with_limit,
       tp_id: 'abc123',
       daily_limit: daily_limit
     )
@@ -31,6 +30,12 @@ RSpec.describe Limits::Sync do
                 amount: limit_in_dollars,
                 interval: 'rolling',
                 window: 24
+              },
+              {
+                mccs: ['5542'],
+                restriction: 'disallow',
+                type: 'merchant_restriction',
+                version: 1
               }
             ]
           }
@@ -92,6 +97,7 @@ RSpec.describe Limits::Sync do
     end
 
     it 'doesnt enqueue the job to retry if the sync matches' do
+      lr.update(restricted_mccs: [])
       expect(lr.limited_object).to receive(:tp_data).and_return(
         OpenStruct.new(
           'card_controls' => {
@@ -106,6 +112,7 @@ RSpec.describe Limits::Sync do
 
   describe '#controls' do
     it 'returns the spend limit baseline' do
+      lr.update(restricted_mccs: [])
       expect(subject.controls).to eq(
         [
           {

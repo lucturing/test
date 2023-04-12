@@ -170,12 +170,13 @@ RSpec.describe Accounts::DirectDeposit::ReminderJob, type: :job do
     it 'wont send the reminder email if the user has an account application' do
       user = create(:user, created_at: 45.days.ago)
       app =
-        create(
-          :account_application,
-          bank_client: 'fbo',
-          status: 'pending',
-          user_ids: [user.id]
-        )
+        create(:account_application, bank_client: 'fbo', status: 'pending')
+          .tap do |obj|
+          obj.update(
+            person_applications: [create(:person_application, user: user)]
+          )
+          obj
+        end
 
       mail_obj =
         Mailchimp::Journeys.new(

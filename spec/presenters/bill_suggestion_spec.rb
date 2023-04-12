@@ -17,7 +17,7 @@ RSpec.describe BillSuggestion do
 
   describe '#category' do
     it 'returns the expected cateogry' do
-      expect(subject.category).to eq 'custom'
+      expect(subject.category).to eq 'Custom'
     end
   end
 

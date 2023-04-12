@@ -16,17 +16,21 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
       sent_last_week,
       reminder_sent
     ].map do |dr|
-      create :account_application,
-             status: Treasury::Utils::MANUAL_REVIEW,
-             person_application_ids: [dr.source.id],
-             send_manual_review_reminders_on: Date.current
+      obj =
+        create :account_application,
+               status: Treasury::Utils::MANUAL_REVIEW,
+               send_manual_review_reminders_on: Date.current
+      obj.update(person_applications: [dr.source])
+      obj
     end + [
       create(
         :account_application,
         status: Treasury::Utils::MANUAL_REVIEW,
-        person_application_ids: [reminded_last_week.source.id],
         send_manual_review_reminders_on: 7.days.ago
-      )
+      ).tap do |obj|
+        obj.update(person_applications: [reminded_last_week.source])
+        obj
+      end
     ]
   end
   let!(:unsent) do
@@ -75,7 +79,7 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
 
   context 'with a documentation request ID' do
     let(:api_response) { build :box_api_response }
-    let(:app) { sent.source.account_application }
+    let(:app) { sent.source.account_applications.last }
 
     before do
       allow_any_instance_of(Vault::Adapters::Box).to receive(:get).and_return(
@@ -129,9 +133,10 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
                source: create(:person_application, awaiting_documentation: true)
       end
       let!(:app) do
-        create :account_application,
-               status: Treasury::Utils::MANUAL_REVIEW,
-               person_application_ids: [bad_req.source.id]
+        obj =
+          create :account_application, status: Treasury::Utils::MANUAL_REVIEW
+        obj.update(person_applications: [bad_req.source])
+        obj
       end
       it 'creates an error log' do
         expect { perform[app.id] }.to_not(
@@ -155,21 +160,23 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
              source: create(:person_application, awaiting_documentation: true)
     end
     let!(:app) do
-      create :account_application,
-             status: Treasury::Utils::MANUAL_REVIEW,
-             person_application_ids: [send_reminder_tomorrow.source.id],
-             send_manual_review_reminders_on: 1.day.from_now
+      obj =
+        create :account_application,
+               status: Treasury::Utils::MANUAL_REVIEW,
+               send_manual_review_reminders_on: 1.day.from_now
+      obj.update(person_applications: [send_reminder_tomorrow.source])
+      obj
     end
 
     it 'enqueues jobs to resend doc requests w/a reminder date of today or 7 days in the past' do
       expect { perform[nil] }.to enqueue_job(described_class)
-        .with(id: unsent.source.account_application.id)
-        .with(id: sent.source.account_application.id)
-        .with(id: completed.source.account_application.id)
-        .with(id: sent_yesterday.source.account_application.id)
-        .with(id: sent_last_week.source.account_application.id)
-        .with(id: reminder_sent.source.account_application.id)
-        .with(id: reminded_last_week.source.account_application.id)
+        .with(id: unsent.source.account_applications.last.id)
+        .with(id: sent.source.account_applications.last.id)
+        .with(id: completed.source.account_applications.last.id)
+        .with(id: sent_yesterday.source.account_applications.last.id)
+        .with(id: sent_last_week.source.account_applications.last.id)
+        .with(id: reminder_sent.source.account_applications.last.id)
+        .with(id: reminded_last_week.source.account_applications.last.id)
         .exactly(:once)
         .on_queue(:low)
     end
@@ -177,7 +184,7 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
     it 'does not send reminders for account applications with a reminder date that is not today' do
       expect { perform[nil] }.to_not(
         enqueue_job(described_class).with(
-          id: send_reminder_tomorrow.source.account_application.id
+          id: send_reminder_tomorrow.source.account_applications.last.id
         )
       )
     end

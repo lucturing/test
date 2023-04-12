@@ -13,11 +13,6 @@ module Accounts
       end
       Accounts::FeatureGate::Updater.new(account: account).process
 
-      # @todo - This can go away, right @anna?
-      unless account.bill_info.present?
-        account.bill_info = BillInfo.create(account: account)
-      end
-
       unless account.internal_counterparty
         Accounts::CreateInternalCounterparty.new(account: account).create
       end

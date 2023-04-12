@@ -22,13 +22,6 @@ RSpec.describe Accounts::EnvironmentSetup do
   end
 
   describe '#process', :include_vault_client do
-    it 'sets up bill info' do
-      account.bill_info.destroy
-      account.reload
-      expect { subject.process }.to change(account, :bill_info).from(nil)
-      subject.process
-    end
-
     it 'sets up an internal counterparty for the account' do
       expect { subject.process }.to change {
           account.reload.internal_counterparty

@@ -13,8 +13,6 @@ module Mutations
     attr_reader :idempotency_key
 
     def resolve(idempotency_key:)
-      @idempotency_key = idempotency_key
-
       unless current_user.present?
         return(
           OpenStruct.new(
@@ -24,7 +22,9 @@ module Mutations
         )
       end
 
-      if idempotency_error?
+      begin
+        IdempotencyKey.create!(key: idempotency_key, user: current_user)
+      rescue ActiveRecord::RecordNotUnique
         return respond_with_error('opening is already in progress')
       end
 
@@ -36,15 +36,28 @@ module Mutations
         )
       end
 
-      unless account_opener.person_application.present?
-        log_error(
-          error_message:
-            'No existing person application could be found or created'
+      creator =
+        PersonApplications::Creator.new(
+          user: current_user,
+          kyc_model: Alloy::Utils::ZETA_MODEL
         )
+      creator.process
+      person_application = creator.person_application
+
+      unless person_application.present? &&
+               person_application.external_id.present?
+        log_error(error_message: 'Person application could be found or created')
         return respond_with_error
       end
 
-      account_app = account_opener.process
+      creator =
+        AccountApplications::Creator.new(
+          person_applications: [person_application],
+          account_type: Account::INDIVIDUAL_TYPE
+        )
+      creator.process
+
+      account_app = creator.account_application
 
       if account_app&.persisted?
         OpenStruct.new(account_application: account_app, errors: [])
@@ -52,7 +65,7 @@ module Mutations
         log_error(
           error_message: 'Account application was not created successfully.',
           data: {
-            person_application_id: account_opener.person_application.id
+            person_application_id: person_application.id
           }
         )
         respond_with_error
@@ -60,17 +73,6 @@ module Mutations
     end
 
     private
-
-    def idempotency_error?
-      IdempotencyKey.create!(key: idempotency_key, user: current_user)
-      false
-    rescue ActiveRecord::RecordNotUnique
-      true
-    end
-
-    def account_opener
-      @account_opener ||= Users::OpenIndividualAccount.new(user: current_user)
-    end
 
     def respond_with_error(
       message = 'could not be opened successfully at this time. Please try again later'

@@ -48,5 +48,9 @@ class KarafkaApp < Karafka::App
     topic "#{ENV['HOOK_KAFKA_PREFIX']}plaid" do
       consumer PlaidConsumer
     end
+
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}alloy" do
+      consumer AlloyConsumer
+    end
   end
 end

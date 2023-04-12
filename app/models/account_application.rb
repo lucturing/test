@@ -2,46 +2,43 @@
 #
 # Table name: account_applications
 #
-#  id                              :bigint           not null, primary key
-#  account_type                    :string           default("joint"), not null
-#  archived_at                     :datetime
-#  automatically_issue_cards       :boolean          default(FALSE), not null
-#  bank_client                     :string           default("miser"), not null
-#  cx_notified_at                  :datetime
-#  demo                            :boolean          default(FALSE), not null
-#  final_decisioned_at             :datetime
-#  idempotency_key                 :string           not null
-#  kyc_status                      :jsonb            not null
-#  manual_review_mailers_sent_at   :datetime
-#  original_status                 :string
-#  person_application_ids          :text             default([]), not null, is an Array
-#  product                         :string           not null
-#  response                        :string
-#  response_status_code            :string
-#  response_timestamp              :datetime
-#  send_manual_review_reminders_on :date
-#  skip_notifications              :boolean          default(FALSE)
-#  status                          :string           default("pending"), not null
-#  user_ids                        :text             is an Array
-#  created_at                      :datetime         not null
-#  updated_at                      :datetime         not null
-#  account_id                      :integer
-#  archiver_id                     :integer
-#  team_id                         :integer
-#  tp_id                           :string
+#  id                                :bigint           not null, primary key
+#  account_type                      :string           default("joint"), not null
+#  archived_at                       :datetime
+#  automatically_issue_cards         :boolean          default(FALSE), not null
+#  bank_client                       :string           default("miser"), not null
+#  cx_notified_at                    :datetime
+#  demo                              :boolean          default(FALSE), not null
+#  deprecated_person_application_ids :text             default([]), not null, is an Array
+#  deprecated_user_ids               :text             is an Array
+#  final_decisioned_at               :datetime
+#  idempotency_key                   :string           not null
+#  kyc_model                         :string           default("tp_alloy"), not null
+#  manual_review_mailers_sent_at     :datetime
+#  original_status                   :string
+#  product                           :string           not null
+#  send_manual_review_reminders_on   :date
+#  skip_notifications                :boolean          default(FALSE)
+#  status                            :string           default("pending"), not null
+#  created_at                        :datetime         not null
+#  updated_at                        :datetime         not null
+#  account_id                        :integer
+#  archiver_id                       :integer
+#  team_id                           :integer
+#  tp_id                             :string
 #
 # Indexes
 #
-#  index_account_applications_on_account_id                       (account_id)
-#  index_account_applications_on_archived_at                      (archived_at)
-#  index_account_applications_on_demo                             (demo)
-#  index_account_applications_on_idempotency_key                  (idempotency_key) UNIQUE
-#  index_account_applications_on_original_status                  (original_status)
-#  index_account_applications_on_person_application_ids           (person_application_ids) USING gin
-#  index_account_applications_on_product                          (product)
-#  index_account_applications_on_send_manual_review_reminders_on  (send_manual_review_reminders_on)
-#  index_account_applications_on_status                           (status)
-#  index_account_applications_on_user_ids                         (user_ids) USING gin
+#  index_account_applications_on_account_id                         (account_id)
+#  index_account_applications_on_archived_at                        (archived_at)
+#  index_account_applications_on_demo                               (demo)
+#  index_account_applications_on_deprecated_person_application_ids  (deprecated_person_application_ids) USING gin
+#  index_account_applications_on_deprecated_user_ids                (deprecated_user_ids) USING gin
+#  index_account_applications_on_idempotency_key                    (idempotency_key) UNIQUE
+#  index_account_applications_on_original_status                    (original_status)
+#  index_account_applications_on_product                            (product)
+#  index_account_applications_on_send_manual_review_reminders_on    (send_manual_review_reminders_on)
+#  index_account_applications_on_status                             (status)
 #
 
 class AccountApplication < ApplicationRecord
@@ -49,6 +46,10 @@ class AccountApplication < ApplicationRecord
     Treasury::Utils::REJECTED_STATUS,
     Treasury::Utils::MANUAL_REVIEW,
     Treasury::Utils::APPROVED_STATUS
+  ]
+  COMPLETED_STATUSES = [
+    Treasury::Utils::APPROVED_STATUS,
+    Treasury::Utils::REJECTED_STATUS
   ]
 
   PRODUCT = 'personal_checking'
@@ -61,7 +62,11 @@ class AccountApplication < ApplicationRecord
   has_one :account
   belongs_to :archiver, class_name: 'Admin', optional: true
   belongs_to :team, optional: true
-  delegate :profile, to: :user
+
+  has_many :account_person_applications
+  has_many :person_applications, through: :account_person_applications
+
+  has_many :users, through: :person_applications
 
   scope :not_demo, -> { where(demo: false) }
   scope :not_archived, -> { where(archived_at: nil) }
@@ -69,8 +74,11 @@ class AccountApplication < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
-  before_create :set_idempotency_key
+  scope :manual_review, -> { where(status: Treasury::Utils::MANUAL_REVIEW) }
+
   after_commit :update_user_trackers
+
+  validates_presence_of :idempotency_key, :kyc_model
 
   def update_user_trackers
     segments = []
@@ -87,14 +95,10 @@ class AccountApplication < ApplicationRecord
     return false if archived_at
     return false if account.present?
     update(
-      archived_at: Time.now.utc,
+      archived_at: Time.current,
       archiver: by,
-      idempotency_key: idempotency_key + "-archived-#{Time.now.utc.to_i}"
+      idempotency_key: idempotency_key + "-archived-#{Time.current.to_i}"
     )
-  end
-
-  def person_applications
-    @person_applications ||= PersonApplication.where(id: person_application_ids)
   end
 
   def documentation_requests
@@ -106,19 +110,8 @@ class AccountApplication < ApplicationRecord
     @vault_client ||= Vault::Client.new(context: bank_client)
   end
 
-  def users
-    User.where(id: user_ids)
-  end
-
   def update_from_source
     AccountApplications::Updater.new(account_application: self).process
-  end
-
-  def set_idempotency_key
-    unless idempotency_key
-      self.idempotency_key =
-        Base64.encode64("#{user_ids.join(',')}-#{product}-#{bank_client}-1")
-    end
   end
 
   def all_kyc_data_present?
@@ -131,5 +124,26 @@ class AccountApplication < ApplicationRecord
 
   def tp_data
     @tp_data ||= tp_response&.data
+  end
+
+  def in_progress?
+    return false if status.in?(COMPLETED_STATUSES)
+    if kyc_model == Alloy::Utils::ZETA_MODEL
+      # zeta_alloy model has no TP id until KYC passes
+      !tp_id.present?
+    else
+      # tp_alloy model has a tp id while KYC is being run
+      tp_id.present?
+    end
+  end
+
+  def submit
+    if kyc_model == Alloy::Utils::ZETA_MODEL
+      AccountApplications::Submitters::Tp::V2.new(account_application: self)
+        .process
+    else
+      AccountApplications::Submitters::Tp::V1.new(account_application: self)
+        .process
+    end
   end
 end

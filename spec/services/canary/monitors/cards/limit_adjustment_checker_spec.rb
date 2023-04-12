@@ -13,7 +13,6 @@ RSpec.describe Canary::Monitors::Cards::LimitAdjustmentChecker do
     create :card,
            :virtual,
            :activated,
-           :with_limit,
            daily_limit: 0,
            account: eligible_account
   end
@@ -22,7 +21,6 @@ RSpec.describe Canary::Monitors::Cards::LimitAdjustmentChecker do
     create :card,
            :virtual,
            :activated,
-           :with_limit,
            daily_limit: 100_00,
            account: eligible_account
   end
@@ -31,7 +29,6 @@ RSpec.describe Canary::Monitors::Cards::LimitAdjustmentChecker do
     create :card,
            :virtual,
            :activated,
-           :with_limit,
            daily_limit: 0,
            account: eligible_account_2
   end
@@ -40,7 +37,6 @@ RSpec.describe Canary::Monitors::Cards::LimitAdjustmentChecker do
     create :card,
            :virtual,
            :activated,
-           :with_limit,
            daily_limit: 0,
            account: ineligible_account
   end
@@ -49,7 +45,6 @@ RSpec.describe Canary::Monitors::Cards::LimitAdjustmentChecker do
     create :card,
            :physical,
            :activated,
-           :with_limit,
            daily_limit: 0,
            account: eligible_account_2
   end

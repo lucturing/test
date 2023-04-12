@@ -59,6 +59,11 @@ module Vault
       @ach_api ||= Interfaces::Treasury::Ach.new(client: treasury_adapter)
     end
 
+    def alloy_evaluation_api
+      @allow_evaluation_api ||=
+        Interfaces::Alloy::Evaluation.new(client: alloy_adapter)
+    end
+
     def apply_api
       @apply_api ||= Interfaces::Treasury::Apply.new(client: treasury_adapter)
     end

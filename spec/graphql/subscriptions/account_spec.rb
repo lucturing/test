@@ -100,7 +100,7 @@ describe Subscriptions::Account do
            {
              'account' => {
                'id' => account.id.to_s,
-               'mask' => account.mask,
+               'mask' => account.mask.to_s,
                'balances' => {
                  'totalBalance' => 0,
                  'savingsBalance' => 0,

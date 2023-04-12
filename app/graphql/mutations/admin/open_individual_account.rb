@@ -27,23 +27,21 @@ module Mutations
             )
           )
         end
-
-        oia = Users::OpenIndividualAccount.new(user: user)
-        unless oia.person_application.present?
-          return(
-            OpenStruct.new(
-              account_application: nil,
-              errors: [
-                error_response(
-                  'id',
-                  'does not have an existing account application'
-                )
-              ]
-            )
+        creator =
+          PersonApplications::Creator.new(
+            user: user,
+            kyc_model: Alloy::Utils::ZETA_MODEL
           )
-        end
+        creator.process
+        person_app = creator.person_application
 
-        account_app = oia.process
+        submitter =
+          AccountApplications::Creator.new(
+            person_applications: [person_app],
+            account_type: Account::INDIVIDUAL_TYPE
+          )
+        submitter.process
+        account_app = submitter.account_application
 
         AdminLog.create(
           action: 'Mutations::Admin::OpenIndividualAccount',

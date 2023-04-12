@@ -370,7 +370,11 @@ RSpec.describe User, type: :model do
     end
 
     it 'returns the account application status if the account application is present' do
-      create(:account_application, user_ids: [user.id], status: 'manual_review')
+      create(:account_application, status: 'manual_review').tap do |obj|
+        obj.update(
+          person_applications: [create(:person_application, user: user)]
+        )
+      end
       expect(user.internal_status).to eq 'manual_review'
     end
 

@@ -1,4 +1,4 @@
-feature = UserFeature.find_by(name: 'personal_account')
+feature = Feature.find_by(name: 'personal_account')
 users = nil
 
 begin
@@ -13,7 +13,7 @@ end
 begin
   results =
     users.map do |user|
-      if user.accounts.where(demo: true).zero?
+      if user.accounts.where(demo: true).empty?
         feature.enable_for(owner: user)
         "#{user.id},#{feature.enabled_for?(owner: user) ? 'Success' : 'Failure'},"
       else

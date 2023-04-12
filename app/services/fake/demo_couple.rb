@@ -87,7 +87,9 @@ module Fake
           user_ids: [user.id, partner.id],
           status: Treasury::Utils::APPROVED_STATUS,
           product: AccountApplication::PRODUCT,
-          demo: true
+          demo: true,
+          idempotency_key: SecureRandom.hex,
+          kyc_model: 'zeta_alloy'
         )
 
       account =

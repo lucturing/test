@@ -105,7 +105,7 @@ describe Resolvers::Accounts do
               'virtualCards' => [],
               'physicalCards' => [],
               'teamId' => account.team.id.to_s,
-              'apy' => account.apy.round(2).to_s,
+              'apy' => '%.2f' % account.apy.to_s,
               'maxEarnableApy' => account.max_earnable_apy.round(2).to_s
             }
           ]

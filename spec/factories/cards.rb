@@ -58,28 +58,29 @@ FactoryBot.define do
 
     trait :physical do
       modality { CardProduct::PHYSICAL_KEY }
+      transient { daily_limit { 0 } }
+      after(:create) do |c, e|
+        c.reload
+        if e.daily_limit
+          c.limit_restrictions.update_all(amount_in_cents: e.daily_limit)
+        end
+      end
     end
 
     trait :virtual do
       modality { CardProduct::VIRTUAL_KEY }
+      transient { daily_limit { 0 } }
+      after(:create) do |c, e|
+        c.reload
+        if e.daily_limit
+          c.limit_restrictions.update_all(amount_in_cents: e.daily_limit)
+        end
+      end
     end
 
     trait :activated do
       activated_at { Time.current }
       status { 'active' }
-    end
-
-    trait :with_limit do
-      transient { daily_limit { 0 } }
-      after(:create) do |c, e|
-        create(
-          :limit_restriction,
-          limited_object: c,
-          period: :day,
-          amount_in_cents: e.daily_limit
-        )
-        c.reload
-      end
     end
   end
 end

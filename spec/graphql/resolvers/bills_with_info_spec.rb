@@ -12,7 +12,6 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
-  let(:bill_info) { account.bill_info }
   let(:bcp) { create :bill_counterparty, creator: user, account: account }
 
   let!(:bill) do
@@ -45,16 +44,9 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end
-  let(:new_bill_info_state) do
-    [
-      { 'name' => 'Rent/Mortgage', 'amountInCents' => 200_000 },
-      { 'name' => 'bogus', 'amountInCents' => 0 }
-    ]
-  end
   let(:app_version) { '4.1.5' }
 
   before do
-    bill_info.update(data: new_bill_info_state)
     allow(ENV).to receive(:fetch)
       .with('APP_VERSION_WITH_SKIP_SUPPORT', nil)
       .and_return('4.1.5')
@@ -73,55 +65,12 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
     end
 
     context 'with an authenticated user' do
-      it 'returns bill info for the users last active relationship excluding bills for 0 value' do
-        obj_id = 'bill-info-Rent/Mortgage'
-        bp =
-          OpenStruct.new(
-            BillPayment.new.attributes.symbolize_keys.merge(
-              id: "#{obj_id}-pmt",
-              amount_in_cents: 200_000,
-              account: nil,
-              bill: nil,
-              bill_counterparty: nil,
-              creator: nil,
-              canceler: nil,
-              editable?: false,
-              trans: [],
-              transfer: nil
-            )
-          )
-        pseudo_bill =
-          OpenStruct.new(
-            Bill.new.attributes.symbolize_keys.merge(
-              account: nil,
-              amount_in_cents: 200_000,
-              bill_counterparty: nil,
-              counterparty: nil,
-              bill_payments: [bp],
-              creator: user,
-              deleter: nil,
-              frequency: 'monthly',
-              id: obj_id,
-              name: 'Rent/Mortgage',
-              next_outstanding_bill_payment: bp,
-              source: nil,
-              schedule: nil,
-              transfer: nil,
-              upcoming_or_uncashed_bill_payments: [bp],
-              bill_payments_for_reserve_list: BillPayment.none
-            )
-          )
-        expect(subject.resolve.to_a).to(
-          match_array [bill, weekly_autopay_bill, pseudo_bill]
-        )
-      end
-
       it 'doesnt return bills with payments outside the bill reserve range for upcoming' do
         bill.bill_payments.first.update(due_date: 32.days.from_now)
         weekly_autopay_bill.bill_payments.map do |billp|
           billp.update(due_date: billp.due_date + 32.days)
         end
-        expect(subject.resolve.to_a.map(&:id)).to eq %w[bill-info-Rent/Mortgage]
+        expect(subject.resolve.to_a.map(&:id)).to eq %w[]
       end
 
       context 'users app supports skipped payments' do
@@ -134,8 +83,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
 
           expect(subject.resolve.to_a.map(&:id)).to eq [
                bill.id,
-               weekly_autopay_bill.id,
-               'bill-info-Rent/Mortgage'
+               weekly_autopay_bill.id
              ]
         end
       end
@@ -157,10 +105,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
             billp.mark_skipped(skipped_by: user)
           end
 
-          expect(subject.resolve.to_a.map(&:id)).to eq [
-               bill.id,
-               'bill-info-Rent/Mortgage'
-             ]
+          expect(subject.resolve.to_a.map(&:id)).to eq [bill.id]
         end
       end
 
@@ -172,10 +117,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
             billp.mark_skipped(skipped_by: user)
           end
 
-          expect(subject.resolve.to_a.map(&:id)).to eq [
-               bill.id,
-               'bill-info-Rent/Mortgage'
-             ]
+          expect(subject.resolve.to_a.map(&:id)).to eq [bill.id]
         end
       end
     end
@@ -290,11 +232,6 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
               'id' => weekly_autopay_bill.id.to_s,
               'name' => 'Schmerizon',
               'amountInCents' => 345_67
-            },
-            {
-              'id' => 'bill-info-Rent/Mortgage',
-              'name' => 'Rent/Mortgage',
-              'amountInCents' => 2000_00
             }
           ]
         )

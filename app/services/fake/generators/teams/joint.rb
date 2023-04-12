@@ -2,9 +2,7 @@ module Fake
   module Generators
     module Teams
       class Joint < Base
-        attr_reader :primary,
-                    :partner,
-                    :user_count,
+        attr_reader :user_count,
                     :bank_client,
                     :teams,
                     :name,
@@ -12,68 +10,87 @@ module Fake
                     :pa_submitters,
                     :person_applications,
                     :account_application,
-                    :aa_submitter
+                    :aa_submitter,
+                    :include_individual_accounts
 
         def initialize(
-          name: "#{Faker::Games::SuperMario.character} & #{Faker::Games::SuperMario.character}",
-          bank_client: Vault::Client::TP_FBO_KEY
+          name: "#{Faker::Games::Minecraft.block} #{Faker::Games::Minecraft.mob.pluralize}",
+          bank_client: Vault::Client::TP_FBO_KEY,
+          include_individual_accounts: false
         )
           @bank_client = bank_client
           @name = name
+          @include_individual_accounts = include_individual_accounts
           @teams = []
         end
 
         def email_prefix
-          'j'
+          'jp'
         end
 
         def generate
           create_users
           submit_person_applications
-          submit_account_application
+          submit_joint_account_application
           poll_for_approval
+          submit_personal_account_applications if include_individual_accounts
         end
 
         def create_users
-          @primary = create_user(primary: true)
-          @partner = create_user
-          @users = [primary, partner]
+          @users = [create_user(primary: true), create_user]
           Relationship.create_couple(
-            user: primary,
-            partner: partner,
+            user: users.first,
+            partner: users.last,
             status: 'dating'
           )
           create_team
         end
 
-        def submit_account_application
+        def submit_personal_account_applications
+          users.map do |user|
+            submitter =
+              AccountApplications::Creator.new(
+                person_applications: [user.reload.person_applications.last],
+                account_type: ::Account::INDIVIDUAL_TYPE
+              )
+            submitter.process
+            @account_application = submitter.account_application
+            poll_for_approval
+            @teams << account_application.account.team
+          end
+        end
+
+        def submit_joint_account_application
           @aa_submitter =
-            AccountApplications::Submitter.new(
-              user_application: person_applications.first,
-              partner_application: person_applications.last,
+            AccountApplications::Creator.new(
+              person_applications: person_applications,
               team_id: teams.first.id,
               skip_notifications: false,
-              automatically_issue_cards: false
+              account_type: ::Account::JOINT_TYPE
             )
           aa_submitter.process
           @account_application = aa_submitter.account_application
         end
 
         def submit_person_applications
-          @pa_submitters =
-            users.map do |user|
-              PersonApplications::Submitter.new(
-                person_application:
-                  user.person_applications.create(bank_client: bank_client)
+          @person_applications = []
+          users.map do |user|
+            creator =
+              PersonApplications::Creator.new(
+                user: user,
+                bank_client: bank_client,
+                kyc_model: Alloy::Utils::ZETA_MODEL
               )
-            end
+            creator.process
+            @person_applications << creator.person_application
+          end
 
-          if pa_submitters.map(&:process).any? { |r| r == false }
+          if @person_applications.select { |pa| pa.external_id.nil? }.present?
             raise "Person Application submission failed for users (#{
                     users.pluck(:id).join(', ')
                   })"
           end
-          @person_applications = pa_submitters.map(&:pa)
+          @person_applications
         end
       end
     end

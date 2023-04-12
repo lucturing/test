@@ -63,7 +63,7 @@ module Fake
 
         def get_fake_user_info
           first_name = Faker::Name.first_name
-          last_name = Faker::Name.first_name
+          last_name = Faker::Name.last_name
           address =
             OpenStruct.new(
               street_address_1: Faker::Address.street_address,

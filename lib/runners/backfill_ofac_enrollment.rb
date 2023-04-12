@@ -28,7 +28,9 @@ begin
             .last
         next if pa.blank?
 
-        Alloy::OfacEnrollmentJob.perform_later(person_application_id: pa.id)
+        PersonApplications::OfacEnrollmentJob.perform_later(
+          person_application_id: pa.id
+        )
       end
       puts "\n-- * going to sleep now for a second and a half * --\n"
       sleep(5)

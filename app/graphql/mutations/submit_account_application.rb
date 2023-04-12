@@ -76,19 +76,26 @@ module Mutations
         )
       end
 
-      current_latest_pa = current_user.last_person_application&.external_id
-      partner_latest_pa =
-        current_user.onboarding_partner&.last_person_application&.external_id
-
-      missing_person_app =
+      person_applications = []
+      users =
         if account_type == Account::JOINT_TYPE
-          current_latest_pa.blank? || partner_latest_pa.blank?
+          [current_user, current_user.onboarding_partner]
         else
-          current_latest_pa.blank?
+          [current_user]
         end
 
-      # if the user doesnt have a TP id, fail out
-      if missing_person_app
+      users.map do |user|
+        creator =
+          PersonApplications::Creator.new(
+            user: user,
+            kyc_model: Alloy::Utils::ZETA_MODEL
+          )
+        creator.process
+        person_applications << creator.person_application
+      end
+
+      # if any person apps dont have a TP id, fail out
+      if person_applications.any? { |pa| pa.external_id.nil? }
         log_event(
           name: 'account-app-submission-failed',
           source: 'Mutations::SubmitAccountApplication',
@@ -113,6 +120,15 @@ module Mutations
         )
       end
 
+      submitter =
+        AccountApplications::Creator.new(
+          person_applications: person_applications,
+          team_id: team_id,
+          account_type: account_type
+        )
+      submitter.process
+      account_app = submitter.account_application
+
       if account_type == ::Account::INDIVIDUAL_TYPE
         user = current_user
         partner = nil
@@ -123,24 +139,9 @@ module Mutations
         user = current_user.onboarding_partner
         partner = current_user
       end
-      submitter =
-        case account_type
-        when ::Account::JOINT_TYPE
-          AccountApplications::Submitter.new(
-            user_application: user.last_person_application,
-            partner_application: partner.last_person_application,
-            team_id: team_id
-          )
-        when ::Account::INDIVIDUAL_TYPE
-          Users::OpenIndividualAccount.new(user: current_user)
-        else
-          nil
-        end
 
-      submitter.process
-      account_app = submitter.account_application
-
-      if account_app&.persisted? && account_app&.tp_id.present?
+      if account_app&.persisted? && account_app.in_progress?
+        # we're good
         log_event(
           name: 'account-app-submitted',
           source: 'Mutations::SubmitAccountApplication',
@@ -166,33 +167,33 @@ module Mutations
             onboarding_status: current_user.onboarding_status
           )
         )
-      else
-        # the application didnt save
-        user.update(
-          completed_onboarding_at: Time.current,
-          onboarding_status: 'error'
-        )
-        partner&.update(
-          completed_onboarding_at:
-            current_user.onboarding_partner.completed_onboarding_at ||
-              Time.current,
-          onboarding_status: 'error'
-        )
-        log_event(
-          name: 'account-app-submission-failed',
-          source: 'Mutations::SubmitAccountApplication',
-          data: {
-            errors: [error_response('response', account_app.response)]
-          }
-        )
-        return(
-          OpenStruct.new(
-            account_application: nil,
-            onboarding_status: 'error',
-            errors: [error_response('response', account_app.response)]
-          )
-        )
       end
+
+      # the application didnt save
+      user.update(
+        completed_onboarding_at: Time.current,
+        onboarding_status: 'error'
+      )
+      partner&.update(
+        completed_onboarding_at:
+          current_user.onboarding_partner.completed_onboarding_at ||
+            Time.current,
+        onboarding_status: 'error'
+      )
+      log_event(
+        name: 'account-app-submission-failed',
+        source: 'Mutations::SubmitAccountApplication',
+        data: {
+          errors: [error_response('response', account_app.response)]
+        }
+      )
+      return(
+        OpenStruct.new(
+          account_application: nil,
+          onboarding_status: 'error',
+          errors: [error_response('response', account_app.response)]
+        )
+      )
     end
   end
 end

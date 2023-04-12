@@ -11,12 +11,15 @@ describe Mutations::Admin::ResubmitAccountApplication do
   let(:team) { create :team, members: [user, partner] }
 
   let!(:original_app) do
-    create(
-      :account_application,
-      bank_client: 'fbo',
-      user_ids: [user.id, partner.id],
-      team: team
-    )
+    create(:account_application, bank_client: 'fbo', team: team).tap do |obj|
+      obj.update(
+        person_applications: [
+          create(:person_application, user: user),
+          create(:person_application, user: partner)
+        ]
+      )
+      obj
+    end
   end
 
   let(:ctx) { { current_admin: admin } }
@@ -52,6 +55,12 @@ describe Mutations::Admin::ResubmitAccountApplication do
       end
 
       context 'with valid args' do
+        before do
+          allow_any_instance_of(AccountApplication).to receive(
+            :in_progress?
+          ).and_return true
+        end
+
         it 'returns the newly resubmitted account_application' do
           expect(
             resolve.account_application.is_a?(AccountApplication)

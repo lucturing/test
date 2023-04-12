@@ -35,36 +35,6 @@ module Mutations
           )
         end
 
-        new_user_app =
-          aa.users.first.person_applications.create(bank_client: aa.bank_client)
-        pas =
-          PersonApplications::Submitter.new(person_application: new_user_app)
-
-        pas.process
-
-        unless new_user_app.reload.external_id
-          return(
-            resubmittal_failure(
-              error: 'new_user_app',
-              message: 'could not be created'
-            )
-          )
-        end
-
-        new_partner_app =
-          aa.users.last.person_applications.create(bank_client: aa.bank_client)
-        PersonApplications::Submitter.new(person_application: new_partner_app)
-          .process
-
-        unless new_partner_app.reload.external_id
-          return(
-            resubmittal_failure(
-              error: 'new_partner_app',
-              message: 'could not be created'
-            )
-          )
-        end
-
         # an account application can only be resubmitted 1 time - this stops 2 admins trying,
         # and stops an error that causes client retries. Its important b/c the AA::Submitter
         # is going to override the ikey so TP doesnt ignore us, so we need to keep it idempotent
@@ -81,20 +51,46 @@ module Mutations
             )
           end
 
+        new_person_apps =
+          aa.person_applications.map do |pa|
+            unless pa.kyc_status == PersonApplication::APPROVED_STATUS
+              pa.invalidate
+            end
+            creator =
+              PersonApplications::Creator.new(
+                user: pa.user,
+                bank_client: pa.bank_client,
+                kyc_model: pa.kyc_model
+              )
+
+            creator.process
+            return nil unless creator.person_application.external_id
+            creator.person_application
+          end
+
+        if new_person_apps.include?(nil)
+          return(
+            resubmittal_failure(
+              error: 'new_app',
+              message: 'could not be created'
+            )
+          )
+        end
+
         aa.archive(by: current_admin)
 
         app_submitter =
-          AccountApplications::Submitter.new(
-            user_application: new_user_app,
-            partner_application: new_partner_app,
+          AccountApplications::Creator.new(
+            person_applications: new_person_apps,
             skip_notifications: true,
             override_ikey: true,
-            team_id: aa.team_id
+            team_id: aa.team_id,
+            account_type: aa.account_type
           )
 
         app_submitter.process
 
-        if app_submitter.account_application.tp_id.present?
+        if app_submitter.account_application.in_progress?
           OpenStruct.new(
             account_application: app_submitter.account_application,
             errors: []

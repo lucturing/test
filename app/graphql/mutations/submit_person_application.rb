@@ -46,23 +46,23 @@ module Mutations
 
           profile_updater.process
 
-          pa =
-            target.person_applications.create(
+          creator =
+            PersonApplications::Creator.new(
+              user: target,
+              kyc_model: Alloy::Utils::ZETA_MODEL,
               bank_client: Bank.default_bank.bank_client
             )
-
-          submitter = PersonApplications::Submitter.new(person_application: pa)
-          submitter.process
+          creator.process
 
           # if something goes wrong and the user doesnt get a TP id, return the error
-          unless submitter.pa.external_id
+          unless creator.person_application.external_id
             log_event(
               name: 'person-app-submission-failed',
               source: 'Mutations::SubmitPersonApplication',
               data: {
                 errors: [
                   error_response('application', 'unable to submit application'),
-                  error_response('submitter_errors', submitter.errors)
+                  error_response('submitter_errors', creator.errors)
                 ]
               }
             )
@@ -106,7 +106,7 @@ module Mutations
       )
 
       target.update(
-        completed_onboarding_at: target.completed_onboarding_at || Time.now.utc,
+        completed_onboarding_at: target.completed_onboarding_at || Time.current,
         onboarding_status: User::ONBOARDING_STATUSES[:pending_partner]
       )
       return(

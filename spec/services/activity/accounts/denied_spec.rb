@@ -7,7 +7,11 @@ RSpec.describe Activity::Accounts::Denied do
   let(:event_missing_app) do
     ActivityEvent.new(user: user, event: Activity::Accounts::Denied::EVENT)
   end
-  let(:account_app) { create(:account_application, user_ids: [user.id]) }
+  let(:account_app) do
+    create(:account_application).tap do |obj|
+      obj.update(person_applications: [pa])
+    end
+  end
   let(:event) do
     ActivityEvent.new(
       user: user,
@@ -41,7 +45,9 @@ RSpec.describe Activity::Accounts::Denied do
 
     context 'personal account' do
       let(:account_app) do
-        create(:account_application, :individual, user_ids: [user.id])
+        create(:account_application, account_type: 'individual').tap do |obj|
+          obj.update(person_applications: [pa])
+        end
       end
 
       it 'sends the right mailer' do
@@ -56,7 +62,9 @@ RSpec.describe Activity::Accounts::Denied do
 
     context 'joint account' do
       let(:account_app) do
-        create(:account_application, :joint, user_ids: [user.id])
+        create(:account_application, :joint).tap do |obj|
+          obj.update(person_applications: [pa])
+        end
       end
 
       it 'sends the right mailer' do
