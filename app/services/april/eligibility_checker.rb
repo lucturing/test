@@ -2,16 +2,24 @@ module April
   class EligibilityChecker
     attr_reader :user
 
-    # SUPPORTED_STATES = %w[AK FL NV SD TN TX WY NY CA WA]
     SUPPORTED_STATES = %w[CA]
 
     def initialize(user:)
       @user = user
     end
 
+    def supported_states
+      # old states: %w[AK FL NV SD TN TX WY NY CA WA]
+      if Time.current.after?(Date.parse('2023-10-16').beginning_of_day)
+        []
+      else
+        ['CA']
+      end
+    end
+
     def invalid_state?
       return true unless user.profile&.state
-      !user.profile.state.upcase.in?(SUPPORTED_STATES)
+      !user.profile.state.upcase.in?(supported_states)
     end
 
     def special_allow?
