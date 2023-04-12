@@ -48,6 +48,19 @@ module PersonApplications
               address_state: person_application.user.profile.state,
               address_postal_code: person_application.user.profile.zipcode,
               address_country_code: 'US',
+              addresses: [
+                {
+                  address_line_1:
+                    person_application.user.profile.mailing_street_address_1,
+                  address_line_2:
+                    person_application.user.profile.mailing_street_address_2,
+                  address_city: person_application.user.profile.mailing_city,
+                  address_state: person_application.user.profile.mailing_state,
+                  address_postal_code:
+                    person_application.user.profile.mailing_zipcode,
+                  address_country_code: 'US'
+                }
+              ],
               phone_number: user.phone_number,
               birth_date: user.profile.date_of_birth,
               document_ssn: user.profile.ssn_token,

@@ -12,9 +12,7 @@ module PersonApplications
         return true
       end
 
-      person_application.update(
-        kyc_status: Alloy::Utils.mapped_status(response.status)
-      )
+      person_application.update(kyc_status: Alloy::Utils.mapped_status(outcome))
 
       person_application
         .account_applications
