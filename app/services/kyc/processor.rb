@@ -12,8 +12,18 @@ module Kyc
       return if kyc_datum.processed_at.present?
       Kyc::DenyList.new(user: user).process if kyc_datum.denied?
 
-      if person_application.kyc_model == Alloy::Utils::TP_MODEL
+      unless person_application.kyc_status
         person_application.update(kyc_status: kyc_datum.outcome)
+      end
+
+      unless person_application.kyced_at
+        person_application.update(kyced_at: kyc_datum.created_at)
+      end
+
+      unless person_application.evaluation_id
+        person_application.update(
+          evaluation_id: kyc_datum&.alloy&.fetch('entity_token', nil)
+        )
       end
 
       handle_manual_review if kyc_datum.manual_review?
