@@ -9,25 +9,8 @@ module PersonApplications
             end
 
             kyc_datum.update(params)
-            status = Alloy::Utils.mapped_status(kyc_datum.outcome)
-
-            to_update = { evaluation_id: data.evaluation_token }
-            to_update[:kyc_status] = status
-            to_update[:initial_kyc_status] = status unless person_application
-              .initial_kyc_status
-            to_update[:kyced_at] = Time.current unless person_application
-              .kyced_at
-
-            person_application.update(to_update)
-            if person_application.status == Alloy::Utils::DENIED
-              person_application.user.update(
-                kyc_application_denied_at: Time.current
-              )
-            elsif person_application.status == Alloy::Utils::MANUAL_REVIEW
-              handle_manual_review
-            end
-
-            kyc_datum.update(processed_at: Time.current)
+            person_application.update(evaluation_id: data.evaluation_token)
+            Kyc::Processor.new(kyc_datum).process
           end
 
           def refetch_evaluation
@@ -69,20 +52,6 @@ module PersonApplications
                 object_id: person_application.external_id,
                 person_application: person_application
               }
-          end
-
-          def handle_manual_review
-            person_application.update(awaiting_documentation: true)
-            Kyc::NotifierJob
-              .set(wait_until: 2.minutes.from_now)
-              .perform_later(
-                account_application_id:
-                  person_application
-                    .account_applications
-                    .where(status: Treasury::Utils::MANUAL_REVIEW)
-                    .last
-                    .id
-              )
           end
         end
       end

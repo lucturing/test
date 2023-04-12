@@ -69,4 +69,16 @@ class PersonApplication < ApplicationRecord
   def vault_client
     @vault_client ||= Vault::Client.new(context: bank_client)
   end
+
+  def denied?
+    kyc_status == Alloy::Utils::DENIED
+  end
+
+  def manual_review?
+    kyc_status == Alloy::Utils::MANUAL_REVIEW
+  end
+
+  def approved?
+    kyc_status == Alloy::Utils::APPROVED
+  end
 end

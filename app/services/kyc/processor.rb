@@ -10,7 +10,9 @@ module Kyc
 
     def process
       return if kyc_datum.processed_at.present?
-      Kyc::DenyList.new(user: user).process if kyc_datum.denied?
+      if person_application.denied? || kyc_datum.denied?
+        Kyc::DenyList.new(user: user).process
+      end
 
       mapped_status = Alloy::Utils.mapped_status(kyc_datum.outcome)
       unless person_application.kyc_status
@@ -31,7 +33,9 @@ module Kyc
         )
       end
 
-      handle_manual_review if kyc_datum.manual_review?
+      if person_application.manual_review? || kyc_datum.manual_review?
+        handle_manual_review
+      end
       kyc_datum.update(processed_at: Time.current)
     end
 
@@ -42,25 +46,9 @@ module Kyc
         .set(wait_until: 2.minutes.from_now)
         .perform_later(
           account_application_id:
-            person_application
-              .account_applications
-              .where(status: 'manual_review')
-              .last
-              .id
+            person_application.account_applications.manual_review.last.id
         )
 
-      SystemLog.create(
-        object: kyc_datum,
-        context: 'info',
-        event: 'kyc_data_processed',
-        message: 'Successfully processed KycData',
-        data: {
-          kyc_datum_id: kyc_datum.id,
-          person_application_id: person_application.id,
-          object_id: kyc_datum.object_id,
-          outcome: kyc_datum.outcome
-        }
-      )
       person_application.update(awaiting_documentation: true)
     end
   end
