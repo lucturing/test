@@ -84,12 +84,15 @@ module Mutations
           [current_user]
         end
 
+      kyc_model =
+        if account_type == Account::JOINT_TYPE
+          ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+        else
+          ENV.fetch('SOLO_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+        end
       users.map do |user|
         creator =
-          PersonApplications::Creator.new(
-            user: user,
-            kyc_model: Alloy::Utils::ZETA_MODEL
-          )
+          PersonApplications::Creator.new(user: user, kyc_model: kyc_model)
         creator.process
         person_applications << creator.person_application
       end
@@ -124,7 +127,8 @@ module Mutations
         AccountApplications::Creator.new(
           person_applications: person_applications,
           team_id: team_id,
-          account_type: account_type
+          account_type: account_type,
+          kyc_model: kyc_model
         )
       submitter.process
       account_app = submitter.account_application

@@ -27,7 +27,12 @@ module AccountApplications
         else
           Account::JOINT_TYPE
         end
-      @kyc_model = kyc_model || person_applications.last.kyc_model
+      @kyc_model =
+        if account_type == Account::JOINT_TYPE
+          kyc_model || ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+        else
+          kyc_model || ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+        end
       @errors = []
     end
 

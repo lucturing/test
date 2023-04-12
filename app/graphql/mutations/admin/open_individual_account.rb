@@ -27,11 +27,7 @@ module Mutations
             )
           )
         end
-        creator =
-          PersonApplications::Creator.new(
-            user: user,
-            kyc_model: Alloy::Utils::ZETA_MODEL
-          )
+        creator = PersonApplications::Creator.new(user: user)
         creator.process
         person_app = creator.person_application
 
