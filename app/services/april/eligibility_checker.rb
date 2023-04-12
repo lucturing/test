@@ -17,16 +17,23 @@ module April
       user&.team_member?
     end
 
+    # disabled april on 4/12/2023
     def status
-      return 'eligible' if special_allow?
-
-      if invalid_state?
-        'invalid_state'
-      elsif user.current_tax_filing&.locked?
-        'partner_locked'
+      if user.current_tax_filing
+        return 'eligible'
       else
-        'eligible'
+        return 'invalid_state'
       end
+
+      # return 'eligible' if special_allow?
+
+      # if invalid_state?
+      #   'invalid_state'
+      # elsif user.current_tax_filing&.locked?
+      #   'partner_locked'
+      # else
+      #   'eligible'
+      # end
     end
   end
 end
