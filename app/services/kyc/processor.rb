@@ -12,20 +12,13 @@ module Kyc
       return if kyc_datum.processed_at.present?
       Kyc::DenyList.new(user: user).process if kyc_datum.denied?
 
+      mapped_status = Alloy::Utils.mapped_status(kyc_datum.outcome)
       unless person_application.kyc_status
-        if kyc_datum&.outcome == Alloy::Utils::APPROVED
-          person_application.update(
-            kyc_status: PersonApplication::APPROVED_STATUS
-          )
-        elsif kyc_datum&.outcome == Alloy::Utils::DENIED
-          person_application.update(
-            kyc_status: PersonApplication::DENIED_STATUS
-          )
-        elsif kyc_datum&.outcome == Alloy::Utils::MANUAL_REVIEW
-          person_application.update(
-            kyc_status: PersonApplication::MANUAL_REVIEW_STATUS
-          )
-        end
+        person_application.update(kyc_status: mapped_status)
+      end
+
+      unless person_application.initial_kyc_status
+        person_application.update(initial_kyc_status: mapped_status)
       end
 
       unless person_application.kyced_at
