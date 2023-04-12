@@ -12,10 +12,14 @@ module AccountApplications
     def process
       RedisMutex.with_lock("account_application_#{account_application.id}") do
         return false unless decision
-        account_application.update(status: decision)
+        account_application.status = decision
+        account_application.original_status =
+          decision unless account_application.original_status
 
-        if account_application.status == Treasury::Utils::APPROVED_STATUS
-          submit_account_application
+        if account_application.save
+          if account_application.status == Treasury::Utils::APPROVED_STATUS
+            submit_account_application
+          end
         end
 
         # needs executed for all statuses
