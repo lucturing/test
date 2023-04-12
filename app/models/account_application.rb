@@ -42,11 +42,6 @@
 #
 
 class AccountApplication < ApplicationRecord
-  ORIGINAL_STATUS_OPTS = [
-    Treasury::Utils::REJECTED_STATUS,
-    Treasury::Utils::MANUAL_REVIEW,
-    Treasury::Utils::APPROVED_STATUS
-  ]
   COMPLETED_STATUSES = [
     Treasury::Utils::APPROVED_STATUS,
     Treasury::Utils::REJECTED_STATUS

@@ -7,6 +7,7 @@ module Treasury
     APPROVED_STATUS = 'approved'
     MANUAL_REVIEW = 'manual_review'
     DELAYED_STATUS = 'delayed'
+    PROCESSING_STATUS = 'processing'
 
     # sameday ACH cutoff is 8:30a PST / 3:30 UTC
     # standard ACH cutoff is 12:45p PST / 7:45p UTC

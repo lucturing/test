@@ -16,7 +16,9 @@ module AccountApplications
           def process
             return unless data.account_id && id_is_free?
             unless account_application.original_status
-              account_application.update(original_status: data.status)
+              account_application.update(
+                original_status: Treasury::Utils::APPROVED_STATUS
+              )
             end
             @account =
               account_application.create_account(account_creation_params)

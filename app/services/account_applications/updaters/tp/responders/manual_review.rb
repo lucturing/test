@@ -17,7 +17,7 @@ module AccountApplications
             return unless data.status == Treasury::Utils::MANUAL_REVIEW
             account_application.update(
               status: data.status,
-              original_status: data.status
+              original_status: Treasury::Utils::MANUAL_REVIEW
             )
             unless account_application.created_at < 2.minutes.ago
               account_application.person_applications.map do |pa|

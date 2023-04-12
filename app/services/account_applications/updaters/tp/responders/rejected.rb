@@ -18,7 +18,7 @@ module AccountApplications
             to_update = { status: data.status }
 
             unless account_application.original_status
-              to_update[:original_status] = data&.status
+              to_update[:original_status] = Treasury::Utils::REJECTED_STATUS
             end
 
             unless account_application.final_decisioned_at
