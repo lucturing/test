@@ -14,7 +14,11 @@ module Webhooks
     end
 
     def process
-      return unless person_application
+      unless person_application &&
+               person_application.account_applications.last.kyc_model ==
+                 Alloy::Utils::ZETA_MODEL
+        return
+      end
       PersonApplications::KycUpdater.new(
         person_application: person_application,
         outcome: data.outcome
