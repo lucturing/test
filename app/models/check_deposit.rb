@@ -148,7 +148,8 @@ class CheckDeposit < ApplicationRecord
   end
 
   def prediction_update_params
-    if transaction_appeared_at? || tp_status.in?(%w[error returned canceled])
+    if transaction_appeared_at? ||
+         tp_status.in?(%w[error returned canceled canceled_OCR])
       { expired_at: Time.current }
     else
       h =
