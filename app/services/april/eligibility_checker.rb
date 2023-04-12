@@ -2,7 +2,8 @@ module April
   class EligibilityChecker
     attr_reader :user
 
-    SUPPORTED_STATES = %w[AK FL NV SD TN TX WY NY CA WA]
+    # SUPPORTED_STATES = %w[AK FL NV SD TN TX WY NY CA WA]
+    SUPPORTED_STATES = %w[CA]
 
     def initialize(user:)
       @user = user
@@ -17,23 +18,16 @@ module April
       user&.team_member?
     end
 
-    # disabled april on 4/12/2023
     def status
-      if user.current_tax_filing
-        return 'eligible'
-      else
-        return 'invalid_state'
+      return 'eligible' if special_allow?
+
+      if invalid_state?
+        'invalid_state'
+      elsif user.current_tax_filing&.locked?
+        'partner_locked'
+      elsif user.current_tax_filing.present? && !user.current_tax_filing.locked?
+        'eligible'
       end
-
-      # return 'eligible' if special_allow?
-
-      # if invalid_state?
-      #   'invalid_state'
-      # elsif user.current_tax_filing&.locked?
-      #   'partner_locked'
-      # else
-      #   'eligible'
-      # end
     end
   end
 end
