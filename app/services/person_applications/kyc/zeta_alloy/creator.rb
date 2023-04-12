@@ -14,7 +14,7 @@ module PersonApplications
         def process
           if response.data['evaluation_token'].present?
             app.update(kyced_at: Time.current)
-            puts response.inspect
+
             Responders::Success.new(person_application: app, response: response)
               .process
           else
