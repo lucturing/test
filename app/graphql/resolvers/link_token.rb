@@ -46,6 +46,7 @@ module Resolvers
         cp = current_user.counterparties.find_by(id: obj_id || counterparty_id)
         if cp
           return nil if cp.plaid_client == 'lcb'
+          return nil if cp.plaid_access_token.nil?
           args[:access_token] = cp.plaid_access_token
           args[:products] = []
           client = PlaidApi::Base.new(keyset: cp.plaid_client).client
