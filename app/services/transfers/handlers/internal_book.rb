@@ -3,7 +3,9 @@ module Transfers
     class InternalBook < Base
       include ApplicationHelper
       attr_reader :from_tx, :to_tx
-      delegate :include_full_available_account_balance?, to: :transfer
+      delegate :include_full_available_account_balance?,
+               :disbursements,
+               to: :transfer
 
       def validate_transfer
         unless from_has_funds
@@ -14,7 +16,7 @@ module Transfers
                   }, and not enough for this transfer."
                 )
         end
-        unless from.can_transfer_to?(to)
+        unless from.can_zeta_book_transfer_to?(to)
           cancel!(msg: 'invalid transfer targets')
           raise FailedTransferError.new(
                   "#{from.class} #{from.id} and #{to.class} #{
@@ -28,9 +30,21 @@ module Transfers
       # For Checking -> Goal: adjust goal ledger for the credit, the debit is auto-tracked from increasing savings goals
       def process
         validate_transfer
-        create_trans
-        debit_from_goal if from.is_a?(Subaccount)
-        credit_to_goal if to.is_a?(Subaccount)
+
+        tx = create_from_tran
+
+        if disbursements.present?
+          tx_as_credit = tx.dup
+          tx_as_credit.amount_in_cents = tx_as_credit.amount_in_cents.abs
+
+          Transfers::Disbursers::General.new(tx: tx_as_credit).process
+        else
+          create_to_tran
+          credit_to_subaccount if to.is_a?(Subaccount)
+        end
+
+        debit_from_subaccount if from.is_a?(Subaccount)
+
         transfer.update(
           status: 'sent',
           processed_at: Time.now.utc,
@@ -77,50 +91,52 @@ module Transfers
       def cleanup_objects
         from_tx.destroy if from_tx.persisted?
         to_tx.destroy if to_tx.persisted?
-        debit_from_goal.destroy if debit_from_goal&.persisted?
+        debit_from_subaccount.destroy if debit_from_subaccount&.persisted?
         transfer.cancel!
       end
 
-      def debit_from_goal
+      def debit_from_subaccount
         return nil unless from.is_a? Subaccount
-        return @debit_from_goal if @debit_from_goal
-        @debit_from_goal =
+        return @debit_from_subaccount if @debit_from_subaccount
+        @debit_from_subaccount =
           from.ledger_items.create(
             debit_amount_in_cents: amount_in_cents.abs,
             source: from_tx,
             ending_balance_in_cents:
               from.balance_in_cents - amount_in_cents.abs,
-            originated_from: 'Transfers::Handlers::InternalBook#debit_from_goal'
+            originated_from:
+              'Transfers::Handlers::InternalBook#debit_from_subaccount'
           )
-        unless @debit_from_goal.persisted?
+        unless @debit_from_subaccount.persisted?
           cleanup_objects
           raise FailedTransferError.new(
                   "#{from.class} #{from.id} was unable to be transferred from"
                 )
         end
-        @debit_from_goal
+        @debit_from_subaccount
       end
 
-      def credit_to_goal
+      def credit_to_subaccount
         return nil unless to.is_a? Subaccount
-        return @credit_to_goal if @credit_to_goal
-        @credit_to_goal =
+        return @credit_to_subaccount if @credit_to_subaccount
+        @credit_to_subaccount =
           to.ledger_items.create(
             credit_amount_in_cents: amount_in_cents.abs,
             source: to_tx,
             ending_balance_in_cents: to.balance_in_cents + amount_in_cents.abs,
-            originated_from: 'Transfers::Handlers::InternalBook#credit_to_goal'
+            originated_from:
+              'Transfers::Handlers::InternalBook#credit_to_subaccount'
           )
-        unless @credit_to_goal.persisted?
+        unless @credit_to_subaccount.persisted?
           cleanup_objects
           raise FailedTransferError.new(
                   "#{to.class} #{to.id} was unable to be transferred to"
                 )
         end
-        @credit_to_goal
+        @credit_to_subaccount
       end
 
-      def create_trans
+      def tx_args(debit: false)
         namer = Namers::Transfer.new(source: transfer)
         name = namer.name
 
@@ -133,7 +149,7 @@ module Transfers
           description: name,
           owner: transfer.creator,
           account: from.is_a?(Account) ? from : to,
-          amount_in_cents: amount_in_cents * -1,
+          amount_in_cents: debit ? amount_in_cents * -1 : amount_in_cents,
           original_category: 'transfer',
           category:
             transfer.account&.team&.new_or_existing_category(
@@ -142,24 +158,32 @@ module Transfers
           recurring_transfer_frequency: namer.recurring_transfer_frequency,
           zeta_ownership: transfer.recurring_transfer_id.present? # if zeta did it from recurring, we own it
         }
-        to_args = from_args.merge(amount_in_cents: amount_in_cents)
+      end
 
+      def create_from_tran
+        return @from_tx if @from_tx
+        args = tx_args(debit: true)
         if from.is_a?(Subaccount) && to.is_a?(Subaccount)
-          @from_tx =
-            Tran.create(
-              from_args.merge(account: transfer.account, subaccount: from)
-            )
-          @to_tx =
-            Tran.create(
-              to_args.merge(subaccount: to, account: transfer.account)
-            )
+          args.merge!(account: transfer.account, subaccount: from)
         elsif from.is_a?(Account) && to.is_a?(Subaccount)
-          @from_tx = Tran.create(from_args) # account doesnt link to goal
-          @to_tx = Tran.create(to_args.merge(subaccount: to))
+          args
         elsif from.is_a?(Subaccount) && to.is_a?(Account)
-          @from_tx = Tran.create(from_args.merge(subaccount: from))
-          @to_tx = Tran.create(to_args) # account doesnt link to goal
+          args.merge!(subaccount: from)
         end
+        @from_tx = Tran.create(args)
+      end
+
+      def create_to_tran
+        return @to_tx if @to_tx
+        args = tx_args(debit: false)
+        if from.is_a?(Subaccount) && to.is_a?(Subaccount)
+          args.merge!(subaccount: to, account: transfer.account)
+        elsif from.is_a?(Account) && to.is_a?(Subaccount)
+          args.merge!(subaccount: to)
+        elsif from.is_a?(Subaccount) && to.is_a?(Account)
+          args # account doesnt link to subaccount
+        end
+        @to_tx = Tran.create(args)
       end
     end
   end

@@ -76,9 +76,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
       end
 
       it 'raises an error if the goal cant transfer to the account' do
-        expect_any_instance_of(Goal).to receive(:can_transfer_to?).with(
-          account
-        ).and_return false
+        expect_any_instance_of(Goal).to receive(:can_zeta_book_transfer_to?)
+          .with(account).and_return false
 
         expect { subject.validate_transfer }.to raise_error(
           FailedTransferError,
@@ -113,9 +112,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
       end
 
       it 'raises an error if the goal cant transfer to the target goal' do
-        expect_any_instance_of(Goal).to receive(:can_transfer_to?).with(
-          goal2
-        ).and_return false
+        expect_any_instance_of(Goal).to receive(:can_zeta_book_transfer_to?)
+          .with(goal2).and_return false
         expect { subject.validate_transfer }.to raise_error(
           FailedTransferError,
           "Goal #{goal.id} and Goal #{goal2.id} cannot transfer"
@@ -164,9 +162,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
                                      current_balance: 200_000,
                                      available_balance: 200_000
                                    )
-        expect_any_instance_of(Account).to receive(:can_transfer_to?).with(
-          goal
-        ).and_return false
+        expect_any_instance_of(Account).to receive(:can_zeta_book_transfer_to?)
+          .with(goal).and_return false
         expect { subject.validate_transfer }.to raise_error(
           FailedTransferError,
           "Account #{account.id} and Goal #{goal.id} cannot transfer"
@@ -259,6 +256,71 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
         expect(goal2.reload.balance_in_cents).to eq 10_000
       end
     end
+
+    context 'mulitple disbursements' do
+      let_it_be(:from_goal) do
+        create(
+          :goal,
+          creator: user,
+          account: account,
+          nickname: 'rainy day fund',
+          balance_in_cents: 100_00
+        )
+      end
+
+      let_it_be(:to_goal_uno) do
+        create(:goal, creator: user, account: account, nickname: 'bacon')
+      end
+
+      let_it_be(:to_goal_dos) do
+        create(:goal, creator: user, account: account, nickname: 'eggs')
+      end
+
+      let_it_be(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: from_goal,
+          to: to_goal_uno,
+          amount_in_cents: 100_00
+        )
+      end
+
+      let_it_be(:tx) do
+        create(:tran, amount_in_cents: 100_00, transfer: transfer)
+      end
+
+      let_it_be(:disbursement_uno) do
+        tx.transfer.disbursements.create(
+          creator: user,
+          effects: [{ to_id: to_goal_uno.id, amount_in_cents: 50_00 }]
+        )
+      end
+
+      let_it_be(:disbursement_dos) do
+        tx.transfer.disbursements.create(
+          creator: user,
+          effects: [{ to_id: to_goal_dos.id, amount_in_cents: 50_00 }]
+        )
+      end
+
+      let(:subject) { described_class.new(transfer: transfer) }
+      it 'validates the transfer' do
+        expect(subject).to receive(:validate_transfer)
+        subject.process
+      end
+
+      it 'calls Transfers::Disbursers::General to handle the disbursements' do
+        tx = subject.create_from_tran
+        tx.amount_in_cents = tx.amount_in_cents.abs
+        expect(subject.from_tx).to receive(:dup).and_return tx
+
+        expect(Transfers::Disbursers::General).to receive(:new)
+          .with(tx: tx)
+          .and_call_original
+        subject.process
+      end
+    end
   end
 
   describe '#from_has_funds' do
@@ -308,7 +370,7 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
     end
   end
 
-  describe '#debit_from_goal' do
+  describe '#debit_from_subaccount' do
     let(:subject) { described_class.new(transfer: g_to_a) }
 
     before do
@@ -317,10 +379,11 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
         ending_balance_in_cents: 50_000,
         source: create(:tran, account: account)
       )
-      subject.create_trans
+      subject.create_from_tran
+      subject.create_to_tran
     end
     it 'creates a debit ledger item for the goal' do
-      expect { subject.debit_from_goal }.to change(
+      expect { subject.debit_from_subaccount }.to change(
         goal.ledger_items,
         :count
       ).by 1
@@ -335,7 +398,7 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
         :ledger_items,
         :create
       ).and_return LedgerItem.new
-      expect { subject.debit_from_goal }.to raise_error(
+      expect { subject.debit_from_subaccount }.to raise_error(
         FailedTransferError,
         "Goal #{goal.id} was unable to be transferred from"
       )
@@ -343,12 +406,12 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
 
     it 'returns nil without adjusting the ledger if the from is not a Goal' do
       handler = described_class.new(transfer: a_to_g)
-      expect { handler.debit_from_goal }.to_not change(LedgerItem, :count)
-      expect(handler.debit_from_goal).to eq nil
+      expect { handler.debit_from_subaccount }.to_not change(LedgerItem, :count)
+      expect(handler.debit_from_subaccount).to eq nil
     end
   end
 
-  describe '#credit_to_goal' do
+  describe '#credit_to_subaccount' do
     let(:subject) { described_class.new(transfer: a_to_g) }
 
     before do
@@ -358,11 +421,13 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
                                    current_balance: 200_000,
                                    available_balance: 200_000
                                  )
-      subject.create_trans
+
+      subject.create_from_tran
+      subject.create_to_tran
     end
 
     it 'creates a credit ledger item for the goal' do
-      expect { subject.credit_to_goal }.to change(
+      expect { subject.credit_to_subaccount }.to change(
         goal.ledger_items,
         :count
       ).by 1
@@ -377,7 +442,7 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
         :ledger_items,
         :create
       ).and_return LedgerItem.new
-      expect { subject.credit_to_goal }.to raise_error(
+      expect { subject.credit_to_subaccount }.to raise_error(
         FailedTransferError,
         "Goal #{goal.id} was unable to be transferred to"
       )
@@ -385,18 +450,19 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
 
     it 'returns nil without adjusting the ledger if the to is not a Goal' do
       handler = described_class.new(transfer: g_to_a)
-      expect { handler.credit_to_goal }.to_not change(LedgerItem, :count)
-      expect(handler.credit_to_goal).to eq nil
+      expect { handler.credit_to_subaccount }.to_not change(LedgerItem, :count)
+      expect(handler.credit_to_subaccount).to eq nil
     end
   end
 
-  describe '#create_trans' do
+  describe '#create_from_tran' do
     context 'for a goal to goal transfer' do
       let(:subject) { described_class.new(transfer: g_to_g) }
 
-      it 'creates a from and to transaction with expected values' do
+      it 'creates a from transaction with expected values' do
         Timecop.freeze do
-          subject.create_trans
+          subject.create_from_tran
+
           f = subject.from_tx
           expect(f.occurred_at.to_i).to eq Time.now.utc.to_i
           expect(f.processed_data_at.to_i).to eq Time.now.utc.to_i
@@ -408,17 +474,6 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(f.description).to eq 'moved $100.00 to House'
           expect(f.goal).to eq goal
           expect(f.amount_in_cents).to eq g_to_g.amount_in_cents * -1
-          t = subject.to_tx
-          expect(t.occurred_at.to_i).to eq Time.now.utc.to_i
-          expect(t.processed_data_at.to_i).to eq Time.now.utc.to_i
-          expect(t.transfer).to eq g_to_g
-          expect(t.code).to eq 'book'
-          expect(t.account).to eq account
-          expect(f.owner).to eq g_to_g.creator
-          expect(t.name).to eq 'moved $100.00 to House'
-          expect(t.description).to eq 'moved $100.00 to House'
-          expect(t.goal).to eq goal2
-          expect(t.amount_in_cents).to eq g_to_g.amount_in_cents
         end
       end
     end
@@ -426,9 +481,10 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
     context 'for an account to goal transfer' do
       let(:subject) { described_class.new(transfer: a_to_g) }
 
-      it 'creates a from and to transaction with expected values' do
+      it 'creates a from transaction with expected values' do
         Timecop.freeze do
-          subject.create_trans
+          subject.create_to_tran
+          subject.create_from_tran
           f = subject.from_tx
           expect(f.occurred_at.to_i).to eq Time.now.utc.to_i
           expect(f.processed_data_at.to_i).to eq Time.now.utc.to_i
@@ -440,17 +496,6 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(f.description).to eq 'moved $100.00 to Cave'
           expect(f.goal).to eq nil
           expect(f.amount_in_cents).to eq a_to_g.amount_in_cents * -1
-          t = subject.to_tx
-          expect(t.occurred_at.to_i).to eq Time.now.utc.to_i
-          expect(t.processed_data_at.to_i).to eq Time.now.utc.to_i
-          expect(t.transfer).to eq a_to_g
-          expect(t.code).to eq 'book'
-          expect(t.account).to eq account
-          expect(f.owner).to eq a_to_g.creator
-          expect(t.name).to eq 'moved $100.00 to Cave'
-          expect(t.description).to eq 'moved $100.00 to Cave'
-          expect(t.goal).to eq goal
-          expect(t.amount_in_cents).to eq a_to_g.amount_in_cents
         end
       end
     end
@@ -458,9 +503,10 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
     context 'for a goal to account transfer' do
       let(:subject) { described_class.new(transfer: g_to_a) }
 
-      it 'creates a from and to transaction with expected values' do
+      it 'creates a from transaction with expected values' do
         Timecop.freeze do
-          subject.create_trans
+          subject.create_to_tran
+          subject.create_from_tran
           f = subject.from_tx
           expect(f.occurred_at.to_i).to eq Time.now.utc.to_i
           expect(f.processed_data_at.to_i).to eq Time.now.utc.to_i
@@ -472,13 +518,67 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(f.description).to eq 'moved $100.00 to Available to Spend'
           expect(f.goal).to eq goal
           expect(f.amount_in_cents).to eq g_to_a.amount_in_cents * -1
+        end
+      end
+    end
+  end
+
+  describe '#create_to_tran' do
+    context 'for a goal to goal transfer' do
+      let(:subject) { described_class.new(transfer: g_to_g) }
+
+      it 'creates a to transaction with expected values' do
+        Timecop.freeze do
+          subject.create_to_tran
+          t = subject.to_tx
+          expect(t.occurred_at.to_i).to eq Time.now.utc.to_i
+          expect(t.processed_data_at.to_i).to eq Time.now.utc.to_i
+          expect(t.transfer).to eq g_to_g
+          expect(t.code).to eq 'book'
+          expect(t.account).to eq account
+          expect(t.owner).to eq g_to_g.creator
+          expect(t.name).to eq 'moved $100.00 to House'
+          expect(t.description).to eq 'moved $100.00 to House'
+          expect(t.goal).to eq goal2
+          expect(t.amount_in_cents).to eq g_to_g.amount_in_cents
+        end
+      end
+    end
+
+    context 'for an account to goal transfer' do
+      let(:subject) { described_class.new(transfer: a_to_g) }
+
+      it 'creates a to transaction with expected values' do
+        Timecop.freeze do
+          subject.create_to_tran
+          t = subject.to_tx
+          expect(t.occurred_at.to_i).to eq Time.now.utc.to_i
+          expect(t.processed_data_at.to_i).to eq Time.now.utc.to_i
+          expect(t.transfer).to eq a_to_g
+          expect(t.code).to eq 'book'
+          expect(t.account).to eq account
+          expect(t.owner).to eq a_to_g.creator
+          expect(t.name).to eq 'moved $100.00 to Cave'
+          expect(t.description).to eq 'moved $100.00 to Cave'
+          expect(t.goal).to eq goal
+          expect(t.amount_in_cents).to eq a_to_g.amount_in_cents
+        end
+      end
+    end
+
+    context 'for a goal to account transfer' do
+      let(:subject) { described_class.new(transfer: g_to_a) }
+
+      it 'creates a to transaction with expected values' do
+        Timecop.freeze do
+          subject.create_to_tran
           t = subject.to_tx
           expect(t.occurred_at.to_i).to eq Time.now.utc.to_i
           expect(t.processed_data_at.to_i).to eq Time.now.utc.to_i
           expect(t.transfer).to eq g_to_a
           expect(t.code).to eq 'book'
           expect(t.account).to eq account
-          expect(f.owner).to eq g_to_a.creator
+          expect(t.owner).to eq g_to_a.creator
           expect(t.name).to eq 'moved $100.00 to Available to Spend'
           expect(t.description).to eq 'moved $100.00 to Available to Spend'
           expect(t.goal).to eq nil

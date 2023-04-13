@@ -69,22 +69,22 @@ RSpec.describe Subaccount, type: :model do
     end
   end
 
-  describe '#can_transfer_to?' do
+  describe '#can_zeta_book_transfer_to?' do
     it 'returns true if the subaccount belongs to the same users' do
       subaccount2 = create(:subaccount, account: account, creator: user)
-      expect(subaccount.can_transfer_to?(subaccount2)).to eq true
+      expect(subaccount.can_zeta_book_transfer_to?(subaccount2)).to eq true
     end
 
     it 'returns true if the subaccount belongs to the same users in a different order' do
       subaccount2 = create(:subaccount, account: account, creator: partner)
-      expect(subaccount.can_transfer_to?(subaccount2)).to eq true
+      expect(subaccount.can_zeta_book_transfer_to?(subaccount2)).to eq true
     end
 
     it 'returns false if the subaccount doesnt belong to the same users' do
       partner.account_ownerships.destroy_all
       subaccount2 =
         create(:subaccount, creator: user, account: create(:account))
-      expect(subaccount.can_transfer_to?(subaccount2)).to eq false
+      expect(subaccount.can_zeta_book_transfer_to?(subaccount2)).to eq false
     end
   end
 
