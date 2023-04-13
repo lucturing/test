@@ -66,6 +66,7 @@ describe Resolvers::CurrentUser do
             pendingPartnerFirstName
             pendingPartnerLastName
             pendingRelationshipStatus
+            automationPlusPricing
             physicalCards {
               id
             }
@@ -244,7 +245,19 @@ describe Resolvers::CurrentUser do
           ],
           'features' => [],
           'infoChangeRequestId' => nil,
-          'canApplyForAccount' => true
+          'canApplyForAccount' => true,
+          'automationPlusPricing' => {
+            individual: {
+              monthly_price_in_cents: 299,
+              yearly_discount_percentage: 20,
+              yearly_price_in_cents: 3299
+            },
+            joint: {
+              monthly_price_in_cents: 599,
+              yearly_discount_percentage: 20,
+              yearly_price_in_cents: 6599
+            }
+          }
         }
       )
     end
