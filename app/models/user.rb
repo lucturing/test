@@ -111,8 +111,8 @@ class User < ApplicationRecord
   has_many :data_sharing_opt_ins
   has_many :device_tokens, dependent: :destroy
   has_many :activity_events
-  has_many :user_waitlists
-  has_many :waitlists, through: :user_waitlists
+  has_many :waitlist_signups, as: :member
+  has_many :waitlists, through: :waitlist_signups
   has_many :account_ownerships
   has_many :accounts, through: :account_ownerships
   has_many :bills, through: :accounts

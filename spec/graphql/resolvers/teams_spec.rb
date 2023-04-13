@@ -57,6 +57,10 @@ describe Resolvers::Teams do
     let!(:limited_team) do
       miser_account.team.tap { |t| t.update(feature_limited: true) }
     end
+    let!(:waitlist) do
+      create(:waitlist, name: 'personal_account', teams: [team])
+    end
+
     let!(:active_card) do
       create :card,
              account: fbo_account,
@@ -87,6 +91,7 @@ describe Resolvers::Teams do
             }
           }
           features
+          waitlists
           bankClient
         }
       }
@@ -118,7 +123,8 @@ describe Resolvers::Teams do
             ]
           }
         ],
-        'features' => ['smart_bills']
+        'features' => ['smart_bills'],
+        'waitlists' => ['personal_account']
       }
       team2 = {
         'id' => limited_team.id.to_s,
@@ -131,7 +137,8 @@ describe Resolvers::Teams do
         'accounts' => [
           { 'id' => limited_team.accounts.first.id.to_s, 'physicalCards' => [] }
         ],
-        'features' => []
+        'features' => [],
+        'waitlists' => []
       }
 
       expect(teams).to match_array([team1, team2])

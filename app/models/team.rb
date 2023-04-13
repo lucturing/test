@@ -51,6 +51,8 @@ class Team < ApplicationRecord
   has_many :enabled_features,
            through: :enabled_feature_accesses,
            source: :feature
+  has_many :waitlist_signups, as: :member
+  has_many :waitlists, through: :waitlist_signups
 
   after_save :instrument_update
   after_save :update_user_trackers

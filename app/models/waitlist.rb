@@ -13,8 +13,15 @@
 #
 
 class Waitlist < ApplicationRecord
-  has_many :user_waitlists
-  has_many :users, through: :user_waitlists
+  has_many :waitlist_signups
+  has_many :users,
+           through: :waitlist_signups,
+           source: :member,
+           source_type: 'User'
+  has_many :teams,
+           through: :waitlist_signups,
+           source: :member,
+           source_type: 'Team'
   enum name: {
          savings_goals: 'savings_goals',
          bills: 'bills',

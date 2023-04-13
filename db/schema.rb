@@ -2694,14 +2694,6 @@ ActiveRecord::Schema.define(version: 2023_04_13_193129) do
     t.index ["user_id"], name: "index_user_risk_scores_on_user_id"
   end
 
-  create_table "user_waitlists", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.integer "waitlist_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["user_id", "waitlist_id"], name: "index_user_waitlists_on_user_id_and_waitlist_id", unique: true
-  end
-
   create_table "users", force: :cascade do |t|
     t.integer "pfm_user_id", null: false
     t.datetime "created_at", precision: 6, null: false
@@ -2772,6 +2764,18 @@ ActiveRecord::Schema.define(version: 2023_04_13_193129) do
     t.text "object"
     t.datetime "created_at"
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
+  end
+
+  create_table "waitlist_signups", force: :cascade do |t|
+    t.integer "user_id"
+    t.integer "waitlist_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "member_type"
+    t.bigint "member_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.index ["member_type", "member_id"], name: "index_waitlist_signups_on_member"
+    t.index ["user_id", "waitlist_id"], name: "index_waitlist_signups_on_user_id_and_waitlist_id", unique: true
   end
 
   create_table "waitlists", force: :cascade do |t|

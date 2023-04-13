@@ -103,6 +103,7 @@ describe Resolvers::CurrentUser do
               variant
             }
             features
+            waitlists
             infoChangeRequestId
             canApplyForAccount
           }
@@ -111,6 +112,9 @@ describe Resolvers::CurrentUser do
     let(:response) { query(query_string, variables: {}, context: context) }
     let(:profile) { user.profile }
     let!(:test) { create :product_test_assignment, participant: user }
+    let!(:waitlist) do
+      create :waitlist, name: 'personal_account', users: [user]
+    end
 
     context 'with an account application in manual review' do
       let!(:pa) do
@@ -226,6 +230,7 @@ describe Resolvers::CurrentUser do
           'referral' => nil,
           'referralLinks' => [],
           'userType' => user.user_type,
+          'waitlists' => ['personal_account'],
           'seenFtes' => user.seen_ftes,
           'teamName' => nil,
           'temporaryAuthToken' => 'abc123',
