@@ -83,13 +83,10 @@ class Subaccount < ApplicationRecord
     !soft_archived_at.nil?
   end
 
-  def can_transfer_to?(obj)
-    # @TODO: we need a smarter way to handle permission to transfer
-    # between objects. Extract to a service object where we can define
-    # exactly what needs to be taken into account.
-    owner_user_ids = user_ids.map(&:to_s)
-    obj_user_ids = obj.user_ids.map(&:to_s)
-    owner_user_ids.to_set == obj_user_ids.to_set
+  def can_zeta_book_transfer_to?(obj)
+    # external_id is delegated to account, so this returns true for both the
+    # parent Account and its child Subaccounts
+    obj.external_id == external_id
   end
 
   def update_balance

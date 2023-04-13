@@ -100,20 +100,20 @@ RSpec.describe Goal, type: :model do
     end
   end
 
-  describe '#can_transfer_to?' do
+  describe '#can_zeta_book_transfer_to?' do
     it 'returns true if the goal belongs to the same users' do
       goal2 = create(:goal, account: account, creator: user)
-      expect(goal.can_transfer_to?(goal2)).to eq true
+      expect(goal.can_zeta_book_transfer_to?(goal2)).to eq true
     end
 
     it 'returns true if the goal belongs to the same users in a different order' do
       goal2 = create(:goal, account: account, creator: partner)
-      expect(goal.can_transfer_to?(goal2)).to eq true
+      expect(goal.can_zeta_book_transfer_to?(goal2)).to eq true
     end
 
     it 'returns false if the goal doesnt belong to the same account' do
       goal2 = create(:goal, account: create(:account), creator: user)
-      expect(goal.can_transfer_to?(goal2)).to eq false
+      expect(goal.can_zeta_book_transfer_to?(goal2)).to eq false
     end
   end
 

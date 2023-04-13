@@ -497,14 +497,10 @@ class Account < ApplicationRecord
     created_at < 30.days.ago
   end
 
-  def can_transfer_to?(obj)
-    if obj.is_a?(Subaccount)
-      obj.account_id == id
-    elsif obj.is_a?(Counterparty)
-      obj.creator_id.in? user_ids
-    else
-      false
-    end
+  def can_zeta_book_transfer_to?(obj)
+    # external_id is delegated to account by the subaccount, so this returns true
+    # for both the parent Account and its child Subaccounts
+    obj.external_id == external_id
   end
 
   def bill_reserve_window
