@@ -40,6 +40,7 @@ module PersonApplications
         end
 
         def params
+          return @params if @params
           @params ||=
             {
               email_address: app.user.email,
@@ -51,25 +52,28 @@ module PersonApplications
               address_state: person_application.user.profile.state,
               address_postal_code: person_application.user.profile.zipcode,
               address_country_code: 'US',
-              addresses: [
-                {
-                  line_1:
-                    person_application.user.profile.mailing_street_address_1,
-                  line_2:
-                    person_application.user.profile.mailing_street_address_2,
-                  city: person_application.user.profile.mailing_city,
-                  state: person_application.user.profile.mailing_state,
-                  postal_code: person_application.user.profile.mailing_zipcode,
-                  country_code: 'US',
-                  type: 'secondary'
-                }
-              ],
               phone_number: user.phone_number,
               birth_date: user.profile.date_of_birth,
               document_ssn: user.profile.ssn_token,
               document_ssn_last4: user.profile.ssn_last_4,
               ip_address_v4: user.last_ip
             }
+          if user.profile.mailing_street_address_1.present?
+            @params[:addresses] = [
+              {
+                line_1:
+                  person_application.user.profile.mailing_street_address_1,
+                line_2:
+                  person_application.user.profile.mailing_street_address_2,
+                city: person_application.user.profile.mailing_city,
+                state: person_application.user.profile.mailing_state,
+                postal_code: person_application.user.profile.mailing_zipcode,
+                country_code: 'US',
+                type: 'secondary'
+              }
+            ]
+          end
+          @params
         end
       end
     end
