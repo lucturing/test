@@ -10,7 +10,7 @@ module PersonApplications
 
             kyc_datum.update(params)
             person_application.update(evaluation_id: data.evaluation_token)
-            Kyc::Processor.new(kyc_datum).process
+            ::Kyc::Processor.new(kyc_datum).process
           end
 
           def refetch_evaluation
