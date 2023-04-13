@@ -20,6 +20,13 @@ module AccountApplications
                 original_status: Treasury::Utils::APPROVED_STATUS
               )
             end
+
+            # exists for V1 compat.
+            account_application.person_applications.map do |pa|
+              next if pa.status == Alloy::Utils::APPROVED
+              pa.update(status: Alloy::Utils::APPROVED)
+            end
+
             @account =
               account_application.create_account(account_creation_params)
 
