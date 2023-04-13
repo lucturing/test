@@ -28,12 +28,7 @@ module PersonApplications
         end
 
         def response
-          @response ||=
-            client.create_evaluation(
-              data: params,
-              model: Alloy::Utils::ZETA_MODEL,
-              proxy: true
-            )
+          @response ||= client.create_evaluation(data: params, proxy: true)
         end
 
         def client
