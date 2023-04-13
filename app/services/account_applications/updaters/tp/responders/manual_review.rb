@@ -19,7 +19,7 @@ module AccountApplications
               status: data.status,
               original_status: Treasury::Utils::MANUAL_REVIEW
             )
-            unless account_application.created_at < 2.minutes.ago
+            unless account_application.manual_review_mailers_sent_at.present?
               account_application.person_applications.map do |pa|
                 PersonApplications::KycJob.perform_later(id: pa.id)
               end
