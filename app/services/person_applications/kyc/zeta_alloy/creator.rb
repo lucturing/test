@@ -31,7 +31,7 @@ module PersonApplications
           @response ||=
             client.create_evaluation(
               data: params,
-              model: app.kyc_model,
+              model: Alloy::Utils::ZETA_MODEL,
               proxy: true
             )
         end
