@@ -24,10 +24,10 @@ module PersonApplications
               }
             )
             @response =
-              pa
+              person_application
                 .vault_client
                 .alloy_evaluation_api
-                .get_evaluation(id: pa.evaluation_id)
+                .get_evaluation(id: person_application.evaluation_id)
                 .data
           end
 
