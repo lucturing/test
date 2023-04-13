@@ -80,7 +80,15 @@ module AccountApplications
                 )
               end
               AccountApplications::ApprovedMailerJob
-                .set(wait_until: 30.minutes.from_now)
+                .set(
+                  wait_until:
+                    if account_application.original_status ==
+                         Treasury::Utils::MANUAL_REVIEW
+                      Time.current
+                    else
+                      30.minutes.from_now
+                    end
+                )
                 .perform_later(id: account.id)
             end
           end
