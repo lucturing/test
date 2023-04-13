@@ -50,6 +50,17 @@ PersonApplication
     )
   end
 
+KycDatum.find_each do |kd|
+  next unless kd.person_application
+  if kd.alloy_full['entity_token']
+    kd.person_application.kyc_entity_token = kd.alloy_full['entity_token']
+  end
+
+  if kd.alloy_full['evaluation_token']
+    kd.person_application.evaluation_id = kd.alloy_full['evaluation_token']
+  end
+end
+
 # invalidate person applications where the address changed w/ TP
 Profile
   .where.not(address_updated_at: nil)

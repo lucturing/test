@@ -7,6 +7,7 @@
 #  bank_client            :string           default("miser"), not null
 #  initial_kyc_status     :string
 #  invalidated_at         :datetime
+#  kyc_entity_token       :string
 #  kyc_model              :string           default("tp_alloy"), not null
 #  kyc_required           :boolean          default(TRUE)
 #  kyc_status             :string
@@ -24,6 +25,7 @@
 #  index_person_applications_on_awaiting_documentation  (awaiting_documentation)
 #  index_person_applications_on_evaluation_id           (evaluation_id) UNIQUE
 #  index_person_applications_on_external_id             (external_id)
+#  index_person_applications_on_kyc_entity_token        (kyc_entity_token)
 #  index_person_applications_on_kyc_status              (kyc_status)
 #  index_person_applications_on_user_id                 (user_id)
 #
