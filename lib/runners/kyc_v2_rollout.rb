@@ -50,19 +50,23 @@ PersonApplication
     )
   end
 
-KycDatum.find_each do |kd|
-  next unless kd.person_application && kd.alloy_full.present?
-  token =
-    kd.alloy_full['entity_token'] || kd.alloy_full.dig('table', 'entity_token')
-  kd.person_application.kyc_entity_token = token if token
+PersonApplication
+  .where('person_applications.id > ?', 48_400)
+  .where(kyc_entity_token: nil)
+  .map do |pa|
+    next unless pa.kyc_datum
+    token =
+      pa.kyc_datum.alloy_full['entity_token'] ||
+        pa.kyc_datum.alloy_full.dig('table', 'entity_token')
+    pa.kyc_entity_token = token if token
 
-  token =
-    kd.alloy_full['evaluation_token'] ||
-      kd.alloy_full.dig('table', 'evaluation_token')
+    token =
+      pa.kyc_datum.alloy_full['evaluation_token'] ||
+        pa.kyc_datum.alloy_full.dig('table', 'evaluation_token')
 
-  kd.person_application.kyc_evaluation_token = token if token
-  kd.person_application.save
-end
+    pa.kyc_evaluation_token = token if token
+    pa.save!
+  end
 
 # invalidate person applications where the address changed w/ TP
 Profile
