@@ -18,7 +18,6 @@ module April
     end
 
     def status
-      return 'eligible' if user&.team_member?
       unless user.profile&.state &&
                user.profile.state.upcase.in?(supported_states)
         return 'invalid_state'
