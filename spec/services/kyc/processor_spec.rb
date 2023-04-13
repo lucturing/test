@@ -20,7 +20,8 @@ RSpec.describe Kyc::Processor do
     create :kyc_datum,
            :manual_review,
            person_application: person_app,
-           outcome_reasons: ['Denied KYC', 'DOB Not Verified']
+           outcome_reasons: ['Denied KYC', 'DOB Not Verified'],
+           alloy_full: {}
   end
   subject { described_class.new(datum) }
 
@@ -30,7 +31,8 @@ RSpec.describe Kyc::Processor do
         create :kyc_datum,
                :denied,
                person_application: person_app,
-               outcome_reasons: ['Denied KYC', 'DOB Not Verified']
+               outcome_reasons: ['Denied KYC', 'DOB Not Verified'],
+               alloy_full: {}
       end
 
       it 'marks the related user as denied' do

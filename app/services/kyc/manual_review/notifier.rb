@@ -18,12 +18,17 @@ module Kyc
             return true
           end
 
-          needs_docs = person_applications.where(awaiting_documentation: true)
+          person_applications.map do |pa|
+            needs_docs =
+              pa.awaiting_documentation ||
+                pa.kyc_status == PersonApplication::MANUAL_REVIEW_STATUS
 
-          doesnt_need_docs =
-            person_applications.where(awaiting_documentation: false)
+            unless needs_docs
+              DocumentationRequestMailer.partner_manual_review(user: pa.user)
+                .deliver
+              next
+            end
 
-          needs_docs.map do |pa|
             doc_req = request(pa)
             next if doc_req.sent_at.present?
 
@@ -49,13 +54,7 @@ module Kyc
                   person_application_ids: person_applications.map(&:id)
                 }
               )
-              next
             end
-          end
-
-          doesnt_need_docs.map do |pa|
-            DocumentationRequestMailer.partner_manual_review(user: pa.user)
-              .deliver
           end
 
           account_application.update(

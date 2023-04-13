@@ -29,14 +29,14 @@ module Kyc
 
       unless person_application.kyc_evaluation_token
         token =
-          kyc_datum.alloy_full['evaluation_token'] ||
+          kyc_datum.alloy_full.dig('evaluation_token') ||
             kyc_datum.alloy_full.dig('table', 'evaluation_token')
         person_application.update(kyc_evaluation_token: token) if token
       end
 
       unless person_application.kyc_entity_token
         token =
-          kyc_datum.alloy_full[]'entity_token'] ||
+          kyc_datum.alloy_full.dig('entity_token') ||
             kyc_datum.alloy_full.dig('table', 'entity_token')
         person_application.update(kyc_entity_token: token) if token
       end
