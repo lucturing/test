@@ -27,13 +27,9 @@ module AccountApplications
 
             account_application.update(to_update)
 
-            if account_application.skip_notifications?
-              # if this is running "silently" from the user perspective, alert CX
-              notify_cx
-              return
+            unless account_application.skip_notifications?
+              account_application.users.map { |u| notify_user(u) }
             end
-
-            account_application.users.map { |u| notify_user(u) }
           end
 
           def notify_user(user)
@@ -51,17 +47,6 @@ module AccountApplications
                 id: account_application.id
               }
             )
-          end
-
-          def notify_cx
-            Canary::Escalations::Email.notify(
-              issue_type: 'account application rejected',
-              severity: :low,
-              to: 'brett@askzeta.com',
-              message:
-                "An account application was rejected for users #{account_application.users.map(&:email).to_sentence}"
-            )
-            account_application.update(cx_notified_at: Time.current)
           end
         end
       end

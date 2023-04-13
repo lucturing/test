@@ -24,20 +24,6 @@ module AccountApplications
                 PersonApplications::KycJob.perform_later(id: pa.id)
               end
             end
-
-            # if this is running "silently" from the user perspective, alert CX
-            if account_application.skip_notifications? &&
-                 !account_application.cx_notified_at
-              Canary::Escalations::Email.notify(
-                issue_type: 'account application manual review',
-                severity: :low,
-                to: 'brett@askzeta.com',
-                message:
-                  "An account application is in manual review for users #{account_application.users.map(&:email).to_sentence}"
-              )
-
-              account_application.update(cx_notified_at: Time.current)
-            end
           end
         end
       end

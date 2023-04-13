@@ -132,6 +132,18 @@ class AccountApplication < ApplicationRecord
     end
   end
 
+  def approved?
+    status == Treasury::Utils::APPROVED_STATUS
+  end
+
+  def manual_review?
+    status == Treasury::Utils::MANUAL_REVIEW
+  end
+
+  def rejected?
+    status == Treasury::Utils::REJECTED_STATUS
+  end
+
   def submit
     if kyc_model == Alloy::Utils::ZETA_MODEL
       AccountApplications::Submitters::Tp::V2.new(account_application: self)

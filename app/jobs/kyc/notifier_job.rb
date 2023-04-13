@@ -5,10 +5,6 @@ module Kyc
     def perform(account_application_id:)
       account_application =
         ::AccountApplication.find_by(id: account_application_id)
-      if account_application.blank?
-        raise SafeJobRetryError,
-              "Account Application with id ##{account_application_id} not yet found"
-      end
 
       unless account_application.all_kyc_data_present?
         NotifierJob
@@ -17,13 +13,10 @@ module Kyc
         return
       end
 
-      begin
-        Kyc::ManualReview::Notifier.new(
-          account_application: account_application
-        ).process
-      rescue RedisMutex::LockError
-        raise SafeJobRetryError, 'Could not obtain lock, will retry'
-      end
+      Kyc::ManualReview::Notifier.new(account_application: account_application)
+        .process
+    rescue RedisMutex::LockError
+      raise SafeJobRetryError, 'Could not obtain lock, will retry'
     end
   end
 end

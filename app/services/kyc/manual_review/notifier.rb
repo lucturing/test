@@ -9,53 +9,14 @@ module Kyc
       end
 
       def process
-        unless account_application.status == Treasury::Utils::MANUAL_REVIEW
-          return
-        end
+        return unless account_application.manual_review?
 
         RedisMutex.with_lock("#{self.class.name}.handle_manual_review.#{id}") do
           if account_application.reload.manual_review_mailers_sent_at.present?
             return true
           end
 
-          person_applications.map do |pa|
-            needs_docs =
-              pa.awaiting_documentation ||
-                pa.kyc_status == PersonApplication::MANUAL_REVIEW_STATUS
-
-            unless needs_docs
-              DocumentationRequestMailer.partner_manual_review(user: pa.user)
-                .deliver
-              next
-            end
-
-            doc_req = request(pa)
-            next if doc_req.sent_at.present?
-
-            Kyc::ManualReview::FileRequestGenerator.new(doc_req).process
-
-            doc_req.reload
-
-            if doc_req.file_request_link.present?
-              DocumentationRequestMailer.application_manual_review(
-                user: pa.user,
-                doc_req: doc_req
-              ).deliver
-
-              doc_req.update(sent_at: Time.current)
-            else
-              SystemLog.create(
-                object: doc_req,
-                context: 'error',
-                event: 'kyc_data_request_send',
-                message:
-                  'Failed to process obtain file request link from Box.com integration',
-                data: {
-                  person_application_ids: person_applications.map(&:id)
-                }
-              )
-            end
-          end
+          person_applications.map { |pa| notify_person_app(pa) }
 
           account_application.update(
             manual_review_mailers_sent_at: Time.current,
@@ -64,19 +25,45 @@ module Kyc
         end
       end
 
-      private
+      def notify_person_app(pa)
+        unless pa.awaiting_documentation || pa.manual_review?
+          DocumentationRequestMailer.partner_manual_review(user: pa.user)
+            .deliver
+          return
+        end
 
-      def request(person_application)
-        DocumentationRequest.find_or_initialize_by(
-          user: person_application.user,
-          source: person_application,
-          requested_documents:
-            Kyc::ManualReview::OutcomeMapper.new(
-              person_application.kyc_datum.outcome_reasons.presence || []
-            ).human_readable,
-          internal_note:
-            "Automatically triggered by manual review for PersonApplication #{person_application.id}"
-        )
+        doc_req =
+          DocumentationRequest.find_or_initialize_by(user: pa.user, source: pa)
+        return if doc_req.sent_at.present?
+
+        doc_req.requested_documents =
+          Kyc::ManualReview::OutcomeMapper.new(
+            pa.kyc_datum.outcome_reasons.presence || []
+          ).human_readable
+        doc_req.internal_note =
+          "Automatically triggered by manual review for PersonApplication #{pa.id}"
+
+        Kyc::ManualReview::FileRequestGenerator.new(doc_req).process
+
+        if doc_req.reload.file_request_link.present?
+          DocumentationRequestMailer.application_manual_review(
+            user: pa.user,
+            doc_req: doc_req
+          ).deliver
+
+          doc_req.update(sent_at: Time.current)
+        else
+          SystemLog.create(
+            object: doc_req,
+            context: 'error',
+            event: 'kyc_data_request_send',
+            message:
+              'Failed to process obtain file request link from Box.com integration',
+            data: {
+              person_application_ids: person_applications.map(&:id)
+            }
+          )
+        end
       end
     end
   end
