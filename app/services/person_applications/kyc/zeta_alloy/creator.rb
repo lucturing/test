@@ -61,7 +61,7 @@ module PersonApplications
                   state: person_application.user.profile.mailing_state,
                   postal_code: person_application.user.profile.mailing_zipcode,
                   country_code: 'US',
-                  type: 'mailing'
+                  type: 'secondary'
                 }
               ],
               phone_number: user.phone_number,
