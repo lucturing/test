@@ -41,24 +41,27 @@ PersonApplication.where(kyc_status: 'approved').update_all(kyc_required: false)
 
 # backfill evaluation ids
 PersonApplication
-  .where(evaluation_id: nil)
+  .where(kyc_evaluation_token: nil)
   .find_each do |pa|
     pa.update(
-      evaluation_id: pa.alloy_entity_token,
+      kyc_evaluation_token: pa.alloy_entity_token,
       kyced_at:
         pa.kyc_datum&.created_at || pa.account_applications.first&.created_at
     )
   end
 
 KycDatum.find_each do |kd|
-  next unless kd.person_application
-  if kd.alloy_full['entity_token']
-    kd.person_application.kyc_entity_token = kd.alloy_full['entity_token']
-  end
+  next unless kd.person_application && kd.alloy_full.present?
+  token =
+    kd.alloy_full['entity_token'] || kd.alloy_full.dig('table', 'entity_token')
+  kd.person_application.kyc_entity_token = token if token
 
-  if kd.alloy_full['evaluation_token']
-    kd.person_application.evaluation_id = kd.alloy_full['evaluation_token']
-  end
+  token =
+    kd.alloy_full['evaluation_token'] ||
+      kd.alloy_full.dig('table', 'evaluation_token')
+
+  kd.person_application.kyc_evaluation_token = token if token
+  kd.person_application.save
 end
 
 # invalidate person applications where the address changed w/ TP

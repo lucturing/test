@@ -9,7 +9,9 @@ module PersonApplications
             end
 
             kyc_datum.update(params)
-            person_application.update(evaluation_id: data.evaluation_token)
+            person_application.update(
+              kyc_evaluation_token: data.evaluation_token
+            )
             ::Kyc::Processor.new(kyc_datum).process
           end
 
@@ -19,7 +21,8 @@ module PersonApplications
               source: person_application,
               message: 'Alloy response has no summary',
               data: {
-                evaluation_id: data.evaluation_token,
+                kyc_evaluation_token: data.evaluation_token,
+                kyc_entity_token: data.entity_token,
                 outcome: data
               }
             )
@@ -27,7 +30,7 @@ module PersonApplications
               person_application
                 .vault_client
                 .alloy_evaluation_api
-                .get_evaluation(id: person_application.evaluation_id)
+                .get_evaluation(id: person_application.kyc_evaluation_token)
                 .data
           end
 

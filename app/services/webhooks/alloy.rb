@@ -10,7 +10,7 @@ module Webhooks
 
     def person_application
       @person_application ||=
-        PersonApplication.find_by(evaluation_id: data.entity_token)
+        PersonApplication.find_by(kyc_entity_token: data.entity_token)
     end
 
     def process

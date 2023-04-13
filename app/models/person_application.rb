@@ -8,6 +8,7 @@
 #  initial_kyc_status     :string
 #  invalidated_at         :datetime
 #  kyc_entity_token       :string
+#  kyc_evaluation_token   :string
 #  kyc_model              :string           default("tp_alloy"), not null
 #  kyc_required           :boolean          default(TRUE)
 #  kyc_status             :string
@@ -15,7 +16,6 @@
 #  submitted_at           :datetime
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
-#  evaluation_id          :string
 #  external_id            :string
 #  kyced_parent_id        :integer
 #  user_id                :integer          not null
@@ -23,9 +23,9 @@
 # Indexes
 #
 #  index_person_applications_on_awaiting_documentation  (awaiting_documentation)
-#  index_person_applications_on_evaluation_id           (evaluation_id) UNIQUE
 #  index_person_applications_on_external_id             (external_id)
 #  index_person_applications_on_kyc_entity_token        (kyc_entity_token)
+#  index_person_applications_on_kyc_evaluation_token    (kyc_evaluation_token) UNIQUE
 #  index_person_applications_on_kyc_status              (kyc_status)
 #  index_person_applications_on_user_id                 (user_id)
 #

@@ -27,10 +27,18 @@ module Kyc
         person_application.update(kyced_at: kyc_datum.created_at)
       end
 
-      unless person_application.evaluation_id
-        person_application.update(
-          evaluation_id: kyc_datum&.alloy&.fetch('entity_token', nil)
-        )
+      unless person_application.kyc_evaluation_token
+        token =
+          kyc_datum.alloy_full('evaluation_token') ||
+            kyc_datum.alloy_full.dig('table', 'evaluation_token')
+        person_application.update(kyc_evaluation_token: token) if token
+      end
+
+      unless person_application.kyc_entity_token
+        token =
+          kyc_datum.alloy_full('entity_token') ||
+            kyc_datum.alloy_full.dig('table', 'entity_token')
+        person_application.update(kyc_entity_token: token) if token
       end
 
       if person_application.manual_review? || kyc_datum.manual_review?

@@ -10,7 +10,7 @@ module PersonApplications
 
     def process
       return person_application unless app.kyc_model == Alloy::Utils::ZETA_MODEL
-      return person_application if app.evaluation_id
+      return person_application if app.kyc_evaluation_token
 
       Kyc::ZetaAlloy::Creator.new(person_application: app).process
 

@@ -15,7 +15,8 @@ module PersonApplications
           if response.data['evaluation_token'].present?
             app.update(
               kyced_at: Time.current,
-              evaluation_id: response.data['evaluation_token']
+              kyc_evaluation_token: response.data['evaluation_token'],
+              kyc_entity_token: response.data['entity_token']
             )
 
             Responders::Success.new(person_application: app, response: response)
