@@ -23,7 +23,7 @@ module AccountApplications
 
             # exists for V1 compat.
             account_application.person_applications.map do |pa|
-              next if pa.status == Alloy::Utils::APPROVED
+              next if pa.kyc_status == Alloy::Utils::APPROVED
               pa.update(kyc_status: Alloy::Utils::APPROVED)
             end
 
