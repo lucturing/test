@@ -66,6 +66,7 @@ describe Resolvers::CurrentUser do
             pendingPartnerFirstName
             pendingPartnerLastName
             pendingRelationshipStatus
+            automationPlusPricing
             physicalCards {
               id
             }
@@ -103,6 +104,7 @@ describe Resolvers::CurrentUser do
               variant
             }
             features
+            waitlists
             infoChangeRequestId
             canApplyForAccount
           }
@@ -111,6 +113,9 @@ describe Resolvers::CurrentUser do
     let(:response) { query(query_string, variables: {}, context: context) }
     let(:profile) { user.profile }
     let!(:test) { create :product_test_assignment, participant: user }
+    let!(:waitlist) do
+      create :waitlist, name: 'personal_account', users: [user]
+    end
 
     context 'with an account application in manual review' do
       let!(:pa) do
@@ -226,6 +231,7 @@ describe Resolvers::CurrentUser do
           'referral' => nil,
           'referralLinks' => [],
           'userType' => user.user_type,
+          'waitlists' => ['personal_account'],
           'seenFtes' => user.seen_ftes,
           'teamName' => nil,
           'temporaryAuthToken' => 'abc123',
@@ -239,7 +245,19 @@ describe Resolvers::CurrentUser do
           ],
           'features' => [],
           'infoChangeRequestId' => nil,
-          'canApplyForAccount' => true
+          'canApplyForAccount' => true,
+          'automationPlusPricing' => {
+            individual: {
+              monthly_price_in_cents: 299,
+              yearly_discount_percentage: 20,
+              yearly_price_in_cents: 3299
+            },
+            joint: {
+              monthly_price_in_cents: 599,
+              yearly_discount_percentage: 20,
+              yearly_price_in_cents: 6599
+            }
+          }
         }
       )
     end

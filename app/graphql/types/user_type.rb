@@ -154,5 +154,26 @@ module Types
           Boolean,
           null: true,
           method: :can_apply_for_account?
+
+    # TEMPORARY: This is a temporary field; remove once Subscriptions are fully implemented
+    field :automation_plus_pricing,
+          GraphQL::Types::JSON,
+          null: true,
+          description:
+            'TEMPORARY: This is a temporary field containing pricing data for Automation Plus'
+    def automation_plus_pricing
+      {
+        joint: {
+          monthly_price_in_cents: 5_99,
+          yearly_price_in_cents: 65_99,
+          yearly_discount_percentage: 20
+        },
+        individual: {
+          monthly_price_in_cents: 2_99,
+          yearly_price_in_cents: 32_99,
+          yearly_discount_percentage: 20
+        }
+      }
+    end
   end
 end

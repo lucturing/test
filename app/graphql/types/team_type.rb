@@ -15,6 +15,10 @@ module Types
     def features
       @object.enabled_features.map(&:name)
     end
+    field :waitlists, [String], null: true
+    def waitlists
+      @object.waitlists.map(&:name)
+    end
 
     field :is_vip, Boolean, null: true
     def is_vip
