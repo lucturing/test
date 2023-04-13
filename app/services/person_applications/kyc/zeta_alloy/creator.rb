@@ -13,7 +13,10 @@ module PersonApplications
 
         def process
           if response.data['evaluation_token'].present?
-            app.update(kyced_at: Time.current)
+            app.update(
+              kyced_at: Time.current,
+              evaluation_id: response.data['evaluation_token']
+            )
 
             Responders::Success.new(person_application: app, response: response)
               .process
@@ -50,15 +53,15 @@ module PersonApplications
               address_country_code: 'US',
               addresses: [
                 {
-                  address_line_1:
+                  line_1:
                     person_application.user.profile.mailing_street_address_1,
-                  address_line_2:
+                  line_2:
                     person_application.user.profile.mailing_street_address_2,
-                  address_city: person_application.user.profile.mailing_city,
-                  address_state: person_application.user.profile.mailing_state,
-                  address_postal_code:
-                    person_application.user.profile.mailing_zipcode,
-                  address_country_code: 'US'
+                  city: person_application.user.profile.mailing_city,
+                  state: person_application.user.profile.mailing_state,
+                  postal_code: person_application.user.profile.mailing_zipcode,
+                  country_code: 'US',
+                  type: 'mailing'
                 }
               ],
               phone_number: user.phone_number,
