@@ -56,7 +56,17 @@ module Kyc
         .set(wait_until: 2.minutes.from_now)
         .perform_later(
           account_application_id:
-            person_application.reload.account_applications.manual_review.last.id
+            person_application
+              .reload
+              .account_applications
+              .where.not(
+                status: [
+                  Treasury::Utils::APPROVED_STATUS,
+                  Treasury::Utils::REJECTED_STATUS
+                ]
+              )
+              .last
+              .id
         )
     end
   end
