@@ -9,6 +9,7 @@ module Kyc
     end
 
     def process
+      kyc_datum.reload
       return if kyc_datum.processed_at.present?
       if person_application.denied? || kyc_datum.denied?
         Kyc::DenyList.new(user: user).process
