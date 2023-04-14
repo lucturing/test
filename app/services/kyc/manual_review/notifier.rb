@@ -11,6 +11,8 @@ module Kyc
       def process
         return unless account_application.manual_review?
 
+        # until i can find the source of these notifiers.
+        return if account_application.created_at.before?(10.days.ago)
         RedisMutex.with_lock("#{self.class.name}.handle_manual_review.#{id}") do
           if account_application.reload.manual_review_mailers_sent_at.present?
             return true
