@@ -73,14 +73,14 @@ class PersonApplication < ApplicationRecord
   end
 
   def denied?
-    kyc_status == Alloy::Utils::DENIED
+    kyc_status == DENIED_STATUS
   end
 
   def manual_review?
-    kyc_status == Alloy::Utils::MANUAL_REVIEW
+    kyc_status == MANUAL_REVIEW_STATUS
   end
 
   def approved?
-    kyc_status == Alloy::Utils::APPROVED
+    kyc_status == APPROVED_STATUS
   end
 end
