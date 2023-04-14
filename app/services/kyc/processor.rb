@@ -50,14 +50,13 @@ module Kyc
     private
 
     def handle_manual_review
+      person_application.update(awaiting_documentation: true)
       Kyc::NotifierJob
         .set(wait_until: 2.minutes.from_now)
         .perform_later(
           account_application_id:
             person_application.account_applications.manual_review.last.id
         )
-
-      person_application.update(awaiting_documentation: true)
     end
   end
 end
