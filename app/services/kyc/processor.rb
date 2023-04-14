@@ -56,7 +56,7 @@ module Kyc
         .set(wait_until: 2.minutes.from_now)
         .perform_later(
           account_application_id:
-            person_application.account_applications.manual_review.last.id
+            person_application.reload.account_applications.manual_review.last.id
         )
     end
   end
