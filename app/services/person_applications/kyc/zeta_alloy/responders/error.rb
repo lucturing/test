@@ -7,11 +7,12 @@ module PersonApplications
             ErrorLog.create(
               location: "#{self.class}#process",
               source: person_application,
-              message: 'Zeta Alloy Error',
+              message: 'Alloy Error',
               data: {
                 status: response.status,
                 data: response.data
-              }
+              },
+              escalation: ErrorLog::SRE_ESCALATION
             )
           end
         end
