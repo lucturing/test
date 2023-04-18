@@ -51,6 +51,38 @@ RSpec.describe Profile, type: :model do
   it { should validate_presence_of(:user_id) }
   it { should have_one(:avatar) }
 
+  describe 'dob nullification guard' do
+    context 'when date_of_birth is already nil' do
+      let!(:user) do
+        create(:user, profile: build(:profile, date_of_birth: nil))
+      end
+
+      it 'does not write an error log' do
+        expect { profile.update(date_of_birth: nil) }.to_not(
+          change { ErrorLog.count }
+        )
+      end
+    end
+
+    context 'when date_of_birth is not nil' do
+      let!(:user) do
+        create(:user, profile: build(:profile, date_of_birth: Date.today))
+      end
+
+      it 'writes an error log' do
+        expect { profile.update(date_of_birth: nil) }.to change {
+          ErrorLog.count
+        }.by(1)
+      end
+
+      it 'does not set date_of_birth to nil' do
+        expect { profile.update(date_of_birth: nil) }.to_not(
+          change { profile.reload.date_of_birth }.from(Date.today)
+        )
+      end
+    end
+  end
+
   describe 'ssn_token change' do
     context 'on create' do
       it 'does not call TokenId::Ssn.delete_idempotency' do
