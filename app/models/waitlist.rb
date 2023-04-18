@@ -26,6 +26,7 @@ class Waitlist < ApplicationRecord
          savings_goals: 'savings_goals',
          bills: 'bills',
          mail_a_check: 'mail_a_check',
-         personal_account: 'personal_account'
+         personal_account: 'personal_account',
+         automation_plus: 'automation_plus'
        }
 end
