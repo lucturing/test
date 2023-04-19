@@ -16,9 +16,7 @@
 #  merchant_name                      :string           not null
 #  personal_finance_detailed_category :string
 #  personal_finance_primary_category  :string
-#  primary_date                       :date
 #  promoted_at                        :datetime
-#  secondary_date                     :date
 #  source_type                        :string           not null
 #  status                             :string
 #  transaction_ids                    :text             default([]), not null, is an Array

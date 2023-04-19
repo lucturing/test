@@ -2031,8 +2031,6 @@ ActiveRecord::Schema.define(version: 2023_04_13_193129) do
     t.datetime "archived_at"
     t.integer "bill_id"
     t.string "flow", default: "bill", null: false
-    t.date "primary_date"
-    t.date "secondary_date"
     t.index ["archived_at"], name: "index_recurring_item_streams_on_archived_at"
     t.index ["flow"], name: "index_recurring_item_streams_on_flow"
     t.index ["promoted_at"], name: "index_recurring_item_streams_on_promoted_at"
