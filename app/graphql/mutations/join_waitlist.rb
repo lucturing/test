@@ -21,7 +21,18 @@ module Mutations
         )
       end
 
-      if current_user.waitlists.pluck(:name).include?(list.to_s.downcase)
+      member = team_id ? current_user.teams.find_by(id: team_id) : current_user
+      if member.nil?
+        return(
+          OpenStruct.new(
+            user: nil,
+            team: nil,
+            errors: [error_response('team', 'does not exist')]
+          )
+        )
+      end
+
+      if member.waitlists.pluck(:name).include?(list.to_s.downcase)
         return OpenStruct.new(user: current_user, team: nil, errors: [])
       end
 
@@ -33,18 +44,6 @@ module Mutations
             user: nil,
             team: nil,
             errors: [error_response('list', 'does not exist')]
-          )
-        )
-      end
-
-      member = team_id ? current_user.teams.find_by(id: team_id) : current_user
-
-      if member.nil?
-        return(
-          OpenStruct.new(
-            user: nil,
-            team: nil,
-            errors: [error_response('team', 'does not exist')]
           )
         )
       end

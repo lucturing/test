@@ -71,6 +71,7 @@ class Profile < ApplicationRecord
   after_save :run_account_feature_enabler,
              if: :saved_change_to_dec_2021_attestation_at?
   after_save :update_address_timestamp, if: :saved_change_to_address_fields?
+  before_save :check_date_of_birth, if: :will_save_change_to_date_of_birth?
 
   validates :city,
             length: {
@@ -247,6 +248,22 @@ class Profile < ApplicationRecord
   def run_account_feature_enabler
     user.accounts.map do |a|
       Accounts::FeatureGate::Updater.new(account: a).process
+    end
+  end
+
+  def check_date_of_birth
+    return unless date_of_birth.nil?
+    if date_of_birth_was.is_a?(Date)
+      self.assign_attributes(date_of_birth: date_of_birth_was)
+
+      ErrorLog.create(
+        source: self,
+        message: 'Attempted to nullify date_of_birth',
+        location: "#{self.class}#check_date_of_birth",
+        data: {
+          date_of_birth: date_of_birth_was
+        }
+      )
     end
   end
 end
