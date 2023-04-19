@@ -49,7 +49,7 @@ RSpec.describe Kyc::ManualReview::FileRequestGenerator do
           resource: '/2.0/folders',
           data: {
             name:
-              "#{doc_req.user.name} - #{Time.current.in_time_zone('EST').strftime('%Y %b %-d %H:%m %Z')}",
+              "#{doc_req.user.name} - #{Time.current.in_time_zone('EST').strftime('%Y %b %-d %H:%M %Z')}",
             parent: {
               id: manual_review_folder_id
             }
@@ -67,7 +67,7 @@ RSpec.describe Kyc::ManualReview::FileRequestGenerator do
             resource: '/2.0/folders',
             data: {
               name:
-                "#{doc_req.user.first_name} B C im smart - #{Time.current.in_time_zone('EST').strftime('%Y %b %-d %H:%m %Z')}",
+                "#{doc_req.user.first_name} B C im smart - #{Time.current.in_time_zone('EST').strftime('%Y %b %-d %H:%M %Z')}",
               parent: {
                 id: manual_review_folder_id
               }
