@@ -25,7 +25,7 @@ module Transactions
         end
 
         unless bypass_association_check
-          if tx.subaccount_id
+          if tx.subaccount_id && tx.subaccount&.active?
             @errors << {
               tx:
                 "already belongs to a #{tx.subaccount.type.for_user_messaging}"

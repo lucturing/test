@@ -85,6 +85,20 @@ RSpec.describe Transactions::SubaccountAdjuster do
         expect(tx.reload.goal_id).to eq goal.id
         expect(goal.reload.balance_in_cents).to eq 70_000
       end
+
+      context 'transaction is already tagged to an archived/deleted subaccount' do
+        let(:goal) do
+          create(:goal, account: account, creator: user, archived_at: 1.day.ago)
+        end
+
+        it 'allows the transaction to be reassigned to the new subaccount' do
+          tx.update(subaccount: goal)
+          subject.apply
+          expect(subject.errors).to eq []
+          expect(tx.reload.goal_id).to eq goal.id
+          expect(goal.reload.balance_in_cents).to eq 70_000
+        end
+      end
     end
 
     context 'for a credit' do
