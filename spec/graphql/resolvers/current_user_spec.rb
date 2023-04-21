@@ -107,6 +107,7 @@ describe Resolvers::CurrentUser do
             waitlists
             infoChangeRequestId
             canApplyForAccount
+            zetaTeamMember
           }
         }
       GRAPHQL
@@ -246,6 +247,7 @@ describe Resolvers::CurrentUser do
           'features' => [],
           'infoChangeRequestId' => nil,
           'canApplyForAccount' => true,
+          'zetaTeamMember' => false,
           'automationPlusPricing' => {
             individual: {
               monthly_price_in_cents: 299,

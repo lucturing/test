@@ -154,6 +154,7 @@ module Types
           Boolean,
           null: true,
           method: :can_apply_for_account?
+    field :zeta_team_member, Boolean, null: true, method: :team_member?
 
     # TEMPORARY: This is a temporary field; remove once Subscriptions are fully implemented
     field :automation_plus_pricing,
