@@ -531,6 +531,11 @@ describe Resolvers::Transactions do
         end
 
         context 'for checking filter' do
+          before do
+            allow(account).to receive(:raw_balance_data).and_return(
+              OpenStruct.new(available_balance: 100_000, current_balance: 100_000)
+            )
+          end
           it 'doenst include transactions from goal to goal book transfers' do
             xfer =
               create(
@@ -541,7 +546,8 @@ describe Resolvers::Transactions do
                     account: account,
                     creator: user,
                     user_ids: account.user_ids,
-                    nickname: 'Cave'
+                    nickname: 'Cave',
+                    balance_in_cents: 10_000
                   ),
                 to:
                   create(
@@ -554,7 +560,7 @@ describe Resolvers::Transactions do
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).process
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer
@@ -573,13 +579,14 @@ describe Resolvers::Transactions do
                     account: account,
                     creator: user,
                     user_ids: account.user_ids,
-                    nickname: 'Cave'
+                    nickname: 'Cave',
+                    balance_in_cents: 10_000
                   ),
                 to: account,
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).process
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|
@@ -603,12 +610,13 @@ describe Resolvers::Transactions do
                     account: account,
                     creator: user,
                     user_ids: account.user_ids,
-                    nickname: 'Cave'
+                    nickname: 'Cave',
+                    balance_in_cents: 10_000
                   ),
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).process
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|
