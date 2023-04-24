@@ -478,8 +478,6 @@ class User < ApplicationRecord
         7, #aditi
         8, #dalmar
         9, #jess
-        13, #simon
-        14, #xtine
         112, #brett
         113, #sam
         30_580, #hannah's sam
