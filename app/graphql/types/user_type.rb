@@ -154,6 +154,7 @@ module Types
           Boolean,
           null: true,
           method: :can_apply_for_account?
+    field :zeta_team_member, Boolean, null: true, method: :team_member?
 
     # TEMPORARY: This is a temporary field; remove once Subscriptions are fully implemented
     field :automation_plus_pricing,
@@ -165,12 +166,12 @@ module Types
       {
         joint: {
           monthly_price_in_cents: 5_99,
-          yearly_price_in_cents: 65_99,
+          yearly_price_in_cents: 57_00,
           yearly_discount_percentage: 20
         },
         individual: {
           monthly_price_in_cents: 2_99,
-          yearly_price_in_cents: 32_99,
+          yearly_price_in_cents: 28_00,
           yearly_discount_percentage: 20
         }
       }
