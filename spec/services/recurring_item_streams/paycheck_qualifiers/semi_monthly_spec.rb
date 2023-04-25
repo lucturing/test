@@ -63,19 +63,33 @@ RSpec.describe RecurringItemStreams::PaycheckQualifiers::SemiMonthly do
 
   describe '#projected_next_day' do
     it 'returns the expected date' do
-      expect(subject.projected_next_day).to eq Date.new(2023, 4, 28)
+      Timecop.freeze(Date.new(2023, 4, 18)) do
+        expect(subject.projected_next_day).to eq Date.new(2023, 4, 28)
+      end
     end
 
     it 'returns the expected date for a start + mid month' do
       tx1.update(occurred_at: '2023-03-01')
       tx2.update(occurred_at: '2023-03-15')
-      expect(subject.projected_next_day).to eq Date.new(2023, 3, 31)
+      Timecop.freeze(Date.new(2023, 3, 18)) do
+        expect(subject.projected_next_day).to eq Date.new(2023, 3, 31)
+      end
     end
 
     it 'returns the expected date for a mid + end month' do
       tx1.update(occurred_at: '2023-03-15')
       tx2.update(occurred_at: '2023-03-31')
-      expect(subject.projected_next_day).to eq Date.new(2023, 4, 14) # adjusted from 4/15
+      Timecop.freeze(Date.new(2023, 4, 1)) do
+        expect(subject.projected_next_day).to eq Date.new(2023, 4, 14) # adjusted from 4/15
+      end
+    end
+
+    it 'returns the expected date for a alt mid + end month' do
+      tx1.update(occurred_at: '2023-03-16')
+      tx2.update(occurred_at: '2023-03-31')
+      Timecop.freeze(Date.new(2023, 4, 1)) do
+        expect(subject.projected_next_day).to eq Date.new(2023, 4, 14) # adjusted from 4/15
+      end
     end
   end
 

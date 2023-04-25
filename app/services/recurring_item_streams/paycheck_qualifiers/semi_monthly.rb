@@ -41,39 +41,46 @@ module RecurringItemStreams
         @eligible_payroll_dates_for_set = eligible_set.uniq
       end
 
-      def projected_next_day
+      def derived_schema
         d = dates.last
-        if day_distribution.values.uniq.count > 2
-          target =
-            if day_distribution.values.first == d.day
-              day_distribution.values.second
-            else
-              day_distribution.values.first
-            end
-
-          d += 1.day while d.day != target
-
-          return d
-        end
-
         last_biz_day_of_month = adjust_for_banking_days(d.end_of_month)
         mid_biz_day_of_month =
-          adjust_for_banking_days(Date.parse("#{d.year}-#{d.month}-15"))
+          adjust_for_banking_days(Date.parse("#{d.year}-#{d.month}-15")).day
+        mid_biz_day_of_month_alt =
+          adjust_for_banking_days(Date.parse("#{d.year}-#{d.month}-16")).day
 
-        if mid_biz_day_of_month == d
-          # last paycheck was mid month, so assume last day of month (adjusted)
-          # for business days
-          adjust_for_banking_days(d.end_of_month).to_date
+        if day_distribution.include?(1)
+          { day_one: 1, day_two: 15 }
+        elsif [mid_biz_day_of_month, mid_biz_day_of_month_alt].include?(d.day)
+          { day_one: mid_biz_day_of_month == d ? 15 : 16, day_two: 31 }
         else
-          # last paycheck was on the end of month, whether thats
-          # intentional because its supposed to be on the last day of the month
-          # or whether its supposed to be on the first day of the month but that
-          # follows on a holiday or weekend. Either way we dont care, the next
-          # expected date would be the 15th.
-          adjust_for_banking_days(
-            Date.new((d + 1.month).year, (d + 1.month).month, 15)
-          ).to_date
+          last_biz_day_of_month == d
+          { day_one: 15, day_two: 31 }
         end
+      end
+
+      def projected_next_day
+        schedule.first
+      end
+
+      def schedule
+        return @schedule if @schedule
+        schema = derived_schema
+        scheduler =
+          RecurringSchedule.new(
+            obj:
+              OpenStruct.new(
+                frequency: 'semi_monthly',
+                day_one: schema[:day_one],
+                day_two: schema[:day_two],
+                starts_on: dates.last
+              )
+          )
+
+        @schedule =
+          scheduler
+            .list(limit: 6.months.from_now)
+            .map { |d| adjust_for_banking_days(d).to_date }
       end
     end
   end

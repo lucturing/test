@@ -13,12 +13,6 @@ module RecurringItemStreams
         fits_date_distance?
       end
 
-      def projected_next_day
-        d = dates.last + 1.week
-        d += 1.week while d <= Date.current
-        d
-      end
-
       def fits_date_distance?
         i = 0
         match_set = []
@@ -40,6 +34,28 @@ module RecurringItemStreams
         else
           false
         end
+      end
+
+      def projected_next_day
+        schedule.first
+      end
+
+      def schedule
+        return @schedule if @schedule
+        d = dates.last + 1.week
+        d += 1.week while d <= Date.current
+        @schedule =
+          RecurringSchedule
+            .new(
+              obj:
+                OpenStruct.new(
+                  frequency: 'weekly',
+                  day_one: d.wday + 1,
+                  month_one: d.month,
+                  starts_on: d
+                )
+            )
+            .list(limit: 6.months.from_now)
       end
     end
   end

@@ -39,9 +39,22 @@ module RecurringItemStreams
       end
 
       def projected_next_day
-        d = dates.last + 2.weeks
-        d += 2.weeks while d <= Date.current
-        d
+        schedule.first
+      end
+
+      def schedule
+        return @schedule if @schedule
+        scheduler =
+          RecurringSchedule.new(
+            obj:
+              OpenStruct.new(
+                frequency: 'every_other_week',
+                # scheduler expects wday as 1-7, not 0-6
+                day_one: dates.last.wday + 1,
+                starts_on: dates.last
+              )
+          )
+        @schedule = scheduler.list(limit: 6.months.from_now)
       end
     end
   end

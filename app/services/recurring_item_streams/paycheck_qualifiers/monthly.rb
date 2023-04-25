@@ -32,24 +32,35 @@ module RecurringItemStreams
       end
 
       def projected_next_day
-        if day_distribution.keys.include?(1)
-          # if this ever happened on the first of the month
-          # we can assume its always the first of the month
-          # because occurrence on another day is b/c of bank day
-          # adjustments.
-          first = dates.last
-          first += 1.day while first.day != 1
-          d = (first + 1.month).beginning_of_month.to_date
-          d += 1.month while d < Date.current
-          adjust_for_banking_days(d)
-        elsif dates.last ==
-              adjust_for_banking_days(dates.last.end_of_month.to_date)
-          # if the last occurrence date is the end of the month (adjusted)
-          # then assume its going to be the last day of the next month (adjusted)
-          adjust_for_banking_days((dates.last + 1.month).end_of_month)
-        else
-          adjust_for_banking_days(dates.last + 1.month)
-        end
+        schedule.first
+      end
+
+      def schedule
+        return @schedule if @schedule
+        d =
+          if day_distribution.keys.include?(1)
+            d = dates.last
+            d += 1.day while d.day != 1
+            d
+          elsif dates.last ==
+                adjust_for_banking_days(dates.last.end_of_month.to_date)
+            adjust_for_banking_days((dates.last + 1.month).end_of_month)
+          else
+            adjust_for_banking_days(dates.last + 1.month)
+          end
+        @schedule =
+          RecurringSchedule
+            .new(
+              obj:
+                OpenStruct.new(
+                  frequency: 'monthly',
+                  day_one: d.day,
+                  month_one: d.month,
+                  starts_on: d
+                )
+            )
+            .list(limit: 6.months.from_now)
+            .map { |d| adjust_for_banking_days(d).to_date }
       end
     end
   end
