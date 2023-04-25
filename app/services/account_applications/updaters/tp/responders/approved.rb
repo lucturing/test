@@ -96,6 +96,7 @@ module AccountApplications
           def finalize
             account_application.status = Treasury::Utils::APPROVED_STATUS
             account_application.final_decisioned_at = Time.current
+            account_application.account_id = account.id
             account_application.save
 
             Accounts::PostCreateJob.perform_later(id: account.id)
