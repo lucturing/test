@@ -465,6 +465,10 @@ class Admin::MailController < AdminController
               processed_at: Date.current
             )
         )
+      elsif params[:t] == 'scheduled_maintenance'
+        MaintenanceMailer.scheduled_maintenance(
+          user: OpenStruct.new(first_name: current_admin.first_name)
+        )
       else
         OpenStruct.new(body: '')
       end

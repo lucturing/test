@@ -1,0 +1,18 @@
+p
+  ' Hi #{@user.first_name},
+  br
+spacer{size="16"}
+p
+  ' Weʼll be performing system maintenance on 
+  strong April 27th, 2023 
+  ' from 
+  strong 3am to 5am ET.
+p
+  ' There won't be any impact to your cards, direct deposits, incoming deposits, existing transfers or scheduled payments, however you might not be able to log in to the app.
+
+spacer{size="16"}
+p
+  ' Thank you for your patience during this process.
+p
+  br
+  ' Zeta Team
