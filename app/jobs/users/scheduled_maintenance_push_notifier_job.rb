@@ -9,7 +9,7 @@ module Users
           user: user,
           title: 'Scheduled Maintenance Notification',
           body:
-            "We'll be performing system maintenance on April 27th from 3-5am ET. There won't be any impact to your cards, direct deposits, incoming deposits, existing transfers or scheduled payments.",
+            "App performance might be impacted April 27th from 3-5am ET. There won't be any impact to your cards, direct deposits, existing transfers or scheduled payments.",
           event: 'schedule_maintenance',
           no_rollup: true,
           priority: 'high',
