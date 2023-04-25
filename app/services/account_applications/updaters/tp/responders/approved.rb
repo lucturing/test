@@ -97,6 +97,9 @@ module AccountApplications
             account_application.status = Treasury::Utils::APPROVED_STATUS
             account_application.final_decisioned_at = Time.current
             account_application.account_id = account.id
+
+            # this is a hack to make sure the account is queryable by api
+            sleep(3)
             account_application.save
 
             Accounts::PostCreateJob.perform_later(id: account.id)
