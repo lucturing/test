@@ -15,7 +15,7 @@ class MaintenanceMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Scheduled Maintenance'
+      subject: 'Scheduled maintenance'
     )
   end
 end
