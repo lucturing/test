@@ -24,7 +24,8 @@ module Fake
           submitter =
             AccountApplications::Creator.new(
               person_applications: [creator.person_application],
-              account_type: ::Account::INDIVIDUAL_TYPE
+              account_type: ::Account::INDIVIDUAL_TYPE,
+              async_submit: false
             )
           submitter.process
           @account_application = submitter.account_application

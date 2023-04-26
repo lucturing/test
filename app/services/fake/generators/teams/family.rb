@@ -45,7 +45,8 @@ module Fake
             AccountApplications::Creator.new(
               person_applications: person_applications,
               team_id: teams.first.id,
-              account_type: ::Account::JOINT_TYPE
+              account_type: ::Account::JOINT_TYPE,
+              async_submit: false
             )
           submitter.process
           @account_application = submitter.account_application

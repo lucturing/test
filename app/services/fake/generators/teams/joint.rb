@@ -51,7 +51,8 @@ module Fake
             submitter =
               AccountApplications::Creator.new(
                 person_applications: [user.reload.person_applications.last],
-                account_type: ::Account::INDIVIDUAL_TYPE
+                account_type: ::Account::INDIVIDUAL_TYPE,
+                async_submit: false
               )
             submitter.process
             @account_application = submitter.account_application
@@ -66,7 +67,8 @@ module Fake
               person_applications: person_applications,
               team_id: teams.first.id,
               skip_notifications: false,
-              account_type: ::Account::JOINT_TYPE
+              account_type: ::Account::JOINT_TYPE,
+              async_submit: false
             )
           aa_submitter.process
           @account_application = aa_submitter.account_application

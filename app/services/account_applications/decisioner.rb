@@ -58,18 +58,17 @@ module AccountApplications
         if response.success? && response.data.id
           account_application.update(tp_id: response.data.id)
         else
-          log_api_failure
+          ErrorLog.create(
+            source: account_application,
+            data: response.to_h,
+            location: "#{self.class.name}#process",
+            message: 'application_submission_failed'
+          )
           retry_count += 1
         end
       end
 
       if !response.success?
-        ErrorLog.create(
-          source: account_application,
-          data: response.to_h,
-          location: "#{self.class.name}#process",
-          message: 'application_submission_failed'
-        )
         errors << {
           account_application:
             "AccountApplication #{

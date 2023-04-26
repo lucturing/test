@@ -99,11 +99,7 @@ module Fake
         def poll_for_approval
           count = 10
 
-          while count > 0 &&
-                  (
-                    account_application.reload.status != 'approved' ||
-                      account_application.reload.account.blank?
-                  )
+          while count > 0 && account_application.reload.account.blank?
             sleep 6
             AccountApplications::Updater.new(
               account_application: account_application
@@ -112,7 +108,7 @@ module Fake
             count -= 1
           end
 
-          account_application.account.presence || account_application
+          account_application.account.presence
         end
 
         def create_team

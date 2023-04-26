@@ -7,7 +7,8 @@ module AccountApplications
                 :skip_notifications,
                 :team_id,
                 :account_type,
-                :kyc_model
+                :kyc_model,
+                :async_submit
 
     def initialize(
       person_applications:,
@@ -15,7 +16,8 @@ module AccountApplications
       skip_notifications: false,
       override_ikey: false,
       account_type: nil,
-      kyc_model: nil
+      kyc_model: nil,
+      async_submit: true
     )
       @person_applications = person_applications
       @skip_notifications = skip_notifications
@@ -33,6 +35,7 @@ module AccountApplications
         else
           kyc_model || ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
         end
+      @async_submit = async_submit
       @errors = []
     end
 
@@ -66,7 +69,7 @@ module AccountApplications
 
       Submitter
         .new(account_application: account_application.reload)
-        .process(async: true)
+        .process(async: async_submit)
       account_application.reload
     end
 
