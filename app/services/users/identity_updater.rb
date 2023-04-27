@@ -32,22 +32,23 @@ module Users
 
     def process
       return false unless valid_params?
+      changes = {
+        first_name: first_name,
+        last_name: last_name,
+        legal_first_name: legal_first_name,
+        email: email,
+        phone_number: phone_number
+      }.compact
 
       user
-        .update(
-          {
-            first_name: first_name,
-            last_name: last_name,
-            legal_first_name: legal_first_name,
-            email: email,
-            phone_number: phone_number
-          }.compact
-        )
+        .update(changes)
         .tap { |success| errors += user.errors unless success }
 
-      sync = IdentitySync.new(user: user)
-      sync.process
-      IdentitySyncJob.perform_later(id: user.id) unless sync.success?
+      if changes.keys.present?
+        sync = IdentitySync.new(user: user)
+        sync.process
+        IdentitySyncJob.perform_later(id: user.id) unless sync.success?
+      end
     end
 
     def validate_params!
