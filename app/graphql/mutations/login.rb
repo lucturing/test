@@ -47,8 +47,7 @@ module Mutations
 
       identity =
         Heimdall::Session.create(email: email, password: password)&.data
-      user =
-        User.find_by(identity_id: identity.id) || User.find_by(email: email)
+      user = User.find_by(identity_id: identity.id)
 
       # no user found
       if !user
