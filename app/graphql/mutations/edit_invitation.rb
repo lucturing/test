@@ -107,7 +107,7 @@ module Mutations
 
         clean_phone =
           phone_number ? phone_number.gsub(/\D+/, '') : invitation.phone_number
-        existing_pfm = PfmUser.find_by(phone_number: clean_phone)
+        existing_pfm = User.find_by(phone_number: clean_phone)
 
         if existing_pfm && existing_pfm.email != email
           return(
@@ -138,7 +138,7 @@ module Mutations
               .where.not(id: invitation.id)
               .exists?
 
-          existing_pfm = PfmUser.find_by(phone_number: clean_number)
+          existing_pfm = User.find_by(phone_number: clean_number)
           if inv_exists || (existing_pfm && existing_pfm.user.present?)
             return(
               OpenStruct.new(
@@ -148,7 +148,7 @@ module Mutations
             )
           end
 
-          existing_pfm = PfmUser.find_by(email: invitation.email)
+          existing_pfm = User.find_by(email: invitation.email)
           if existing_pfm && existing_pfm.phone_number.present? &&
                existing_pfm.phone_number.to_s.gsub(/\D+/, '') != clean_number
             return(
