@@ -64,7 +64,8 @@ module Mutations
               login_unlocks_at: nil,
               requires_2fa: false,
               errors: [],
-              remaining_login_attempts: nil
+              remaining_login_attempts: nil,
+              login_locked: false
             }
           )
         else
@@ -80,7 +81,8 @@ module Mutations
                 errors: [
                   error_response('password', 'Incorrect email or password')
                 ],
-                remaining_login_attempts: nil
+                remaining_login_attempts: nil,
+                login_locked: false
               }
             )
           )
@@ -120,7 +122,8 @@ module Mutations
               login_unlocks_at: user.login_unlocks_at,
               requires_2fa: false,
               errors: [error],
-              remaining_login_attempts: user.remaining_login_attempts
+              remaining_login_attempts: user.remaining_login_attempts,
+              login_locked: user.login_locked?
             }
           )
         )
@@ -138,7 +141,10 @@ module Mutations
               pending_invitation_token: nil,
               login_unlocks_at: user.login_unlocks_at,
               requires_2fa: false,
-              errors: [error_response('login', 'Has been temporarily disabled')]
+              errors: [
+                error_response('login', 'Has been temporarily disabled')
+              ],
+              login_locked: user.login_locked?
             }
           )
         )
@@ -180,7 +186,8 @@ module Mutations
               login_unlocks_at: user.login_unlocks_at,
               requires_2fa: !recognized_device,
               errors: [],
-              remaining_login_attempts: user.remaining_login_attempts
+              remaining_login_attempts: user.remaining_login_attempts,
+              login_locked: user.login_locked?
             )
           )
         end
@@ -201,7 +208,8 @@ module Mutations
           login_unlocks_at: user.login_unlocks_at,
           requires_2fa: false,
           errors: [],
-          remaining_login_attempts: user.remaining_login_attempts
+          remaining_login_attempts: user.remaining_login_attempts,
+          login_locked: user.login_locked?
         )
       )
     end
