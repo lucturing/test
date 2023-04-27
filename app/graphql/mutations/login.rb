@@ -63,7 +63,8 @@ module Mutations
               new_user: false,
               login_unlocks_at: nil,
               requires_2fa: false,
-              errors: []
+              errors: [],
+              remaining_login_attempts: nil
             }
           )
         else
@@ -78,7 +79,8 @@ module Mutations
                 requires_2fa: false,
                 errors: [
                   error_response('password', 'Incorrect email or password')
-                ]
+                ],
+                remaining_login_attempts: nil
               }
             )
           )
@@ -117,7 +119,8 @@ module Mutations
               pending_invitation_token: nil,
               login_unlocks_at: user.login_unlocks_at,
               requires_2fa: false,
-              errors: [error]
+              errors: [error],
+              remaining_login_attempts: user.remaining_login_attempts
             }
           )
         )
@@ -176,7 +179,8 @@ module Mutations
               pending_invitation_token: nil,
               login_unlocks_at: user.login_unlocks_at,
               requires_2fa: !recognized_device,
-              errors: []
+              errors: [],
+              remaining_login_attempts: user.remaining_login_attempts
             )
           )
         end
@@ -196,7 +200,8 @@ module Mutations
           pending_invitation_token: nil,
           login_unlocks_at: user.login_unlocks_at,
           requires_2fa: false,
-          errors: []
+          errors: [],
+          remaining_login_attempts: user.remaining_login_attempts
         )
       )
     end
