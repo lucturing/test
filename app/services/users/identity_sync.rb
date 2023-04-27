@@ -11,7 +11,7 @@ module Users
         email: user.email,
         phone_number: user.phone_number,
         preferred_first_name: user.first_name,
-        legal_first_name: user.profile.legal_first_name,
+        legal_first_name: user.legal_first_name,
         last_name: user.last_name
       }
     end
