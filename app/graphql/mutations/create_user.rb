@@ -31,6 +31,13 @@ module Mutations
       device_name: nil,
       os_platform: nil
     )
+      AnalyticsEvent.create(
+        name: 'mutation-create_user',
+        data: {
+          email: email,
+          os_platform: os_platform
+        }
+      )
       email_validator = Users::EmailValidator.new(email)
       if email_validator.invalid?
         return(
