@@ -425,7 +425,9 @@ RSpec.describe Transactions::Processor do
       subject.update_account_timestamps
       expect(account.reload.initially_funded_at).to_not eq nil
       [user.reload, partner.reload].map do |u|
-        expect(u.analytics_events.count).to eq 1
+        expect(
+          u.analytics_events.where(name: 'account-activated').count
+        ).to eq 1
         evt = u.analytics_events.last
         expect(evt.name).to eq 'account-activated'
         expect(evt.data).to eq({ 'amount' => '100.00' })

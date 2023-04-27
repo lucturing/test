@@ -23,14 +23,12 @@
 require 'rails_helper'
 
 RSpec.describe AnalyticsEvent, type: :model do
-  let(:user) { create(:user, pfm_user: create(:pfm_user)) }
-  let(:identity) { create(:pfm_identity, source: user.pfm_user) }
+  let(:user) { create(:user) }
   let(:event) do
     build(
       :analytics_event,
       name: 'new-user-session',
       target: 'system',
-      pfm_identity: identity,
       user: user
     )
   end
@@ -77,7 +75,6 @@ RSpec.describe AnalyticsEvent, type: :model do
         data: data,
         source: source,
         target: 'system',
-        pfm_identity: identity,
         user: user
       )
     end

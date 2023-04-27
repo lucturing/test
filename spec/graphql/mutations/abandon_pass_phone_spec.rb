@@ -8,12 +8,20 @@ describe Mutations::AbandonPassPhone do
   subject { described_class.new(object: nil, context: ctx, field: nil) }
 
   before do
+    allow(Heimdall::User).to receive(:find_by_email).and_return(
+      OpenStruct.new(data: OpenStruct.new)
+    )
+    allow(Heimdall::User).to receive(:create).and_return(
+      OpenStruct.new(data: OpenStruct.new(id: SecureRandom.uuid))
+    )
     Mutations::InitiatePassPhone
       .new(object: nil, context: ctx, field: nil)
       .resolve(claim_token: '123abc')
+    user.onboarding_partner.update(identity_id: 'abc123')
   end
 
   it "deletes the user's partner" do
+    expect(Heimdall::User).to receive(:destroy).with('abc123')
     expect(user.onboarding_partner).to be_present
     subject.resolve
 

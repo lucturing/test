@@ -20,6 +20,41 @@ describe Mutations::ClaimInvitation do
     )
   end
 
+  let(:identity) do
+    OpenStruct.new(
+      id: SecureRandom.uuid,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      email: user.email,
+      phone_number: user.phone_number,
+      auth_token: SecureRandom.hex,
+      error: []
+    )
+  end
+
+  let(:mock_found_user_response) do
+    allow(Heimdall::User).to receive(:find_by_email).and_return(
+      OpenStruct.new(data: identity)
+    )
+  end
+  let(:mock_not_found_user_response) do
+    allow(Heimdall::User).to receive(:find_by_email).and_return(
+      OpenStruct.new(data: OpenStruct.new)
+    )
+  end
+
+  let(:mock_good_create_response) do
+    allow(Heimdall::User).to receive(:create).and_return(
+      OpenStruct.new(data: identity)
+    )
+  end
+
+  let(:mock_bad_create_response) do
+    allow(Heimdall::User).to receive(:create).and_return(
+      OpenStruct.new(data: OpenStruct.new(error: 'this is bad yo'))
+    )
+  end
+
   let(:ctx) { {} }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -64,8 +99,7 @@ describe Mutations::ClaimInvitation do
     end
 
     it 'returns an error response if the invitation is for an email that is already an account and has a partner' do
-      pfm = create(:pfm_user, email: invitation.email)
-      user = create(:user, pfm_user: pfm)
+      user = create(:user, email: invitation.email)
       partner = create(:user)
       Relationship.create_couple(user: user, partner: partner)
 
@@ -103,7 +137,7 @@ describe Mutations::ClaimInvitation do
     end
 
     it 'returns an error if the invitation is already claimed' do
-      invitation.update(claimed_at: Time.now.utc)
+      invitation.update(claimed_at: Time.current)
       expect(resolve).to eq OpenStruct.new(
            user: nil,
            auth_token: nil,
@@ -128,6 +162,7 @@ describe Mutations::ClaimInvitation do
       end
 
       it 'claims the invitation for the signed in user' do
+        mock_found_user_response
         claimed_user = resolve[:user]
         expect(claimed_user.onboarding_partner.id).to eq user.id
         expect(claimed_user.id).to eq claimant.id
@@ -136,118 +171,106 @@ describe Mutations::ClaimInvitation do
         expect(claimed_user.email).to eq claimant.email
         expect(claimed_user.phone_number).to eq claimant.phone_number
       end
-
-      it 'creates an analytics event for the user' do
-        user = resolve[:user]
-        expect(user.analytics_events.count).to eq 1
-        evt = user.analytics_events.last
-        expect(evt.user).to eq user
-        expect(evt.name).to eq 'sign-up'
-        expect(evt.data).to eq(
-          { 'pfm_user' => true, 'user_type' => 'partner', 'path' => 'invite' }
-        )
-        expect(evt.source).to eq 'ruby'
-        expect(evt.target).to eq 'mixpanel'
-      end
     end
 
-    context 'pfm_user doesnt exist for claimant' do
-      it 'it creates a user and a pfm user with expected attributes' do
-        user = resolve[:user]
-        expect(user.persisted?).to eq true
-        expect(user.first_name).to eq tmp_user.first_name
-        expect(user.last_name).to eq tmp_user.last_name
-        expect(user.email).to eq invitation.email
-        expect(user.phone_number).to eq invitation.phone_number
-        expect(user.pfm_user).to be_present
-      end
+    context 'identity doesnt exist for claimant' do
+      before { mock_not_found_user_response }
 
-      it 'associates the new user with the inviter' do
-        expect(user.onboarding_partner).to eq nil
-        resolve
-        expect(user.reload.onboarding_partner).to_not eq nil
-        expect(user.relationships.last.status).to eq 'married'
-      end
+      context 'for a clean heimdall creation' do
+        before { mock_good_create_response }
 
-      it 'sets the invitation as claimed' do
-        expect(invitation.claimed?).to eq false
-        resolve
-        expect(invitation.reload.claimed?).to eq true
-      end
-
-      it 'clears the pending partner info from the user' do
-        expect(user.pending_partner_first_name).to_not eq nil
-        expect(user.pending_partner_last_name).to_not eq nil
-        expect(user.pending_relationship_status).to_not eq nil
-        resolve
-        user.reload
-        expect(user.pending_partner_first_name).to eq nil
-        expect(user.pending_partner_last_name).to eq nil
-        expect(user.pending_relationship_status).to eq nil
-      end
-
-      it 'returns the expected response' do
-        response = resolve
-        expect(response[:user]).to eq user.reload.onboarding_partner
-        expect(response[:errors]).to eq []
-        expect(response[:auth_token]).to_not eq nil
-      end
-
-      it 'creates an analytics event for the user' do
-        user = resolve[:user]
-        expect(user.analytics_events.count).to eq 1
-        evt = user.analytics_events.last
-        expect(evt.user).to eq user
-        expect(evt.name).to eq 'sign-up'
-        expect(evt.data).to eq(
-          { 'pfm_user' => false, 'user_type' => 'partner', 'path' => 'invite' }
-        )
-        expect(evt.source).to eq 'ruby'
-        expect(evt.target).to eq 'mixpanel'
-      end
-
-      context 'device UUID is provided' do
-        let(:resolve) do
-          subject.resolve(
-            claim_token: invitation.claim_token,
-            verification_code: invitation.verification_code,
-            duuid: 'new_duuid'
-          )
+        it 'it creates a user and identity with expected attributes' do
+          user = resolve[:user]
+          expect(user.persisted?).to eq true
+          expect(user.first_name).to eq tmp_user.first_name
+          expect(user.last_name).to eq tmp_user.last_name
+          expect(user.email).to eq invitation.email
+          expect(user.phone_number).to eq invitation.phone_number
         end
-        it 'stores the users device UUID' do
-          expect { resolve }.to(
-            change do
-              user.reload.onboarding_partner&.device_registrations&.last
-            end.to(an_object_having_attributes(duuid: 'new_duuid'))
-          )
+
+        it 'associates the new user with the inviter' do
+          expect(user.onboarding_partner).to eq nil
+          resolve
+          expect(user.reload.onboarding_partner).to_not eq nil
+          expect(user.relationships.last.status).to eq 'married'
+        end
+
+        it 'sets the invitation as claimed' do
+          expect(invitation.claimed?).to eq false
+          resolve
+          expect(invitation.reload.claimed?).to eq true
+        end
+
+        it 'clears the pending partner info from the user' do
+          expect(user.pending_partner_first_name).to_not eq nil
+          expect(user.pending_partner_last_name).to_not eq nil
+          expect(user.pending_relationship_status).to_not eq nil
+          resolve
+          user.reload
+          expect(user.pending_partner_first_name).to eq nil
+          expect(user.pending_partner_last_name).to eq nil
+          expect(user.pending_relationship_status).to eq nil
+        end
+
+        it 'returns the expected response' do
+          response = resolve
+          expect(response[:user]).to eq user.reload.onboarding_partner
+          expect(response[:errors]).to eq []
+          expect(response[:auth_token]).to_not eq nil
+        end
+
+        context 'device UUID is provided' do
+          let(:resolve) do
+            subject.resolve(
+              claim_token: invitation.claim_token,
+              verification_code: invitation.verification_code,
+              duuid: 'new_duuid'
+            )
+          end
+          it 'stores the users device UUID' do
+            expect { resolve }.to(
+              change do
+                user.reload.onboarding_partner&.device_registrations&.last
+              end.to(an_object_having_attributes(duuid: 'new_duuid'))
+            )
+          end
         end
       end
     end
 
-    context 'pfm_user already exists for claimant' do
-      let!(:pfm_user) do
+    context 'user is signed in and claiming' do
+      before { mock_found_user_response }
+      let(:user2) do
         create(
-          :pfm_user,
+          :user,
           email: invitation.email,
           phone_number: invitation.phone_number
         )
       end
 
-      it 'it creates a user for existing pfm user with expected attributes' do
+      let(:resolve) do
+        described_class
+          .new(object: nil, context: { current_user: user2 }, field: nil)
+          .resolve(
+            claim_token: invitation.claim_token,
+            verification_code: invitation.verification_code
+          )
+      end
+
+      it 'it updates the existing user with expected attributes' do
         user = resolve[:user]
         expect(user.persisted?).to eq true
         expect(user.first_name).to eq tmp_user.first_name
         expect(user.last_name).to eq tmp_user.last_name
         expect(user.email).to eq invitation.email
         expect(user.phone_number).to eq invitation.phone_number
-        expect(user.pfm_user).to eq pfm_user
       end
 
       it 'associates the new user with the inviter' do
-        expect(user.onboarding_partner).to eq nil
+        expect(user2.onboarding_partner).to eq nil
         resolve
-        expect(user.reload.onboarding_partner).to_not eq nil
-        expect(user.relationships.last.status).to eq 'married'
+        expect(user2.reload.onboarding_partner).to eq user
+        expect(user2.relationships.last.status).to eq 'married'
       end
 
       it 'sets the invitation as claimed' do
@@ -265,47 +288,16 @@ describe Mutations::ClaimInvitation do
         expect(user.pending_partner_first_name).to eq nil
         expect(user.pending_partner_last_name).to eq nil
         expect(user.pending_relationship_status).to eq nil
+        expect(user2.first_name).to eq tmp_user.first_name
+        expect(user2.last_name).to eq tmp_user.last_name
       end
 
       it 'returns the expected response' do
         response = resolve
-        expect(response[:user]).to eq user.reload.onboarding_partner
+        expect(response[:user]).to eq user2.reload
         expect(response[:errors]).to eq []
         expect(response[:auth_token]).to_not eq nil
         expect(response[:temp_pass]).to eq nil
-      end
-
-      context 'device UUID is provided' do
-        let(:args) do
-          {
-            claim_token: invitation.claim_token,
-            verification_code: invitation.verification_code,
-            duuid: 'new_duuid'
-          }
-        end
-        let(:resolve) { subject.resolve(**args) }
-
-        let(:params) do
-          { platform: 'android', device_name: "dave's galaxy s9000" }
-        end
-
-        it 'stores the users device UUID' do
-          expect { resolve }.to(
-            change { user.reload.onboarding_partner&.device_registrations&.last }.to(
-              an_object_having_attributes(duuid: 'new_duuid')
-            )
-          )
-        end
-
-        it 'stores the device_name and platform' do
-          subject.resolve(**args.merge(params))
-          expect(
-            user.onboarding_partner.reload&.device_registrations.last
-          ).to have_attributes(
-            platform: params[:os_platform],
-            device_name: params[:device_name]
-          )
-        end
       end
     end
   end

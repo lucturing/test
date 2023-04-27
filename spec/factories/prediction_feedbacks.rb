@@ -3,7 +3,9 @@
 # Table name: prediction_feedbacks
 #
 #  id                 :bigint           not null, primary key
+#  notes              :string
 #  response           :jsonb
+#  reviewed_at        :datetime
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  possible_tran_id   :integer

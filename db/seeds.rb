@@ -45,10 +45,3 @@ unless Admin.exists?(email: 'onex@askzeta.com')
 end
 
 puts 'Admin creation completed - BE SURE TO CHANGE PASSWORDS'
-
-puts 'Creating Users'
-unless User.exists?(pfm_user: PfmUser.kevin)
-  User.create(pfm_user: PfmUser.kevin)
-end
-
-puts 'User creation completed - BE SURE TO CHANGE PASSWORDS'

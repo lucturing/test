@@ -14,6 +14,8 @@ RSpec.describe Users::IdentityEraser do
   let(:params) { { email: user.email, phone_number: user.phone_number } }
   subject { described_class.new(**params) }
 
+  before { allow(Heimdall::User).to receive(:update) }
+
   describe '#process' do
     context 'when user with the provided info exists has no applications' do
       let!(:user) do
@@ -27,7 +29,7 @@ RSpec.describe Users::IdentityEraser do
 
       it 'expunges the matching field(s) only' do
         expect { subject.process }.to change {
-            user.pfm_user.reload.values_at(:email, :phone_number)
+            user.reload.values_at(:email, :phone_number)
           }
           .from(%w[an_email@boop.snoots 9178675309])
           .to([a_string_matching(/archived\+.+@askzeta\.com/), '5555555555'])
@@ -75,7 +77,7 @@ RSpec.describe Users::IdentityEraser do
         it 'expunges both the invitation & users email and phone number' do
           expect { subject.process }.to change {
               [
-                user.pfm_user.reload.values_at(:email, :phone_number),
+                user.reload.values_at(:email, :phone_number),
                 invitation.reload.values_at(:email, :phone_number)
               ]
             }
@@ -100,7 +102,7 @@ RSpec.describe Users::IdentityEraser do
 
           before do
             user.profile.update(ssn_token: 'real_live_token')
-            allow(user.profile).to receive(:release_ssn)
+            allow_any_instance_of(Profile).to receive(:release_ssn)
           end
 
           it 'revokes the SSN' do
@@ -111,7 +113,7 @@ RSpec.describe Users::IdentityEraser do
           it 'only erases the data from the given user & invitations' do
             expect { subject.process }.to change {
                 [
-                  user.pfm_user.reload.values_at(:email, :phone_number),
+                  user.reload.values_at(:email, :phone_number),
                   invitation.reload.values_at(:email, :phone_number)
                 ]
               }

@@ -5,10 +5,8 @@ module Activity
 
       def process
         return unless user.present?
-        user.record_failed_login
 
         AnalyticsEvent.create(
-          pfm_identity: user.reportable_identity,
           name: 'login-failed',
           data: {
             failed_login_count: user.failed_login_count,

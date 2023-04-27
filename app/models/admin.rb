@@ -47,7 +47,6 @@ class Admin < ApplicationRecord
 
   {
     kevin: 'kevin@askzeta.com',
-    emily: 'emily@askzeta.com',
     aditi: 'aditi@askzeta.com',
     jess: 'jessica@askzeta.com'
   }.map do |m, e|
@@ -76,11 +75,6 @@ class Admin < ApplicationRecord
   def self.system_account
     Admin.find_by(email: 'engineering@askzeta.com') ||
       Admin.create(email: 'engineering@askzeta.com', password: SecureRandom.hex)
-  end
-
-  # @todo move to roles
-  def can_decrypt?
-    email.in? %w[kevin@askzeta.com engineering@askzeta.com]
   end
 
   def full_name

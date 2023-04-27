@@ -31,8 +31,8 @@ RSpec.describe Activity::Transactions::NewTransaction do
   let(:subject) { described_class.new(activity_event: event) }
 
   before do
-    user.update(pfm_user: create(:pfm_user, first_name: 'Sam'))
-    partner.update(pfm_user: create(:pfm_user, first_name: 'Daniel'))
+    user.update(first_name: 'Sam')
+    partner.update(first_name: 'Daniel')
   end
 
   describe 'contants' do

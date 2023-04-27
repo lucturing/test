@@ -30,7 +30,7 @@ RSpec.describe Activity::Bills::Skipped do
   let(:subject) { described_class.new(activity_event: event) }
 
   before do
-    user.pfm_user.update(first_name: 'Dennis')
+    user.update(first_name: 'Dennis')
     bill_payment.update!(
       status: BillPayment::CANCELED_STATUS,
       canceler: user,

@@ -83,13 +83,14 @@ module Mutations
       errors = []
 
       pfm_updater =
-        Users::PfmUserUpdater.new(
+        Users::IdentityUpdater.new(
           user: partner,
           **{
             first_name: args[:first_name].presence,
             last_name: args[:last_name].presence,
             email: args[:email].presence,
-            phone_number: args[:phone_number].presence
+            phone_number: args[:phone_number].presence,
+            legal_first_name: args[:legal_first_name].presence
           }.compact
         )
       if pfm_updater.valid_params?
@@ -118,8 +119,6 @@ module Mutations
           user: partner,
           params: {
             date_of_birth: args[:date_of_birth],
-            legal_first_name:
-              args[:legal_first_name]&.strip&.remove_smart_quotes,
             street_address_1: args[:street_address_1] || args[:street_address1],
             street_address_2: args[:street_address_2] || args[:street_address2],
             city: args[:city],

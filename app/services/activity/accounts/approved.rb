@@ -19,7 +19,7 @@ module Activity
         ).create
 
         AnalyticsEvent.create(
-          pfm_identity: user.reportable_identity,
+          user: user,
           name: 'application-submitted',
           data: {
             response: 'pass'

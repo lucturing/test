@@ -60,7 +60,7 @@ RSpec.describe Kyc::ManualReview::FileRequestGenerator do
     end
 
     context 'user name contains invalid characters' do
-      before { doc_req.user.pfm_user.update(last_name: 'B/C \\im smart') }
+      before { doc_req.user.update(last_name: 'B/C \\im smart') }
       it 'creates a new folder, named correctly under the correct parent' do
         expect_any_instance_of(Vault::Adapters::Box).to receive(:post)
           .with(

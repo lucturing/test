@@ -38,10 +38,6 @@ module Users
 
       update_ssn_fields if params.ssn_token.present?
 
-      if params.legal_first_name.present?
-        user.profile.update(legal_first_name: params.legal_first_name)
-      end
-
       if params.dec_2021_attestation_at.present?
         user.profile.update(
           dec_2021_attestation_at: params.dec_2021_attestation_at
@@ -66,7 +62,6 @@ module Users
       validate_mailing_address
       validate_date_of_birth
       validate_anniversary
-      validate_legal_first_name
 
       @valid = errors.blank?
     end
@@ -115,19 +110,6 @@ module Users
       date = Date.parse(params.anniversary)
     rescue Date::Error
       errors << { anniversary: 'Your anniversary must be a valid date.' }
-    end
-
-    def validate_legal_first_name
-      return if params.legal_first_name.blank?
-
-      name_validator = Users::NameValidator.new(params.legal_first_name)
-
-      if name_validator.invalid?
-        errors << {
-          legal_first_name:
-            "Sorry, your legal first name #{name_validator.error_message}."
-        }
-      end
     end
 
     def validate_physical_address

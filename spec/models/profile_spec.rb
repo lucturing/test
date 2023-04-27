@@ -5,13 +5,13 @@
 #  id                          :bigint           not null, primary key
 #  address_updated_at          :datetime
 #  anniversary                 :date
-#  citizenship                 :string
+#  citizenship                 :string           default("US"), not null
 #  city                        :string
 #  date_of_birth               :date
 #  dec_2021_attestation_at     :datetime
+#  deprecated_legal_first_name :string
 #  individual_annual_income    :string
 #  june_2022_attested_at       :datetime
-#  legal_first_name            :string
 #  mailing_city                :string
 #  mailing_state               :string
 #  mailing_street_address_1    :string
@@ -106,7 +106,7 @@ RSpec.describe Profile, type: :model do
         profile.save
         expect(TokenId::Ssn).to receive(:delete_idempotency).with(
           token: 'tkn_lol',
-          idempotency_key: user.universal_id
+          idempotency_key: user.identity_id
         )
         profile.update!(ssn_token: nil)
       end
@@ -118,7 +118,7 @@ RSpec.describe Profile, type: :model do
         profile.save
         expect(TokenId::Ssn).to receive(:delete_idempotency).with(
           token: 'tkn_lol',
-          idempotency_key: user.universal_id
+          idempotency_key: user.identity_id
         )
         profile.update!(ssn_token: 'tkn_new_and_shiny')
       end
@@ -129,7 +129,7 @@ RSpec.describe Profile, type: :model do
         profile.ssn_token = 'tkn_lol'
         profile.save
         expect(TokenId::Ssn).to receive(:delete_idempotency)
-          .with(token: 'tkn_lol', idempotency_key: user.universal_id)
+          .with(token: 'tkn_lol', idempotency_key: user.identity_id)
           .and_raise(TokenId::Ssn::ApiFailure, 'No API for you.')
 
         expect { profile.update!(ssn_token: 'tkn_new_and_shiny') }.to(

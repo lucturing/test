@@ -39,7 +39,10 @@ RSpec.describe AccountApplications::Submitters::Tp::V2, :include_vault_client do
           subject.process
         end
 
-        it 'continues KYC when one doesnt eny' do
+        it 'continues KYC when one doesnt deny' do
+          allow_any_instance_of(
+            PersonApplications::Kyc::ZetaAlloy::Creator
+          ).to receive(:process)
           expect(PersonApplications::KycRunner).to receive(:new)
             .exactly(2)
             .times

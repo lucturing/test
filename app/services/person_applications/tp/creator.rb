@@ -48,8 +48,8 @@ module PersonApplications
       end
 
       def store_legal_first_name
-        return if user.profile.legal_first_name.present?
-        user.profile.update(legal_first_name: user.first_name)
+        return if user.legal_first_name.present?
+        user.update(legal_first_name: user.first_name)
       end
 
       def valid_for_submission?
@@ -79,7 +79,7 @@ module PersonApplications
           citizenship: user.profile.citizenship,
           date_of_birth: user.profile.date_of_birth,
           email_address: user.email,
-          first_name: user.profile.legal_first_name || user.first_name,
+          first_name: user.legal_first_name || user.first_name,
           last_name: user.last_name,
           middle_name: nil,
           phone_number: user.phone_number,

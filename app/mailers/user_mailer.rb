@@ -42,12 +42,12 @@ class UserMailer < ApplicationMailer
     )
   end
 
-  def reset_password(pfm_user:)
-    @pfm_user = pfm_user
+  def reset_password(user:)
+    @user = user
 
     headers['X-MC-Tags'] = 'user-reset-password'
     mail(
-      to: pfm_user.email,
+      to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'You asked to reset your password.'
     )

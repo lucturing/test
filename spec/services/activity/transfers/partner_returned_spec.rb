@@ -35,7 +35,7 @@ RSpec.describe Activity::Transfers::PartnerReturned do
 
   let(:subject) { described_class.new(activity_event: event) }
 
-  before { shelby.pfm_user.update!(first_name: 'Shelby') }
+  before { shelby.update!(first_name: 'Shelby') }
 
   describe '#process' do
     context 'for a non recurring transfer' do

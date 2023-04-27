@@ -2,11 +2,11 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::RetryTransfer, :include_vault_client do
-  let(:user) { create(:user, :with_partner, :with_account) }
-  let(:partner) { user.partners.first }
-  let!(:account) do
-    user.accounts.first.tap { |a| a.update(last_available_balance: 200_00) }
+  let(:account) do
+    create(:account).tap { |a| a.update(last_available_balance: 200_00) }
   end
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let(:ctx) { { current_user: user } }
   let(:params) { { id: transfer_id } }
   let(:transfer_id) { transfer.id }

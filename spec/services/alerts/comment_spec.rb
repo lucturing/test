@@ -2,13 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_alert_state_modifer'
 
 RSpec.describe Alerts::Comment do
-  let_it_be(:user) do
-    create(
-      :user,
-      :with_partner,
-      pfm_user: create(:pfm_user, first_name: 'Dave')
-    )
-  end
+  let_it_be(:user) { create(:user, :with_partner, first_name: 'Dave') }
   let_it_be(:partner) { user.onboarding_partner }
   let_it_be(:conversation) { create(:conversation, subject: 'Family Goal') }
   let_it_be(:user_convo) do

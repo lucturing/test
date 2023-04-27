@@ -97,15 +97,41 @@ describe Mutations::InitiatePassPhone do
     end
 
     it 'creates and records all the necessary information for a clean pass the phone' do
+      expect(Heimdall::User).to receive(:find_by_email).and_return(
+        OpenStruct.new(data: OpenStruct.new)
+      )
+      temp_pass = SecureRandom.hex
+      allow_any_instance_of(Invitations::PassDeviceInitiator).to receive(
+        :temp_pass
+      ).and_return(temp_pass)
+      expect(Heimdall::User).to receive(:create)
+        .with(
+          data: {
+            preferred_first_name: tmp_user.first_name,
+            last_name: tmp_user.last_name,
+            email: tmp_user.email,
+            phone_number: tmp_user.phone_number,
+            password: temp_pass
+          }
+        )
+        .and_return(
+          OpenStruct.new(
+            data:
+              OpenStruct.new(
+                id: SecureRandom.uuid,
+                preferred_first_name: tmp_user.first_name,
+                last_name: tmp_user.last_name,
+                email: tmp_user.email,
+                phone_number: tmp_user.phone_number
+              )
+          )
+        )
       resp = resolve
       expect(resolve.partner).to be_a User
       expect(resolve.partner.email).to eq tmp_user.email
       expect(resolve.errors).to eq []
       expect(resolve.temp_pass).to_not eq nil
       expect(resolve.existing_pfm).to_not eq nil
-      expect(
-        resolve.partner.pfm_user.valid_password?(resolve.temp_pass)
-      ).to eq true
       expect(user.reload.onboarding_partner).to eq resolve.partner
       expect(user.invitations.first.claimed?).to eq true
     end

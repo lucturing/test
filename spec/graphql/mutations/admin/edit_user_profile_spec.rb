@@ -25,13 +25,9 @@ describe Mutations::Admin::EditUserProfile do
     end
 
     context 'with an authenticated admin' do
-      context 'updating the pfm_user' do
-        let!(:a_different_pfm_user) do
-          create(
-            :pfm_user,
-            phone_number: '3459876542',
-            email: 'notmyemail@aol.com'
-          )
+      context 'updating the user' do
+        let!(:a_different_user) do
+          create(:user, phone_number: '3459876542', email: 'notmyemail@aol.com')
         end
 
         it 'records a system log' do
@@ -131,27 +127,27 @@ describe Mutations::Admin::EditUserProfile do
           end
         end
 
-        it 'wont update pfm_user attributes without a note' do
-          user.pfm_user.update(first_name: 'bob')
+        it 'wont update user attributes without a note' do
+          user.update(first_name: 'bob')
           subject.resolve(id: user.id, first_name: 'john')
-          expect(user.pfm_user.reload.first_name).to eq 'bob'
+          expect(user.reload.first_name).to eq 'bob'
         end
 
-        it 'updates pfm_user attributes with a note' do
+        it 'updates user attributes with a note' do
           subject.resolve(id: user.id, note: 'im a note', first_name: 'john')
-          expect(user.pfm_user.reload.first_name).to eq 'john'
+          expect(user.reload.first_name).to eq 'john'
         end
 
         it 'wont update if values are empty strings' do
-          user.pfm_user.update(first_name: 'bob')
+          user.update(first_name: 'bob')
           subject.resolve(id: user.id, note: 'im a note', first_name: '')
-          expect(user.pfm_user.reload.first_name).to eq 'bob'
+          expect(user.reload.first_name).to eq 'bob'
         end
 
         it 'wont update nil values' do
-          user.pfm_user.update(first_name: 'bob')
+          user.update(first_name: 'bob')
           subject.resolve(id: user.id, note: 'im a note', first_name: nil)
-          expect(user.pfm_user.reload.first_name).to eq 'bob'
+          expect(user.reload.first_name).to eq 'bob'
         end
 
         it 'wont update and returns an error if a phone number is already in use' do
@@ -168,7 +164,7 @@ describe Mutations::Admin::EditUserProfile do
                  message: 'That phone number is already in use.'
                ]
              )
-          expect(user.pfm_user.reload.phone_number).to_not eq '3459876542'
+          expect(user.reload.phone_number).to_not eq '3459876542'
         end
 
         it 'wont update and returns an error if an email is already in use' do
@@ -185,7 +181,7 @@ describe Mutations::Admin::EditUserProfile do
                  message: 'That email address is already in use.'
                ]
              )
-          expect(user.pfm_user.reload.email).to_not eq 'notmyemail@aol.com'
+          expect(user.reload.email).to_not eq 'notmyemail@aol.com'
         end
 
         context 'updating SSN' do
@@ -226,7 +222,7 @@ describe Mutations::Admin::EditUserProfile do
           end
         end
 
-        context 'updating pfm_user and profile' do
+        context 'updating user and profile' do
           it 'updates the corresponding fields' do
             subject.resolve(
               id: user.id,
@@ -234,8 +230,8 @@ describe Mutations::Admin::EditUserProfile do
               first_name: 'vinny',
               legal_first_name: 'vincent'
             )
-            expect(user.pfm_user.reload.first_name).to eq 'vinny'
-            expect(user.profile.reload.legal_first_name).to eq 'vincent'
+            expect(user.reload.first_name).to eq 'vinny'
+            expect(user.legal_first_name).to eq 'vincent'
           end
         end
       end

@@ -2,12 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Activity::Conversations::NewComment do
   let!(:user) do
-    create(
-      :user,
-      :with_partner,
-      :with_account,
-      pfm_user: create(:pfm_user, first_name: 'Dave')
-    )
+    create(:user, :with_partner, :with_account, first_name: 'Dave')
   end
   let!(:partner) { user.onboarding_partner }
   let!(:conversation) { create(:conversation, subject: 'Family Goal') }

@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Engagement::UserCalculator do
-  let_it_be(:user) { create :user, :with_partner, :with_account }
-  let_it_be(:account) { user.accounts.first }
-  let_it_be(:partner) { user.partners.first }
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
   let_it_be(:user_card) { create :card, user: user, account: account }
   let_it_be(:partner_card) { create :card, user: partner, account: account }
 

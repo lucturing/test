@@ -25,9 +25,5 @@ module Types
           null: true,
           description:
             'The first name of the partner associated with this email'
-    field :beta_listed,
-          Boolean,
-          null: true,
-          description: 'If the email is allowed past our waitlist check'
   end
 end

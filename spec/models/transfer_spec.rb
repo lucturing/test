@@ -730,7 +730,7 @@ RSpec.describe Transfer, type: :model do
     end
 
     context 'with three team members' do
-      let!(:spiderman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:spiderman) { create(:user) }
       let!(:ownership) do
         create(:account_ownership, account: account, user: spiderman)
       end
@@ -747,11 +747,11 @@ RSpec.describe Transfer, type: :model do
     end
 
     context 'with four team members' do
-      let!(:spiderman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:spiderman) { create(:user) }
       let!(:ownership) do
         create(:account_ownership, account: account, user: spiderman)
       end
-      let!(:batman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:batman) { create(:user) }
       let!(:ownership_dos) do
         create(:account_ownership, account: account, user: batman)
       end

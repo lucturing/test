@@ -18,8 +18,8 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(date_of_birth:, ssn_token:, universal_id:)
-      pfm_user = PfmUser.find_by(universal_id: universal_id)
-      unless pfm_user.present?
+      user = User.find_by(identity_id: universal_id)
+      unless user.present?
         return(
           OpenStruct.new(
             user: nil,
@@ -34,26 +34,8 @@ module Mutations
         )
       end
 
-      user = pfm_user&.user
-
-      unless user.profile.present?
-        return(
-          OpenStruct.new(
-            user: nil,
-            email: nil,
-            temp_pass: nil,
-            login_unlocks_at: nil,
-            login_locked: nil,
-            remaining_login_attempts: nil,
-            errors: [error_response('profile', 'not found')],
-            auth_token: nil
-          )
-        )
-      end
-
       unless user.profile.ssn_token == ssn_token
         #immediately release the ssn token from strac if it is incorrect
-
         # keep the error ambigious enough to prevent reverse engineering of the ssn
         return(
           OpenStruct.new(
@@ -68,32 +50,45 @@ module Mutations
         )
       end
 
-      if user.profile.date_of_birth == date_of_birth
-        temp_pass = SecureRandom.hex
-        pfm_user.update(password: temp_pass)
+      temp_pass = SecureRandom.hex
 
-        OpenStruct.new(
-          user: user,
-          email: pfm_user.email,
-          temp_pass: temp_pass,
-          login_unlocks_at: user&.login_unlocks_at,
-          login_locked: user&.login_locked?,
-          remaining_login_attempts: user&.remaining_login_attempts,
-          errors: [],
-          auth_token: pfm_user.auth_token
-        )
-      else
-        OpenStruct.new(
-          user: nil,
-          email: nil,
-          temp_pass: nil,
-          login_unlocks_at: nil,
-          login_locked: nil,
-          remaining_login_attempts: nil,
-          errors: [error_response('credentials', 'are not valid')],
-          auth_token: nil
-        )
+      if user.profile.date_of_birth == date_of_birth
+        response =
+          Heimdall::User.update(
+            id: user.identity_id,
+            data: {
+              password: temp_pass
+            }
+          )
+
+        if response&.data&.id
+          return(
+            OpenStruct.new(
+              user: user,
+              email: user.email,
+              temp_pass: temp_pass,
+              login_unlocks_at: user&.login_unlocks_at,
+              login_locked: user&.login_locked?,
+              remaining_login_attempts: user&.remaining_login_attempts,
+              errors: [],
+              auth_token: user.auth_token
+            )
+          )
+        end
       end
+      error
+    end
+    def error
+      OpenStruct.new(
+        user: nil,
+        email: nil,
+        temp_pass: nil,
+        login_unlocks_at: nil,
+        login_locked: nil,
+        remaining_login_attempts: nil,
+        errors: [error_response('credentials', 'are not valid')],
+        auth_token: nil
+      )
     end
   end
 end

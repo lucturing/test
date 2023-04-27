@@ -7,7 +7,7 @@ module Fake
         def next_email
           base = "#{email_prefix}+#{Date.today.strftime('%m%d%y')}"
           seq = base
-          match = PfmUser.find_by(email: "#{seq}@askzeta.com")
+          match = User.find_by(email: "#{seq}@askzeta.com")
           to_return = seq
           i = 0
           while match.present?
@@ -21,7 +21,7 @@ module Fake
 
             modifier = ('a'..'z').to_a[i]
             to_return = seq + modifier
-            match = PfmUser.find_by(email: "#{to_return}@askzeta.com")
+            match = User.find_by(email: "#{to_return}@askzeta.com")
             i += 1
           end
           "#{to_return}@askzeta.com"
@@ -30,18 +30,32 @@ module Fake
         def create_user(primary: false)
           User.transaction do
             info = get_fake_user_info
-            pfm_user = create_new_pfm_user(info)
+            identity =
+              Heimdall::User.create(
+                data: {
+                  email: info.email,
+                  phone_number: info.phone_number,
+                  preferred_first_name: info.first_name,
+                  legal_first_name: info.first_name,
+                  last_name: info.last_name,
+                  password: DEFAULT_PASSWORD
+                }
+              ).data
             user =
               User
                 .create!(
-                  pfm_user: pfm_user,
+                  email: info.email,
+                  first_name: info.first_name,
+                  legal_first_name: info.first_name,
+                  phone_number: info.phone_number,
+                  last_name: info.last_name,
                   completed_onboarding_at: Time.current,
-                  user_type: primary ? 'primary' : 'partner'
+                  user_type: primary ? 'primary' : 'partner',
+                  identity_id: identity.id
                 )
                 .tap do |u|
                   ssn = Faker::IDNumber.valid.gsub(/^./, '1').gsub('-', '')
                   u.profile.update!(
-                    legal_first_name: info.first_name,
                     ssn_token: TokenId::Ssn.tokenize(ssn).id,
                     ssn_last_4: ssn.last(4),
                     date_of_birth: 18.years.ago - 1.day,
@@ -83,16 +97,6 @@ module Fake
             city: address.city,
             state: address.state,
             zipcode: address.zipcode
-          )
-        end
-
-        def create_new_pfm_user(info = get_fake_user_info)
-          PfmUser.create!(
-            email: info.email,
-            password: DEFAULT_PASSWORD,
-            first_name: info.first_name,
-            phone_number: info.phone_number,
-            last_name: info.last_name
           )
         end
 

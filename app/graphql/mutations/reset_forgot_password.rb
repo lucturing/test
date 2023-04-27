@@ -4,15 +4,17 @@ module Mutations
     argument :email, String, required: true, description: 'Email of the account'
     argument :password,
              String,
-             required: true, description: 'The existing password on the account'
+             required: true,
+             description: 'The existing password on the account'
     argument :new_password,
              String,
-             required: true, description: 'The new password for the account'
+             required: true,
+             description: 'The new password for the account'
 
     field :status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(email:, password:, new_password:, for_partner: false)
+    def resolve(email:, password:, new_password:)
       unless email.present?
         return(
           OpenStruct.new(
@@ -38,8 +40,8 @@ module Mutations
         )
       end
 
-      pfm_user = PfmUser.find_by(email: email)
-      unless pfm_user
+      user = User.find_by(email: email)
+      unless user
         return(
           OpenStruct.new(
             status: 'error',
@@ -48,11 +50,13 @@ module Mutations
         )
       end
 
-      unless pfm_user.valid_password?(password)
+      unless user.valid_password?(password)
         log_event(
           name: 'forgot-password-failed',
           source: 'Mutations::ResetForgotPassword',
-          data: { errors: [error_response('password', 'is incorrect')] }
+          data: {
+            errors: [error_response('password', 'is incorrect')]
+          }
         )
         return(
           OpenStruct.new(
@@ -62,19 +66,24 @@ module Mutations
         )
       end
 
-      if pfm_user.update(password: new_password)
+      if user.update_password(new_password)
         log_event(
           name: 'forgot-password-updated',
           source: 'Mutations::ResetForgotPassword'
         )
+        user.reset_login_failures
         return OpenStruct.new(status: 'ok', errors: [])
       else
         log_event(
           name: 'forgot-password-failed',
-          source: 'Mutations::ResetForgotPassword',
-          data: { errors: [model_errors(pfm_user)] }
+          source: 'Mutations::ResetForgotPassword'
         )
-        return OpenStruct.new(status: 'error', errors: model_errors(pfm_user))
+        return(
+          OpenStruct.new(
+            status: 'error',
+            errors: [error_response('password', 'could not be updated')]
+          )
+        )
       end
     end
   end

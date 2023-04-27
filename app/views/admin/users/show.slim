@@ -24,22 +24,6 @@
             td= @user.name
             td= @user.email
             td= admin_time(@user.created_at)
-  .col.card
-    .table-responsive
-      h3 PFM User
-      table.table.table-bordered.table-hover
-        thead.thead-dark
-          tr
-            th ID
-            th Created
-            th Updated
-            th Actions
-        tbody
-          tr
-            td= @user.pfm_user&.id
-            td= admin_time(@user.pfm_user&.created_at)
-            td= admin_time(@user.pfm_user&.updated_at)
-            td= link_to 'View', route_to_pfm("/admin/users/#{@user.pfm_user&.id}"), target: "_blank"
 .row
   .col.card.mb-4
     h3 Accounts

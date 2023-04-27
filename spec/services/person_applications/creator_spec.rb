@@ -10,9 +10,9 @@ RSpec.describe PersonApplications::Creator, :include_vault_client do
 
   describe '#process' do
     it 'ensures the legal name is captured on the user profile' do
-      expect(profile.legal_first_name).to eq nil
+      expect(user.legal_first_name).to eq nil
       subject.process
-      expect(profile.reload.legal_first_name).to eq user.first_name
+      expect(user.reload.legal_first_name).to eq user.first_name
     end
 
     it 'creates the user a new person application' do

@@ -30,23 +30,15 @@ module Users
         users = ::User.where(id: search_criteria)
       else
         search_param = "%#{search_criteria}%"
-        pfm_user_ids =
-          PfmUser
-            .where(
-              "email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ? or first_name || ' ' || last_name ILIKE ?",
-              search_param,
-              search_param,
-              search_param,
-              search_param
-            )
-            .pluck(:id)
-
-        user_ids =
-          Profile
-            .where('legal_first_name ILIKE ?', search_param)
-            .pluck(:user_id)
         users =
-          ::User.where(pfm_user_id: pfm_user_ids).or(::User.where(id: user_ids))
+          User.where(
+            "email ILIKE ? OR first_name ILIKE ? OR legal_first_name ILIKE ? OR last_name ILIKE ? OR first_name || ' ' || last_name ILIKE ?",
+            search_param,
+            search_param,
+            search_param,
+            search_param,
+            search_param
+          )
       end
     end
   end

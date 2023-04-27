@@ -1,8 +1,7 @@
 require 'rails_helper'
 
 describe Mutations::EditPassword do
-  let(:pfm_user) { create(:pfm_user, password: 'P@ssw0rd') }
-  let!(:user) { create(:user, pfm_user: pfm_user) }
+  let!(:user) { create(:user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -40,36 +39,35 @@ describe Mutations::EditPassword do
     end
 
     it 'updates the user password if valid and returns the correct response' do
-      expect(pfm_user.valid_password?('P@ssw0rd')).to eq true
+      expect(user).to receive(:valid_password?).and_return true
+      expect(user).to receive(:update_password).with(
+        'P@ssw0rd1'
+      ).and_return true
       expect(
         subject.resolve(password: 'P@ssw0rd', new_password: 'P@ssw0rd1')
       ).to eq OpenStruct.new(status: 'ok', errors: [])
-      expect(pfm_user.valid_password?('P@ssw0rd')).to eq false
-      expect(pfm_user.valid_password?('P@ssw0rd1')).to eq true
     end
 
     it 'doesnt update the password and returns an error response if not valid' do
-      existing = pfm_user.encrypted_password
+      expect(user).to receive(:valid_password?).and_return false
+      expect(user).to_not receive(:update_password)
       expect(
         subject.resolve(password: 'P@ssw0rd', new_password: 'bleh')
       ).to eq OpenStruct.new(
            status: 'error',
-           errors: [
-             {
-               path: %w[attributes password],
-               message: 'is too short (minimum is 6 characters)'
-             }
-           ]
+           errors: [{ path: %w[attributes password], message: 'is incorrect' }]
          )
-      expect(pfm_user.reload.encrypted_password).to eq existing
     end
 
-    it 'doesnt send the user profile changed mailer if the user has no account' do
+    it 'doesnt send the user profile changed mailer if the password isnt updated' do
+      expect(user).to receive(:valid_password?).and_return false
       expect(UserMailer).to_not receive(:profile_changed)
       subject.resolve(password: 'P@ssw0rd', new_password: 'P@ssw0rd1')
     end
 
-    it 'sends the user profile changed mailer if the user has an account' do
+    it 'sends the user profile changed mailer if the password is updated' do
+      expect(user).to receive(:valid_password?).and_return true
+      expect(user).to receive(:update_password).and_return true
       account = create(:account)
       account.account_ownerships.destroy
       Accounts::OwnerAssigner.new(

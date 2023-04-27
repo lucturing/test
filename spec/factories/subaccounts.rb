@@ -49,9 +49,7 @@ FactoryBot.define do
     after(:build) do |g|
       g.update(account: g.creator.main_account) if g.account.blank?
       unless g.account.blank? || g.account.user_ids.present?
-        g.account.update(
-          users: [g.creator, create(:user, pfm_user: create(:pfm_user))]
-        )
+        g.account.update(users: [g.creator, create(:user)])
       end
     end
 

@@ -2,13 +2,9 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::Approved do
-  let!(:user) do
-    create(:user, pfm_user: create(:pfm_user, first_name: 'Brian'))
-  end
+  let!(:user) { create(:user, first_name: 'Brian') }
 
-  let!(:partner) do
-    create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
-  end
+  let!(:partner) { create(:user, first_name: 'Dave') }
 
   let!(:account) do
     create(

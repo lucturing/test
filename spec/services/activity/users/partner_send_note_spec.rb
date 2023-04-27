@@ -3,15 +3,11 @@ require 'support/shared_examples/an_activity'
 include ApplicationHelper
 
 RSpec.describe Activity::Users::PartnerSendNote do
-  let(:user) do
-    create(:user, pfm_user: create(:pfm_user, first_name: "O'brien"))
-  end
-  let(:partner) do
-    create(:user, pfm_user: create(:pfm_user, first_name: 'Gerald'))
-  end
+  let(:user) { create(:user, first_name: "O'brien") }
+  let(:partner) { create(:user, first_name: 'Gerald') }
 
-  let!(:third_partner) { create(:user, pfm_user: create(:pfm_user)) }
-  let!(:fourth_partner) { create(:user, pfm_user: create(:pfm_user)) }
+  let!(:third_partner) { create(:user) }
+  let!(:fourth_partner) { create(:user) }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
 
   let!(:account) do

@@ -35,7 +35,7 @@ module Counterparties
             string_in_set_score(
               [
                 user.first_name.to_s.downcase.strip,
-                user.profile.legal_first_name.to_s.downcase.strip
+                user.legal_first_name.to_s.downcase.strip
               ],
               names
             )

@@ -15,7 +15,7 @@ RSpec.describe Activity::PaySomeone::PartnerSent do
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  before { user.pfm_user.update(first_name: 'Ducky') }
+  before { user.update(first_name: 'Ducky') }
 
   describe '#process' do
     context 'payment was sent via check' do

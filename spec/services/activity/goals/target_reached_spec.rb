@@ -90,7 +90,7 @@ RSpec.describe Activity::Goals::TargetReached do
 
   describe '#alert_body' do
     let(:title) { "Go Team #{user_team.name} go 🥳!" }
-    before { partner.pfm_user.update(first_name: 'Kevin') }
+    before { partner.update(first_name: 'Kevin') }
 
     context 'when the last ledger item wasnt from a transfer' do
       before { tx.update(transfer_id: nil) }

@@ -59,7 +59,6 @@ module Mutations
         )
       end
 
-      # correct User#partner usage
       if for_partner
         unless current_user.onboarding_partner
           log_event(
@@ -93,13 +92,8 @@ module Mutations
         end
       end
 
-      pfm_user =
-        if for_partner
-          current_user.onboarding_partner.pfm_user
-        else
-          current_user.pfm_user
-        end
-      unless pfm_user.valid_password?(password)
+      user = for_partner ? current_user.onboarding_partner : current_user
+      unless user.valid_password?(password)
         log_event(
           name: 'password-update-failed',
           source: 'Mutations::EditPassword',
@@ -115,7 +109,7 @@ module Mutations
         )
       end
 
-      if pfm_user.update(password: new_password)
+      if user.update_password(new_password)
         unless for_partner || current_user.accounts.empty?
           UserMailer.profile_changed(user: current_user, fields: %w[password])
             .deliver
@@ -130,12 +124,14 @@ module Mutations
       else
         log_event(
           name: 'password-update-failed',
-          source: 'Mutations::EditPassword',
-          data: {
-            errors: model_errors(pfm_user)
-          }
+          source: 'Mutations::EditPassword'
         )
-        return OpenStruct.new(status: 'error', errors: model_errors(pfm_user))
+        return(
+          OpenStruct.new(
+            status: 'error',
+            errors: [error_response('password', 'could not be updated')]
+          )
+        )
       end
     end
   end

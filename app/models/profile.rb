@@ -5,13 +5,13 @@
 #  id                          :bigint           not null, primary key
 #  address_updated_at          :datetime
 #  anniversary                 :date
-#  citizenship                 :string
+#  citizenship                 :string           default("US"), not null
 #  city                        :string
 #  date_of_birth               :date
 #  dec_2021_attestation_at     :datetime
+#  deprecated_legal_first_name :string
 #  individual_annual_income    :string
 #  june_2022_attested_at       :datetime
-#  legal_first_name            :string
 #  mailing_city                :string
 #  mailing_state               :string
 #  mailing_street_address_1    :string
@@ -41,37 +41,25 @@
 #
 
 class Profile < ApplicationRecord
-  MAX_NAME_LENGTH = Users::NameValidator::MAX_NAME_LENGTH
   MAX_CITY_LENGTH = 18
   MAX_STREET_LENGTH = 35
   MAX_EMAIL_LENGTH = 50
 
-  # encrypt_with_public_key :ssn, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
   belongs_to :user
-  has_many :decryption_logs, as: :source
   has_one :avatar,
           -> { where(deleted_at: nil) },
           class_name: 'Asset',
           as: :parent
 
   validates_presence_of :user_id
-  has_paper_trail ignore: %i[
-                    created_at
-                    updated_at
-                    ssn
-                    ssn_iv
-                    ssn_key
-                    anniversary
-                    dec_2021_attestation_at
-                    rdc_jac_2022_attestation_at
-                  ]
 
-  before_create :set_default_citizenship
   after_update :release_last_ssn, if: :saved_change_to_ssn_token?
   after_save :run_account_feature_enabler,
              if: :saved_change_to_dec_2021_attestation_at?
   after_save :update_address_timestamp, if: :saved_change_to_address_fields?
   before_save :check_date_of_birth, if: :will_save_change_to_date_of_birth?
+
+  delegate :legal_first_name, to: :user
 
   validates :city,
             length: {
@@ -86,10 +74,6 @@ class Profile < ApplicationRecord
             },
             allow_blank: true,
             allow_nil: true
-
-  def set_default_citizenship
-    self.citizenship = 'US'
-  end
 
   def editable?
     if user.accounts.not_closed.blank? && user.person_applications.present?
@@ -158,47 +142,12 @@ class Profile < ApplicationRecord
     saved_change_to_address? || saved_change_to_mailing_address?
   end
 
-  def decrypted_ssn(decrypter:, reason: nil)
-    log =
-      DecryptionLog.new(
-        decrypter: decrypter,
-        source: self,
-        field: 'ssn',
-        notes: reason
-      )
-    if decryption_authorized(decrypter)
-      log.result = 'authorized'
-      log.save
-      ssn.decrypt(ENV.fetch('SEC_PASS_1'))
-    else
-      log.result = 'unauthorized'
-      log.save
-      raise UnauthorizedDecryptionAttempt.new(
-              "#{decrypter.class} ##{
-                decrypter.id
-              } cannot decrypt 'ssn' on Profile ##{id}"
-            )
-    end
-  end
-
-  def decryption_authorized(decrypter)
-    if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
-      return true
-    end
-    decrypter.id == user_id
-  end
-
-  def scrub_sensitive_data
-    self[:ssn] = nil # needed to get around strongbox nil protections
-    update(ssn_key: nil, ssn_iv: nil)
-  end
-
   def release_last_ssn
     return if ssn_token_before_last_save.blank?
 
     TokenId::Ssn.delete_idempotency(
       token: ssn_token_before_last_save,
-      idempotency_key: user.universal_id
+      idempotency_key: user.identity_id
     )
 
     SystemLog.create(
@@ -230,7 +179,7 @@ class Profile < ApplicationRecord
 
     TokenId::Ssn.delete_idempotency(
       token: ssn_token,
-      idempotency_key: user.universal_id
+      idempotency_key: user.identity_id
     )
     SystemLog.create(
       object: self,

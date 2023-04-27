@@ -4,14 +4,20 @@ RSpec.describe PushNotifications::RollupDeliveryJob, type: :job do
   include ActiveJob::TestHelper
 
   let(:push_rollup) { create(:push_rollup) }
-  subject(:job) { described_class.perform_later(push_rollup_id: push_rollup.id) }
+  subject(:job) do
+    described_class.perform_later(push_rollup_id: push_rollup.id)
+  end
+
+  before { allow_any_instance_of(User).to receive(:hive_subscribe) }
 
   it 'queues the job' do
     job
     expect(
-      ActiveJob::Base.queue_adapter.enqueued_jobs.select do |j|
-        j[:job] == PushNotifications::RollupDeliveryJob
-      end.count
+      ActiveJob::Base
+        .queue_adapter
+        .enqueued_jobs
+        .select { |j| j[:job] == PushNotifications::RollupDeliveryJob }
+        .count
     ).to eq 1
   end
 

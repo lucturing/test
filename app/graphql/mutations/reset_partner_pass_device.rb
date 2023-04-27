@@ -61,33 +61,12 @@ module Mutations
         )
       end
 
-      unless current_user.onboarding_partner.pfm_user.present?
-        return(
-          OpenStruct.new(
-            errors: [error_response('current_user', 'something went wrong')],
-            partner: nil,
-            temp_pass: nil,
-            existing_pfm: false
-          )
-        )
-      end
-
-      temp_pass = nil
-      existing_pfm =
-        current_user.onboarding_partner.pfm_user.env_initialized_on.present?
-      if !existing_pfm &&
-           current_user.onboarding_partner.onboarding_status ==
-             'pass-device-pre-password'
-        temp_pass = SecureRandom.hex
-        current_user.onboarding_partner.pfm_user.update(password: temp_pass)
-      end
+      temp_pass = SecureRandom.hex
+      current_user.onboarding_partner.update_password(temp_pass)
 
       AnalyticsEvent.create(
-        pfm_identity: current_user.onboarding_partner.reportable_identity,
+        user: current_user.onboarding_partner,
         name: 'reset-partner-pass-phone',
-        data: {
-          password_reset: temp_pass.present?
-        },
         source: 'ruby',
         target: 'mixpanel'
       )
@@ -96,7 +75,7 @@ module Mutations
         errors: [],
         partner: current_user.onboarding_partner,
         temp_pass: temp_pass,
-        existing_pfm: existing_pfm
+        existing_pfm: false
       )
     end
   end

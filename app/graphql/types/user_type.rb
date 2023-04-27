@@ -38,9 +38,6 @@ module Types
     end
     field :first_name, String, null: true
     field :legal_first_name, String, null: true
-    def legal_first_name
-      @object.profile&.legal_first_name
-    end
     field :global_id, String, null: true
 
     field :locked_at, GraphQL::Types::ISO8601DateTime, null: true
@@ -134,6 +131,10 @@ module Types
 
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
     field :universal_id, String, null: true
+    def universal_id
+      @object.identity_id
+    end
+
     field :active_product_tests, [Types::ProductTestAssignmentType], null: true
     field :tax_filings, [Types::TaxFilingType], null: true
     field :current_tax_filing, Types::TaxFilingType, null: true

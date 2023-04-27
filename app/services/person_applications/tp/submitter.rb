@@ -35,7 +35,7 @@ module PersonApplications
           )
         else
           person_application.update(submitted_at: Time.current)
-          @errors << "Received Treasury error: #{response.data.to_json}"
+          @errors << "Received Treasury error: #{response.data&.errors}"
           ErrorLog.create(
             data: {
               errors: errors,
@@ -44,7 +44,7 @@ module PersonApplications
             source: person_application,
             location: "#{self.class}#process",
             message:
-              "Encountered errors while submitting PersonApplication #{person_application.id}}"
+              "Encountered errors while submitting PersonApplication #{person_application.id}"
           )
         end
       end
@@ -74,7 +74,7 @@ module PersonApplications
           citizenship: user.profile.citizenship,
           date_of_birth: user.profile.date_of_birth,
           email_address: user.email,
-          first_name: user.profile.legal_first_name || user.first_name,
+          first_name: user.legal_first_name || user.first_name,
           last_name: user.last_name,
           middle_name: nil,
           phone_number: user.phone_number,

@@ -71,7 +71,10 @@ RSpec.describe PersonApplications::Tp::Submitter, :include_vault_client do
       end
 
       it 'does not submit the application' do
-        expect { subject.process }.to_not change { PersonApplication.count }
+        expect { subject.process }.to_not change(
+                        subject.person_application,
+                        :submitted_at
+                      )
       end
 
       it 'populates errors' do
@@ -92,11 +95,10 @@ RSpec.describe PersonApplications::Tp::Submitter, :include_vault_client do
         street_address_1: 'Meow St',
         zipcode: '10101'
       )
-    end
 
-    before do
-      expect(vault_client.person_application_api).to receive(:create)
-        .and_return(
+      expect(
+        subject.person_application.vault_client.person_application_api
+      ).to receive(:create).and_return(
         Vault::Responses::Generic.new(
           OpenStruct.new(
             status: 500,
@@ -107,15 +109,15 @@ RSpec.describe PersonApplications::Tp::Submitter, :include_vault_client do
     end
 
     it 'populates errors' do
-      expect { subject.process }.to raise_error(
-        Treasury::Errors::PersonApplicationError,
-        { errors: 'who can say really' }.to_s
-      )
+      subject.process
       expect(ErrorLog.last).to have_attributes(
-        data: ['Received Treasury error: {"errors":"who can say really"}'],
+        data: {
+          'errors' => ['Received Treasury error: who can say really'],
+          'response' => { table: { errors: 'who can say really' } }.to_json
+        },
         location: "#{described_class}#process",
         message:
-          "Encountered errors while submitting PersonApplication for User ##{user.id}"
+          "Encountered errors while submitting PersonApplication #{pa.id}"
       )
     end
   end

@@ -51,11 +51,9 @@ RSpec.describe Kyc::Processor do
       end
 
       it 'marks the related person application as awaiting documentation' do
-        expect { subject.process }.to change {
-            person_app.awaiting_documentation
-          }
-          .from(false)
-          .to(true)
+        expect(person_app.awaiting_documentation).to eq false
+        subject.process
+        expect(person_app.reload.awaiting_documentation).to eq true
       end
 
       it 'enqueues the notifier job' do

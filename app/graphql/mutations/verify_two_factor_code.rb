@@ -84,7 +84,7 @@ module Mutations
           return(
             OpenStruct.new(
               user: user,
-              token: user.pfm_user.auth_token,
+              token: user.auth_token,
               expired: false,
               valid: true,
               login_unlocks_at: user.login_unlocks_at,

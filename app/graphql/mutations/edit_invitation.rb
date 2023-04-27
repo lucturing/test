@@ -89,9 +89,8 @@ module Mutations
 
         inv_exists =
           Invitation.where(email: email).where.not(id: invitation.id).exists?
-        user_exists =
-          User.where(pfm_user_id: PfmUser.where(email: email).pluck(:id))
-            .exists?
+        user_exists = User.exists?(email: email)
+
         if inv_exists || user_exists
           return(
             OpenStruct.new(

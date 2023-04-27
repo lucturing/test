@@ -47,29 +47,16 @@ module Resolvers
 
         if search.present?
           search_param = "%#{search}%"
-          pfm_user_ids =
-            PfmUser
-              .where(
-                'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ?',
+
+          user_ids =
+            users =
+              ::User.where(
+                'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ? OR legal_first_name ILIKE ?',
+                search_param,
                 search_param,
                 search_param,
                 search_param
               )
-              .pluck(:id)
-
-          unless pfm_user_ids.count > 0
-            return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
-          end
-
-          user_ids =
-            Profile
-              .where('legal_first_name ILIKE ?', search_param)
-              .pluck(:user_id)
-
-          users =
-            ::User
-              .where(pfm_user_id: pfm_user_ids)
-              .or(::User.where(id: user_ids))
 
           unless users.present?
             return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)

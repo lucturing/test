@@ -121,7 +121,6 @@ class FcmAdapter
 
   def log_analytics
     AnalyticsEvent.create(
-      reportable_identity_id: rollup.user.reportable_identity.id,
       name: 'push-notification-sent',
       user: rollup.user,
       data: {

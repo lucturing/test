@@ -87,7 +87,7 @@ RSpec.describe AccountApplications::Creator, :include_vault_client do
           skip_notifications: false,
           account_type: 'joint',
           team_id: nil,
-          kyc_model: 'tp_alloy'
+          kyc_model: ENV['JOINT_KYC_MODEL']
         )
       end
     end
@@ -103,7 +103,7 @@ RSpec.describe AccountApplications::Creator, :include_vault_client do
           skip_notifications: false,
           account_type: 'individual',
           team_id: nil,
-          kyc_model: 'tp_alloy'
+          kyc_model: ENV['IND_KYC_MODEL']
         )
       end
     end

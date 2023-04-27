@@ -7,8 +7,8 @@ RSpec.describe Activity::Goals::MilestoneReached do
   let!(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:third_partner) { create(:user, pfm_user: create(:pfm_user)) }
-  let!(:fourth_partner) { create(:user, pfm_user: create(:pfm_user)) }
+  let!(:third_partner) { create(:user) }
+  let!(:fourth_partner) { create(:user) }
 
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let!(:goal) do
@@ -68,7 +68,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
   describe '#process' do
     context 'no partner first name' do
       before do
-        partner.pfm_user.update(first_name: nil)
+        partner.update(first_name: nil)
         account.update(account_type: 'individual')
       end
       let(:title) { "You're killing those goals!👏🏽" }
@@ -82,7 +82,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
     end
 
     context 'partner has a first name' do
-      before { partner.pfm_user.update(first_name: 'Porkchop') }
+      before { partner.update(first_name: 'Porkchop') }
       let(:title) { joint_push_title }
       let(:body) { subject.alert_body }
 
@@ -137,7 +137,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
 
   describe '#alert_body' do
     let(:title) { joint_push_title }
-    before { partner.pfm_user.update(first_name: 'Kevin') }
+    before { partner.update(first_name: 'Kevin') }
 
     context 'when the last ledger item wasnt from a transfer' do
       before { tx.update(transfer_id: nil) }

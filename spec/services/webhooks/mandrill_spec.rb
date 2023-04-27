@@ -79,7 +79,6 @@ RSpec.describe Webhooks::Mandrill do
         expect(ae.name).to eq 'email-open'
         expect(ae.target).to eq 'mixpanel'
         expect(ae.source).to eq 'email'
-        expect(ae.pfm_identity).to eq user.reportable_identity
         expect(ae.data).to eq (
              {
                'name' => 'invite-partner',
@@ -117,7 +116,6 @@ RSpec.describe Webhooks::Mandrill do
       expect(ae.name).to eq 'email-click'
       expect(ae.target).to eq 'mixpanel'
       expect(ae.source).to eq 'email'
-      expect(ae.pfm_identity).to eq user.reportable_identity
       expect(ae.data).to eq (
            {
              'name' => 'invite-partner',
@@ -155,7 +153,6 @@ RSpec.describe Webhooks::Mandrill do
       expect(ae.name).to eq 'email-received'
       expect(ae.target).to eq 'mixpanel'
       expect(ae.source).to eq 'email'
-      expect(ae.pfm_identity).to eq user.reportable_identity
       expect(ae.data).to eq (
            {
              'name' => 'invite-partner',

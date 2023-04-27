@@ -98,7 +98,7 @@ RSpec.describe Namers::Transfer do
       end
 
       it 'uses the correct possessive' do
-        user.pfm_user.update(first_name: 'Jess')
+        user.update(first_name: 'Jess')
         expect(
           subject.description
         ).to eq "Jess' monthly transfer from Bank to Available to Spend"
@@ -153,7 +153,7 @@ RSpec.describe Namers::Transfer do
           end
 
           it 'uses the correct possessive' do
-            user.pfm_user.update(first_name: 'Jess')
+            user.update(first_name: 'Jess')
             expect(
               subject.description
             ).to eq "Jess' monthly transfer from #{user.first_name&.possessive} Zeta account"
@@ -182,7 +182,7 @@ RSpec.describe Namers::Transfer do
           end
 
           it 'uses the correct possessive' do
-            user.pfm_user.update(first_name: 'Jess')
+            user.update(first_name: 'Jess')
             expect(
               subject.description
             ).to eq "Jess' monthly transfer to #{account.owner_first_names.possessive} Zeta account"
@@ -216,7 +216,7 @@ RSpec.describe Namers::Transfer do
           end
 
           it 'uses the correct possessive' do
-            user.pfm_user.update(first_name: 'Jess')
+            user.update(first_name: 'Jess')
             expect(
               subject.description
             ).to eq "Jess' monthly transfer from an external account (***9876)"
@@ -245,7 +245,7 @@ RSpec.describe Namers::Transfer do
           end
 
           it 'uses the correct possessive' do
-            user.pfm_user.update(first_name: 'Jess')
+            user.update(first_name: 'Jess')
             expect(
               subject.description
             ).to eq "Jess' monthly transfer to an external account (***1234)"

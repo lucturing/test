@@ -16,34 +16,35 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(code:)
-      pfm_user = PfmUser.find_by(reset_password_token: code)
-      user = pfm_user&.user
+      return invalid_response unless code.present?
+      user = User.find_by(reset_password_code: code)
+      return invalid_response unless user
 
-      if pfm_user
-        temp_pass = SecureRandom.hex
-        pfm_user.update(password: temp_pass)
-        OpenStruct.new(
-          user: user,
-          email: pfm_user.email,
-          temp_pass: temp_pass,
-          login_unlocks_at: user&.login_unlocks_at,
-          login_locked: user&.login_locked?,
-          remaining_login_attempts: user&.remaining_login_attempts,
-          errors: [],
-          auth_token: pfm_user.auth_token
-        )
-      else
-        OpenStruct.new(
-          user: nil,
-          email: nil,
-          temp_pass: nil,
-          login_unlocks_at: nil,
-          login_locked: nil,
-          remaining_login_attempts: nil,
-          errors: [error_response('code', 'is not valid')],
-          auth_token: nil
-        )
-      end
+      temp_pass = SecureRandom.hex
+      user.update_password(temp_pass)
+      OpenStruct.new(
+        user: user,
+        email: user.email,
+        temp_pass: temp_pass,
+        login_unlocks_at: user&.login_unlocks_at,
+        login_locked: user&.login_locked?,
+        remaining_login_attempts: user&.remaining_login_attempts,
+        errors: [],
+        auth_token: user.auth_token
+      )
+    end
+
+    def invalid_response
+      OpenStruct.new(
+        user: nil,
+        email: nil,
+        temp_pass: nil,
+        login_unlocks_at: nil,
+        login_locked: nil,
+        remaining_login_attempts: nil,
+        errors: [error_response('code', 'is not valid')],
+        auth_token: nil
+      )
     end
   end
 end

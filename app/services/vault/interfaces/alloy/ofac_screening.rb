@@ -21,7 +21,7 @@ module Vault
             data: {
               email_address: person_application.user.email,
               name_first:
-                person_application.user.profile.legal_first_name ||
+                person_application.user.legal_first_name ||
                   person_application.user.first_name,
               name_last: person_application.user.last_name,
               address_line_1: person_application.user.profile.street_address_1,

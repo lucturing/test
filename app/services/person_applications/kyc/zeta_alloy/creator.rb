@@ -40,7 +40,7 @@ module PersonApplications
           @params ||=
             {
               email_address: app.user.email,
-              name_first: user.profile.legal_first_name || user.first_name,
+              name_first: user.legal_first_name || user.first_name,
               name_last: user.last_name,
               address_line_1: person_application.user.profile.street_address_1,
               address_line_2: person_application.user.profile.street_address_2,

@@ -2,8 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Admin::Conversations do
-  let!(:pfm_user) { create(:pfm_user, email: 'bob@bob.bob') }
-  let!(:user) { create(:user, pfm_user: pfm_user) }
+  let!(:user) { create(:user, first_name: 'Bob') }
   let!(:user2) { create(:user) }
   let!(:admin) { create(:admin) }
   let(:ctx) { { current_admin: admin } }

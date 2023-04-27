@@ -5,33 +5,21 @@ describe Resolvers::Admin::Users do
   let(:admin) { create(:admin) }
   let!(:bob) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'Bob',
-               last_name: 'Bobberson',
-               email: 'bobs@email.com'
-             )
+           first_name: 'Bob',
+           last_name: 'Bobberson',
+           email: 'bobs@email.com'
   end
   let!(:carl) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'Carl',
-               last_name: 'Carlovski',
-               email: 'carl@aol.com'
-             )
+           first_name: 'Carl',
+           last_name: 'Carlovski',
+           email: 'carl@aol.com'
   end
   let!(:dave) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'Dave',
-               last_name: 'Davison',
-               email: 'dave@davids.on'
-             )
+           first_name: 'Dave',
+           last_name: 'Davison',
+           email: 'dave@davids.on'
   end
 
   let(:context) { { current_admin: admin } }

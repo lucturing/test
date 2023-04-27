@@ -14,21 +14,14 @@ module Conversations
     def search
       if search_criteria.include?('user:')
         criteria = strip_criteria('user')
-        user_ids =
-          ::PfmUser
-            .where(
-              'first_name ilike ? OR last_name ilike ? OR email ilike ?',
-              "%#{criteria}%",
-              "%#{criteria}%",
-              "%#{criteria}%"
-            )
-            .map(&:user)
-            .compact
-            .map(&:id)
-
-        convos
-          .joins(:user_conversations)
-          .where(user_conversations: { user_id: user_ids })
+        Conversation
+          .joins(:users)
+          .where(
+            'users.first_name ilike ? OR users.last_name ilike ? OR users.email ilike ?',
+            "%#{criteria}%",
+            "%#{criteria}%",
+            "%#{criteria}%"
+          )
       elsif search_criteria.include?('conversation:')
         criteria = strip_criteria('conversation')
 

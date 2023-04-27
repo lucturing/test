@@ -7,7 +7,7 @@ class Admin::UsersController < AdminController
   end
 
   def show
-    @user = User.where(id: params[:id]).includes(:pfm_user, :accounts).first
+    @user = User.where(id: params[:id]).includes(:accounts).first
     unless @user
       return redirect_to admin_users_path, alert: 'That user could not be found'
     end

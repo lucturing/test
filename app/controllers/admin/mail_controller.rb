@@ -200,8 +200,8 @@ class Admin::MailController < AdminController
         CardMailer.sent_reminder(user: user)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
-          pfm_user:
-            PfmUser.new(
+          user:
+            User.new(
               email: 'test@test.com',
               reset_password_token: rand(100_000..999_999)
             )
@@ -251,55 +251,39 @@ class Admin::MailController < AdminController
         CheckDepositMailer.pending(
           check_deposit:
             CheckDeposit.new(
-              creator: User.new(pfm_user: PfmUser.new(first_name: 'Smeagol')),
+              creator: User.new(first_name: 'Smeagol'),
               submitted_at: 1.day.ago,
               amount_in_cents: 123_45
             ),
-          user:
-            User.new(
-              pfm_user:
-                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
-            )
+          user: User.new(first_name: 'Admin', email: 'test@askzeta.com')
         )
       elsif params[:t] == 'check_deposit_returned'
         CheckDepositMailer.returned(
           check_deposit:
             CheckDeposit.new(
-              creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
+              creator: User.new(first_name: 'Admin'),
               submitted_at: 1.day.ago
             ),
-          user:
-            User.new(
-              pfm_user:
-                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
-            )
+          user: User.new(first_name: 'Admin', email: 'test@askzeta.com')
         )
       elsif params[:t] == 'check_deposit_submitted'
         CheckDepositMailer.submitted(
           check_deposit:
             CheckDeposit.new(
-              creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
+              creator: User.new(first_name: 'Admin'),
               submitted_at: 1.day.ago,
               amount_in_cents: 123_45
             ),
-          user:
-            User.new(
-              pfm_user:
-                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
-            )
+          user: User.new(first_name: 'Admin', email: 'test@askzeta.com')
         )
       elsif params[:t] == 'check_deposit_error'
         CheckDepositMailer.error(
           check_deposit:
             CheckDeposit.new(
-              creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
+              creator: User.new(first_name: 'Admin'),
               submitted_at: 1.day.ago
             ),
-          user:
-            User.new(
-              pfm_user:
-                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
-            )
+          user: User.new(first_name: 'Admin', email: 'test@askzeta.com')
         )
       elsif params[:t] == 'transfer_digest'
         user = User.kevin
@@ -309,17 +293,14 @@ class Admin::MailController < AdminController
             OpenStruct.new(user: user, transfers: Transfer.processed.sample(4))
         )
       elsif params[:t] == 'transfer_error'
-        user =
-          User.new(
-            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
-          )
+        user = User.new(first_name: 'Person', email: 'test@test.com')
         TransferMailer.error(
           user: user,
           transfer:
             OpenStruct.new(
               id: 1,
               from: Counterparty.new(name: 'Bob the Builder'),
-              creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+              creator: User.new(pffirst_name: 'Alice'),
               process_on: Date.current,
               frequency: 'onetime',
               amount_in_cents: 12_345,
@@ -334,7 +315,7 @@ class Admin::MailController < AdminController
             OpenStruct.new(
               id: 1,
               to: Counterparty.new(name: 'Bob the Builder'),
-              creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+              creator: User.new(first_name: 'Alice'),
               provider: Transfer::CHECK_ISSUE_KEY,
               check?: true,
               cleared_at: Time.current,
@@ -345,17 +326,14 @@ class Admin::MailController < AdminController
           admin_preview: true
         )
       elsif params[:t] == 'transfer_returned'
-        user =
-          User.new(
-            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
-          )
+        user = User.new(first_name: 'Person', email: 'test@test.com')
         TransferMailer.returned(
           user: user,
           transfer:
             OpenStruct.new(
               id: 1,
               to: Counterparty.new(name: 'Bob the Builder'),
-              creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+              creator: User.new(first_name: 'Alice'),
               provider: Transfer::CHECK_ISSUE_KEY,
               process_on: Date.current,
               frequency: 'onetime',
@@ -364,17 +342,14 @@ class Admin::MailController < AdminController
           admin_preview: true
         )
       elsif params[:t] == 'transfer_refunded'
-        user =
-          User.new(
-            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
-          )
+        user = User.new(first_name: 'Person', email: 'test@test.com')
         TransferMailer.refunded(
           user: user,
           transfer:
             OpenStruct.new(
               id: 1,
               to: Counterparty.new(name: 'Bob the Builder'),
-              creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+              creator: User.new(first_name: 'Alice'),
               check?: true,
               process_on: Date.current,
               frequency: 'onetime',
@@ -397,7 +372,7 @@ class Admin::MailController < AdminController
               .first ||
               OpenStruct.new(
                 to: Counterparty.new(name: 'Bob the Builder'),
-                creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+                creator: User.new(first_name: 'Alice'),
                 amount_in_cents: 12_345
               ),
           admin_preview: true
@@ -410,7 +385,7 @@ class Admin::MailController < AdminController
               creator:
                 OpenStruct.new(
                   name: 'Alice Jennings',
-                  pfm_user: OpenStruct.new(email: ''),
+                  email: '',
                   partner: OpenStruct.new(name: 'Daniel Wyatt')
                 ),
               amount_in_cents: 12_345

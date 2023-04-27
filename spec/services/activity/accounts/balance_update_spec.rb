@@ -42,7 +42,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  before { user.update(pfm_user: create(:pfm_user, first_name: 'Simon')) }
+  before { user.update(first_name: 'Simon') }
 
   describe 'constants' do
     it 'has the correct value for EVENT' do

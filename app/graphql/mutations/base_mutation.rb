@@ -39,14 +39,12 @@ module Mutations
     end
 
     def log_event(name:, data: {}, target: 'system', source: 'graphql')
-      return false unless current_user && current_user.reportable_identity
       AnalyticsEvent.create(
         name: name,
         data: data,
         ip_address: request_ip,
         target: target,
         source: source,
-        pfm_identity: current_user.reportable_identity,
         user: current_user
       )
     end

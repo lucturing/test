@@ -465,8 +465,8 @@ RSpec.describe Counterparty, type: :model do
     end
 
     it 'returns the pfm institution logo if present' do
-      cp.pfm_institution =
-        PfmInstitution.new(name: 'bleh', logo_base64: 'heee heeee')
+      cp.plaid_institution =
+        PlaidInstitution.new(name: 'bleh', logo_base64: 'heee heeee')
       expect(cp.logo_base64).to eq 'heee heeee'
     end
   end
@@ -477,8 +477,8 @@ RSpec.describe Counterparty, type: :model do
     end
 
     it 'returns the pfm institution logo if present' do
-      cp.pfm_institution =
-        PfmInstitution.new(name: 'bleh', primary_color: '#333333')
+      cp.plaid_institution =
+        PlaidInstitution.new(name: 'bleh', primary_color: '#333333')
       expect(cp.brand_color).to eq '#333333'
     end
   end

@@ -1,25 +1,22 @@
 require 'rails_helper'
 
 RSpec.describe Conversations::Finder do
-  let!(:pfm_user) do
+  let!(:user) do
     create(
-      :pfm_user,
+      :user,
       first_name: 'robert',
       last_name: 'california',
       email: 'bob@bob.bob'
     )
   end
-
-  let!(:a_second_pfm_user) do
+  let!(:jerry) do
     create(
-      :pfm_user,
+      :user,
       first_name: 'jerry',
       last_name: 'springer',
       email: 'jerry@aol.com'
     )
   end
-  let!(:user) { create(:user, pfm_user: pfm_user) }
-  let!(:jerry) { create(:user, pfm_user: a_second_pfm_user) }
 
   let(:support_code) { ::Conversation::SUPPORT_CODE }
 

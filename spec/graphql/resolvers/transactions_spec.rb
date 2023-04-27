@@ -533,7 +533,10 @@ describe Resolvers::Transactions do
         context 'for checking filter' do
           before do
             allow(account).to receive(:raw_balance_data).and_return(
-              OpenStruct.new(available_balance: 100_000, current_balance: 100_000)
+              OpenStruct.new(
+                available_balance: 100_000,
+                current_balance: 100_000
+              )
             )
           end
           it 'doenst include transactions from goal to goal book transfers' do

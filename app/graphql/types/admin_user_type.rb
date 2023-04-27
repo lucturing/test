@@ -23,9 +23,6 @@ module Types
     field :first_name, String, null: true
     field :first_name_updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :legal_first_name, String, null: true
-    def legal_first_name
-      @object.profile&.legal_first_name
-    end
     field :internal_status, String, null: true
     field :invitations, [Types::InvitationType], null: true
     field :is_cab, Boolean, null: true
@@ -142,7 +139,7 @@ module Types
 
     field :existing_pfm, Boolean, null: true
     def existing_pfm
-      @object.pfm_user&.env_initialized_on.present?
+      false
     end
 
     field :has_bills, Boolean, null: true

@@ -27,7 +27,7 @@ RSpec.describe Activity::Bills::Stopped do
   let(:subject) { described_class.new(activity_event: event) }
 
   before do
-    user.pfm_user.update(first_name: 'Brett')
+    user.update(first_name: 'Brett')
     Bills::Destroyer.new(bill: bill, user: user).process
   end
 

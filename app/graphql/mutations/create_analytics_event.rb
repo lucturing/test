@@ -22,42 +22,31 @@ module Mutations
       duuid: nil,
       product_test_name: nil
     )
-      if current_user
-        identity = current_user.reportable_identity
-        current_user.update(last_ip: request_ip)
-      elsif global_id.present? || global_id_cookie.present?
-        identity =
-          PfmIdentity.find_by(global_id: (global_id || global_id_cookie))
-      end
+      return OpenStruct.new(ok: false) unless current_user
+      current_user.update(last_ip: request_ip)
 
       data = JSON.parse(data || '{}').with_indifferent_access
 
-      if identity
-        identity.update(ip_address: request_ip)
-        e =
-          AnalyticsEvent.new(
-            user: current_user,
-            duuid: duuid,
-            pfm_identity: identity,
-            name: name,
-            target: target,
-            source: source,
-            data: data,
-            ip_address: request_ip
-          )
-        if product_test_name.present?
-          ProductTests::EventTracker.new(
-            product_test_name: product_test_name,
-            event: name,
-            user: current_user,
-            interaction: data[:interaction],
-            data: data
-          ).process
-        end
-        OpenStruct.new(ok: e.save ? true : false)
-      else
-        OpenStruct.new(ok: false)
+      e =
+        AnalyticsEvent.new(
+          user: current_user,
+          duuid: duuid,
+          name: name,
+          target: target,
+          source: source,
+          data: data,
+          ip_address: request_ip
+        )
+      if product_test_name.present?
+        ProductTests::EventTracker.new(
+          product_test_name: product_test_name,
+          event: name,
+          user: current_user,
+          interaction: data[:interaction],
+          data: data
+        ).process
       end
+      OpenStruct.new(ok: e.save ? true : false)
     end
 
     def global_id_cookie

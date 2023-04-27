@@ -12,8 +12,6 @@
             th Email
             th Name
             th Created
-            th PFM User ID
-            th PFM Created
         tbody
           - @users.map do |user|
             tr
@@ -21,5 +19,3 @@
               td= link_to (user.email rescue ''), admin_user_path(user)
               td= link_to (user.name rescue ''), admin_user_path(user)
               td= admin_time(user.created_at)
-              td= user.pfm_user_id
-              td= admin_time(user.pfm_user&.created_at)

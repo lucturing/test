@@ -62,11 +62,8 @@ module Accounts
       # Record differential for auditing
       if new_available != account.last_available_balance
         account.users.map do |user|
-          id = user.reportable_identity
-          next unless id
           AnalyticsEvent.create(
             user: user,
-            pfm_identity: id,
             name: 'balance-updated',
             data: {
               account_id: account.id,

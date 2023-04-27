@@ -45,8 +45,8 @@ module PersonApplications
     end
 
     def store_legal_first_name
-      return if user.profile.legal_first_name.present?
-      user.profile.update(legal_first_name: user.first_name)
+      return if user.legal_first_name.present?
+      user.update(legal_first_name: user.first_name)
     end
 
     def person_application

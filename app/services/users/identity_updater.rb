@@ -1,6 +1,11 @@
 module Users
-  class PfmUserUpdater
-    attr_reader :user, :pfm_user, :first_name, :last_name, :email, :phone_number
+  class IdentityUpdater
+    attr_reader :user,
+                :first_name,
+                :last_name,
+                :email,
+                :phone_number,
+                :legal_first_name
     attr_accessor :errors
 
     def initialize(
@@ -8,12 +13,13 @@ module Users
       first_name: nil,
       last_name: nil,
       email: nil,
-      phone_number: nil
+      phone_number: nil,
+      legal_first_name: nil
     )
       @user = user
-      @pfm_user = user.pfm_user
       @first_name = first_name&.strip&.remove_smart_quotes
       @last_name = last_name&.strip&.remove_smart_quotes
+      @legal_first_name = legal_first_name&.strip&.remove_smart_quotes
       @email = email&.strip&.presence
       @phone_number = phone_number&.gsub(/\D+/, '')&.presence
       @errors = []
@@ -27,16 +33,21 @@ module Users
     def process
       return false unless valid_params?
 
-      pfm_user
+      user
         .update(
           {
             first_name: first_name,
             last_name: last_name,
+            legal_first_name: legal_first_name,
             email: email,
             phone_number: phone_number
           }.compact
         )
-        .tap { |success| errors += pfm_user.errors unless success }
+        .tap { |success| errors += user.errors unless success }
+
+      sync = IdentitySync.new(user: user)
+      sync.process
+      IdentitySyncJob.perform_later(id: user.id) unless sync.success?
     end
 
     def validate_params!
@@ -59,11 +70,7 @@ module Users
         }
       end
 
-      if PfmUser
-           .where(phone_number: phone_number)
-           .where.not(id: pfm_user.id)
-           .map(&:user)
-           .present?
+      if User.where(phone_number: phone_number).where.not(id: user.id).exists?
         errors << { phone_number: 'That phone number is already in use.' }
       end
 
@@ -75,7 +82,7 @@ module Users
     end
 
     def validate_email
-      return if email.nil? || pfm_user.email == email
+      return if email.nil? || user.email == email
 
       email_validator = Users::EmailValidator.new(email)
       if email_validator.invalid?
@@ -84,11 +91,7 @@ module Users
         }
       end
 
-      if PfmUser
-           .where(email: email)
-           .where.not(id: pfm_user.id)
-           .map(&:user)
-           .present?
+      if User.where(email: email).where.not(id: user.id).exists?
         errors << { email: 'That email address is already in use.' }
       end
 
@@ -103,6 +106,14 @@ module Users
         errors << {
           first_name:
             "Sorry, your first name #{first_name_validator.error_message}."
+        }
+      end
+
+      legal_first_name_validator = Users::NameValidator.new(legal_first_name)
+      if !legal_first_name.nil? && legal_first_name_validator.invalid?
+        errors << {
+          legal_first_name:
+            "Sorry, your legal first name #{legal_first_name_validator.error_message}."
         }
       end
 

@@ -3,9 +3,7 @@ include GraphQL::TestHelpers
 
 describe Mutations::SendTwoFactorCode do
   let(:phone_number) { '1231231234' }
-  let(:user) do
-    create(:user, pfm_user: create(:pfm_user, phone_number: phone_number))
-  end
+  let(:user) { create(:user, phone_number: phone_number) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -30,9 +28,9 @@ describe Mutations::SendTwoFactorCode do
     end
 
     before do
-      allow(Sms::TwoFactorCode).to receive(:new).with(user: user).and_return(
-        sms_double
-      )
+      allow(Sms::TwoFactorCode).to receive(:new)
+        .with(user: user)
+        .and_return(sms_double)
     end
 
     it 'delivers the sms' do
@@ -43,7 +41,8 @@ describe Mutations::SendTwoFactorCode do
     context 'user has no phone number' do
       let(:phone_number) { nil }
       before do
-        allow(Sms::TwoFactorCode).to receive(:new).with(user: user)
+        allow(Sms::TwoFactorCode).to receive(:new)
+          .with(user: user)
           .and_call_original
       end
 
@@ -80,7 +79,8 @@ describe Mutations::SendTwoFactorCode do
     let(:mailer_double) { double('2fa mailer') }
 
     it 'sends the email' do
-      expect(UserMailer).to receive(:two_factor_code).with(user: user)
+      expect(UserMailer).to receive(:two_factor_code)
+        .with(user: user)
         .and_return(mailer_double)
       expect(mailer_double).to receive(:deliver)
       expect(response.ok).to be true
@@ -88,8 +88,7 @@ describe Mutations::SendTwoFactorCode do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation sendTwoFactorCode($input: SendTwoFactorCodeInput!) {
           sendTwoFactorCode(input: $input) {
             ok
@@ -100,13 +99,19 @@ describe Mutations::SendTwoFactorCode do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         query_string,
-        variables: { input: { user_id: user.id.to_s, delivery_method: 'sms' } },
-        context: { current_user: user }
+        variables: {
+          input: {
+            user_id: user.id.to_s,
+            delivery_method: 'sms'
+          }
+        },
+        context: {
+          current_user: user
+        }
       )
     end
 
@@ -115,9 +120,9 @@ describe Mutations::SendTwoFactorCode do
     end
 
     before do
-      allow(Sms::TwoFactorCode).to receive(:new).with(user: user).and_return(
-        sms_double
-      )
+      allow(Sms::TwoFactorCode).to receive(:new)
+        .with(user: user)
+        .and_return(sms_double)
     end
 
     it 'should return the expected response' do

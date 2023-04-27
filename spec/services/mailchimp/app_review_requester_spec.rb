@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Mailchimp::AppReviewRequester do
-  let!(:user) { create(:user, pfm_user: create(:pfm_user)) }
+  let!(:user) { create(:user) }
   let!(:account) { create(:account) }
   let!(:ownership) { create(:account_ownership, user: user, account: account) }
   let(:journey_name) { 'app_review_request' }

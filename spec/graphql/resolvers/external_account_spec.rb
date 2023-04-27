@@ -2,11 +2,12 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::ExternalAccount do
-  let!(:user) { create(:user, :with_partner, :with_account) }
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  let(:account) { user.main_account }
   let(:due_date) { 1.week.from_now.to_date }
   let!(:external_account) do
     create(
@@ -20,7 +21,7 @@ describe Resolvers::ExternalAccount do
   let!(:partner_external_account) do
     create(
       :external_account,
-      creator: user.onboarding_partner,
+      creator: partner,
       name: 'Card of Greater Power',
       balance_in_cents: 100_000,
       next_payment_due_date: due_date

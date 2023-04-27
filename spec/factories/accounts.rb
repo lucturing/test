@@ -176,8 +176,8 @@ FactoryBot.define do
           if e.owners.present?
             e.owners
           else
-            u = create(:user, pfm_user: create(:pfm_user))
-            p = create(:user, pfm_user: create(:pfm_user))
+            u = create(:user)
+            p = create(:user)
             [u, p]
           end
         a.account_application =

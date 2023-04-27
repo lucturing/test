@@ -74,7 +74,7 @@ RSpec.describe Cards::Issuer, :include_vault_client do
     end
 
     it 'creates a new card as expected' do
-      user.pfm_user.update(first_name: 'Dave')
+      user.update(first_name: 'Dave')
       card = subject.create_card(data)
       expect(card.tp_id).to eq data.id
       expect(card.user).to eq cir.user

@@ -23,9 +23,9 @@ class Admin::PdfController < AdminController
         OpenStruct.new(
           first_name: 'Test',
           last_name: 'User',
+          legal_first_name: 'Test',
           profile:
             OpenStruct.new(
-              legal_first_name: 'Test',
               street_address_1: '10 Something St',
               street_address_2: 'Apt 2',
               city: 'Banana Hut',

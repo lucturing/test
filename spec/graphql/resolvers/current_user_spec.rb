@@ -8,6 +8,12 @@ describe Resolvers::CurrentUser do
     described_class.new(object: nil, context: context, field: nil)
   end
 
+  before do
+    allow_any_instance_of(User).to receive(
+      :temporary_auth_token
+    ).and_return SecureRandom.hex
+  end
+
   describe '#resolve' do
     context 'without an authenticated user' do
       it 'returns an empty response' do
@@ -20,12 +26,6 @@ describe Resolvers::CurrentUser do
     context 'with an authenticated user' do
       it 'returns the user' do
         expect(subject.resolve).to eq user
-      end
-
-      it 'stores the email against the user' do
-        expect(user.temp_email).to eq nil
-        subject.resolve
-        expect(user.reload.temp_email).to eq user.pfm_user.email
       end
     end
   end
@@ -189,7 +189,7 @@ describe Resolvers::CurrentUser do
 
     it 'should return the expected response' do
       user.update(preferences: { foo: 'bar' })
-      expect_any_instance_of(PfmUser).to receive(
+      expect_any_instance_of(User).to receive(
         :temporary_auth_token
       ).and_return 'abc123'
       expect(response.data['currentUser']).to eq(
@@ -199,7 +199,7 @@ describe Resolvers::CurrentUser do
           'completedOnboardingAt' => user.completed_onboarding_at&.iso8601,
           'email' => user.email,
           'firstName' => user.first_name,
-          'legalFirstName' => user.profile.legal_first_name,
+          'legalFirstName' => user.legal_first_name,
           'globalId' => user.global_id,
           'id' => user.id.to_s,
           'lastName' => user.last_name,

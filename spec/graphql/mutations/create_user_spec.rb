@@ -3,40 +3,68 @@ require 'rails_helper'
 describe Mutations::CreateUser do
   let(:ctx) { {} }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+  let(:identity_id) { SecureRandom.uuid }
+  let(:identity) do
+    OpenStruct.new(
+      id: identity_id,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      email: user.email,
+      phone_number: user.phone_number,
+      auth_token: SecureRandom.hex,
+      error: []
+    )
+  end
+  let(:user) { build(:user) }
+
+  let(:mock_found_user_response) do
+    allow(Heimdall::User).to receive(:find_by_email).and_return(
+      OpenStruct.new(data: identity)
+    )
+  end
+  let(:mock_not_found_user_response) do
+    allow(Heimdall::User).to receive(:find_by_email).and_return(
+      OpenStruct.new(data: OpenStruct.new)
+    )
+  end
+
+  let(:mock_good_response) do
+    allow(Heimdall::User).to receive(:create).and_return(
+      OpenStruct.new(data: identity)
+    )
+  end
+
+  let(:mock_bad_response) do
+    allow(Heimdall::User).to receive(:create).and_return(
+      OpenStruct.new(data: OpenStruct.new(error: ['invalid email or password']))
+    )
+  end
+
+  before do
+    allow(Heimdall::User).to receive(:get_auth_token_for_id).and_return(
+      SecureRandom.hex
+    )
+  end
 
   describe '#resolve' do
     context 'without an authenticated user' do
       describe 'invalid arguments' do
-        it 'requires email and password and optional takes global id' do
-          expect { subject.resolve }.to raise_error ArgumentError
-          expect {
-            subject.resolve(email: 'test@test.com')
-          }.to raise_error ArgumentError
-          expect {
-            subject.resolve(email: 'test@test.com', password: 'P@ssw0rd')
-          }.to_not raise_error
-          expect do
-            subject.resolve(
-              email: 'test@test.com',
-              password: 'P@ssw0rd',
-              global_id: '12345'
-            )
-          end.to_not raise_error
-        end
-
         it 'raises an error if the email or password are empty' do
           r = subject.resolve(email: '', password: '')
           expect(r.user).to eq nil
           expect(r.errors).to match_array(
-            [
-              { path: %w[attributes email], message: 'cannot be blank' },
-              { path: %w[attributes password], message: 'cannot be blank' }
-            ]
+            [{ path: %w[attributes email], message: 'cannot be blank' }]
+          )
+          r = subject.resolve(email: user.email, password: '')
+          expect(r.user).to eq nil
+          expect(r.errors).to match_array(
+            [{ path: %w[attributes password], message: 'cannot be blank' }]
           )
         end
 
         it 'raises an error if the email is already taken' do
-          user = create(:user)
+          user.save!
+          mock_found_user_response
           r = subject.resolve(email: user.email, password: 'P@ssw0rd')
           expect(r.user).to eq nil
           expect(r.errors).to eq [
@@ -61,45 +89,36 @@ describe Mutations::CreateUser do
           expect(r.errors).to eq [
                {
                  path: %w[attributes password],
-                 message: 'is too short (minimum is 6 characters)'
+                 message:
+                   'must have at least 1 number, must be more than 8 characters, and must have at least 1 capital letter'
                }
              ]
         end
       end
 
       describe 'with valid arguments' do
-        let(:email) { build(:user).email }
+        let(:email) { identity.email }
         let(:password) { 'P@ssw0rd' }
 
-        it 'returns an error if waitlist is on' do
-          expect(ENV).to receive(:fetch).with(
-            'GLOBAL_WAITLIST_ON',
-            false
-          ).and_return 'true'
-          expect(
-            subject.resolve(email: email, password: password)
-          ).to eq OpenStruct.new(
-               user: nil,
-               errors: [
-                 {
-                   path: %w[attributes email],
-                   message: 'Sorry, Zeta is currently invite only'
-                 }
-               ],
-               auth_token: nil
-             )
+        before do
+          mock_not_found_user_response
+          mock_good_response
         end
 
         it 'creates an authentication user and a local user object' do
-          expect(PfmUser.find_by(email: email)).to eq nil
+          expect_any_instance_of(User).to receive(
+            :auth_token
+          ).and_return identity.auth_token
+          mock_not_found_user_response
+          expect(Heimdall::User).to receive(:create)
+            .with(data: { email: identity.email, password: password })
+            .and_return(OpenStruct.new(data: identity))
           r = subject.resolve(email: email, password: password)
+
           expect(r.user).to be_a User
-          expect(r.user.pfm_user).to be_a PfmUser
+          expect(r.user.email).to eq identity.email
           expect(r.user.persisted?).to eq true
-          expect(r.user.pfm_user.persisted?).to eq true
-          expect(
-            PfmUser.find_by(email: email).valid_password?(password)
-          ).to eq true
+          expect(r.auth_token).to eq identity.auth_token
         end
 
         it 'associates user with a referral log if token is provided' do
@@ -132,35 +151,21 @@ describe Mutations::CreateUser do
           expect(evt.user).to eq user
           expect(evt.name).to eq 'sign-up'
           expect(evt.data).to eq(
-            {
-              'pfm_user' => false,
-              'user_type' => 'primary',
-              'path' => 'primary'
-            }
+            { 'user_type' => 'primary', 'path' => 'primary' }
           )
           expect(evt.source).to eq 'ruby'
           expect(evt.target).to eq 'mixpanel'
-        end
-
-        describe 'with an existing identity' do
-          let(:identity) { PfmIdentity.create.reload }
-
-          it 'updates an existing unclaimed identity to the new user' do
-            expect(identity.source).to eq nil
-            subject.resolve(
-              email: email,
-              password: password,
-              global_id: identity.global_id
-            )
-            user = PfmUser.find_by(email: email)
-            expect(identity.reload.source).to eq user
-          end
         end
 
         context 'device UUID is provided' do
           let(:args) do
             { email: email, password: password, duuid: 'spaghetti' }
           end
+          before do
+            mock_not_found_user_response
+            mock_good_response
+          end
+
           it 'stores the users device UUID if provided' do
             expect do
               subject.resolve(
@@ -168,11 +173,7 @@ describe Mutations::CreateUser do
                 password: password,
                 duuid: 'new_duuid'
               )
-            end.to(
-              change do
-                PfmUser.find_by(email: email)&.user&.device_registrations&.last
-              end.to(an_object_having_attributes(duuid: 'new_duuid'))
-            )
+            end.to change(DeviceRegistration, :count).by(1)
           end
 
           it 'stores the device_name and platform' do
@@ -182,12 +183,7 @@ describe Mutations::CreateUser do
               )
             )
             expect(
-              PfmUser
-                .find_by(email: email)
-                .user
-                .reload
-                &.device_registrations
-                .last
+              User.find_by(email: email).reload&.device_registrations.last
             ).to have_attributes(
               platform: 'android',
               device_name: "dave's galaxy s9000"

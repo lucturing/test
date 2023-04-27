@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_17_164216) do
+ActiveRecord::Schema.define(version: 2023_04_21_154542) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1803,6 +1803,16 @@ ActiveRecord::Schema.define(version: 2023_04_17_164216) do
     t.index ["counterparty_id"], name: "index_plaid_identity_owners_on_counterparty_id"
   end
 
+  create_table "plaid_institutions", force: :cascade do |t|
+    t.string "external_id"
+    t.string "name"
+    t.text "logo_base64"
+    t.string "primary_color"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_plaid_institutions_on_external_id", unique: true
+  end
+
   create_table "pods", force: :cascade do |t|
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
@@ -1848,6 +1858,8 @@ ActiveRecord::Schema.define(version: 2023_04_17_164216) do
     t.jsonb "response"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "reviewed_at"
+    t.string "notes"
     t.index ["prediction_item_id"], name: "index_prediction_feedbacks_on_prediction_item_id"
     t.index ["user_id"], name: "index_prediction_feedbacks_on_user_id"
   end
@@ -1933,14 +1945,14 @@ ActiveRecord::Schema.define(version: 2023_04_17_164216) do
     t.binary "ssn_key"
     t.binary "ssn_iv"
     t.date "anniversary"
-    t.string "citizenship"
+    t.string "citizenship", default: "US", null: false
     t.string "ssn_last_4"
     t.string "mailing_street_address_1"
     t.string "mailing_street_address_2"
     t.string "mailing_city"
     t.string "mailing_state"
     t.string "mailing_zipcode"
-    t.string "legal_first_name"
+    t.string "deprecated_legal_first_name"
     t.string "ssn_token"
     t.datetime "dec_2021_attestation_at"
     t.datetime "rdc_jan_2022_attestation_at"
@@ -2693,7 +2705,7 @@ ActiveRecord::Schema.define(version: 2023_04_17_164216) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.integer "pfm_user_id", null: false
+    t.integer "pfm_user_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "pending_partner_first_name"
@@ -2740,12 +2752,20 @@ ActiveRecord::Schema.define(version: 2023_04_17_164216) do
     t.string "cached_global_id"
     t.datetime "kyc_application_denied_at"
     t.boolean "is_cab", default: false, null: false
+    t.string "email"
+    t.string "first_name"
+    t.string "last_name"
+    t.string "identity_id"
+    t.string "phone_number"
+    t.string "legal_first_name"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cached_global_id"], name: "index_users_on_cached_global_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
+    t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["fraud_synced_at"], name: "index_users_on_fraud_synced_at"
+    t.index ["identity_id"], name: "index_users_on_identity_id", unique: true
     t.index ["ivr_key_1"], name: "index_users_on_ivr_key_1"
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"

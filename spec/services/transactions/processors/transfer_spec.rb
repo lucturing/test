@@ -65,7 +65,7 @@ RSpec.describe Transactions::Processors::Transfer do
 
   let(:subject) { described_class.new(category: nil, tx: tx) }
 
-  before { user.pfm_user.update(first_name: 'Kevin') }
+  before { user.update(first_name: 'Kevin') }
 
   describe '#new' do
     it 'requires an account and tx arg' do

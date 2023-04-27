@@ -1,23 +1,27 @@
 require 'rails_helper'
 
-RSpec.describe Users::PfmUserUpdater do
-  let_it_be(:user) { create :user, :with_partner, :with_account }
+RSpec.describe Users::IdentityUpdater do
   let(:initial_first_name) { 'Frankie' }
   let(:initial_last_name) { 'Beans' }
   let(:initial_email) { 'beans@toast.com' }
   let(:initial_phone) { '1236547890' }
-  let(:pfm_user) do
-    user.pfm_user.tap do |u|
-      u.update(
-        first_name: initial_first_name,
-        last_name: initial_last_name,
-        email: initial_email,
-        phone_number: initial_phone
-      )
-    end
+  let(:user) do
+    create :user,
+           :with_partner,
+           :with_account,
+           first_name: initial_first_name,
+           last_name: initial_last_name,
+           email: initial_email,
+           phone_number: initial_phone,
+           legal_first_name: initial_first_name
   end
-
   subject { described_class.new(user: user, **params) }
+
+  before do
+    allow(Heimdall::User).to receive(:update).and_return(
+      OpenStruct.new(data: OpenStruct.new(id: user.identity_id))
+    )
+  end
 
   describe '#process' do
     context 'parameters are valid' do
@@ -26,23 +30,30 @@ RSpec.describe Users::PfmUserUpdater do
           first_name: 'Sham',
           last_name: 'Payne',
           email: 'apples@orange.com',
-          phone_number: '2223334444'
+          phone_number: '2223334444',
+          legal_first_name: 'Wow'
         }
       end
 
-      it 'updates pfm user fields' do
+      it 'updates user fields' do
         expect { subject.process }.to(
-          change { pfm_user.reload.values_at(params.keys) }
+          change { user.reload.values_at(params.keys) }
             .from(
               [
                 initial_first_name,
                 initial_last_name,
                 initial_email,
-                initial_phone
+                initial_phone,
+                initial_first_name
               ]
             )
             .to(params.values)
         )
+      end
+
+      it 'enqueues a sync job' do
+        expect_any_instance_of(Users::IdentitySync).to receive(:process)
+        subject.process
       end
     end
   end
@@ -54,7 +65,8 @@ RSpec.describe Users::PfmUserUpdater do
           first_name: 'Sham',
           last_name: 'Payne',
           email: 'apples@orange.com',
-          phone_number: '2223334444'
+          phone_number: '2223334444',
+          legal_first_name: nil
         }
       end
 
@@ -67,7 +79,8 @@ RSpec.describe Users::PfmUserUpdater do
       let(:params) do
         {
           first_name: 'L33t',
-          last_name: 'EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE'
+          last_name: 'EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE',
+          legal_first_name: '1337'
         }
       end
 
@@ -77,16 +90,20 @@ RSpec.describe Users::PfmUserUpdater do
 
       it 'has appropriate error messages' do
         subject.valid_params?
-        expect(subject.errors).to eq [
-             {
-               first_name:
-                 'Sorry, your first name can only contain letters, apostrophes or dashes.'
-             },
-             {
-               last_name:
-                 'Sorry, your last name cannot be longer than 35 characters.'
-             }
-           ]
+        expect(subject.errors).to match_array [
+                      {
+                        first_name:
+                          'Sorry, your first name can only contain letters, apostrophes or dashes.'
+                      },
+                      {
+                        last_name:
+                          'Sorry, your last name cannot be longer than 35 characters.'
+                      },
+                      {
+                        legal_first_name:
+                          'Sorry, your legal first name can only contain letters, apostrophes or dashes.'
+                      }
+                    ]
       end
     end
 
@@ -128,10 +145,8 @@ RSpec.describe Users::PfmUserUpdater do
       end
 
       context 'already belongs to someone else' do
-        let_it_be(:other_user) do
-          create :pfm_user, email: 'this.is.taken@email.com'
-        end
-        let(:params) { { email: 'this.is.taken@email.com' } }
+        let(:other_user) { create :user, email: 'this.is.taken@email.com' }
+        let(:params) { { email: other_user.email } }
 
         it 'is false' do
           expect(subject.valid_params?).to be false
@@ -146,11 +161,11 @@ RSpec.describe Users::PfmUserUpdater do
       end
 
       context 'has an unclaimed invitiation on it' do
-        let_it_be(:invite) do
+        let(:invite) do
           create :invitation, sender: user, email: 'invited@email.co.uk'
         end
 
-        let(:params) { { email: 'invited@email.co.uk' } }
+        let(:params) { { email: invite.email } }
 
         it 'is false' do
           expect(subject.valid_params?).to be false
@@ -186,8 +201,8 @@ RSpec.describe Users::PfmUserUpdater do
       end
 
       context 'belongs to an existing user' do
-        let_it_be(:other_user) { create :pfm_user, phone_number: '1112223333' }
-        let(:params) { { phone_number: '1112223333' } }
+        let(:other_user) { create :user, phone_number: '1112223333' }
+        let(:params) { { phone_number: other_user.phone_number } }
 
         it 'is false' do
           expect(subject.valid_params?).to be false
@@ -202,10 +217,10 @@ RSpec.describe Users::PfmUserUpdater do
       end
 
       context 'has an unclaimed invitiation on it' do
-        let_it_be(:invite) do
+        let(:invite) do
           create :invitation, sender: user, phone_number: '1112223333'
         end
-        let(:params) { { phone_number: '1112223333' } }
+        let(:params) { { phone_number: invite.phone_number } }
 
         it 'is false' do
           expect(subject.valid_params?).to be false

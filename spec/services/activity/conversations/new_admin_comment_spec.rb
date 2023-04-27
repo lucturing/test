@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Activity::Conversations::NewAdminComment do
   let!(:admin) { create(:admin) }
-  let!(:user) { create(:user, pfm_user: create(:pfm_user, first_name: 'Dave')) }
+  let!(:user) { create(:user, first_name: 'Dave') }
   let!(:conversation) { create(:conversation, subject: 'Family Goal') }
   let!(:user_convo) do
     create(:user_conversation, conversation: conversation, user: user)

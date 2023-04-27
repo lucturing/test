@@ -22,7 +22,6 @@ describe Mutations::EditPartner do
     end
 
     context 'with an authenticated user' do
-      let(:pfm_user) { partner.pfm_user }
       let(:args) do
         {
           legal_first_name: 'David',
@@ -42,7 +41,7 @@ describe Mutations::EditPartner do
         }
       end
 
-      it 'updates the pfm_user with expected attributes' do
+      it 'updates the user with expected attributes' do
         args = {
           email: 'test@test.com',
           first_name: 'Zeta Multiname',
@@ -50,18 +49,18 @@ describe Mutations::EditPartner do
           phone_number: '1234567890'
         }
 
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        args.map { |k, v| expect(partner.send(k)).to_not eq v }
         expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
-        pfm_user.reload
-        args.map { |k, v| expect(pfm_user.send(k)).to eq v }
+        partner.reload
+        args.map { |k, v| expect(partner.send(k)).to eq v }
       end
 
       it 'disallows very long emails' do
         expect(
-          pfm_user.email
+          user.email
         ).to_not eq 'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
         expect(
           subject.resolve(
@@ -78,27 +77,27 @@ describe Mutations::EditPartner do
                }
              ]
            )
-        pfm_user.reload
+        user.reload
         expect(
-          pfm_user.email
+          user.email
         ).to_not eq 'email1234567890123456789012345678901234567890@averylongprovidername.com.au'
       end
 
       it 'allows hyphenated names' do
         args = { first_name: 'Zeta-Multiname', last_name: 'User-Multiname' }
 
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        args.map { |k, v| expect(partner.send(k)).to_not eq v }
         expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
-        pfm_user.reload
-        args.map { |k, v| expect(pfm_user.send(k)).to eq v }
+        partner.reload
+        args.map { |k, v| expect(partner.send(k)).to eq v }
       end
 
       it 'disallows very long first names' do
         expect(
-          pfm_user.first_name
+          user.first_name
         ).to_not eq 'Apples and Cinnamon and Welsh Rarebit'
         expect(
           subject.resolve(first_name: 'Apples and Cinnamon and Welsh Rarebit')
@@ -108,18 +107,18 @@ describe Mutations::EditPartner do
                {
                  path: %w[attributes firstName],
                  message:
-                   "Sorry, your first name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                   "Sorry, your first name cannot be longer than #{::Users::NameValidator::MAX_NAME_LENGTH} characters."
                }
              ]
            )
-        pfm_user.reload
+        user.reload
         expect(
-          pfm_user.first_name
+          user.first_name
         ).to_not eq 'Apples and Cinnamon and Welsh Rarebit'
       end
 
       it 'disallows first names with numbers' do
-        expect(pfm_user.first_name).to_not eq 'Zeta 1'
+        expect(partner.first_name).to_not eq 'Zeta 1'
         expect(subject.resolve(first_name: 'Zeta 1')).to eq OpenStruct.new(
              user: nil,
              errors: [
@@ -130,13 +129,13 @@ describe Mutations::EditPartner do
                }
              ]
            )
-        pfm_user.reload
-        expect(pfm_user.first_name).to_not eq 'Zeta 1'
+        partner.reload
+        expect(partner.first_name).to_not eq 'Zeta 1'
       end
 
       it 'disallows very long last names' do
         expect(
-          pfm_user.last_name
+          partner.last_name
         ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
         expect(
           subject.resolve(
@@ -148,18 +147,18 @@ describe Mutations::EditPartner do
                {
                  path: %w[attributes lastName],
                  message:
-                   "Sorry, your last name cannot be longer than #{::Profile::MAX_NAME_LENGTH} characters."
+                   "Sorry, your last name cannot be longer than #{::Users::NameValidator::MAX_NAME_LENGTH} characters."
                }
              ]
            )
-        pfm_user.reload
+        partner.reload
         expect(
-          pfm_user.last_name
+          partner.last_name
         ).to_not eq 'Caramel Apples and very very Spooooky Ghosts'
       end
 
       it 'disallows last names with numbers' do
-        expect(pfm_user.last_name).to_not eq 'Zeta 1'
+        expect(partner.last_name).to_not eq 'Zeta 1'
         expect(subject.resolve(last_name: 'Zeta 1')).to eq OpenStruct.new(
              user: nil,
              errors: [
@@ -170,23 +169,23 @@ describe Mutations::EditPartner do
                }
              ]
            )
-        pfm_user.reload
-        expect(pfm_user.last_name).to_not eq 'Zeta 1'
+        partner.reload
+        expect(partner.last_name).to_not eq 'Zeta 1'
       end
 
-      it 'wont update the pfm_user with blank values' do
+      it 'wont update the user with blank values' do
         args = { email: '', first_name: '', last_name: '', phone_number: '' }
 
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        args.map { |k, v| expect(user.send(k)).to_not eq v }
         expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
-        pfm_user.reload
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        partner.reload
+        args.map { |k, v| expect(partner.send(k)).to_not eq v }
       end
 
-      it 'wont update the pfm_user with null values' do
+      it 'wont update the user with null values' do
         args = {
           email: nil,
           first_name: nil,
@@ -194,13 +193,13 @@ describe Mutations::EditPartner do
           phone_number: nil
         }
 
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        args.map { |k, v| expect(partner.send(k)).to_not eq v }
         expect(subject.resolve(**args)).to eq OpenStruct.new(
              user: partner,
              errors: []
            )
-        pfm_user.reload
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        partner.reload
+        args.map { |k, v| expect(partner.send(k)).to_not eq v }
       end
 
       # it 'defaults the mailing address to the street address when provided' do
@@ -235,14 +234,14 @@ describe Mutations::EditPartner do
       context 'legal_first_name is already set' do
         let(:legal_first_name) { 'Charles' }
         before do
-          partner.pfm_user.update!(first_name: legal_first_name)
-          partner.profile.update!(legal_first_name: legal_first_name)
+          partner.update!(first_name: legal_first_name)
+          partner.update!(legal_first_name: legal_first_name)
         end
 
         it 'wont propagate name changes' do
           subject.resolve(first_name: 'Chuck')
           expect(partner.reload.first_name).to eq 'Chuck'
-          expect(partner.profile.reload.legal_first_name).to eq legal_first_name
+          expect(partner.legal_first_name).to eq legal_first_name
         end
       end
 
@@ -259,7 +258,6 @@ describe Mutations::EditPartner do
 
       it 'wont update the profile with blank values' do
         args = {
-          legal_first_name: '',
           date_of_birth: '',
           occupation: '',
           source_of_income: '',
@@ -279,7 +277,6 @@ describe Mutations::EditPartner do
 
       it 'wont update the profile with null values' do
         partner.profile.update(
-          legal_first_name: 'David',
           date_of_birth: Date.current.to_s,
           occupation: 'dev',
           source_of_income: 'paycheck',
@@ -289,7 +286,6 @@ describe Mutations::EditPartner do
         )
 
         args = {
-          legal_first_name: nil,
           date_of_birth: nil,
           occupation: nil,
           source_of_income: nil,

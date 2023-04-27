@@ -57,7 +57,6 @@ module Activity
       interest_payout: Activity::Transactions::InterestPayout,
       link_micro_deposits: Activity::Counterparties::VerificationReminder,
       user_login_failed: Activity::Users::LoginFailed,
-      user_login_succeeded: Activity::Users::LoginSucceeded,
       low_balance_close_warning: Activity::Accounts::LowBalanceCloseWarning,
       negative_balance_triggered: Activity::Accounts::NegativeBalanceTriggered,
       new_comment: Activity::Conversations::NewComment,

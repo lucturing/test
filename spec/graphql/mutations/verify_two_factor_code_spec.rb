@@ -11,6 +11,11 @@ describe Mutations::VerifyTwoFactorCode do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
+  before do
+    allow_any_instance_of(User).to receive(:auth_token).and_return SecureRandom
+                                      .hex
+  end
+
   context 'user not found' do
     let(:ctx) { {} }
     let(:response) do
@@ -45,7 +50,7 @@ describe Mutations::VerifyTwoFactorCode do
       expect(response.user).to eq user
       expect(response.expired).to be false
       expect(response.valid).to be true
-      expect(response.token).to eq user.pfm_user.auth_token
+      expect(response.token).to eq user.auth_token
       expect(response.login_unlocks_at).to eq user.login_unlocks_at
       expect(response.login_locked).to eq user.login_locked?
       expect(response.remaining_login_attempts).to eq user
@@ -185,7 +190,7 @@ describe Mutations::VerifyTwoFactorCode do
     it 'should return the expected response' do
       result = response.data['verifyTwoFactorCode']
       expect(result).to eq(
-        'token' => user.pfm_user.auth_token,
+        'token' => user.auth_token,
         'expired' => false,
         'valid' => true,
         'errors' => [],

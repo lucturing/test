@@ -6,35 +6,23 @@ describe Resolvers::Admin::CxComplaint do
 
   let!(:brian) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'brian',
-               last_name: 'fantana',
-               email: 'brian@channel5newsteam.com'
-             )
+           first_name: 'brian',
+           last_name: 'fantana',
+           email: 'brian@channel5newsteam.com'
   end
 
   let!(:linus) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'linus',
-               last_name: 'torvalds',
-               email: 'linus@thekernel.org'
-             )
+           first_name: 'linus',
+           last_name: 'torvalds',
+           email: 'linus@thekernel.org'
   end
 
   let!(:brick) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'brick',
-               last_name: 'tamlin',
-               email: 'brick@channel5newsteam.com'
-             )
+           first_name: 'brick',
+           last_name: 'tamlin',
+           email: 'brick@channel5newsteam.com'
   end
 
   let!(:convo) { create(:conversation) }

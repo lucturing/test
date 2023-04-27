@@ -4,43 +4,27 @@ RSpec.describe Users::Finder do
   let(:admin) { create(:admin) }
   let!(:bob) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'Bob',
-               last_name: 'Bobberson',
-               email: 'bobs@email.com'
-             )
+           first_name: 'Bob',
+           last_name: 'Bobberson',
+           email: 'bobs@email.com'
   end
   let!(:bob2) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'Bob',
-               last_name: 'Richardson',
-               email: 'bob2@email.com'
-             )
+           first_name: 'Bob',
+           last_name: 'Richardson',
+           email: 'bob2@email.com'
   end
   let!(:carl) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'Carl',
-               last_name: 'Carlovski',
-               email: 'carl@aol.com'
-             )
+           first_name: 'Carl',
+           last_name: 'Carlovski',
+           email: 'carl@aol.com'
   end
   let!(:dave) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'Dave',
-               last_name: 'Davison',
-               email: 'dave@davids.on'
-             )
+           first_name: 'Dave',
+           last_name: 'Davison',
+           email: 'dave@davids.on'
   end
 
   describe '#search' do
@@ -52,11 +36,8 @@ RSpec.describe Users::Finder do
       end
 
       it 'returns users based on their preferred name' do
-        penellope =
-          create :user,
-                 pfm_user:
-                   create(:pfm_user, first_name: 'Poppy', last_name: 'Parker')
-        penellope.profile.update(legal_first_name: 'Penellope')
+        penellope = create :user, first_name: 'Poppy', last_name: 'Parker'
+        penellope.update(legal_first_name: 'Penellope')
         penellope.reload
         expect(described_class.new(search_criteria: 'poppy').search).to eq(
           [penellope]
@@ -152,7 +133,7 @@ RSpec.describe Users::Finder do
 
     context 'when searching by person id' do
       let(:account) { create(:account) }
-      let!(:spiderman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:spiderman) { create(:user) }
       let!(:ownership) do
         create(
           :account_ownership,
@@ -176,7 +157,7 @@ RSpec.describe Users::Finder do
     end
 
     context 'when searching by account application id' do
-      let!(:spiderman) { create(:user, pfm_user: create(:pfm_user)) }
+      let!(:spiderman) { create(:user) }
       let!(:pa) do
         create :person_application,
                user: spiderman,

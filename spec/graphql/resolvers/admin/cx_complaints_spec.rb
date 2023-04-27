@@ -6,35 +6,23 @@ describe Resolvers::Admin::CxComplaints do
 
   let!(:brian) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'brian',
-               last_name: 'fantana',
-               email: 'brian@channel5newsteam.com'
-             )
+           first_name: 'brian',
+           last_name: 'fantana',
+           email: 'brian@channel5newsteam.com'
   end
 
   let!(:linus) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'linus',
-               last_name: 'torvalds',
-               email: 'linus@thekernel.org'
-             )
+           first_name: 'linus',
+           last_name: 'torvalds',
+           email: 'linus@thekernel.org'
   end
 
   let!(:brick) do
     create :user,
-           pfm_user:
-             create(
-               :pfm_user,
-               first_name: 'brick',
-               last_name: 'tamlin',
-               email: 'brick@channel5newsteam.com'
-             )
+           first_name: 'brick',
+           last_name: 'tamlin',
+           email: 'brick@channel5newsteam.com'
   end
 
   let!(:convo) { create(:conversation) }
@@ -130,19 +118,19 @@ describe Resolvers::Admin::CxComplaints do
       end
 
       context 'fuzzy search' do
-        it 'finds cx_complaints that match by PfmUser#first_name' do
+        it 'finds cx_complaints that match by User#first_name' do
           r = subject.resolve(search: 'Brian')
           expect(r.complaints).to contain_exactly brian_complaint
           expect(r.page_count).to eq 1
         end
 
-        it 'finds cx_complaints that match by PfmUser#last_name' do
+        it 'finds cx_complaints that match by User#last_name' do
           r = subject.resolve(search: 'linus')
           expect(r.complaints).to contain_exactly linus_complaint
           expect(r.page_count).to eq 1
         end
 
-        it 'finds cx_complaints that match by PfmUser#email' do
+        it 'finds cx_complaints that match by User#email' do
           r = subject.resolve(search: 'brick@channel5news')
           expect(r.complaints).to contain_exactly brick_complaint
           expect(r.page_count).to eq 1

@@ -27,7 +27,6 @@ RSpec.describe Users::ProfileUpdater do
           ssn_token: 'tkn_12345678',
           anniversary: '1999-12-31',
           date_of_birth: '1975-12-12',
-          legal_first_name: 'Meepenmorper',
           dec_2021_attestation_at: Time.current,
           rdc_jan_2022_attestation_at: Time.current,
           june_2022_attested_at: Time.current
@@ -54,7 +53,6 @@ RSpec.describe Users::ProfileUpdater do
               'ssn_token' => 'tkn_12345678',
               'anniversary' => Date.parse('1999-12-31'),
               'date_of_birth' => Date.parse('1975-12-12'),
-              'legal_first_name' => 'Meepenmorper',
               'dec_2021_attestation_at' => a_kind_of(Time),
               'rdc_jan_2022_attestation_at' => a_kind_of(Time),
               'june_2022_attested_at' => a_kind_of(Time)
@@ -178,26 +176,6 @@ RSpec.describe Users::ProfileUpdater do
           subject.valid_params?
           expect(subject.errors).to eq [
                { anniversary: 'Your anniversary must be a valid date.' }
-             ]
-        end
-      end
-
-      describe 'with invalid legal_first_name' do
-        let(:params) do
-          { legal_first_name: '!@#$%^&*()oooooOOOOOooooOOO---1234512345' }
-        end
-
-        it 'is false' do
-          expect(subject.valid_params?).to be false
-        end
-
-        it 'has appropriate error messages' do
-          subject.valid_params?
-          expect(subject.errors).to eq [
-               {
-                 legal_first_name:
-                   'Sorry, your legal first name can only contain letters, apostrophes or dashes and cannot be longer than 35 characters.'
-               }
              ]
         end
       end

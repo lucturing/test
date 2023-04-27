@@ -44,15 +44,6 @@ describe Mutations::SubmitAccountApplication do
 
       context 'with an account_type of "joint"' do
         it 'uses the correct submitter' do
-          expect_any_instance_of(Vault::Interfaces::Treasury::Apply).to receive(
-            :create
-          ).and_return(
-            OpenStruct.new(
-              'success?' => true,
-              :status => 'ok',
-              :data => OpenStruct.new(id: 'aa_123', status: 'submitted')
-            )
-          )
           expect(AccountApplications::Creator).to receive(:new)
             .with(
               person_applications: [
@@ -60,7 +51,8 @@ describe Mutations::SubmitAccountApplication do
                 user.onboarding_partner.last_person_application
               ],
               team_id: nil,
-              account_type: 'joint'
+              account_type: 'joint',
+              kyc_model: 'zeta_alloy'
             )
             .and_call_original
 
@@ -74,20 +66,12 @@ describe Mutations::SubmitAccountApplication do
 
       context 'with an account_type of "individual"' do
         it 'uses the correct submitter' do
-          expect_any_instance_of(Vault::Interfaces::Treasury::Apply).to receive(
-            :create
-          ).and_return(
-            OpenStruct.new(
-              'success?' => true,
-              :status => 'ok',
-              :data => OpenStruct.new(id: 'aa_123', status: 'submitted')
-            )
-          )
           expect(AccountApplications::Creator).to receive(:new)
             .with(
               person_applications: [user.last_person_application],
               team_id: nil,
-              account_type: 'individual'
+              account_type: 'individual',
+              kyc_model: 'zeta_alloy'
             )
             .and_call_original
 
@@ -103,20 +87,12 @@ describe Mutations::SubmitAccountApplication do
         context 'when the user does not have an onboarding partner' do
           it 'does not explode' do
             relationship.destroy!
-            expect_any_instance_of(
-              Vault::Interfaces::Treasury::Apply
-            ).to receive(:create).and_return(
-              OpenStruct.new(
-                'success?' => true,
-                :status => 'ok',
-                :data => OpenStruct.new(id: 'aa_123', status: 'submitted')
-              )
-            )
             expect(AccountApplications::Creator).to receive(:new)
               .with(
                 person_applications: [user.last_person_application],
                 team_id: nil,
-                account_type: 'individual'
+                account_type: 'individual',
+                kyc_model: 'zeta_alloy'
               )
               .and_call_original
 
@@ -152,16 +128,6 @@ describe Mutations::SubmitAccountApplication do
         let(:team) { create :team }
 
         it 'passes that ID along to the new account application' do
-          expect_any_instance_of(Vault::Interfaces::Treasury::Apply).to receive(
-            :create
-          ).and_return(
-            OpenStruct.new(
-              'success?' => true,
-              :status => 'ok',
-              :data => OpenStruct.new(id: 'aa_123', status: 'submitted')
-            )
-          )
-
           expect(AccountApplications::Creator).to receive(:new)
             .with(
               person_applications: [
@@ -169,7 +135,8 @@ describe Mutations::SubmitAccountApplication do
                 user.onboarding_partner.last_person_application
               ],
               team_id: team.id,
-              account_type: 'joint'
+              account_type: 'joint',
+              kyc_model: 'zeta_alloy'
             )
             .and_call_original
 
@@ -216,16 +183,6 @@ describe Mutations::SubmitAccountApplication do
     end
 
     it 'should return the expected response' do
-      expect_any_instance_of(Vault::Interfaces::Treasury::Apply).to receive(
-        :create
-      ).and_return(
-        OpenStruct.new(
-          'success?' => true,
-          :status => 'ok',
-          :data => OpenStruct.new(id: 'aa_123', status: 'submitted')
-        )
-      )
-
       expect(AccountApplications::Creator).to receive(:new)
         .with(
           person_applications: [
@@ -233,7 +190,8 @@ describe Mutations::SubmitAccountApplication do
             user.onboarding_partner.last_person_application
           ],
           team_id: nil,
-          account_type: 'joint'
+          account_type: 'joint',
+          kyc_model: 'zeta_alloy'
         )
         .and_call_original
 

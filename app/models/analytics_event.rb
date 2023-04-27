@@ -21,16 +21,12 @@
 #  index_analytics_events_on_user_id                 (user_id)
 #
 class AnalyticsEvent < ApplicationRecord
-  belongs_to :pfm_identity, foreign_key: :reportable_identity_id, optional: true
-
   after_create :enqueue_for_processing
   before_create :set_default_source
   after_create :trigger_data_prefetch
 
   belongs_to :user, optional: true
   has_one :analytics_profile, through: :user
-
-  alias identity pfm_identity
 
   def enqueue_for_processing
     Trackers::AnalyticsEventJob.perform_later(id)

@@ -47,7 +47,7 @@ module Fraud
             date_of_birth: creator.profile.date_of_birth,
             email_verified?: false,
             email: creator.email,
-            first_name: creator.profile.legal_first_name || creator.first_name,
+            first_name: creator.legal_first_name || creator.first_name,
             from_account_balance: counterparty.last_current_balance,
             from_account_id_source: 'plaid',
             from_account_id: counterparty.plaid_account_id,

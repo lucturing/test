@@ -104,9 +104,9 @@ class Counterparty < ApplicationRecord
   has_many :plaid_identity_owners
   has_many :from_transfers, as: :from, class_name: 'Transfer'
   has_many :to_transfers, as: :to, class_name: 'Transfer'
-  has_one :pfm_institution,
+  has_one :plaid_institution,
           primary_key: :plaid_institution_id,
-          foreign_key: :plaid_id
+          foreign_key: :external_id
 
   scope :active, -> { where(deleted_at: nil) }
   scope :visible, -> { where.not(context: :internal) }
@@ -292,11 +292,11 @@ class Counterparty < ApplicationRecord
   end
 
   def logo_base64
-    pfm_institution&.logo_base64
+    plaid_institution&.logo_base64
   end
 
   def brand_color
-    pfm_institution&.primary_color
+    plaid_institution&.primary_color
   end
 
   def all_transfers

@@ -45,9 +45,9 @@
 #  index_external_accounts_on_plaid_webhook_id    (plaid_webhook_id)
 #
 class ExternalAccount < ApplicationRecord
-  has_one :pfm_institution,
+  has_one :plaid_institution,
           primary_key: :plaid_institution_id,
-          foreign_key: :plaid_id
+          foreign_key: :external_id
   belongs_to :creator, class_name: 'User'
   has_many :bills, as: :source
 
@@ -58,15 +58,15 @@ class ExternalAccount < ApplicationRecord
   end
 
   def logo_base64
-    pfm_institution&.logo_base64
+    plaid_institution&.logo_base64
   end
 
   def brand_color
-    pfm_institution&.primary_color
+    plaid_institution&.primary_color
   end
 
   def plaid_institution_name
-    pfm_institution&.name
+    plaid_institution&.name
   end
 
   def institution_name

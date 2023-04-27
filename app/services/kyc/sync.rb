@@ -19,7 +19,7 @@ module Kyc
     end
 
     def all_data
-      kyc_api.all(from: from)
+      kyc_api.all(from: from) || []
     end
 
     def kyc_api

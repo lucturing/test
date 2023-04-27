@@ -62,8 +62,7 @@ module PushNotifications
     def handle_analytics(status)
       return unless status == GOOD_STATUS
       AnalyticsEvent.create(
-        user_id: log.push_rollup.user.id,
-        reportable_identity_id: log.push_rollup.user.reportable_identity&.id,
+        user: log.push_rollup.user,
         name: 'push-notification-received',
         data: {
           type: log.push_rollup.event

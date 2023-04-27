@@ -31,57 +31,33 @@ module Mutations
       device_name: nil,
       os_platform: nil
     )
-      errors = []
-
-      # errors << error_response('user', 'cannot be currently signed in') if current_user
-
       email_validator = Users::EmailValidator.new(email)
       if email_validator.invalid?
-        errors << error_response('email', email_validator.error_message)
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors: [error_response('email', email_validator.error_message)],
+            auth_token: nil
+          )
+        )
       end
 
-      unless password.present?
-        errors << error_response('password', 'cannot be blank')
+      password_validator = Users::PasswordValidator.new(password)
+      if password_validator.invalid?
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors: [
+              error_response('password', password_validator.error_message)
+            ],
+            auth_token: nil
+          )
+        )
       end
 
-      if errors.present?
-        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
-      end
-
-      if email.include?('@qq.com')
-        errors << error_response('email', 'Is disallowed from Zeta')
-      end
-
-      if waitlist_enabled && !email.include?('@askzeta.com')
-        errors <<
-          error_response('email', 'Sorry, Zeta is currently invite only')
-      end
-
-      # stop initial validation of email existence here as a protection mechanism to keep from errors
-      if errors.present?
-        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
-      end
-      if PfmUser.exists?(email: email)
-        errors << error_response('email', 'is already taken')
-      end
-      if errors.present?
-        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
-      end
-      existing_pfm = true
-      pfm_user = PfmUser.find_by(email: email)
-
-      if !pfm_user
-        pfm_user = PfmUser.new(email: email, password: password)
-        existing_pfm = false
-      end
-
-      unless pfm_user.sourced_from_specify.present?
-        pfm_user.sourced_from_specify = source_location
-      end
-
-      begin
-        pfm_user.save
-      rescue ActiveRecord::RecordNotUnique
+      identity =
+        Heimdall::User.create(data: { email: email, password: password })&.data
+      if !identity&.id
         return(
           OpenStruct.new(
             user: nil,
@@ -95,46 +71,41 @@ module Mutations
         )
       end
 
-      if pfm_user.save
-        user = User.create(pfm_user_id: pfm_user.id, temp_email: pfm_user.email)
-        identity = PfmIdentity.find_by(global_id: global_id)
-        if duuid.present?
-          dr = user.device_registrations.find_or_create_by(duuid: duuid)
+      user = User.create(identity_id: identity.id, email: identity.email)
 
-          dr.update(
-            platform: os_platform || dr.platform,
-            device_name: device_name || dr.device_name
-          )
-        end
-
-        if identity && !identity.source_id.present?
-          identity.update(source: pfm_user)
-        end
-        AnalyticsEvent.create(
-          user: user,
-          pfm_identity: user.reportable_identity,
-          name: 'sign-up',
-          data: {
-            pfm_user: existing_pfm,
-            user_type: 'primary',
-            path: 'primary'
-          },
-          source: 'ruby',
-          target: 'mixpanel'
-        )
-
-        if referrer_token.present?
-          ::Referrals::Conversion.new(token: referrer_token, user: user).record
-        end
-
-        OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
-      else
-        OpenStruct.new(
-          user: nil,
-          errors: model_errors(pfm_user),
-          auth_token: nil
+      if !user.persisted?
+        return(
+          OpenStruct.new(user: nil, errors: model_errors(user), auth_token: nil)
         )
       end
+
+      if duuid.present?
+        dr = user.device_registrations.find_or_create_by(duuid: duuid)
+
+        dr.update(
+          platform: os_platform || dr.platform,
+          device_name: device_name || dr.device_name
+        )
+      end
+
+      user.cache_auth_token(identity.auth_token)
+
+      AnalyticsEvent.create(
+        user: user,
+        name: 'sign-up',
+        data: {
+          user_type: 'primary',
+          path: 'primary'
+        },
+        source: 'ruby',
+        target: 'mixpanel'
+      )
+
+      if referrer_token.present?
+        ::Referrals::Conversion.new(token: referrer_token, user: user).record
+      end
+
+      OpenStruct.new(user: user, errors: [], auth_token: user.auth_token)
     end
   end
 end

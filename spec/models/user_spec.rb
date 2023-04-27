@@ -6,8 +6,10 @@
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  deprecated_features           :text             default([]), is an Array
+#  email                         :string
 #  failed_login_count            :integer          default(0)
 #  failed_two_factor_code_count  :integer          default(0)
+#  first_name                    :string
 #  first_name_updated_at         :datetime
 #  first_recent_failed_login_at  :datetime
 #  fraud_synced_at               :datetime
@@ -17,6 +19,8 @@
 #  kyc_application_denied_at     :datetime
 #  last_app_version              :integer
 #  last_ip                       :string
+#  last_name                     :string
+#  legal_first_name              :string
 #  locked_at                     :datetime
 #  locked_by_type                :string
 #  login_locked_at               :datetime
@@ -25,6 +29,7 @@
 #  pending_partner_first_name    :string
 #  pending_partner_last_name     :string
 #  pending_relationship_status   :string
+#  phone_number                  :string
 #  preferences                   :jsonb            not null
 #  previously_recorded_tp_ids    :jsonb            not null
 #  reset_password_code           :integer
@@ -47,9 +52,10 @@
 #  cached_global_id              :string
 #  cohort_id                     :integer
 #  concierge_id                  :integer
+#  identity_id                   :string
 #  last_seen_content_update_id   :integer
 #  locked_by_id                  :integer
-#  pfm_user_id                   :integer          not null
+#  pfm_user_id                   :integer
 #
 # Indexes
 #
@@ -58,7 +64,9 @@
 #  index_users_on_cached_global_id       (cached_global_id)
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
+#  index_users_on_email                  (email) UNIQUE
 #  index_users_on_fraud_synced_at        (fraud_synced_at)
+#  index_users_on_identity_id            (identity_id) UNIQUE
 #  index_users_on_ivr_key_1              (ivr_key_1)
 #  index_users_on_ivr_key_2              (ivr_key_2)
 #  index_users_on_locked_at              (locked_at)
@@ -248,19 +256,6 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe '#set_pfm_flag' do
-    it 'is called on create' do
-      expect(user).to receive(:set_pfm_flag)
-      user.save
-    end
-
-    it 'updates the pfm user roles' do
-      expect(user.pfm_user.roles).to be_empty
-      user.save
-      expect(user.pfm_user.roles).to eq %w[joint_cards]
-    end
-  end
-
   describe '#log_creation' do
     it 'is called on create' do
       expect(user).to receive(:log_creation)
@@ -288,47 +283,6 @@ RSpec.describe User, type: :model do
       expect(user).to receive(:set_cohort).and_call_original
       user.save
       expect(user.cohort).to eq cohort
-    end
-  end
-
-  describe '#reportable_identity' do
-    let(:user) { create(:user) }
-
-    it 'creates a new identity if one doesnt already exist' do
-      user.pfm_user.reportable_identity.destroy
-      expect(user.reload.pfm_user.reportable_identity).to eq nil
-      expect { user.reportable_identity }.to change(PfmIdentity, :count).by(1)
-      expect(user.reportable_identity).to be_present
-    end
-
-    it 'returns an existing identity if one exists' do
-      id = user.reportable_identity
-      user.reload
-      expect(user.reportable_identity.id).to eq id.id
-    end
-  end
-
-  describe '#track_event' do
-    let(:user) { create(:user) }
-
-    it 'expects an event argument' do
-      expect { user.track_event }.to raise_error ArgumentError
-      expect { user.track_event(event: 'hi-there') }.to_not raise_error
-    end
-
-    it 'creates a reportable event for the identity' do
-      evt =
-        user.track_event(
-          event: 'hi-there',
-          event_at: 1.month.ago.beginning_of_month,
-          meta: {
-            key: 'value'
-          }
-        )
-      expect(evt.persisted?).to eq true
-      expect(evt.event).to eq 'hi-there'
-      expect(evt.event_at).to eq 1.month.ago.beginning_of_month
-      expect(evt.meta).to eq({ 'key' => 'value' })
     end
   end
 

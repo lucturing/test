@@ -9,6 +9,45 @@ describe Mutations::CreateInvitation do
     subject.resolve(email: pending_email, phone_number: pending_phone_number)
   end
 
+  let(:user) do
+    build(:user, email: pending_email, phone_number: pending_phone_number)
+  end
+
+  let(:identity) do
+    OpenStruct.new(
+      id: SecureRandom.uuid,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      email: user.email,
+      phone_number: user.phone_number,
+      auth_token: SecureRandom.hex,
+      error: []
+    )
+  end
+
+  let(:mock_found_user_response) do
+    allow(Heimdall::User).to receive(:find_by_email).and_return(
+      OpenStruct.new(data: identity)
+    )
+  end
+  let(:mock_not_found_user_response) do
+    allow(Heimdall::User).to receive(:find_by_email).and_return(
+      OpenStruct.new(data: OpenStruct.new)
+    )
+  end
+
+  let(:mock_not_found_by_phone_response) do
+    allow(Heimdall::User).to receive(:find_by_phone_number).and_return(
+      OpenStruct.new(data: OpenStruct.new)
+    )
+  end
+
+  let(:mock_found_by_phone_response) do
+    allow(Heimdall::User).to receive(:find_by_phone_number).and_return(
+      OpenStruct.new(data: identity)
+    )
+  end
+
   describe '#resolve' do
     context 'without an authenticated user' do
       let(:ctx) { {} }
@@ -40,6 +79,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'sets the pending user information' do
+        mock_not_found_user_response
+        mock_not_found_by_phone_response
         expect(user.pending_partner_first_name).to eq nil
         expect(user.pending_partner_last_name).to eq nil
         expect(user.pending_relationship_status).to eq nil
@@ -57,6 +98,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'creates an invitation with expected params' do
+        mock_not_found_user_response
+        mock_not_found_by_phone_response
         expect { resolve }.to change(Invitation, :count).by(1)
         inv = user.invitations.last
         expect(inv.sender).to eq user
@@ -65,6 +108,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'returns expected success args' do
+        mock_not_found_user_response
+        mock_not_found_by_phone_response
         response = resolve
         inv = user.invitations.last
         expect(response).to eq OpenStruct.new(
@@ -75,6 +120,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'returns the activerecord errors if the invitation cant be saved' do
+        mock_not_found_user_response
+        mock_not_found_by_phone_response
         expect_any_instance_of(Invitation).to receive(:persisted?)
           .at_least(1)
           .times.and_return false
@@ -86,6 +133,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'returns an error response if the email has already been invited before not by the user' do
+        mock_not_found_user_response
+        mock_not_found_by_phone_response
         rando = create(:user)
         Invitation.create(
           sender: rando,
@@ -105,6 +154,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'updates the phone number if the email has already been invited before by the user' do
+        mock_not_found_user_response
+        mock_not_found_by_phone_response
         inv =
           Invitation.create(
             sender: user,
@@ -121,10 +172,12 @@ describe Mutations::CreateInvitation do
       end
 
       it 'returns an error response if the phone number has been used before' do
-        rando = create(:user)
-        Invitation.create(
-          sender: rando,
-          email: 'random@email.com',
+        mock_not_found_user_response
+        mock_not_found_by_phone_response
+        user.save
+        Invitation.create!(
+          sender: create(:user),
+          email: build(:user).email,
           phone_number: pending_phone_number
         )
         expect(resolve).to eq OpenStruct.new(
@@ -132,14 +185,16 @@ describe Mutations::CreateInvitation do
              errors: [
                {
                  path: %w[attributes phoneNumber],
-                 message: 'Has already been used'
+                 message: 'Has been previously invited'
                }
              ],
              pending_invitation_token: nil
            )
       end
 
-      it 'updates the email if the phone number has already been invited before by the user' do
+      it 'updates the email if the phone number has already been invited before by the user but not claimed' do
+        mock_not_found_user_response
+        mock_not_found_by_phone_response
         inv =
           Invitation.create(
             sender: user,
@@ -156,6 +211,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'returns an error response if the email is the same as current users' do
+        mock_not_found_by_phone_response
+        mock_not_found_user_response
         expect(
           subject.resolve(email: user.email, phone_number: pending_phone_number)
         ).to eq OpenStruct.new(
@@ -172,6 +229,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'returns an error response if the email is empty' do
+        mock_not_found_by_phone_response
+        mock_not_found_user_response
         expect(
           subject.resolve(email: '', phone_number: pending_phone_number)
         ).to eq OpenStruct.new(
@@ -187,6 +246,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'returns an error response if the email is invalid format' do
+        mock_not_found_by_phone_response
+        mock_not_found_user_response
         expect(
           subject.resolve(
             email: 'notvalid.com',
@@ -255,58 +316,6 @@ describe Mutations::CreateInvitation do
                }
              ]
            )
-      end
-
-      context 'an invite for a user that exists but with no existing invitation' do
-        let(:existing_pfm) do
-          create(
-            :pfm_user,
-            email: pending_email,
-            phone_number: pending_phone_number
-          )
-        end
-        let!(:existing) { create(:user, pfm_user: existing_pfm) }
-        let!(:existing_invite) do
-          create(
-            :invitation,
-            email: user.email,
-            phone_number: user.phone_number,
-            sender: existing
-          )
-        end
-
-        it 'returns a response with the invitation code' do
-          expect(
-            subject.resolve(
-              email: pending_email,
-              phone_number: pending_phone_number
-            )
-          ).to eq OpenStruct.new(
-               invitation: nil,
-               errors: [],
-               pending_invitation_token: existing_invite.claim_token
-             )
-        end
-
-        it 'returns an error response if the phone number doesnt match the existing invite' do
-          user.pfm_user.update(phone_number: '123 123 1234')
-          expect(
-            subject.resolve(
-              email: pending_email,
-              phone_number: pending_phone_number
-            )
-          ).to eq OpenStruct.new(
-               invitation: nil,
-               errors: [
-                 {
-                   path: %w[attributes pendingInvite],
-                   message:
-                     'currentUser has pending invite but phone doesnt match'
-                 }
-               ],
-               pending_invitation_token: nil
-             )
-        end
       end
     end
   end

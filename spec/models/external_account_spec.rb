@@ -47,7 +47,7 @@
 require 'rails_helper'
 
 RSpec.describe ExternalAccount, type: :model do
-  it { should have_one(:pfm_institution) }
+  it { should have_one(:plaid_institution) }
   it { should belong_to(:creator) }
   it { should have_many(:bills) }
 

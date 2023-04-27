@@ -10,14 +10,14 @@ module Vault
         end
 
         def get_status(user:)
-          client.get(resource: "#{API_NAMESPACE}/module/#{user.universal_id}")
+          client.get(resource: "#{API_NAMESPACE}/module/#{user.identity_id}")
         end
 
         def create(user:)
           client.post(
             resource: "#{API_NAMESPACE}/user",
             data: {
-              partner_user_id: user.universal_id,
+              partner_user_id: user.identity_id,
               phone_number: user.phone_number,
               first_name: user.first_name,
               last_name: user.last_name,

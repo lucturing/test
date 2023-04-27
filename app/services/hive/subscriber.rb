@@ -43,7 +43,7 @@ module Hive
 
     def user_segment
       {
-        user_id: user.pfm_user.id,
+        user_id: user.identity_id,
         first_name: user.first_name,
         relationship_type: user.relationships.active.first&.status,
         partner_first_name: user.onboarding_partner&.first_name,

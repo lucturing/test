@@ -60,7 +60,7 @@ RSpec.describe Fraud::AssessTransferRisk, :include_vault_client do
     #         user_id: debit_ach.creator.id,
     #         tin: debit_ach.creator.profile.ssn_token,
     #         first_name:
-    #           debit_ach.creator.profile.legal_first_name ||
+    #           debit_ach.creator.legal_first_name ||
     #             debit_ach.creator.first_name,
     #         last_name: debit_ach.creator.last_name,
     #         date_of_birth: debit_ach.creator.profile.date_of_birth,

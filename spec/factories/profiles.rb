@@ -5,13 +5,13 @@
 #  id                          :bigint           not null, primary key
 #  address_updated_at          :datetime
 #  anniversary                 :date
-#  citizenship                 :string
+#  citizenship                 :string           default("US"), not null
 #  city                        :string
 #  date_of_birth               :date
 #  dec_2021_attestation_at     :datetime
+#  deprecated_legal_first_name :string
 #  individual_annual_income    :string
 #  june_2022_attested_at       :datetime
-#  legal_first_name            :string
 #  mailing_city                :string
 #  mailing_state               :string
 #  mailing_street_address_1    :string

@@ -60,7 +60,7 @@ module Transactions
         account.handle_after_funding
         users.map do |user|
           AnalyticsEvent.create(
-            pfm_identity: user.reportable_identity,
+            user: user,
             name: 'account-activated',
             data: {
               amount:

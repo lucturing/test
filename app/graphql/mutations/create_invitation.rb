@@ -31,7 +31,6 @@ module Mutations
         )
       end
 
-      # correct User#partner usage
       if current_user.onboarding_partner
         log_event(
           name: 'invitation-creation-failed',
@@ -49,255 +48,6 @@ module Mutations
         )
       end
 
-      if phone_number.empty?
-        log_event(
-          name: 'invitation-creation-failed',
-          source: 'Mutations::CreateInvitation',
-          data: {
-            errors: [error_response('phone_number', 'Is invalid')]
-          }
-        )
-        return(
-          OpenStruct.new(
-            invitation: nil,
-            errors: [error_response('phone_number', 'Is invalid')],
-            pending_invitation_token: nil
-          )
-        )
-      end
-
-      email_validator = Users::EmailValidator.new(email)
-      if email_validator.invalid?
-        log_event(
-          name: 'invitation-creation-failed',
-          source: 'Mutations::CreateInvitation',
-          data: {
-            errors: [error_response('email', 'Is invalid')]
-          }
-        )
-        return(
-          OpenStruct.new(
-            invitation: nil,
-            pending_invitation_token: nil,
-            errors: [
-              error_response(
-                'email',
-                "Sorry, your partner's email #{email_validator.error_message}."
-              )
-            ]
-          )
-        )
-      end
-
-      if email.downcase == current_user.email.downcase
-        log_event(
-          name: 'invitation-creation-failed',
-          source: 'Mutations::CreateInvitation',
-          data: {
-            errors: [
-              error_response('email', 'is the same as the logged in user email')
-            ]
-          }
-        )
-        return(
-          OpenStruct.new(
-            invitation: nil,
-            errors: [
-              error_response(
-                'email',
-                "Your partner's email cannot be your own email address."
-              )
-            ],
-            pending_invitation_token: nil
-          )
-        )
-      end
-
-      invitation = nil
-      if current_user.invitations.unclaimed.empty?
-        clean_number = phone_number.gsub(/\D+/, '')
-        existing_pfm = PfmUser.find_by(email: email)
-        if existing_pfm && existing_pfm.phone_number.present?
-          if existing_pfm.phone_number.to_s.gsub(/\D+/, '') != clean_number
-            log_event(
-              name: 'invitation-creation-failed',
-              source: 'Mutations::CreateInvitation',
-              data: {
-                errors: [
-                  error_response('phone_number', 'doesnt match for email')
-                ]
-              }
-            )
-            return(
-              OpenStruct.new(
-                invitation: nil,
-                errors: [
-                  error_response(
-                    'phone_number',
-                    "Doesn't match what we have on file for #{email}."
-                  )
-                ],
-                pending_invitation_token: nil
-              )
-            )
-          end
-        end
-
-        existing_pfm = PfmUser.find_by(phone_number: clean_number)
-        if existing_pfm && existing_pfm.email != email
-          log_event(
-            name: 'invitation-creation-failed',
-            source: 'Mutations::CreateInvitation',
-            data: {
-              errors: [error_response('email', 'doesnt match for phone number')]
-            }
-          )
-          return(
-            OpenStruct.new(
-              invitation: nil,
-              errors: [
-                error_response(
-                  'email',
-                  "Doesn't match what we have on file for #{phone_number}."
-                )
-              ],
-              pending_invitation_token: nil
-            )
-          )
-        end
-
-        if Invitation.exists?(email: email)
-          log_event(
-            name: 'invitation-creation-failed',
-            source: 'Mutations::CreateInvitation',
-            data: {
-              errors: [error_response('email', 'has been previously invited')]
-            }
-          )
-          return(
-            OpenStruct.new(
-              invitation: nil,
-              errors: [error_response('email', 'Has been previously invited')],
-              pending_invitation_token: nil
-            )
-          )
-        end
-
-        unless ENV.fetch('SMS_WHITELIST', []).include?(clean_number)
-          if Invitation.exists?(phone_number: phone_number)
-            log_event(
-              name: 'invitation-creation-failed',
-              source: 'Mutations::CreateInvitation',
-              data: {
-                errors: [
-                  error_response('phone_number', 'Has already been used')
-                ]
-              }
-            )
-            return(
-              OpenStruct.new(
-                invitation: nil,
-                errors: [
-                  error_response('phone_number', 'Has already been used')
-                ],
-                pending_invitation_token: nil
-              )
-            )
-          end
-        end
-      else
-        # current user already has an invitation
-        if Invitation
-             .where.not(id: current_user.invitations.unclaimed.pluck(:id))
-             .where(email: email)
-             .present?
-          return(
-            log_event(
-              name: 'invitation-creation-failed',
-              source: 'Mutations::CreateInvitation',
-              data: {
-                errors: [error_response('email', 'Has been previously invited')]
-              }
-            )
-            OpenStruct.new(
-              invitation: nil,
-              errors: [error_response('email', 'Has been previously invited')],
-              pending_invitation_token: nil
-            )
-          )
-        end
-
-        unless ENV
-                 .fetch('SMS_WHITELIST', [])
-                 .include?(phone_number.gsub(/\D+/, ''))
-          if Invitation
-               .where.not(id: current_user.invitations.unclaimed.pluck(:id))
-               .where(phone_number: phone_number)
-               .present?
-            log_event(
-              name: 'invitation-creation-failed',
-              source: 'Mutations::CreateInvitation',
-              data: {
-                errors: [
-                  error_response('phone_number', 'Has already been used')
-                ]
-              }
-            )
-            return(
-              OpenStruct.new(
-                invitation: nil,
-                errors: [
-                  error_response('phone_number', 'Has already been used')
-                ],
-                pending_invitation_token: nil
-              )
-            )
-          end
-        end
-
-        invitation = current_user.invitations.unclaimed.last
-        invitation.update(email: email, phone_number: phone_number)
-      end
-
-      existing_invite_for_me = Invitation.find_by(email: current_user.email)
-      if existing_invite_for_me
-        if existing_invite_for_me.phone_number !=
-             current_user.phone_number.gsub(/[^0-9]/, '')
-          log_event(
-            name: 'invitation-creation-failed',
-            source: 'Mutations::CreateInvitation',
-            data: {
-              errors: [
-                error_response(
-                  'pending_invite',
-                  'current_user has pending invite but phone doesnt match'
-                )
-              ]
-            }
-          )
-          return(
-            OpenStruct.new(
-              invitation: nil,
-              errors: [
-                error_response(
-                  'pending_invite',
-                  'currentUser has pending invite but phone doesnt match'
-                )
-              ],
-              pending_invitation_token: nil
-            )
-          )
-        else
-          return(
-            OpenStruct.new(
-              invitation: nil,
-              errors: [],
-              pending_invitation_token: existing_invite_for_me.claim_token
-            )
-          )
-        end
-      end
-
       user_updater =
         Users::Updater.new(
           user: current_user,
@@ -305,9 +55,7 @@ module Mutations
           pending_partner_last_name: pending_partner_last_name,
           pending_relationship_status: pending_relationship_status
         )
-      if user_updater.valid_params?
-        user_updater.process
-      else
+      unless user_updater.valid_params?
         return(
           OpenStruct.new(
             invitation: nil,
@@ -323,38 +71,46 @@ module Mutations
         )
       end
 
-      unless invitation
-        invitation =
-          Invitation.create(
-            sender: current_user,
-            email: email,
-            phone_number: phone_number
+      upserter =
+        ::Invitations::Upserter.new(
+          email: email,
+          phone_number: phone_number,
+          sender: current_user
+        )
+      upserter.process
+
+      if upserter.errors.present?
+        return(
+          OpenStruct.new(
+            invitation: nil,
+            errors: [
+              error_response(
+                upserter.errors.first.keys.first,
+                upserter.errors.first.values.first
+              )
+            ],
+            pending_invitation_token: nil
           )
+        )
       end
 
-      if invitation.persisted?
-        log_event(
-          name: 'invitation-created',
-          source: 'Mutations::CreateInvitation',
-          data: {
-            id: invitation.id
-          }
-        )
+      user_updater.process
 
+      if upserter.invitation.persisted?
         Analytics::Tracker.track_p2_invited(
           user: current_user,
           ip_address: request_ip
         )
 
         OpenStruct.new(
-          invitation: invitation,
+          invitation: upserter.invitation,
           errors: [],
           pending_invitation_token: nil
         )
       else
         OpenStruct.new(
           invitation: nil,
-          errors: model_errors(invitation),
+          errors: model_errors(upserter.invitation),
           pending_invitation_token: nil
         )
       end

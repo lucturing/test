@@ -79,16 +79,17 @@ module Mutations
 
       errors = []
 
-      pfm_updater =
-        Users::PfmUserUpdater.new(
+      identity_updater =
+        Users::IdentityUpdater.new(
           user: current_user,
           first_name: args[:first_name],
           last_name: args[:last_name],
           email: args[:email],
-          phone_number: args[:phone_number]
+          phone_number: args[:phone_number],
+          legal_first_name: args[:legal_first_name].presence
         )
-      if pfm_updater.valid_params?
-        pfm_updater.process
+      if identity_updater.valid_params?
+        identity_updater.process
         log_event(
           name: 'pfm-user-updated',
           source: 'Mutations::EditUser',
@@ -97,13 +98,14 @@ module Mutations
               first_name: args[:first_name],
               last_name: args[:last_name],
               email: args[:email],
-              phone_number: args[:phone_number]
+              phone_number: args[:phone_number],
+              legal_first_name: args[:legal_first_name]
             }
           }
         )
       else
         errors =
-          pfm_updater.errors.map do |e|
+          identity_updater.errors.map do |e|
             error_response(e.keys.first, e.values.first)
           end
       end
@@ -114,8 +116,6 @@ module Mutations
           params: {
             anniversary: args[:anniversary],
             date_of_birth: args[:date_of_birth],
-            legal_first_name:
-              args[:legal_first_name]&.strip&.remove_smart_quotes,
             street_address_1: args[:street_address_1] || args[:street_address1],
             street_address_2: args[:street_address_2] || args[:street_address2],
             city: args[:city],

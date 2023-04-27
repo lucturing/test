@@ -10,6 +10,14 @@ module Users
 
       def process
         object.update!(email: new_email)
+        if object.respond_to?(:identity_id)
+          Heimdall::User.update(
+            id: object.identity_id,
+            data: {
+              email: new_email
+            }
+          )
+        end
       end
     end
 
@@ -23,6 +31,14 @@ module Users
 
       def process
         object.update!(phone_number: new_phone_number)
+        if object.respond_to?(:identity_id)
+          Heimdall::User.update(
+            id: object.identity_id,
+            data: {
+              phone_number: new_phone_number
+            }
+          )
+        end
       end
     end
 
@@ -50,7 +66,7 @@ module Users
           return false
         end
 
-        expunge_data_from(user.pfm_user)
+        expunge_data_from(user)
         expunge_invitation_data
         user.profile.release_ssn
       else
@@ -114,7 +130,7 @@ module Users
               "Could not expunge data for user ##{u.id} with an open account."
             false
           else
-            expunge_data_from(u.pfm_user)
+            expunge_data_from(u)
           end
         end
     end
@@ -125,7 +141,8 @@ module Users
     end
 
     def matching_users
-      User.where(pfm_user_id: pfm_users.pluck(:id))
+      @matching_users ||=
+        User.where(email: email).or(User.where(phone_number: phone_number))
     end
 
     def matching_invitations
@@ -133,13 +150,6 @@ module Users
         Invitation
           .where(email: email)
           .or(Invitation.where(phone_number: phone_number))
-    end
-
-    def pfm_users
-      @pfm_users ||=
-        PfmUser
-          .where(email: email)
-          .or(PfmUser.where(phone_number: phone_number))
     end
   end
 end

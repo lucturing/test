@@ -1,13 +1,4 @@
 class AuthToken
-  def self.key
-    Rails.application.secrets.secret_key_base
-  end
-
-  def self.token(user, opts = {})
-    payload = opts.merge(pfm_user_id: user.id)
-    JWT.encode(payload, key, 'HS256')
-  end
-
   def self.verify(token)
     AuthToken::Verifier.new(token).verify!
   end
@@ -42,7 +33,12 @@ class AuthToken
 
     def decode
       validate = true
-      JWT.decode(token, AuthToken.key, validate, algorithm: 'HS256')
+      JWT.decode(
+        token,
+        Rails.application.secrets.secret_key_base,
+        validate,
+        algorithm: 'HS256'
+      )
     end
   end
 end

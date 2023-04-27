@@ -4,7 +4,6 @@ module Mutations
 
     argument :app_version, String, required: false
 
-    # TODO: Make duuid required once we stop supporting old app versions
     argument :duuid, String, required: false
     argument :email, String, required: true
     argument :global_tracking_id, String, required: false
@@ -45,222 +44,161 @@ module Mutations
     )
       return unless email.present? && password.present?
       token = referrer_token || cookies&.fetch('ZJCReferrerToken', nil)
-      @app_version = app_version
 
-      pfm_user = PfmUser.find_by(email: email.downcase)
+      identity =
+        Heimdall::Session.create(email: email, password: password)&.data
+      user =
+        User.find_by(identity_id: identity.id) || User.find_by(email: email)
 
-      unless pfm_user.present? && pfm_user.valid_password?(password)
-        user = pfm_user&.user
-        if user.present?
-          ::ActivityEvent.create(
-            event: Activity::Users::LoginFailed::EVENT,
-            user: user
-          )
-
-          error =
-            if user.reload.login_locked?
-              error_response('login', 'Has been temporarily disabled')
-            else
-              count = user.remaining_login_attempts
-              error_response(
-                'password',
-                "Incorrect email or password. You have #{count} more #{
-                  'attempts'.pluralize(count)
-                } before your account will be put on a 30 minute sign-in hold."
-              )
-            end
-
-          return(
-            OpenStruct.new(
-              {
-                user: nil,
-                token: nil,
-                needs_beta_listed: false,
-                errors: [error],
-                new_user: false,
-                pending_invitation_token: nil,
-                login_unlocks_at: user.login_unlocks_at,
-                login_locked: user.login_locked?,
-                requires_2fa: false,
-                remaining_login_attempts: user.remaining_login_attempts
-              }
-            )
-          )
-        else
-          return(
-            OpenStruct.new(
-              {
-                user: nil,
-                token: nil,
-                needs_beta_listed: false,
-                errors: [
-                  error_response('password', 'Incorrect email or password')
-                ],
-                new_user: false,
-                pending_invitation_token: nil,
-                login_unlocks_at: nil,
-                login_locked: false,
-                requires_2fa: false,
-                remaining_login_attempts: nil
-              }
-            )
-          )
-        end
-      end
-
-      new_user = false
-      user = pfm_user.user
-
+      # no user found
       if !user
+        ErrorLog.create(message: 'login_user_not_found', data: { email: email })
         pending_invitation = Invitation.unclaimed.find_by(email: email)
-        if pending_invitation
+        if pending_invitation && identity&.id
           return(
             {
               user: nil,
-              token: pfm_user.auth_token,
-              needs_beta_listed: false,
-              errors: [],
+              token: identity.auth_token,
               pending_invitation_token: pending_invitation.claim_token,
               new_user: false,
               login_unlocks_at: nil,
-              login_locked: nil,
               requires_2fa: false,
-              remaining_login_attempts: nil
-            }
-          )
-        elsif waitlist_enabled && !email.include?('@askzeta.com')
-          return(
-            {
-              user: nil,
-              token: nil,
-              needs_beta_listed: true,
-              errors: [],
-              pending_invitation_token: nil,
-              new_user: false,
-              login_unlocks_at: nil,
-              login_locked: nil,
-              requires_2fa: false,
-              remaining_login_attempts: nil
+              errors: []
             }
           )
         else
-          new_user = true
-          user = User.create(pfm_user: pfm_user)
+          return(
+            OpenStruct.new(
+              {
+                user: nil,
+                token: nil,
+                new_user: false,
+                pending_invitation_token: nil,
+                login_unlocks_at: nil,
+                requires_2fa: false,
+                errors: [
+                  error_response('password', 'Incorrect email or password')
+                ]
+              }
+            )
+          )
         end
       end
 
-      if app_version_supports_2fa? && feature_flag_2fa_enabled? &&
-           user.login_locked?
+      # user exists, login was bad
+      if identity.error.present?
+        ErrorLog.create(message: 'login_user_bad_login', data: { email: email })
+        user.record_failed_login
+
+        ::ActivityEvent.create(
+          event: Activity::Users::LoginFailed::EVENT,
+          user: user
+        )
+
+        error =
+          if user.reload.login_locked?
+            error_response('login', 'Has been temporarily disabled')
+          else
+            count = user.remaining_login_attempts
+            error_response(
+              'password',
+              "Incorrect email or password. You have #{count} more #{
+                'attempts'.pluralize(count)
+              } before your account will be put on a 30 minute sign-in hold."
+            )
+          end
+
         return(
           OpenStruct.new(
             {
               user: nil,
               token: nil,
-              needs_beta_listed: false,
-              errors: [
-                error_response('login', 'Has been temporarily disabled')
-              ],
               new_user: false,
               pending_invitation_token: nil,
               login_unlocks_at: user.login_unlocks_at,
-              login_locked: user.login_locked?,
               requires_2fa: false,
-              remaining_login_attempts: 0
+              errors: [error]
             }
           )
         )
       end
 
-      if user.reload.reportable_identity.nil?
-        user.track_event(event: 'user-created', event_at: user.created_at)
-        user.reload
-      end
-      if global_tracking_id
-        duplicate = PfmIdentity.find_by(global_id: global_tracking_id)
-        if duplicate && duplicate.id != user.reportable_identity.id
-          Reportable::MergeIdentitiesJob.perform_later(
-            user_id: user.id,
-            to_merge_id: duplicate.id
+      # good user, good login, but disabled b/c lockout
+      if user.login_locked?
+        ErrorLog.create(message: 'login_user_locked', data: { email: email })
+        return(
+          OpenStruct.new(
+            {
+              user: nil,
+              token: nil,
+              new_user: false,
+              pending_invitation_token: nil,
+              login_unlocks_at: user.login_unlocks_at,
+              requires_2fa: false,
+              errors: [error_response('login', 'Has been temporarily disabled')]
+            }
           )
-        end
+        )
       end
 
-      recognized_device =
-        duuid.present? && user.device_registrations.exists?(duuid: duuid)
+      user.update(
+        email: identity.email,
+        first_name: identity.preferred_first_name,
+        last_name: identity.last_name,
+        phone_number: identity.phone_number,
+        legal_first_name: identity.legal_first_name
+      )
 
-      unless recognized_device
-        if feature_flag_2fa_enabled? && app_version_supports_2fa?
-          return(
-            OpenStruct.new(
-              {
-                user: ::Users::NullUser.new(user.id),
-                token: nil,
-                needs_beta_listed: false,
-                errors: [],
-                new_user: false,
-                pending_invitation_token: nil,
-                login_unlocks_at: user.login_unlocks_at,
-                login_locked: user.login_locked?,
-                requires_2fa: true,
-                remaining_login_attempts: nil
-              }
-            )
+      # TODO - take this off of a app version gate structure. This requires
+      # getting web login into compliance with providing stable DUUID
+      if app_version.present?
+        recognized_device =
+          duuid.present? && user.device_registrations.exists?(duuid: duuid)
+
+        if recognized_device
+          dr = user.device_registrations.find_or_create_by(duuid: duuid)
+          dr.update(
+            platform: os_platform || dr.platform,
+            device_name: device_name || dr.device_name
           )
         else
-          if duuid.present?
-            dr = user.device_registrations.find_or_create_by(duuid: duuid)
-
-            dr.update(
-              platform: os_platform || dr.platform,
-              device_name: device_name || dr.device_name
+          ErrorLog.create(
+            message: 'login_unrecognized_device',
+            data: {
+              email: email
+            }
+          )
+          return(
+            OpenStruct.new(
+              user: user,
+              token: nil,
+              new_user: false,
+              pending_invitation_token: nil,
+              login_unlocks_at: user.login_unlocks_at,
+              requires_2fa: !recognized_device,
+              errors: []
             )
-          end
+          )
         end
       end
 
-      new_location = false
-
-      ::ActivityEvent.create(
-        event: Activity::Users::LoginSucceeded::EVENT,
-        user: user
-      )
       if token.present?
         ::Referrals::Conversion.new(token: token, user: user).record
       end
 
-      {
-        user: user,
-        token: pfm_user.auth_token,
-        needs_beta_listed: false,
-        errors: [],
-        global_tracking_id: user.global_tracking_id,
-        new_user: new_user,
-        pending_invitation_token: nil,
-        new_device: !recognized_device,
-        new_location: new_location,
-        login_unlocks_at: user.login_unlocks_at,
-        login_locked: user.login_locked?,
-        requires_2fa: false,
-        remaining_login_attempts: nil
-      }
-    end
+      user.reset_login_failures
 
-    private
-
-    attr_reader :app_version
-
-    def app_version_supports_2fa?
-      # update this once we know what version of the application will support 2FA
-      required_app_version = ENV.fetch('2FA_MINIMUM_APP_VERSION', nil)
-      @app_version_supports_2fa ||=
-        Users::AppVersionGate.new(
-          required_version: required_app_version,
-          user_version: app_version
-        ).access_permitted?
-    end
-
-    def feature_flag_2fa_enabled?
-      ENV.fetch('2FA_FEATURE_ENABLED', false) == 'true'
+      return(
+        OpenStruct.new(
+          user: user,
+          token: identity.auth_token,
+          new_user: false,
+          pending_invitation_token: nil,
+          login_unlocks_at: user.login_unlocks_at,
+          requires_2fa: false,
+          errors: []
+        )
+      )
     end
   end
 end

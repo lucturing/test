@@ -116,7 +116,7 @@ RSpec.describe Users::OwnerSync do
         end
 
         it 'gets the matching person if the phone number matches' do
-          user.pfm_user.update(phone_number: '1231231234')
+          user.update(phone_number: '1231231234')
           expect(account.vault_client).to receive_message_chain(
             :person_api,
             :get

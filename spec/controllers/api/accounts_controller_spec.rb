@@ -7,7 +7,7 @@ RSpec.describe Api::AccountsController, type: :controller do
 
   describe 'GET #index' do
     it 'returns the expected response if the user has no accounts' do
-      user2 = create(:user, pfm_user: create(:pfm_user))
+      user2 = create(:user)
       get :index,
           params: {
             client_id: api_client.client_id,

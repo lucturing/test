@@ -123,7 +123,7 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
 
     context 'with an individual account' do
       it 'does not create an activity event 1 day after opening' do
-        user = create(:user, pfm_user: create(:pfm_user))
+        user = create(:user)
         individual_account =
           create(:account, account_type: 'individual', created_at: 1.days.ago)
         ownership =

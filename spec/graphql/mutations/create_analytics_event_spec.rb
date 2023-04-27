@@ -87,52 +87,5 @@ describe Mutations::CreateAnalyticsEvent do
         end
       end
     end
-
-    context 'without an authenticated user but a global id' do
-      let(:subject) do
-        described_class.new(object: nil, context: {}, field: nil)
-      end
-      let(:identity) { PfmIdentity.create.reload }
-
-      it 'creates an analytics record for the global identity' do
-        expect do
-          subject.resolve(
-            name: 'event',
-            source: 'rspec',
-            target: 'mixpanel',
-            data: { foo: 'bar' }.to_json,
-            global_id: identity.global_id
-          )
-        end.to change(AnalyticsEvent, :count).by(1)
-        event = AnalyticsEvent.last
-        expect(event.reportable_identity_id).to eq identity.id
-        expect(event.name).to eq 'event'
-        expect(event.source).to eq 'rspec'
-        expect(event.target).to eq 'mixpanel'
-        expect(event.data).to eq({ 'foo' => 'bar' })
-      end
-
-      it 'uses the global identity over the cookie when the cookie is set' do
-        allow(subject).to receive(:global_id_cookie).and_return ('1234')
-        expect do
-          subject.resolve(name: 'event', global_id: identity.global_id)
-        end.to change(AnalyticsEvent, :count).by(1)
-        event = AnalyticsEvent.last
-        expect(event.reportable_identity_id).to eq identity.id
-      end
-
-      it 'uses the cookie setting when global id isnt passed' do
-        allow(subject).to receive(:global_id_cookie)
-          .at_least(2)
-          .times
-          .and_return(identity.global_id)
-        expect { subject.resolve(name: 'event') }.to change(
-          AnalyticsEvent,
-          :count
-        ).by(1)
-        event = AnalyticsEvent.last
-        expect(event.reportable_identity_id).to eq identity.id
-      end
-    end
   end
 end

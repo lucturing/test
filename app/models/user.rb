@@ -6,8 +6,10 @@
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  deprecated_features           :text             default([]), is an Array
+#  email                         :string
 #  failed_login_count            :integer          default(0)
 #  failed_two_factor_code_count  :integer          default(0)
+#  first_name                    :string
 #  first_name_updated_at         :datetime
 #  first_recent_failed_login_at  :datetime
 #  fraud_synced_at               :datetime
@@ -17,6 +19,8 @@
 #  kyc_application_denied_at     :datetime
 #  last_app_version              :integer
 #  last_ip                       :string
+#  last_name                     :string
+#  legal_first_name              :string
 #  locked_at                     :datetime
 #  locked_by_type                :string
 #  login_locked_at               :datetime
@@ -25,6 +29,7 @@
 #  pending_partner_first_name    :string
 #  pending_partner_last_name     :string
 #  pending_relationship_status   :string
+#  phone_number                  :string
 #  preferences                   :jsonb            not null
 #  previously_recorded_tp_ids    :jsonb            not null
 #  reset_password_code           :integer
@@ -47,9 +52,10 @@
 #  cached_global_id              :string
 #  cohort_id                     :integer
 #  concierge_id                  :integer
+#  identity_id                   :string
 #  last_seen_content_update_id   :integer
 #  locked_by_id                  :integer
-#  pfm_user_id                   :integer          not null
+#  pfm_user_id                   :integer
 #
 # Indexes
 #
@@ -58,7 +64,9 @@
 #  index_users_on_cached_global_id       (cached_global_id)
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
+#  index_users_on_email                  (email) UNIQUE
 #  index_users_on_fraud_synced_at        (fraud_synced_at)
+#  index_users_on_identity_id            (identity_id) UNIQUE
 #  index_users_on_ivr_key_1              (ivr_key_1)
 #  index_users_on_ivr_key_2              (ivr_key_2)
 #  index_users_on_locked_at              (locked_at)
@@ -82,11 +90,8 @@ class User < ApplicationRecord
     pending_partner: 'pending_partner',
     error: 'error'
   }
-  DEFAULT_ANALYTICS_TARGET = 'mixpanel'
-  TEAM_COHORT_ID = 1
   attr_accessor :do_not_email_create
 
-  belongs_to :pfm_user
   belongs_to :concierge, optional: true, class_name: 'Admin'
   belongs_to :locked_by, optional: true, polymorphic: true
   belongs_to :cohort, optional: true
@@ -103,6 +108,7 @@ class User < ApplicationRecord
   end
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
+  has_many :analytics_events
   has_many :user_conversations
   has_many :conversations, through: :user_conversations
   has_many :visible_comments, through: :conversations, source: :comments
@@ -159,24 +165,12 @@ class User < ApplicationRecord
   has_many :app_review_requests
   has_many :tax_filings
 
-  %i[
-    first_name
-    last_name
-    email
-    phone_number
-    global_tracking_id
-    events
-    analytics_events
-    temporary_auth_token
-    universal_id
-  ].map { |a| delegate a, to: :pfm_user, allow_nil: true }
-
-  after_create :initialize_identity
   after_create :log_creation
+  after_create :initialize_identity
   before_create :set_verification_code
   before_create :set_cohort
-  after_create :set_pfm_flag
   after_save :touch_analytics
+  after_commit :hive_subscribe, if: :should_update_hive?
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -192,11 +186,24 @@ class User < ApplicationRecord
 
   ADMINS.map do |m, e|
     define_singleton_method "#{m}" do
-      User.find_by(pfm_user_id: PfmUser.find_by(email: e).id)
+      User.find_by(email: e)
     end
 
     define_method "#{m}?" do
       email == e
+    end
+  end
+
+  def initialize_identity
+    begin
+      unless analytics_profile
+        create_analytics_profile(
+          external_id: identity_id,
+          sync_target: 'mixpanel'
+        )
+      end
+    rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+      analytics_profile
     end
   end
 
@@ -239,7 +246,7 @@ class User < ApplicationRecord
   end
 
   def touch_analytics
-    analytics_profile.touch if analytics_profile
+    analytics_profile.touch if analytics_profile&.persisted?
   end
 
   def login_locked?
@@ -345,10 +352,6 @@ class User < ApplicationRecord
     update({ seen_ftes: seen_ftes | [name] })
   end
 
-  def set_pfm_flag
-    pfm_user.update(roles: (pfm_user.roles + [PFM_ROLE_FLAG]).uniq)
-  end
-
   def locked?
     locked_at.present?
   end
@@ -409,42 +412,6 @@ class User < ApplicationRecord
       User.find_by(id: relationships.active.first.user_ids - [id.to_s])
   end
 
-  def initialize_identity
-    return unless pfm_user
-    identity =
-      begin
-        PfmIdentity.create(source_type: 'User', source_id: pfm_user.id)
-      rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
-        pfm_user.identity
-      end
-    pfm_user.reportable_identity = identity
-    begin
-      unless analytics_profile
-        create_analytics_profile(
-          external_id: identity.reload.global_id,
-          sync_target: DEFAULT_ANALYTICS_TARGET
-        )
-      end
-    rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
-      analytics_profile
-    end
-  end
-
-  def reportable_identity
-    return @reportable_identity if @reportable_identity
-    @reportable_identity = pfm_user&.identity
-    @reportable_identity = initialize_identity if !@reportable_identity
-    @reportable_identity
-  end
-
-  def track_event(event:, event_at: Time.current, meta: {})
-    reportable_identity&.events&.create(
-      event: event,
-      event_at: event_at,
-      meta: meta
-    )
-  end
-
   def log_creation
     create_profile unless profile
     create_user_risk_score unless user_risk_score
@@ -456,7 +423,7 @@ class User < ApplicationRecord
   end
 
   def legal_name
-    "#{profile.legal_first_name.present? ? profile.legal_first_name : first_name} #{last_name}"
+    "#{legal_first_name.present? ? legal_first_name : first_name} #{last_name}"
   end
 
   def name
@@ -464,10 +431,7 @@ class User < ApplicationRecord
   end
 
   def global_id
-    unless cached_global_id
-      update(cached_global_id: reportable_identity&.global_id)
-    end
-    cached_global_id
+    cached_global_id || identity_id
   end
 
   def team_member?
@@ -501,10 +465,6 @@ class User < ApplicationRecord
 
   def set_verification_code
     self.verification_code = rand(100_000..999_999)
-  end
-
-  def sync_temp_fields
-    update(temp_email: email)
   end
 
   def update_from_tp
@@ -596,10 +556,6 @@ class User < ApplicationRecord
   def formatted_timezone
     return nil unless timezone
     ActiveSupport::TimeZone[timezone]&.now&.zone
-  end
-
-  def first_product
-    pfm_user&.claimed_on && pfm_user&.claimed_on < created_at ? 'MM' : 'JC'
   end
 
   def awaiting_documentation?
@@ -710,5 +666,52 @@ class User < ApplicationRecord
 
   def current_tax_eligibility
     April::EligibilityChecker.new(user: self).status
+  end
+
+  # Used in 'magic links'
+  def temporary_auth_token
+    Rails
+      .cache
+      .fetch("user-#{id}-temporary-auth-token", expire_in: 36.hours) do
+        Heimdall::User.get_auth_token_for_id(
+          identity_id,
+          auth_expires_at: 3.days.from_now
+        )
+      end
+  end
+
+  def auth_token
+    Rails
+      .cache
+      .fetch("user-#{id}-auth-token", expire_in: 36.hours) do
+        Heimdall::User.get_auth_token_for_id(identity_id)
+      end
+  end
+
+  def cache_auth_token(token)
+    return false unless token.present?
+    Rails.cache.write("user-#{id}-auth-token", token, expire_in: 36.hours)
+  end
+
+  def should_update_hive?
+    saved_change_to_email? || saved_change_to_first_name? ||
+      saved_change_to_last_name?
+  end
+
+  def hive_subscribe
+    me_and_partners.map do |person|
+      Users::HiveSubscribeJob
+        .set(wait_until: 1.minute.from_now)
+        .perform_later(id: person.id, segments: ['all'])
+    end
+  end
+
+  def valid_password?(pwd)
+    Heimdall::Session.create(email: email, password: pwd)&.data&.id.present?
+  end
+
+  def update_password(pwd)
+    response = Heimdall::User.update(id: identity_id, data: { password: pwd })
+    response.data&.id.present?
   end
 end

@@ -36,7 +36,8 @@ RSpec.describe PushNotifications::ReceiptChecker do
     end
 
     it 'returns the raw response from the Expo::Receipt adapter' do
-      expect(Expo::Receipt).to receive(:new).with(id: message_id)
+      expect(Expo::Receipt).to receive(:new)
+        .with(id: message_id)
         .and_call_original
       expect_any_instance_of(Expo::Receipt).to receive(:fetch).and_return(
         { hi: 'friend' }.to_json
@@ -75,10 +76,11 @@ RSpec.describe PushNotifications::ReceiptChecker do
 
       it 'calls to mixpanel to track an event' do
         expect(AnalyticsEvent).to receive(:create).with(
-          user_id: push_rollup.user.id,
-          reportable_identity_id: push_rollup.user.reportable_identity.id,
+          user: push_rollup.user,
           name: 'push-notification-received',
-          data: { type: push_rollup.event },
+          data: {
+            type: push_rollup.event
+          },
           target: 'mixpanel',
           source: 'ignore'
         )
@@ -95,9 +97,9 @@ RSpec.describe PushNotifications::ReceiptChecker do
 
       it 'enqueues a job retry' do
         Timecop.freeze do
-          expect(PushNotifications::ReceiptCheckJob).to receive(:set).with(
-            wait_until: 5.minutes.from_now
-          ).and_call_original
+          expect(PushNotifications::ReceiptCheckJob).to receive(:set)
+            .with(wait_until: 5.minutes.from_now)
+            .and_call_original
           subject.process
         end
       end

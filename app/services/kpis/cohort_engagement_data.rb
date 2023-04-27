@@ -58,20 +58,24 @@ module Kpis
     def transactions
       @transactions ||=
         Tran.real.where(
-          account_id: accounts.pluck(:id), occurred_at: range_start..range_end
+          account_id: accounts.pluck(:id),
+          occurred_at: range_start..range_end
         )
     end
 
     def cards_created
       @cards_created ||=
         Card.not_demo.where(
-          created_at: range_start..range_end, user_id: user_ids
+          created_at: range_start..range_end,
+          user_id: user_ids
         )
     end
 
     def unperformant_account_applications
       @unperformant_account_applications ||=
-        AccountApplication.not_demo.where(created_at: range_start..range_end)
+        AccountApplication
+          .not_demo
+          .where(created_at: range_start..range_end)
           .select { |app| app.users.first&.cohort_id == cohort_obj.id }
     end
 
@@ -119,11 +123,11 @@ module Kpis
       @days_couple_engaged_collection = []
       relationships.map do |rel|
         @days_couple_engaged_collection <<
-          AnalyticsEvent.where(
-            reportable_identity_id:
-              rel.users.map { |u| u.reportable_identity&.id }.compact,
-            created_at: range_start..range_end
-          ).group('DATE(created_at)').pluck('DATE(created_at)').count
+          AnalyticsEvent
+            .where(user: rel.users, created_at: range_start..range_end)
+            .group('DATE(created_at)')
+            .pluck('DATE(created_at)')
+            .count
       end
       @days_couple_engaged_collection
     end
@@ -135,8 +139,11 @@ module Kpis
       @active_goals_per_couple_collection = []
       relationships.map do |rel|
         @active_goals_per_couple_collection <<
-          Goal.where(creator_id: rel.user_ids).includes(:ledger_items)
-            .select { |g| g.balance_in_cents > 0 }.count
+          Goal
+            .where(creator_id: rel.user_ids)
+            .includes(:ledger_items)
+            .select { |g| g.balance_in_cents > 0 }
+            .count
       end
       @active_goals_per_couple_collection
     end
@@ -151,7 +158,8 @@ module Kpis
         if Comment.where(
              conversation_id:
                Conversation.where(
-                 helpdesk: false, code: Conversation::GENERAL_CODE
+                 helpdesk: false,
+                 code: Conversation::GENERAL_CODE
                ),
              creator_id: rel.user_ids
            ).exists?
@@ -169,7 +177,8 @@ module Kpis
       couples = []
       relationships.map do |rel|
         if RecurringTransfer.where(
-             from_type: 'Counterparty', creator_id: rel.user_ids
+             from_type: 'Counterparty',
+             creator_id: rel.user_ids
            ).exists?
           couples << rel.id
         end
@@ -179,7 +188,8 @@ module Kpis
 
     def recurring_credit_amounts
       @recurring_credits ||=
-        RecurringTransfer.where(from_type: 'Counterparty', creator_id: user_ids)
+        RecurringTransfer
+          .where(from_type: 'Counterparty', creator_id: user_ids)
           .pluck(:amount_in_cents)
     end
 

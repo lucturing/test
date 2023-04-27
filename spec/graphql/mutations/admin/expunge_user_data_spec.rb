@@ -15,6 +15,8 @@ describe Mutations::Admin::ExpungeUserData do
 
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
+  before { allow(Heimdall::User).to receive(:update) }
+
   describe '#resolve' do
     context 'without an authenticated admin' do
       let(:ctx) { {} }

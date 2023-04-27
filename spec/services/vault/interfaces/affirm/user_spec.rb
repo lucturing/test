@@ -8,8 +8,7 @@ RSpec.describe Vault::Interfaces::Affirm::User do
   describe '#get_status' do
     it 'makes the right API call' do
       expect(mock_adapter).to receive(:get).with(
-        resource:
-          "#{described_class::API_NAMESPACE}/module/#{user.universal_id}"
+        resource: "#{described_class::API_NAMESPACE}/module/#{user.identity_id}"
       )
       subject.get_status(user: user)
     end
@@ -25,7 +24,7 @@ RSpec.describe Vault::Interfaces::Affirm::User do
       expect(mock_adapter).to receive(:post).with(
         resource: "#{described_class::API_NAMESPACE}/user",
         data: {
-          partner_user_id: user.universal_id,
+          partner_user_id: user.identity_id,
           phone_number: user.phone_number,
           first_name: user.first_name,
           last_name: user.last_name,
