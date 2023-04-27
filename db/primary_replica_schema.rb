@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_21_154542) do
+ActiveRecord::Schema.define(version: 2023_04_27_073526) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2746,7 +2746,6 @@ ActiveRecord::Schema.define(version: 2023_04_21_154542) do
     t.integer "failed_two_factor_code_count", default: 0
     t.string "last_ip"
     t.datetime "fraud_synced_at"
-    t.string "temp_email"
     t.datetime "first_name_updated_at"
     t.datetime "store_review_prompted_at"
     t.string "cached_global_id"
@@ -2770,7 +2769,6 @@ ActiveRecord::Schema.define(version: 2023_04_21_154542) do
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id", unique: true
-    t.index ["temp_email"], name: "index_users_on_temp_email"
     t.index ["verified_at"], name: "index_users_on_verified_at"
   end
 
