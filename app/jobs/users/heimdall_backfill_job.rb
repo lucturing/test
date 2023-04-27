@@ -24,7 +24,8 @@ module Users
               last_name: pfm.last_name,
               email: pfm.email,
               phone_number: pfm.phone_number,
-              encrypted_password: pfm.encrypted_password
+              encrypted_password: pfm.encrypted_password,
+              created_at: pfm.created_at.iso8601
             }
           )
         unless response.data.success
