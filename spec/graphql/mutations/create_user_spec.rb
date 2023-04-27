@@ -63,12 +63,18 @@ describe Mutations::CreateUser do
         end
 
         it 'raises an error if the email is already taken' do
+          allow(Heimdall::User).to receive(:create)
+
           user.save!
           mock_found_user_response
           r = subject.resolve(email: user.email, password: 'P@ssw0rd')
           expect(r.user).to eq nil
           expect(r.errors).to eq [
-               { path: %w[attributes email], message: 'is already taken' }
+               {
+                 path: %w[attributes email],
+                 message:
+                   'A user with that email already exists. Please login instead.'
+               }
              ]
         end
 
@@ -188,6 +194,40 @@ describe Mutations::CreateUser do
               platform: 'android',
               device_name: "dave's galaxy s9000"
             )
+          end
+
+          context 'when user already exists' do
+            before { allow(Heimdall::User).to receive(:create) { identity } }
+
+            let!(:existing_user) do
+              create :user, email: email, identity_id: identity_id
+            end
+
+            it 'does not create a new user' do
+              expect {
+                subject.resolve(
+                  email: email,
+                  password: password,
+                  duuid: 'new_duuid'
+                )
+              }.to_not change(User, :count)
+            end
+
+            it 'returns an error' do
+              r =
+                subject.resolve(
+                  email: email,
+                  password: password,
+                  duuid: 'new_duuid'
+                )
+              expect(r.errors).to eq [
+                   {
+                     message:
+                       'A user with that email already exists. Please login instead.',
+                     path: %w[attributes email]
+                   }
+                 ]
+            end
           end
         end
       end

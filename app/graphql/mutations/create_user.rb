@@ -68,11 +68,12 @@ module Mutations
         return(
           OpenStruct.new(
             user: nil,
-            errors:
+            errors: [
               error_response(
                 'email',
                 'A user with that email already exists. Please login instead.'
-              ),
+              )
+            ],
             auth_token: nil
           )
         )

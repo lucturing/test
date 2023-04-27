@@ -90,6 +90,9 @@ class User < ApplicationRecord
   }
   attr_accessor :do_not_email_create
 
+  validates_uniqueness_of :email, allow_blank: true
+  validates_uniqueness_of :identity_id, allow_blank: true
+
   belongs_to :concierge, optional: true, class_name: 'Admin'
   belongs_to :locked_by, optional: true, polymorphic: true
   belongs_to :cohort, optional: true
