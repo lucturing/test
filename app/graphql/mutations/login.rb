@@ -44,10 +44,7 @@ module Mutations
     )
       return unless email.present? && password.present?
       token = referrer_token || cookies&.fetch('ZJCReferrerToken', nil)
-
-      identity =
-        Heimdall::Session.create(email: email, password: password)&.data
-      user = User.find_by(identity_id: identity.id)
+      user = User.find_by(email: email)
 
       # no user found
       if !user
@@ -89,7 +86,7 @@ module Mutations
       end
 
       # user exists, login was bad
-      if identity.error.present?
+      unless user.valid_password?(password)
         ErrorLog.create(message: 'login_user_bad_login', data: { email: email })
         user.record_failed_login
 
@@ -149,14 +146,6 @@ module Mutations
         )
       end
 
-      user.update(
-        email: identity.email,
-        first_name: identity.preferred_first_name,
-        last_name: identity.last_name,
-        phone_number: identity.phone_number,
-        legal_first_name: identity.legal_first_name
-      )
-
       # TODO - take this off of a app version gate structure. This requires
       # getting web login into compliance with providing stable DUUID
       if app_version.present?
@@ -201,7 +190,7 @@ module Mutations
       return(
         OpenStruct.new(
           user: user,
-          token: identity.auth_token,
+          token: user.auth_token,
           new_user: false,
           pending_invitation_token: nil,
           login_unlocks_at: user.login_unlocks_at,

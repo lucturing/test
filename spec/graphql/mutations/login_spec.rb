@@ -33,6 +33,12 @@ describe Mutations::Login do
     )
   end
 
+  before do
+    allow_any_instance_of(User).to receive(:auth_token).and_return(
+      identity.auth_token
+    )
+  end
+
   context 'with a valid identity' do
     let(:ctx) { {} }
     let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
