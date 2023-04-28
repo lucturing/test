@@ -23,7 +23,7 @@ RSpec.describe AccountMailer, type: :mailer do
     it 'renders the copy' do
       expected = <<~BODY.chomp
         It's time for your money date. You can find all the transactions for Team #{account.team.name} on your monthly statement.
-        If you ever want to access these statements, you can find them in the Zeta app under Teams Overview > General Settings > Account Statements.
+        If you ever want to access these statements, you can find them in the Zeta app under Zeta HQ > General Settings > Account Statements.
         Cheers,Zeta Concierge
       BODY
 

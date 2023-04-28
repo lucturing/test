@@ -8,6 +8,7 @@ guard :rspec, cmd: 'bundle exec rspec' do
   # RSpec files
   rspec = dsl.rspec
   watch(rspec.spec_helper) { rspec.spec_dir }
+
   # watch(rspec.spec_support) { rspec.spec_dir }
   watch(rspec.spec_files)
 
@@ -26,6 +27,11 @@ guard :rspec, cmd: 'bundle exec rspec' do
       rspec.spec.call("controllers/#{m[1]}_controller"),
       rspec.spec.call("acceptance/#{m[1]}")
     ]
+  end
+
+  # Mailer views change -> run specs
+  watch(%r{^app/views/(.*_mailer)/(.*)(\.erb|\.inky-slim)$}) do |m|
+    "spec/mailers/#{m[1]}_spec.rb"
   end
 
   # Rails config changes
