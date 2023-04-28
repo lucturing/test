@@ -43,18 +43,21 @@ module Mutations
       os_platform: nil
     )
       return unless email.present? && password.present?
-      token = referrer_token || cookies&.fetch('ZJCReferrerToken', nil)
       user = User.find_by(email: email)
 
-      # no user found
-      if !user
-        ErrorLog.create(message: 'login_user_not_found', data: { email: email })
+      unless user
         pending_invitation = Invitation.unclaimed.find_by(email: email)
-        if pending_invitation && identity&.id
+        if pending_invitation
+          ErrorLog.create(
+            message: 'login_pending_invitation_found',
+            data: {
+              email: email
+            }
+          )
           return(
             {
               user: nil,
-              token: identity.auth_token,
+              token: nil,
               pending_invitation_token: pending_invitation.claim_token,
               new_user: false,
               login_unlocks_at: nil,
@@ -65,6 +68,12 @@ module Mutations
             }
           )
         else
+          ErrorLog.create(
+            message: 'login_user_not_found',
+            data: {
+              email: email
+            }
+          )
           return(
             OpenStruct.new(
               {
@@ -181,6 +190,7 @@ module Mutations
         end
       end
 
+      token = referrer_token || cookies&.fetch('ZJCReferrerToken', nil)
       if token.present?
         ::Referrals::Conversion.new(token: token, user: user).record
       end
