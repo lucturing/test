@@ -18,6 +18,8 @@ module Users
 
     def response
       @response ||= Heimdall::User.update(id: user.identity_id, data: data)
+    rescue Faraday::ConnectionFailed => e
+      OpenStruct.new(data: OpenStruct.new(id: nil, error: 'Connection Failed'))
     end
 
     def success?

@@ -96,7 +96,13 @@ module Mutations
 
       # user exists, login was bad
       unless user.valid_password?(password)
-        ErrorLog.create(message: 'login_user_bad_login', data: { email: email })
+        ErrorLog.create(
+          source: user,
+          message: 'login_user_bad_login',
+          data: {
+            email: email
+          }
+        )
         user.record_failed_login
 
         ::ActivityEvent.create(
@@ -136,7 +142,13 @@ module Mutations
 
       # good user, good login, but disabled b/c lockout
       if user.login_locked?
-        ErrorLog.create(message: 'login_user_locked', data: { email: email })
+        ErrorLog.create(
+          source: user,
+          message: 'login_user_locked',
+          data: {
+            email: email
+          }
+        )
         return(
           OpenStruct.new(
             {
@@ -169,6 +181,7 @@ module Mutations
           )
         else
           ErrorLog.create(
+            source: user,
             message: 'login_unrecognized_device',
             data: {
               email: email
