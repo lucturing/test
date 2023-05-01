@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_27_214333) do
+ActiveRecord::Schema.define(version: 2023_04_28_162029) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1725,6 +1725,49 @@ ActiveRecord::Schema.define(version: 2023_04_27_214333) do
     t.index ["active", "position"], name: "index_partner_offers_on_active_and_position"
   end
 
+  create_table "paycheck_rules", force: :cascade do |t|
+    t.bigint "paycheck_id", null: false
+    t.string "paycheck_cycle", null: false
+    t.jsonb "disbursements", default: [], null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["paycheck_id"], name: "index_paycheck_rules_on_paycheck_id"
+  end
+
+  create_table "paychecks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "owner_id"
+    t.bigint "creator_id", null: false
+    t.string "name"
+    t.date "starts_on"
+    t.string "frequency", null: false
+    t.integer "day_one", null: false
+    t.integer "day_two"
+    t.integer "amount_in_cents"
+    t.datetime "activated_at"
+    t.datetime "deleted_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_paychecks_on_account_id"
+    t.index ["creator_id"], name: "index_paychecks_on_creator_id"
+    t.index ["owner_id"], name: "index_paychecks_on_owner_id"
+  end
+
+  create_table "payday_instances", force: :cascade do |t|
+    t.bigint "paycheck_id", null: false
+    t.bigint "paycheck_rule_id", null: false
+    t.date "process_on"
+    t.datetime "processed_at"
+    t.string "status", default: "pending", null: false
+    t.jsonb "disbursements", default: [], null: false
+    t.jsonb "results", default: [], null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["paycheck_id"], name: "index_payday_instances_on_paycheck_id"
+    t.index ["paycheck_rule_id"], name: "index_payday_instances_on_paycheck_rule_id"
+  end
+
   create_table "payment_digest_objects", force: :cascade do |t|
     t.bigint "payment_digest_id", null: false
     t.string "payment_type", null: false
@@ -2823,6 +2866,12 @@ ActiveRecord::Schema.define(version: 2023_04_27_214333) do
   add_foreign_key "account_teams", "teams"
   add_foreign_key "feature_accesses", "features"
   add_foreign_key "monitoring_enrollments", "users"
+  add_foreign_key "paycheck_rules", "paychecks"
+  add_foreign_key "paychecks", "accounts"
+  add_foreign_key "paychecks", "users", column: "creator_id"
+  add_foreign_key "paychecks", "users", column: "owner_id"
+  add_foreign_key "payday_instances", "paycheck_rules"
+  add_foreign_key "payday_instances", "paychecks"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "tax_filings", "users"
   add_foreign_key "team_memberships", "teams"
