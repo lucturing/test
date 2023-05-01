@@ -16,10 +16,10 @@ class Hal::BaseController < ApplicationController
 
   def current_user
     @current_user ||=
-      PfmUser.find_by(
+      User.find_by(
         phone_number:
           params[:phone_number].to_s.gsub('+1', '').gsub(' 1', '').to_i
-      )&.user
+      )
   end
 
   helper_method :current_user
