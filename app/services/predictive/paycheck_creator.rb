@@ -47,7 +47,11 @@ module Predictive
               prediction_item: prediction_item,
               occurred_at: expected_date
             )
-          unless pt
+          if pt
+            if pt.occurred_at.after? stream.trans.maximum(:occurred_at)
+              pt.update(expired_at: nil)
+            end
+          else
             begin
               pt =
                 PossibleTran.create(
