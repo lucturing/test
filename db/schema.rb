@@ -1211,8 +1211,8 @@ ActiveRecord::Schema.define(version: 2023_04_28_162029) do
   end
 
   create_table "error_logs", force: :cascade do |t|
-    t.integer "source_id"
-    t.string "source_type"
+    t.integer "object_id"
+    t.string "object_type"
     t.text "message", null: false
     t.string "location"
     t.datetime "reviewed_at"
@@ -1221,7 +1221,7 @@ ActiveRecord::Schema.define(version: 2023_04_28_162029) do
     t.jsonb "data", default: {}, null: false
     t.boolean "no_notify", default: false
     t.string "escalation", default: "none", null: false
-    t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
+    t.index ["object_id", "object_type"], name: "index_error_logs_on_object_id_and_object_type"
   end
 
   create_table "external_accounts", force: :cascade do |t|
