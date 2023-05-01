@@ -15,6 +15,10 @@
 #
 class TeamFeature < Feature
   SMART_BILLS = 'smart_bills'
+  PAYCHECK_AUTOMATION = 'paycheck_automation'
 
-  enum name: { smart_bills: SMART_BILLS }
+  enum name: {
+         smart_bills: SMART_BILLS,
+         paycheck_automation: PAYCHECK_AUTOMATION
+       }
 end
