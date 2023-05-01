@@ -26,18 +26,13 @@ module Users
       def initialize(object)
         @object = object
         @old_phone_number = object.phone_number
-        @new_phone_number = '5555555555'
+        @new_phone_number = object.is_a?(User) ? nil : '5555555555'
       end
 
       def process
         object.update!(phone_number: new_phone_number)
         if object.respond_to?(:identity_id)
-          Heimdall::User.update(
-            id: object.identity_id,
-            data: {
-              phone_number: new_phone_number
-            }
-          )
+          Heimdall::User.clear_phone_number(id: object.identity_id)
         end
       end
     end
@@ -100,6 +95,7 @@ module Users
         else
           nil
         end
+
       phone_number_eraser&.process
       source = object.respond_to?(:user) ? object.user : object
       SystemLog.create(

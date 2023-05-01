@@ -14,7 +14,10 @@ RSpec.describe Users::IdentityEraser do
   let(:params) { { email: user.email, phone_number: user.phone_number } }
   subject { described_class.new(**params) }
 
-  before { allow(Heimdall::User).to receive(:update) }
+  before do
+    allow(Heimdall::User).to receive(:update)
+    allow(Heimdall::User).to receive(:clear_phone_number)
+  end
 
   describe '#process' do
     context 'when user with the provided info exists has no applications' do
@@ -32,7 +35,7 @@ RSpec.describe Users::IdentityEraser do
             user.reload.values_at(:email, :phone_number)
           }
           .from(%w[an_email@boop.snoots 9178675309])
-          .to([a_string_matching(/archived\+.+@askzeta\.com/), '5555555555'])
+          .to([a_string_matching(/archived\+.+@askzeta\.com/), nil])
       end
 
       context 'and invitations exist' do
@@ -68,8 +71,7 @@ RSpec.describe Users::IdentityEraser do
             {
               old_email: 'an_email@boop.snoots',
               new_email: a_string_matching(/archived\+.+@askzeta\.com/),
-              old_phone_number: '9178675309',
-              new_phone_number: '5555555555'
+              old_phone_number: '9178675309'
             }.stringify_keys
           )
         end
@@ -89,7 +91,7 @@ RSpec.describe Users::IdentityEraser do
             )
             .to(
               [
-                [a_string_matching(/archived\+.+@askzeta\.com/), '5555555555'],
+                [a_string_matching(/archived\+.+@askzeta\.com/), nil],
                 %w[some_other@email.co 5555555555]
               ]
             )
@@ -125,10 +127,7 @@ RSpec.describe Users::IdentityEraser do
               )
               .to(
                 [
-                  [
-                    a_string_matching(/archived\+.+@askzeta\.com/),
-                    '5555555555'
-                  ],
+                  [a_string_matching(/archived\+.+@askzeta\.com/), nil],
                   %w[some_other@email.co 5555555555]
                 ]
               )

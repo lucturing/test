@@ -29,6 +29,13 @@ module Heimdall
         Client.patch(resource: "/admin/users?id=#{id}", data: data)
       end
 
+      def clear_phone_number(id:, data: {})
+        Client.post(
+          resource: "/admin/users/clear_phone_number?id=#{id}",
+          data: data
+        )
+      end
+
       def destroy(id)
         Client.delete(resource: "/admin/users?id=#{id}")
       end
