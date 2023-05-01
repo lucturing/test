@@ -19,7 +19,7 @@ class UserFromAuthToken
   end
 
   def user
-    return User.find_by(email: token)&.user if Rails.env.test?
+    return User.find_by(email: token) if Rails.env.test?
     @expired = auth_token.expired?
     if auth_token.valid? && (payload[:id] || payload[:pfm_user_id])
       if payload[:id]
