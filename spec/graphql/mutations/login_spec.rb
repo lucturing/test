@@ -86,7 +86,13 @@ describe Mutations::Login do
         end
       end
 
-      context 'when device is not recognized as belonging to this user' do
+      context 'when device is not recognized as belonging to this user and the user has finished onboarding' do
+        let(:pa) { create(:person_application, user: user) }
+        let!(:aa) do
+          create(:account_application).tap do |a|
+            a.update(person_applications: [pa])
+          end
+        end
         it 'requires 2fa login before proceeding' do
           resp =
             subject.resolve(
@@ -299,6 +305,12 @@ describe Mutations::Login do
     end
 
     context '2FA required' do
+      let(:pa) { create(:person_application, user: user) }
+      let!(:aa) do
+        create(:account_application).tap do |a|
+          a.update(person_applications: [pa])
+        end
+      end
       let(:response) do
         mutation(
           mutation_string,
