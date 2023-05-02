@@ -187,7 +187,7 @@ module Mutations
         )
         return(
           OpenStruct.new(
-            user: user,
+            user: User.new(id: user.id, email: user.email),
             token: nil,
             new_user: false,
             pending_invitation_token: nil,
