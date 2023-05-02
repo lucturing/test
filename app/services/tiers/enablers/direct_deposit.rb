@@ -30,6 +30,7 @@ module Tiers
 
       def process
         return unless obj.is_a?(Account) && tx.present?
+        return if obj.closed?
         return if snapshot.dd_payroll
 
         new_enablement = !current_snapshot.dd_payroll && !snapshot.dd_payroll
