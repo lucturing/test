@@ -84,11 +84,11 @@ class TaxFiling < ApplicationRecord
   end
 
   def enqueue_updates(no_wait: false)
-    if no_wait
+    # if no_wait
       April::UpdaterJob.perform_later(id: id)
-    else
+    # else
       # batch will pick it up
-      update(next_update_at: 1.minute.from_now)
+      # update(next_update_at: 1.minute.from_now)
     end
   end
 

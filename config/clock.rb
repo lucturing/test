@@ -9,7 +9,6 @@ module Clockwork
     at: (0..59).map { |s| "*:#{s.to_s.length < 2 ? "0#{s}" : s}" },
     tz: 'UTC'
   ) do
-    April::UpdaterJob.perform_later
     UptimeDetectorJob.perform_later
   end
 
