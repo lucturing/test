@@ -161,46 +161,43 @@ module Mutations
               errors: [
                 error_response('login', 'Has been temporarily disabled')
               ],
-              login_locked: user.login_locked?
+              login_locked: user.login_locked?,
+              remaining_login_attempts: user.remaining_login_attempts
             }
           )
         )
       end
 
-      # TODO - take this off of a app version gate structure. This requires
-      # getting web login into compliance with providing stable DUUID
-      if app_version.present?
-        recognized_device =
-          duuid.present? && user.device_registrations.exists?(duuid: duuid)
+      recognized_device =
+        duuid.present? && user.device_registrations.exists?(duuid: duuid)
 
-        if recognized_device
-          dr = user.device_registrations.find_or_create_by(duuid: duuid)
-          dr.update(
-            platform: os_platform || dr.platform,
-            device_name: device_name || dr.device_name
+      if recognized_device
+        dr = user.device_registrations.find_or_create_by(duuid: duuid)
+        dr.update(
+          platform: os_platform || dr.platform,
+          device_name: device_name || dr.device_name
+        )
+      else
+        ErrorLog.create(
+          source: user,
+          message: 'login_unrecognized_device',
+          data: {
+            email: email
+          }
+        )
+        return(
+          OpenStruct.new(
+            user: user,
+            token: nil,
+            new_user: false,
+            pending_invitation_token: nil,
+            login_unlocks_at: user.login_unlocks_at,
+            requires_2fa: !recognized_device,
+            errors: [],
+            remaining_login_attempts: user.remaining_login_attempts,
+            login_locked: user.login_locked?
           )
-        else
-          ErrorLog.create(
-            source: user,
-            message: 'login_unrecognized_device',
-            data: {
-              email: email
-            }
-          )
-          return(
-            OpenStruct.new(
-              user: user,
-              token: nil,
-              new_user: false,
-              pending_invitation_token: nil,
-              login_unlocks_at: user.login_unlocks_at,
-              requires_2fa: !recognized_device,
-              errors: [],
-              remaining_login_attempts: user.remaining_login_attempts,
-              login_locked: user.login_locked?
-            )
-          )
-        end
+        )
       end
 
       token = referrer_token || cookies&.fetch('ZJCReferrerToken', nil)
