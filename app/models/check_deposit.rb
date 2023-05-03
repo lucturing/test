@@ -115,7 +115,7 @@ class CheckDeposit < ApplicationRecord
 
   def update_from_tp
     CheckDeposits::Updater.new(check_deposit: self).process
-    Accounts::Updater.new(account: account).process(force_refresh: true)
+    Accounts::Updater.new(account: account, force_refresh: true).process
     self.reload
   end
 
