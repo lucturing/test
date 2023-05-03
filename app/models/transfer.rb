@@ -351,7 +351,7 @@ class Transfer < ApplicationRecord
     Transfers::Updater.new(transfer: self).process
 
     # update the current processable account now
-    Accounts::Updater.new(account: account).process(force_refresh: true)
+    Accounts::Updater.new(account: account, force_refresh: true).process
 
     # for books - have 2 delayed updates to give the data time to appear upstream
     if external_book?

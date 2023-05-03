@@ -18,13 +18,14 @@ RSpec.describe Accounts::UpdaterJob, type: :job do
   end
 
   it 'updates a single account if provided an id' do
-    expect(Account).to receive(:find_by).with(id: account.id).and_return(
-      account
-    )
+    expect(Account).to receive(:find_by)
+      .with(id: account.id)
+      .and_return(account)
     updater = Accounts::Updater.new(account: account)
     expect(updater).to receive(:process)
     expect(Accounts::Updater).to receive(:new).with(
-      account: account
+      account: account,
+      force_refresh: true
     ).and_return updater
     perform
   end

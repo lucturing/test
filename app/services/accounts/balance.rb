@@ -1,18 +1,19 @@
 module Accounts
   class Balance
-    attr_reader :account, :data
+    attr_reader :account, :data, :force_refresh
 
     delegate :current_balance, :available_balance, to: :data
 
-    def initialize(account:)
+    def initialize(account:, force_refresh: false)
       @account = account
+      @force_refresh = force_refresh
     end
 
     def fetch(force_refresh: false)
-      if force_refresh || account.last_balance_updates_at.nil? ||
-           account.last_balance_updates_at < 2.minutes.ago
-        update_snapshot
-      end
+      should_update =
+        force_refresh || account.last_balance_updates_at.nil? ||
+          account.last_balance_updates_at < 2.minutes.ago
+      update_snapshot if should_update
 
       OpenStruct.new(
         available_balance: account.last_available_balance,
@@ -26,31 +27,14 @@ module Accounts
         if HiddenTemple::Client.online?
           HiddenTemple::Account.new(account: account).fetch_balances
         else
-          account.vault_client.account_api.get(id: account.tp_id)&.data
+          account.tp_data(force_refresh: force_refresh)
         end
-    end
-
-    def log_invalid_data
-      unless data['status'] == 'closed'
-        ErrorLog.create(
-          location: "#{self.class}#update_snapshot",
-          message: 'Upstream data is returning nil for balance info',
-          data:
-            data.to_h.except(:account_nmber, :routing_number, :address, :name),
-          source: account
-        )
-      end # dont notify on closed accounts. we dont care if its nil
     end
 
     def update_snapshot
       return unless data && data.to_h.has_key?(:available_balance)
       valid_data = !data.available_balance.nil? && !data.current_balance.nil?
 
-      # gotta have a safety check against TP/Miser mistakes
-      unless valid_data
-        log_invalid_data
-        return
-      end
       update_balances
       trigger_webhooks
     end
@@ -73,22 +57,6 @@ module Accounts
               current: new_current
             },
             target: 'system'
-          )
-        end
-        if new_available == 0
-          SystemLog.create(
-            context: 'warn',
-            event: 'account_balance_reached_zero',
-            message:
-              "This account balance moved from #{account.last_available_balance} to #{new_available}.",
-            data:
-              data.to_h.except(
-                :account_number,
-                :routing_number,
-                :address,
-                :name
-              ),
-            object: account
           )
         end
       end

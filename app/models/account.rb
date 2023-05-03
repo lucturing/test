@@ -322,7 +322,7 @@ class Account < ApplicationRecord
   def raw_balance_data(force_refresh: false)
     @raw_balance_data ||=
       OpenStruct.new(
-        Accounts::Balance.new(account: self).fetch(force_refresh: force_refresh)
+        Accounts::Balance.new(account: self, force_refresh: force_refresh).fetch
       )
   end
 
@@ -562,7 +562,7 @@ class Account < ApplicationRecord
     if async
       Accounts::UpdaterJob.perform_later(account_id: id)
     else
-      Accounts::Updater.new(account: self).process(force_refresh: true)
+      Accounts::Updater.new(account: self, force_refresh: refresh).process
     end
   end
 

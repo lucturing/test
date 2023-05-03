@@ -24,6 +24,7 @@ module Accounts
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
 
+      # Update closed accounts for 90 days after theyve been closed.
       Account
         .not_demo
         .closed
@@ -33,50 +34,62 @@ module Accounts
         .map { |id| UpdaterJob.perform_later(account_id: id) }
     end
 
-    attr_accessor :account
+    attr_accessor :account, :force_refresh
 
-    def initialize(account:)
+    def initialize(account:, force_refresh: true)
       @account = account
+      @force_refresh = force_refresh
     end
 
-    def process(force_refresh:, balance_only: false)
+    def tp_data
+      return @tp_data if @tp_data
+      retry_count = 0
+      @tp_data = account.tp_data(force_refresh: force_refresh)
+      while !@tp_data&.id && retry_count < 5
+        @tp_data = account.tp_data(force_refresh: true)
+        retry_count += 1
+      end
+      @tp_data
+    end
+
+    def process
       return if account.pause_source_updates
       RedisMutex.with_lock("Accounts::Updater.process.#{account.id}") do
-        SystemLog.create(event: 'Account update triggered', object: account)
-        update_balances(force_refresh: force_refresh)
-        account.update(last_updated_at: Time.now.utc)
+        return unless tp_data&.id
 
-        unless balance_only
-          update_cards_status
-          update_card_events
-          update_trans_data
-        end
+        Accounts::Balance.new(account: account, force_refresh: false).fetch
 
-        tp_data = account.tp_data
-        if tp_data&.status && tp_data.account_number.present?
-          account.mask = tp_data.account_number.last(4) if tp_data
-            .account_number
-          if tp_data.status != account.status && account.status != 'closed'
+        account.mask = tp_data.account_number.last(4) if tp_data.account_number
+        account.tp_funded = tp_data.funded if tp_data.funded != nil
+        account.tp_locked = tp_data.locked if tp_data.locked != nil
+
+        if tp_data.status != account.status
+          if account.status != 'closed' && tp_data.status == 'closed'
             account.status = tp_data.status
+          elsif account.status == 'closed' && tp_data.status != 'closed'
+            # account.closed_at = nil
+            # account.close_requested_at = nil
+            # account.close_requester = nil
+            # account.closer = nil
+            SystemLog.create(
+              object: account,
+              event: 'account_reopened',
+              message: 'This account was reopened by TP'
+            )
           end
-          account.tp_funded = tp_data.funded if tp_data.funded != nil
-          account.tp_locked = tp_data.locked if tp_data.locked != nil
-
-          Fraud::AccountMccRestrictionUpdater.new(account: account).process
-
-          account.save
         end
 
+        update_cards_status
+        update_card_events
+        update_trans_data
+
+        account.update(last_updated_at: Time.current)
+
+        Fraud::AccountMccRestrictionUpdater.new(account: account).process
         check_close_status
       end
     rescue RedisMutex::LockError
       nil
-    end
-
-    def update_balances(force_refresh:)
-      Accounts::Balance
-        .new(account: account)
-        .fetch(force_refresh: force_refresh)
     end
 
     def trans_sync_range_start

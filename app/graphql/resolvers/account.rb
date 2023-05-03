@@ -11,9 +11,8 @@ module Resolvers
 
       if force_refresh
         refresh = account.eligible_for_user_refresh? ? force_refresh : false
-        ::Accounts::Updater
-          .new(account: account)
-          .process(force_refresh: refresh, balance_only: true)
+        ::Accounts::Updater.new(account: account, force_refresh: refresh)
+          .process
         ::Accounts::UpdaterJob.perform_later(account_id: account.id)
       end
       account

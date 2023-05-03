@@ -21,8 +21,7 @@ describe Subscriptions::Accounts do
 
       it 'updates the balance on force refresh' do
         expect_any_instance_of(Accounts::Updater).to receive(:process).with(
-          force_refresh: true,
-          balance_only: true
+          force_refresh: true
         )
         expect(Accounts::UpdaterJob).to receive(:perform_later).with(
           account_id: account.id
@@ -53,8 +52,7 @@ describe Subscriptions::Accounts do
 
       it 'updates the balance on force refresh' do
         expect_any_instance_of(Accounts::Updater).to receive(:process).with(
-          force_refresh: true,
-          balance_only: true
+          force_refresh: true
         )
         expect(Accounts::UpdaterJob).to receive(:perform_later).with(
           account_id: account.id

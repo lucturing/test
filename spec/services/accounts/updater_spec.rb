@@ -53,9 +53,10 @@ RSpec.describe Accounts::Updater do
       treasury = Accounts::Balance.new(account: account)
       expect(treasury).to receive(:fetch).and_return balance_data
       expect(Accounts::Balance).to receive(:new).with(
-        account: account
+        account: account,
+        force_refresh: false
       ).and_return treasury
-      subject.process(force_refresh: false)
+      subject.process(force_refresh: true)
     end
 
     it 'syncs transactions with the correct day if trans have never syncd' do

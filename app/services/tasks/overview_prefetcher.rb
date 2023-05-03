@@ -11,7 +11,7 @@ module Tasks
         .accounts
         .not_closed
         .map do |account|
-          Accounts::Updater.new(account: account).process(force_refresh: true)
+          Accounts::Updater.new(account: account, force_refresh: true)
 
           # warm cache
           account.account_number
