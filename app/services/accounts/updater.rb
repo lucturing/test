@@ -29,6 +29,7 @@ module Accounts
         .not_demo
         .closed
         .where('closed_at < ?', 90.days.ago)
+        .where('last_updated_at <= ?', 8.hours.ago)
         .select(:id)
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
