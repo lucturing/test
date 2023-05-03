@@ -23,6 +23,14 @@ module Accounts
         .select(:id)
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
+
+      Account
+        .not_demo
+        .closed
+        .where('closed_at < ?', 90.days.ago)
+        .select(:id)
+        .pluck(:id)
+        .map { |id| UpdaterJob.perform_later(account_id: id) }
     end
 
     attr_accessor :account
@@ -97,23 +105,14 @@ module Accounts
     end
 
     def check_close_status
-      return true if account.closed?
-      return false unless account.pending_close?
-      closed_condition =
-        if account.tp_data.error.to_s.include?("#{account.tp_id} not found")
-          true
-        elsif account.status == 'closed' &&
-              account.last_available_balance <= 0 &&
-              account.last_current_balance <= 0
-          true
-        else
-          false
-        end
-
-      if closed_condition
-        Accounts::Closer.new(account: account, by: Admin.system_account)
-          .mark_closed
+      unless account.pending_close? && account.status == 'closed' &&
+               account.last_available_balance <= 0 &&
+               account.last_current_balance <= 0
+        return
       end
+
+      Accounts::Closer.new(account: account, by: Admin.system_account)
+        .mark_closed
     end
   end
 end
