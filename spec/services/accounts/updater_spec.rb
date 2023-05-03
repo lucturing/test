@@ -41,7 +41,7 @@ RSpec.describe Accounts::Updater do
       expect(account).to receive(:tp_data)
         .at_least(1)
         .times
-        .and_return(OpenStruct.new)
+        .and_return(OpenStruct.new(id: SecureRandom.uuid))
     end
 
     it 'gets balance data from the treasury adapter' do
@@ -56,7 +56,7 @@ RSpec.describe Accounts::Updater do
         account: account,
         force_refresh: false
       ).and_return treasury
-      subject.process(force_refresh: true)
+      subject.process
     end
 
     it 'syncs transactions with the correct day if trans have never syncd' do
@@ -72,7 +72,7 @@ RSpec.describe Accounts::Updater do
         account: account,
         from: subject.trans_sync_range_start
       ).and_return sync
-      subject.process(force_refresh: false)
+      subject.process
     end
 
     it 'doesnt call the closer if the account isnt pending closure' do
@@ -82,7 +82,7 @@ RSpec.describe Accounts::Updater do
       ).and_return true
       allow_any_instance_of(CardEvents::Sync).to receive(:process)
       expect(Accounts::Closer).to_not receive(:new)
-      subject.process(force_refresh: false)
+      subject.process
     end
 
     context 'an account pending closure' do
@@ -99,7 +99,7 @@ RSpec.describe Accounts::Updater do
       it 'doesnt call the closer if theres still a balance' do
         account.update(last_available_balance: 100, last_current_balance: 100)
         expect(Accounts::Closer).to_not receive(:new)
-        subject.process(force_refresh: false)
+        subject.process
       end
 
       it 'calls the closer if theres no balance' do
@@ -111,7 +111,7 @@ RSpec.describe Accounts::Updater do
           account: account,
           by: Admin.system_account
         ).and_return closer
-        subject.process(force_refresh: false)
+        subject.process
       end
     end
   end
