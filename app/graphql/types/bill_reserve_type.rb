@@ -18,6 +18,7 @@ module Types
     field :purpose, String, null: true
     field :soft_archived_at, GraphQL::Types::ISO8601DateTime, null: true
     field :team, Types::TeamType, null: true
+    field :bill, Types::BillType, null: true
 
     field :incoming_recurring_transfers,
           [Types::RecurringTransferType],
