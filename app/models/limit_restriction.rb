@@ -25,27 +25,29 @@
 #
 class LimitRestriction < ApplicationRecord
   CARD_MAX_LIMIT = 500_000
+
+  AUTOMATION_ACH_CREDIT_KEY = 'automation_ach_credit'
   ACH_CREDIT_KEY = 'ach_credit'
   ACH_DEBIT_KEY = 'ach_debit'
   BOOK_KEY = 'book'
   CHECK_ISSUE_KEY = 'check_issue'
   MRDC_KEY = 'mrdc'
+  PHYSICAL_CARD_KEY = 'physical_card'
+  VIRTUAL_CARD_KEY = 'virtual_card'
   WIRE_KEY = 'wire'
   ZETA_ACH_KEY = 'zeta_ach'
   ZETA_BOOK_KEY = 'zeta_book'
-  UNLIMITED_LIMIT_TYPES = [BOOK_KEY, ZETA_ACH_KEY, ZETA_BOOK_KEY]
 
   LIMITED_LIMIT_TYPES = [
     ACH_CREDIT_KEY,
     ACH_DEBIT_KEY,
+    AUTOMATION_ACH_CREDIT_KEY,
     CHECK_ISSUE_KEY,
     MRDC_KEY,
     WIRE_KEY
   ]
+  UNLIMITED_LIMIT_TYPES = [BOOK_KEY, ZETA_ACH_KEY, ZETA_BOOK_KEY]
   ALL_LIMIT_TYPES = (LIMITED_LIMIT_TYPES + UNLIMITED_LIMIT_TYPES).uniq
-
-  VIRTUAL_CARD_KEY = 'virtual_card'
-  PHYSICAL_CARD_KEY = 'physical_card'
 
   PERIOD_DAY = 'day'
   PERIOD_WEEK = 'week'

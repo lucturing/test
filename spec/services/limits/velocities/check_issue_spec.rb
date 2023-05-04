@@ -40,19 +40,19 @@ RSpec.describe Limits::Velocities::CheckIssue do
         create :limit_restriction,
                amount_in_cents: 201,
                limited_object: account,
-               limit_type: described_class::TYPE_KEY
+               limit_type: LimitRestriction::CHECK_ISSUE_KEY
       end
       let!(:week_limit) do
         create :limit_restriction,
                limited_object: account,
                period: 'week',
-               limit_type: described_class::TYPE_KEY
+               limit_type: LimitRestriction::CHECK_ISSUE_KEY
       end
       let!(:month_limit) do
         create :limit_restriction,
                period: 'month',
                limited_object: account,
-               limit_type: described_class::TYPE_KEY
+               limit_type: LimitRestriction::CHECK_ISSUE_KEY
       end
       let(:amt) { 200 }
       let(:process_on) { Date.current }

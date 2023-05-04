@@ -50,16 +50,18 @@ module Limits
 
     def velocity_obj
       case limit_type
-      when 'wire'
+      when LimitRestriction::WIRE_KEY
         Velocities::Wire
-      when 'mrdc'
+      when LimitRestriction::MRDC_KEY
         Velocities::Mrdc
-      when 'ach_credit'
+      when LimitRestriction::ACH_CREDIT_KEY
         Velocities::AchCredit
-      when 'ach_debit'
+      when LimitRestriction::ACH_DEBIT_KEY
         Velocities::AchDebit
-      when 'check_issue'
+      when LimitRestriction::CHECK_ISSUE_KEY
         Velocities::CheckIssue
+      when LimitRestriction::AUTOMATION_ACH_CREDIT_KEY
+        Velocities::AutomationAchCredit
       end.new(
         account: fake.account,
         from: from,

@@ -2,13 +2,11 @@ module Limits
   module Velocities
     # ACH debit is when we are debiting the 'to' party - money is coming into Zeta
     class AchDebit < Base
-      TYPE_KEY = 'ach_debit'
-
       def validate_amount(amount_in_cents:, process_on:)
         internal_validate_amount(
           amount_in_cents: amount_in_cents,
           process_on: process_on,
-          limit_type: TYPE_KEY
+          limit_type: LimitRestriction::ACH_DEBIT_KEY
         )
       end
 
@@ -17,7 +15,7 @@ module Limits
           .where(
             account: account,
             process_on: range,
-            limit_type: TYPE_KEY,
+            limit_type: LimitRestriction::ACH_DEBIT_KEY,
             bypass_ach_limit: false
           )
           .not_canceled

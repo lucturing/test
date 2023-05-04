@@ -478,6 +478,12 @@ ActiveRecord::Schema.define(version: 2023_05_01_210328) do
     t.boolean "billpay_auto", default: false
     t.integer "vip_day_physical_card_limit", default: 500000, null: false
     t.integer "vip_day_virtual_card_limit", default: 500000, null: false
+    t.integer "min_day_automation_ach_credit_limit"
+    t.integer "min_week_automation_ach_credit_limit"
+    t.integer "min_month_automation_ach_credit_limit"
+    t.integer "standard_day_automation_ach_credit_limit"
+    t.integer "standard_week_automation_ach_credit_limit"
+    t.integer "standard_month_automation_ach_credit_limit"
     t.index ["active"], name: "index_banks_on_active"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end

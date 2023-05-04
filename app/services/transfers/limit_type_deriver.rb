@@ -23,6 +23,9 @@ module Transfers
           LimitRestriction::ACH_CREDIT_KEY
         elsif transfer.from_type == 'Counterparty'
           LimitRestriction::ACH_DEBIT_KEY
+        elsif transfer
+          ### @todo - hook this up to checking for automation plus
+          LimitRestriction::AUTOMATION_ACH_CREDIT_KEY
         end
       elsif provider == Transfer::WIRE_KEY
         LimitRestriction::WIRE_KEY

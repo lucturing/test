@@ -807,4 +807,15 @@ class Account < ApplicationRecord
   def sync_recurring_item_streams(flow:)
     Accounts::RecurringIdentifier.new(account: self, flow: flow).process
   end
+
+  def reopen!
+    update(
+      status: 'open',
+      closed_at: nil,
+      closer: nil,
+      closure_reason: nil,
+      close_requested_at: nil
+    )
+    update_from_tp
+  end
 end

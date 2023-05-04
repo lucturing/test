@@ -1,8 +1,8 @@
 module Limits
   module Upserters
     class Account < Base
-      def process
-        LimitRestriction::LIMITED_LIMIT_TYPES.map do |type|
+      def process(limit_types: LimitRestriction::LIMITED_LIMIT_TYPES)
+        limit_types.map do |type|
           LimitRestriction::VALID_PERIODS.map do |period|
             lre =
               LimitRestriction.find_by(
