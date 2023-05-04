@@ -146,6 +146,20 @@ module Limits
       end
     end
 
+    def validate_automation_ach_credit
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
+      if issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your paycheck rule transfer limit for #{nice_date}."
+        }
+      end
+    end
+
     private
 
     def nsf_copy
