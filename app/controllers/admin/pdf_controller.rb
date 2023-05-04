@@ -119,8 +119,8 @@ class Admin::PdfController < AdminController
       ) do |connection|
         connection.adapter Faraday.default_adapter
         connection.basic_auth(
-          ENV.fetch('TP_API_KEY'),
-          ENV.fetch('TP_API_SECRET')
+          ENV.fetch('TP_FBO_KEY'),
+          ENV.fetch('TP_FBO_SECRET')
         )
         connection.options[:open_timeout] = 5
         connection.options[:timeout] = 15
