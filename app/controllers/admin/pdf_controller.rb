@@ -114,7 +114,9 @@ class Admin::PdfController < AdminController
 
   def tp_statement
     connection =
-      Faraday.new(url: Base64.decode64(params[:url])) do |connection|
+      Faraday.new(
+        url: Base64.decode64(CGI.unescape(params[:url]))
+      ) do |connection|
         connection.adapter Faraday.default_adapter
         connection.basic_auth(
           ENV.fetch('TP_API_KEY'),
