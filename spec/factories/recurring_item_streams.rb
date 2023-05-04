@@ -1,12 +1,14 @@
 # == Schema Information
 #
-# Table name: plaid_recurring_streams
+# Table name: recurring_item_streams
 #
 #  id                                 :bigint           not null, primary key
+#  archived_at                        :datetime
 #  average_amount_in_cents            :integer
 #  category                           :text             default([]), not null, is an Array
 #  description                        :string           not null
 #  first_date                         :date
+#  flow                               :string           default("bill"), not null
 #  frequency                          :string
 #  is_active                          :boolean          default(TRUE), not null
 #  last_amount_in_cents               :integer
@@ -14,27 +16,51 @@
 #  merchant_name                      :string           not null
 #  personal_finance_detailed_category :string
 #  personal_finance_primary_category  :string
+#  promoted_at                        :datetime
 #  source_type                        :string           not null
 #  status                             :string
 #  transaction_ids                    :text             default([]), not null, is an Array
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null
 #  account_id                         :string
+#  bill_id                            :integer
 #  category_id                        :integer
 #  source_id                          :integer          not null
 #  stream_id                          :string           not null
 #
 # Indexes
 #
-#  index_plaid_recurring_streams_on_source_type_and_source_id  (source_type,source_id)
-#  index_plaid_recurring_streams_on_stream_id                  (stream_id) UNIQUE
+#  index_recurring_item_streams_on_archived_at                (archived_at)
+#  index_recurring_item_streams_on_flow                       (flow)
+#  index_recurring_item_streams_on_promoted_at                (promoted_at)
+#  index_recurring_item_streams_on_source_type_and_source_id  (source_type,source_id)
+#  index_recurring_item_streams_on_stream_id                  (stream_id) UNIQUE
 #
 FactoryBot.define do
   factory :recurring_item_stream do
-    source { create(:counterparty, creator: create(:user)) }
-
     description { 'Recurring' }
     merchant_name { 'Recurring' }
     stream_id { SecureRandom.hex }
+
+    trait :bill do
+      flow { 'bill' }
+      source { create(:counterparty, creator: create(:user)) }
+    end
+
+    trait :paycheck do
+      flow { 'paycheck' }
+      source { create :account }
+      trans do
+        create_list(
+          :tran,
+          2,
+          account: source,
+          direct_deposit: true,
+          amount_in_cents: 50_000,
+          name: 'Gusto Payroll'
+        )
+      end
+      transaction_ids { trans.pluck(:id) }
+    end
   end
 end

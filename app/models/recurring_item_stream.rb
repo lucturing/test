@@ -41,6 +41,7 @@ class RecurringItemStream < ApplicationRecord
   belongs_to :bill, optional: true
 
   has_one :prediction_item, as: :source
+  has_many :possible_trans, through: :prediction_item
   has_many :trans
   validates_presence_of :source_id, :source_type, :merchant_name, :description
 
@@ -59,6 +60,14 @@ class RecurringItemStream < ApplicationRecord
 
   def promote!(bill:)
     update(promoted_at: Time.current, bill: bill) unless promoted_at
+  end
+
+  def next_predicted_date
+    scheduler.projected_next_day
+  end
+
+  def scheduler
+    @scheduler = Predictive::PaycheckCreator.new(stream: self).scheduler
   end
 
   def run_predictions

@@ -1,0 +1,136 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::PaycheckSuggestions do
+  let_it_be(:account) { create(:account) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:txes) { create_list(:tran, 2) }
+  let_it_be(:last_payday) { 1.week.ago.to_date }
+  let_it_be(:cp) do
+    create(
+      :counterparty,
+      creator: user,
+      plaid_access_token: 'abc123',
+      linked: true
+    )
+  end
+  let_it_be(:bill_item) do
+    RecurringItemStream.create(
+      merchant_name: 'HighTown Medical Marijuana',
+      last_amount_in_cents: 9999,
+      average_amount_in_cents: 5680,
+      description: 'The best bud in Alaska',
+      frequency: 'MONTHLY',
+      last_date: last_payday,
+      stream_id: SecureRandom.hex,
+      source: cp
+    )
+  end
+  let_it_be(:paycheck_item) do
+    create :recurring_item_stream,
+           :paycheck,
+           merchant_name: 'Sewer Ratz Payroll',
+           average_amount_in_cents: 1_000_00,
+           last_amount_in_cents: 1_000_00,
+           description: 'Sewer Ratz/Dirty Werk Payroll',
+           frequency: 'every_other_week',
+           last_date: last_payday,
+           trans: txes,
+           source: account
+  end
+
+  let(:context) { { current_user: user } }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
+
+  describe '#resolve' do
+    context 'without an authenticated user' do
+      it 'returns an empty response' do
+        expect(
+          described_class.new(object: nil, context: {}, field: nil).resolve
+        ).to eq []
+      end
+    end
+
+    context 'with an authenticated user' do
+      describe 'by team with items for account' do
+        it 'returns expected paycheck suggestions' do
+          response = subject.resolve(team_id: account.team.id)
+
+          expect(response).to match_array([paycheck_item])
+        end
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) { <<-GRAPHQL }
+        query paycheckSuggestions($teamId: ID) {
+          paycheckSuggestions(teamId: $teamId) {
+            id
+            averageAmountInCents
+            lastAmountInCents
+            name
+            frequency
+            lastDate
+            firstDate
+            nextPredictedDate
+          }
+        }
+      GRAPHQL
+
+    let(:response) do
+      query(
+        query_string,
+        variables: {
+          team_id: account.team.id
+        },
+        context: context
+      )
+    end
+
+    let(:semi_monthly_schema_next_date) do
+      Date.current.change(day: Date.current.day > 15 ? 31 : 15)
+    end
+    let!(:other_paycheck_item) do
+      create :recurring_item_stream,
+             :paycheck,
+             merchant_name: '2x Turtle Payroll',
+             average_amount_in_cents: 1_000_00,
+             last_amount_in_cents: 1_000_00,
+             description: 'I LIKE TURTLES',
+             frequency: 'semi_monthly',
+             last_date: last_payday,
+             trans: txes,
+             source: account
+    end
+
+    it 'should return the expected response' do
+      expect(response.data['paycheckSuggestions']).to eq(
+        [
+          {
+            'averageAmountInCents' => 100_000,
+            'firstDate' => nil,
+            'frequency' => 'every_other_week',
+            'id' => paycheck_item.id.to_s,
+            'lastAmountInCents' => 100_000,
+            'lastDate' => last_payday.iso8601,
+            'name' => 'Sewer Ratz Payroll',
+            'nextPredictedDate' => Date.current.iso8601
+          },
+          {
+            'averageAmountInCents' => 100_000,
+            'firstDate' => nil,
+            'frequency' => 'semi_monthly',
+            'id' => other_paycheck_item.id.to_s,
+            'lastAmountInCents' => 100_000,
+            'lastDate' => last_payday.iso8601,
+            'name' => '2x Turtle Payroll',
+            'nextPredictedDate' => semi_monthly_schema_next_date.iso8601
+          }
+        ]
+      )
+    end
+  end
+end

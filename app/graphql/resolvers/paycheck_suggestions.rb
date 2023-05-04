@@ -1,0 +1,21 @@
+module Resolvers
+  class PaycheckSuggestions < BaseResolver
+    argument :team_id, ID, required: false
+
+    type [Types::PaycheckSuggestionType], null: true
+
+    def resolve(team_id: nil)
+      return [] unless current_user
+      team = team_id ? current_user.teams.find_by(id: team_id) : nil
+
+      return [] unless team.present?
+
+      RecurringItemStream
+        .paychecks
+        .where(source: team.accounts.open)
+        .not_promoted
+        .not_archived
+        .active
+    end
+  end
+end
