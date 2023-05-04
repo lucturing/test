@@ -111,4 +111,35 @@ class Admin::PdfController < AdminController
       render body: upserter.pdf_data, content_type: 'application/pdf'
     end
   end
+
+  def tp_statement
+    connection =
+      Faraday.new(url: Base64.decode64(params[:url])) do |connection|
+        connection.adapter Faraday.default_adapter
+        connection.basic_auth(
+          ENV.fetch('TP_API_KEY'),
+          ENV.fetch('TP_API_SECRET')
+        )
+        connection.options[:open_timeout] = 5
+        connection.options[:timeout] = 15
+      end
+
+    begin
+      response =
+        connection.get do |req|
+          req.headers['Content-Type'] = 'application/json'
+        end
+    rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+      Raven.capture_message(e)
+    end
+
+    unless response || response.status != 200
+      return(
+        render status: 503,
+               body:
+                 'That statement is currently unavailable. Please try again later. If the problem persists, please contact vip@askzeta.com'
+      )
+    end
+    send_data response.body, filename: 'tp_statement_preview.pdf', type: :pdf
+  end
 end
