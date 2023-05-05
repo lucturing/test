@@ -46,7 +46,7 @@ module Accounts
       return @tp_data if @tp_data
       retry_count = 0
       @tp_data = account.tp_data(force_refresh: force_refresh)
-      while !@tp_data&.id && retry_count < 5
+      while !@tp_data.try(:id) && retry_count < 5
         @tp_data = account.tp_data(force_refresh: true)
         retry_count += 1
       end
