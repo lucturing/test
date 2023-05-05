@@ -56,7 +56,7 @@ module Accounts
     def process
       return if account.pause_source_updates
       RedisMutex.with_lock("Accounts::Updater.process.#{account.id}") do
-        return unless tp_data&.id
+        return unless tp_data.try(:id)
 
         Accounts::Balance.new(account: account, force_refresh: false).fetch
 

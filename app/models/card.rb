@@ -110,15 +110,15 @@ class Card < ApplicationRecord
   end
 
   def pan
-    raw_card_data[:pan]
+    raw_card_data.try(:pan)
   end
 
   def cvv
-    raw_card_data[:cvv]
+    raw_card_data.try(:cvv)
   end
 
   def expiration
-    raw_card_data[:expiration]
+    raw_card_data.try(:expiration)
   end
 
   def raw_card_data
@@ -133,7 +133,7 @@ class Card < ApplicationRecord
 
   def get_raw_card_data
     r = vault_client.card_api.get(id: tp_id, include_card_data: true)
-    if r.data.id
+    if r.data.try(:id)
       { pan: r.data.pan, cvv: r.data.cvv, expiration: r.data.expiration }
     else
       nil
