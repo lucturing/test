@@ -53,7 +53,7 @@ module Counterparties
             )
             &.data
 
-        if response&.id.present?
+        if response.try(:id).present?
           counterparty.external_keys.create!(
             client: bank.bank_client,
             scope: ExternalKey::DEFAULT_SCOPE,
