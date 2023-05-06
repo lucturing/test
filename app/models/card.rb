@@ -110,15 +110,15 @@ class Card < ApplicationRecord
   end
 
   def pan
-    raw_card_data.try(:pan)
+    raw_card_data&.fetch(:pan, nil)
   end
 
   def cvv
-    raw_card_data.try(:cvv)
+    raw_card_data&.fetch(:cvv, nil)
   end
 
   def expiration
-    raw_card_data.try(:expiration)
+    raw_card_data&.fetch(:expiration, nil)
   end
 
   def raw_card_data
