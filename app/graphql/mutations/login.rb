@@ -52,7 +52,8 @@ module Mutations
             message: 'login_pending_invitation_found',
             data: {
               email: email
-            }
+            },
+            no_notify: true
           )
           return(
             {
@@ -72,7 +73,8 @@ module Mutations
             message: 'login_user_not_found',
             data: {
               email: email
-            }
+            },
+            no_notify: true
           )
           return(
             OpenStruct.new(
@@ -101,7 +103,8 @@ module Mutations
           message: 'login_user_bad_login',
           data: {
             email: email
-          }
+          },
+          no_notify: true
         )
         user.record_failed_login
 
@@ -183,7 +186,8 @@ module Mutations
           message: 'login_unrecognized_device',
           data: {
             email: email
-          }
+          },
+          no_notify: true
         )
         return(
           OpenStruct.new(
