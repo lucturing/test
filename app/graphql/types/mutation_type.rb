@@ -77,7 +77,7 @@ class Types::MutationType < Types::BaseObject
   field :issue_card, mutation: Mutations::IssueCard
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login do
-    extension GraphAttack::RateLimit, threshold: 1, interval: 5
+    extension GraphAttack::RateLimit, threshold: 5, interval: 30
   end
   field :mark_alerts_read, mutation: Mutations::MarkAlertsRead
   field :mark_async_client_events, mutation: Mutations::MarkAsyncClientEvents
