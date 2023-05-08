@@ -40,7 +40,9 @@ RSpec.describe RecurringItemStreams::PaycheckQualifiers::Monthly do
 
   describe '#projected_next_day' do
     it 'returns the expected date if any instance happened on the first of the month' do
-      expect(subject.projected_next_day).to eq Date.new(2023, 5, 1)
+      Timecop.freeze(Date.parse('2023-04-05')) do
+        expect(subject.projected_next_day).to eq Date.new(2023, 5, 1)
+      end
     end
   end
 

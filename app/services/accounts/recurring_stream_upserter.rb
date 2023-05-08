@@ -30,13 +30,21 @@ module Accounts
           already_exists = true
           item.update(params)
         end
-        trans = Tran.where(id: item.transaction_ids)
+        trans =
+          Tran.where(
+            id:
+              if data.transaction_ids.present?
+                data.transaction_ids
+              else
+                item.transaction_ids
+              end
+          )
 
         should_run_predictions =
           trans.exists?(recurring_item_stream_id: nil) && already_exists &&
             item.reload.prediction_item
-        item.prediction_item.run_predict if should_run_predictions
         trans.update_all(recurring_item_stream_id: item.id)
+        item.prediction_item.run_predict if should_run_predictions
       end
     rescue RedisMutex::LockError
       return nil
