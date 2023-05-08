@@ -43,6 +43,7 @@ class GraphqlController < ApplicationController
         current_admin: current_admin,
         app_version: request.headers['HTTP_APPVERSION'],
         cookies: cookies,
+        ip: request&.ip, # needed for graph-attack
         request_ip: request&.ip,
         user_agent: request&.user_agent,
         log_params: {

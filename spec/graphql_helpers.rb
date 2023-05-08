@@ -29,7 +29,9 @@ module GraphQL::TestHelpers
     res =
       WasabiSchema.execute(
         query,
-        variables: converted, context: context, operation_name: nil
+        variables: converted,
+        context: { ip: nil }.merge(context),
+        operation_name: nil
       )
 
     @gql_response = GQLResponse.new(res.to_h)
