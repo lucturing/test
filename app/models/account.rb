@@ -562,7 +562,7 @@ class Account < ApplicationRecord
     if async
       Accounts::UpdaterJob.perform_later(account_id: id)
     else
-      Accounts::Updater.new(account: self, force_refresh: refresh).process
+      Accounts::Updater.new(account: self, force_refresh: true).process
     end
   end
 
