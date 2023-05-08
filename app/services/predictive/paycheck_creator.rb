@@ -36,6 +36,7 @@ module Predictive
       return if prediction_item.resolved?
 
       return unless prediction_item.persisted? && scheduler
+      return unless stream.trans.present?
 
       scheduler
         .schedule

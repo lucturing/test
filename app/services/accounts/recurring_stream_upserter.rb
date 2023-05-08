@@ -40,11 +40,8 @@ module Accounts
               end
           )
 
-        should_run_predictions =
-          trans.exists?(recurring_item_stream_id: nil) && already_exists &&
-            item.reload.prediction_item
         trans.update_all(recurring_item_stream_id: item.id)
-        item.prediction_item.run_predict if should_run_predictions
+        item.prediction_item.run_predict
       end
     rescue RedisMutex::LockError
       return nil
