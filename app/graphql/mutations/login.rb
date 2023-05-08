@@ -72,7 +72,8 @@ module Mutations
           ErrorLog.create(
             message: 'login_user_not_found',
             data: {
-              email: email
+              email: email,
+              ip: context[:ip]
             },
             no_notify: true
           )
