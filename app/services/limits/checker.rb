@@ -153,10 +153,30 @@ module Limits
           process_on: fake.process_on
         )
       if issues.present?
-        @errors << {
-          amount_in_cents:
-            "Sorry, this is over your paycheck rule transfer limit for #{nice_date}."
-        }
+        key =
+          issues
+            .flat_map(&:keys)
+            .filter { |k| k.in?(%i[day week month]) }
+            .sort
+            .first
+
+        if key.present?
+          # From must be an account for automation ACH credit
+          limit =
+            from
+              .limit_restrictions
+              .find_by(period: key, limit_type: limit_type)
+              &.amount_in_cents
+          @errors << {
+            amount_in_cents:
+              "Sorry, this is over your paycheck automation transfer limit of #{cents_to_dollars_string(limit)}."
+          }
+        else
+          @errors << {
+            amount_in_cents:
+              "Sorry, this is over your paycheck automation transfer limit for #{nice_date}."
+          }
+        end
       end
     end
 

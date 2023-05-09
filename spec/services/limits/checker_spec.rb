@@ -28,12 +28,12 @@ RSpec.describe Limits::Checker do
     described_class.new(
       from: from,
       to: to,
-      amount_in_cents: 1000,
+      amount_in_cents: amount_in_cents,
       limit_type: limit_type,
       process_now: process_now
     )
   end
-
+  let(:amount_in_cents) { 1000 }
   let(:ats_balance) { 30_00 }
   let(:bill_reserve_balance) { 10_00 }
   let(:account_balance) { ats_balance + bill_reserve_balance }
@@ -104,6 +104,28 @@ RSpec.describe Limits::Checker do
             }
           ]
         )
+      end
+    end
+
+    context 'for an automated ACH credit' do
+      let(:limit_type) { LimitRestriction::AUTOMATION_ACH_CREDIT_KEY }
+      let(:to) { create(:counterparty, :ach, creator: user) }
+      let(:from) { account }
+      it 'does not return errors if the amount will not exceed limit' do
+        expect(subject.errors).to be_empty
+      end
+      context 'when the amount will exceed limit' do
+        let(:amount_in_cents) { 10_000 }
+        it 'returns errors' do
+          expect(subject.errors).to eq(
+            [
+              {
+                amount_in_cents:
+                  'Sorry, this is over your paycheck automation transfer limit of $20.00.'
+              }
+            ]
+          )
+        end
       end
     end
 
