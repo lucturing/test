@@ -40,6 +40,7 @@
 #
 FactoryBot.define do
   factory :recurring_item_stream do
+    source { create :account }
     description { 'Recurring' }
     merchant_name { 'Recurring' }
     stream_id { SecureRandom.hex }
@@ -52,7 +53,6 @@ FactoryBot.define do
 
     trait :paycheck do
       flow { 'paycheck' }
-      source { create :account }
       trans do
         create_list(
           :tran,

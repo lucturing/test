@@ -131,7 +131,7 @@ RSpec.describe Bills::Creator do
       bs = create(:recurring_item_stream)
       data[:bill_suggestion_id] = bs.id
       creator.create
-      expect(bs.reload.bill).to eq creator.bill
+      expect(bs.reload.result).to eq creator.bill
     end
   end
 
