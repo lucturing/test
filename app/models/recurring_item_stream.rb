@@ -17,14 +17,15 @@
 #  personal_finance_detailed_category :string
 #  personal_finance_primary_category  :string
 #  promoted_at                        :datetime
+#  result_type                        :string
 #  source_type                        :string           not null
 #  status                             :string
 #  transaction_ids                    :text             default([]), not null, is an Array
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null
 #  account_id                         :string
-#  bill_id                            :integer
 #  category_id                        :integer
+#  result_id                          :integer
 #  source_id                          :integer          not null
 #  stream_id                          :string           not null
 #
@@ -33,12 +34,13 @@
 #  index_recurring_item_streams_on_archived_at                (archived_at)
 #  index_recurring_item_streams_on_flow                       (flow)
 #  index_recurring_item_streams_on_promoted_at                (promoted_at)
+#  index_recurring_item_streams_on_result_id_and_result_type  (result_id,result_type)
 #  index_recurring_item_streams_on_source_type_and_source_id  (source_type,source_id)
 #  index_recurring_item_streams_on_stream_id                  (stream_id) UNIQUE
 #
 class RecurringItemStream < ApplicationRecord
   belongs_to :source, polymorphic: true
-  belongs_to :bill, optional: true
+  belongs_to :result, polymorphic: true, optional: true
 
   has_one :prediction_item, as: :source
   has_many :possible_trans, through: :prediction_item
@@ -58,8 +60,20 @@ class RecurringItemStream < ApplicationRecord
     update(archived_at: Time.current) unless archived_at
   end
 
-  def promote!(bill:)
-    update(promoted_at: Time.current, bill: bill) unless promoted_at
+  def unarchive!
+    update(archived_at: nil)
+  end
+
+  def promote!(result:)
+    update(promoted_at: Time.current, result: result)
+  end
+
+  def archived?
+    archived_at.present?
+  end
+
+  def promoted?
+    promoted_at.present?
   end
 
   def next_predicted_date
@@ -75,7 +89,9 @@ class RecurringItemStream < ApplicationRecord
     Predictive::PaycheckCreator.new(stream: self).process
   end
 
-  def trans
-    @trans ||= Tran.where(id: transaction_ids)
+  def run_predictions
+    return unless flow == RecurringItemStreams::Paychecks::FLOW
+    return if archived? || promoted?
+    Predictive::PaycheckCreator.new(stream: self).process
   end
 end

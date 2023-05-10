@@ -1,0 +1,18 @@
+module Types
+  class PaycheckType < BaseObject
+    description 'Paycheck that has automations associated with it'
+
+    field :id, ID, null: true
+    field :amount_in_cents, Integer, null: true
+    field :day_one, Integer, null: true
+    field :day_two, Integer, null: true
+    field :frequency, String, null: true
+    field :name, String, null: true
+    field :starts_on, GraphQL::Types::ISO8601Date, null: true
+    field :account_id, ID, null: true
+    field :creator_id, ID, null: true
+    field :owner_id, ID, null: true
+    field :recurring_item_stream_id, ID, null: true
+    field :paycheck_rules, [Types::PaycheckRuleType], null: true
+  end
+end

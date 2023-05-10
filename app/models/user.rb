@@ -165,6 +165,8 @@ class User < ApplicationRecord
            source: :feature
   has_many :app_review_requests
   has_many :tax_filings
+  has_many :paychecks, through: :accounts
+  has_many :paycheck_rules, through: :paychecks
 
   after_create :log_creation
   after_create :initialize_identity

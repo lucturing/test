@@ -8,6 +8,7 @@ class Types::QueryType < Types::BaseObject
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
   field :async_client_events, resolver: Resolvers::AsyncClientEvents
+  field :automations, resolver: Resolvers::Automations
   field :batch_is_eligible, resolver: Resolvers::BatchIsEligible
   field :bill, resolver: Resolvers::Bill
   field :bills, resolver: Resolvers::Bills
@@ -49,6 +50,9 @@ class Types::QueryType < Types::BaseObject
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
   field :paginated_bills, resolver: Resolvers::PaginatedBills
   field :paginated_transfers, resolver: Resolvers::PaginatedTransfers
+  field :partner_offers, resolver: Resolvers::PartnerOffers, null: true
+  field :paycheck, resolver: Resolvers::Paycheck, null: true
+  field :paychecks, resolver: Resolvers::Paychecks, null: true
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
   field :paycheck_suggestions,
         resolver: Resolvers::PaycheckSuggestions,
@@ -56,7 +60,6 @@ class Types::QueryType < Types::BaseObject
   field :payment_completion_estimate,
         resolver: Resolvers::PaymentCompletionEstimate,
         null: true
-  field :partner_offers, resolver: Resolvers::PartnerOffers, null: true
   field :recurring_schedule, resolver: Resolvers::RecurringSchedule, null: true
   field :recommendations, resolver: Resolvers::Recommendations, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true

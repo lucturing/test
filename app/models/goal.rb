@@ -49,7 +49,6 @@ class Goal < Subaccount
 
   FILTER_TYPES = %w[all active hard soft]
 
-  after_save :update_funding_options
   after_create :update_autosave_after_completed
 
   def update_feature_adoption_level?
@@ -114,20 +113,6 @@ class Goal < Subaccount
     elsif funded_perc >= 25
       # async
       Goals::FundingNotifierJob.perform_later(id: id)
-    end
-  end
-
-  def update_funding_options
-    attr_names = %i[purpose emoji nickname balance_in_cents archived_at]
-    if attr_names.any? { |attr| saved_change_to_attribute?(attr) }
-      account.users.map do |user|
-        Notifications::Event.instrument(
-          Notifications::Event::FUNDING_OPTIONS_UPDATED,
-          account_id: account_id,
-          user_id: user.id,
-          async?: true
-        )
-      end
     end
   end
 

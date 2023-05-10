@@ -2,26 +2,31 @@
 #
 # Table name: paychecks
 #
-#  id              :bigint           not null, primary key
-#  activated_at    :datetime
-#  amount_in_cents :integer
-#  day_one         :integer          not null
-#  day_two         :integer
-#  deleted_at      :datetime
-#  frequency       :string           not null
-#  name            :string
-#  starts_on       :date
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  account_id      :bigint           not null
-#  creator_id      :bigint           not null
-#  owner_id        :bigint
+#  id                       :bigint           not null, primary key
+#  activated_at             :datetime
+#  amount_in_cents          :integer
+#  day_one                  :integer          not null
+#  day_two                  :integer
+#  deleted_at               :datetime
+#  deleter_type             :string
+#  frequency                :string           not null
+#  name                     :string
+#  starts_on                :date
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  account_id               :bigint           not null
+#  creator_id               :bigint           not null
+#  deleter_id               :integer
+#  owner_id                 :bigint
+#  recurring_item_stream_id :integer
 #
 # Indexes
 #
-#  index_paychecks_on_account_id  (account_id)
-#  index_paychecks_on_creator_id  (creator_id)
-#  index_paychecks_on_owner_id    (owner_id)
+#  index_paychecks_on_account_id                (account_id)
+#  index_paychecks_on_creator_id                (creator_id)
+#  index_paychecks_on_deleted_at                (deleted_at)
+#  index_paychecks_on_owner_id                  (owner_id)
+#  index_paychecks_on_recurring_item_stream_id  (recurring_item_stream_id)
 #
 # Foreign Keys
 #
@@ -30,8 +35,53 @@
 #  fk_rails_...  (owner_id => users.id)
 #
 class Paycheck < ApplicationRecord
+  belongs_to :account
+  has_one :team, through: :account
+  belongs_to :creator, class_name: 'User'
+  belongs_to :owner, class_name: 'User', optional: true
+  belongs_to :deleter, polymorphic: true, optional: true
+  belongs_to :recurring_item_stream, optional: true
+
   has_many :paycheck_rules, dependent: :destroy
   has_many :payday_instances, dependent: :destroy
 
   scope :active, -> { where(deleted_at: nil) }
+
+  after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
+
+  validates :name, :frequency, :day_one, :creator_id, presence: true
+
+  validates :amount_in_cents,
+            presence: true,
+            numericality: {
+              greater_than_or_equal_to: 0
+            }
+
+  def deleted?
+    deleted_at.present?
+  end
+
+  def ensure_rules_are_deleted
+    return unless deleted?
+
+    paycheck_rules.active.map do |rule|
+      PaycheckRules::Destroyer.new(paycheck_rule: rule, editor: deleter).process
+    end
+  end
+
+  def next_predicted_date
+    schedule_calc.next_date
+  end
+
+  def schedule_calc
+    RecurringSchedule.new(
+      obj:
+        OpenStruct.new(
+          frequency: frequency,
+          day_one: day_one,
+          day_two: day_two,
+          starts_on: starts_on
+        )
+    )
+  end
 end

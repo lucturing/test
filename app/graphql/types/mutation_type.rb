@@ -23,6 +23,9 @@ class Types::MutationType < Types::BaseObject
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_note, mutation: Mutations::CreateNote
+  field :create_paycheck, mutation: Mutations::CreatePaycheck
+  field :create_paycheck_rule, mutation: Mutations::CreatePaycheckRule
+  field :create_paycheck_with_rule, mutation: Mutations::CreatePaycheckWithRule
   field :create_prediction_feedback,
         mutation: Mutations::CreatePredictionFeedback
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
@@ -44,6 +47,8 @@ class Types::MutationType < Types::BaseObject
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
+  field :delete_paycheck, mutation: Mutations::DeletePaycheck
+  field :delete_paycheck_rule, mutation: Mutations::DeletePaycheckRule
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :delete_rule, mutation: Mutations::DeleteRule
   field :dismiss_notification, mutation: Mutations::DismissNotification
@@ -63,6 +68,8 @@ class Types::MutationType < Types::BaseObject
   field :edit_comment, mutation: Mutations::EditComment
   field :edit_partner, mutation: Mutations::EditPartner
   field :edit_password, mutation: Mutations::EditPassword
+  field :edit_paycheck, mutation: Mutations::EditPaycheck
+  field :edit_paycheck_rule, mutation: Mutations::EditPaycheckRule
   field :edit_push_settings, mutation: Mutations::EditPushSettings
   field :edit_rule, mutation: Mutations::EditRule
   field :edit_rule_from_transaction,

@@ -4,10 +4,12 @@
 #
 #  id             :bigint           not null, primary key
 #  deleted_at     :datetime
+#  deleter_type   :string
 #  disbursements  :jsonb            not null
 #  paycheck_cycle :string           not null
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
+#  deleter_id     :integer
 #  paycheck_id    :bigint           not null
 #
 # Indexes

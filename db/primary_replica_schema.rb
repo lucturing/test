@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_05_01_210328) do
+ActiveRecord::Schema.define(version: 2023_05_05_173227) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1738,6 +1738,8 @@ ActiveRecord::Schema.define(version: 2023_05_01_210328) do
     t.datetime "deleted_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "deleter_id"
+    t.string "deleter_type"
     t.index ["paycheck_id"], name: "index_paycheck_rules_on_paycheck_id"
   end
 
@@ -1755,9 +1757,14 @@ ActiveRecord::Schema.define(version: 2023_05_01_210328) do
     t.datetime "deleted_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "deleter_id"
+    t.string "deleter_type"
+    t.integer "recurring_item_stream_id"
     t.index ["account_id"], name: "index_paychecks_on_account_id"
     t.index ["creator_id"], name: "index_paychecks_on_creator_id"
+    t.index ["deleted_at"], name: "index_paychecks_on_deleted_at"
     t.index ["owner_id"], name: "index_paychecks_on_owner_id"
+    t.index ["recurring_item_stream_id"], name: "index_paychecks_on_recurring_item_stream_id"
   end
 
   create_table "payday_instances", force: :cascade do |t|
@@ -2090,11 +2097,13 @@ ActiveRecord::Schema.define(version: 2023_05_01_210328) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "promoted_at"
     t.datetime "archived_at"
-    t.integer "bill_id"
+    t.integer "result_id"
     t.string "flow", default: "bill", null: false
+    t.string "result_type"
     t.index ["archived_at"], name: "index_recurring_item_streams_on_archived_at"
     t.index ["flow"], name: "index_recurring_item_streams_on_flow"
     t.index ["promoted_at"], name: "index_recurring_item_streams_on_promoted_at"
+    t.index ["result_id", "result_type"], name: "index_recurring_item_streams_on_result_id_and_result_type"
     t.index ["source_type", "source_id"], name: "index_recurring_item_streams_on_source_type_and_source_id"
     t.index ["stream_id"], name: "index_recurring_item_streams_on_stream_id", unique: true
   end

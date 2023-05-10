@@ -164,7 +164,13 @@ FactoryBot.define do
             standard_month_ach_credit_limit: 5_000_000,
             standard_month_check_issue_limit: 1_000_000,
             standard_month_mrdc_limit: 1_000_000,
-            standard_month_wire_limit: 1_000_000
+            standard_month_wire_limit: 1_000_000,
+            min_day_automation_ach_credit_limit: 4_000_000,
+            min_week_automation_ach_credit_limit: 8_000_000,
+            min_month_automation_ach_credit_limit: 16_000_000,
+            standard_day_automation_ach_credit_limit: 1_000_000,
+            standard_week_automation_ach_credit_limit: 2_000_000,
+            standard_month_automation_ach_credit_limit: 4_000_000
           )
         end
       end

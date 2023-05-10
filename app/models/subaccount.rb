@@ -59,6 +59,7 @@ class Subaccount < ApplicationRecord
   scope :soft_archived,
         -> { where(archived_at: nil).where.not(soft_archived_at: nil) }
 
+  after_save :update_funding_options
   after_save :touch_account, if: :should_touch_account?
 
   delegate :bank_client, :external_id, to: :account
@@ -87,6 +88,20 @@ class Subaccount < ApplicationRecord
     # external_id is delegated to account, so this returns true for both the
     # parent Account and its child Subaccounts
     obj.external_id == external_id
+  end
+
+  def update_funding_options
+    attr_names = %i[purpose emoji nickname balance_in_cents archived_at]
+    if attr_names.any? { |attr| saved_change_to_attribute?(attr) }
+      account.users.map do |user|
+        Notifications::Event.instrument(
+          Notifications::Event::FUNDING_OPTIONS_UPDATED,
+          account_id: account_id,
+          user_id: user.id,
+          async?: true
+        )
+      end
+    end
   end
 
   def update_balance

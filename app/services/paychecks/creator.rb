@@ -1,0 +1,83 @@
+module Paychecks
+  class Creator
+    include SchedulingValidations
+
+    attr_reader :data, :creator, :errors
+
+    def initialize(data:, creator:)
+      @creator = creator
+      @data = OpenStruct.new(data)
+      @errors = []
+    end
+
+    def paycheck
+      @paycheck ||=
+        Paycheck.new(
+          creator: creator,
+          account: account,
+          recurring_item_stream: recurring_item_stream,
+          name: data.name,
+          amount_in_cents: data.amount_in_cents,
+          frequency: data.frequency,
+          starts_on: data.starts_on,
+          owner_id: data.owner_id,
+          day_one: data.day_one,
+          day_two: data.day_two
+        )
+    end
+    alias_method :obj, :paycheck
+
+    def account
+      @account ||= creator.accounts.open.find_by(id: data.account_id)
+    end
+
+    def recurring_item_stream
+      return @recurring_item_stream if @recurring_item_stream
+      if data.recurring_stream_id
+        @recurring_item_stream =
+          account.recurring_item_streams.find_by(id: data.recurring_stream_id)
+      end
+      return @recurring_item_stream if @recurring_item_stream
+
+      @recurring_item_stream =
+        RecurringItemStream.create(
+          flow: RecurringItemStreams::Paychecks::FLOW,
+          last_date: data.starts_on,
+          last_amount_in_cents: data.amount_in_cents,
+          merchant_name: data.name,
+          status: 'ACTIVE',
+          category: 'paycheck',
+          description: data.name,
+          source: account,
+          average_amount_in_cents: data.amount_in_cents,
+          is_active: true,
+          stream_id:
+            "#{account.id}-#{data.name.parameterize}-manual-#{Time.current.to_i}"
+        )
+      @recurring_item_stream
+    end
+
+    def process
+      unless paycheck.amount_in_cents && paycheck.amount_in_cents > 0
+        @errors << {
+          field: 'amount_in_cents',
+          error: 'Must be a dollar amount greater than $0.'
+        }
+      end
+      validate_schedule
+      return false unless errors.empty?
+      unless paycheck.save
+        paycheck
+          .errors
+          .messages
+          .map do |attr, value|
+            @errors << { field: attr.to_s, error: value.join(', ') }
+          end
+      end
+
+      recurring_item_stream.promote!(result: paycheck)
+
+      paycheck.persisted?
+    end
+  end
+end

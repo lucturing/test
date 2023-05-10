@@ -75,7 +75,7 @@ module Bills
 
       if data.bill_suggestion_id
         bs = RecurringItemStream.find_by(id: data.bill_suggestion_id)
-        bs.promote!(bill: bill)
+        bs.promote!(result: bill)
       end
 
       bill

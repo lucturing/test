@@ -158,6 +158,9 @@ class Account < ApplicationRecord
   has_many :api_client_trackings, as: :source
   has_many :monthly_account_snapshots
   has_many :loss_records
+  has_many :paychecks
+  has_many :paycheck_rules, through: :paychecks
+  has_many :recurring_item_streams, as: :source
 
   has_one :referral_log,
           foreign_key: :referred_account_id,
