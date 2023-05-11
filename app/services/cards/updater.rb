@@ -252,11 +252,23 @@ module Cards
       override_active_check: false,
       process_immediately: false
     )
+      card_product =
+        if card.physical?
+          CardProduct.default_physical(
+            bank_client: card.bank_client,
+            account_type: card.account.account_type
+          )
+        elsif card.virtual?
+          CardProduct.default_virtual(
+            bank_client: card.bank_client,
+            account_type: card.account.account_type
+          )
+        end
       recorder =
         Cards::IssuanceRecorder.new(
           user: user,
           account: card.account,
-          card_product: card.card_product,
+          card_product: card_product,
           override_active_check: override_active_check,
           skip_auto_enqueue: process_immediately
         )
