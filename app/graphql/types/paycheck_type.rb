@@ -13,6 +13,7 @@ module Types
     field :creator_id, ID, null: true
     field :owner_id, ID, null: true
     field :recurring_item_stream_id, ID, null: true
+    field :next_predicted_date, GraphQL::Types::ISO8601Date, null: true
     field :paycheck_rules, [Types::PaycheckRuleType], null: true
   end
 end
