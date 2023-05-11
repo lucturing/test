@@ -40,8 +40,7 @@ module Transfers
             .merge(
               process_on: format_date(data[:process_on]),
               creator: user,
-              source_ownership_overrider: source_ownership_overrider,
-              from_balance_in_cents_at_create: current_from_balance_in_cents
+              source_ownership_overrider: source_ownership_overrider
             )
         )
 

@@ -11,6 +11,9 @@ module Transfers
 
         def validate_counterparty_balance
           return unless transfer.from_type == 'Counterparty'
+          transfer.update(
+            from_balance_in_cents_at_processing: from&.last_current_balance
+          )
           if Transfers::BalanceChecker.new(transfer: transfer).should_cancel?
             msg =
               "#{from.nickname} has insufficient funds to transfer into Zeta"

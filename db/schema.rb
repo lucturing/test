@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_05_05_173227) do
+ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -2360,6 +2360,16 @@ ActiveRecord::Schema.define(version: 2023_05_05_173227) do
     t.index ["previous_status"], name: "index_status_change_logs_on_previous_status"
   end
 
+  create_table "subaccount_user_preferences", force: :cascade do |t|
+    t.integer "subaccount_id", null: false
+    t.integer "user_id", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["subaccount_id", "position"], name: "index_subaccount_user_preferences_on_subaccount_id_and_position"
+    t.index ["subaccount_id", "user_id"], name: "index_subaccount_user_preferences_on_subaccount_id_and_user_id", unique: true
+  end
+
   create_table "subaccounts", force: :cascade do |t|
     t.string "purpose", null: false
     t.string "nickname", null: false
@@ -2682,7 +2692,7 @@ ActiveRecord::Schema.define(version: 2023_05_05_173227) do
     t.datetime "cleared_at"
     t.boolean "require_balance_check", default: false, null: false
     t.string "fraud_risk_status"
-    t.integer "from_balance_in_cents_at_create"
+    t.integer "from_balance_in_cents_at_processing"
     t.string "memo"
     t.boolean "bypass_account_locked", default: false
     t.datetime "reminder_sent_at"

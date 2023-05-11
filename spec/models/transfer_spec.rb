@@ -18,7 +18,7 @@
 #  effective_date                         :date
 #  error_message                          :string
 #  fraud_risk_status                      :string
-#  from_balance_in_cents_at_create        :integer
+#  from_balance_in_cents_at_processing    :integer
 #  from_type                              :string           not null
 #  idempotency_key                        :string           not null
 #  include_full_available_account_balance :boolean
