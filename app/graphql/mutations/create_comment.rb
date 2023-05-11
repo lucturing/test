@@ -294,9 +294,15 @@ module Mutations
                   current_user.first_name
                 }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
               end
+            last_admin_comment =
+              convo
+                .comments
+                .where(creator_type: 'Admin')
+                .order(:created_at)
+                .last
             should_skip_autoresponder =
-              convo.comments.order(:created_at).first&.creator_type ==
-                'Admin' && convo.created_at > 24.hours.ago
+              last_admin_comment && last_admin_comment.created_at > 12.hours.ago
+
             unless should_skip_autoresponder
               send_faq = !close_account && !legal_name_change
               helpdesk_auto_comment =

@@ -20,7 +20,7 @@ RSpec.describe Accounts::TrustChecker do
     it 'updates the timestamp if the account is trusted' do
       cp = create(:counterparty, creator: account.users.first)
       xfers =
-        3.times do
+        5.times do
           create(
             :transfer,
             from: cp,

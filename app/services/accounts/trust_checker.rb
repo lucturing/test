@@ -1,6 +1,6 @@
 module Accounts
   class TrustChecker
-    THRESHOLD = 3 # 3 good transfers makes the account a good boi
+    THRESHOLD = 5 # 5 good transfers makes the account a good boi
     attr_reader :account
 
     def initialize(account:)

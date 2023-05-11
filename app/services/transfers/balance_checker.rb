@@ -55,11 +55,9 @@ module Transfers
       if is_nsf?
         log_nsf if logging_enabled
 
-        # if in denylist, return true to cancel, if not, false to continue
-
-        # This gets enabled eventually when we want to drop the hammer
+        # in case we want to allow accounts that are generally safe to go ahead:
         # !transfer.account.ach_trusted_at?
-        in_denylist?
+        return true
       else
         # do not cancel
         return false
@@ -81,12 +79,6 @@ module Transfers
           in_denylist: in_denylist?
         }
       )
-    end
-
-    def in_denylist?
-      # all Plaid counterparties are in the denylist when in an NSF condition
-      return true
-      # from.plaid_institution_id.in? DENYLIST.values
     end
 
     def is_nsf?

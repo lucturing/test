@@ -175,7 +175,10 @@ describe Mutations::CreateComment do
                   source_type: source.class.to_s,
                   body: 'a comment',
                   user_ids:
-                    a_collection_containing_exactly(user.id, user.onboarding_partner.id),
+                    a_collection_containing_exactly(
+                      user.id,
+                      user.onboarding_partner.id
+                    ),
                   link_message: 'oh hi'
                 )
               expect(response.errors).to eq [
@@ -580,7 +583,8 @@ describe Mutations::CreateComment do
             :comment,
             conversation: convo,
             creator: admin,
-            body: 'hello from dog'
+            body: 'hello from dog',
+            created_at: 14.hours.ago
           )
         create(:user_conversation, conversation: convo, user: user)
 
