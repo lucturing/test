@@ -17,6 +17,4 @@
 class AccountPersonApplication < ApplicationRecord
   belongs_to :person_application
   belongs_to :account_application
-
-  validates_presence_of :person_application_id, :account_application_id
 end
