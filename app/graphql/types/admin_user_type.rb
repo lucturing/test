@@ -3,7 +3,10 @@ module Types
     description 'A user record for admins'
 
     field :id, ID, null: true
-    field :account_applications, [Types::AccountApplicationType], null: true
+    field :account_applications,
+          [Types::AdminAccountApplicationType],
+          null: true
+    field :person_applications, [Types::AdminPersonApplicationType], null: true
     field :accounts, [Types::AdminAccountType], null: true
     field :active_product_tests, [Types::ProductTestAssignmentType], null: true
     field :card_issue_records, [Types::AdminCardIssueRecordType], null: true
