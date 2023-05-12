@@ -103,7 +103,8 @@ module Mutations
           source: user,
           message: 'login_user_bad_login',
           data: {
-            email: email
+            email: email,
+            ip: context[:ip]
           },
           no_notify: true
         )
@@ -150,7 +151,8 @@ module Mutations
           source: user,
           message: 'login_user_locked',
           data: {
-            email: email
+            email: email,
+            ip: context[:ip]
           }
         )
         return(
@@ -186,7 +188,8 @@ module Mutations
           source: user,
           message: 'login_unrecognized_device',
           data: {
-            email: email
+            email: email,
+            ip: context[:ip]
           },
           no_notify: true
         )
