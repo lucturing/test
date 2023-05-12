@@ -75,8 +75,7 @@ module Transfers
         data: {
           counterparty_id: from.id,
           last_current_balance: from.last_current_balance,
-          transfer_amount: amount_in_cents,
-          in_denylist: in_denylist?
+          transfer_amount: amount_in_cents
         }
       )
     end
