@@ -33,6 +33,13 @@ module Accounts
         .select(:id)
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
+
+      Account
+        .not_demo
+        .where(status: 'close_pending')
+        .select(:id)
+        .pluck(:id)
+        .map { |id| UpdaterJob.perform_later(account_id: id) }
     end
 
     attr_accessor :account, :force_refresh
