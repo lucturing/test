@@ -114,6 +114,9 @@ module Maintenance
         Holidays::ValentinesDayJob.perform_later
       end
 
+      # calculate last months interest on the 3rd
+      Accounts::InterestCalculatorJob.perform_later if Time.current.day == 3
+
       tomorrow = (p_time + 1.day).to_date
       if !tomorrow.on_weekend? && tomorrow.bank_holiday?
         Holidays::BankHolidayJob.perform_later

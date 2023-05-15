@@ -380,6 +380,18 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    it 'enqueues the interest calculator on the 3rd' do
+      Timecop.freeze(Date.parse('2022-05-03')) do
+        expect(Accounts::InterestCalculatorJob).to receive(:perform_later)
+        subject.run_daily
+      end
+
+      Timecop.freeze(Date.parse('2022-05-04')) do
+        expect(Accounts::InterestCalculatorJob).to_not receive(:perform_later)
+        subject.run_daily
+      end
+    end
+
     it 'enqueues the fee report job on the 1st' do
       Timecop.freeze(Time.current.beginning_of_month) do
         expect(Reports::MonthlyFeeJob).to receive(:perform_later)
