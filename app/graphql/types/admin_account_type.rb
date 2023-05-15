@@ -57,6 +57,7 @@ class Types::AdminAccountType < Types::BaseObject
   end
 
   field :status, String, null: true
+  field :team, Types::TeamType, null: true
   field :users, [Types::AdminUserType], null: true
 
   # Closure fields
