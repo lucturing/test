@@ -9,9 +9,7 @@ Accounts::InterestCalculatorJob.perform_later
 
 # Step 3
 # Pay interest
-MonthlyAccountSnapshot.where(month: 1.month.ago.month, year: 1.month.ago.year, interest_processed_at: nil).find_each do |mas|
-  Accounts::InterestProcessor.new(snapshot: mas).process
-end; nil
+Accounts::InterestProcessorJob.perform_later
 
 # Step 4
 # Check the numbers - https://zeta.metabaseapp.com/dashboard/4-interest-paid-aggregates
