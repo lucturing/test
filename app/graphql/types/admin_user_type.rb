@@ -9,7 +9,12 @@ module Types
     field :person_applications, [Types::AdminPersonApplicationType], null: true
     field :accounts, [Types::AdminAccountType], null: true
     field :active_product_tests, [Types::ProductTestAssignmentType], null: true
+    field :cards, [Types::CardType], null: true
+    def cards
+      @object.cards.not_canceled
+    end
     field :card_issue_records, [Types::AdminCardIssueRecordType], null: true
+
     field :completed_onboarding_at, String, null: true
     def completed_onboarding_at
       @object.completed_onboarding_at&.iso8601
