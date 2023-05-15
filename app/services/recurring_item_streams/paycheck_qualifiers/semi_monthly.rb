@@ -52,7 +52,7 @@ module RecurringItemStreams
         if day_distribution.include?(1)
           { day_one: 1, day_two: 15 }
         elsif [mid_biz_day_of_month, mid_biz_day_of_month_alt].include?(d.day)
-          { day_one: mid_biz_day_of_month == d ? 15 : 16, day_two: 31 }
+          { day_one: mid_biz_day_of_month == d.day ? 15 : 16, day_two: 31 }
         else
           last_biz_day_of_month == d
           { day_one: 15, day_two: 31 }
