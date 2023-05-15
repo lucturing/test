@@ -2,7 +2,8 @@ stopprettier)
 
 # Step 1
 # calculate interest for all the snaps needed
-Accounts::InterestCalculatorJob.perform_later
+# this should already have been run on the 3rd by tasks.rb
+#Accounts::InterestCalculatorJob.perform_later
 
 # Step 2
 # wait for that to fully finish. it doesnt take too long, check sidekiq.
