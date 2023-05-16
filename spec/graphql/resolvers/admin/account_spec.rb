@@ -33,7 +33,8 @@ describe Resolvers::Admin::Account do
         updater = ::Accounts::Updater.new(account: account)
         expect(updater).to receive(:process)
         expect(::Accounts::Updater).to receive(:new).with(
-          account: account
+          account: account,
+          force_refresh: true
         ).and_return updater
         expect(
           subject.resolve(account_id: account.id, force_refresh: true)

@@ -252,12 +252,12 @@ describe Resolvers::CurrentUser do
             individual: {
               monthly_price_in_cents: 299,
               yearly_discount_percentage: 20,
-              yearly_price_in_cents: 3299
+              yearly_price_in_cents: 2800
             },
             joint: {
               monthly_price_in_cents: 599,
               yearly_discount_percentage: 20,
-              yearly_price_in_cents: 6599
+              yearly_price_in_cents: 5700
             }
           }
         }

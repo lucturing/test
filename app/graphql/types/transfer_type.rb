@@ -12,7 +12,14 @@ module Types
     field :direction, String, null: true, method: :account_direction
     field :disbursements, [Types::DisbursementType], null: true
     field :editable, Boolean, null: true, method: :editable?
-    field :eligible_for_retry, Boolean, null: true, method: :eligible_for_retry?
+    field :eligible_for_retry, Boolean, null: true
+    def eligible_for_retry
+      @object.retryable_by_user?(current_user)
+    end
+    field :retryable_by_user, Boolean, null: true
+    def retryable_by_user
+      @object.retryable_by_user?(current_user)
+    end
     field :expected_hold_days, Integer, null: true
     field :error, String, null: true
     def error
@@ -81,12 +88,12 @@ module Types
       return unless @object.source_type == BillPayment.name
       @object.source
     end
-    
+
     field :user_notes,
           [Types::NoteType],
           null: true,
           description: 'Notes about the transfer made by either user'
-          
+
     field :owner_avatar_url, String, null: true, method: :owner_avatar_url
     field :owner, Types::UserType, null: true, method: :owner
   end

@@ -37,6 +37,11 @@ describe Mutations::ClaimInvitation do
       OpenStruct.new(data: identity)
     )
   end
+  let(:mock_found_user_by_id_response) do
+    allow(Heimdall::User).to receive(:find_by_id).and_return(
+      OpenStruct.new(data: identity)
+    )
+  end
   let(:mock_not_found_user_response) do
     allow(Heimdall::User).to receive(:find_by_email).and_return(
       OpenStruct.new(data: OpenStruct.new)
@@ -162,7 +167,7 @@ describe Mutations::ClaimInvitation do
       end
 
       it 'claims the invitation for the signed in user' do
-        mock_found_user_response
+        mock_found_user_by_id_response
         claimed_user = resolve[:user]
         expect(claimed_user.onboarding_partner.id).to eq user.id
         expect(claimed_user.id).to eq claimant.id
@@ -258,6 +263,7 @@ describe Mutations::ClaimInvitation do
       end
 
       it 'it updates the existing user with expected attributes' do
+        mock_found_user_by_id_response
         user = resolve[:user]
         expect(user.persisted?).to eq true
         expect(user.first_name).to eq tmp_user.first_name
@@ -267,6 +273,7 @@ describe Mutations::ClaimInvitation do
       end
 
       it 'associates the new user with the inviter' do
+        mock_found_user_by_id_response
         expect(user2.onboarding_partner).to eq nil
         resolve
         expect(user2.reload.onboarding_partner).to eq user
@@ -274,12 +281,14 @@ describe Mutations::ClaimInvitation do
       end
 
       it 'sets the invitation as claimed' do
+        mock_found_user_by_id_response
         expect(invitation.claimed?).to eq false
         resolve
         expect(invitation.reload.claimed?).to eq true
       end
 
       it 'clears the pending partner info from the user' do
+        mock_found_user_by_id_response
         expect(user.pending_partner_first_name).to_not eq nil
         expect(user.pending_partner_last_name).to_not eq nil
         expect(user.pending_relationship_status).to_not eq nil
@@ -293,6 +302,7 @@ describe Mutations::ClaimInvitation do
       end
 
       it 'returns the expected response' do
+        mock_found_user_by_id_response
         response = resolve
         expect(response[:user]).to eq user2.reload
         expect(response[:errors]).to eq []

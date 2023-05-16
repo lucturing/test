@@ -7,6 +7,12 @@ describe Mutations::Admin::EditUserProfile do
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
+  before do
+    allow(Heimdall::User).to receive(:update) {
+      double('response', data: OpenStruct.new(id: user.identity_id))
+    }
+  end
+
   describe '#resolve' do
     before do
       allow_any_instance_of(Address::Domestic).to receive(:valid?) { true }

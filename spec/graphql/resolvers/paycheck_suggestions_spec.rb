@@ -93,6 +93,8 @@ describe Resolvers::PaycheckSuggestions do
     let(:semi_monthly_schema_next_date) do
       Date.current.change(day: Date.current.day > 15 ? 31 : 15)
     end
+    let(:other_txes) { create_list(:tran, 2) }
+
     let!(:other_paycheck_item) do
       create :recurring_item_stream,
              :paycheck,
@@ -102,7 +104,7 @@ describe Resolvers::PaycheckSuggestions do
              description: 'I LIKE TURTLES',
              frequency: 'semi_monthly',
              last_date: last_payday,
-             trans: txes,
+             trans: other_txes,
              source: account
     end
 

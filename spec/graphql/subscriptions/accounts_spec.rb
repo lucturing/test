@@ -20,9 +20,10 @@ describe Subscriptions::Accounts do
       end
 
       it 'updates the balance on force refresh' do
-        expect_any_instance_of(Accounts::Updater).to receive(:process).with(
-          force_refresh: true
-        )
+        expect(Accounts::Updater).to receive(:new)
+          .with(account: account, force_refresh: true) {
+            instance_double(Accounts::Updater, process: true)
+          }
         expect(Accounts::UpdaterJob).to receive(:perform_later).with(
           account_id: account.id
         )
@@ -51,9 +52,10 @@ describe Subscriptions::Accounts do
       end
 
       it 'updates the balance on force refresh' do
-        expect_any_instance_of(Accounts::Updater).to receive(:process).with(
-          force_refresh: true
-        )
+        expect(Accounts::Updater).to receive(:new)
+          .with(account: account, force_refresh: true) {
+            instance_double(Accounts::Updater, process: true)
+          }
         expect(Accounts::UpdaterJob).to receive(:perform_later).with(
           account_id: account.id
         )

@@ -16,6 +16,12 @@ describe Mutations::EditUser do
     )
   end
 
+  before do
+    allow(Heimdall::User).to receive(:update) {
+      double('response', data: OpenStruct.new(id: user.identity_id))
+    }
+  end
+
   describe '#resolve' do
     context 'without an authenticated user' do
       let(:ctx) { {} }
@@ -366,9 +372,7 @@ describe Mutations::EditUser do
           expect(
             subject.resolve(**args.merge(skip_address_verify: true))
           ).to eq OpenStruct.new(user: user, errors: [])
-          expect(user.reload.legal_first_name).to eq args[
-               :legal_first_name
-             ]
+          expect(user.reload.legal_first_name).to eq args[:legal_first_name]
           expect(user.first_name).to eq args[:first_name]
         end
       end
@@ -535,9 +539,7 @@ describe Mutations::EditUser do
       end
 
       it 'wont update the profile with null values' do
-        user.profile.update(
-          date_of_birth: Date.current.to_s
-        )
+        user.profile.update(date_of_birth: Date.current.to_s)
 
         args = { date_of_birth: nil }
 
