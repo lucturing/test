@@ -7,6 +7,7 @@ module Types
     field :day_one, Integer, null: true
     field :day_two, Integer, null: true
     field :frequency, String, null: true
+    field :active, Boolean, null: true, method: :active?
     field :name, String, null: true
     field :starts_on, GraphQL::Types::ISO8601Date, null: true
     field :account_id, ID, null: true

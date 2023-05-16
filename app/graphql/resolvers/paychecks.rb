@@ -16,7 +16,7 @@ module Resolvers
         )
       end
 
-      current_user.paychecks.active.where(account_id: account_ids)
+      current_user.paychecks.not_deleted.where(account_id: account_ids)
     end
   end
 end

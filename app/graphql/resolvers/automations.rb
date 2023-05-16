@@ -20,7 +20,11 @@ module Resolvers
       return(
         OpenStruct.new(
           paychecks:
-            current_user.paychecks.active.where(account_id: account_ids).to_a,
+            current_user
+              .paychecks
+              .not_deleted
+              .where(account_id: account_ids)
+              .to_a,
           smart_bills:
             ::Bills::FindByAccountIds.new(
               user: current_user,

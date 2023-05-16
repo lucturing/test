@@ -34,7 +34,9 @@ module Paychecks
       paycheck.save
 
       if data.active
-        paycheck.update(activated_at: Time.current) unless paycheck.activated_at
+        unless paycheck.activated_at?
+          paycheck.update(activated_at: Time.current)
+        end
       elsif data.active == false
         paycheck.update(activated_at: nil)
         SystemLog.create(object: paycheck, event: 'paycheck_deactivated')
