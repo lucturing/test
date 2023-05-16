@@ -73,6 +73,14 @@ module Limits
     end
 
     def validate_check_issue
+      if from.is_a?(Counterparty)
+        @errors << {
+          from_id: 'Checks can only be issued from your Zeta account.'
+        }
+      end
+
+      return if errors.present?
+
       issues =
         velocity_obj.validate_amount(
           amount_in_cents: fake.amount_in_cents,

@@ -220,6 +220,17 @@ RSpec.describe Limits::Checker do
         expect(subject.errors).to be_empty
       end
 
+      context 'for a check from a counterparty' do
+        let!(:ledger_item) { nil }
+        let(:from) { create(:counterparty, creator: user) }
+
+        it 'returns errors' do
+          expect(subject.errors).to eq(
+            [{ from_id: 'Checks can only be issued from your Zeta account.' }]
+          )
+        end
+      end
+
       context 'if the amount exceeds the accounts available checking balance and process_on is today' do
         let(:account_balance) { 100 }
         let!(:ledger_item) do

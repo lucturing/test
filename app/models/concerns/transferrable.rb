@@ -102,6 +102,10 @@ module Transferrable
 
     def ensure_account_id_is_set
       return if account_id
+      if involved_account.blank?
+        errors.add(:account_id, 'Transfer must involve a Zeta account')
+        return false
+      end
       self.account_id = involved_account.id
     end
 
