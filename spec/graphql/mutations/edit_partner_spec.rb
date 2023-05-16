@@ -7,6 +7,12 @@ describe Mutations::EditPartner do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
+  before do
+    allow(Heimdall::User).to receive(:update) {
+      double('response', data: OpenStruct.new(id: partner.identity_id))
+    }
+  end
+
   describe '#resolve' do
     context 'without an authenticated user' do
       let(:ctx) { {} }

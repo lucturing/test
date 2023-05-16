@@ -74,7 +74,7 @@ describe Resolvers::Paychecks do
               'id' => paycheck.id.to_s,
               'amountInCents' => 1000_00,
               'dayOne' => 1,
-              'dayTwo' => nil,
+              'dayTwo' => 15,
               'frequency' => 'monthly',
               'name' => 'lol',
               'startsOn' => paycheck.starts_on.iso8601,

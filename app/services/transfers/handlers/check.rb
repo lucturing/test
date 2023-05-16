@@ -69,7 +69,7 @@ module Transfers
         end
 
         unless account_balance >= amount_in_cents
-          cancel!(msg: 'insufficent funds')
+          cancel!(msg: 'insufficient funds')
           raise(
             Transfers::ProcessingError,
             "Cannot send Check Transfer #{transfer.id}; account does not have sufficient funds"

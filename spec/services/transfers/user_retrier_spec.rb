@@ -9,7 +9,7 @@ RSpec.describe Transfers::UserRetrier, :include_vault_client do
   before { account.update!(last_available_balance: tp_account_balance) }
 
   describe '#process' do
-    let!(:tp_account_balance) { 200_00 }
+    let!(:tp_account_balance) { '20000.00' }
 
     context 'transfer is retryable by user' do
       let(:transfer) do
@@ -34,6 +34,25 @@ RSpec.describe Transfers::UserRetrier, :include_vault_client do
             status: 'pending',
             process_on: Date.current
           )
+        end
+      end
+
+      context 'book transfer that will error due to NSF' do
+        let(:transfer) do
+          create :transfer,
+                 :internal_book,
+                 status: :canceled,
+                 amount_in_cents: 20_001_00,
+                 processed_at: 1.day.ago,
+                 creator: user,
+                 from: account
+        end
+
+        it 'returns false & has errors', :aggregate_failures do
+          expect(subject.process).to be false
+          expect(subject.errors).to eq [
+               'Could not retry due to insufficient funds.'
+             ]
         end
       end
 
@@ -64,7 +83,7 @@ RSpec.describe Transfers::UserRetrier, :include_vault_client do
           it 'returns false & has errors' do
             expect(subject.process).to be false
             expect(subject.errors).to eq [
-                 'Account does not have sufficient funds.'
+                 'Could not retry due to insufficient funds.'
                ]
           end
         end

@@ -56,7 +56,7 @@ RSpec.describe PaycheckRules::Editor do
              {
                field: 'amount_in_cents',
                error:
-                 "Sorry, this is over your paycheck rule transfer limit for #{paycheck.next_predicted_date.strftime('%m/%d/%Y')}."
+                 'Sorry, this is over your paycheck automation transfer limit of $10,000.00.'
              }
            ]
       end

@@ -54,7 +54,6 @@ class RecurringItemStream < ApplicationRecord
   scope :paychecks, -> { where(flow: 'paycheck') }
 
   after_create :run_predictions
-  after_save :run_predictions, if: :saved_change_to_transaction_ids?
 
   def archive!
     update(archived_at: Time.current) unless archived_at
@@ -77,6 +76,7 @@ class RecurringItemStream < ApplicationRecord
   end
 
   def next_predicted_date
+    return if trans.empty?
     scheduler.projected_next_day
   end
 

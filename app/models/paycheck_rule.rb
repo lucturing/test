@@ -27,6 +27,10 @@ class PaycheckRule < ApplicationRecord
   belongs_to :deleter, polymorphic: true, optional: true
   has_many :payday_instances
 
+  scope :not_deleted,
+        -> {
+          joins(:paycheck).where(deleted_at: nil).merge(Paycheck.not_deleted)
+        }
   scope :active,
         -> { joins(:paycheck).where(deleted_at: nil).merge(Paycheck.active) }
 

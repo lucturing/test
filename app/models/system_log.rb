@@ -8,18 +8,18 @@
 #  data         :jsonb            not null
 #  event        :string           not null
 #  message      :string
-#  source_type  :string
+#  object_type  :string
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  creator_id   :integer
-#  source_id    :bigint
+#  object_id    :bigint
 #
 # Indexes
 #
 #  index_system_logs_on_context                      (context)
 #  index_system_logs_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_system_logs_on_event                        (event)
-#  index_system_logs_on_source_id_and_source_type    (source_id,source_type)
+#  index_system_logs_on_object_id_and_object_type    (object_id,object_type)
 #
 class SystemLog < ApplicationRecord
   belongs_to :object, polymorphic: true, optional: true

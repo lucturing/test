@@ -4,7 +4,7 @@ module Transfers
 
     ERRORS = {
       not_retryable: 'Transfer is not retryable.',
-      nsf: 'Account does not have sufficient funds.',
+      nsf: 'Could not retry due to insufficient funds.',
       locked: 'Account is currently locked.',
       generic: 'There was a problem processing this transfer.'
     }
@@ -17,6 +17,7 @@ module Transfers
 
     def process
       validate_retry_ability
+
       return false if errors.present?
 
       revert_cancellation_state
@@ -35,10 +36,15 @@ module Transfers
 
     def reprocess_transfer
       processor.process
+
       if transfer.status.in?(Transfer::FAILED_STATUSES)
-        errors << ERRORS[:generic]
+        if transfer.error_message.match?(/insufficient funds/i)
+          errors << ERRORS[:nsf]
+        else
+          errors << ERRORS[:generic]
+        end
       end
-    rescue Transfers::ProcessingError
+    rescue Transfers::ProcessingError => e
       errors << ERRORS[:generic]
     end
 
@@ -57,9 +63,11 @@ module Transfers
 
     def validate_retry_ability
       errors << ERRORS[:not_retryable] if !transfer.retryable_by_user?(user)
+      return if errors.present?
 
       # Don't even bother invoking the processor if some basics aren't covered
       errors << ERRORS[:locked] if transfer.account.locked?
+      return if errors.present?
 
       if transfer.to_type == Counterparty.name &&
            transfer.account.available_balance < transfer.amount_in_cents

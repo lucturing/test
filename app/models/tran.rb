@@ -209,6 +209,8 @@ class Tran < ApplicationRecord
   before_save :update_status_timeline
   after_save :update_tp_data, if: :saved_change_to_interest
   after_create :update_tp_data
+  after_save :update_recurring_item_stream,
+             if: :saved_change_to_recurring_item_stream_id?
 
   def support_conversation
     # TODO https://askzeta.atlassian.net/browse/ENG-57
@@ -364,5 +366,10 @@ class Tran < ApplicationRecord
       .compact
       .map { |ce| ce.raw_response.dig('networkdata', 'pos', 'is_recurring') }
       .include?(true) || false
+  end
+
+  def update_recurring_item_stream
+    return unless recurring_item_stream.present?
+    recurring_item_stream.run_predictions
   end
 end
