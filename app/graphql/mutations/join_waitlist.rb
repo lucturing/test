@@ -49,7 +49,11 @@ module Mutations
       end
 
       signup =
-        waitlist.waitlist_signups.create(member: member, metadata: metadata)
+        waitlist.waitlist_signups.create(
+          member: member,
+          metadata: metadata,
+          creator: current_user
+        )
       if signup.persisted?
         OpenStruct.new(
           user: current_user,

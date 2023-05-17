@@ -37,6 +37,17 @@ class FeatureAccess < ApplicationRecord
   end
 
   def notify_user
-    # enablement/access-granted emails can be sent here
+    return unless enabled?
+    return unless owner.is_a?(Team) && feature.try(:paycheck_automation?)
+    owner.members.map do |user|
+      ActivityEvent.create(
+        user: user,
+        event: Activity::AutomationPlus::Enabled::EVENT,
+        meta: {
+          async: true,
+          team_id: owner_id
+        }
+      )
+    end
   end
 end

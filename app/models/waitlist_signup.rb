@@ -18,7 +18,26 @@
 #
 
 class WaitlistSignup < ApplicationRecord
-  belongs_to :user, optional: true # TODO: Remove once column has been dropped
+  belongs_to :creator, class_name: 'User', optional: true
   belongs_to :member, polymorphic: true, optional: true
   belongs_to :waitlist
+
+  after_create :notify_team
+
+  def notify_team
+    return unless member.is_a?(Team)
+    if waitlist.automation_plus?
+      member.members.map do |user|
+        next if user.id == creator_id
+        ActivityEvent.create(
+          user: user,
+          event: Activity::Waitlists::Enrolled::EVENT,
+          meta: {
+            waitlist_signup_id: id,
+            async: true
+          }
+        )
+      end
+    end
+  end
 end

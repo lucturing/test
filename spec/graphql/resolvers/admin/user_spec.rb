@@ -130,67 +130,69 @@ describe Resolvers::Admin::User do
     let(:ctx) { { current_admin: admin } }
 
     it 'returns the specified user' do
-      expect(response.data['adminUser']).to eq(
-        'accountApplications' => [],
-        'accounts' => [],
-        'activeProductTests' => [],
-        'addressUpdatedAt' => nil,
-        'anniversary' => nil,
-        'cardIssueRecords' => [],
-        'city' => nil,
-        'cohort' => nil,
-        'completedOnboardingAt' => nil,
-        'concierge' => nil,
-        'counterparties' => [],
-        'createdAt' => user.created_at.iso8601,
-        'dateOfBirth' => nil,
-        'deviceTokens' => [],
-        'email' => user.email,
-        'existingPfm' => false,
-        'features' => [],
-        'firstName' => user.first_name,
-        'firstNameUpdatedAt' => nil,
-        'goals' => [],
-        'hasBills' => false,
-        'id' => user.id.to_s,
-        'internalStatus' => 'incomplete',
-        'invitations' => [],
-        'isCab' => false,
-        'lastAppVersion' => nil,
-        'lastName' => user.last_name,
-        'legalFirstName' => nil,
-        'lockedAt' => nil,
-        'mailingCity' => nil,
-        'mailingState' => nil,
-        'mailingStreetAddressOne' => nil,
-        'mailingStreetAddressTwo' => nil,
-        'mailingZipcode' => nil,
-        'partner' => {
-          'id' => partner.id.to_s
-        },
-        'pendingPartnerFirstName' => nil,
-        'pendingPartnerLastName' => nil,
-        'pendingRelationshipStatus' => nil,
-        'personApplications' => [],
-        'phoneNumber' => user.phone_number,
-        'profile' => {
-          'id' => user.profile.id.to_s
-        },
-        'pushBalanceUpdates' => false,
-        'pushNewCharges' => false,
-        'pushPartnerAlerts' => false,
-        'relationships' => [{ 'id' => user.relationships.first.id.to_s }],
-        'ssnLastFour' => nil,
-        'state' => nil,
-        'streetAddressOne' => nil,
-        'streetAddressTwo' => nil,
-        'taxFilings' => [],
-        'teamName' => nil,
-        'teams' => [],
-        'userType' => 'primary',
-        'zetaAnniversary' => nil,
-        'zipcode' => nil
-      )
+      Timecop.freeze do
+        expect(response.data['adminUser']).to eq(
+          'accountApplications' => [],
+          'accounts' => [],
+          'activeProductTests' => [],
+          'addressUpdatedAt' => nil,
+          'anniversary' => nil,
+          'cardIssueRecords' => [],
+          'city' => nil,
+          'cohort' => nil,
+          'completedOnboardingAt' => nil,
+          'concierge' => nil,
+          'counterparties' => [],
+          'createdAt' => user.created_at.iso8601,
+          'dateOfBirth' => nil,
+          'deviceTokens' => [],
+          'email' => user.email,
+          'existingPfm' => false,
+          'features' => [],
+          'firstName' => user.first_name,
+          'firstNameUpdatedAt' => nil,
+          'goals' => [],
+          'hasBills' => false,
+          'id' => user.id.to_s,
+          'internalStatus' => 'incomplete',
+          'invitations' => [],
+          'isCab' => false,
+          'lastAppVersion' => nil,
+          'lastName' => user.last_name,
+          'legalFirstName' => nil,
+          'lockedAt' => nil,
+          'mailingCity' => nil,
+          'mailingState' => nil,
+          'mailingStreetAddressOne' => nil,
+          'mailingStreetAddressTwo' => nil,
+          'mailingZipcode' => nil,
+          'partner' => {
+            'id' => partner.id.to_s
+          },
+          'pendingPartnerFirstName' => nil,
+          'pendingPartnerLastName' => nil,
+          'pendingRelationshipStatus' => nil,
+          'personApplications' => [],
+          'phoneNumber' => user.phone_number,
+          'profile' => {
+            'id' => user.profile.id.to_s
+          },
+          'pushBalanceUpdates' => false,
+          'pushNewCharges' => false,
+          'pushPartnerAlerts' => false,
+          'relationships' => [{ 'id' => user.relationships.first.id.to_s }],
+          'ssnLastFour' => nil,
+          'state' => nil,
+          'streetAddressOne' => nil,
+          'streetAddressTwo' => nil,
+          'taxFilings' => [],
+          'teamName' => nil,
+          'teams' => [],
+          'userType' => 'primary',
+          'zetaAnniversary' => nil,
+          'zipcode' => nil
+        )
+      end
     end
 
     context 'with account and person applications' do
@@ -231,33 +233,35 @@ describe Resolvers::Admin::User do
       let!(:account_application) { create(:account_application) }
 
       it 'returns the correct data' do
-        puts response.errors unless response.errors.blank?
-        expect(response.data['adminUser']).to include(
-          'accountApplications' => [
-            {
-              'finalDecisionedAt' => nil,
-              'id' => account_application.id.to_s,
-              'kycModel' => 'zeta_alloy',
-              'manualReviewMailersSentAt' => nil,
-              'personApplicationIds' => [person_application.id.to_s]
-            }
-          ],
-          'personApplications' => [
-            {
-              'accountApplicationIds' => [account_application.id.to_s],
-              'alloyEntityToken' => nil,
-              'awaitingDocumentation' => false,
-              'id' => person_application.id.to_s,
-              'initialKycStatus' => nil,
-              'invalidatedAt' => nil,
-              'kycEvaluationToken' => nil,
-              'kycModel' => 'tp_alloy',
-              'kycStatus' => nil,
-              'kycedAt' => nil,
-              'submittedAt' => nil
-            }
-          ]
-        )
+        Timecop.freeze do
+          puts response.errors unless response.errors.blank?
+          expect(response.data['adminUser']).to include(
+            'accountApplications' => [
+              {
+                'finalDecisionedAt' => nil,
+                'id' => account_application.id.to_s,
+                'kycModel' => 'zeta_alloy',
+                'manualReviewMailersSentAt' => nil,
+                'personApplicationIds' => [person_application.id.to_s]
+              }
+            ],
+            'personApplications' => [
+              {
+                'accountApplicationIds' => [account_application.id.to_s],
+                'alloyEntityToken' => nil,
+                'awaitingDocumentation' => false,
+                'id' => person_application.id.to_s,
+                'initialKycStatus' => nil,
+                'invalidatedAt' => nil,
+                'kycEvaluationToken' => nil,
+                'kycModel' => 'tp_alloy',
+                'kycStatus' => nil,
+                'kycedAt' => nil,
+                'submittedAt' => nil
+              }
+            ]
+          )
+        end
       end
     end
   end

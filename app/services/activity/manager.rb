@@ -10,6 +10,7 @@ module Activity
       account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
+      automation_plus_enabled: Activity::AutomationPlus::Enabled,
       balance_update: Activity::Accounts::BalanceUpdate,
       bank_holiday: Activity::Holidays::BankHoliday,
       bill_reserve_changed: Activity::Accounts::BillReserveChanged,
@@ -69,6 +70,7 @@ module Activity
       partner_payment_sent: Activity::PaySomeone::PartnerSent,
       partner_transfer_errored: Activity::Transfers::PartnerErrored,
       partner_transfer_returned: Activity::Transfers::PartnerReturned,
+      paycheck_rule_created: Activity::AutomationPlus::PaycheckRuleCreated,
       payment_errored: Activity::PaySomeone::Error,
       payment_sent: Activity::PaySomeone::Sent,
       payment_returned: Activity::PaySomeone::Returned,
@@ -91,6 +93,7 @@ module Activity
       use_card_reminder: Activity::Cards::UseCardReminder,
       user_account_locked: Activity::Users::AccountLocked,
       user_account_unlocked: Activity::Users::AccountUnlocked,
+      waitlist_enrolled: Activity::Waitlists::Enrolled,
       withdrawal_posted: Activity::Transfers::WithdrawalPosted,
       vip_enabled: Activity::Vip::Enabled,
       vip_disabled: Activity::Vip::Disabled

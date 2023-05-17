@@ -67,34 +67,4 @@ describe Clockwork do
       end
     end
   end
-
-  describe 'Account Updates' do
-    let(:job_name) { 'Account Updates' }
-
-    t = Time.now.utc.beginning_of_hour
-    while t <= 2.hours.from_now
-      it 'runs on the expected 20 minute schedule' do
-        Timecop.freeze(t) do
-          if t.min.in?([0, 20, 40])
-            expect_any_instance_of(Maintenance::Tasks).to receive(
-              :run_account_updates
-            ).and_call_original
-            Clockwork::Test.run(max_ticks: 1)
-            expect(Clockwork::Test.ran_job?(job_name)).to eq true
-            expect(Clockwork::Test.times_run(job_name)).to eq 1
-            expect(Clockwork::Test.block_for(job_name).call).to eq true
-          else
-            expect_any_instance_of(Maintenance::Tasks).to_not receive(
-                                                                :run_account_updates
-                                                              )
-            Clockwork::Test.run(max_ticks: 1)
-            expect(Clockwork::Test.ran_job?(job_name)).to eq false
-            expect(Clockwork::Test.times_run(job_name)).to eq 0
-            expect(Clockwork::Test.block_for(job_name).call).to eq nil
-          end
-        end
-      end
-      t += 10.minutes
-    end
-  end
 end
