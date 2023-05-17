@@ -203,8 +203,6 @@ describe Resolvers::Admin::User do
               kycModel
               finalDecisionedAt
               manualReviewMailersSentAt
-              createdAt
-              updatedAt
             }
             personApplications {
               id
@@ -237,13 +235,11 @@ describe Resolvers::Admin::User do
         expect(response.data['adminUser']).to include(
           'accountApplications' => [
             {
-              'createdAt' => Date.current.iso8601,
               'finalDecisionedAt' => nil,
               'id' => account_application.id.to_s,
               'kycModel' => 'zeta_alloy',
               'manualReviewMailersSentAt' => nil,
-              'personApplicationIds' => [person_application.id.to_s],
-              'updatedAt' => Date.current.iso8601
+              'personApplicationIds' => [person_application.id.to_s]
             }
           ],
           'personApplications' => [

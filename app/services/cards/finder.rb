@@ -22,17 +22,7 @@ module Cards
     private
 
     def apply_filtering(cards)
-      if filter == 'all'
-        cards
-      elsif filter == 'active'
-        cards.where(status: 'active')
-      elsif filter == 'suspended'
-        cards.where(status: 'suspended')
-      elsif filter == 'unactivated'
-        cards.where(status: 'unactivated')
-      elsif filter == 'terminated'
-        cards.where(status: 'terminated')
-      end
+      filter == 'all' ? cards : cards.where(status: filter)
     end
   end
 end
