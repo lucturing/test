@@ -96,6 +96,7 @@ describe Resolvers::Goals do
               }
               linkTarget
             }
+            position
           }
         }
       GRAPHQL
@@ -125,6 +126,13 @@ describe Resolvers::Goals do
         expect(g.creator['id']).to eq user.id.to_s
         expect(g.conversation['id']).to eq(convo.id.to_s)
         expect(g.comments.first['body']).to eq('hi there')
+        expect(g.position).to eq -1
+      end
+
+      it 'returns the default last position if the goal doesnt have a position' do
+        goal.subaccount_user_preferences.destroy_all
+        g = OpenStruct.new(response.data['goals'][0])
+        expect(g.position).to eq 100
       end
     end
   end

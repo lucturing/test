@@ -49,6 +49,7 @@ class Subaccount < ApplicationRecord
   has_many :incoming_recurring_transfers,
            class_name: 'RecurringTransfer',
            as: :to
+  has_many :subaccount_user_preferences
 
   validates_presence_of :purpose, :nickname, :creator_id
 
@@ -61,8 +62,17 @@ class Subaccount < ApplicationRecord
 
   after_save :update_funding_options
   after_save :touch_account, if: :should_touch_account?
+  after_create :create_user_preferences
 
   delegate :bank_client, :external_id, to: :account
+
+  def create_user_preferences
+    users.each do |user|
+      SubaccountUserPreference
+        .find_or_initialize_by(user_id: user.id, subaccount_id: id)
+        .update(position: -1) # -1 forces to top of list
+    end
+  end
 
   def primary_account
     creator.accounts.last

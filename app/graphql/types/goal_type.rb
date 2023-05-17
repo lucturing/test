@@ -53,5 +53,12 @@ module Types
           [Types::CommentType],
           null: true,
           description: 'Comments about a transaction'
+    field :position, Integer, null: true
+    def position
+      @object
+        .subaccount_user_preferences
+        .find_by(user: @context[:current_user])
+        &.position || 100
+    end
   end
 end

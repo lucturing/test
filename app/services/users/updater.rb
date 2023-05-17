@@ -87,7 +87,24 @@ module Users
         user.relationships.last&.update(status: relationship_status)
       end
 
-      user.update(update_params)
+      if user.update(update_params)
+        if json_preferences['goalsSort'].present?
+          json_preferences['goalsSort'].map do |account_id, positions|
+            positions.each_with_index do |goal_id, position|
+              subaccount = user.subaccounts.find_by(id: goal_id)
+              SubaccountUserPreference
+                .find_or_initialize_by(
+                  user_id: user.id,
+                  subaccount_id: subaccount.id
+                )
+                .update(position: position)
+            end
+          end
+        end
+        return true
+      else
+        return false
+      end
     end
 
     def validate_params!

@@ -77,6 +77,8 @@ class User < ApplicationRecord
   include ProductTestable
   include ReferralOwnerable
 
+  ADMINS = { kevin: 'kevin@askzeta.com', anna: 'anna@askzeta.com' }
+  PFM_ROLE_FLAG = 'joint_cards'
   DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
   LOGIN_RETRY_LIMIT = 5
   TWO_FACTOR_EXPIRATION = 5
@@ -137,6 +139,9 @@ class User < ApplicationRecord
   has_many :kyc_data, through: :person_applications
   has_many :account_applications, through: :person_applications
   has_many :subaccounts, through: :accounts
+  has_many :preferenced_subaccounts,
+           class_name: 'Subaccount',
+           through: :subaccount_user_preferences
   has_many :goals, through: :accounts
   has_many :team_memberships, dependent: :destroy
   has_many :teams, through: :team_memberships
@@ -167,6 +172,7 @@ class User < ApplicationRecord
   has_many :tax_filings
   has_many :paychecks, through: :accounts
   has_many :paycheck_rules, through: :paychecks
+  has_many :subaccount_user_preferences
 
   after_create :log_creation
   after_create :initialize_identity
@@ -174,18 +180,6 @@ class User < ApplicationRecord
   before_create :set_cohort
   after_save :touch_analytics
   after_commit :hive_subscribe, if: :should_update_hive?
-
-  ADMINS = {
-    kevin: 'kevin@askzeta.com',
-    aditi: 'aditi@askzeta.com',
-    aditi2: 'aditishekar@gmail.com',
-    jess: 'jessica@askzeta.com',
-    jess2: 'jtskeete@gmail.com',
-    simon: 'simon@askzeta.com',
-    anna: 'anna@askzeta.com'
-  }
-
-  PFM_ROLE_FLAG = 'joint_cards'
 
   ADMINS.map do |m, e|
     define_singleton_method "#{m}" do

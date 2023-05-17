@@ -50,6 +50,45 @@ RSpec.describe Users::Updater do
         expect { subject.process }.to_not change { user.reload.timezone }
       end
     end
+
+    context 'with legacy goalsSort preferences' do
+      let(:goala) { create :goal, account: user.accounts.first }
+      let(:goalb) { create :goal, account: user.accounts.first }
+
+      let(:params) do
+        {
+          preferences: {
+            'goalsSort' => {
+              user.accounts.first.id.to_s => [goalb.id, goala.id]
+            }
+          }.to_json
+        }
+      end
+
+      it 'updates the goalsSort preferences' do
+        expect(user.preferences['goalsSort']).to eq nil
+        subject.process
+        expect(user.reload.preferences['goalsSort']).to eq(
+          { user.accounts.first.id.to_s => [goalb.id, goala.id] }
+        )
+      end
+
+      it 'updates the subaccount user preferences position' do
+        expect(
+          goala.subaccount_user_preferences.find_by(user: user).position
+        ).to eq 0
+        expect(
+          goalb.subaccount_user_preferences.find_by(user: user).position
+        ).to eq 0
+        subject.process
+        expect(
+          goala.subaccount_user_preferences.find_by(user: user).position
+        ).to eq 1
+        expect(
+          goalb.subaccount_user_preferences.find_by(user: user).position
+        ).to eq 0
+      end
+    end
   end
 
   describe '#valid_params?' do
