@@ -28,7 +28,7 @@ module Accounts
       Account
         .not_demo
         .closed
-        .where('closed_at < ?', 90.days.ago)
+        .where('closed_at > ?', 90.days.ago)
         .where('last_updated_at <= ?', 8.hours.ago)
         .select(:id)
         .pluck(:id)
