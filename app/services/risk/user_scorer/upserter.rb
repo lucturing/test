@@ -20,7 +20,7 @@ module Risk
           SystemLog.create(
             event: 'user_risk_score_updated',
             message: 'UserRiskScore was updated',
-            object: user,
+            source: user,
             data: {
               old_total: old_total,
               new_total: risk_score.total,

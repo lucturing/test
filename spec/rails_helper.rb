@@ -38,12 +38,12 @@ VCR.configure do |config|
   config.configure_rspec_metadata!
 end
 
-# begin
-#   ActiveRecord::Migration.maintain_test_schema!
-# rescue ActiveRecord::PendingMigrationError => e
-#   puts e.to_s.strip
-#   exit 1
-# end
+begin
+  ActiveRecord::Migration.maintain_test_schema!
+rescue ActiveRecord::PendingMigrationError => e
+  puts e.to_s.strip
+  exit 1
+end
 RSpec.configure do |config|
   config.include Devise::Test::ControllerHelpers, type: :controller
   config.include FactoryBot::Syntax::Methods
@@ -87,8 +87,5 @@ end
 TestProf::LetItBe.configure do |config|
   config.default_modifiers[:reload] = true
 end
-TestProf::BeforeAll.configure do |config|
-  config.after(:begin) { PfmBase.connection.begin_transaction(joinable: false) }
-  config.before(:rollback) { PfmBase.connection.rollback_transaction }
-end
+
 TestProf::FactoryDefault.configure { |config| config.preserve_traits = true }

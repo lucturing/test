@@ -72,7 +72,7 @@ RSpec.describe ChangeRequests::Applier do
           context: 'admin_action',
           event: 'admin_change_request_applied',
           message: 'Change request for legal applied',
-          object: user,
+          source: user,
           data: {
             'legal' => {
               'changed_to' => {
@@ -120,7 +120,7 @@ RSpec.describe ChangeRequests::Applier do
           context: 'admin_action',
           event: 'admin_change_request_applied',
           message: 'Change request for mailing applied',
-          object: user,
+          source: user,
           data: {
             'mailing' => {
               'changed_to' => {

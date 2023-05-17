@@ -343,7 +343,7 @@ class Counterparty < ApplicationRecord
          risk_updated_at: Time.current
        )
       SystemLog.create(
-        object: self,
+        source: self,
         context: 'info',
         event: 'counterparty_risk_score_updated',
         message:

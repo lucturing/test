@@ -2,10 +2,11 @@ class WasabiSchema < GraphQL::Schema
   disable_introspection_entry_points if ENV['SERVER_ENV'] == 'production'
 
   use GraphQL::Tracing::NewRelicTracing, set_transaction_name: true
-  use GraphQL::Execution::Interpreter
-  use GraphQL::Analysis::AST
-  use GraphQL::Subscriptions::ActionCableSubscriptions,
-      redis: Redis.new(ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE })
+
+  # use GraphQL::Execution::Interpreter
+  # use GraphQL::Analysis::AST
+  # use GraphQL::Subscriptions::ActionCableSubscriptions,
+  #     redis: Redis.new(ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE })
 
   mutation(Types::MutationType)
   query(Types::QueryType)

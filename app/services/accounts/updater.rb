@@ -80,7 +80,7 @@ module Accounts
             # account.close_requester = nil
             # account.closer = nil
             SystemLog.create(
-              object: account,
+              source: account,
               event: 'account_reopened',
               message: 'This account was reopened by TP'
             )

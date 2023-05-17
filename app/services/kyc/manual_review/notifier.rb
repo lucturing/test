@@ -56,7 +56,7 @@ module Kyc
           doc_req.update(sent_at: Time.current)
         else
           SystemLog.create(
-            object: doc_req,
+            source: doc_req,
             context: 'error',
             event: 'kyc_data_request_send',
             message:

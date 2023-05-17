@@ -13,7 +13,7 @@ module AccountApplications
       RedisMutex.with_lock("account_application_#{account_application.id}") do
         SystemLog.create(
           event: 'AccountApplications#Descisioner#process',
-          object: account_application
+          source: account_application
         )
         return false unless decision
         account_application.status = decision

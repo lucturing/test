@@ -77,7 +77,7 @@ RSpec.describe Accounts::RiskUpdater do
             data: {
               'risk_score' => 'min'
             },
-            object: account
+            source: account
           }
         )
       end

@@ -51,7 +51,7 @@ RSpec.describe Users::IdentityEraser do
           expect(SystemLog.last).to have_attributes(
             context: 'admin_action',
             event: 'admin_expunge_data',
-            object: invitation,
+            source: invitation,
             message: 'Expunged Invitation data'
           )
 
@@ -64,7 +64,7 @@ RSpec.describe Users::IdentityEraser do
           expect(SystemLog.second_to_last).to have_attributes(
             context: 'admin_action',
             event: 'admin_expunge_data',
-            object: user,
+            source: user,
             message: 'Expunged User data'
           )
           expect(SystemLog.second_to_last.data).to match(

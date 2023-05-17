@@ -68,7 +68,7 @@ module Transfers
 
     def log_nsf
       SystemLog.create(
-        object: transfer,
+        source: transfer,
         context: 'info',
         event: 'transfer_nsf_expected',
         message: 'Transfer is possible NSF',

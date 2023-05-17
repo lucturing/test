@@ -60,7 +60,7 @@ module Mutations
           creator: current_admin,
           context: 'admin_action',
           event: 'admin_edit_bank_lock',
-          object: account,
+          source: account,
           message: message,
           data: {
             account_id: id

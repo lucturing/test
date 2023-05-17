@@ -68,7 +68,7 @@ RSpec.describe BatchTrackers::Processors::UnlimitedTransfers do
           'date' => Date.current.to_s,
           'batch_id' => batch.id
         },
-        object: account
+        source: account
       )
     end
   end

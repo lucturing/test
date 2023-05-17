@@ -119,7 +119,7 @@ module Mutations
             creator: current_admin,
             context: 'admin_action',
             event: 'admin_edit_card',
-            object: card.account,
+            source: card.account,
             message: message,
             data: {
               card_id: card.id

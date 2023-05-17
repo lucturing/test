@@ -70,6 +70,15 @@ describe Mutations::ClaimInvitation do
     )
   end
 
+  before do
+    allow(Heimdall::User).to receive(:find_by_id).and_return(
+      OpenStruct.new(
+        data:
+          OpenStruct.new(id: SecureRandom.uuid, auth_token: SecureRandom.hex)
+      )
+    )
+  end
+
   describe '#resolve' do
     it 'returns an error response if no invitation exists for the claim token' do
       expect(

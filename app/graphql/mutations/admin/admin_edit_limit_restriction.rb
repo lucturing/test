@@ -94,7 +94,7 @@ module Mutations
             context: 'info',
             event: 'admin_limit_restriction_override',
             message: 'Admin override of a limit restriction',
-            object: lr,
+            source: lr,
             data: {
               amount_in_cents: amount_in_cents,
               revert_on: revert_on,

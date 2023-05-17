@@ -171,7 +171,7 @@ module Mutations
           context: 'admin_action',
           event: 'admin_edit_user_profile',
           message: recent_activity_msg,
-          object: user,
+          source: user,
           data: {
             **Alloy::Utils.deep_redact(args)
           },

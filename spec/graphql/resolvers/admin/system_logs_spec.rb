@@ -29,7 +29,7 @@ describe Resolvers::Admin::SystemLogs do
         transfer_id: transfer.id,
         error_code: 'R01'
       },
-      object: account
+      source: account
     )
   end
 

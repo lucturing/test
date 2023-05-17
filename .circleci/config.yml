@@ -5,11 +5,11 @@ orbs:
 jobs:
   build:
     docker:
-      - image: cimg/ruby:2.7.1-node
+      - image: cimg/ruby:3.2.1-node
         environment:
           PGHOST: 127.0.0.1
           RAILS_ENV: test
-      - image: postgres:12.2
+      - image: postgres:12.14
         environment:
           POSTGRES_USER: wasabi
           POSTGRES_DB: wasabi_test

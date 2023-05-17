@@ -66,7 +66,7 @@ describe Mutations::CreateUser do
           allow(Heimdall::User).to receive(:create)
 
           user.save!
-          mock_found_user_response
+          mock_bad_response
           r = subject.resolve(email: user.email, password: 'P@ssw0rd')
           expect(r.user).to eq nil
           expect(r.errors).to eq [

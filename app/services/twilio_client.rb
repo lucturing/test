@@ -4,17 +4,13 @@ class TwilioClient
   FROM = ENV.fetch('TWILIO_SENDER')
 
   class << self
-
     def send(to:, message: nil, media_url: nil)
       return false if should_whitelist? && !whitelist_cleared(to)
 
-      send_params = {
-        from: FROM,
-        to: to
-      }
+      send_params = { from: FROM, to: to }
       send_params[:body] = message if message
       send_params[:media_url] = media_url if media_url
-      client.api.account.messages.create(send_params)
+      client.api.account.messages.create(**send_params)
     rescue Twilio::REST::RestError => e
       return false
     end

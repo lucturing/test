@@ -11,8 +11,8 @@ module Resolvers
         ::SystemLog
           .where(
             context: 'admin_action',
-            object_type: 'Account',
-            object_id: account_ids
+            source_type: 'Account',
+            source_id: account_ids
           )
           .order(created_at: :desc)
       end

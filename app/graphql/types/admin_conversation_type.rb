@@ -4,7 +4,7 @@ class Types::AdminConversationType < Types::BaseObject
   field :assigned_admin_id, ID, null: true
   field :chat_enabled, Boolean, null: true
   field :comments, [Types::AdminCommentType], null: true
-  field :status, Types::Enum::ConversationStatus, null: true
+  field :status, String, null: true
   field :created_at, String, null: true
   def created_at
     @object.created_at.iso8601

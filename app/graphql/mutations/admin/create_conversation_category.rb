@@ -4,7 +4,7 @@ module Mutations
       description 'Creates a category for a specified conversation'
 
       argument :conversation_id, ID, required: true
-      argument :name, Types::Enum::ConversationCategoryNameType, required: true
+      argument :name, String, required: true
 
       field :ok, Boolean, null: true
       field :errors, [Types::ErrorType], null: true

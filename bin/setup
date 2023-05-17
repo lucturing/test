@@ -8,36 +8,31 @@ def system!(*args)
   system(*args) || abort("\n== Command #{args} failed ==")
 end
 
-def throw_errors(warnings = [])
-  puts "\n\n*** ERROR ***"
-  warnings.map do |warning|
-    puts warning
-  end
-  puts "*************\n\n"
-  exit
-end
-
 FileUtils.chdir APP_ROOT do
+  # This script is a way to set up or update your development environment automatically.
+  # This script is idempotent, so that you can run it at any time and get an expectable outcome.
+  # Add necessary setup steps to this file.
+
   puts '== Installing dependencies =='
   system! 'gem install bundler --conservative'
-  system!('bundle')
-  system('bin/yarn')
+  system('bundle check') || system!('bundle install')
 
+  puts "\n== Copying sample files =="
   {
     'config/database.yml' => 'config/database.yml.example',
     '.env' => '.env.example',
     '.env.test' => '.env.example'
   }.map do |file_path, src_file_path|
-    unless File.exist?(file_path)
-      FileUtils.cp src_file_path, file_path
-    end
+    FileUtils.cp src_file_path, file_path unless File.exist?(file_path)
   end
 
   if File.read('.env').include?("DB_USERNAME=''")
-    throw_errors([
-      "Edit .env to add your DB_USERNAME and DB_PASSWORD",
-      "then re-run bin/setup"
-    ])
+    throw_errors(
+      [
+        'Edit .env to add your DB_USERNAME and DB_PASSWORD',
+        'then re-run bin/setup'
+      ]
+    )
   end
 
   puts "\n== Preparing database =="

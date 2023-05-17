@@ -12,7 +12,7 @@ module Kyc
 
       if datum.person_application.blank?
         SystemLog.create(
-          object: datum,
+          source: datum,
           context: 'warn',
           event: 'kyc_data_processing_skipped',
           message:

@@ -127,7 +127,7 @@ module Mutations
             context: 'admin_action',
             event: 'admin_create_cx_email',
             message: message,
-            object: conversation.users.first.main_account,
+            source: conversation.users.first.main_account,
             data: {
               conversation_id: conversation_id,
               zeta_context: zeta_context,

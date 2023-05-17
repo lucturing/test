@@ -74,7 +74,7 @@ RSpec.describe Transfers::BalanceChecker do
             expect { subject.should_cancel? }.to change(SystemLog, :count).by(1)
             log = SystemLog.last
             expect(log).to have_attributes(
-              object: xfer,
+              source: xfer,
               context: 'info',
               event: 'transfer_nsf_expected'
             )
@@ -92,7 +92,7 @@ RSpec.describe Transfers::BalanceChecker do
             expect { subject.should_cancel? }.to change(SystemLog, :count).by(1)
             log = SystemLog.last
             expect(log).to have_attributes(
-              object: xfer,
+              source: xfer,
               context: 'info',
               event: 'transfer_nsf_expected'
             )

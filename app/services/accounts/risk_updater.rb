@@ -56,7 +56,7 @@ module Accounts
           message:
             "Risk changed from #{old_score} to #{assessment[:risk_score]}",
           data: assessment,
-          object: account
+          source: account
         )
         Limits::Upserter.new(
           limited_object: account,

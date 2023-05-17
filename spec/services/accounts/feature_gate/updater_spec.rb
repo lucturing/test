@@ -81,7 +81,7 @@ RSpec.describe Accounts::FeatureGate::Updater do
       expect(SystemLog.last).to have_attributes(
         context: 'info',
         event: 'feature_gate_enabled',
-        object: qualifiable_account,
+        source: qualifiable_account,
         message:
           "Feature 'wires' enabled for account ##{qualifiable_account.id}",
         data: {

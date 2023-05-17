@@ -73,7 +73,7 @@ module Mutations
           creator: current_user,
           context: 'info',
           event: 'google_pay_wallet_provisioned',
-          object: card,
+          source: card,
           message: 'user initiated google wallet provisioning',
           data: {
             id: card.tp_id,

@@ -156,7 +156,7 @@ module Mutations
             context: 'admin_action',
             event: 'admin_create_internal_adjustment',
             message: message,
-            object: account,
+            source: account,
             data: {
               account_id: account_id,
               amount_in_cents: amount_in_cents,

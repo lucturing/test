@@ -151,7 +151,7 @@ class Profile < ApplicationRecord
     )
 
     SystemLog.create(
-      object: self,
+      source: self,
       context: 'info',
       event: 'ssn_released',
       message:
@@ -182,7 +182,7 @@ class Profile < ApplicationRecord
       idempotency_key: user.identity_id
     )
     SystemLog.create(
-      object: self,
+      source: self,
       context: 'info',
       event: 'ssn_released',
       message:

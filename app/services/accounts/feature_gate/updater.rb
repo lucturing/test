@@ -24,7 +24,7 @@ module Accounts
         SystemLog.create(
           context: 'info',
           event: 'feature_gate_enabled',
-          object: account,
+          source: account,
           message: "Feature '#{feature}' enabled for account ##{account.id}",
           data: {
             account_ids: [account.id]

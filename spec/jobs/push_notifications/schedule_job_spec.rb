@@ -15,15 +15,17 @@ RSpec.describe PushNotifications::ScheduleJob, type: :job do
       title: 'Henlo frend',
       body: 'It is a notification for you',
       priority: 'default',
-      meta: { cool: true }
+      meta: {
+        cool: true
+      }
     }
   end
 
   let(:user_id) { 999 }
   let(:activity_class_name) { '' }
 
-  subject(:perform_job_later) { described_class.perform_later(args) }
-  subject(:perform_job_now) { described_class.perform_now(args) }
+  subject(:perform_job_later) { described_class.perform_later(**args) }
+  subject(:perform_job_now) { described_class.perform_now(**args) }
 
   it 'queues the job' do
     expect { perform_job_later }.to have_enqueued_job(described_class).with(
@@ -70,7 +72,9 @@ RSpec.describe PushNotifications::ScheduleJob, type: :job do
         title: 'Henlo frend',
         body: 'It is a notification for you',
         event: 'very_real_event',
-        meta: { cool: true }
+        meta: {
+          cool: true
+        }
       ).and_return push_creator
 
       perform_job_now

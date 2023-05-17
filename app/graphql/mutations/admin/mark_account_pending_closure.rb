@@ -165,7 +165,7 @@ module Mutations
           context: 'admin_action',
           event: 'mark_account_pending_closure',
           message: message,
-          object: account,
+          source: account,
           data: {
             account_id: id
           }

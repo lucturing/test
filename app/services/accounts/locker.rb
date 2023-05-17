@@ -22,7 +22,7 @@ module Accounts
         context: 'warn',
         event: 'account_locked',
         message: 'Account has been locked',
-        object: account,
+        source: account,
         data: {
           lock_type: lock_type,
           lock_reason: reason,
@@ -62,7 +62,7 @@ module Accounts
         context: 'warn',
         event: 'account_unlocked',
         message: 'Account has been unlocked',
-        object: account
+        source: account
       )
 
       account.users.map do |user|
@@ -108,7 +108,7 @@ module Accounts
             context: 'warn',
             event: 'card_suspended',
             message: 'Card suspended from account lock',
-            object: card
+            source: card
           )
         end
     end
@@ -128,7 +128,7 @@ module Accounts
           context: 'info',
           event: 'card_reactivated',
           message: 'Card reactivated from account unlock',
-          object: card
+          source: card
         )
       end
     end

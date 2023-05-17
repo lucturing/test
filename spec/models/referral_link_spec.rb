@@ -74,7 +74,7 @@ RSpec.describe ReferralLink, type: :model do
         change { SystemLog.count }.by(1)
       )
       expect(SystemLog.last).to have_attributes(
-        object: subject,
+        source: subject,
         context: 'info',
         event: 'referral_link_deactivated',
         data: {
@@ -135,7 +135,7 @@ RSpec.describe ReferralLink, type: :model do
           change { SystemLog.count }.by(1)
         )
         expect(SystemLog.last).to have_attributes(
-          object: subject,
+          source: subject,
           context: 'info',
           event: 'referral_link_reactivated',
           data: {
@@ -182,7 +182,7 @@ RSpec.describe ReferralLink, type: :model do
         change { SystemLog.count }.by(1)
       )
       expect(SystemLog.last).to have_attributes(
-        object: subject,
+        source: subject,
         context: 'info',
         event: 'referral_link_flag_changed',
         data: {
@@ -225,7 +225,7 @@ RSpec.describe ReferralLink, type: :model do
       )
 
       expect(SystemLog.last).to have_attributes(
-        object: subject,
+        source: subject,
         context: 'info',
         event: 'referral_link_flagging_snoozed',
         data: {

@@ -42,7 +42,7 @@ module Banks
         SystemLog.create(
           context: 'info',
           event: 'feature_gate_enabled',
-          object: bank,
+          source: bank,
           message:
             "Feature '#{feature}' enabled for qualified #{bank.name} accounts",
           data: {

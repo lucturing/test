@@ -22,6 +22,6 @@
 #  index_system_logs_on_object_id_and_object_type    (object_id,object_type)
 #
 class SystemLog < ApplicationRecord
-  belongs_to :object, polymorphic: true, optional: true
+  belongs_to :source, polymorphic: true, optional: true
   belongs_to :creator, polymorphic: true, optional: true
 end

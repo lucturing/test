@@ -145,7 +145,7 @@ module Counterparties
           ) do |key|
             next if key.token.present?
             response =
-              bank.vault_client.counterparty_api.create(params_for_type)&.data
+              bank.vault_client.counterparty_api.create(**params_for_type)&.data
 
             if response&.id.present?
               key.update!(token: response.id)

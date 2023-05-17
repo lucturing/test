@@ -16,6 +16,9 @@ describe Mutations::Admin::EditUserProfile do
   describe '#resolve' do
     before do
       allow_any_instance_of(Address::Domestic).to receive(:valid?) { true }
+      allow_any_instance_of(Users::IdentitySync).to receive(
+        :success?
+      ).and_return true
     end
     context 'without an authenticated admin' do
       let(:ctx) { {} }
@@ -63,7 +66,7 @@ describe Mutations::Admin::EditUserProfile do
             event: 'admin_edit_user_profile',
             message:
               "Admineroni updated the following fields on #{user.first_name}'s profile: Id, Street Address 1, Street Address 2, City, State, Zipcode, Date Of Birth, Mailing Street Address 1, Mailing Street Address 2, Mailing City, Mailing State, Mailing Zipcode, and Ssn",
-            object: user,
+            source: user,
             data: args.merge(ssn: 'REDACTED').stringify_keys,
             creator: admin
           )

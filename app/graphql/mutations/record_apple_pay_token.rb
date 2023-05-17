@@ -89,7 +89,7 @@ module Mutations
         creator: current_user,
         context: 'info',
         event: 'apple_pay_wallet_provisioned',
-        object: card,
+        source: card,
         message: 'apple pay provisioning response',
         data: response
       )
@@ -98,7 +98,7 @@ module Mutations
           creator: current_user,
           context: 'info',
           event: 'apple_pay_wallet_provisioned',
-          object: card,
+          source: card,
           message: 'user initiated apple wallet provisioning',
           data: {
             id: card.tp_id,

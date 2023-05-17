@@ -22,7 +22,7 @@ module Activity
         alert_body =
           "#{skipper.first_name} skipped your #{
             payee.name
-          } bill due on #{bill_payment.due_date.to_s(:month_and_day)}."
+          } bill due on #{bill_payment.due_date.to_fs(:month_and_day)}."
 
         alert =
           Alert.create(

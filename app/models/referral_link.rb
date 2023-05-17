@@ -182,7 +182,7 @@ class ReferralLink < ApplicationRecord
 
   def record_system_log(event:, message:, data: {})
     SystemLog.create(
-      object: self,
+      source: self,
       context: 'info',
       event: event,
       message: message,

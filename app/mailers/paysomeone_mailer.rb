@@ -17,7 +17,6 @@ class PaysomeoneMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'paysomeone-digest'
     count = digest.payments.length
     return if count.zero?
-
     subject =
       "Your #{'payment'.pluralize(count)} #{'is'.pluralize(count)} on the way"
 

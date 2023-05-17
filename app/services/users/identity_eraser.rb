@@ -102,7 +102,7 @@ module Users
         creator: admin,
         context: 'admin_action',
         event: 'admin_expunge_data',
-        object: source,
+        source: source,
         message: "Expunged #{source.class.name} data",
         data: {
           old_email: email_eraser&.old_email,

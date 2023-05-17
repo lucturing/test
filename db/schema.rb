@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_05_11_163501) do
-
+ActiveRecord::Schema[7.0].define(version: 2023_05_15_175627) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -22,21 +21,21 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "user_id", null: false
     t.integer "counterparty_id", null: false
     t.integer "added_by_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id", "counterparty_id"], name: "index_accessible_counterparties_on_user_id_and_counterparty_id", unique: true
   end
 
   create_table "account_applications", force: :cascade do |t|
     t.string "status", default: "pending", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "deprecated_user_ids", array: true
     t.string "tp_id"
     t.integer "account_id"
     t.string "product", null: false
     t.boolean "demo", default: false, null: false
-    t.datetime "archived_at"
+    t.datetime "archived_at", precision: nil
     t.integer "archiver_id"
     t.string "idempotency_key", null: false
     t.string "bank_client", default: "miser", null: false
@@ -44,10 +43,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "team_id"
     t.boolean "skip_notifications", default: false
     t.boolean "automatically_issue_cards", default: false, null: false
-    t.datetime "cx_notified_at"
+    t.datetime "cx_notified_at", precision: nil
     t.string "original_status"
-    t.datetime "final_decisioned_at"
-    t.datetime "manual_review_mailers_sent_at"
+    t.datetime "final_decisioned_at", precision: nil
+    t.datetime "manual_review_mailers_sent_at", precision: nil
     t.date "send_manual_review_reminders_on"
     t.string "account_type", default: "joint", null: false
     t.string "kyc_model", default: "tp_alloy", null: false
@@ -66,8 +65,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "account_ownerships", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "account_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "tp_owner_id"
     t.string "role", default: "owner"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
@@ -77,8 +76,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "account_person_applications", force: :cascade do |t|
     t.integer "person_application_id", null: false
     t.integer "account_application_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["account_application_id", "person_application_id"], name: "unique_person_for_application", unique: true
     t.index ["account_application_id"], name: "index_account_person_applications_on_account_application_id"
     t.index ["person_application_id"], name: "index_account_person_applications_on_person_application_id"
@@ -98,67 +97,67 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "status", null: false
     t.integer "account_application_id", null: false
     t.integer "last_available_balance", default: 0, null: false
-    t.datetime "first_transaction_at"
-    t.datetime "initially_funded_at"
+    t.datetime "first_transaction_at", precision: nil
+    t.datetime "initially_funded_at", precision: nil
     t.integer "mask"
     t.string "name"
     t.boolean "tp_locked"
     t.boolean "tp_funded"
     t.string "tp_type"
-    t.datetime "last_updated_at"
-    t.datetime "created_at"
-    t.datetime "updated_at"
+    t.datetime "last_updated_at", precision: nil
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
     t.integer "bill_reserve_target_in_cents", default: 0, null: false
     t.integer "last_current_balance", default: 0, null: false
-    t.datetime "last_balance_updates_at"
-    t.datetime "first_debited_at"
-    t.datetime "last_transaction_posted_at"
+    t.datetime "last_balance_updates_at", precision: nil
+    t.datetime "first_debited_at", precision: nil
+    t.datetime "last_transaction_posted_at", precision: nil
     t.boolean "demo", default: false, null: false
-    t.datetime "cards_issued_at"
-    t.datetime "close_requested_at"
+    t.datetime "cards_issued_at", precision: nil
+    t.datetime "close_requested_at", precision: nil
     t.integer "close_requester_id"
     t.string "close_requester_type"
-    t.datetime "closed_at"
+    t.datetime "closed_at", precision: nil
     t.integer "closer_id"
     t.string "closer_type"
     t.string "closure_reason"
     t.date "possible_close_date"
     t.integer "bill_reserve_window_days", default: 14, null: false
     t.boolean "closed_for_fraud", default: false, null: false
-    t.datetime "first_ach_deposit_processed_at"
-    t.datetime "first_ach_deposit_posted_at"
-    t.datetime "first_ach_deposit_available_at"
+    t.datetime "first_ach_deposit_processed_at", precision: nil
+    t.datetime "first_ach_deposit_posted_at", precision: nil
+    t.datetime "first_ach_deposit_available_at", precision: nil
     t.string "bank_client", default: "miser", null: false
     t.string "product_code", default: "personal_checking", null: false
-    t.datetime "virtual_cards_issued_at"
+    t.datetime "virtual_cards_issued_at", precision: nil
     t.string "nickname", default: "Available to Spend", null: false
     t.integer "bank_id"
     t.string "category", default: "checking", null: false
-    t.datetime "environment_setup_at"
+    t.datetime "environment_setup_at", precision: nil
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
     t.string "risk_score", default: "standard", null: false
     t.boolean "risk_score_admin_override", default: false, null: false
     t.text "deprecated_enabled_bank_features", default: [], null: false, array: true
-    t.datetime "zeta_locked_at"
+    t.datetime "zeta_locked_at", precision: nil
     t.string "lock_type"
-    t.datetime "first_direct_deposit_at"
-    t.datetime "first_transfer_scheduled_at"
+    t.datetime "first_direct_deposit_at", precision: nil
+    t.datetime "first_transfer_scheduled_at", precision: nil
     t.string "closure_initiated_by"
     t.text "lock_reason"
     t.boolean "pause_source_updates", default: false
     t.string "account_number_archive"
     t.string "routing_number_archive"
     t.integer "consecutive_overdraft_days", default: 0, null: false
-    t.datetime "qualified_for_referral_full_conversion_at"
+    t.datetime "qualified_for_referral_full_conversion_at", precision: nil
     t.string "closure_workflow", default: "standard"
     t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.006", null: false
-    t.datetime "ach_trusted_at"
+    t.datetime "ach_trusted_at", precision: nil
     t.string "tier"
     t.string "account_type", default: "joint", null: false
     t.jsonb "notification_meta", default: {}, null: false
     t.boolean "interest_eligible", default: true, null: false
-    t.datetime "interest_disabled_at"
+    t.datetime "interest_disabled_at", precision: nil
     t.integer "pod_id"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
@@ -183,9 +182,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "event", null: false
     t.integer "user_id"
     t.jsonb "meta", default: {}, null: false
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["event"], name: "index_activity_events_on_event"
     t.index ["processed_at"], name: "index_activity_events_on_processed_at"
     t.index ["user_id"], name: "index_activity_events_on_user_id"
@@ -198,8 +197,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "action"
     t.jsonb "params"
     t.string "note"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "conversation_id"
     t.index ["admin_id"], name: "index_admin_logs_on_admin_id"
   end
@@ -210,8 +209,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "source_id", null: false
     t.string "source_type", null: false
     t.text "body", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["creator_id", "creator_type"], name: "index_admin_notes_on_creator_id_and_creator_type"
     t.index ["source_id", "source_type"], name: "index_admin_notes_on_source_id_and_source_type"
   end
@@ -221,17 +220,17 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "last_name"
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
-    t.datetime "remember_created_at"
+    t.datetime "remember_created_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
-    t.datetime "current_sign_in_at"
-    t.datetime "last_sign_in_at"
+    t.datetime "current_sign_in_at", precision: nil
+    t.datetime "last_sign_in_at", precision: nil
     t.inet "current_sign_in_ip"
     t.inet "last_sign_in_ip"
     t.integer "failed_attempts", default: 0, null: false
     t.string "unlock_token"
-    t.datetime "locked_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "locked_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "creator_id"
     t.string "time_zone"
     t.string "reset_password_token"
@@ -245,8 +244,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "affiliates", force: :cascade do |t|
     t.string "name", null: false
     t.string "default_slug"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "alerts", force: :cascade do |t|
@@ -255,17 +254,17 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "event", null: false
     t.integer "source_id"
     t.string "source_type"
-    t.datetime "dismissed_at"
-    t.datetime "actioned_at"
-    t.datetime "expires_at"
-    t.datetime "expired_at"
+    t.datetime "dismissed_at", precision: nil
+    t.datetime "actioned_at", precision: nil
+    t.datetime "expires_at", precision: nil
+    t.datetime "expired_at", precision: nil
     t.jsonb "meta", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "subtitle"
     t.string "context", default: "informative"
-    t.datetime "deleted_at"
-    t.datetime "read_at"
+    t.datetime "deleted_at", precision: nil
+    t.datetime "read_at", precision: nil
     t.integer "team_id"
     t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
     t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
@@ -280,13 +279,13 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "analytics_events", force: :cascade do |t|
     t.string "name", null: false
     t.jsonb "data", default: {}, null: false
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.string "source"
     t.string "target", default: "system", null: false
     t.integer "reportable_identity_id"
     t.string "ip_address"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "user_id"
     t.string "duuid"
     t.index ["reportable_identity_id"], name: "index_analytics_events_on_reportable_identity_id"
@@ -296,14 +295,14 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "analytics_profiles", force: :cascade do |t|
     t.string "external_id", null: false
     t.integer "user_id", null: false
-    t.datetime "last_synced_at"
+    t.datetime "last_synced_at", precision: nil
     t.string "sync_target", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "signup_flow"
     t.string "signup_modality"
-    t.datetime "invited_partner_at"
-    t.datetime "claimed_invitation_at"
+    t.datetime "invited_partner_at", precision: nil
+    t.datetime "claimed_invitation_at", precision: nil
     t.string "branch_3p"
     t.string "branch_channel"
     t.string "branch_feature"
@@ -326,9 +325,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "api_client_id", null: false
     t.integer "source_id", null: false
     t.string "source_type", null: false
-    t.datetime "deactivated_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deactivated_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["api_client_id"], name: "index_api_client_trackings_on_api_client_id"
     t.index ["deactivated_at"], name: "index_api_client_trackings_on_deactivated_at"
     t.index ["source_id", "source_type"], name: "index_api_client_trackings_on_source_id_and_source_type"
@@ -338,8 +337,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "name", null: false
     t.string "client_id", null: false
     t.string "client_secret", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "webhook_url"
     t.index ["client_id", "client_secret"], name: "index_api_clients_on_client_id_and_client_secret"
     t.index ["client_id"], name: "index_api_clients_on_client_id", unique: true
@@ -348,21 +347,21 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   create_table "app_metrics", force: :cascade do |t|
     t.string "range", default: "day", null: false
-    t.datetime "starts_at", null: false
-    t.datetime "ends_at", null: false
+    t.datetime "starts_at", precision: nil, null: false
+    t.datetime "ends_at", precision: nil, null: false
     t.jsonb "metrics", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["range", "starts_at", "ends_at"], name: "index_app_metrics_on_range_and_starts_at_and_ends_at"
   end
 
   create_table "app_review_requests", force: :cascade do |t|
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.string "processing_errors"
     t.bigint "user_id", null: false
     t.string "modality"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_app_review_requests_on_user_id", unique: true
   end
 
@@ -373,33 +372,33 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "parent_type"
     t.integer "creator_id"
     t.string "creator_type"
-    t.datetime "deleted_at"
+    t.datetime "deleted_at", precision: nil
     t.integer "deleted_by_id"
     t.string "deleted_by_type"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "note"
     t.string "cdn_short_url"
   end
 
   create_table "async_client_events", force: :cascade do |t|
     t.integer "user_id", null: false
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.string "name", null: false
     t.jsonb "data", default: {}, null: false
     t.string "target", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id", "processed_at"], name: "index_async_client_events_on_user_id_and_processed_at"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
     t.integer "available_balance"
     t.integer "current_balance"
-    t.datetime "recorded_at"
+    t.datetime "recorded_at", precision: nil
     t.integer "obj_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "obj_type"
     t.integer "eod_source_balance_in_cents"
     t.integer "savings_balance"
@@ -413,10 +412,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "bank_features", force: :cascade do |t|
     t.integer "account_id", null: false
     t.string "name", null: false
-    t.datetime "activated_at"
+    t.datetime "activated_at", precision: nil
     t.integer "admin_overrider_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["account_id", "name"], name: "index_bank_features_on_account_id_and_name", unique: true
     t.index ["activated_at"], name: "index_bank_features_on_activated_at"
   end
@@ -429,8 +428,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "city"
     t.string "state_abbr"
     t.string "postal_code"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "physical_cards", default: false, null: false
     t.boolean "virtual_cards", default: false, null: false
     t.boolean "wires", default: false, null: false
@@ -491,10 +490,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "batch_trackers", force: :cascade do |t|
     t.string "batch_type", null: false
     t.date "schedule_date", null: false
-    t.datetime "started_at"
-    t.datetime "completed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "started_at", precision: nil
+    t.datetime "completed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "account_id"
     t.string "notes"
     t.string "scope"
@@ -507,8 +506,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "email", null: false
     t.integer "creator_id", null: false
     t.string "creator_type", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["email"], name: "index_beta_emails_on_email"
   end
 
@@ -522,12 +521,12 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "zipcode"
     t.string "name"
     t.string "tp_id"
-    t.datetime "tp_registered_at"
+    t.datetime "tp_registered_at", precision: nil
     t.integer "deleter_id"
     t.string "deleter_type"
-    t.datetime "deleted_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deleted_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "external_account_id"
     t.string "payment_method", default: "tracked", null: false
     t.string "merchant_code"
@@ -543,8 +542,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.jsonb "data", default: {}, null: false
     t.integer "relationship_id"
     t.integer "last_editor_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.jsonb "shared_split_data", default: {}, null: false
     t.integer "account_id", null: false
     t.index ["relationship_id"], name: "index_bill_infos_on_relationship_id", unique: true
@@ -557,14 +556,14 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "memo"
     t.integer "deprecated_creator_id"
     t.date "deprecated_send_date"
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.string "deprecated_tp_id"
     t.string "deprecated_tp_error"
     t.string "deprecated_tp_status"
-    t.datetime "canceled_at"
+    t.datetime "canceled_at", precision: nil
     t.integer "canceler_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.date "deprecated_deliver_by_date"
     t.integer "bill_id"
     t.string "bill_idempotency_key"
@@ -572,21 +571,21 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.date "transaction_appeared_at"
     t.string "canceler_type"
     t.boolean "deprecated_will_deliver", default: true
-    t.datetime "deprecated_remediation_expired_at"
+    t.datetime "deprecated_remediation_expired_at", precision: nil
     t.date "deprecated_original_send_date"
     t.string "context", default: "billpay", null: false
-    t.datetime "counterparty_notified_at"
+    t.datetime "counterparty_notified_at", precision: nil
     t.integer "deprecated_from_id"
     t.string "deprecated_from_type"
-    t.datetime "source_synced_at"
+    t.datetime "source_synced_at", precision: nil
     t.boolean "user_edited_amount", default: false
     t.string "status", default: "pending"
     t.boolean "payable", default: false
     t.string "error_message"
-    t.datetime "user_skipped_at"
+    t.datetime "user_skipped_at", precision: nil
     t.bigint "skipped_by_id"
     t.boolean "user_edited_due_date", default: false, null: false
-    t.datetime "original_due_date"
+    t.datetime "original_due_date", precision: nil
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
@@ -606,7 +605,7 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "amount_in_cents", null: false
     t.integer "day_one", null: false
     t.integer "day_two"
-    t.datetime "deleted_at"
+    t.datetime "deleted_at", precision: nil
     t.string "frequency", default: "monthly", null: false
     t.integer "month_one"
     t.integer "month_two"
@@ -616,14 +615,14 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "source_id"
     t.string "name", null: false
     t.integer "deprecated_bill_counterparty_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "account_id", null: false
     t.jsonb "split_data", default: {}, null: false
     t.string "source_type"
     t.text "notes"
     t.string "amount_basis"
-    t.datetime "autopay_enabled_at"
+    t.datetime "autopay_enabled_at", precision: nil
     t.integer "original_bill_id"
     t.boolean "autopay", default: false
     t.bigint "counterparty_id"
@@ -649,8 +648,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "object_type", null: false
     t.integer "object_id", null: false
     t.string "reason"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["object_type", "object_id"], name: "index_canary_ignores_on_object_type_and_object_id"
     t.index ["reviewer_id", "reviewer_type"], name: "index_canary_ignores_on_reviewer_id_and_reviewer_type"
   end
@@ -669,19 +668,19 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "processor"
     t.string "external_bank_id"
     t.string "external_org_id"
-    t.datetime "external_created_at"
-    t.datetime "external_updated_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "external_created_at", precision: nil
+    t.datetime "external_updated_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "atm_network"
     t.integer "atm_network_fee_in_cents"
     t.bigint "tran_event_id"
     t.bigint "tran_id"
     t.string "decline_reason"
-    t.datetime "network_created_at"
+    t.datetime "network_created_at", precision: nil
     t.string "clean_name"
-    t.datetime "owner_notified_at"
-    t.datetime "enriched_at"
+    t.datetime "owner_notified_at", precision: nil
+    t.datetime "enriched_at", precision: nil
     t.string "eligible_fee_type", default: "none", null: false
     t.boolean "skip_fees", default: false, null: false
     t.boolean "pin_present"
@@ -699,12 +698,12 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "account_id"
     t.integer "user_id"
     t.string "idempotency_key"
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "card_product_id"
     t.boolean "skip_notifications", default: false
-    t.datetime "disable_processing_set_at"
+    t.datetime "disable_processing_set_at", precision: nil
     t.integer "card_id"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["card_id"], name: "index_card_issue_records_on_card_id"
@@ -718,8 +717,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "modality", default: "physical", null: false
     t.string "external_id", null: false
     t.string "bank_client", default: "fbo", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "default", default: false, null: false
     t.boolean "eligible_joint", default: false
     t.boolean "eligible_individual", default: false
@@ -734,11 +733,11 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   create_table "cards", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "status", default: "unactivated", null: false
-    t.datetime "activated_at"
-    t.datetime "last_transaction_at"
+    t.datetime "activated_at", precision: nil
+    t.datetime "last_transaction_at", precision: nil
     t.string "last_four", null: false
     t.string "tp_id", null: false
     t.integer "user_id", null: false
@@ -746,17 +745,17 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "bank_client", default: "miser", null: false
     t.integer "card_product_id"
     t.boolean "pin_is_set", default: false, null: false
-    t.datetime "terminated_at"
+    t.datetime "terminated_at", precision: nil
     t.string "termination_reason"
-    t.datetime "first_transaction_at"
+    t.datetime "first_transaction_at", precision: nil
     t.string "fulfillment_status"
     t.date "shipped_on"
     t.string "modality", default: "physical", null: false
     t.string "name"
-    t.datetime "locked_by_account_at"
-    t.datetime "replacement_requested_at"
-    t.datetime "update_initial_limit_at"
-    t.datetime "updated_initial_limit_at"
+    t.datetime "locked_by_account_at", precision: nil
+    t.datetime "replacement_requested_at", precision: nil
+    t.datetime "update_initial_limit_at", precision: nil
+    t.datetime "updated_initial_limit_at", precision: nil
     t.string "expiration"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
@@ -775,8 +774,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "hashtag", null: false
     t.string "grouping", default: "spend", null: false
     t.boolean "custom", default: false, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "frequently_used", default: false
     t.bigint "team_id"
     t.index ["custom"], name: "index_categories_on_custom"
@@ -792,8 +791,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "amount_in_cents", default: 0, null: false
     t.integer "creator_id", null: false
     t.integer "last_editor_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["category_id", "scope"], name: "index_category_trackings_on_category_id_and_scope", unique: true
   end
 
@@ -806,22 +805,22 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "front_image_file_name"
     t.string "back_image_file_name"
     t.string "tp_id"
-    t.datetime "submitted_at"
+    t.datetime "submitted_at", precision: nil
     t.string "os_name"
     t.string "os_version"
     t.string "front_tp_file_id"
     t.string "back_tp_file_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "tp_status"
     t.string "tp_error"
-    t.datetime "completion_estimate"
-    t.datetime "transaction_appeared_at"
+    t.datetime "completion_estimate", precision: nil
+    t.datetime "transaction_appeared_at", precision: nil
     t.boolean "no_error_notify", default: false, null: false
     t.integer "account_id", null: false
-    t.datetime "sent_at"
+    t.datetime "sent_at", precision: nil
     t.string "release_status"
-    t.datetime "notifications_sent_at"
+    t.datetime "notifications_sent_at", precision: nil
     t.index ["account_id"], name: "index_check_deposits_on_account_id"
     t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
     t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
@@ -834,8 +833,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "name", null: false
     t.text "features", default: [], null: false, array: true
     t.boolean "active", default: false, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["active"], name: "index_cohorts_on_active"
     t.index ["name"], name: "index_cohorts_on_name"
   end
@@ -843,9 +842,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "comment_read_receipts", force: :cascade do |t|
     t.integer "comment_id", null: false
     t.integer "user_id", null: false
-    t.datetime "read_at", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "read_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["comment_id"], name: "index_comment_read_receipts_on_comment_id"
     t.index ["user_id"], name: "index_comment_read_receipts_on_user_id"
   end
@@ -853,11 +852,11 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "comments", force: :cascade do |t|
     t.string "body", null: false
     t.integer "creator_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "conversation_id"
-    t.datetime "deleted_at"
-    t.datetime "deleted_by_id"
+    t.datetime "deleted_at", precision: nil
+    t.datetime "deleted_by_id", precision: nil
     t.string "creator_type", null: false
     t.string "link_target"
     t.string "stripped_body"
@@ -865,7 +864,7 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "asset_type"
     t.string "format", default: "text", null: false
     t.integer "asset_deleted_by_id"
-    t.datetime "asset_deleted_at"
+    t.datetime "asset_deleted_at", precision: nil
     t.string "comment_type"
     t.integer "asset_id"
     t.index ["asset_id"], name: "index_comments_on_asset_id"
@@ -879,8 +878,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "key", null: false
     t.string "content_type", default: "markdown", null: false
     t.text "content", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["key"], name: "index_content_blocks_on_key", unique: true
   end
 
@@ -889,8 +888,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "body", null: false
     t.integer "creator_id", null: false
     t.integer "app_version"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "image_url"
     t.string "cta_text"
     t.string "cta_location"
@@ -900,34 +899,34 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   create_table "conversation_categories", force: :cascade do |t|
     t.string "name", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["name"], name: "index_conversation_categories_on_name"
   end
 
   create_table "conversation_category_conversations", force: :cascade do |t|
     t.integer "conversation_id"
     t.integer "conversation_category_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "conversations", force: :cascade do |t|
     t.string "source_type"
     t.integer "source_id"
     t.boolean "chat_enabled", default: false, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "deleted_at", precision: nil
     t.text "subject"
     t.boolean "helpdesk", default: false
     t.integer "assigned_admin_id"
-    t.datetime "resolved_at"
+    t.datetime "resolved_at", precision: nil
     t.string "helpdesk_status", default: "pending", null: false
     t.integer "resolved_by_id"
     t.string "label"
     t.string "sublabel"
-    t.datetime "received_helpdesk_autoresponse"
+    t.datetime "received_helpdesk_autoresponse", precision: nil
     t.string "code", default: "general", null: false
     t.boolean "product_raised", default: false, null: false
     t.string "status", default: "unread", null: false
@@ -961,8 +960,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "state"
     t.string "postal_code"
     t.integer "creator_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "archived_tp_id"
     t.string "plaid_access_token"
     t.string "plaid_public_token"
@@ -971,14 +970,14 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "plaid_institution_id"
     t.string "plaid_institution_name"
     t.string "name"
-    t.datetime "deleted_at"
+    t.datetime "deleted_at", precision: nil
     t.integer "deleted_by_id"
     t.string "plaid_webhook_id"
     t.boolean "linked", default: true, null: false
-    t.datetime "plaid_verification_expired_at"
+    t.datetime "plaid_verification_expired_at", precision: nil
     t.integer "last_current_balance", default: 0, null: false
     t.integer "last_available_balance", default: 0, null: false
-    t.datetime "last_balance_updates_at"
+    t.datetime "last_balance_updates_at", precision: nil
     t.boolean "identity_passed", default: false, null: false
     t.string "scope", default: "personal"
     t.string "email"
@@ -994,21 +993,21 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "plaid_client"
     t.boolean "plaid_link_offline", default: false, null: false
     t.string "plaid_status"
-    t.datetime "plaid_data_first_load_at"
-    t.datetime "sardine_synced_at"
+    t.datetime "plaid_data_first_load_at", precision: nil
+    t.datetime "sardine_synced_at", precision: nil
     t.string "sardine_status"
     t.boolean "balances_supported"
-    t.datetime "sardine_initially_synced_at"
+    t.datetime "sardine_initially_synced_at", precision: nil
     t.boolean "plaid_provided_balance", default: false, null: false
     t.text "plaid_supported_products", default: [], array: true
     t.string "zeta_identity_assessment", default: "unknown", null: false
-    t.datetime "blacklisted_at"
+    t.datetime "blacklisted_at", precision: nil
     t.string "encrypted_account_number"
     t.string "cached_routing_number"
     t.string "risk_score"
     t.integer "risk_overrider_id"
-    t.datetime "risk_updated_at"
-    t.datetime "plaid_historical_update_completed_at"
+    t.datetime "risk_updated_at", precision: nil
+    t.datetime "plaid_historical_update_completed_at", precision: nil
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -1034,8 +1033,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "cx_email_id", null: false
     t.integer "admin_id", null: false
     t.string "file_name", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["admin_id"], name: "index_cx_attachments_on_admin_id"
     t.index ["cx_email_id"], name: "index_cx_attachments_on_cx_email_id"
   end
@@ -1043,8 +1042,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "cx_complaint_trans", force: :cascade do |t|
     t.integer "tran_id", null: false
     t.integer "cx_complaint_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
     t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
   end
@@ -1062,8 +1061,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "status", null: false
     t.string "tag", null: false
     t.string "sub_tag"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "reported_to_regulatory_authority", default: false
     t.boolean "escalate_to_piermont", default: false
     t.date "date_of_resolution"
@@ -1075,16 +1074,16 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "to", null: false
     t.string "subject", null: false
     t.text "content", null: false
-    t.datetime "delivered_at"
+    t.datetime "delivered_at", precision: nil
     t.integer "status_code"
     t.integer "sender_id"
     t.string "sender_type"
     t.string "direction", null: false
     t.integer "conversation_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "archived_by_id"
-    t.datetime "archived_at"
+    t.datetime "archived_at", precision: nil
     t.integer "root_email_id"
     t.string "context", null: false
     t.string "reply_token"
@@ -1097,14 +1096,14 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   create_table "data_sharing_opt_ins", force: :cascade do |t|
     t.jsonb "integration_metadata", default: {}, null: false
-    t.datetime "last_update_at"
-    t.datetime "opted_in_at"
-    t.datetime "opted_out_at"
+    t.datetime "last_update_at", precision: nil
+    t.datetime "opted_in_at", precision: nil
+    t.datetime "opted_out_at", precision: nil
     t.string "partner"
     t.string "external_id"
     t.bigint "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id", "partner"], name: "index_data_sharing_opt_ins_on_user_id_and_partner", unique: true
     t.index ["user_id"], name: "index_data_sharing_opt_ins_on_user_id"
   end
@@ -1115,8 +1114,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "source_type", null: false
     t.string "field", null: false
     t.string "notes"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "result"
     t.string "decrypter_type", null: false
     t.index ["decrypter_type", "decrypter_id"], name: "index_decryption_logs_on_decrypter_type_and_decrypter_id"
@@ -1128,8 +1127,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "device_pins", force: :cascade do |t|
     t.integer "code"
     t.integer "pfm_user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["code"], name: "index_device_pins_on_code"
     t.index ["pfm_user_id"], name: "index_device_pins_on_pfm_user_id"
   end
@@ -1138,8 +1137,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "user_id", null: false
     t.string "name"
     t.string "duuid", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "device_name"
     t.string "platform"
     t.index ["duuid"], name: "index_device_registrations_on_duuid"
@@ -1151,8 +1150,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "token"
     t.boolean "active", default: true
     t.string "env"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "platform"
     t.string "name"
   end
@@ -1162,9 +1161,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.jsonb "effects", default: {}, null: false
     t.integer "source_id"
     t.string "source_type"
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["creator_id"], name: "index_disbursements_on_creator_id"
     t.index ["processed_at"], name: "index_disbursements_on_processed_at"
     t.index ["source_id", "source_type"], name: "index_disbursements_on_source_id_and_source_type"
@@ -1177,13 +1176,13 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "file_request_link"
     t.text "requested_documents", default: [], array: true
     t.string "internal_note"
-    t.datetime "sent_at"
-    t.datetime "completed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "sent_at", precision: nil
+    t.datetime "completed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "folder_id"
-    t.datetime "reminder_sent_at"
-    t.datetime "docs_uploaded_at"
+    t.datetime "reminder_sent_at", precision: nil
+    t.datetime "docs_uploaded_at", precision: nil
     t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source_type_and_source_id", unique: true
     t.index ["user_id"], name: "index_documentation_requests_on_user_id"
   end
@@ -1193,8 +1192,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "email"
     t.string "mailer_class"
     t.string "mailer"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_email_logs_on_user_id"
   end
 
@@ -1208,11 +1207,11 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "sent_wire_count", default: 0
     t.integer "spend_from_tx_count", default: 0
     t.integer "total_goal_balance", default: 0
-    t.datetime "first_vip_interest_paid_at"
+    t.datetime "first_vip_interest_paid_at", precision: nil
     t.integer "support_comment_30_day_count", default: 0
     t.integer "card_decline_percent", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["source_type", "source_id"], name: "index_engagement_profiles_on_source"
   end
 
@@ -1221,9 +1220,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "source_type"
     t.text "message", null: false
     t.string "location"
-    t.datetime "reviewed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "reviewed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.jsonb "data", default: {}, null: false
     t.boolean "no_notify", default: false
     t.string "escalation", default: "none", null: false
@@ -1249,17 +1248,17 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "minimum_payment_amount_in_cents"
     t.date "next_payment_due_date"
     t.integer "creator_id"
-    t.datetime "last_data_update_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "last_data_update_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.boolean "linked"
-    t.datetime "unlinked_first_at"
+    t.datetime "unlinked_first_at", precision: nil
     t.string "account_type"
     t.string "mask"
     t.integer "limit_in_cents"
     t.string "official_name"
-    t.datetime "deleted_at"
+    t.datetime "deleted_at", precision: nil
     t.integer "deleted_by_id"
     t.index ["account_type"], name: "index_external_accounts_on_account_type"
     t.index ["creator_id"], name: "index_external_accounts_on_creator_id"
@@ -1276,8 +1275,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "status"
     t.string "status_code"
     t.jsonb "response_data"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
     t.string "service"
   end
@@ -1288,9 +1287,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "source_id", null: false
     t.string "source_type", null: false
     t.string "token", null: false
-    t.datetime "deactivated_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deactivated_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["client", "scope"], name: "index_external_keys_on_client_and_scope"
     t.index ["deactivated_at"], name: "index_external_keys_on_deactivated_at"
     t.index ["source_id", "source_type", "client", "scope"], name: "ext_keys_source_and_scope", unique: true
@@ -1312,8 +1311,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.jsonb "payment_meta"
     t.jsonb "location"
     t.string "payment_channel"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "category_id"
     t.string "merchant_name"
     t.string "pending_transaction_id"
@@ -1327,9 +1326,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "job_type"
     t.jsonb "job_data"
     t.jsonb "result_data"
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "fbo_pending_migrations", force: :cascade do |t|
@@ -1347,10 +1346,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "mailing_street_address_1"
     t.string "mailing_street_address_2"
     t.string "mailing_zipcode"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "account_id"
-    t.datetime "completed_at"
+    t.datetime "completed_at", precision: nil
     t.string "status", default: "unstarted", null: false
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
@@ -1358,10 +1357,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "feature_accesses", force: :cascade do |t|
     t.bigint "owner_id", null: false
     t.bigint "feature_id", null: false
-    t.datetime "activated_at"
+    t.datetime "activated_at", precision: nil
     t.bigint "admin_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "owner_type", default: "User", null: false
     t.index ["admin_id"], name: "index_feature_accesses_on_admin_id"
     t.index ["feature_id"], name: "index_feature_accesses_on_feature_id"
@@ -1373,8 +1372,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "features", force: :cascade do |t|
     t.string "name"
     t.string "description"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "type", default: "UserFeature", null: false
     t.index ["name"], name: "index_features_on_name", unique: true
   end
@@ -1383,8 +1382,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "key", null: false
     t.string "location"
     t.integer "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["key"], name: "index_idempotency_keys_on_key", unique: true
     t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
   end
@@ -1392,7 +1391,7 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "info_change_requests", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "approved_by_id"
-    t.datetime "approved_at"
+    t.datetime "approved_at", precision: nil
     t.string "status", default: "pending", null: false
     t.string "admin_note"
     t.date "date_of_birth"
@@ -1409,10 +1408,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "mailing_city"
     t.string "mailing_state"
     t.string "mailing_zipcode"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "apply_to", default: [], null: false, array: true
-    t.datetime "reminder_sent_at"
+    t.datetime "reminder_sent_at", precision: nil
     t.index ["approved_by_id"], name: "index_info_change_requests_on_approved_by_id"
     t.index ["user_id"], name: "index_info_change_requests_on_user_id"
   end
@@ -1423,7 +1422,7 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "check_number"
     t.date "date", null: false
     t.string "desc"
-    t.datetime "extended_timestamp"
+    t.datetime "extended_timestamp", precision: nil
     t.string "external_type"
     t.string "fingerprint"
     t.text "related_transfer_ids", default: [], null: false, array: true
@@ -1437,8 +1436,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "external_id", null: false
     t.string "trace_id"
     t.string "wire_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["external_id"], name: "index_internal_account_trans_on_external_id"
     t.index ["internal_account_id", "external_id"], name: "iat_account_and_external_lookup"
     t.index ["trace_id"], name: "index_internal_account_trans_on_trace_id"
@@ -1452,9 +1451,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.boolean "active", default: true, null: false
     t.integer "last_current_balance_in_cents"
     t.integer "last_available_balance_in_cents"
-    t.datetime "balances_updated_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "balances_updated_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "external_id"
     t.index ["active"], name: "index_internal_accounts_on_active"
     t.index ["bank_client"], name: "index_internal_accounts_on_bank_client"
@@ -1474,13 +1473,13 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "source_type"
     t.integer "source_id"
     t.string "idempotency_key", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "processing_initiated_at"
-    t.datetime "processing_completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "processing_initiated_at", precision: nil
+    t.datetime "processing_completed_at", precision: nil
     t.text "reason"
     t.string "status"
-    t.datetime "canceled_at"
+    t.datetime "canceled_at", precision: nil
     t.string "error_message"
     t.string "subcode"
     t.index ["code"], name: "index_internal_adjustments_on_code"
@@ -1498,11 +1497,11 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "phone_number", null: false
     t.text "body", default: ""
     t.text "subject", default: ""
-    t.datetime "delivered_at"
+    t.datetime "delivered_at", precision: nil
     t.string "verification_code", null: false
-    t.datetime "claimed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "claimed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "claim_token", null: false
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["email"], name: "index_invitations_on_email"
@@ -1511,10 +1510,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   create_table "kpi_records", force: :cascade do |t|
     t.string "range_type", null: false
-    t.datetime "range_start", null: false
+    t.datetime "range_start", precision: nil, null: false
     t.jsonb "data", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "scope"
     t.index ["range_start", "scope", "range_type"], name: "index_kpi_records_on_range_start_and_scope_and_range_type", unique: true
     t.index ["scope"], name: "index_kpi_records_on_scope"
@@ -1526,16 +1525,16 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.jsonb "middesk_full"
     t.jsonb "middesk"
     t.string "apply_true"
-    t.datetime "external_updated_at"
+    t.datetime "external_updated_at", precision: nil
     t.string "external_id"
     t.jsonb "alloy_full"
     t.jsonb "alloy"
-    t.datetime "external_created_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "external_created_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "outcome"
     t.text "outcome_reasons", default: [], array: true
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.index ["external_id"], name: "index_kyc_data_on_external_id", unique: true
     t.index ["object_id"], name: "index_kyc_data_on_object_id", unique: true
     t.index ["person_application_id"], name: "index_kyc_data_on_person_application_id"
@@ -1548,8 +1547,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "debit_amount_in_cents", default: 0, null: false
     t.integer "credit_amount_in_cents", default: 0, null: false
     t.integer "ending_balance_in_cents", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "originated_from"
     t.string "notes"
     t.index ["source_id", "source_type"], name: "index_ledger_items_on_source_id_and_source_type"
@@ -1560,12 +1559,12 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.bigint "limit_restriction_id"
     t.integer "amount_in_cents"
     t.date "process_on"
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.string "notes"
     t.string "creator_type"
     t.integer "creator_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["limit_restriction_id", "processed_at"], name: "by_lre_and_processed_at"
     t.index ["process_on"], name: "index_limit_restriction_changes_on_process_on"
     t.index ["processed_at"], name: "index_limit_restriction_changes_on_processed_at"
@@ -1577,10 +1576,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "limit_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "period", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "amount_updated_at"
-    t.datetime "last_synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "amount_updated_at", precision: nil
+    t.datetime "last_synced_at", precision: nil
     t.text "restricted_mccs", default: [], array: true
     t.integer "admin_overrider_id"
     t.date "revert_on"
@@ -1594,8 +1593,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "user_id", null: false
     t.jsonb "data", null: false
     t.string "source", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_link_logs_on_user_id"
   end
 
@@ -1603,8 +1602,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "category", null: false
     t.integer "loss_in_cents", null: false
     t.bigint "account_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_loss_records_on_account_id"
     t.index ["category", "account_id"], name: "index_loss_records_on_category_and_account_id", unique: true
     t.index ["category"], name: "index_loss_records_on_category"
@@ -1618,8 +1617,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "state"
     t.string "postal_code"
     t.string "country"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["external_id", "mcc"], name: "index_merchants_on_external_id_and_mcc", unique: true
     t.index ["mcc"], name: "index_merchants_on_mcc"
   end
@@ -1627,10 +1626,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "message_digests", force: :cascade do |t|
     t.integer "user_id", null: false
     t.text "comment_ids", default: [], null: false, array: true
-    t.datetime "deliver_after", null: false
-    t.datetime "delivered_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deliver_after", precision: nil, null: false
+    t.datetime "delivered_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "scope", default: "user"
     t.index ["deliver_after", "delivered_at"], name: "index_message_digests_on_deliver_after_and_delivered_at"
     t.index ["scope"], name: "index_message_digests_on_scope"
@@ -1641,12 +1640,12 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.bigint "user_id", null: false
     t.string "client"
     t.string "enrollment_id"
-    t.datetime "enrolled_at"
+    t.datetime "enrolled_at", precision: nil
     t.string "monitor_type"
     t.string "ref_type"
     t.bigint "ref_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
     t.index ["user_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
     t.index ["user_id"], name: "index_monitoring_enrollments_on_user_id"
@@ -1660,16 +1659,16 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "starting_current_balance_in_cents"
     t.integer "ending_available_balance_in_cents"
     t.integer "ending_current_balance_in_cents"
-    t.datetime "starting_recorded_at"
-    t.datetime "ending_recorded_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "starting_recorded_at", precision: nil
+    t.datetime "ending_recorded_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "interest_amount_in_cents", default: 0, null: false
     t.decimal "interest_rate", precision: 5, scale: 5, default: "0.006", null: false
     t.boolean "dd_payroll"
-    t.datetime "dd_payroll_set_at"
+    t.datetime "dd_payroll_set_at", precision: nil
     t.date "range_start"
-    t.datetime "interest_processed_at"
+    t.datetime "interest_processed_at", precision: nil
     t.string "interest_payment_status"
     t.integer "internal_adjustment_id"
     t.string "interest_payment_errors"
@@ -1682,8 +1681,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "body", null: false
     t.integer "creator_id", null: false
     t.string "creator_type", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["source_id", "source_type"], name: "index_notes_on_source_id_and_source_type"
   end
 
@@ -1692,10 +1691,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "to_type"
     t.integer "from_id"
     t.string "from_type"
-    t.datetime "started_at"
-    t.datetime "completed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "started_at", precision: nil
+    t.datetime "completed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["from_id", "from_type"], name: "index_object_migrations_on_from_id_and_from_type", unique: true
     t.index ["to_id", "to_type"], name: "index_object_migrations_on_to_id_and_to_type", unique: true
   end
@@ -1709,9 +1708,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "source"
     t.string "target"
     t.jsonb "data", default: {}, null: false
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["name"], name: "index_partner_offer_analytics_on_name"
     t.index ["partner_offer_id"], name: "index_partner_offer_analytics_on_partner_offer_id"
     t.index ["user_id"], name: "index_partner_offer_analytics_on_user_id"
@@ -1726,8 +1725,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "cta_copy"
     t.boolean "active", default: true, null: false
     t.integer "position"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["active", "position"], name: "index_partner_offers_on_active_and_position"
   end
 
@@ -1735,9 +1734,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.bigint "paycheck_id", null: false
     t.string "paycheck_cycle", null: false
     t.jsonb "disbursements", default: [], null: false
-    t.datetime "deleted_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deleted_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "deleter_id"
     t.string "deleter_type"
     t.index ["paycheck_id"], name: "index_paycheck_rules_on_paycheck_id"
@@ -1753,10 +1752,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "day_one", null: false
     t.integer "day_two"
     t.integer "amount_in_cents"
-    t.datetime "activated_at"
-    t.datetime "deleted_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "activated_at", precision: nil
+    t.datetime "deleted_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "deleter_id"
     t.string "deleter_type"
     t.integer "recurring_item_stream_id"
@@ -1771,12 +1770,12 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.bigint "paycheck_id", null: false
     t.bigint "paycheck_rule_id", null: false
     t.date "process_on"
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.string "status", default: "pending", null: false
     t.jsonb "disbursements", default: [], null: false
     t.jsonb "results", default: [], null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["paycheck_id"], name: "index_payday_instances_on_paycheck_id"
     t.index ["paycheck_rule_id"], name: "index_payday_instances_on_paycheck_rule_id"
   end
@@ -1785,18 +1784,18 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.bigint "payment_digest_id", null: false
     t.string "payment_type", null: false
     t.bigint "payment_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["payment_digest_id"], name: "index_payment_digest_objects_on_payment_digest_id"
     t.index ["payment_id", "payment_type", "payment_digest_id"], name: "index_payment_digest_objects_on_payment_and_digest", unique: true
   end
 
   create_table "payment_digests", force: :cascade do |t|
-    t.datetime "delivered_at"
+    t.datetime "delivered_at", precision: nil
     t.date "process_date"
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["process_date", "user_id"], name: "index_payment_digests_on_process_date_and_user_id", unique: true
     t.index ["user_id"], name: "index_payment_digests_on_user_id"
   end
@@ -1807,10 +1806,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "target_type", null: false
     t.integer "target_id", null: false
     t.date "process_on", null: false
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.integer "amount_in_cents", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "error_message"
     t.integer "source_id", null: false
     t.string "source_type", null: false
@@ -1826,16 +1825,16 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "person_applications", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "external_id"
-    t.datetime "submitted_at"
+    t.datetime "submitted_at", precision: nil
     t.string "bank_client", default: "miser", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "awaiting_documentation", default: false
     t.string "kyc_model", default: "tp_alloy", null: false
     t.string "kyc_status"
     t.string "initial_kyc_status"
-    t.datetime "invalidated_at"
-    t.datetime "kyced_at"
+    t.datetime "invalidated_at", precision: nil
+    t.datetime "kyced_at", precision: nil
     t.string "kyc_evaluation_token"
     t.boolean "kyc_required", default: true
     t.integer "kyced_parent_id"
@@ -1852,8 +1851,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "names"
     t.string "emails"
     t.integer "counterparty_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "phone_numbers"
     t.jsonb "confidence_scores", default: {}, null: false
     t.index ["counterparty_id"], name: "index_plaid_identity_owners_on_counterparty_id"
@@ -1864,14 +1863,14 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "name"
     t.text "logo_base64"
     t.string "primary_color"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["external_id"], name: "index_plaid_institutions_on_external_id", unique: true
   end
 
   create_table "pods", force: :cascade do |t|
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "possible_trans", force: :cascade do |t|
@@ -1886,9 +1885,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "prediction_item_id", null: false
     t.integer "transfer_id"
     t.integer "amount_in_cents", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "expired_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "expired_at", precision: nil
     t.date "display_date", null: false
     t.integer "owner_id"
     t.boolean "zeta_ownership", default: false
@@ -1912,9 +1911,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "prediction_item_id", null: false
     t.integer "possible_tran_id"
     t.jsonb "response"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "reviewed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "reviewed_at", precision: nil
     t.string "notes"
     t.index ["prediction_item_id"], name: "index_prediction_feedbacks_on_prediction_item_id"
     t.index ["user_id"], name: "index_prediction_feedbacks_on_user_id"
@@ -1927,12 +1926,12 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.jsonb "meta", default: {}, null: false
     t.string "status", default: "inactive", null: false
     t.integer "confidence_score"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "amount_in_cents", null: false
     t.string "amount_type", null: false
     t.string "code", null: false
-    t.datetime "resolved_at"
+    t.datetime "resolved_at", precision: nil
     t.string "resolution"
     t.integer "resolver_id"
     t.string "resolver_type"
@@ -1947,8 +1946,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.bigint "participant_id", null: false
     t.bigint "product_test_id", null: false
     t.string "variant", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["participant_type", "participant_id"], name: "index_product_test_assignments_on_participant"
     t.index ["product_test_id", "participant_type", "participant_id"], name: "index_product_test_assignments_on_participant_and_test", unique: true
     t.index ["product_test_id"], name: "index_product_test_assignments_on_product_test_id"
@@ -1960,8 +1959,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "variant", null: false
     t.string "event", null: false
     t.jsonb "data", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "participant_type"
     t.bigint "participant_id"
     t.string "interaction"
@@ -1977,8 +1976,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "name"
     t.string "description"
     t.text "variants", default: [], array: true
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "scope", null: false
     t.index ["name"], name: "index_product_tests_on_name", unique: true
   end
@@ -1991,8 +1990,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "zipcode"
     t.string "city"
     t.string "state"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "occupation"
     t.string "source_of_income"
     t.string "individual_annual_income"
@@ -2010,10 +2009,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "mailing_zipcode"
     t.string "deprecated_legal_first_name"
     t.string "ssn_token"
-    t.datetime "dec_2021_attestation_at"
-    t.datetime "rdc_jan_2022_attestation_at"
-    t.datetime "address_updated_at"
-    t.datetime "june_2022_attested_at"
+    t.datetime "dec_2021_attestation_at", precision: nil
+    t.datetime "rdc_jan_2022_attestation_at", precision: nil
+    t.datetime "address_updated_at", precision: nil
+    t.datetime "june_2022_attested_at", precision: nil
     t.index ["june_2022_attested_at"], name: "index_profiles_on_june_2022_attested_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
@@ -2025,8 +2024,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "body"
     t.integer "push_rollup_id"
     t.jsonb "meta", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "priority", default: "default"
     t.index ["event"], name: "index_push_events_on_event"
     t.index ["push_rollup_id"], name: "index_push_events_on_push_rollup_id"
@@ -2039,8 +2038,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "token", null: false
     t.integer "push_rollup_id"
     t.jsonb "receipt"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "push_rollups", force: :cascade do |t|
@@ -2049,11 +2048,11 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "delivered_title"
     t.string "delivered_body"
     t.jsonb "delivered_meta", default: {}, null: false
-    t.datetime "enqueued_at"
-    t.datetime "delivered_at"
+    t.datetime "enqueued_at", precision: nil
+    t.datetime "delivered_at", precision: nil
     t.string "status", default: "pending", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["event"], name: "index_push_rollups_on_event"
     t.index ["user_id"], name: "index_push_rollups_on_user_id"
   end
@@ -2061,16 +2060,16 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "quotes", force: :cascade do |t|
     t.string "title", null: false
     t.string "author", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["title"], name: "index_quotes_on_title", unique: true
   end
 
   create_table "raw_card_events", force: :cascade do |t|
     t.bigint "card_event_id"
     t.jsonb "raw_response"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["card_event_id"], name: "index_raw_card_events_on_card_event_id", unique: true
   end
 
@@ -2093,10 +2092,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "status"
     t.string "personal_finance_primary_category"
     t.string "personal_finance_detailed_category"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "promoted_at"
-    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "promoted_at", precision: nil
+    t.datetime "archived_at", precision: nil
     t.integer "result_id"
     t.string "flow", default: "bill", null: false
     t.string "result_type"
@@ -2120,11 +2119,11 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "month_one"
     t.integer "month_two"
     t.integer "creator_id", null: false
-    t.datetime "deleted_at"
+    t.datetime "deleted_at", precision: nil
     t.integer "deleted_by_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "starts_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "starts_at", precision: nil, null: false
     t.integer "account_id"
     t.string "provider"
     t.string "limit_type"
@@ -2141,17 +2140,17 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "owner_id", null: false
     t.string "owner_type", null: false
     t.string "slug", null: false
-    t.datetime "deactivated_at"
-    t.datetime "flagged_at"
+    t.datetime "deactivated_at", precision: nil
+    t.datetime "flagged_at", precision: nil
     t.string "flag_level"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "snooze_until"
-    t.datetime "last_snoozed_at"
-    t.datetime "previously_flagged_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "snooze_until", precision: nil
+    t.datetime "last_snoozed_at", precision: nil
+    t.datetime "previously_flagged_at", precision: nil
     t.string "admin_note"
     t.integer "team_id"
-    t.datetime "consumed_at"
+    t.datetime "consumed_at", precision: nil
     t.index ["consumed_at", "deactivated_at"], name: "index_referral_links_on_consumed_at_and_deactivated_at"
     t.index ["deactivated_at"], name: "index_referral_links_on_deactivated_at"
     t.index ["flagged_at"], name: "index_referral_links_on_flagged_at"
@@ -2169,19 +2168,19 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "referral_link_id", null: false
     t.integer "referred_user_id"
     t.integer "referred_account_id"
-    t.datetime "converted_at"
-    t.datetime "converted_full_at"
-    t.datetime "invalidated_at"
+    t.datetime "converted_at", precision: nil
+    t.datetime "converted_full_at", precision: nil
+    t.datetime "invalidated_at", precision: nil
     t.string "invalidated_reason"
-    t.datetime "expired_at"
+    t.datetime "expired_at", precision: nil
     t.string "expired_reason"
     t.date "process_on"
-    t.datetime "processed_at"
-    t.datetime "flagged_at"
+    t.datetime "processed_at", precision: nil
+    t.datetime "flagged_at", precision: nil
     t.string "flag_level"
-    t.datetime "previously_flagged_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "previously_flagged_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "user_agent"
     t.integer "referred_payout_transaction_id"
     t.integer "referrer_payout_transaction_id"
@@ -2214,8 +2213,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "day_limit_from_impression_to_conversion_trigger", default: 30, null: false
     t.integer "day_limit_from_conversion_to_payout", default: 60, null: false
     t.string "fraud_risk", default: "user", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "max_conversion_count"
     t.string "card_title"
     t.string "card_image_url"
@@ -2228,11 +2227,11 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   create_table "relationships", force: :cascade do |t|
     t.text "user_ids", default: [], array: true
-    t.datetime "active_at"
-    t.datetime "ended_at"
+    t.datetime "active_at", precision: nil
+    t.datetime "ended_at", precision: nil
     t.integer "primary_user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "status"
     t.text "gin_user_ids", default: [], array: true
     t.index ["gin_user_ids"], name: "index_relationships_on_gin_user_ids", using: :gin
@@ -2242,11 +2241,11 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "requester_id", null: false
     t.string "name"
     t.string "requester_type"
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.string "output_url"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "generation_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "generation_date", precision: nil
     t.date "start_date"
     t.date "end_date"
     t.jsonb "params", default: {}, null: false
@@ -2266,8 +2265,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "offers_affiliate_revenue_in_cents"
     t.integer "offers_conversion_count"
     t.integer "offers_payout_price_in_cents"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "paid_ad_spend_in_cents"
     t.index ["reporting_month"], name: "index_revenue_data_on_reporting_month"
   end
@@ -2277,8 +2276,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "source_type", null: false
     t.jsonb "result", default: {}, null: false
     t.string "system", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["source_id", "source_type"], name: "index_risk_data_on_source_id_and_source_type"
   end
 
@@ -2287,13 +2286,13 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "creator_id", null: false
     t.integer "source_id"
     t.string "source_type"
-    t.datetime "deleted_at"
+    t.datetime "deleted_at", precision: nil
     t.string "name_criteria", null: false
     t.string "name_match_type", default: "regexp", null: false
     t.string "rule_type", null: false
     t.jsonb "effect", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["account_ids"], name: "index_rules_on_account_ids", using: :gin
     t.index ["creator_id"], name: "index_rules_on_creator_id"
     t.index ["deleted_at"], name: "index_rules_on_deleted_at"
@@ -2306,8 +2305,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "code", null: false
     t.string "level", null: false
     t.text "reason_codes", default: [], null: false, array: true
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id", "code", "level"], name: "index_screening_data_on_user_id_and_code_and_level", unique: true
     t.index ["user_id"], name: "index_screening_data_on_user_id"
   end
@@ -2316,20 +2315,20 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "recipient_id", null: false
     t.string "phone_number", null: false
     t.string "message", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["recipient_id"], name: "index_sms_logs_on_recipient_id"
   end
 
   create_table "source_access_tokens", force: :cascade do |t|
     t.string "token", null: false
     t.string "client_id", null: false
-    t.datetime "added_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "added_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "active"
     t.boolean "needs_deleted"
-    t.datetime "deleted_at"
+    t.datetime "deleted_at", precision: nil
     t.string "source_type"
     t.integer "source_id"
     t.index ["token"], name: "index_source_access_tokens_on_token", unique: true
@@ -2340,9 +2339,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "account_id", null: false
     t.string "scope", null: false
     t.date "date", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "processed_notifications_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "processed_notifications_at", precision: nil
     t.string "access_token"
     t.string "original_url"
     t.string "name"
@@ -2355,8 +2354,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "previous_status", null: false
     t.integer "conversation_id", null: false
     t.integer "previous_status_duration", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["previous_status"], name: "index_status_change_logs_on_previous_status"
   end
 
@@ -2364,8 +2363,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "subaccount_id", null: false
     t.integer "user_id", null: false
     t.integer "position", default: 0, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["subaccount_id", "position"], name: "index_subaccount_user_preferences_on_subaccount_id_and_position"
     t.index ["subaccount_id", "user_id"], name: "index_subaccount_user_preferences_on_subaccount_id_and_user_id", unique: true
   end
@@ -2376,21 +2375,21 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "target_amount_in_cents"
     t.date "target_date"
     t.integer "creator_id", null: false
-    t.datetime "archived_at"
+    t.datetime "archived_at", precision: nil
     t.integer "archiver_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "completed_at"
-    t.datetime "funded_quarter_at"
-    t.datetime "funded_half_at"
-    t.datetime "funded_three_quarters_at"
-    t.datetime "funded_full_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "completed_at", precision: nil
+    t.datetime "funded_quarter_at", precision: nil
+    t.datetime "funded_half_at", precision: nil
+    t.datetime "funded_three_quarters_at", precision: nil
+    t.datetime "funded_full_at", precision: nil
     t.string "emoji"
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
     t.integer "balance_in_cents", default: 0
-    t.datetime "soft_archived_at"
+    t.datetime "soft_archived_at", precision: nil
     t.boolean "autosave_after_completed", default: false
     t.boolean "skip_milestone_notifications", default: false
     t.bigint "bill_id"
@@ -2407,34 +2406,34 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.boolean "dismissed", default: false
     t.string "survey_version", null: false
     t.jsonb "results"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_survey_responses_on_user_id"
   end
 
   create_table "system_features", force: :cascade do |t|
     t.string "feature"
     t.string "value"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["feature"], name: "index_system_features_on_feature"
   end
 
   create_table "system_logs", force: :cascade do |t|
     t.string "event", null: false
-    t.bigint "object_id"
-    t.string "object_type"
+    t.bigint "source_id"
+    t.string "source_type"
     t.string "message"
     t.jsonb "data", default: {}, null: false
     t.string "context", default: "info", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "creator_id"
     t.string "creator_type"
     t.index ["context"], name: "index_system_logs_on_context"
     t.index ["creator_id", "creator_type"], name: "index_system_logs_on_creator_id_and_creator_type"
     t.index ["event"], name: "index_system_logs_on_event"
-    t.index ["object_id", "object_type"], name: "index_system_logs_on_object_id_and_object_type"
+    t.index ["source_id", "source_type"], name: "index_system_logs_on_source_id_and_source_type"
   end
 
   create_table "tax_filings", force: :cascade do |t|
@@ -2447,23 +2446,23 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.date "last_federal_submission_date"
     t.date "last_state_submission_date"
     t.string "state_filed_in"
-    t.datetime "filing_started_at"
-    t.datetime "filing_submitted_at"
-    t.datetime "filing_completed_at"
-    t.datetime "filing_cancelled_at"
+    t.datetime "filing_started_at", precision: nil
+    t.datetime "filing_submitted_at", precision: nil
+    t.datetime "filing_completed_at", precision: nil
+    t.datetime "filing_cancelled_at", precision: nil
     t.bigint "parent_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.jsonb "raw_data", default: {}, null: false
-    t.datetime "billed_at"
+    t.datetime "billed_at", precision: nil
     t.string "billing_status"
     t.integer "federal_tax_liability"
     t.integer "state_tax_liability"
     t.boolean "only_filing_federal"
-    t.datetime "last_data_update_at"
+    t.datetime "last_data_update_at", precision: nil
     t.boolean "user_touched", default: false, null: false
     t.string "april_model_id"
-    t.datetime "next_update_at"
+    t.datetime "next_update_at", precision: nil
     t.index ["billing_status"], name: "index_tax_filings_on_billing_status"
     t.index ["last_data_update_at"], name: "index_tax_filings_on_last_data_update_at"
     t.index ["parent_id"], name: "index_tax_filings_on_parent_id"
@@ -2480,8 +2479,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.boolean "push_balance_updates", default: true, null: false
     t.boolean "push_new_charges", default: true, null: false
     t.boolean "push_partner_alerts", default: true, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"
@@ -2491,9 +2490,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "name", null: false
     t.bigint "creator_id"
     t.boolean "feature_limited", default: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "archived_at", precision: nil
     t.integer "archiver_id"
     t.string "archiver_type"
     t.integer "feature_adoption_level", default: 0, null: false
@@ -2505,7 +2504,7 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "account_id", null: false
     t.string "trace_id"
     t.date "date", null: false
-    t.datetime "extended_timestamp"
+    t.datetime "extended_timestamp", precision: nil
     t.integer "account_balance_in_cents"
     t.integer "amount_in_cents", null: false
     t.string "check_number"
@@ -2522,10 +2521,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "type_source"
     t.integer "tran_id"
     t.text "related_transfer_ids", default: [], null: false, array: true
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "processed_at"
-    t.datetime "sardine_synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "processed_at", precision: nil
+    t.datetime "sardine_synced_at", precision: nil
     t.index ["account_id"], name: "index_tran_events_on_account_id"
     t.index ["check_id"], name: "index_tran_events_on_check_id"
     t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
@@ -2535,12 +2534,12 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   create_table "trans", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "occurred_at"
+    t.datetime "occurred_at", precision: nil
     t.bigint "amount_in_cents", null: false
     t.string "name", null: false
     t.string "description"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "pending", default: false
     t.string "tp_id"
     t.string "fingerprint"
@@ -2553,15 +2552,15 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "tp_type", default: "purchase", null: false
     t.string "wire"
     t.integer "subaccount_id"
-    t.datetime "processed_data_at"
-    t.datetime "processed_notifications_at"
+    t.datetime "processed_data_at", precision: nil
+    t.datetime "processed_notifications_at", precision: nil
     t.string "code", default: "other"
     t.date "display_date"
     t.integer "check_deposit_id"
     t.string "original_category", default: "other expense", null: false
     t.string "original_name"
     t.integer "vendor_matcher_id"
-    t.datetime "merchant_hold_expires_at"
+    t.datetime "merchant_hold_expires_at", precision: nil
     t.integer "category_id"
     t.integer "category_editor_id"
     t.integer "name_editor_id"
@@ -2573,9 +2572,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "spend_from_editor_id"
     t.string "tp_book_id"
     t.integer "parent_id"
-    t.datetime "hold_released_at"
+    t.datetime "hold_released_at", precision: nil
     t.date "release_hold_on"
-    t.datetime "archived_at"
+    t.datetime "archived_at", precision: nil
     t.string "archived_reason"
     t.string "external_trace_id"
     t.string "extended_timestamp"
@@ -2583,8 +2582,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "card_event_id"
     t.bigint "owner_id"
     t.string "recurring_transfer_frequency"
-    t.datetime "clearance_processed_at"
-    t.datetime "bank_timestamp"
+    t.datetime "clearance_processed_at", precision: nil
+    t.datetime "bank_timestamp", precision: nil
     t.boolean "interest", default: false, null: false
     t.string "tp_issued_check_id"
     t.string "merchant_location"
@@ -2628,9 +2627,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "transaction_rules", force: :cascade do |t|
     t.bigint "rule_id"
     t.bigint "tran_id"
-    t.datetime "deleted_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deleted_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["deleted_at"], name: "index_transaction_rules_on_deleted_at"
     t.index ["rule_id", "tran_id"], name: "index_transaction_rules_on_rule_id_and_tran_id", unique: true
     t.index ["rule_id"], name: "index_transaction_rules_on_rule_id"
@@ -2640,10 +2639,10 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "transfer_digests", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.date "process_date", null: false
-    t.datetime "delivered_at"
+    t.datetime "delivered_at", precision: nil
     t.text "obj_ids", default: [], null: false, array: true
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id", "process_date"], name: "index_transfer_digests_on_user_id_and_process_date", unique: true
     t.index ["user_id"], name: "index_transfer_digests_on_user_id"
   end
@@ -2655,24 +2654,24 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "to_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "service", null: false
-    t.datetime "processed_at"
+    t.datetime "processed_at", precision: nil
     t.string "status", default: "hold", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "recurring_transfer_id"
     t.integer "creator_id", null: false
     t.string "creator_type", null: false
     t.string "tp_id"
-    t.datetime "canceled_at"
+    t.datetime "canceled_at", precision: nil
     t.boolean "canceled_by_user", default: false
     t.string "tp_error"
     t.boolean "process_now", default: false, null: false
     t.date "effective_date"
     t.date "completion_estimate"
     t.string "error_message"
-    t.datetime "transaction_appeared_at"
+    t.datetime "transaction_appeared_at", precision: nil
     t.string "context", default: "transfer", null: false
-    t.datetime "counterparty_notified_at"
+    t.datetime "counterparty_notified_at", precision: nil
     t.text "notes"
     t.string "idempotency_key", null: false
     t.date "process_on"
@@ -2689,13 +2688,13 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.text "wire_approval_reason"
     t.integer "root_adjustment_id"
     t.string "check_number"
-    t.datetime "cleared_at"
+    t.datetime "cleared_at", precision: nil
     t.boolean "require_balance_check", default: false, null: false
     t.string "fraud_risk_status"
     t.integer "from_balance_in_cents_at_processing"
     t.string "memo"
     t.boolean "bypass_account_locked", default: false
-    t.datetime "reminder_sent_at"
+    t.datetime "reminder_sent_at", precision: nil
     t.string "cancelation_code"
     t.boolean "is_account_funding_transfer", default: false, null: false
     t.boolean "retry_on_cancel", default: false, null: false
@@ -2726,8 +2725,8 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "user_complaints", force: :cascade do |t|
     t.integer "cx_complaint_id", null: false
     t.integer "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["cx_complaint_id"], name: "index_user_complaints_on_cx_complaint_id"
     t.index ["user_id"], name: "index_user_complaints_on_user_id"
   end
@@ -2735,9 +2734,9 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
   create_table "user_conversations", force: :cascade do |t|
     t.integer "conversation_id"
     t.integer "user_id"
-    t.datetime "deleted_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deleted_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["conversation_id"], name: "index_user_conversations_on_conversation_id"
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
@@ -2752,15 +2751,15 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "dispute_count", default: 0, null: false
     t.integer "total", default: 0, null: false
     t.jsonb "raw", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "email_score"
     t.string "risk", default: "high", null: false
     t.boolean "has_kyc_data", default: false, null: false
     t.integer "account_age_score", default: 0, null: false
     t.boolean "phone_match", default: false, null: false
     t.boolean "email_match", default: false, null: false
-    t.datetime "oldest_account_created_at"
+    t.datetime "oldest_account_created_at", precision: nil
     t.integer "id_analytics_id_score"
     t.decimal "socure_raw_score", precision: 5, scale: 5
     t.text "socure_reasons", default: [], null: false, array: true
@@ -2774,26 +2773,26 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
 
   create_table "users", force: :cascade do |t|
     t.integer "pfm_user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "pending_partner_first_name"
     t.string "pending_partner_last_name"
     t.string "pending_relationship_status"
     t.string "user_type", default: "primary", null: false
-    t.datetime "completed_onboarding_at"
+    t.datetime "completed_onboarding_at", precision: nil
     t.string "team_name"
     t.integer "reset_password_code"
     t.integer "verification_code"
-    t.datetime "verified_at"
+    t.datetime "verified_at", precision: nil
     t.text "seen_ftes", default: [], array: true
     t.string "archived_tp_id"
     t.string "onboarding_status"
-    t.datetime "sent_love_note_at"
+    t.datetime "sent_love_note_at", precision: nil
     t.string "archived_tp_person_id"
     t.boolean "demo", default: false, null: false
     t.date "pending_partner_date_of_birth"
     t.integer "concierge_id"
-    t.datetime "locked_at"
+    t.datetime "locked_at", precision: nil
     t.string "locked_by_type"
     t.integer "locked_by_id"
     t.text "deprecated_features", default: [], array: true
@@ -2802,22 +2801,22 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "last_app_version"
     t.string "ivr_key_1"
     t.string "ivr_key_2"
-    t.datetime "rotate_ivr_keys_at"
+    t.datetime "rotate_ivr_keys_at", precision: nil
     t.jsonb "previously_recorded_tp_ids", default: {}, null: false
     t.jsonb "preferences", default: {}, null: false
     t.string "timezone"
     t.integer "failed_login_count", default: 0
-    t.datetime "first_recent_failed_login_at"
-    t.datetime "login_locked_at"
+    t.datetime "first_recent_failed_login_at", precision: nil
+    t.datetime "login_locked_at", precision: nil
     t.string "two_factor_code"
-    t.datetime "two_factor_code_issued_at"
+    t.datetime "two_factor_code_issued_at", precision: nil
     t.integer "failed_two_factor_code_count", default: 0
     t.string "last_ip"
-    t.datetime "fraud_synced_at"
-    t.datetime "first_name_updated_at"
-    t.datetime "store_review_prompted_at"
+    t.datetime "fraud_synced_at", precision: nil
+    t.datetime "first_name_updated_at", precision: nil
+    t.datetime "store_review_prompted_at", precision: nil
     t.string "cached_global_id"
-    t.datetime "kyc_application_denied_at"
+    t.datetime "kyc_application_denied_at", precision: nil
     t.boolean "is_cab", default: false, null: false
     t.string "email"
     t.string "first_name"
@@ -2846,26 +2845,26 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.string "event", null: false
     t.string "whodunnit"
     t.text "object"
-    t.datetime "created_at"
+    t.datetime "created_at", precision: nil
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
   create_table "waitlist_signups", force: :cascade do |t|
-    t.integer "user_id"
+    t.integer "creator_id"
     t.integer "waitlist_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.string "member_type"
-    t.bigint "member_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "member_type", null: false
+    t.string "member_id", null: false
     t.jsonb "metadata", default: {}, null: false
+    t.index ["member_id", "member_type", "waitlist_id"], name: "member_waitlist_idx", unique: true
     t.index ["member_type", "member_id"], name: "index_waitlist_signups_on_member"
-    t.index ["user_id", "waitlist_id"], name: "index_waitlist_signups_on_user_id_and_waitlist_id", unique: true
   end
 
   create_table "waitlists", force: :cascade do |t|
     t.string "name", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["name"], name: "index_waitlists_on_name"
   end
 
@@ -2873,17 +2872,17 @@ ActiveRecord::Schema.define(version: 2023_05_11_163501) do
     t.integer "api_client_id", null: false
     t.string "message", null: false
     t.jsonb "data", default: {}, null: false
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "webhook_records", force: :cascade do |t|
     t.jsonb "params"
     t.string "source"
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["source", "processed_at"], name: "index_webhook_records_on_source_and_processed_at"
   end
 

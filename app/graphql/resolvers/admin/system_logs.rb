@@ -10,9 +10,9 @@ module Resolvers
         return nil unless current_admin
 
         if event
-          ::SystemLog.where(object_id: id, event: event)
+          ::SystemLog.where(source_id: id, event: event)
         else
-          ::SystemLog.where(object_id: id)
+          ::SystemLog.where(source_id: id)
         end.order(created_at: :desc)
       end
     end

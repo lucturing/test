@@ -4,6 +4,7 @@ module Resolvers
              String,
              required: true,
              description: 'Initial Street Address to be used for lookup'
+
     # zipcode needs to be a string for zero-prefix zips
     argument :zipcode, String, required: true, description: 'Zipcode for lookup'
 
@@ -18,14 +19,15 @@ module Resolvers
 
       autocompleter =
         Address::Autocompleter.new(
-          zipcode: zipcode, address_prefix: address_prefix
+          zipcode: zipcode,
+          address_prefix: address_prefix
         )
       OpenStruct.new(
         city: autocompleter.city,
         state:
           (
             if autocompleter.state
-              ::CS.states(:us)[autocompleter.state.to_sym]
+              StateMapper.to_name(autocompleter.state.to_sym)
             else
               nil
             end

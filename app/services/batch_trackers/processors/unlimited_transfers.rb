@@ -44,7 +44,7 @@ module BatchTrackers
             date: Date.current,
             batch_id: batch.id
           },
-          object: account
+          source: account
         )
       end
     end

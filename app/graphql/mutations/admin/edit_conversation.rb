@@ -111,7 +111,7 @@ module Mutations
             context: 'admin_action',
             event: 'admin_edit_conversation',
             message: message,
-            object: conversation.users.first.main_account,
+            source: conversation.users.first.main_account,
             data: {
               conversation_id: id,
               previous_status: previous_status,

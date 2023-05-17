@@ -10,8 +10,8 @@ module Types
     end
     field :event, String, null: true
     field :message, String, null: true
-    field :object_type, String, null: true
-    field :object_id, Integer, null: true
+    field :source_type, String, null: true
+    field :source_id, Integer, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
   end

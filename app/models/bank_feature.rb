@@ -32,7 +32,7 @@ class BankFeature < ApplicationRecord
       SystemLog.create(
         context: 'info',
         event: 'feature_gate_enabled',
-        object: account,
+        source: account,
         message: "Feature '#{name}' enabled for account ##{account_id}",
         data: {
           account_id: account_id,
@@ -51,7 +51,7 @@ class BankFeature < ApplicationRecord
       SystemLog.create(
         context: 'info',
         event: 'feature_gate_disabled',
-        object: account,
+        source: account,
         message: "Feature '#{name}' disabled for account ##{account_id}",
         data: {
           account_id: account_id,

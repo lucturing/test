@@ -61,7 +61,5 @@ class TranReplica < Tran
   self.abstract_class = true
   self.table_name = 'trans'
 
-  unless Rails.env.test?
-    connects_to database: { writing: :primary, reading: :primary_replica }
-  end
+  # connects_to database: { writing: :primary, reading: :primary_replica }
 end

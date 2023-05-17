@@ -56,7 +56,7 @@ module ChangeRequests
           context: 'admin_action',
           event: 'admin_change_request_applied',
           message: "Change request for #{apply_to.to_sentence} applied",
-          object: user,
+          source: user,
           data: request.change_summary,
           creator: approved_by
         )

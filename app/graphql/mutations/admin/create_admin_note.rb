@@ -48,7 +48,7 @@ module Mutations
             context: 'admin_action',
             event: 'create_admin_note',
             message: message,
-            object: note,
+            source: note,
             data: {
               source_id: source_id,
               source_type: source_type,

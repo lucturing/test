@@ -8,24 +8,20 @@ Bundler.require(*Rails.groups)
 
 module Wasabi
   class Application < Rails::Application
-    config.load_defaults 6.0
-    config.filter_parameters << :password
-    config.filter_parameters << :ssn
-    config.filter_parameters << :tin
-    config.filter_parameters << :social_security_number
-    config.filter_parameters << :account_number
-    config.filter_parameters << :routing_number
-    config.filter_parameters << :card_number
-    config.filter_parameters << :ccv
-    config.filter_parameters << :pan
-    config.filter_parameters << :expiration
+    config.load_defaults 7.0
+
+    # Configuration for the application, engines, and railties goes here.
+    #
+    # These settings can be overridden in specific environments using the files
+    # in config/environments, which are processed later.
+    #
+    # config.time_zone = "Central Time (US & Canada)"
+    # config.eager_load_paths << Rails.root.join("extras")
 
     config.action_mailer.default_url_options = {
       host: ENV.fetch('WEB_HOST', 'card.askzeta.com'),
       protocol: 'https://'
     }
-
-    config.autoload_paths += %W[#{config.root}/config/routes]
 
     config.middleware.insert_before 0, Rack::Cors do
       allow do

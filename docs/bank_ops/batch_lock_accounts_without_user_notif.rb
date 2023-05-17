@@ -46,7 +46,7 @@
     context: 'warn',
     event: 'account_locked',
     message: 'Account has been locked',
-    object: a,
+    source: a,
     data: {
       lock_type: 'hard',
       lock_reason: '4/29 loss reserve TP issue'
@@ -69,7 +69,7 @@
         context: 'warn',
         event: 'card_suspended',
         message: 'Card suspended from account lock',
-        object: card
+        source: card
       )
     end
 end

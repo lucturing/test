@@ -66,7 +66,7 @@ module Limits
               event: "#{obj.class.to_s.downcase}_limit_restriction_setup",
               message:
                 "Limit Restriction for #{type} for #{period} has been created",
-              object: obj
+              source: obj
             )
           else
             ErrorLog.create(

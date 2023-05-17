@@ -24,7 +24,7 @@ class ScreeningDatum < ApplicationRecord
       event: 'new_sanctions_data',
       message:
         "User #{user_id} has had new #{code} data filed - level is #{level}",
-      object: self
+      source: self
     )
   end
 end
