@@ -1,5 +1,6 @@
 module Types
   class TransferType < BaseObject
+    # 🚨 UPDATE PaydayAutomationTransfer when adding new fields 🚨
     implements Types::Interface::Model
     field :amount_in_cents, Integer, null: true
     field :canceled_at, String, null: true

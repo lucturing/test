@@ -26,4 +26,8 @@
 class PaydayInstance < ApplicationRecord
   belongs_to :paycheck
   belongs_to :paycheck_rule
+
+  def disbursements
+    super.presence || paycheck_rule.disbursements
+  end
 end

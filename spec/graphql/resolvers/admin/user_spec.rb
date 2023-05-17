@@ -233,35 +233,35 @@ describe Resolvers::Admin::User do
       let!(:account_application) { create(:account_application) }
 
       it 'returns the correct data' do
-        Timecop.freeze do
-          puts response.errors unless response.errors.blank?
-          expect(response.data['adminUser']).to include(
-            'accountApplications' => [
-              {
-                'finalDecisionedAt' => nil,
-                'id' => account_application.id.to_s,
-                'kycModel' => 'zeta_alloy',
-                'manualReviewMailersSentAt' => nil,
-                'personApplicationIds' => [person_application.id.to_s]
-              }
-            ],
-            'personApplications' => [
-              {
-                'accountApplicationIds' => [account_application.id.to_s],
-                'alloyEntityToken' => nil,
-                'awaitingDocumentation' => false,
-                'id' => person_application.id.to_s,
-                'initialKycStatus' => nil,
-                'invalidatedAt' => nil,
-                'kycEvaluationToken' => nil,
-                'kycModel' => 'tp_alloy',
-                'kycStatus' => nil,
-                'kycedAt' => nil,
-                'submittedAt' => nil
-              }
-            ]
-          )
-        end
+        puts response.errors unless response.errors.blank?
+        expect(response.data['adminUser']).to include(
+          'accountApplications' => [
+            {
+              'createdAt' => account_application.created_at.iso8601,
+              'finalDecisionedAt' => nil,
+              'id' => account_application.id.to_s,
+              'kycModel' => 'zeta_alloy',
+              'manualReviewMailersSentAt' => nil,
+              'personApplicationIds' => [person_application.id.to_s],
+              'updatedAt' => account_application.updated_at.iso8601
+            }
+          ],
+          'personApplications' => [
+            {
+              'accountApplicationIds' => [account_application.id.to_s],
+              'alloyEntityToken' => nil,
+              'awaitingDocumentation' => false,
+              'id' => person_application.id.to_s,
+              'initialKycStatus' => nil,
+              'invalidatedAt' => nil,
+              'kycEvaluationToken' => nil,
+              'kycModel' => 'tp_alloy',
+              'kycStatus' => nil,
+              'kycedAt' => nil,
+              'submittedAt' => nil
+            }
+          ]
+        )
       end
     end
   end
