@@ -1,18 +1,6 @@
 class Recommendation
   LOVE_NOTE_APP_VERSION = ENV.fetch('LOVE_NOTE_APP_VERSION', nil)
   class << self
-    def affirm_signup
-      {
-        title: 'Buy now, pay later',
-        body: 'Tap here to finance a purchase with Affirm.',
-        cta_location: 'affirm',
-        img_url:
-          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/banknote.png',
-        background_color: '#B0E6F2',
-        position: 1
-      }
-    end
-
     def need_dd_tier
       {
         title: 'Earn 4x APY on your account',
@@ -70,16 +58,6 @@ class Recommendation
         ).access_permitted?
     end
 
-    def should_show_affirm?(user:, app_version:)
-      required_feature = UserFeature.affirm.first
-      return unless required_feature&.enabled_for?(owner: user)
-
-      Users::AppVersionGate.new(
-        required_version: Affirm::Status::MINIMUM_APP_VERSION,
-        user_version: app_version
-      ).access_permitted? && Affirm::Status.new(user: user).needs_opt_in?
-    end
-
     def should_show_stay_in_sync?(user:, team:)
       return true unless user.push_tokens.present?
 
@@ -105,9 +83,7 @@ class Recommendation
 
     def all_for_team(team:, user:, app_version: nil)
       recommendations = []
-      if should_show_affirm?(user: user, app_version: app_version)
-        recommendations << affirm_signup
-      end
+
       recommendations << need_dd_tier if needs_dd_tier?(team: team)
       if should_show_love_note?(team: team, app_version: app_version)
         recommendations <<
