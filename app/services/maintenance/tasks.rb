@@ -28,6 +28,7 @@ module Maintenance
 
     def run_ten_minutes
       Cards::LimitUpdaterJob.perform_later
+      Maintenance::Tasks.new.run_account_updates
       true
     end
 
