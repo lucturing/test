@@ -8,7 +8,7 @@
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
 #  creator_id  :integer
-#  member_id   :string           not null
+#  member_id   :integer          not null
 #  waitlist_id :integer          not null
 #
 # Indexes

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_05_15_175627) do
+ActiveRecord::Schema[7.0].define(version: 2023_05_17_185326) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2855,7 +2855,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_05_15_175627) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "member_type", null: false
-    t.string "member_id", null: false
+    t.integer "member_id", null: false
     t.jsonb "metadata", default: {}, null: false
     t.index ["member_id", "member_type", "waitlist_id"], name: "member_waitlist_idx", unique: true
     t.index ["member_type", "member_id"], name: "index_waitlist_signups_on_member"
