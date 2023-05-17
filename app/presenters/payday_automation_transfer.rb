@@ -71,7 +71,7 @@ class PaydayAutomationTransfer
   end
 
   def amount_in_cents
-    payday_instance.disbursements.sum { |d| d['amount_in_cents'] }
+    payday_instance.processable_disbursements.sum { |d| d['amount_in_cents'] }
   end
 
   def canceled_at
@@ -102,7 +102,7 @@ class PaydayAutomationTransfer
   end
 
   def disbursements
-    [OpenStruct.new(effects: payday_instance.disbursements)]
+    [OpenStruct.new(effects: payday_instance.processable_disbursements)]
   end
 
   def error
