@@ -28,6 +28,6 @@ class PaydayInstance < ApplicationRecord
   belongs_to :paycheck_rule
 
   def processable_disbursements
-    super.presence || paycheck_rule.disbursements
+    disbursements.presence || paycheck_rule.disbursements
   end
 end
