@@ -28,6 +28,9 @@ module Users
           ::User.joins(:accounts).where(accounts: { status: search_criteria })
       elsif search_criteria !~ /\D/
         users = ::User.where(id: search_criteria)
+      elsif search_criteria.include?('account ')
+        account = Account.find_by(id: search_criteria.split(' ').last)
+        users = account&.users || User.none
       else
         search_param = "%#{search_criteria}%"
         users =
