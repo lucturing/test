@@ -17,13 +17,18 @@ module Predictive
 
     def process
       return unless source
+
+      if source.is_a?(RecurringItemStream) && code == 'paycheck'
+        return PaycheckCreator.new(stream: source).process
+      end
+
+      # whats below only has 1 possible tran per item
       return if item.possible_trans.present?
+
       if source.is_a?(CheckDeposit)
         spawn_check_deposit
       elsif source.is_a?(Transfer)
         spawn_transfer
-      elsif source.is_a?(RecurringItemStream) && code == 'paycheck'
-        PaycheckCreator.new(stream: source).process
       elsif source.is_a?(BillPayment)
         spawn_bill_payment
       else
