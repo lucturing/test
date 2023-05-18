@@ -54,9 +54,9 @@ module Mutations
         )
       card = iiv.process
 
-      return OpenStruct.new(card: card, errors: []) if card
-
-      if iiv.errors.present?
+      if card
+        OpenStruct.new(card: card, errors: [])
+      else
         OpenStruct.new(
           card: nil,
           errors:
