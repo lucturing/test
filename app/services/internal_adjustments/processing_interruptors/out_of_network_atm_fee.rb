@@ -8,17 +8,7 @@ module InternalAdjustments
         end
 
         unless source.tran.present?
-          msg =
-            'CardEvent does not have associated transaction data to fact check charge-ability.'
-          ErrorLog.create(
-            location: "#{self.class}#process",
-            message: msg,
-            source: ia,
-            data: {
-              ia_id: ia.id
-            }
-          )
-          @errors << { interruption: msg }
+          @errors << { interruption: 'CardEvent does not have associated transaction data to fact check charge-ability.' }
           return false
         end
 

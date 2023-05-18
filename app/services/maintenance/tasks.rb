@@ -150,7 +150,6 @@ module Maintenance
       Users::BirthdayJob.perform_later
 
       Categories::FrequentlyUsedUpdaterJob.perform_later
-      System::MetricsNotifierJob.perform_later
 
       ExternalAccounts::UpdateJob.perform_later
 
