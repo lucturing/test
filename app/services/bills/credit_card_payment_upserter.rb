@@ -93,12 +93,16 @@ module Bills
 
         # Create the next date we believe will appear
         if source_in_sync? || payment_amount_positive?
-          bill.bill_payments.create(
-            account: bill.account,
-            amount_in_cents: payment_amount,
-            due_date: next_date,
-            source_synced_at: source_in_sync? ? Time.current : nil
-          )
+          begin
+            bill.bill_payments.create(
+              account: bill.account,
+              amount_in_cents: payment_amount,
+              due_date: next_date,
+              source_synced_at: source_in_sync? ? Time.current : nil
+            )
+          rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+            return
+          end
         end
       end
     end
