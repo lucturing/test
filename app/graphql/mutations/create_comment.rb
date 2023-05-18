@@ -238,7 +238,7 @@ module Mutations
           if convo.subject.include?('Close our')
             begin
               SlackNotifier.send(
-                "Account Close Request - https://jarvis.askzeta.com/support-session?id=#{
+                "Account Close Request - https://jarvis.askzeta.com/conversation?id=#{
                   convo.id
                 }",
                 eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
@@ -251,7 +251,7 @@ module Mutations
             begin
               # disabled
               # SlackNotifier.send(
-              #   "New Message - https://jarvis.askzeta.com/support-session?id=#{
+              #   "New Message - https://jarvis.askzeta.com/conversation?id=#{
               #     convo.id
               #   }",
               #   eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
