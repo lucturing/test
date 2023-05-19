@@ -10,7 +10,7 @@ RSpec.describe Cards::Issuer, :include_vault_client do
     create :card_issue_record,
            account: account,
            user: user,
-           card_product: virtual_card_product
+           card_product: physical_card_product
   end
 
   let(:subject) { described_class.new(card_issue_record: cir) }
@@ -85,8 +85,33 @@ RSpec.describe Cards::Issuer, :include_vault_client do
       expect(card.pin_is_set).to eq false
       expect(card.status).to eq 'unactivated'
       expect(card.card_product).to eq cir.card_product
-      expect(card.modality).to eq 'virtual'
-      expect(card.name).to eq "Dave's virtual card 1"
+      expect(card.modality).to eq 'physical'
+      expect(card.name).to eq "Dave's physical card 1"
+    end
+
+    context 'for a virtual card' do
+      let(:cir) do
+        create :card_issue_record,
+               account: account,
+               user: user,
+               card_product: virtual_card_product
+      end
+
+      it 'creates the card and activates it' do
+        user.update(first_name: 'Dave')
+        card = subject.create_card(data)
+        expect(card.tp_id).to eq data.id
+        expect(card.user).to eq cir.user
+        expect(card.account).to eq cir.account
+        expect(card.bank_client).to eq account.bank_client
+        expect(card.fulfillment_status).to eq 'ordered'
+        expect(card.last_four).to eq '0123'
+        expect(card.pin_is_set).to eq false
+        expect(card.status).to eq 'active'
+        expect(card.card_product).to eq cir.card_product
+        expect(card.modality).to eq 'virtual'
+        expect(card.name).to eq "Dave's virtual card 1"
+      end
     end
 
     it 'updates the card issue record' do

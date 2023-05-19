@@ -150,6 +150,9 @@ module Cards
         )
       if card.persisted?
         card_issue_record.update(card_id: card.id)
+        if card.virtual?
+          Cards::Updater.new(card: card).update_status(new_status: Card::ACTIVE)
+        end
 
         Canary::Feeder.trigger(
           'cards.limit_sync_checker',
