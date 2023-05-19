@@ -4,8 +4,9 @@ module Accounts
 
     def perform(id:)
       account = Account.find_by(id: id)
-
-      unless account.tp_data(force_refresh: true).status == 'closed'
+      account.update_from_tp
+      unless account.status == 'closed' &&
+               account.tp_data(force_refresh: true).status == 'closed'
         Canary::Escalations::Sre.notify(
           'Account for Closure has not closed',
           { location: "#{self}#perform", account_id: id }

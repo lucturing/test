@@ -36,7 +36,8 @@ module Accounts
 
       Account
         .not_demo
-        .where(status: 'close_pending')
+        .where(closed_at: nil)
+        .where.not(close_requested_at: nil)
         .select(:id)
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
