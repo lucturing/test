@@ -73,9 +73,7 @@ module Accounts
         account.tp_locked = tp_data.locked if tp_data.locked != nil
 
         if tp_data.status != account.status
-          if account.status != 'closed' && tp_data.status == 'closed'
-            account.status = tp_data.status
-          elsif account.status == 'closed' && tp_data.status != 'closed'
+          if account.status == 'closed' && tp_data.status != 'closed'
             # account.closed_at = nil
             # account.close_requested_at = nil
             # account.close_requester = nil
@@ -85,6 +83,8 @@ module Accounts
               event: 'account_reopened',
               message: 'This account was reopened by TP'
             )
+          else
+            account.status = tp_data.status if tp_data.status
           end
         end
 
