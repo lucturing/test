@@ -25,7 +25,7 @@ module RecurringItemStreams
             direct_deposit: true,
             occurred_at: 3.months.ago.beginning_of_month..Time.current
           )
-          .where('trans.amount_in_cents < ?', 10_000_00)
+          .where('trans.amount_in_cents <= ?', 10_000_00)
           .where('trans.name not ilike ?', '%Jpmorgan Chase%')
           .where('trans.name not ilike ?', '%Irs Treas%')
           .where('trans.name not ilike ?', '%Tcs Treas%')
