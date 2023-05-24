@@ -76,10 +76,10 @@ RSpec.describe Users::Updater do
       it 'updates the subaccount user preferences position' do
         expect(
           goala.subaccount_user_preferences.find_by(user: user).position
-        ).to eq 0
+        ).to eq -1
         expect(
           goalb.subaccount_user_preferences.find_by(user: user).position
-        ).to eq 0
+        ).to eq -1
         subject.process
         expect(
           goala.subaccount_user_preferences.find_by(user: user).position

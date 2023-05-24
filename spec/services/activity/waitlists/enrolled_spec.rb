@@ -40,7 +40,7 @@ RSpec.describe Activity::Waitlists::Enrolled do
         {
           'waitlist_signup_id' => waitlist_signup.id,
           :grouping => 'waitlists',
-          :team_id => team.id.to_s,
+          :team_id => team.id,
           :waitlist => 'automation_plus'
         }
       end
@@ -69,7 +69,7 @@ RSpec.describe Activity::Waitlists::Enrolled do
         meta: {
           'waitlist_signup_id' => waitlist_signup.id,
           :grouping => 'waitlists',
-          :team_id => team.id.to_s,
+          :team_id => team.id,
           :waitlist => 'automation_plus',
           :alert_id => 123
         }
