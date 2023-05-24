@@ -13,6 +13,7 @@
 #  enriched_at              :datetime
 #  external_created_at      :datetime
 #  external_updated_at      :datetime
+#  foreign_transaction      :boolean          default(FALSE), not null
 #  message_type             :string           not null
 #  network                  :string
 #  network_created_at       :datetime

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_05_17_185326) do
+ActiveRecord::Schema[7.0].define(version: 2023_05_24_161759) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -685,6 +685,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_05_17_185326) do
     t.boolean "skip_fees", default: false, null: false
     t.boolean "pin_present"
     t.string "pan_entry_mode"
+    t.boolean "foreign_transaction", default: false, null: false
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["eligible_fee_type"], name: "index_card_events_on_eligible_fee_type"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true

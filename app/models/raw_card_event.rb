@@ -14,4 +14,36 @@
 #
 class RawCardEvent < ApplicationRecord
   belongs_to :card_event
+  after_save :update_card_event, if: :saved_change_to_raw_response?
+
+  def update_card_event
+    card_event.update(foreign_transaction: foreign_transaction?)
+  end
+
+  def card_present?
+    raw_response&.dig('pos', 'card_presence')
+  end
+
+  def merchant_country_code
+    # Should be ISO country code
+    raw_response&.dig('merchant', 'address', 'country')
+  end
+
+  def merchant_country
+    ::CountryCode.find_by_iso_code(merchant_country_code)
+  end
+
+  def card_acceptor_country_code
+    # Should be UNSD numeric country code
+    raw_response&.dig('networkdata', 'card_acceptor', 'country_code')
+      .presence || raw_response&.dig('card_acceptor', 'country_code')
+  end
+
+  def card_acceptor_country
+    ::CountryCode.find_by_numeric_code(card_acceptor_country_code)
+  end
+
+  def foreign_transaction?
+    (merchant_country&.non_usa? && card_acceptor_country&.non_usa?) == true
+  end
 end

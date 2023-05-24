@@ -84,7 +84,8 @@ RSpec.describe CardEvents::Upserter do
           atm_network: nil,
           atm_network_fee_in_cents: nil,
           pan_entry_mode: 'CHIP_FALLBACK',
-          pin_present: false
+          pin_present: false,
+          foreign_transaction: false
         )
       end
 
@@ -116,6 +117,59 @@ RSpec.describe CardEvents::Upserter do
         expect(subject.process.raw_card_event).to have_attributes(
           raw_response: data
         )
+      end
+    end
+
+    context 'a foreign transaction' do
+      let(:data) do
+        {
+          'id' => card_event_id,
+          'amount' => '24.32',
+          'status' => 'approved',
+          'bank_id' => 'bank_treasuryprime',
+          'card_id' => card.tp_id,
+          'network' => 'mastercard',
+          'currency' => 'USD',
+          'merchant' => {
+            'mcc': '5921',
+            'mid': '520334511137457',
+            'name': 'Cats R Us',
+            'address': {
+              'city': 'LONDON  N1 2',
+              'state': 'GBR',
+              'country': 'GBR',
+              'postal_code': 'N1 2UQ'
+            }
+          },
+          'trace_id' => trace_id,
+          'processor' => 'marqeta',
+          'created_at' => (nowish - 1.day).iso8601,
+          'updated_at' => (nowish - 1.day).iso8601,
+          'networkdata' => {
+            'currency_code': 'USD',
+            'available_balance': 0.0,
+            'card_acceptor': {
+              'country_code': '826'
+            },
+            'pos': {
+              'country_code': '826', # UK
+              'is_recurring': false,
+              'card_presence': true
+            },
+            'amount': 24.32,
+            'user_transaction_time': '2023-04-09T16:01:11Z',
+            'acquirer_reference_data': 'MDJVRCCKU',
+            'issuer_interchange_amount': 0
+          },
+          'message_type' => 'auth-request',
+          'decline_reason' => nil,
+          'approved_amount' => '24.32',
+          'network_created_at' => '2023-04-09T16:01:11Z'
+        }
+      end
+
+      it 'sets the foreign transaction field' do
+        expect(subject.process).to have_attributes(foreign_transaction: true)
       end
     end
   end

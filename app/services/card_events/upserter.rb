@@ -52,7 +52,7 @@ module CardEvents
         .create_or_find_by(card_event_id: card_event.id)
         .tap { |rce| rce.update(raw_response: data.to_h) }
 
-      card_event
+      card_event.reload
     rescue ActiveRecord::RecordNotUnique
       CardEvent.find_by(external_id: data.id)
     end
