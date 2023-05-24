@@ -26,22 +26,20 @@ class RawCardEvent < ApplicationRecord
   end
 
   def merchant_country_code
-    # Should be ISO country code
     raw_response&.dig('merchant', 'address', 'country')
   end
 
   def merchant_country
-    ::CountryCode.find_by_iso_code(merchant_country_code)
+    ::CountryCode.find_by_code(merchant_country_code)
   end
 
   def card_acceptor_country_code
-    # Should be UNSD numeric country code
     raw_response&.dig('networkdata', 'card_acceptor', 'country_code')
       .presence || raw_response&.dig('card_acceptor', 'country_code')
   end
 
   def card_acceptor_country
-    ::CountryCode.find_by_numeric_code(card_acceptor_country_code)
+    ::CountryCode.find_by_code(card_acceptor_country_code)
   end
 
   def foreign_transaction?

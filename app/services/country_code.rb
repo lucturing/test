@@ -292,14 +292,22 @@ class CountryCode
   ].freeze
 
   class << self
+    def find_by_code(code)
+      country =
+        MAPPINGS.find do |c|
+          c[:iso_code] == code || c[:numeric_code] == code
+        end || {}
+      return new(**country)
+    end
+
     def find_by_iso_code(iso_code)
-      country = MAPPINGS.find { |c| c[:iso_code] == iso_code }
-      return new(**country) if country.present?
+      country = MAPPINGS.find { |c| c[:iso_code] == iso_code } || {}
+      return new(**country)
     end
 
     def find_by_numeric_code(numeric_code)
-      country = MAPPINGS.find { |c| c[:numeric_code] == numeric_code }
-      return new(**country) if country.present?
+      country = MAPPINGS.find { |c| c[:numeric_code] == numeric_code } || {}
+      return new(**country)
     end
 
     def all
