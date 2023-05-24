@@ -148,7 +148,7 @@ module Mutations
             )
           end
 
-          existing_pfm = User.find_by(email: invitation.email)
+          existing_pfm = User.find_by_email(invitation.email)
           if existing_pfm && existing_pfm.phone_number.present? &&
                existing_pfm.phone_number.to_s.gsub(/\D+/, '') != clean_number
             return(

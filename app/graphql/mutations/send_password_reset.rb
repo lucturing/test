@@ -12,7 +12,7 @@ module Mutations
     field :login_unlocks_at, GraphQL::Types::ISO8601DateTime, null: true
 
     def resolve(email:, identity_verification: false)
-      user = ::User.find_by(email: email.downcase.gsub(/\s/, ''))
+      user = User.find_by_email(email)
       unless user
         return(
           OpenStruct.new(login_unlocks_at: nil, ok: true, universal_id: nil)

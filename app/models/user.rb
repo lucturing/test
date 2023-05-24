@@ -179,16 +179,25 @@ class User < ApplicationRecord
   before_create :set_verification_code
   before_create :set_cohort
   after_save :touch_analytics
+  before_save :downcase_email
   after_commit :hive_subscribe, if: :should_update_hive?
 
   ADMINS.map do |m, e|
     define_singleton_method "#{m}" do
-      User.find_by(email: e)
+      User.find_by_email(e)
     end
 
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def self.find_by_email(e)
+    find_by('lower(email) = ?', e.gsub(/\s/, ''))
+  end
+
+  def downcase_email
+    self.email = email.downcase if email.present?
   end
 
   def initialize_identity

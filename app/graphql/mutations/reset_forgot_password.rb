@@ -40,7 +40,7 @@ module Mutations
         )
       end
 
-      user = User.find_by(email: email)
+      user = User.find_by_email(email)
       unless user
         return(
           OpenStruct.new(

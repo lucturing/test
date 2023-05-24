@@ -5,7 +5,7 @@ module Resolvers
     type Types::EmailStatusType, null: true
 
     def resolve(email:)
-      user = User.find_by(email: email)
+      user = User.find_by_email(email)
       unless user
         response = Heimdall::User.find_by_email(email)&.data
         user = response&.id ? response : nil

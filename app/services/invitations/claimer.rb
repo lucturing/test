@@ -179,7 +179,7 @@ module Invitations
     end
 
     def validate_user
-      existing = User.find_by(email: invitation.email)
+      existing = User.find_by_email(invitation.email)
       return unless existing
       if existing.onboarding_partner.present?
         errors << { claim_token: "#{invitation.email} already has a partner" }

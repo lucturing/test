@@ -29,7 +29,7 @@ module Invitations
         return
       end
 
-      if User.find_by(email: invitation.email) ||
+      if User.find_by_email(invitation.email) ||
            Heimdall::User.find_by_email(invitation.email)&.data&.id
         @errors << { email: 'is already taken' }
         return

@@ -5,7 +5,7 @@ class Admin::MailController < AdminController
   def index; end
 
   def preview
-    user = PfmUser.find_by(email: 'demo@askzeta.com')&.user || User.first
+    user = User.find_by_email('demo@askzeta.com') || User.first
     obj =
       if params[:t] == 'invited'
         InvitationMailer.invited(

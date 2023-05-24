@@ -43,10 +43,10 @@ module Mutations
       os_platform: nil
     )
       return unless email.present? && password.present?
-      user = User.find_by(email: email)
+      user = User.find_by_email(email)
 
       unless user
-        pending_invitation = Invitation.unclaimed.find_by(email: email)
+        pending_invitation = Invitation.unclaimed.find_by(email: email.downcase)
         if pending_invitation
           ErrorLog.create(
             message: 'login_pending_invitation_found',
