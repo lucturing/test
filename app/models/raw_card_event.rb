@@ -21,7 +21,8 @@ class RawCardEvent < ApplicationRecord
   end
 
   def card_present?
-    raw_response&.dig('pos', 'card_presence')
+    raw_response&.dig('networkdata', 'pos', 'card_presence').presence ||
+      raw_response&.dig('pos', 'card_presence')
   end
 
   def merchant_country_code
