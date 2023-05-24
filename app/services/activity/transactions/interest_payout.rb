@@ -60,9 +60,9 @@ module Activity
       def body
         if ia.subcode == 'vip'
           if transaction.account.individual?
-            "Woohoo! Your status earned you 4x interest last month to your personal account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{transaction.display_date.strftime('%b %d')}"
+            "Woohoo! Your status earned you 4x interest last month to your personal account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}"
           else
-            "Woohoo! Your status earned you 4x interest last month on Team #{transaction.account.team.name}'s account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}\n#{transaction.display_date.strftime('%b %d')}"
+            "Woohoo! Your status earned you 4x interest last month on Team #{transaction.account.team.name}'s account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}"
           end
         else
           <<~EOF.chomp

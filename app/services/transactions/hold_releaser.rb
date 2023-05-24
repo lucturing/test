@@ -9,14 +9,6 @@ module Transactions
             .pluck(:id)
 
         ids.map { |id| HoldReleaserJob.perform_later(id: id) }
-        begin
-          Canary::Escalations::Slack.notify(
-            "Processing #{ids.count} disbursement holds to release today",
-            channel: :eng
-          )
-        rescue Exception
-          true
-        end
       end
     end
 

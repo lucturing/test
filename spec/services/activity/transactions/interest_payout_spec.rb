@@ -82,7 +82,7 @@ RSpec.describe Activity::Transactions::InterestPayout do
         it 'returns the correct body' do
           expect(
             subject.body
-          ).to eq "Woohoo! Your status earned you 4x interest last month on Team #{account.team.name}'s account.\n+ $1.23\n#{Date.today.strftime('%b %d')}"
+          ).to eq "Woohoo! Your status earned you 4x interest last month on Team #{account.team.name}'s account.\n+ $1.23"
         end
       end
 
@@ -92,7 +92,7 @@ RSpec.describe Activity::Transactions::InterestPayout do
         it 'returns the correct body' do
           expect(
             subject.body
-          ).to eq "Woohoo! Your status earned you 4x interest last month to your personal account.\n+ $1.23\n#{Date.today.strftime('%b %d')}"
+          ).to eq "Woohoo! Your status earned you 4x interest last month to your personal account.\n+ $1.23"
         end
       end
     end
