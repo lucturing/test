@@ -680,11 +680,7 @@ class Account < ApplicationRecord
       end
 
     return unless msg.present?
-    begin
-      SlackNotifier.send(msg, eng: ENV['SERVER_ENV'] != 'production')
-    rescue Exception
-      # let this always fall through
-    end
+    Canary::Escalations::Slack.notify(msg, channel: :canary)
   end
 
   def update_feature_adoption_level?

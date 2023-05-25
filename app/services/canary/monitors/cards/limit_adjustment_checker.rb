@@ -19,18 +19,15 @@ module Canary
           end
           msg += '</ul>'
 
-          Escalations::Email.notify(
-            issue_type: 'Virtual Card limits need adjusting',
-            message: msg
-          )
-
-          ErrorLog.create(
-            data: {
-              ids: maladjusted.pluck(:id)
-            },
-            location: self.class.name,
-            message: 'Virtual Card limits need adjusting'
-          )
+          unless ENV['SERVER_ENV'] == 'preprod'
+            ErrorLog.create(
+              data: {
+                ids: maladjusted.pluck(:id)
+              },
+              location: self.class.name,
+              message: 'Virtual Card limits need adjusting'
+            )
+          end
         end
 
         private
