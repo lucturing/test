@@ -74,25 +74,31 @@ RSpec.describe Limits::Velocities::AutomationAchCredit do
       end
 
       context 'amount + existing utilization amount is higher than limit' do
-        let(:counterparty) do
-          create :counterparty, :ach, creator: account.users.first
+        let(:user) { account.users.first }
+        let(:personal_account) { create :account, owners: [user] }
+        let(:paycheck) { create(:paycheck, account: account) }
+        let(:cp) { create(:counterparty, :ach, creator: user) }
+        let(:goal) { create(:goal, account: account) }
+        let(:disbursements) do
+          [
+            { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 100_00 },
+            { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 }
+          ]
         end
-        let!(:ach_xfer) do
-          create :transfer,
-                 account: account,
-                 to: counterparty,
-                 from: account,
-                 amount_in_cents: 102,
-                 process_on: Date.current,
-                 limit_type: LimitRestriction::AUTOMATION_ACH_CREDIT_KEY
+        let!(:paycheck_rule) do
+          create(
+            :paycheck_rule,
+            paycheck: paycheck,
+            disbursements: disbursements
+          ).tap { |pr| pr.payday_instances.update_all(process_on: Date.today) }
         end
+
         let(:amt) { 100 }
 
         it 'returns errors' do
-          # @todo - revisit this once we have a way to flag
-          # expect(subject).to contain_exactly(
-          #   { day: 'Exceeds the current limit' }
-          # )
+          expect(subject).to contain_exactly(
+            { day: 'Exceeds the current limit' }
+          )
         end
       end
     end

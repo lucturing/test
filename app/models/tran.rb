@@ -108,6 +108,7 @@ class Tran < ApplicationRecord
   CARD_TYPE = 'card'
   INTEREST_TYPE = 'interest'
   FEE_TYPE = 'fee'
+  PAYDAY_TYPE = 'payday'
 
   attr_accessor :editor
 
@@ -301,6 +302,8 @@ class Tran < ApplicationRecord
       'unknown'
     elsif transfer&.from_bill_payment?
       BILLPAY_TYPE
+    elsif transfer&.from_payday_instance?
+      PAYDAY_TYPE
     elsif transfer_id
       TRANSFER_TYPE
     elsif check_deposit_id
@@ -339,7 +342,7 @@ class Tran < ApplicationRecord
   end
 
   def is_zeta_ownership?
-    interest || zeta_ownership
+    interest || zeta_ownership || transfer&.from_payday_instance?
   end
 
   def update_status_timeline

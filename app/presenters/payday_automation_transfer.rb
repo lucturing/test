@@ -1,6 +1,7 @@
 class PaydayAutomationTransfer
   attr_reader :payday_instance
-  delegate :created_at,
+  delegate :amount_in_cents,
+           :created_at,
            :paycheck,
            :process_on,
            :processed_at,
@@ -49,6 +50,7 @@ class PaydayAutomationTransfer
       process_on: process_on,
       processed_at: processed_at,
       retryable_by_user?: retryable_by_user?(user),
+      source: source,
       status: status,
       to_type: to_type,
       to: to,
@@ -62,16 +64,11 @@ class PaydayAutomationTransfer
   end
 
   def id
-    # TODO: This should be the Payday's generated Transfer ID once available
-    payday_instance.id
+    "payday_automation_#{payday_instance.id}"
   end
 
   def account_direction
     'debit'
-  end
-
-  def amount_in_cents
-    payday_instance.processable_disbursements.sum { |d| d['amount_in_cents'] }
   end
 
   def canceled_at
@@ -102,7 +99,12 @@ class PaydayAutomationTransfer
   end
 
   def disbursements
-    [OpenStruct.new(effects: payday_instance.processable_disbursements)]
+    [
+      OpenStruct.new(
+        id: SecureRandom.uuid,
+        effects: payday_instance.processable_disbursements
+      )
+    ]
   end
 
   def error
@@ -184,8 +186,12 @@ class PaydayAutomationTransfer
     BatchTracker::SAMEDAY_TRANSFER_KEY
   end
 
+  def source
+    payday_instance
+  end
+
   def source_type
-    Paycheck.name
+    PaydayInstance.name
   end
 
   def to

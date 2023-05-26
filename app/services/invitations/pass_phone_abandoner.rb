@@ -15,6 +15,7 @@ module Invitations
 
       if user.onboarding_partner.person_applications.present?
         @errors << { user: 'cannot do this' }
+        return
       end
 
       user.update(

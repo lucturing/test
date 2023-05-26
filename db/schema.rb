@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_05_24_161759) do
+ActiveRecord::Schema[7.0].define(version: 2023_05_25_171939) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1125,6 +1125,28 @@ ActiveRecord::Schema[7.0].define(version: 2023_05_24_161759) do
     t.index ["source_id", "source_type"], name: "index_decryption_logs_on_source_id_and_source_type"
   end
 
+  create_table "deferred_transfers", force: :cascade do |t|
+    t.integer "from_id", null: false
+    t.string "from_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.integer "trigger_object_id", null: false
+    t.string "trigger_object_type", null: false
+    t.string "trigger", null: false
+    t.datetime "processed_at"
+    t.string "status", default: "pending", null: false
+    t.string "error_message"
+    t.datetime "expired_at"
+    t.integer "creator_id", null: false
+    t.string "creator_type", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "resolved_object_type"
+    t.integer "resolved_object_id"
+    t.index ["from_id", "from_type"], name: "index_deferred_transfers_on_from_id_and_from_type"
+    t.index ["resolved_object_type", "resolved_object_id"], name: "deferred_resolved_object"
+    t.index ["trigger_object_id", "trigger_object_type"], name: "deferred_trigger_obj"
+  end
+
   create_table "device_pins", force: :cascade do |t|
     t.integer "code"
     t.integer "pfm_user_id"
@@ -1280,6 +1302,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_05_24_161759) do
     t.datetime "updated_at", null: false
     t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
     t.string "service"
+    t.string "code"
   end
 
   create_table "external_keys", force: :cascade do |t|
@@ -1777,8 +1800,11 @@ ActiveRecord::Schema[7.0].define(version: 2023_05_24_161759) do
     t.jsonb "results", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "tran_id"
     t.index ["paycheck_id"], name: "index_payday_instances_on_paycheck_id"
+    t.index ["paycheck_rule_id", "process_on"], name: "index_payday_instances_on_paycheck_rule_id_and_process_on", unique: true
     t.index ["paycheck_rule_id"], name: "index_payday_instances_on_paycheck_rule_id"
+    t.index ["tran_id"], name: "index_payday_instances_on_tran_id"
   end
 
   create_table "payment_digest_objects", force: :cascade do |t|

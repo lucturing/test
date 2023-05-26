@@ -79,7 +79,7 @@ module Limits
               (process_on - 30.day)..process_on
             end
 
-          @velocities[period] = records(range: range).sum(:amount_in_cents)
+          @velocities[period] = records(range: range).sum(&:amount_in_cents)
         end
         @velocities
       end

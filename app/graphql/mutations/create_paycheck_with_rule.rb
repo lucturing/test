@@ -6,6 +6,10 @@ module Mutations
              ID,
              required: true,
              description: 'The ID of the account'
+    argument :active,
+             Boolean,
+             required: false,
+             description: 'If this paycheck should be active'
     argument :amount_in_cents,
              Integer,
              required: true,

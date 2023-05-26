@@ -15,6 +15,7 @@ module Paychecks
         Paycheck.new(
           creator: creator,
           account: account,
+          activated_at: data.active ? Time.current : nil,
           recurring_item_stream: recurring_item_stream,
           name: data.name,
           amount_in_cents: data.amount_in_cents,

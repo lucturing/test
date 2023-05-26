@@ -120,8 +120,8 @@ module Resolvers
 
         if id.present? && last_tx.present?
           query = <<~SQL
-            display_date = ? AND created_at < ? 
-            OR display_date < ? 
+            trans.display_date = ? AND trans.created_at < ? 
+            OR trans.display_date < ? 
           SQL
 
           trans =
@@ -145,11 +145,12 @@ module Resolvers
           trans.debit
         else
           trans
-        end.order(display_date: :desc, created_at: :desc)
+        end.order('trans.display_date DESC, trans.created_at DESC')
 
-      ::Transactions::Index
-        .new(user: current_user)
-        .present(base_query: trans.data_processed)
+      ::Transactions::Index.new(
+        user: current_user,
+        base_query: trans.data_processed
+      ).present
     end
   end
 end

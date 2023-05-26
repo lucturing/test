@@ -19,7 +19,7 @@ module HiddenTemple
       if online?
         client.post(
           resource: 'books',
-          data: params.merge(external_id: transfer.tp_id)
+          data: params.merge(external_id: transfer.tp_id, process_now: true)
         )
       else
         true

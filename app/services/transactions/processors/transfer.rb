@@ -36,7 +36,8 @@ module Transactions
           interest: is_interest?,
           zeta_ownership:
             is_interest? || transfer.recurring_transfer_id.present? ||
-              transfer.source&.is_a?(BillPayment) || false,
+              transfer.source&.is_a?(BillPayment) ||
+              transfer.source&.is_a?(PaydayInstance) || false,
           referred_referral_log: matched_referred_log,
           referrer_referral_log: matched_referrer_log
         )

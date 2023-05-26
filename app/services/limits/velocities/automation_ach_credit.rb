@@ -11,16 +11,19 @@ module Limits
       end
 
       def records(range:)
-        Transfer
-          .where(
-            account: account,
-            process_on: range,
-            limit_type: LimitRestriction::AUTOMATION_ACH_CREDIT_KEY,
-            bypass_ach_limit: false
-          )
+        PaydayInstance
           .not_canceled
-          .not_errored
-          .where.not(id: ignored_object_ids)
+          .joins(paycheck_rule: :paycheck)
+          .where(process_on: range, paycheck: { account: account })
+          .map do |payday_instance|
+            payday_instance
+              .processable_disbursements
+              .select { |d| d['to_type'] == 'Counterparty' }
+              .map { |disb| OpenStruct.new(disb) }
+              .compact
+          end
+          .flatten
+          .compact
       end
     end
   end

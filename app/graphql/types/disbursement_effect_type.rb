@@ -24,5 +24,15 @@ module Types
     def to_type
       @object['to_type']
     end
+
+    field :transfer_id, ID, null: true
+    def transfer_id
+      @object['transfer_id']
+    end
+
+    field :error_message, String, null: true
+    def error_message
+      @object['error_message']
+    end
   end
 end

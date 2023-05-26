@@ -21,17 +21,21 @@ RSpec.describe PaydayAutomationTransfer do
       { 'amount_in_cents' => 5_00, 'to_id' => goal.id, 'to_type' => 'Goal' }
     ]
   end
+  let(:paycheck_rule) do
+    create(
+      :paycheck_rule,
+      paycheck: paycheck,
+      disbursements: automation_disbursements
+    )
+  end
+
   let!(:payday_instance) do
+    paycheck_rule.payday_instances.destroy_all
     create(
       :payday_instance,
       process_on: Date.current,
       status: 'pending',
-      paycheck_rule:
-        create(
-          :paycheck_rule,
-          paycheck: paycheck,
-          disbursements: automation_disbursements
-        ),
+      paycheck_rule: paycheck_rule,
       paycheck: paycheck
     )
   end
@@ -41,7 +45,11 @@ RSpec.describe PaydayAutomationTransfer do
   describe '#serialization' do
     let(:query_string) { <<-GRAPHQL }
         query transfers {
-          transfers {
+          paginatedTransfers(
+            objId: #{account.id},
+            objType: "#{account.class.name}",
+            filter: scheduled
+          ) {
             id
             amountInCents
             billPayment { id }
@@ -58,6 +66,7 @@ RSpec.describe PaydayAutomationTransfer do
             creatorId
             direction
             disbursements {
+              id
               effects {
                 amountInCents
                 to { 
@@ -100,6 +109,13 @@ RSpec.describe PaydayAutomationTransfer do
             }
             retryableByUser
             service
+            source {
+              ... on PaydayInstance { 
+                id
+                paycheckName 
+              }
+            }
+            sourceType
             status
             to { 
               ... on Account { id }
@@ -124,8 +140,8 @@ RSpec.describe PaydayAutomationTransfer do
 
     it 'should return the expected response' do
       puts response.errors unless response.errors.blank?
-      expect(response.data['transfers'].first).to(
-        eq(
+      expect(response.data['paginatedTransfers'].first).to(
+        match(
           {
             'amountInCents' => 1500,
             'billPayment' => nil,
@@ -141,6 +157,7 @@ RSpec.describe PaydayAutomationTransfer do
             'direction' => 'debit',
             'disbursements' => [
               {
+                'id' => a_kind_of(String),
                 'effects' => [
                   {
                     'amountInCents' => 1000,
@@ -172,7 +189,7 @@ RSpec.describe PaydayAutomationTransfer do
               'id' => account.id.to_s
             },
             'fromType' => 'Account',
-            'id' => payday_instance.id.to_s,
+            'id' => "payday_automation_#{payday_instance.id}",
             'includeFullAvailableAccountBalance' => true,
             'limitType' => 'automation_ach_credit',
             'memo' => nil,
@@ -189,6 +206,11 @@ RSpec.describe PaydayAutomationTransfer do
             'recurringTransfer' => nil,
             'retryableByUser' => false,
             'service' => 'sameday_transfers',
+            'source' => {
+              'id' => payday_instance.id.to_s,
+              'paycheckName' => paycheck.name
+            },
+            'sourceType' => 'PaydayInstance',
             'status' => 'pending',
             'to' => {
               'id' => account.id.to_s

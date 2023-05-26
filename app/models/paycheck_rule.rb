@@ -34,7 +34,31 @@ class PaycheckRule < ApplicationRecord
   scope :active,
         -> { joins(:paycheck).where(deleted_at: nil).merge(Paycheck.active) }
 
+  after_create :create_payday_instances
+
+  delegate :active?, to: :paycheck
+
   def deleted?
     deleted_at.present?
+  end
+
+  # this exists just to proxy to paycheck until we take on specific
+  # schedule management of a/b cycles
+  def next_schedule_date
+    paycheck.next_predicted_date
+  end
+
+  def schedule
+    paycheck.schedule_calc.list
+  end
+
+  def create_payday_instances
+    if paycheck.active?
+      PaydayInstances::Upserter.new(paycheck_rule: self).process
+    end
+  end
+
+  def amount_in_cents
+    disbursements.map { |d| d['amount_in_cents'] }.sum
   end
 end
