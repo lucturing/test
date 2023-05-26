@@ -680,7 +680,7 @@ class Account < ApplicationRecord
       end
 
     return unless msg.present?
-    Canary::Escalations::Slack.notify(msg, channel: :canary)
+    Canary::Escalations::Slack.notify(msg, channel: :cx)
   end
 
   def update_feature_adoption_level?
