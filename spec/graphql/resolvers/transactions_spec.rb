@@ -260,7 +260,7 @@ describe Resolvers::Transactions do
           r = subject.resolve(per_page: 5)
           expect(r.count).to eq 2
           expect(r.map(&:name)).to match_array(
-            ["Your Mom's House", 'Payday Rollup']
+            ["Your Mom's House", 'My Paycheck automation $20.00']
           )
         end
       end

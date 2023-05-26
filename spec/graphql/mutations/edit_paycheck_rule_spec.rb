@@ -11,14 +11,14 @@ describe Mutations::EditPaycheckRule do
       :paycheck_rule,
       paycheck: paycheck,
       disbursements: [
-        { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 9999_99 }
+        { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 999_99 }
       ]
     )
   end
   let(:goal) { create(:goal, account: account) }
   let(:updated_disbursements) do
     [
-      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 9999_99 },
+      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 999_99 },
       { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
     ]
   end
@@ -32,7 +32,7 @@ describe Mutations::EditPaycheckRule do
            {
              to_id: cp.id,
              to_type: 'Counterparty',
-             amount_in_cents: 9999_99
+             amount_in_cents: 999_99
            }.stringify_keys
          ]
       result =
@@ -114,7 +114,7 @@ describe Mutations::EditPaycheckRule do
                     {
                       toId: cp.id.to_s,
                       toType: 'Counterparty',
-                      amountInCents: 9999_99
+                      amountInCents: 999_99
                     },
                     { toId: goal.id.to_s, toType: 'Goal', amountInCents: 10_00 }
                   ].map(&:stringify_keys)

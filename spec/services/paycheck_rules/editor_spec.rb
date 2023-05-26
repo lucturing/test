@@ -10,14 +10,14 @@ RSpec.describe PaycheckRules::Editor do
       :paycheck_rule,
       paycheck: paycheck,
       disbursements: [
-        { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 9999_99 }
+        { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 999_99 }
       ]
     )
   end
   let(:goal) { create(:goal, account: account) }
   let(:updated_disbursements) do
     [
-      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 9999_99 },
+      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 999_99 },
       { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
     ]
   end
