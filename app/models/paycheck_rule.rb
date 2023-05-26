@@ -35,6 +35,7 @@ class PaycheckRule < ApplicationRecord
         -> { joins(:paycheck).where(deleted_at: nil).merge(Paycheck.active) }
 
   after_create :create_payday_instances
+  after_save :run_predictions, if: :should_run_predictions?
 
   delegate :active?, to: :paycheck
 
@@ -56,6 +57,15 @@ class PaycheckRule < ApplicationRecord
     if paycheck.active?
       PaydayInstances::Upserter.new(paycheck_rule: self).process
     end
+  end
+
+  def should_run_predictions?
+    saved_change_to_paycheck_cycle? || saved_change_to_disbursements? ||
+      saved_change_to_deleted_at?
+  end
+
+  def run_predictions
+    payday_instances.pending.unprocessed.each { |pi| pi.run_predictions }
   end
 
   def amount_in_cents

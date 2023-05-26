@@ -37,8 +37,10 @@ class PaydayInstance < ApplicationRecord
   belongs_to :tran, optional: true # a Tran that triggered processing
   has_many :transfers, as: :source
   has_many :trans, through: :transfers
+  has_one :prediction_item, as: :source, dependent: :destroy
 
   before_validation :store_paycheck_ref
+  after_save :run_predictions, if: :should_run_predictions?
 
   scope :unprocessed, -> { where(processed_at: nil) }
   scope :upcoming, -> { unprocessed.where('process_on >= ?', Date.today) }
@@ -76,5 +78,14 @@ class PaydayInstance < ApplicationRecord
 
   def processed_amount_in_cents
     results.map { |d| d['amount_in_cents'] }.sum if results.is_a?(Array)
+  end
+
+  def should_run_predictions?
+    saved_change_to_disbursements? || saved_change_to_status? ||
+      saved_change_to_processed_at? || saved_change_to_process_on?
+  end
+
+  def run_predictions
+    Predictive::PaydayInstance.new(payday: self).process
   end
 end

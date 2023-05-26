@@ -8,6 +8,7 @@
 #  display_date       :date             not null
 #  expire_on          :date
 #  expired_at         :datetime
+#  idempotency_key    :string
 #  name               :string           not null
 #  occurred_at        :date             not null
 #  zeta_ownership     :boolean          default(FALSE)
@@ -24,7 +25,6 @@
 #
 # Indexes
 #
-#  dupe_check                                        (prediction_item_id,occurred_at,account_id) UNIQUE
 #  index_possible_trans_on_account_id                (account_id)
 #  index_possible_trans_on_bill_payment_id           (bill_payment_id)
 #  index_possible_trans_on_category_id               (category_id)
@@ -32,6 +32,7 @@
 #  index_possible_trans_on_display_date              (display_date)
 #  index_possible_trans_on_expire_on_and_expired_at  (expire_on,expired_at)
 #  index_possible_trans_on_expired_at                (expired_at)
+#  index_possible_trans_on_idempotency_key           (idempotency_key) UNIQUE
 #  index_possible_trans_on_occurred_at               (occurred_at)
 #  index_possible_trans_on_prediction_item_id        (prediction_item_id)
 #  index_possible_trans_on_subaccount_id             (subaccount_id)
@@ -55,6 +56,7 @@ class PossibleTran < ApplicationRecord
   belongs_to :owner, class_name: 'User', optional: true
 
   before_save :ensure_display_date
+  before_save :ensure_idempotency_key
   before_create :ensure_category
   before_save :ensure_category
 
@@ -75,6 +77,26 @@ class PossibleTran < ApplicationRecord
 
   def ensure_display_date
     self.display_date = occurred_at
+  end
+
+  def ensure_idempotency_key
+    if self.idempotency_key.blank?
+      to = prediction_item.source.try(:to)
+      self.idempotency_key =
+        if to.present?
+          [
+            prediction_item_id,
+            occurred_at.to_date.to_fs(:db),
+            account_id,
+            to.class.name,
+            to.id
+          ].join('.')
+        else
+          [prediction_item_id, occurred_at.to_date.to_fs(:db), account_id].join(
+            '.'
+          )
+        end
+    end
   end
 
   def primary_user
@@ -164,6 +186,8 @@ class PossibleTran < ApplicationRecord
       'Goal'
     elsif subaccount.present?
       subaccount.type
+    elsif prediction_item.source.is_a?(PaydayInstance)
+      'PaydayInstance'
     else
       prediction_item.code == 'paycheck' ? 'DirectDeposit' : 'Transaction'
     end

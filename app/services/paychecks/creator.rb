@@ -77,6 +77,26 @@ module Paychecks
       end
 
       recurring_item_stream.promote!(result: paycheck)
+      if errors.empty? && paycheck.persisted? &&
+           data.paycheck_id_to_replace.present?
+        old_paycheck =
+          account.paychecks.find_by(id: data.paycheck_id_to_replace)
+        if old_paycheck.present?
+          Paychecks::Destroyer.new(paycheck: old_paycheck, editor: creator)
+            .process
+        else
+          ErrorLog.create(
+            message: 'Could not find paycheck to replace',
+            location: "#{self.class.name}#process",
+            source: account,
+            data: {
+              paycheck_id_to_replace: data.paycheck_id_to_replace,
+              account_id: account.id,
+              new_paycheck_id: paycheck.id
+            }
+          )
+        end
+      end
 
       paycheck.persisted?
     end
