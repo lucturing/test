@@ -20,7 +20,7 @@ module Users
       @first_name = first_name&.strip&.remove_smart_quotes
       @last_name = last_name&.strip&.remove_smart_quotes
       @legal_first_name = legal_first_name&.strip&.remove_smart_quotes
-      @email = email&.strip&.presence
+      @email = email&.strip&.downcase&.presence
       @phone_number = phone_number&.gsub(/\D+/, '')&.presence
       @errors = []
     end
@@ -83,7 +83,7 @@ module Users
     end
 
     def validate_email
-      return if email.nil? || user.email == email
+      return if email.nil? || user.email.downcase == email
 
       email_validator = Users::EmailValidator.new(email)
       if email_validator.invalid?
@@ -92,11 +92,11 @@ module Users
         }
       end
 
-      if User.where(email: email).where.not(id: user.id).exists?
+      if User.where('lower(email) = ?', email).where.not(id: user.id).exists?
         errors << { email: 'That email address is already in use.' }
       end
 
-      if Invitation.unclaimed.where(email: email).exists?
+      if Invitation.unclaimed.where('lower(email) = ?', email).exists?
         errors << { email: 'An invitation for that email already exists.' }
       end
     end
