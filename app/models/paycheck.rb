@@ -108,7 +108,8 @@ class Paycheck < ApplicationRecord
     return unless active?
     saved_change_to_activated_at? || saved_change_to_amount_in_cents? ||
       saved_change_to_day_one? || saved_change_to_day_two? ||
-      saved_change_to_name?
+      saved_change_to_name? || saved_change_to_deleted_at? ||
+      saved_change_to_recurring_item_stream_id?
   end
 
   def run_predictions
