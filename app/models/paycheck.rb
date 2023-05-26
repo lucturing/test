@@ -50,6 +50,7 @@ class Paycheck < ApplicationRecord
 
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
   after_save :handle_payday_instances, if: :saved_change_to_activated_at?
+  after_save :run_predictions, if: :should_run_predictions?
 
   validates :name, :frequency, :day_one, :creator_id, presence: true
 
@@ -101,5 +102,17 @@ class Paycheck < ApplicationRecord
           starts_on: starts_on
         )
     )
+  end
+
+  def should_run_predictions?
+    return unless active?
+    saved_change_to_activated_at? || saved_change_to_amount_in_cents? ||
+      saved_change_to_day_one? || saved_change_to_day_two? ||
+      saved_change_to_name? || saved_change_to_deleted_at? ||
+      saved_change_to_recurring_item_stream_id?
+  end
+
+  def run_predictions
+    payday_instances.pending.unprocessed.each(&:run_predictions)
   end
 end

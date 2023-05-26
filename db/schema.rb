@@ -1919,6 +1919,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_05_25_171939) do
     t.integer "owner_id"
     t.boolean "zeta_ownership", default: false
     t.date "expire_on"
+    t.string "idempotency_key"
     t.index ["account_id"], name: "index_possible_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_possible_trans_on_category_id"
@@ -1926,8 +1927,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_05_25_171939) do
     t.index ["display_date"], name: "index_possible_trans_on_display_date"
     t.index ["expire_on", "expired_at"], name: "index_possible_trans_on_expire_on_and_expired_at"
     t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
+    t.index ["idempotency_key"], name: "index_possible_trans_on_idempotency_key", unique: true
     t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"
-    t.index ["prediction_item_id", "occurred_at", "account_id"], name: "dupe_check", unique: true
     t.index ["prediction_item_id"], name: "index_possible_trans_on_prediction_item_id"
     t.index ["subaccount_id"], name: "index_possible_trans_on_subaccount_id"
     t.index ["transfer_id"], name: "index_possible_trans_on_transfer_id"

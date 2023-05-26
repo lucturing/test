@@ -39,6 +39,24 @@ describe Mutations::CreatePaycheckWithRule do
         expect(subject.resolve(**params)).to have_attributes(errors: [])
       end
     end
+
+    context 'replacing an existing paycheck' do
+      let!(:existing_paycheck) do
+        create(:paycheck, account: account, name: 'Old Paycheck')
+      end
+
+      it 'creates a new paycheck and deletes the old one' do
+        expect {
+          subject.resolve(
+            **params,
+            paycheck_id_to_replace: existing_paycheck.id
+          )
+        }.to change(Paycheck, :count).by(1)
+        expect(Paycheck.last.name).to eq('Cache Money')
+        expect(Paycheck.last.deleted_at).to be_nil
+        expect(existing_paycheck.reload.deleted_at).not_to be_nil
+      end
+    end
   end
 
   describe 'integration' do

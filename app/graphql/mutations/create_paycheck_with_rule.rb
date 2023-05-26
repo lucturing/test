@@ -41,6 +41,11 @@ module Mutations
              required: false,
              description:
                'The ID recurring item stream that spawned this paycheck'
+    argument :paycheck_id_to_replace,
+             ID,
+             required: false,
+             description:
+               'The ID of an existing paycheck that this one will replace'
 
     argument :disbursements,
              [Types::Input::DisbursementInputType],
