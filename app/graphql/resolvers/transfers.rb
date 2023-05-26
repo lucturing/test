@@ -57,17 +57,12 @@ module Resolvers
           base
         end
 
-      # Concatenate w/automation rollups (payday instances)
-      # TODO: Check status of payday instance for cancellation
-      paydays = PaydayInstance.where('process_on >= ?', Date.current) || []
-
       transfers =
         if exclude_book
           base.select { |transfer| !transfer.internal_book? }
         else
           base
         end
-      transfers + paydays.map { |payday| PaydayAutomationTransfer.new(payday) }
     end
   end
 end

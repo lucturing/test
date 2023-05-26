@@ -316,6 +316,8 @@ RSpec.describe Maintenance::Tasks do
       expect(Limits::RevertOverrideJob).to receive(:perform_later)
       expect(Referrals::PayoutJob).to receive(:perform_later)
       expect(Referrals::ExpirationJob).to receive(:perform_later)
+      expect(PaydayInstances::ExpiryJob).to receive(:perform_later)
+      expect(PaydayInstances::UpserterJob).to receive(:perform_later)
 
       %w[
         check_deposits.stalled_checker

@@ -78,6 +78,19 @@ module Transactions
       )
     end
 
+    def process_payday_rules
+      transactions
+        .select(&:direct_deposit)
+        .map do |deposit|
+          PaydayInstances::ProcessingQualifier
+            .new(tx: deposit.reload)
+            .matching_instances
+            .map do |payday|
+              payday.process(tran: deposit) # async by default
+            end
+        end
+    end
+
     def transfer_detected?(tx)
       tx.transfer_id.present? && tx.category_editor_id.nil? ||
         (tx.original_name || tx.name).downcase.include?(TRANSFER_NAME) ||

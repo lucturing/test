@@ -177,6 +177,8 @@ module Maintenance
       Referrals::PayoutJob.perform_later
       Referrals::ExpirationJob.perform_later
 
+      PaydayInstances::ExpiryJob.perform_later
+      PaydayInstances::UpserterJob.perform_later
       canary_daily
       true
     end

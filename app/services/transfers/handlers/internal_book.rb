@@ -34,10 +34,7 @@ module Transfers
         tx = create_from_tran
 
         if disbursements.present?
-          tx_as_credit = tx.dup
-          tx_as_credit.amount_in_cents = tx_as_credit.amount_in_cents.abs
-
-          Transfers::Disbursers::General.new(tx: tx_as_credit).process
+          Transfers::Disbursers::General.new(tx: tx).process
         else
           create_to_tran
           credit_to_subaccount if to.is_a?(Subaccount)

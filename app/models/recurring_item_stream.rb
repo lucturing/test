@@ -45,15 +45,24 @@ class RecurringItemStream < ApplicationRecord
   has_one :prediction_item, as: :source
   has_many :possible_trans, through: :prediction_item
   has_many :trans
+  has_many :paychecks
   validates_presence_of :source_id, :source_type, :merchant_name, :description
 
   scope :not_archived, -> { where(archived_at: nil) }
   scope :not_promoted, -> { where(promoted_at: nil) }
   scope :active, -> { where(is_active: true) }
-  scope :bills, -> { where(flow: 'bill') }
-  scope :paychecks, -> { where(flow: 'paycheck') }
+  scope :bill_suggestions, -> { where(flow: 'bill') }
+  scope :paycheck_suggestions, -> { where(flow: 'paycheck') }
 
   after_create :run_predictions
+
+  def bill?
+    flow == 'bill'
+  end
+
+  def paycheck?
+    flow == 'paycheck'
+  end
 
   def archive!
     update(archived_at: Time.current) unless archived_at

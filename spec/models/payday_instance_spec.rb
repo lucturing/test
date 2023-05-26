@@ -12,11 +12,14 @@
 #  updated_at       :datetime         not null
 #  paycheck_id      :bigint           not null
 #  paycheck_rule_id :bigint           not null
+#  tran_id          :integer
 #
 # Indexes
 #
-#  index_payday_instances_on_paycheck_id       (paycheck_id)
-#  index_payday_instances_on_paycheck_rule_id  (paycheck_rule_id)
+#  index_payday_instances_on_paycheck_id                      (paycheck_id)
+#  index_payday_instances_on_paycheck_rule_id                 (paycheck_rule_id)
+#  index_payday_instances_on_paycheck_rule_id_and_process_on  (paycheck_rule_id,process_on) UNIQUE
+#  index_payday_instances_on_tran_id                          (tran_id)
 #
 # Foreign Keys
 #

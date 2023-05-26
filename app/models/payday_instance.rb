@@ -12,11 +12,14 @@
 #  updated_at       :datetime         not null
 #  paycheck_id      :bigint           not null
 #  paycheck_rule_id :bigint           not null
+#  tran_id          :integer
 #
 # Indexes
 #
-#  index_payday_instances_on_paycheck_id       (paycheck_id)
-#  index_payday_instances_on_paycheck_rule_id  (paycheck_rule_id)
+#  index_payday_instances_on_paycheck_id                      (paycheck_id)
+#  index_payday_instances_on_paycheck_rule_id                 (paycheck_rule_id)
+#  index_payday_instances_on_paycheck_rule_id_and_process_on  (paycheck_rule_id,process_on) UNIQUE
+#  index_payday_instances_on_tran_id                          (tran_id)
 #
 # Foreign Keys
 #
@@ -24,10 +27,54 @@
 #  fk_rails_...  (paycheck_rule_id => paycheck_rules.id)
 #
 class PaydayInstance < ApplicationRecord
+  PENDING = 'pending'
+  CANCELED = 'canceled'
+  EXPIRED = 'expired'
+  SENT = 'sent'
+
   belongs_to :paycheck
   belongs_to :paycheck_rule
+  belongs_to :tran, optional: true # a Tran that triggered processing
+  has_many :transfers, as: :source
+  has_many :trans, through: :transfers
+
+  before_validation :store_paycheck_ref
+
+  scope :unprocessed, -> { where(processed_at: nil) }
+  scope :upcoming, -> { unprocessed.where('process_on >= ?', Date.today) }
+  scope :not_canceled, -> { where.not(status: CANCELED) }
+
+  enum status: {
+         pending: PENDING,
+         canceled: CANCELED,
+         expired: EXPIRED,
+         sent: SENT
+       }
+
+  delegate :frequency, to: :paycheck
+
+  def store_paycheck_ref
+    self.paycheck = paycheck_rule.paycheck unless paycheck
+  end
+
+  def process(async: true, tx: nil)
+    update(tran: tx) if tx
+    if async
+      PaydayInstances::ProcessorJob.perform_later(id: id)
+    else
+      PaydayInstances::Processor.new(payday_instance: self).process
+    end
+  end
+
+  def amount_in_cents
+    processable_disbursements.map { |d| d['amount_in_cents'] }.sum
+  end
 
   def processable_disbursements
     disbursements.presence || paycheck_rule.disbursements
+  end
+
+  def processed_amount_in_cents
+    results.map { |d| d['amount_in_cents'] }.sum if results.is_a?(Array)
   end
 end

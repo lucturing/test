@@ -97,5 +97,11 @@ module Types
 
     field :owner_avatar_url, String, null: true, method: :owner_avatar_url
     field :owner, Types::UserType, null: true, method: :owner
+    field :source, Types::Union::TransferSource, null: true
+    def source
+      return nil unless @object.source_type == 'PaydayInstance'
+      @object.source
+    end
+    field :source_type, String, null: true
   end
 end

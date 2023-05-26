@@ -29,6 +29,32 @@ module Resolvers
           .where(context: 'transfer')
           .order(process_on: :desc)
           .paginate(page: page, per_page: per_page)
+
+      # Substitute transfers that have a PaydayInstance as a source with a PaydayAutomationTransfer
+      xfers =
+        base.map do |xfer|
+          if xfer.source_type == 'PaydayInstance'
+            PaydayAutomationTransfer.new(xfer.source)
+          else
+            xfer
+          end
+        end
+
+      paydays =
+        ::PaydayInstance
+          .where('process_on >= ?', Date.current)
+          .joins(:paycheck)
+          .where(paychecks: { account_id: account.id })
+          .merge(::Paycheck.active.not_deleted) || []
+
+      unprocessed_paydays =
+        if filter == 'scheduled'
+          paydays.upcoming
+        else
+          ::PaydayInstance.none
+        end.map { |payday| PaydayAutomationTransfer.new(payday) }
+
+      xfers + unprocessed_paydays
     end
   end
 end

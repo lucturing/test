@@ -54,6 +54,7 @@ class Types::QueryType < Types::BaseObject
   field :partner_offers, resolver: Resolvers::PartnerOffers, null: true
   field :paycheck, resolver: Resolvers::Paycheck, null: true
   field :paychecks, resolver: Resolvers::Paychecks, null: true
+  field :payday_instance, resolver: Resolvers::PaydayInstance, null: true
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
   field :paycheck_suggestions,
         resolver: Resolvers::PaycheckSuggestions,

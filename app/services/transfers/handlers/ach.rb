@@ -163,7 +163,12 @@ module Transfers
           counterparty_id: counterparty_token,
           direction: transfer.direction,
           sec_code: Transfer::DEFAULT_SEC_CODE,
-          service: service
+          service:
+            if service == Transfer::ON_DEMAND_SERVICE
+              Transfer::SAMEDAY_SERVICE
+            else
+              service
+            end
         }
       end
 

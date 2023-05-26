@@ -28,34 +28,6 @@ describe Resolvers::Transfers do
       amount_in_cents: 5_000
     )
   end
-  let(:paycheck) { create(:paycheck, creator: user) }
-  let(:automation_disbursements) do
-    [
-      {
-        'amount_in_cents' => 10_00,
-        'to_id' => cp.id,
-        'to_type' => 'Counterparty'
-      },
-      { 'amount_in_cents' => 5_00, 'to_id' => goal.id, 'to_type' => 'Goal' }
-    ]
-  end
-  let!(:payday_instance) do
-    create(
-      :payday_instance,
-      process_on: Date.current,
-      status: 'pending',
-      paycheck_rule:
-        create(
-          :paycheck_rule,
-          paycheck: paycheck,
-          disbursements: automation_disbursements
-        ),
-      paycheck: paycheck
-    )
-  end
-
-  let(:expected_payday_rollup) { PaydayAutomationTransfer.new(payday_instance) }
-
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -74,7 +46,7 @@ describe Resolvers::Transfers do
       it 'returns all returns transfers the user can see for include_all' do
         expect(
           subject.resolve(account_id: account.id, include_all: true)
-        ).to contain_exactly(xfer, book_xfer, expected_payday_rollup)
+        ).to contain_exactly(xfer, book_xfer)
       end
     end
   end
@@ -112,6 +84,7 @@ describe Resolvers::Transfers do
               }
             }
             frequency
+            zetaContext
             amountInCents
             eligibleForRetry
             billPayment {
@@ -130,6 +103,7 @@ describe Resolvers::Transfers do
         match_array(
           [
             {
+              'zetaContext' => 'transfer',
               'id' => xfer.id.to_s,
               'creator' => {
                 'id' => xfer.creator_id.to_s
@@ -148,6 +122,7 @@ describe Resolvers::Transfers do
               }
             },
             {
+              'zetaContext' => 'transfer',
               'id' => book_xfer.id.to_s,
               'creator' => {
                 'id' => xfer.creator_id.to_s
@@ -160,22 +135,6 @@ describe Resolvers::Transfers do
               },
               'frequency' => 'onetime',
               'amountInCents' => book_xfer.amount_in_cents,
-              'eligibleForRetry' => false,
-              'billPayment' => nil
-            },
-            {
-              'id' => payday_instance.id.to_s,
-              'creator' => {
-                'id' => paycheck.creator.id.to_s
-              },
-              'from' => {
-                'id' => paycheck.account.id.to_s
-              },
-              'to' => {
-                'id' => paycheck.account.id.to_s
-              },
-              'frequency' => 'semi_monthly',
-              'amountInCents' => 1500,
               'eligibleForRetry' => false,
               'billPayment' => nil
             }

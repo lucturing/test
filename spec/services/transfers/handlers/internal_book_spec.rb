@@ -293,14 +293,10 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
       let_it_be(:disbursement_uno) do
         tx.transfer.disbursements.create(
           creator: user,
-          effects: [{ to_id: to_goal_uno.id, amount_in_cents: 50_00 }]
-        )
-      end
-
-      let_it_be(:disbursement_dos) do
-        tx.transfer.disbursements.create(
-          creator: user,
-          effects: [{ to_id: to_goal_dos.id, amount_in_cents: 50_00 }]
+          effects: [
+            { to_id: to_goal_uno.id, to_type: 'Goal', amount_in_cents: 50_00 },
+            { to_id: to_goal_dos.id, to_type: 'Goal', amount_in_cents: 50_00 }
+          ]
         )
       end
 
@@ -312,13 +308,10 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
 
       it 'calls Transfers::Disbursers::General to handle the disbursements' do
         tx = subject.create_from_tran
-        tx.amount_in_cents = tx.amount_in_cents.abs
-        expect(subject.from_tx).to receive(:dup).and_return tx
-
         expect(Transfers::Disbursers::General).to receive(:new)
-          .with(tx: tx)
+          .with(tx: subject.from_tx)
           .and_call_original
-        subject.process
+        expect { subject.process }.to change(Tran, :count).by(2)
       end
     end
   end

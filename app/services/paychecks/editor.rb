@@ -39,7 +39,7 @@ module Paychecks
         end
       elsif data.active == false
         paycheck.update(activated_at: nil)
-        SystemLog.create(object: paycheck, event: 'paycheck_deactivated')
+        SystemLog.create(source: paycheck, event: 'paycheck_deactivated')
       end
       paycheck
     end

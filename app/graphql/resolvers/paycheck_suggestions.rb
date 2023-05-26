@@ -11,7 +11,7 @@ module Resolvers
       return [] unless team.present?
 
       RecurringItemStream
-        .paychecks
+        .paycheck_suggestions
         .where(source: team.accounts.open)
         .not_promoted
         .not_archived

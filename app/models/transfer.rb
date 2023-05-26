@@ -245,6 +245,10 @@ class Transfer < ApplicationRecord
     source&.is_a?(BillPayment)
   end
 
+  def from_payday_instance?
+    source&.is_a?(PaydayInstance)
+  end
+
   def valid_provider?
     provider.in?(PROVIDERS)
   end
@@ -435,6 +439,7 @@ class Transfer < ApplicationRecord
     return false if from_internal_adjustment?
     return false unless completion_estimate
     return false if internal_book? && process_now
+    return false if service == ON_DEMAND_SERVICE
     true
   end
 

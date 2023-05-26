@@ -49,6 +49,7 @@ class Paycheck < ApplicationRecord
   scope :active, -> { where.not(activated_at: nil) }
 
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
+  after_save :handle_payday_instances, if: :saved_change_to_activated_at?
 
   validates :name, :frequency, :day_one, :creator_id, presence: true
 
@@ -66,11 +67,23 @@ class Paycheck < ApplicationRecord
     deleted_at.present?
   end
 
+  def active?
+    !deleted? && activated_at.present?
+  end
+
   def ensure_rules_are_deleted
     return unless deleted?
 
     paycheck_rules.active.map do |rule|
       PaycheckRules::Destroyer.new(paycheck_rule: rule, editor: deleter).process
+    end
+  end
+
+  def handle_payday_instances
+    if active?
+      paycheck_rules.map(&:create_payday_instances)
+    elsif !deleted? && !active?
+      payday_instances.upcoming.update_all(status: PaydayInstance::CANCELED)
     end
   end
 

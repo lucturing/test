@@ -3,6 +3,7 @@
 # Table name: external_api_logs
 #
 #  id             :bigint           not null, primary key
+#  code           :string
 #  response_data  :jsonb
 #  service        :string
 #  source_type    :string

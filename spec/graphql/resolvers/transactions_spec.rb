@@ -219,6 +219,51 @@ describe Resolvers::Transactions do
           ).to eq([older_txs[1].id])
         end
       end
+
+      context 'with a payday instance rollup' do
+        let(:account) { create(:account, :with_limits) }
+        let(:user) { account.users.first }
+        let(:paycheck) { create(:paycheck, account: account) }
+        let(:goal) { create(:goal, account: account) }
+        let(:disbursements) do
+          [
+            { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 },
+            { to_id: goal.id, to_type: 'Goal', amount_in_cents: 8_00 }
+          ]
+        end
+        let!(:paycheck_rule) do
+          create(
+            :paycheck_rule,
+            paycheck: paycheck,
+            disbursements: disbursements
+          )
+        end
+        let!(:payday_instance) { paycheck_rule.payday_instances.last }
+        let!(:posted) do
+          create(
+            :posted_tran,
+            account: account,
+            owner: user,
+            name: "Your Mom's House"
+          )
+        end
+        before do
+          allow_any_instance_of(Account).to receive(:raw_balance_data)
+            .and_return(
+            OpenStruct.new(available_balance: 200_00, current_balance: 200_00)
+          )
+          payday_instance.process(async: false)
+          expect(payday_instance.trans.count).to eq 3
+        end
+
+        it 'returns the rollup with expected values' do
+          r = subject.resolve(per_page: 5)
+          expect(r.count).to eq 2
+          expect(r.map(&:name)).to match_array(
+            ["Your Mom's House", 'Payday Rollup']
+          )
+        end
+      end
     end
   end
 

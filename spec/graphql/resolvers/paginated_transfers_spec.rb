@@ -30,6 +30,46 @@ describe Resolvers::PaginatedTransfers do
     )
   end
 
+  let(:paycheck) do
+    create(
+      :paycheck,
+      activated_at: Time.current,
+      day_one: Date.current.day,
+      frequency: 'monthly',
+      creator: user,
+      owner: user,
+      account: account
+    )
+  end
+
+  let!(:paycheck_rule) do
+    create(
+      :paycheck_rule,
+      paycheck: paycheck,
+      disbursements: [
+        {
+          'amount_in_cents' => 10_00,
+          'to_id' => cp.id,
+          'to_type' => 'Counterparty'
+        }
+      ]
+    )
+  end
+
+  let!(:historical_payday) do
+    create(
+      :payday_instance,
+      :historical,
+      account: account,
+      paycheck: paycheck,
+      paycheck_rule: paycheck_rule
+    )
+  end
+
+  let(:expected_payday_rollup) do
+    PaydayAutomationTransfer.new(paycheck.payday_instances.first)
+  end
+
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -59,7 +99,7 @@ describe Resolvers::PaginatedTransfers do
               obj_type: 'Account',
               filter: 'scheduled'
             )
-          ).to eq [xfer]
+          ).to eq [xfer, expected_payday_rollup]
         end
       end
 
@@ -95,7 +135,11 @@ describe Resolvers::PaginatedTransfers do
               obj_type: 'Account',
               filter: 'historical'
             )
-          ).to eq [canceled_xfer, xfer]
+          ).to contain_exactly(
+            canceled_xfer,
+            xfer,
+            PaydayAutomationTransfer.new(historical_payday)
+          )
         end
       end
     end
@@ -173,6 +217,23 @@ describe Resolvers::PaginatedTransfers do
                 'frequency' => 'onetime',
                 'eligibleForRetry' => false,
                 'billPayment' => nil
+              },
+              {
+                'amountInCents' => 1000,
+                'billPayment' => nil,
+                'creator' => {
+                  'id' => user.id.to_s
+                },
+                'eligibleForRetry' => false,
+                'frequency' => 'monthly',
+                'from' => {
+                  'id' => account.id.to_s
+                },
+                'id' =>
+                  "payday_automation_#{paycheck.payday_instances.first.id}",
+                'to' => {
+                  'id' => account.id.to_s
+                }
               }
             ]
           )
