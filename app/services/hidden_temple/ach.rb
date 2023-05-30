@@ -26,7 +26,18 @@ module HiddenTemple
           d[:process_now] = true
         end
 
-        client.post(resource: 'aches', data: d)
+        client.post(
+          resource: 'aches',
+          data: params.merge(external_id: transfer.tp_id)
+        )
+
+        # auto mark ACH pulls as sent in TP, dont wait for their batch
+        if transfer.direction == 'debit'
+          transfer.vault_client.ach_api.simulate(
+            id: transfer.tp_id,
+            type: 'ach.processing_sent'
+          )
+        end
       else
         true
       end
