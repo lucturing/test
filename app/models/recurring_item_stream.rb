@@ -73,7 +73,9 @@ class RecurringItemStream < ApplicationRecord
   end
 
   def promote!(result:)
-    update(promoted_at: Time.current, result: result)
+    update(promoted_at: Time.current, result: result).tap do |success|
+      possible_trans.not_expired.update_all(expired_at: Time.current) if success
+    end
   end
 
   def unpromote!

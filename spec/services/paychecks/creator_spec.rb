@@ -4,7 +4,21 @@ RSpec.describe Paychecks::Creator do
   let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
   let(:stream) do
-    create(:recurring_item_stream, source: account, flow: 'paycheck')
+    create(
+      :recurring_item_stream,
+      source: account,
+      flow: RecurringItemStreams::Paychecks::FLOW,
+      prediction_item: create(:prediction_item)
+    )
+  end
+  let!(:possible_trans) do
+    create_list(
+      :possible_tran,
+      1,
+      prediction_item: stream.prediction_item,
+      generate_prediction_item: false,
+      account: account
+    )
   end
 
   subject { described_class.new(data: data, creator: user) }
@@ -31,6 +45,14 @@ RSpec.describe Paychecks::Creator do
           data.except(:recurring_stream_id)
         )
         expect(subject.paycheck.recurring_item_stream).to eq(stream)
+      end
+
+      it 'promotes the recurring stream' do
+        expect(stream.prediction_item.possible_trans.not_expired.count).to eq(1)
+        expect { subject.process }.to change { stream.reload.promoted_at? }
+          .from(false)
+          .to(true)
+        expect(stream.prediction_item.possible_trans.not_expired.count).to eq(0)
       end
     end
 
