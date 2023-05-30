@@ -39,7 +39,7 @@ RSpec.describe Activity::Waitlists::Enrolled do
       let(:meta) do
         {
           'waitlist_signup_id' => waitlist_signup.id,
-          :grouping => 'waitlists',
+          :grouping => 'zetaplus',
           :team_id => team.id,
           :waitlist => 'automation_plus'
         }
@@ -68,7 +68,7 @@ RSpec.describe Activity::Waitlists::Enrolled do
         priority: 'high',
         meta: {
           'waitlist_signup_id' => waitlist_signup.id,
-          :grouping => 'waitlists',
+          :grouping => 'zetaplus',
           :team_id => team.id,
           :waitlist => 'automation_plus',
           :alert_id => 123

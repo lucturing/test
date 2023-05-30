@@ -15,7 +15,7 @@ module Activity
 
         deliverable_meta =
           meta.merge(
-            grouping: 'waitlists',
+            grouping: 'zetaplus',
             team_id: waitlist_signup.member_id,
             waitlist: waitlist_signup.waitlist.name
           )
