@@ -29,7 +29,10 @@ class ErrorLog < ApplicationRecord
     if escalation == SRE_ESCALATION
       Canary::Escalations::Sre.notify(message, data)
     else
-      SlackNotifier.send(message, eng: true)
+      Canary::Escalations::Slack.notify(
+        "#{message} : Log ##{id}",
+        channel: :eng
+      )
     end
   rescue StandardError
     true
