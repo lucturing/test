@@ -8,10 +8,10 @@ module Predictive
     end
 
     def process
-      if response.should_archive
+      if response.should_archive && response.frequency == nil
         feedback.prediction_item.resolve(
           resolver: response.user,
-          resolution: 'flagged as incorrect'
+          resolution: 'flagged do not predict'
         )
       end
     end
