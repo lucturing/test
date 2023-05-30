@@ -96,9 +96,9 @@ module Namers
           end
         elsif external_book?
           if credit?
-            "from an external account (***#{from_account.mask})"
+            "from an external account (***#{from_account&.mask})"
           else
-            "to an external account (***#{to_account.mask})"
+            "to an external account (***#{to_account&.mask})"
           end
         else
           "from #{from_name} to #{to_name}"
