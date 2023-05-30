@@ -140,6 +140,10 @@ class PossibleTran < ApplicationRecord
       transfer&.recurring_transfer&.frequency
     elsif prediction_item.code == 'paycheck'
       prediction_item.source.frequency
+    elsif prediction_item.source.is_a?(PaydayInstance)
+      prediction_item.source.paycheck&.frequency
+    else
+      nil
     end
   end
 

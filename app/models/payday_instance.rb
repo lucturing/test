@@ -38,6 +38,7 @@ class PaydayInstance < ApplicationRecord
   has_many :transfers, as: :source
   has_many :trans, through: :transfers
   has_one :prediction_item, as: :source, dependent: :destroy
+  has_many :possible_trans, through: :prediction_item
 
   before_validation :store_paycheck_ref
   after_save :run_predictions, if: :should_run_predictions?

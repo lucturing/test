@@ -27,6 +27,17 @@ describe Resolvers::OverviewComingUp do
       amount_in_cents: 5_000
     ).reload
   end
+  let(:paycheck) { create(:paycheck, account: account, creator: user) }
+  let!(:paycheck_rule) do
+    create(
+      :paycheck_rule,
+      paycheck: paycheck,
+      disbursements: [
+        { to_id: goal.id, to_type: 'Goal', amount_in_cents: 5_000 }
+      ]
+    )
+  end
+  let!(:payday) { paycheck_rule.payday_instances.last }
 
   let(:context) { { current_user: user } }
 
@@ -59,10 +70,12 @@ describe Resolvers::OverviewComingUp do
               transfers: [],
               possible_transactions: [
                 xfer.prediction_items.first.possible_trans.first,
-                book_xfer.prediction_items.first.possible_trans.first
+                book_xfer.prediction_items.first.possible_trans.first,
+                payday.possible_trans.first
               ],
               errors: []
             )
+
           expect(response.transfers).to match_array expected.transfers
           expect(response.possible_transactions).to match_array expected
                         .possible_transactions
@@ -79,7 +92,8 @@ describe Resolvers::OverviewComingUp do
               transfers: [],
               possible_transactions: [
                 xfer.prediction_items.first.possible_trans.first,
-                book_xfer.prediction_items.first.possible_trans.first
+                book_xfer.prediction_items.first.possible_trans.first,
+                payday.possible_trans.first
               ],
               errors: []
             )
@@ -155,6 +169,7 @@ describe Resolvers::OverviewComingUp do
             id
             possibleTransactions {
               id
+              recurringTransferFrequency
             }
           }
         }
@@ -165,12 +180,23 @@ describe Resolvers::OverviewComingUp do
     end
 
     it 'should return the expected response' do
+      puts response.errors unless response.errors.blank?
       xfer_pt = xfer.prediction_items.first.possible_trans.first
-      expected_one = { 'id' => xfer_pt.id.to_s }
+      expected_one = {
+        'id' => xfer_pt.id.to_s,
+        'recurringTransferFrequency' => nil
+      }
 
       book_xfer_pt = book_xfer.prediction_items.first.possible_trans.first
-      expected_three = { 'id' => book_xfer_pt.id.to_s }
-      expected = [expected_one, expected_three]
+      expected_three = {
+        'id' => book_xfer_pt.id.to_s,
+        'recurringTransferFrequency' => nil
+      }
+      expected_four = {
+        'id' => payday.possible_trans.first.id.to_s,
+        'recurringTransferFrequency' => paycheck.frequency
+      }
+      expected = [expected_one, expected_three, expected_four]
       possible = response.data['overviewComingUp']['possibleTransactions']
 
       expect(possible).to match_array expected
