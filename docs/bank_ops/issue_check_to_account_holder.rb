@@ -1,8 +1,7 @@
-#account_id = 2800
-user_id = 1655
-user = User.find(user_id)
+account_id = 13_050
+a = Account.find(account_id)
+user = a.users.first
 
-a = user.accounts.last
 was_locked = a.tp_data.locked
 # Check recipient permissions
 raise Exception.new('that user doesnt belong to this account') unless user
@@ -77,10 +76,8 @@ if was_locked
   Accounts::Locker
     .new(account: a)
     .request_bank_lock(reason: 'identity_of_customer_being_investigated')
-end
-
-while !a.tp_data(force_refresh: true).locked
-  puts 'Checking balance
-  '
-  sleep(1)
+  while !a.tp_data(force_refresh: true).locked
+    puts 'Checking relock'
+    sleep(1)
+  end
 end
