@@ -172,6 +172,7 @@ class User < ApplicationRecord
   has_many :tax_filings
   has_many :paychecks, through: :accounts
   has_many :paycheck_rules, through: :paychecks
+  has_many :payday_instances, through: :paycheck_rules
   has_many :subaccount_user_preferences
 
   after_create :log_creation

@@ -1,0 +1,22 @@
+container
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/Holiday.png"}
+      spacer{size="32"}
+
+      p Hi #{@user.first_name},
+
+      p 
+        | Your #{@payday_instance.process_on.to_fs(:month_and_day)} #{@paycheck.name} automation 
+        | didn't process because we didn't detect a #{cents_to_dollars_string(@payday_instance.amount_in_cents)} 
+        | #{@stream_name} paycheck. We'll keep trying to process your automation for two more days.
+
+
+      p Need help or have questions? Reply to this email or message your Concierge in-app.
+      
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Automation"}
+      spacer{size="16"}
+
+      p Cheers,
+      p Zeta Concierge

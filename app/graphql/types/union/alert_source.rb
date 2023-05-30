@@ -11,7 +11,8 @@ class Types::Union::AlertSource < Types::Union::Base
                  Types::BillType,
                  Types::BillPaymentType,
                  Types::BillReserveType,
-                 Types::CardType
+                 Types::CardType,
+                 Types::PaydayInstanceType
 
   def self.resolve_type(object, context)
     if object.is_a? Account
@@ -38,6 +39,8 @@ class Types::Union::AlertSource < Types::Union::Base
       Types::BillReserveType
     elsif object.is_a? Card
       Types::CardType
+    elsif object.is_a? PaydayInstance
+      Types::PaydayInstanceType
     end
   end
 end
