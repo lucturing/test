@@ -39,14 +39,12 @@ RSpec.describe Activity::AutomationPlus::PaycheckRuleCreated do
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { 'New Paycheck Rule' }
-      let(:body) do
-        "#{user.first_name} created a new paycheck rule. Tap to view."
-      end
+      let(:title) { 'New Paycheck Automation' }
+      let(:body) { "#{user.first_name} created a new automation. Tap to view." }
       let(:meta) do
         {
           'paycheck_rule_id' => paycheck_rule.id,
-          :grouping => 'zetaplus',
+          :grouping => 'automationplus',
           'team_id' => team.id,
           :paycheck_id => paycheck.id
         }
@@ -67,14 +65,14 @@ RSpec.describe Activity::AutomationPlus::PaycheckRuleCreated do
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: 'New Paycheck Rule',
-        body: "#{user.first_name} created a new paycheck rule. Tap to view.",
+        title: 'New Paycheck Automation',
+        body: "#{user.first_name} created a new automation. Tap to view.",
         event: 'paycheck_rule_created',
         no_rollup: true,
         priority: 'high',
         meta: {
           'paycheck_rule_id' => paycheck_rule.id,
-          :grouping => 'zetaplus',
+          :grouping => 'automationplus',
           'team_id' => account.team.id,
           :alert_id => 123,
           :paycheck_id => paycheck.id

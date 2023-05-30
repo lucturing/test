@@ -61,7 +61,7 @@ class Paycheck < ApplicationRecord
             }
 
   def active?
-    activated_at?
+    activated_at? && !deleted?
   end
 
   def deleted?

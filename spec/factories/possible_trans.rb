@@ -40,6 +40,7 @@
 #
 FactoryBot.define do
   factory :possible_tran do
+    transient { generate_prediction_item { true } }
     account { create(:account) }
     name { 'Possible Transaction' }
     description { 'Happens sometime' }
@@ -47,8 +48,10 @@ FactoryBot.define do
     amount_in_cents { 12_345 }
     display_date { 10.days.from_now }
 
-    after(:build) do |pt|
-      pt.prediction_item = create(:prediction_item, account: pt.account)
+    after(:build) do |pt, e|
+      if e.generate_prediction_item
+        pt.prediction_item = create(:prediction_item, account: pt.account)
+      end
     end
   end
 end

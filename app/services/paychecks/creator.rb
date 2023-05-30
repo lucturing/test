@@ -52,6 +52,7 @@ module Paychecks
           source: account,
           average_amount_in_cents: data.amount_in_cents,
           is_active: true,
+          archived_at: Time.current,
           stream_id:
             "#{account.id}-#{data.name.parameterize}-manual-#{Time.current.to_i}"
         )
@@ -76,7 +77,7 @@ module Paychecks
           end
       end
 
-      recurring_item_stream.promote!(result: paycheck)
+      recurring_item_stream.promote!(result: paycheck, promoter: creator)
       if errors.empty? && paycheck.persisted? &&
            data.paycheck_id_to_replace.present?
         old_paycheck =

@@ -72,8 +72,11 @@ class RecurringItemStream < ApplicationRecord
     update(archived_at: nil)
   end
 
-  def promote!(result:)
-    update(promoted_at: Time.current, result: result)
+  def promote!(result:, promoter: nil)
+    update(promoted_at: Time.current, result: result).tap do |success|
+      prediction_item&.resolve(resolver: promoter)
+      possible_trans.not_expired.update_all(expired_at: Time.current) if success
+    end
   end
 
   def unpromote!
@@ -95,11 +98,6 @@ class RecurringItemStream < ApplicationRecord
 
   def scheduler
     @scheduler = Predictive::PaycheckCreator.new(stream: self).scheduler
-  end
-
-  def run_predictions
-    return unless flow == RecurringItemStreams::Paychecks::FLOW
-    Predictive::PaycheckCreator.new(stream: self).process
   end
 
   def run_predictions

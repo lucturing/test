@@ -10,13 +10,13 @@ module Activity
       def process
         return false unless paycheck_rule
 
-        title = 'New Paycheck Rule'
+        title = 'New Paycheck Automation'
         body =
-          "#{paycheck_rule.paycheck.creator.first_name} created a new paycheck rule. Tap to view."
+          "#{paycheck_rule.paycheck.creator.first_name} created a new automation. Tap to view."
 
         deliverable_meta =
           meta.merge(
-            grouping: 'zetaplus',
+            grouping: 'automationplus',
             paycheck_id: paycheck_rule.paycheck.id
           )
         alert =
