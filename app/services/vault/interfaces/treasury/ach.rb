@@ -10,14 +10,30 @@ module Vault
 
         def create(params:, idempotency_key:)
           client.post(
-            resource: RESOURCE, data: params, idempotency_key: idempotency_key
+            resource: RESOURCE,
+            data: params,
+            idempotency_key: idempotency_key
           )
         end
 
         def cancel(id:)
           client.patch(
             resource: "#{RESOURCE}/#{id}",
-            data: { status: Transfer::CANCELED_STATUS }
+            data: {
+              status: Transfer::CANCELED_STATUS
+            }
+          )
+        end
+
+        def simulate(id:, type:)
+          client.post(
+            resource: '/simulation',
+            data: {
+              type: type,
+              simulation: {
+                ach_id: id
+              }
+            }
           )
         end
       end

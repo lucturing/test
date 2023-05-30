@@ -168,8 +168,14 @@ module Transfers
               Transfer::SAMEDAY_SERVICE
             else
               service
+            end,
+          userdata:
+            if ENV['SERVER_ENV'] == 'production'
+              nil
+            else
+              { manual: true, scheduled_settlement: 0 }
             end
-        }
+        }.compact
       end
 
       def validate_counterparty_blacklist

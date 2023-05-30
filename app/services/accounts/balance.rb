@@ -23,12 +23,7 @@ module Accounts
     end
 
     def data
-      @data ||=
-        if HiddenTemple::Client.online?
-          HiddenTemple::Account.new(account: account).fetch_balances
-        else
-          account.tp_data(force_refresh: force_refresh)
-        end
+      @data ||= account.tp_data(force_refresh: true)
     end
 
     def update_snapshot
