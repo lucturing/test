@@ -13,6 +13,7 @@ module Paychecks
       archive_rules
       archive_paycheck
       paycheck.recurring_item_stream&.unarchive!
+      paycheck.recurring_item_stream&.unpromote!
       paycheck.deleted?
     end
 

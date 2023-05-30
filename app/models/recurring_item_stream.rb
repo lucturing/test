@@ -76,6 +76,10 @@ class RecurringItemStream < ApplicationRecord
     update(promoted_at: Time.current, result: result)
   end
 
+  def unpromote!
+    update(promoted_at: nil, result: nil)
+  end
+
   def archived?
     archived_at.present?
   end
