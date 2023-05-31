@@ -37,6 +37,7 @@ module Accounts
             .update(balance_data)
         end
       end
+      account.update_consecutive_overdraft_days
       sync_eod_source_balance(from: Date.yesterday, to: Date.tomorrow)
     end
 
