@@ -27,7 +27,7 @@ module Transactions
             Tran
               .not_archived
               .where(
-                account: txes.first.account,
+                account: rollup_transactions.first.account,
                 transfer: {
                   source: payday_instance
                 }
