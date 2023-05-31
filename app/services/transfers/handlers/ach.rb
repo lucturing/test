@@ -137,8 +137,13 @@ module Transfers
                     )
             end
           elsif response.status == 403 &&
-                response.data&.error&.downcase&.include?(
-                  'ach matches the counterparty'
+                (
+                  response.data&.error&.downcase&.include?(
+                    'ach matches the counterparty'
+                  ) ||
+                    response.data&.error&.downcase&.include?(
+                      'originating account identical to counterparty'
+                    )
                 )
             cancel!(msg: "Transfers can't be from and to the same account")
             raise Transfers::ProcessingError.new('ACH could not be submitted')
