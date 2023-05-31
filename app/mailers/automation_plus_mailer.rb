@@ -32,12 +32,13 @@ class AutomationPlusMailer < ApplicationMailer
     @user = user
     @payday_instance = payday_instance
     @paycheck = payday_instance.paycheck
+    results =
+      disbursements.presence || payday_instance.enriched_results_for(user: user)
     @bill_disbursements =
-      disbursements.filter { |result| result.to_type == 'BillReserve' }
-    @goal_disbursements =
-      disbursements.filter { |result| result.to_type == 'Goal' }
+      results.filter { |result| result.to_type == 'BillReserve' }
+    @goal_disbursements = results.filter { |result| result.to_type == 'Goal' }
     @account_disbursements =
-      disbursements.filter do |result|
+      results.filter do |result|
         result.to_type == 'Account' || result.to_type == 'Counterparty'
       end
     @cta_url = show_paycheck_automation_url(payday_instance)
