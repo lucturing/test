@@ -66,7 +66,8 @@ module Accounts
       RedisMutex.with_lock("Accounts::Updater.process.#{account.id}") do
         return unless tp_data.try(:id)
 
-        Accounts::BalanceUpdater.new(account: account).fetch
+        # snapshot latest balance
+        account.updated_balance_data
 
         account.mask = tp_data.account_number.last(4) if tp_data.account_number
         account.tp_funded = tp_data.funded if tp_data.funded != nil
