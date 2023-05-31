@@ -59,7 +59,12 @@ module Accounts
     # to is non-inclusive
     def upstream_eod_data(from: Date.yesterday, to: nil)
       # dont query accounts in dormant state
-      return [{ 'date' => Date.today.to_s, 'balance' => 0 }] if account.dormant?
+      if account.dormant?
+        return [
+          { 'date' => Date.yesterday.to_s, 'balance' => 0 },
+          { 'date' => Date.today.to_s, 'balance' => 0 }
+        ]
+      end
 
       @upstream_eod_data ||=
         account
