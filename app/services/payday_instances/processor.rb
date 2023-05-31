@@ -255,6 +255,8 @@ module PaydayInstances
     end
 
     def process_external_books
+      return unless external_book_disbursements.present?
+
       external_book_disbursements.each do |data|
         to = paycheck.creator.accounts.find_by(id: data['to_id'])
         next unless to
@@ -282,6 +284,8 @@ module PaydayInstances
     end
 
     def process_aches
+      return unless ach_disbursements.present?
+
       ach_disbursements.each do |data|
         to =
           Counterparty

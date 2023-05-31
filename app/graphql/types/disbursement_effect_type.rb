@@ -30,6 +30,13 @@ module Types
       @object['transfer_id']
     end
 
+    field :transfer, Types::TransferType, null: true
+    def transfer
+      if @object['transfer_id'].present?
+        ::Transfer.find_by(id: @object['transfer_id'])
+      end
+    end
+
     field :error_message, String, null: true
     def error_message
       @object['error_message']
