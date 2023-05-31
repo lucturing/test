@@ -32,6 +32,7 @@
 #  first_direct_deposit_at                   :datetime
 #  first_transaction_at                      :datetime
 #  first_transfer_scheduled_at               :datetime
+#  forex_exempt                              :boolean          default(FALSE), not null
 #  funding_transfer_completed                :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
 #  interest_disabled_at                      :datetime

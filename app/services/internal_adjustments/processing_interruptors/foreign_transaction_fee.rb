@@ -15,6 +15,13 @@ module InternalAdjustments
           return false
         end
 
+        if ia.from.forex_exempt?
+          @errors << {
+            interruption: 'Account is exempt from foreign transaction fees.'
+          }
+          return false
+        end
+
         if ia.from.last_available_balance == 0
           msg =
             'Account for card event has a $0 balance and cannot be charged fees.'
