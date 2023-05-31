@@ -513,7 +513,7 @@ class Account < ApplicationRecord
 
   def eligible_for_user_refresh?
     return true if !last_balance_updates_at
-    last_balance_updates_at < 5.minutes.ago
+    last_balance_updates_at < 2.minutes.ago
   end
 
   def initial_funding_transaction
