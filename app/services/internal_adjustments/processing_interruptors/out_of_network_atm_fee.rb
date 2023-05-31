@@ -8,7 +8,10 @@ module InternalAdjustments
         end
 
         unless source.tran.present?
-          @errors << { interruption: 'CardEvent does not have associated transaction data to fact check charge-ability.' }
+          @errors << {
+            interruption:
+              'CardEvent does not have associated transaction data to fact check charge-ability.'
+          }
           return false
         end
 

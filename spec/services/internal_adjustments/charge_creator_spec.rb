@@ -72,8 +72,31 @@ RSpec.describe InternalAdjustments::ChargeCreator do
 
   describe '#chargable_amount' do
     it 'returns the correct amount for a wire_fee' do
-      expect(subject).to receive(:type_code).and_return Fee::WIRE_KEY
+      allow(subject).to receive(:type_code).and_return Fee::WIRE_KEY
       expect(subject.chargable_amount).to eq 2000
+    end
+
+    it 'returns the correct amount for an out of network atm fee' do
+      allow(subject).to receive(
+        :type_code
+      ).and_return Fee::OUT_OF_NETWORK_ATM_KEY
+      expect(subject.chargable_amount).to eq 250
+    end
+
+    it 'returns the correct amount for a foreign out of network atm fee' do
+      allow(subject).to receive(
+        :type_code
+      ).and_return Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
+      expect(subject.chargable_amount).to eq 250
+    end
+
+    it 'returns the correct amount for a foreign transaction fee' do
+      allow(subject).to receive(
+        :type_code
+      ).and_return Fee::FOREIGN_TRANSACTION_KEY
+
+      # 2.75% of 100.00 is 2.75
+      expect(subject.chargable_amount).to eq 275
     end
   end
 
@@ -88,6 +111,27 @@ RSpec.describe InternalAdjustments::ChargeCreator do
           source: build(:card_event, atm_network_fee_in_cents: 500)
         )
       expect(charger.type_code).to eq 'out_of_network_atm_fee'
+    end
+
+    it 'returns foreign oon ATM when appropriate' do
+      charger =
+        described_class.new(
+          source:
+            build(
+              :card_event,
+              atm_network_fee_in_cents: 500,
+              foreign_transaction: true
+            )
+        )
+      expect(charger.type_code).to eq 'foreign_out_of_network_atm_fee'
+    end
+
+    it 'returns foreign transaction percent when appropriate' do
+      charger =
+        described_class.new(
+          source: build(:card_event, foreign_transaction: true)
+        )
+      expect(charger.type_code).to eq 'foreign_transaction_fee_percent'
     end
   end
 end

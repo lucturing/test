@@ -43,6 +43,14 @@ module Namers
           'Out-of-network ATM Fee'
         elsif code == Fee::OUT_OF_NETWORK_ATM_RETURN_KEY
           'Out-of-network ATM Fee Return'
+        elsif code == Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
+          'Out-of-network ATM Fee'
+        elsif code == Fee::FOREIGN_OUT_OF_NETWORK_ATM_RETURN_KEY
+          'Out-of-network ATM Fee Return'
+        elsif code == Fee::FOREIGN_TRANSACTION_KEY
+          'Foreign Transaction Fee'
+        elsif code == Fee::FOREIGN_TRANSACTION_RETURN_KEY
+          'Foreign Transaction Fee Return'
         elsif code == Fee::PREMIUM_TAXES_FEE
           'Taxes+'
         elsif to_type == 'Account'

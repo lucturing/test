@@ -43,6 +43,14 @@ class RawCardEvent < ApplicationRecord
   end
 
   def foreign_transaction?
+    return false unless card_present?
+    unless raw_response['message_type'].in?(
+             [CardEvent::AUTH_CAPTURE, CardEvent::AUTH_CLEAR]
+           )
+      return false
+    end
+    return false unless raw_response['status'] == 'approved'
+
     (merchant_country&.non_usa? && card_acceptor_country&.non_usa?) == true
   end
 end

@@ -116,7 +116,15 @@ class CardEvent < ApplicationRecord
 
   def set_fee_type
     self.eligible_fee_type =
-      is_out_of_network_atm? ? Fee::OUT_OF_NETWORK_ATM_KEY : Fee::NONE_KEY
+      if is_out_of_network_atm? && foreign_transaction?
+        Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
+      elsif is_out_of_network_atm?
+        Fee::OUT_OF_NETWORK_ATM_KEY
+      elsif foreign_transaction?
+        Fee::FOREIGN_TRANSACTION_KEY
+      else
+        Fee::NONE_KEY
+      end
   end
 
   def merchant_location
@@ -141,7 +149,7 @@ class CardEvent < ApplicationRecord
 
   # Dont put this in CardEvents::Processor - it runs multiple times
   def assess_fee
-    return if eligible_fee_type == Fee::NONE_KEY || skip_fees
+    return if eligible_fee_type == Fee::NONE_KEY || skip_fees || decline?
     fee = InternalAdjustments::ChargeCreator.new(source: self).process
     fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
   end

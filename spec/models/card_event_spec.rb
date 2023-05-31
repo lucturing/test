@@ -126,6 +126,13 @@ RSpec.describe CardEvent, type: :model do
       expect(InternalAdjustments::ChargeCreator).to_not receive(:new)
       subject.assess_fee
     end
+
+    it 'doesnt do any charging if status is denied' do
+      subject.status = 'denied'
+      subject.foreign_transaction = true
+      expect(InternalAdjustments::ChargeCreator).to_not receive(:new)
+      subject.assess_fee
+    end
   end
 
   describe 'after_save callback' do

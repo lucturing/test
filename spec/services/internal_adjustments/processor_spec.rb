@@ -82,6 +82,44 @@ RSpec.describe InternalAdjustments::Processor do
       end
     end
 
+    context 'foreign transaction fee getting adjusted' do
+      let(:tran) do
+        create(:tran, external_trace_id: 'abc123', amount_in_cents: -200_00)
+      end
+      let(:card_event) { create(:card_event, trace_id: 'abc123', tran: tran) }
+      let(:ia) do
+        create(
+          :internal_adjustment,
+          from: account,
+          to: internal_account,
+          amount_in_cents: 500,
+          source: card_event,
+          code: Fee::FOREIGN_TRANSACTION_KEY
+        )
+      end
+
+      it 'adjusts the amount of the IA if needed for transaction amount' do
+        expect(ia.amount_in_cents).to eq 500
+        expect_any_instance_of(Transfers::Processor).to receive(
+          :process
+        ).and_return true
+        subject.process
+
+        expect(ia.reload.amount_in_cents).to eq 550
+      end
+
+      it 'adjusts the amount of the IA if needed for low bal' do
+        account.update(last_available_balance: 123)
+        expect(ia.amount_in_cents).to eq 500
+        expect_any_instance_of(Transfers::Processor).to receive(
+          :process
+        ).and_return true
+        subject.process
+
+        expect(ia.reload.amount_in_cents).to eq 123
+      end
+    end
+
     it 'sets the processing initiated time' do
       allow(Transfers::Processor).to receive_message_chain(:new, :process)
       expect(ia.processing_initiated_at).to eq nil

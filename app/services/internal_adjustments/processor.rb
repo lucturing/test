@@ -110,8 +110,12 @@ module InternalAdjustments
 
     def check_for_initial_errors
       @processing_interruptor =
-        if ia.code == Fee::OUT_OF_NETWORK_ATM_KEY
+        if ia.code.in?(
+             [Fee::OUT_OF_NETWORK_ATM_KEY, Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY]
+           )
           ProcessingInterruptors::OutOfNetworkAtmFee
+        elsif ia.code == Fee::FOREIGN_TRANSACTION_KEY
+          ProcessingInterruptors::ForeignTransactionFee
         else
           ProcessingInterruptors::General
         end.new(ia: ia)
@@ -123,8 +127,12 @@ module InternalAdjustments
 
     def run_adjustments
       @amount_adjuster =
-        if ia.code == Fee::OUT_OF_NETWORK_ATM_KEY
+        if ia.code.in?(
+             [Fee::OUT_OF_NETWORK_ATM_KEY, Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY]
+           )
           AmountAdjusters::OutOfNetworkAtmFee
+        elsif ia.code == Fee::FOREIGN_TRANSACTION_KEY
+          AmountAdjusters::ForeignTransactionFee
         else
           AmountAdjusters::General
         end.new(ia: ia)

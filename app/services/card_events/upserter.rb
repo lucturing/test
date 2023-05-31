@@ -46,11 +46,23 @@ module CardEvents
         card_event.pan_entry_mode = pos_data.pan_entry_mode
       end
 
-      card_event.save
-
-      RawCardEvent
-        .create_or_find_by(card_event_id: card_event.id)
-        .tap { |rce| rce.update(raw_response: data.to_h) }
+      if card_event.persisted?
+        card_event.save
+        RawCardEvent
+          .create_or_find_by(card_event_id: card_event.id)
+          .tap { |rce| rce.update(raw_response: data.to_h) }
+      else
+        raw_card_event =
+          RawCardEvent
+            .new(raw_response: data.to_h)
+            .tap do |rce|
+              # Need to set `foreign_transaction` on `card_event` before saving
+              # in order to assess fees correctly.
+              card_event.foreign_transaction = rce.foreign_transaction?
+              card_event.save
+              rce.update(card_event_id: card_event.id)
+            end
+      end
 
       card_event.reload
     rescue ActiveRecord::RecordNotUnique

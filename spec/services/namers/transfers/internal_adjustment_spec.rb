@@ -55,6 +55,30 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
         end
       end
 
+      context 'out of network fee' do
+        let(:code) { Fee::OUT_OF_NETWORK_ATM_KEY }
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Out-of-network ATM Fee'
+        end
+      end
+
+      context 'foreign out of network fee' do
+        let(:code) { Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY }
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Out-of-network ATM Fee'
+        end
+      end
+
+      context 'Foreign transaction' do
+        let(:code) { Fee::FOREIGN_TRANSACTION_KEY }
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Foreign Transaction Fee'
+        end
+      end
+
       context 'when we deposit funds' do
         let(:ia) do
           create(

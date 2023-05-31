@@ -47,15 +47,23 @@ module InternalAdjustments
     end
 
     def chargable_amount
-      Fee::FEES[type_code] || 0
+      if type_code == Fee::FOREIGN_TRANSACTION_KEY
+        (source.amount_in_cents * Fee::FEES[type_code]).ceil.abs
+      else
+        Fee::FEES[type_code] || 0
+      end
     end
 
     def type_code
       @type_code ||=
         if source.is_a?(Transfer) && source.wire?
           Fee::WIRE_KEY
+        elsif source.is_a?(CardEvent) && source.is_foreign_out_of_network_atm?
+          Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
         elsif source.is_a?(CardEvent) && source.is_out_of_network_atm?
           Fee::OUT_OF_NETWORK_ATM_KEY
+        elsif source.is_a?(CardEvent) && source.foreign_transaction?
+          Fee::FOREIGN_TRANSACTION_KEY
         elsif source.is_a?(TaxFiling) && source.successful?
           Fee::PREMIUM_TAXES_FEE
         else
