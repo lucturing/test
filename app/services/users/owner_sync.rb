@@ -9,14 +9,18 @@ module Users
 
     def account_owner_ids
       @account_owner_ids ||=
-        account.vault_client.account_api.get(id: account.tp_id)&.data
+        account
+          .vault_client
+          .account_api
+          .get(account: account)
+          &.data
           &.person_ids || []
     end
 
     def reenqueue
-      OwnerSyncJob.set(wait_until: 20.seconds.from_now).perform_later(
-        account_id: account.id, user_id: user.id
-      )
+      OwnerSyncJob
+        .set(wait_until: 20.seconds.from_now)
+        .perform_later(account_id: account.id, user_id: user.id)
     end
 
     def process
@@ -26,7 +30,10 @@ module Users
         return false
       end
       person_app_id =
-        account.account_application.person_applications.find_by(user: user)
+        account
+          .account_application
+          .person_applications
+          .find_by(user: user)
           &.external_id
       return false unless person_app_id
       person_app =

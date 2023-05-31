@@ -17,7 +17,7 @@ module Accounts
       end
 
       def create_charge_off
-        account.raw_balance_data(force_refresh: true)
+        account.updated_balance_data
         account.reload
         validate
         return @errors if @errors.present?

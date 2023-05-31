@@ -105,10 +105,9 @@ module Transfers
       end
 
       def lock_at_bank
-        account.vault_client.account_api.request_lock(
-          id: account.tp_id,
-          reason: BANK_LOCK_REASON
-        )
+        Accounts::Locker
+          .new(account: account)
+          .request_bank_lock(reason: BANK_LOCK_REASON)
       end
     end
   end

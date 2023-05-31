@@ -83,7 +83,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
         it 'with code R09' do
           transfer.update(tp_error: 'R09')
           expect(vault_client.account_api).to receive(:request_lock)
-            .with({ id: account.tp_id, reason: bank_lock_reason })
+            .with({ account: account, reason: bank_lock_reason })
             .and_return(
               Vault::Responses::Generic.new(
                 OpenStruct.new(
@@ -98,7 +98,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
         it 'with code R10' do
           transfer.update(tp_error: 'R10')
           expect(vault_client.account_api).to receive(:request_lock)
-            .with({ id: account.tp_id, reason: bank_lock_reason })
+            .with({ account: account, reason: bank_lock_reason })
             .and_return(
               Vault::Responses::Generic.new(
                 OpenStruct.new(
@@ -113,7 +113,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker,
         it 'with code R16' do
           transfer.update(tp_error: 'R16')
           expect(vault_client.account_api).to receive(:request_lock)
-            .with({ id: account.tp_id, reason: bank_lock_reason })
+            .with({ account: account, reason: bank_lock_reason })
             .and_return(
               Vault::Responses::Generic.new(
                 OpenStruct.new(

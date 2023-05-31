@@ -71,13 +71,8 @@ module Transfers
       def from_balance_in_cents
         @from_balance_in_cents ||=
           if from.is_a?(Account)
-            bal_presenter = Accounts::BalancePresenter.new(account: from)
-
-            # if include_full_available_account_balance?
-            # bal_presenter.checking_balance
-            # else
-            bal_presenter.available_checking_balance
-            # end
+            Accounts::BalancePresenter.new(account: from)
+              .available_checking_balance
           elsif from.is_a?(Subaccount)
             from.balance_in_cents
           else

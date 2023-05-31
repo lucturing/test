@@ -236,6 +236,8 @@ class Account < ApplicationRecord
   ###############
 
   alias_attribute :external_id, :tp_id
+  alias_attribute :available_balance, :last_available_balance
+  alias_attribute :current_balance, :last_current_balance
 
   attr_accessor :skip_environment_setup
 
@@ -308,9 +310,9 @@ class Account < ApplicationRecord
 
   def tp_data(force_refresh: false)
     if force_refresh
-      @tp_data = vault_client.account_api.get(id: tp_id)&.data
+      @tp_data = vault_client.account_api.get(account: self)&.data
     else
-      @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
+      @tp_data ||= vault_client.account_api.get(account: self)&.data
     end
   end
 
@@ -322,11 +324,8 @@ class Account < ApplicationRecord
     @balances ||= Accounts::BalancePresenter.new(account: self).present
   end
 
-  def raw_balance_data(force_refresh: false)
-    @raw_balance_data ||=
-      OpenStruct.new(
-        Accounts::Balance.new(account: self, force_refresh: force_refresh).fetch
-      )
+  def updated_balance_data
+    @updated_balance_data ||= Accounts::BalanceUpdater.new(account: self).fetch
   end
 
   def routing_cache_key
@@ -359,14 +358,6 @@ class Account < ApplicationRecord
       .fetch(account_number_cache_key, expires_in: 2.hours) do
         tp_data&.account_number
       end
-  end
-
-  def available_balance(realtime: false)
-    realtime ? raw_balance_data&.available_balance : last_available_balance
-  end
-
-  def current_balance(realtime: false)
-    realtime ? raw_balance_data&.current_balance : last_available_balance
   end
 
   def current_month_snapshot
@@ -445,6 +436,10 @@ class Account < ApplicationRecord
 
   def submitted_for_closure?
     status == 'close_pending'
+  end
+
+  def dormant?
+    last_current_balance == 0
   end
 
   def closed?

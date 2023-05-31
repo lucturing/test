@@ -63,10 +63,8 @@ module Activity
             .reject(&:closed?)
         @balance_presenters =
           accounts.map do |account|
-            ::Accounts::BalancePresenter.new(
-              account: account,
-              force_realtime: meta['force_realtime'] || true
-            )
+            account.update_from_tp
+            ::Accounts::BalancePresenter.new(account: account)
           end
         @low_balance_presenters = []
         @low_br_presenters = []

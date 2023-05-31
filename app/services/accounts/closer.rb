@@ -16,7 +16,7 @@ module Accounts
     )
       return true if account.close_requested_at?
 
-      account.raw_balance_data(force_refresh: true)
+      account.updated_balance_data
       account.reload
 
       if account.last_current_balance != 0 && account.last_current_balance < 0
@@ -36,7 +36,7 @@ module Accounts
 
       archive_transfers_and_bills
 
-      account.vault_client.account_api.request_close(id: account.tp_id)
+      account.vault_client.account_api.request_close(account: account)
       Accounts::CloseVerifierJob
         .set(wait_until: 5.minutes.from_now)
         .perform_later(id: account.id)

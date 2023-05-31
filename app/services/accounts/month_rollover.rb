@@ -94,7 +94,7 @@ module Accounts
     end
 
     def balance_data
-      @balance_data ||= account.raw_balance_data(force_refresh: true)
+      @balance_data ||= account.updated_balance_data
     end
 
     def process

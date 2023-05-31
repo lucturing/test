@@ -18,7 +18,7 @@ module Accounts
         .not_closed
         .open
         .where('last_updated_at <= ?', 8.hours.ago)
-        .where('last_current_balance > 0')
+        .where('last_current_balance != 0')
         .order(:last_updated_at)
         .select(:id)
         .pluck(:id)
@@ -66,7 +66,7 @@ module Accounts
       RedisMutex.with_lock("Accounts::Updater.process.#{account.id}") do
         return unless tp_data.try(:id)
 
-        Accounts::Balance.new(account: account, force_refresh: false).fetch
+        Accounts::BalanceUpdater.new(account: account).fetch
 
         account.mask = tp_data.account_number.last(4) if tp_data.account_number
         account.tp_funded = tp_data.funded if tp_data.funded != nil

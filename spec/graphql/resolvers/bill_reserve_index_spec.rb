@@ -2,7 +2,15 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::BillReserveIndex, :include_vault_client do
-  let(:account) { create(:account, :with_limits, bill_reserve_window_days: 30) }
+  let(:account) do
+    create(
+      :account,
+      :with_limits,
+      bill_reserve_window_days: 30,
+      last_available_balance: 200,
+      last_current_balance: 200
+    )
+  end
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
 
@@ -60,16 +68,6 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
       end
 
       describe 'timezone awareness' do
-        let(:account_get_response) do
-          Vault::Responses::Generic.new(
-            OpenStruct.new(
-              {
-                status: 200,
-                body: { available_balance: 200, current_balance: 200 }.to_json
-              }
-            )
-          )
-        end
         let!(:bp_today) do
           create :bill_payment,
                  due_date: Date.parse('2022-08-01'),

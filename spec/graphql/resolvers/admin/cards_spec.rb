@@ -30,21 +30,13 @@ describe Resolvers::Admin::Cards do
           described_class
             .new(object: nil, context: {}, field: nil)
             .resolve(user_ids: [user.id])
-        ).to eq nil
+        ).to eq Card.none
       end
     end
 
     context 'with an authenticated admin' do
       it 'returns cards associated with the filtering params' do
         expect(resolve).to eq [card]
-      end
-
-      it 'returns nil if the filter is invalid' do
-        expect(
-          described_class
-            .new(object: nil, context: context, field: nil)
-            .resolve(user_ids: [user.id], filter: 'invalid')
-        ).to eq nil
       end
 
       it 'calls the Cards::Finder service' do

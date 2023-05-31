@@ -50,17 +50,16 @@ RSpec.describe Accounts::Updater do
       ).and_return true
       allow_any_instance_of(CardEvents::Sync).to receive(:process)
       balance_data = OpenStruct.new(available_balance: 100.00)
-      treasury = Accounts::Balance.new(account: account)
+      treasury = Accounts::BalanceUpdater.new(account: account)
       expect(treasury).to receive(:fetch).and_return balance_data
-      expect(Accounts::Balance).to receive(:new).with(
-        account: account,
-        force_refresh: false
+      expect(Accounts::BalanceUpdater).to receive(:new).with(
+        account: account
       ).and_return treasury
       subject.process
     end
 
     it 'syncs transactions with the correct day if trans have never syncd' do
-      allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+      allow_any_instance_of(Accounts::BalanceUpdater).to receive(:fetch)
       allow_any_instance_of(CardEvents::Sync).to receive(:process)
       sync =
         Transactions::Sync.new(
@@ -76,7 +75,7 @@ RSpec.describe Accounts::Updater do
     end
 
     it 'doesnt call the closer if the account isnt pending closure' do
-      allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+      allow_any_instance_of(Accounts::BalanceUpdater).to receive(:fetch)
       allow_any_instance_of(Transactions::Sync).to receive(
         :process
       ).and_return true
@@ -90,7 +89,7 @@ RSpec.describe Accounts::Updater do
         allow_any_instance_of(Transactions::Sync).to receive(
           :process
         ).and_return true
-        allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+        allow_any_instance_of(Accounts::BalanceUpdater).to receive(:fetch)
         allow_any_instance_of(CardEvents::Sync).to receive(:process)
         expect(account).to receive(:pending_close?).and_return true
         allow(account).to receive(:status).and_return 'closed'

@@ -29,10 +29,11 @@ RSpec.describe Accounts::MonthRollover do
         ending_available_balance_in_cents: nil,
         ending_current_balance_in_cents: nil
       )
-      expect(account).to receive(:raw_balance_data).and_return OpenStruct.new(
-                                              available_balance: 100,
-                                              current_balance: 10
-                                            )
+      expect(account).to receive(:updated_balance_data).and_return OpenStruct
+                                                  .new(
+                                                  available_balance: 100,
+                                                  current_balance: 10
+                                                )
       subject.record_account_closure
       expect(mas.reload).to have_attributes(
         starting_available_balance_in_cents: 0,

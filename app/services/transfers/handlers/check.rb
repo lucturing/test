@@ -68,7 +68,7 @@ module Transfers
                 )
         end
 
-        unless account_balance >= amount_in_cents
+        unless account.last_current_balance >= amount_in_cents
           cancel!(msg: 'insufficient funds')
           raise(
             Transfers::ProcessingError,
@@ -132,10 +132,6 @@ module Transfers
             raise Transfers::WillRetryProcessingError.new('enqueue for retry')
           end
         end
-      end
-
-      def account_balance
-        @account_balance ||= transfer.account.current_balance(realtime: true)
       end
     end
   end

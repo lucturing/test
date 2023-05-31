@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::Wire do
-  let(:account) { create :account }
+  let(:account) { create :account, last_current_balance: 10_000_00 }
   let(:goal) { create(:goal, account: account) }
   let(:counterparty) do
     create(:counterparty, :wire, account: account, creator: account.users.first)
@@ -12,7 +12,7 @@ RSpec.describe Transfers::Handlers::Wire do
            to: counterparty,
            creator: account.users.first,
            account: account,
-           amount_in_cents: 999_900,
+           amount_in_cents: 9999_00,
            memo: 'Please apply to my cheese-related debts'
   end
   let(:subject) { described_class.new(transfer: xfer) }
@@ -33,10 +33,6 @@ RSpec.describe Transfers::Handlers::Wire do
             body: { id: 'good_treasury_id', status: 'pending' }.to_json
           )
         )
-      end
-
-      before do
-        allow(account).to receive(:current_balance).and_return 1_000_000
       end
 
       it 'sends the wire to TP for processing' do
@@ -138,7 +134,7 @@ RSpec.describe Transfers::Handlers::Wire do
     end
 
     context 'transfer has insufficient funds' do
-      before { allow(account).to receive(:current_balance).and_return 1_000 }
+      before { account.update(last_current_balance: 100_00) }
 
       it 'raises an error' do
         expect(xfer.vault_client.wire_api).to_not receive(:create)
@@ -163,7 +159,7 @@ RSpec.describe Transfers::Handlers::Wire do
 
     context 'counterparty is not registered in TP' do
       before do
-        allow(account).to receive(:current_balance).and_return 1_000_000
+        account.update(last_current_balance: 10_000_00)
         counterparty.external_keys.destroy_all
       end
 
@@ -178,7 +174,7 @@ RSpec.describe Transfers::Handlers::Wire do
 
     context 'counterparty is not for a wire' do
       before do
-        allow(account).to receive(:current_balance).and_return 1_000_000
+        account.update(last_current_balance: 10_000_00)
         counterparty.update!(payment_method: 'ach')
       end
 
