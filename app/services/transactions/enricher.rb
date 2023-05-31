@@ -87,7 +87,7 @@ module Transactions
             .new(tx: deposit.reload)
             .matching_instances
             .map do |payday|
-              payday.process(tran: deposit) # async by default
+              payday.process(tx: deposit) # async by default
             end
         end
     end
