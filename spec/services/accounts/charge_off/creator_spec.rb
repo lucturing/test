@@ -29,9 +29,7 @@ RSpec.describe Accounts::ChargeOff::Creator do
   describe '#create_charge_off', :include_vault_client do
     before do
       allow_book_api
-      allow(account).to receive(:raw_balance_data).with(
-        force_refresh: true
-      ).and_return true
+      allow(account).to receive(:updated_balance_data).and_return true
     end
 
     it 'returns the ia code' do

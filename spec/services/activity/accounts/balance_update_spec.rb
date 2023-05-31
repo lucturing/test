@@ -42,7 +42,10 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  before { user.update(first_name: 'Simon') }
+  before do
+    user.update(first_name: 'Simon')
+    allow_any_instance_of(Account).to receive(:update_from_tp)
+  end
 
   describe 'constants' do
     it 'has the correct value for EVENT' do

@@ -85,13 +85,13 @@ module Accounts
       return false unless Account::BANK_LOCK_REASONS.include?(reason)
 
       account.vault_client.account_api.request_lock(
-        id: account.tp_id,
+        account: account,
         reason: reason
       )
     end
 
     def request_bank_unlock
-      account.vault_client.account_api.request_unlock(id: account.tp_id)
+      account.vault_client.account_api.request_unlock(account: account)
     end
 
     def suspend_cards

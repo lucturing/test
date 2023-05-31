@@ -146,22 +146,12 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
       end
 
       it 'doesnt raise an error if the account has enough checking funds and is eligible to transfer to the target' do
-        expect_any_instance_of(Accounts::Balance).to receive(
-          :fetch
-        ).and_return OpenStruct.new(
-                                     current_balance: 200_000,
-                                     available_balance: 200_000
-                                   )
+        account.update(last_available_balance: 200_000)
         expect { subject.validate_transfer }.to_not raise_error
       end
 
       it 'raises an error if the account cant transfer to the goal' do
-        expect_any_instance_of(Accounts::Balance).to receive(
-          :fetch
-        ).and_return OpenStruct.new(
-                                     current_balance: 200_000,
-                                     available_balance: 200_000
-                                   )
+        account.update(last_available_balance: 200_000)
         expect_any_instance_of(Account).to receive(:can_zeta_book_transfer_to?)
           .with(goal).and_return false
         expect { subject.validate_transfer }.to raise_error(
@@ -176,11 +166,7 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
     context 'an account to a goal transfer' do
       let(:subject) { described_class.new(transfer: a_to_g) }
 
-      before do
-        allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
-          OpenStruct.new(current_balance: 200_000, available_balance: 200_000)
-        )
-      end
+      before { account.update(last_available_balance: 200_000) }
 
       it 'validates the transfer' do
         expect(subject).to receive(:validate_transfer)
@@ -321,26 +307,15 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
       let(:subject) { described_class.new(transfer: a_to_g) }
 
       it 'returns true if the account has enough funds' do
-        allow_any_instance_of(Accounts::Balance).to receive(
-          :fetch
-        ).and_return OpenStruct.new(
-                                     current_balance: 200_000,
-                                     available_balance: 200_000
-                                   )
+        account.update(last_available_balance: 200_000)
         expect(subject.from_has_funds).to eq true
       end
 
       it 'returns false if the account doesnt have enough funds' do
-        allow_any_instance_of(Accounts::Balance).to receive(
-          :fetch
-        ).and_return OpenStruct.new(current_balance: 0, available_balance: 0)
         expect(subject.from_has_funds).to eq false
       end
 
       it 'returns false if the account has enough funds, but not because of bill reserve' do
-        allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
-          OpenStruct.new(current_balance: 200_000, available_balance: 200_000)
-        )
         allow_any_instance_of(Accounts::BalancePresenter).to receive(
           :available_checking_balance
         ).and_return 1
@@ -408,13 +383,7 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
     let(:subject) { described_class.new(transfer: a_to_g) }
 
     before do
-      allow_any_instance_of(Accounts::Balance).to receive(
-        :fetch
-      ).and_return OpenStruct.new(
-                                   current_balance: 200_000,
-                                   available_balance: 200_000
-                                 )
-
+      account.update(last_available_balance: 200_000)
       subject.create_from_tran
       subject.create_to_tran
     end

@@ -577,7 +577,7 @@ describe Resolvers::Transactions do
 
         context 'for checking filter' do
           before do
-            allow(account).to receive(:raw_balance_data).and_return(
+            allow(account).to receive(:updated_balance_data).and_return(
               OpenStruct.new(
                 available_balance: 100_000,
                 current_balance: 100_000
@@ -648,6 +648,7 @@ describe Resolvers::Transactions do
           end
 
           it 'includes the expected transaction from an to account book transfers' do
+            account.update(last_available_balance: 1_000_00)
             xfer =
               create(
                 :transfer,

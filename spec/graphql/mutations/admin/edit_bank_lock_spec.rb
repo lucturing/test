@@ -51,9 +51,7 @@ describe Mutations::Admin::EditBankLock, :include_vault_client do
 
         it 'sends a lock request to the bank provider' do
           expect(vault_client.account_api).to receive(:request_lock)
-            .with(
-              { id: account.tp_id, reason: Account::BANK_LOCK_REASONS.last }
-            )
+            .with({ account: account, reason: Account::BANK_LOCK_REASONS.last })
             .and_return(
               Vault::Responses::Generic.new(
                 OpenStruct.new(
@@ -129,7 +127,7 @@ describe Mutations::Admin::EditBankLock, :include_vault_client do
         it 'sends a request to unlock the account' do
           account.update(tp_locked: true)
           expect(vault_client.account_api).to receive(:request_unlock)
-            .with(id: account.tp_id)
+            .with(account: account)
             .and_return(
               Vault::Responses::Generic.new(
                 OpenStruct.new(

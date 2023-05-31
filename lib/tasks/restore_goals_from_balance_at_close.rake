@@ -52,7 +52,7 @@ task restore_goals_from_balance_at_close: :environment do
   end
 
   # get most up-to-date balances
-  account.raw_balance_data(force_refresh: true)
+  account.updated_balance_data
   success = []
   fails = {}
 

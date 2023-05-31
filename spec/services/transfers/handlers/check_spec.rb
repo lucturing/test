@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::Check do
-  let(:account) { create :account }
+  let(:account) { create :account, last_current_balance: 10_000_00 }
   let(:goal) { create(:goal, account: account) }
   let(:counterparty) do
     create(
@@ -39,10 +39,6 @@ RSpec.describe Transfers::Handlers::Check do
             body: { id: 'good_treasury_id', status: 'pending' }.to_json
           )
         )
-      end
-
-      before do
-        allow(account).to receive(:current_balance).and_return 10_000_00
       end
 
       it 'sends the check to TP for processing' do
@@ -156,7 +152,7 @@ RSpec.describe Transfers::Handlers::Check do
     end
 
     context 'transfer has insufficient funds' do
-      before { allow(account).to receive(:current_balance).and_return 10_00 }
+      before { account.update(last_current_balance: 100_00) }
 
       it 'raises an error' do
         expect(xfer.vault_client.check_api).to_not receive(:create)
@@ -187,9 +183,6 @@ RSpec.describe Transfers::Handlers::Check do
           account: account,
           creator: account.users.first
         )
-      end
-      before do
-        allow(account).to receive(:current_balance).and_return 10_000_00
       end
 
       it 'raises an error', :aggregate_failures do

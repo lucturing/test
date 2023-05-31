@@ -80,11 +80,7 @@ describe Mutations::ValidateLimit do
       )
     end
 
-    before do
-      allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
-        OpenStruct.new(available_balance: 1000_00)
-      )
-    end
+    before { account.update(available_balance: 1000_00) }
 
     it 'should return the expected response' do
       expect(response.data).to eq('validateLimit' => { 'errors' => [] })

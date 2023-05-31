@@ -40,7 +40,7 @@ module Resolvers
           OpenStruct.new(
             id: account.id,
             tp_online: client.health_check_api.online?,
-            tp_data: client.account_api.get(id: account.tp_id).data.to_json
+            tp_data: client.account_api.get(account: account).data.to_json
           )
         else
           OpenStruct.new(

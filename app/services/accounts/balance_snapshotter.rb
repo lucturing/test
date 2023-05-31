@@ -7,8 +7,8 @@ module Accounts
     end
 
     def capture
-      balances =
-        BalancePresenter.new(account: account, force_realtime: true).present
+      account.update_from_tp unless account.dormant?
+      balances = BalancePresenter.new(account: account).present
 
       existing =
         BalanceSnapshot.find_by(
@@ -58,12 +58,15 @@ module Accounts
 
     # to is non-inclusive
     def upstream_eod_data(from: Date.yesterday, to: nil)
+      # dont query accounts in dormant state
+      return [{ 'date' => Date.today.to_s, 'balance' => 0 }] if account.dormant?
+
       @upstream_eod_data ||=
         account
           .vault_client
           .account_api
           .daily_balance(
-            id: account.tp_id,
+            account: account,
             from_date: from,
             to_date: to || Date.tomorrow
           )

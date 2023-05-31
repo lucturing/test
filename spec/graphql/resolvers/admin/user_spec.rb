@@ -205,6 +205,8 @@ describe Resolvers::Admin::User do
               kycModel
               finalDecisionedAt
               manualReviewMailersSentAt
+              updatedAt
+              createdAt
             }
             personApplications {
               id

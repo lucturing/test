@@ -107,7 +107,10 @@ module AccountApplications
 
           def upstream_account_data
             @upstream_account_data ||=
-              vault_client.account_api.get(id: data.account_id)&.data
+              vault_client
+                .account_api
+                .get(account: OpenStruct.new(tp_id: data.account_id))
+                &.data
           end
 
           def account_creation_params

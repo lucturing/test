@@ -1,24 +1,20 @@
 module Accounts
-  class Balance
-    attr_reader :account, :data, :force_refresh
+  class BalanceUpdater
+    attr_reader :account, :data
 
     delegate :current_balance, :available_balance, to: :data
 
-    def initialize(account:, force_refresh: false)
+    def initialize(account:)
       @account = account
-      @force_refresh = force_refresh
     end
 
-    def fetch(force_refresh: false)
-      should_update =
-        force_refresh || account.last_balance_updates_at.nil? ||
-          account.last_balance_updates_at < 2.minutes.ago
-      update_snapshot if should_update
+    def fetch
+      update_snapshot
 
       OpenStruct.new(
         available_balance: account.last_available_balance,
         current_balance: account.last_current_balance,
-        last_balance_updates_at: account.last_balance_updates_at || Time.now.utc
+        last_balance_updates_at: account.last_balance_updates_at || Time.current
       )
     end
 
@@ -29,6 +25,7 @@ module Accounts
     def update_snapshot
       return unless data && data.to_h.has_key?(:available_balance)
       valid_data = !data.available_balance.nil? && !data.current_balance.nil?
+      return unless valid_data
 
       update_balances
       trigger_webhooks

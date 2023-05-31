@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Accounts::Balance do
+RSpec.describe Accounts::BalanceUpdater do
   let!(:account) { create(:account) }
 
   let(:subject) { described_class.new(account: account) }
@@ -127,7 +127,7 @@ RSpec.describe Accounts::Balance do
     it 'calls retrieve on the client if in non HT mode' do
       expect(HiddenTemple::Client).to receive(:online?).and_return false
       expect(account.vault_client).to receive_message_chain(:account_api, :get)
-        .with(id: account.tp_id).and_return OpenStruct.new
+        .with(account: account).and_return OpenStruct.new
       subject.data
     end
 
@@ -164,7 +164,7 @@ RSpec.describe Accounts::Balance do
         expect(account.vault_client).to receive_message_chain(
           :account_api,
           :get
-        ).with(id: account.tp_id).and_return OpenStruct.new
+        ).with(account: account).and_return OpenStruct.new
         expect(subject.fetch).to eq OpenStruct.new(
              available_balance: 100,
              current_balance: 100,
@@ -178,14 +178,14 @@ RSpec.describe Accounts::Balance do
         expect(account.vault_client).to receive_message_chain(
           :account_api,
           :get
-        ).with(id: account.tp_id).and_return OpenStruct.new(
-                                                                                     data:
-                                                                                       OpenStruct
-                                                                                         .new(
-                                                                                         current_balance:
-                                                                                           '150.00'
-                                                                                       )
-                                                                                   )
+        ).with(account: account).and_return OpenStruct.new(
+                                                                                    data:
+                                                                                      OpenStruct
+                                                                                        .new(
+                                                                                        current_balance:
+                                                                                          '150.00'
+                                                                                      )
+                                                                                  )
         expect(subject.fetch).to eq OpenStruct.new(
              available_balance: 100,
              current_balance: 100,
@@ -199,16 +199,16 @@ RSpec.describe Accounts::Balance do
         expect(account.vault_client).to receive_message_chain(
           :account_api,
           :get
-        ).with(id: account.tp_id).and_return OpenStruct.new(
-                                                                                     data:
-                                                                                       OpenStruct
-                                                                                         .new(
-                                                                                         current_balance:
-                                                                                           '0.29',
-                                                                                         available_balance:
-                                                                                           '0.28'
-                                                                                       )
-                                                                                   )
+        ).with(account: account).and_return OpenStruct.new(
+                                                                                    data:
+                                                                                      OpenStruct
+                                                                                        .new(
+                                                                                        current_balance:
+                                                                                          '0.29',
+                                                                                        available_balance:
+                                                                                          '0.28'
+                                                                                      )
+                                                                                  )
         expect(subject.fetch).to eq OpenStruct.new(
              available_balance: 28,
              current_balance: 29,

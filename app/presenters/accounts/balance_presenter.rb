@@ -2,7 +2,7 @@ module Accounts
   class BalancePresenter
     LOW_BALANCE_THRESHOLD = 4000
 
-    attr_reader :account, :force_realtime
+    attr_reader :account
 
     delegate :total_bill_reserve_target,
              :smart_reserve_target,
@@ -11,16 +11,15 @@ module Accounts
 
     alias_method :bill_reserve_target_balance, :total_bill_reserve_target
 
-    def initialize(account:, force_realtime: false)
+    def initialize(account:)
       @account = account
-      @force_realtime = force_realtime
     end
 
     def present
       @present ||=
         OpenStruct.new(
           id: account.id,
-          total_current_balance: account.current_balance(realtime: realtime),
+          total_current_balance: account.current_balance,
           total_balance: balance,
           savings_balance: savings_balance,
           checking_balance: checking_balance,
@@ -35,13 +34,8 @@ module Accounts
         )
     end
 
-    def realtime
-      return true if force_realtime || account.last_balance_updates_at.nil?
-      account.last_balance_updates_at > 1.hour.ago
-    end
-
     def balance
-      @total ||= account.available_balance(realtime: realtime) || 0
+      @total ||= account.available_balance || 0
     end
 
     def goals

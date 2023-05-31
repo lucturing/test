@@ -229,12 +229,10 @@ RSpec.describe RecurringTransfer, type: :model do
 
       xfer = rt.transfers.first
       Timecop.freeze("#{xfer.process_on} 18:00:00") do
-        allow_any_instance_of(Account).to receive(
-          :raw_balance_data
-        ).and_return OpenStruct.new(
-                                                current_balance: 100,
-                                                available_balance: 1000
-                                              )
+        account.update(
+          last_current_balance: 1_00,
+          last_available_balance: 10_00
+        )
         Transfers::Processor.new(transfer: xfer).process
         xfer.reload
         expect(xfer.status).to_not eq 'canceled'
@@ -268,7 +266,7 @@ RSpec.describe RecurringTransfer, type: :model do
       xfer = rt.transfers.first
       Timecop.freeze("#{xfer.process_on} 18:00:00") do
         allow_any_instance_of(Account).to receive(
-          :raw_balance_data
+          :updated_balance_data
         ).and_return OpenStruct.new(current_balance: 0, available_balance: 0)
         Transfers::Processor.new(transfer: xfer).process
         xfer.reload
@@ -302,12 +300,10 @@ RSpec.describe RecurringTransfer, type: :model do
       end
       xfer = rt.transfers.first
       Timecop.freeze("#{xfer.process_on} 18:00:00") do
-        allow_any_instance_of(Account).to receive(
-          :raw_balance_data
-        ).and_return OpenStruct.new(
-                                                current_balance: 1_000_000,
-                                                available_balance: 100_000
-                                              )
+        account.update(
+          last_current_balance: 10_000_00,
+          last_available_balance: 1_000_00
+        )
         Transfers::Processor.new(transfer: xfer).process
         xfer.reload
         expect(xfer.status).to_not eq 'canceled'

@@ -572,23 +572,19 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       let(:reserve_mode) { 'smart' }
 
       context 'account has insufficient funds for this bills reserved payments' do
-        let(:tp_account_balance) { 0 }
-
         it 'is true' do
           expect(bill.underfunded?).to be true
         end
       end
 
       context 'account has sufficient funds for this bill with no other bills' do
-        let(:tp_account_balance) { '200.00' }
-
         it 'is false' do
+          bill.account.update(last_available_balance: 200_00)
           expect(bill.underfunded?).to be false
         end
       end
 
       context 'account has sufficient funds for this bill but has other obligations' do
-        let(:tp_account_balance) { '200.00' }
         let!(:other_bill) do
           create(
             :bill,
@@ -612,12 +608,12 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         end
 
         it 'is true' do
+          bill.account.update(last_available_balance: 200_00)
           expect(bill.underfunded?).to be true
         end
       end
 
       context 'only one bill payment is underfunded' do
-        let(:tp_account_balance) { '10.00' }
         let!(:upcoming_bp) do
           3.times.map do |n|
             create :bill_payment,
@@ -629,6 +625,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         end
 
         it 'is true' do
+          bill.account.update(last_available_balance: 10_00)
           expect(upcoming_bp.first.underfunded?).to be false
           expect(upcoming_bp.second.underfunded?).to be false
           expect(upcoming_bp.third.underfunded?).to be true

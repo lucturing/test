@@ -87,7 +87,7 @@ RSpec.describe Accounts::Closer, :include_vault_client do
 
   describe '#mark_pending_closure' do
     before do
-      allow(account).to receive(:raw_balance_data).and_return(
+      allow(account).to receive(:updated_balance_data).and_return(
         OpenStruct.new(available_balance: 10_000, current_balance: 10_000)
       )
       allow_any_instance_of(::Account).to receive(

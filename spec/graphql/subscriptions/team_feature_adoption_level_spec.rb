@@ -78,9 +78,8 @@ describe Subscriptions::TeamFeatureAdoptionLevel do
 
     before do
       MockActionCable.clear_mocks
-      allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
-        OpenStruct.new(available_balance: 0)
-      )
+      allow_any_instance_of(Accounts::BalanceUpdater).to receive(:fetch)
+        .and_return(OpenStruct.new(available_balance: 0))
     end
 
     let(:response) do

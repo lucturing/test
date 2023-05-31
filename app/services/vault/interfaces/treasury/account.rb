@@ -4,17 +4,43 @@ module Vault
       class Account < Base
         RESOURCE = '/account'
 
-        def get(id:)
-          client.get(resource: "#{RESOURCE}/#{id}")
+        def get(account:)
+          if account.is_a?(Account)
+            ExternalApiLog.create(
+              source: account,
+              service: 'tp',
+              code: 'account.get'
+            )
+          end
+          client.get(resource: "#{RESOURCE}/#{account.tp_id}")
         end
 
-        def request_unlock(id:)
-          client.patch(resource: "#{RESOURCE}/#{id}", data: { locked: false })
-        end
-
-        def request_lock(id:, reason:)
+        def request_unlock(account:)
+          if account.is_a?(Account)
+            ExternalApiLog.create(
+              source: account,
+              service: 'tp',
+              code: 'account.unlock'
+            )
+          end
           client.patch(
-            resource: "#{RESOURCE}/#{id}",
+            resource: "#{RESOURCE}/#{account.tp_id}",
+            data: {
+              locked: false
+            }
+          )
+        end
+
+        def request_lock(account:, reason:)
+          if account.is_a?(Account)
+            ExternalApiLog.create(
+              source: account,
+              service: 'tp',
+              code: 'account.lock'
+            )
+          end
+          client.patch(
+            resource: "#{RESOURCE}/#{account.tp_id}",
             data: {
               locked: true,
               reason: reason
@@ -22,9 +48,16 @@ module Vault
           )
         end
 
-        def request_close(id:)
+        def request_close(account:)
+          if account.is_a?(Account)
+            ExternalApiLog.create(
+              source: account,
+              service: 'tp',
+              code: 'account.close'
+            )
+          end
           client.patch(
-            resource: "#{RESOURCE}/#{id}",
+            resource: "#{RESOURCE}/#{account.tp_id}",
             data: {
               status: 'close_pending'
             }
@@ -54,9 +87,16 @@ module Vault
         end
 
         # this is the end of day balance per day. to_date non-inclusive
-        def daily_balance(id:, from_date:, to_date:)
+        def daily_balance(account:, from_date:, to_date:)
+          if account.is_a?(Account)
+            ExternalApiLog.create(
+              source: account,
+              service: 'tp',
+              code: 'account.daily_balance'
+            )
+          end
           client.get(
-            resource: "#{RESOURCE}/#{id}/daily_balance",
+            resource: "#{RESOURCE}/#{account.tp_id}/daily_balance",
             data: {
               from_date: from_date.iso8601,
               to_date: to_date.iso8601
@@ -65,8 +105,15 @@ module Vault
         end
 
         # this is the average balance per month
-        def average_balance(id:)
-          client.get(resource: "#{RESOURCE}/#{id}/average_balance")
+        def average_balance(account:)
+          if account.is_a?(Account)
+            ExternalApiLog.create(
+              source: account,
+              service: 'tp',
+              code: 'account.average_balance'
+            )
+          end
+          client.get(resource: "#{RESOURCE}/#{account.tp_id}/average_balance")
         end
       end
     end

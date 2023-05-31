@@ -8,7 +8,7 @@ module Resolvers
       argument :filter, Types::Enum::CardFilterType, required: false
 
       def resolve(user_ids:, filter: 'all', account_id: nil)
-        return nil unless current_admin
+        return ::Card.none unless current_admin
 
         ::Cards::Finder.new(
           user_ids: user_ids,
