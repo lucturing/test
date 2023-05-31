@@ -29,5 +29,40 @@
 require 'rails_helper'
 
 RSpec.describe PaydayInstance, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:paycheck) { create(:paycheck) }
+  let(:rule) { create(:paycheck_rule, paycheck: paycheck) }
+  let(:payday_instance) do
+    create(
+      :payday_instance,
+      process_on: Date.current,
+      paycheck_rule: rule,
+      paycheck: paycheck
+    )
+  end
+
+  context 'when parent payday status transitions to deleted' do
+    it 'updates instance status' do
+      expect { Paychecks::Destroyer.new(paycheck: paycheck).process }.to(
+        change { payday_instance.reload.status }
+          .from(PaydayInstance::PENDING)
+          .to(PaydayInstance::CANCELED)
+      )
+    end
+
+    it 'expires all future payday instance possible trans' do
+      expect { Paychecks::Destroyer.new(paycheck: paycheck).process }.to(
+        change { payday_instance.possible_trans.not_expired.reload.count }
+          .from(1)
+          .to(0)
+      )
+    end
+
+    it 'resolves the related prediction item' do
+      expect { Paychecks::Destroyer.new(paycheck: paycheck).process }.to(
+        change { payday_instance.prediction_item.reload.resolved? }
+          .from(false)
+          .to(true)
+      )
+    end
+  end
 end

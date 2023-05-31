@@ -22,8 +22,14 @@ module Predictive
         expired_at: Time.current
       )
 
+      if payday.processed_at? || payday.canceled? || payday.expired? ||
+           payday.sent?
+        prediction_item.resolve
+      end
+
       @possible_trans =
-        if payday.processed_at?
+        if payday.processed_at? || payday.canceled? || payday.expired? ||
+             payday.sent?
           []
         else
           # First, the payday itself

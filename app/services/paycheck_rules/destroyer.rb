@@ -10,9 +10,10 @@ module PaycheckRules
 
     def process
       paycheck_rule.update(deleted_at: Time.current, deleter: editor)
-      paycheck_rule.payday_instances.upcoming.update_all(
-        status: PaydayInstance::CANCELED
-      )
+      paycheck_rule
+        .payday_instances
+        .upcoming
+        .find_each { |payday| payday.update(status: PaydayInstance::CANCELED) }
     end
   end
 end
