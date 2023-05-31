@@ -17,7 +17,7 @@ module PaydayInstances
     def matching_instances
       return @matching_instances if @matching_instances
       unless tx.recurring_item_stream &&
-               tx.recurring_item_stream&.paychecks.active.any?
+               tx.recurring_item_stream&.paychecks&.active&.any?
         return []
       end
 

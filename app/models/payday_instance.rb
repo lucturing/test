@@ -89,4 +89,12 @@ class PaydayInstance < ApplicationRecord
   def run_predictions
     Predictive::PaydayInstance.new(payday: self).process
   end
+
+  # only display transactions that are book to subaccounts, or real.
+  # dont show our internal book transaction debit or book credits across account
+  def display_trans
+    trans
+      .where(account: payday_instance.paycheck.account)
+      .where('trans.tp_id is not null or trans.subaccount_id is not null')
+  end
 end

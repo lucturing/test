@@ -29,6 +29,7 @@ module Types
           [Types::TransactionType],
           null: true,
           description:
-            'Transactions that were created by processing this instance.'
+            'Transactions that were created by processing this instance.',
+          method: :display_trans
   end
 end

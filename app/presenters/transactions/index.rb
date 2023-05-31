@@ -25,7 +25,13 @@ module Transactions
         .map do |payday_instance|
           txes =
             Tran
-              .where(transfer: { source: payday_instance })
+              .not_archived
+              .where(
+                account: txes.first.account,
+                transfer: {
+                  source: payday_instance
+                }
+              )
               .includes(
                 :account,
                 :transfer,
