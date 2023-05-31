@@ -142,6 +142,8 @@ describe Mutations::EditBillPayment do
           )
         end
 
+        # TODO: lmao this spec fails on the last day of the month after midnight UTC because bill
+        # payments are created by the factory with the first day of the month as the due date by default
         it 'returns errors' do
           expect(
             subject.resolve(id: pmt.id, due_date: 1.day.from_now.to_date)

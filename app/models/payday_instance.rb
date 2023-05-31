@@ -86,6 +86,44 @@ class PaydayInstance < ApplicationRecord
       saved_change_to_processed_at? || saved_change_to_process_on?
   end
 
+  # Used to display results in the payday_automation_succeeded summary email
+  def enriched_results_for(user: nil)
+    return [] unless results.is_a?(Array)
+
+    results.map do |d|
+      to = d['to_type'].constantize.find(d['to_id'])
+      transfer = Transfer.find(d['transfer_id'])
+      name =
+        case to
+        when Account
+          to.team&.name
+        when Counterparty
+          to.name
+        when Goal, BillReserve
+          to.nickname
+        end
+
+      icon_url =
+        if transfer.status.in?(Transfer::FAILED_STATUSES)
+          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
+        elsif transfer.transaction_appeared_at?
+          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
+        else
+          # transfer is pending
+          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-yellow-circle.png'
+        end
+
+      OpenStruct.new(
+        amount_in_cents: d['amount_in_cents'],
+        to: to,
+        to_type: d['to_type'],
+        transfer: transfer,
+        name: name,
+        icon_url: icon_url
+      )
+    end
+  end
+
   def run_predictions
     Predictive::PaydayInstance.new(payday: self).process
   end

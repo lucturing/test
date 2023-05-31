@@ -18,12 +18,7 @@ RSpec.describe Activity::AutomationPlus::PaydayReminder do
     )
   end
   let!(:payday) do
-    create(
-      :payday_instance,
-      paycheck: paycheck,
-      process_on: 1.day.from_now,
-      paycheck_rule: paycheck_rule
-    )
+    paycheck_rule.payday_instances.find_by(process_on: Date.current + 1.day)
   end
 
   let(:event) do

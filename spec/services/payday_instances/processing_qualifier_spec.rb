@@ -20,11 +20,7 @@ RSpec.describe PaydayInstances::ProcessingQualifier do
     )
   end
   let!(:payday_instance) do
-    create(
-      :payday_instance,
-      paycheck_rule: paycheck_rule,
-      process_on: Date.today
-    )
+    paycheck_rule.payday_instances.find_by(process_on: Date.current + 1.day)
   end
   let!(:future_payday_instance) { paycheck_rule.payday_instances.last }
 

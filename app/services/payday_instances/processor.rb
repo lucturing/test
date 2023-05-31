@@ -90,6 +90,7 @@ module PaydayInstances
           record_errors
           return false
         end
+        send_notifications
         paycheck_rule.create_payday_instances
       end
     end
@@ -313,6 +314,22 @@ module PaydayInstances
         # run this async for retry logic since its external ledger
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
+    end
+
+    def send_notifications
+      paycheck
+        .account
+        .owners
+        .each do |owner|
+          ActivityEvent.create(
+            event: Activity::AutomationPlus::PaydaySucceeded::EVENT,
+            user: owner,
+            meta: {
+              payday_id: payday_instance.id,
+              team_id: paycheck.account.team.id
+            }
+          )
+        end
     end
   end
 end
