@@ -116,7 +116,7 @@ class CardEvent < ApplicationRecord
 
   def set_fee_type
     self.eligible_fee_type =
-      if is_out_of_network_atm? && foreign_transaction?
+      if is_foreign_out_of_network_atm?
         Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
       elsif is_out_of_network_atm?
         Fee::OUT_OF_NETWORK_ATM_KEY
@@ -141,6 +141,10 @@ class CardEvent < ApplicationRecord
     return nil if decline_reason.blank?
 
     NOTIFIABLE_DECLINE_REASONS[decline_reason.downcase] || :other
+  end
+
+  def is_foreign_out_of_network_atm?
+    is_out_of_network_atm? && foreign_transaction?
   end
 
   def is_out_of_network_atm?
