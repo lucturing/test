@@ -35,6 +35,7 @@ module Transactions
       flag_direct_deposits
       assign_card_events
       apply_rules
+      process_payday_rules
     end
 
     def apply_rules
