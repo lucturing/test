@@ -149,7 +149,8 @@ module Resolvers
 
       ::Transactions::Index.new(
         user: current_user,
-        base_query: trans.data_processed
+        base_query: trans.data_processed,
+        rollup: filter == 'checking'
       ).present
     end
   end

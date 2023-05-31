@@ -1,11 +1,12 @@
 module Transactions
   class Index
     include ApplicationHelper
-    attr_reader :user, :base_query
+    attr_reader :user, :base_query, :rollup
 
-    def initialize(user:, base_query:)
+    def initialize(user:, base_query:, rollup: true)
       @user = user
       @base_query = base_query
+      @rollup = rollup
     end
 
     def non_rollup_transactions
@@ -76,7 +77,27 @@ module Transactions
     end
 
     def present
-      non_rollups + rollups
+      if rollup
+        non_rollups + rollups
+      else
+        base_query
+          .includes(
+            :account,
+            :transfer,
+            :check_deposit,
+            :goal,
+            :card,
+            :card_events,
+            :comments,
+            :notes,
+            :bill,
+            :bill_payment,
+            :originated_bills,
+            :owner,
+            :memories
+          )
+          .map { |t| Serialized.new(tx: t) }
+      end
     end
   end
 end
