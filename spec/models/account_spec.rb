@@ -20,6 +20,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
+#  consecutive_zero_balance_days             :integer          default(0), not null
 #  default_interest_rate                     :decimal(5, 5)    default(0.006), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
@@ -374,6 +375,55 @@ RSpec.describe Account, type: :model do
       expect { account.update_consecutive_overdraft_days }.to change(
         account,
         :consecutive_overdraft_days
+      ).to(0)
+    end
+  end
+
+  describe '#update_consecutive_zero_balance_days' do
+    let!(:account) { create(:account, last_current_balance: 0) }
+
+    it 'should update to 0 if there are no snapshots' do
+      expect { account.update_consecutive_zero_balance_days }.to_not change(
+                      account,
+                      :consecutive_zero_balance_days
+                    )
+    end
+
+    it 'should update to 1 if under the correct environment' do
+      create(:balance_snapshot, obj: account, current_balance: 0)
+      expect { account.update_consecutive_zero_balance_days }.to change(
+        account,
+        :consecutive_zero_balance_days
+      ).to(1)
+    end
+
+    it 'should update to 3 if under the correct environment' do
+      create(:balance_snapshot, obj: account, current_balance: 0)
+      create(
+        :balance_snapshot,
+        obj: account,
+        current_balance: 0,
+        recorded_at: 1.days.ago
+      )
+      create(
+        :balance_snapshot,
+        obj: account,
+        current_balance: 0,
+        recorded_at: 2.days.ago
+      )
+
+      expect { account.update_consecutive_zero_balance_days }.to change(
+        account,
+        :consecutive_zero_balance_days
+      ).to(3)
+    end
+
+    it 'should update to 0 if balance resets' do
+      account.update(last_current_balance: 1, consecutive_zero_balance_days: 1)
+      create(:balance_snapshot, obj: account, current_balance: -100)
+      expect { account.update_consecutive_zero_balance_days }.to change(
+        account,
+        :consecutive_zero_balance_days
       ).to(0)
     end
   end

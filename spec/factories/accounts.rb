@@ -20,6 +20,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
+#  consecutive_zero_balance_days             :integer          default(0), not null
 #  default_interest_rate                     :decimal(5, 5)    default(0.006), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  deprecated_enabled_bank_features          :text             default([]), not null, is an Array

@@ -60,6 +60,7 @@ module Accounts
       )
 
       account.update_consecutive_overdraft_days
+      account.update_consecutive_zero_balance_days
 
       trigger_overdraft if new_available < 0
 

@@ -17,14 +17,16 @@ RSpec.describe Accounts::BalanceUpdater do
     end
 
     before do
-      allow(HiddenTemple::Client).to receive(:online?).and_return true
-      allow_any_instance_of(HiddenTemple::Account).to receive(
-        :fetch_balances
+      allow_any_instance_of(Account).to receive(
+        :tp_data
       ).and_return balance_data
     end
 
-    it 'triggers the updating of overdraft days' do
+    it 'triggers the updating of overdraft and zero balance days' do
       expect(account).to receive(:update_consecutive_overdraft_days)
+        .and_call_original
+      expect(account).to receive(:update_consecutive_zero_balance_days)
+        .and_call_original
       subject.update_snapshot
     end
 
@@ -93,11 +95,8 @@ RSpec.describe Accounts::BalanceUpdater do
   end
 
   describe '#trigger_overdraft' do
-    before { allow(HiddenTemple::Client).to receive(:online?).and_return true }
-
     it 'creates an activity event for each user' do
-      allow_any_instance_of(HiddenTemple::Account).to receive(:fetch_balances)
-        .and_return(
+      allow_any_instance_of(Account).to receive(:tp_data).and_return(
         OpenStruct.new(current_balance: '-200.00', available_balance: '-100.00')
       )
       subject.update_snapshot
@@ -124,20 +123,9 @@ RSpec.describe Accounts::BalanceUpdater do
   end
 
   describe '#data' do
-    it 'calls retrieve on the client if in non HT mode' do
-      expect(HiddenTemple::Client).to receive(:online?).and_return false
+    it 'calls retrieve on the client ' do
       expect(account.vault_client).to receive_message_chain(:account_api, :get)
         .with(account: account).and_return OpenStruct.new
-      subject.data
-    end
-
-    it 'gets data from HT if enabled' do
-      expect(HiddenTemple::Client).to receive(:online?).and_return true
-      ht = HiddenTemple::Account.new(account: account)
-      expect(ht).to receive(:fetch_balances).and_return OpenStruct.new
-      expect(HiddenTemple::Account).to receive(:new).with(
-        account: account
-      ).and_return ht
       subject.data
     end
   end
@@ -146,7 +134,6 @@ RSpec.describe Accounts::BalanceUpdater do
     let(:t) { 10.minutes.ago }
 
     before do
-      allow(HiddenTemple::Client).to receive(:online?).and_return false
       account.update(
         last_available_balance: 100,
         last_current_balance: 100,

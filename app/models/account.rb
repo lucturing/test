@@ -20,6 +20,7 @@
 #  closure_reason                            :string
 #  closure_workflow                          :string           default("standard")
 #  consecutive_overdraft_days                :integer          default(0), not null
+#  consecutive_zero_balance_days             :integer          default(0), not null
 #  default_interest_rate                     :decimal(5, 5)    default(0.006), not null
 #  demo                                      :boolean          default(FALSE), not null
 #  deprecated_enabled_bank_features          :text             default([]), not null, is an Array
@@ -718,6 +719,19 @@ class Account < ApplicationRecord
     end
 
     update(consecutive_overdraft_days: i)
+  end
+
+  def update_consecutive_zero_balance_days
+    return update(consecutive_zero_balance_days: 0) if last_current_balance > 0
+    i = 0
+    snapshots = balance_snapshots.order(recorded_at: :desc)
+    bs = snapshots[i]
+    while bs && bs.current_balance == 0
+      i += 1
+      bs = snapshots[i]
+    end
+
+    update(consecutive_zero_balance_days: i)
   end
 
   def track_product_test_events
