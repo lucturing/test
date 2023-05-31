@@ -94,7 +94,7 @@ class PaydayInstance < ApplicationRecord
   # dont show our internal book transaction debit or book credits across account
   def display_trans
     trans
-      .where(account: payday_instance.paycheck.account)
+      .where(account: paycheck.account)
       .where('trans.tp_id is not null or trans.subaccount_id is not null')
   end
 end
