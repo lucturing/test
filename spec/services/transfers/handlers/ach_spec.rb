@@ -314,8 +314,7 @@ RSpec.describe Transfers::Handlers::Ach do
         OpenStruct.new(
           status: 403,
           body: {
-            error:
-              "The account originating the ACH matches the counterparty's account number and routing number."
+            error: 'Originating account identical to counterparty.'
           }.to_json
         )
       )
