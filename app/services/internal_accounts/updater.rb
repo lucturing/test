@@ -13,7 +13,7 @@ module InternalAccounts
         if HiddenTemple::Client.online?
           HiddenTemple::Account.new(account: account).fetch_balances
         else
-          account.vault_client.account_api.get(id: account.external_id)&.data
+          account.vault_client.account_api.get(account: account)&.data
         end
     end
 

@@ -28,6 +28,7 @@ class InternalAccount < ApplicationRecord
   end
 
   after_create :sync_ht
+  alias tp_id external_id
 
   def vault_client
     @vault_client ||= Vault::Client.new(context: bank_client)
