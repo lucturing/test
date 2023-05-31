@@ -53,6 +53,14 @@ module Transactions
           type: Tran::TRANSFER_TYPE,
           user_has_access: true
         }
+      when Tran::PAYDAY_TYPE
+        return unless transfer.present? && transfer.from_payday_instance?
+        {
+          name: 'Paycheck Automation',
+          id: transfer.source.id,
+          type: Tran::PAYDAY_TYPE,
+          user_has_access: true
+        }
       else
         nil
       end
