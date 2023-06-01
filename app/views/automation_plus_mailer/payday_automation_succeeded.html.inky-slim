@@ -1,0 +1,63 @@
+container
+  row
+    columns
+      p Hi #{@user.first_name},
+
+      p 
+        | We detected your paycheck and are processing your #{@paycheck.name} automation. Here 
+        | are the details below:
+      
+      div{style="border: 1px solid #CACACA; padding: 24px;"}
+        p 
+          b Paycheck
+        row width="100%"
+          th width="66%"
+            p #{@paycheck.name}
+          th width="33%"
+            p{style="width: 100%;text-align: right"} +#{cents_to_dollars_string(@paycheck.amount_in_cents)}
+        p
+          b Bills
+          - if @bill_disbursements.present?
+            - @bill_disbursements.each do |bill|
+              row width="100%"
+                td[style="display: flex; flex-direction: row;width: 66%;align-items: center"]
+                  img[style="margin-right: 6px;" src="#{bill.icon_url}"]
+                  p #{bill.name}
+                td width="33%"  
+                  p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(bill.amount_in_cents)}
+          - else 
+              p 
+                i No bills selected
+        p
+          b Goals
+          - if @goal_disbursements.present?
+            - @goal_disbursements.each do |goal|
+              row width="100%"
+                td[style="display: flex; flex-direction: row;width: 66%;align-items: center"]
+                  img[style="margin-right: 6px;" src="#{goal.icon_url}"]
+                  p #{goal.name}
+                td width="33%"  
+                  p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(goal.amount_in_cents)}
+          - else 
+              p 
+                i No goals selected
+        p
+          b Linked accounts
+          - if @account_disbursements.present?
+            - @account_disbursements.each do |account|
+              row width="100%"
+                td[style="display: flex; flex-direction: row;width: 66%;align-items: center"]
+                  img[style="margin-right: 6px;" src="#{account.icon_url}"]
+                  p #{account.name}
+                td width="33%"  
+                  p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(account.amount_in_cents)}
+          - else 
+              p 
+                i No linked accounts selected                
+              
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Automation"}
+      spacer{size="16"}
+
+      p Cheers,
+      p Zeta Concierge

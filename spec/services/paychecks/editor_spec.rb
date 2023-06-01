@@ -57,6 +57,8 @@ RSpec.describe Paychecks::Editor do
       end
 
       let(:data) { { frequency: 'monthly', day_one: 4 } }
+
+      # TODO: This spec fails when the 4th is less than a week away
       it 'doesnt change the paycheck and returns an error' do
         subject.process
         expect(paycheck.reload.frequency).to_not eq 'monthly'

@@ -73,6 +73,7 @@ module Activity
       paycheck_rule_created: Activity::AutomationPlus::PaycheckRuleCreated,
       payday_failed: Activity::AutomationPlus::PaydayFailed,
       payday_reminder: Activity::AutomationPlus::PaydayReminder,
+      payday_succeeded: Activity::AutomationPlus::PaydaySucceeded,
       payment_errored: Activity::PaySomeone::Error,
       payment_sent: Activity::PaySomeone::Sent,
       payment_returned: Activity::PaySomeone::Returned,

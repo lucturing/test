@@ -66,10 +66,13 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
 
     context 'with an authenticated user' do
       it 'doesnt return bills with payments outside the bill reserve range for upcoming' do
-        bill.bill_payments.first.update(due_date: 32.days.from_now)
+        bill.bill_payments.map do |billp|
+          billp.update(due_date: billp.due_date + 32.days)
+        end
         weekly_autopay_bill.bill_payments.map do |billp|
           billp.update(due_date: billp.due_date + 32.days)
         end
+
         expect(subject.resolve.to_a.map(&:id)).to eq %w[]
       end
 

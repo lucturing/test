@@ -36,6 +36,87 @@ class Admin::MailController < AdminController
               secure_url: 'https://askzeta.com'
             )
         )
+      elsif params[:t] == 'payday_failed'
+        AutomationPlusMailer.payday_automation_failed(
+          user:
+            OpenStruct.new(first_name: 'Noodle', email: 'noodle@askzeta.com'),
+          payday_instance:
+            OpenStruct.new(
+              id: 1,
+              process_on: Date.current,
+              amount_in_cents: 1250_00,
+              paycheck:
+                OpenStruct.new(
+                  recurring_item_stream:
+                    OpenStruct.new(merchant_name: 'WALM PPD'),
+                  name: 'Walmart'
+                )
+            )
+        )
+      elsif params[:t] == 'payday_succeeded'
+        AutomationPlusMailer.payday_automation_succeeded(
+          user:
+            OpenStruct.new(first_name: 'Noodle', email: 'noodle@askzeta.com'),
+          payday_instance:
+            OpenStruct.new(
+              id: 1,
+              process_on: Date.current,
+              amount_in_cents: 1250_00,
+              paycheck:
+                OpenStruct.new(
+                  recurring_item_stream:
+                    OpenStruct.new(merchant_name: 'WALM PPD'),
+                  name: "Marcia's Paycheck",
+                  amount_in_cents: 1250_00
+                )
+            ),
+          disbursements: [
+            OpenStruct.new(
+              to_type: 'Account',
+              name: 'Bobboroni',
+              amount_in_cents: 10_00,
+              transfer: OpenStruct.new(status: 'sent'),
+              icon_url:
+                'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
+            ),
+            OpenStruct.new(
+              to_id: 1,
+              to_type: 'Counterparty',
+              name: 'Bank o Banks',
+              amount_in_cents: 3_00,
+              transfer: OpenStruct.new(status: 'error'),
+              icon_url:
+                'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-yellow-circle.png'
+            ),
+            OpenStruct.new(
+              to_id: 1,
+              to_type: 'Goal',
+              name: 'Featherbed',
+              amount_in_cents: 20_00,
+              transfer: OpenStruct.new(status: 'sent'),
+              icon_url:
+                'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
+            ),
+            OpenStruct.new(
+              to_id: 2,
+              to_type: 'Goal',
+              name: 'Vaycay',
+              amount_in_cents: 15_00,
+              transfer: OpenStruct.new(status: 'sent'),
+              icon_url:
+                'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
+            ),
+            OpenStruct.new(
+              to_id: 3,
+              to_type: 'BillReserve',
+              amount_in_cents: 25_00,
+              name: 'Rent',
+              transfer: OpenStruct.new(status: 'sent'),
+              icon_url:
+                'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
+            )
+          ]
+        )
       elsif params[:t] == 'change_req_reminder'
         ChangeRequestMailer.reminder(
           request:

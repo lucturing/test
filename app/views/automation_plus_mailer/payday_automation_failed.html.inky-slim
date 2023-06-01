@@ -1,8 +1,6 @@
 container
   row
     columns
-      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/Holiday.png"}
-      spacer{size="32"}
 
       p Hi #{@user.first_name},
 

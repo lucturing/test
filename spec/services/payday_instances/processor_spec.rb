@@ -41,10 +41,9 @@ RSpec.describe PaydayInstances::Processor do
     it 'doesnt modify disbursements if already set' do
       payday_instance.update(disbursements: [{ to_id: 1, to_type: 'Goal' }])
       expect do
-        subject.capture_disbursements.to_not change(
-                                               payday_instance,
-                                               :disbursements
-                                             )
+        subject.capture_disbursements.to_not(
+          change(payday_instance, :disbursements)
+        )
       end
     end
   end
@@ -98,6 +97,15 @@ RSpec.describe PaydayInstances::Processor do
         allow_any_instance_of(Account).to receive(:raw_balance_data).and_return(
           OpenStruct.new(available_balance: 200_00, current_balance: 200_00)
         )
+      end
+
+      it 'notifies the user when processed' do
+        expect { subject.process }.to change {
+          ActivityEvent.where(
+            event: Activity::AutomationPlus::PaydaySucceeded::EVENT,
+            user: account.users
+          ).count
+        }.by(2)
       end
 
       it 'automates an internal book transfer' do

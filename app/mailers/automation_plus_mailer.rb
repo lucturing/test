@@ -27,4 +27,37 @@ class AutomationPlusMailer < ApplicationMailer
       subject: "Your #{@paycheck.name} automation failed"
     )
   end
+
+  def payday_automation_succeeded(user:, payday_instance:, disbursements: [])
+    @user = user
+    @payday_instance = payday_instance
+    @paycheck = payday_instance.paycheck
+    results =
+      disbursements.presence || payday_instance.enriched_results_for(user: user)
+    @bill_disbursements =
+      results.filter { |result| result.to_type == 'BillReserve' }
+    @goal_disbursements = results.filter { |result| result.to_type == 'Goal' }
+    @account_disbursements =
+      results.filter do |result|
+        result.to_type == 'Account' || result.to_type == 'Counterparty'
+      end
+    @cta_url = show_paycheck_automation_url(payday_instance)
+
+    headers['X-MC-Tags'] = 'payday-automation-succeeded'
+
+    if user&.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'AccountMailer',
+        mailer: 'direct_deposit'
+      )
+    end
+
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: "Your #{payday_instance.paycheck.name} automation is on its way"
+    )
+  end
 end
