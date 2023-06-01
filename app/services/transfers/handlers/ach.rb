@@ -114,6 +114,9 @@ module Transfers
               'Transfer received duplicate idempotency in processing. Please reconcile.',
               { transfer_id: transfer.id }
             )
+          elsif response.status == 429
+            # we're getting rate limited
+            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
           elsif response.status == 500
             if response.data&.error&.downcase&.include?('internal error')
               # in this case, TP is having troubles keeping up with load. retry
@@ -147,9 +150,6 @@ module Transfers
                 )
             cancel!(msg: "Transfers can't be from and to the same account")
             raise Transfers::ProcessingError.new('ACH could not be submitted')
-          elsif response.status == 429
-            # we're getting rate limited
-            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
           else
             ErrorLog.create(
               location: 'Transfers::Handlers::Ach#handle_response',
