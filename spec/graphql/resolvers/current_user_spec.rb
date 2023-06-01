@@ -249,15 +249,17 @@ describe Resolvers::CurrentUser do
           'canApplyForAccount' => true,
           'zetaTeamMember' => false,
           'automationPlusPricing' => {
-            individual: {
-              monthly_price_in_cents: 299,
-              yearly_discount_percentage: 20,
-              yearly_price_in_cents: 2800
-            },
             joint: {
-              monthly_price_in_cents: 599,
-              yearly_discount_percentage: 20,
-              yearly_price_in_cents: 5700
+              monthly_price_in_cents: 999,
+              yearly_price_in_cents: 83_88,
+              yearly_discount_percentage: 30,
+              yearly_price_per_month: 6_99
+            },
+            individual: {
+              monthly_price_in_cents: 499,
+              yearly_price_in_cents: 41_88,
+              yearly_discount_percentage: 30,
+              yearly_price_per_month: 3_49
             }
           }
         }
