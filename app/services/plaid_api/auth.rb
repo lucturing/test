@@ -4,7 +4,7 @@ module PlaidApi
       response = retrieve(access_token: counterparty.plaid_access_token)
       (response&.numbers&.ach || []).select do |account_data|
         account_data.account_id == counterparty.plaid_account_id
-      end.first || {}
+      end.first || OpenStruct.new
     end
 
     def retrieve(access_token:)
