@@ -70,7 +70,7 @@ module Maintenance
       if p_time.hour == TRANSFER_DIGEST_HOUR
         Mailers::TransferDigestMailerJob.perform_later
         AutomationPlus::PaycheckReminderJob.perform_later
-        PaydayInstances::FailureNotificationJob.perform_later
+        PaydayInstances::DelayNotificationJob.perform_later
       end
       if p_time.hour == PAYMENT_DIGEST_HOUR
         Mailers::PaymentDigestMailerJob.perform_later

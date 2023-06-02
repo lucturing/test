@@ -71,6 +71,45 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
     end
   end
 
+  describe '#payday_automation_delayed' do
+    subject do
+      described_class.payday_automation_delayed(
+        user: user,
+        payday_instance: payday_instance
+      )
+    end
+
+    it 'renders the headers' do
+      expect(subject.subject).to eq('Update about your Margie Moo automation')
+      expect(subject.to).to eq([user.email])
+      expect(subject.from).to eq(['concierge@askzeta.com'])
+    end
+
+    it 'renders the copy' do
+      expected = <<~BODY.chomp
+      Hi #{user.first_name},
+      Your Margie Moo automation for May 24th didn't process because we didn't detect a $1,250.00 Gusto paycheck. We'll keep trying to process your automation for two more days.
+      Your paycheck may be delayed because
+      Your original payday fell on a federal holiday.
+      Your original payday fell on a weekend.
+      There was an issue processing your payroll through your payroll provider.
+      Need help or have questions? Reply to this email or message your Concierge in-app.
+      Cheers,
+      Zeta Concierge
+      BODY
+
+      expect(paragraphs).to eq expected
+    end
+
+    it 'renders the cta' do
+      expect(
+        body.search('a').find { |a| a.inner_text.strip == 'View Automation' }[
+          'href'
+        ]
+      ).to end_with("payday?id=#{payday_instance.id}")
+    end
+  end
+
   describe '#payday_automation_succeeded' do
     subject do
       described_class.payday_automation_succeeded(

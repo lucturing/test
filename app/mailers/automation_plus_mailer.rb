@@ -28,6 +28,32 @@ class AutomationPlusMailer < ApplicationMailer
     )
   end
 
+  def payday_automation_delayed(user:, payday_instance:)
+    @user = user
+    @payday_instance = payday_instance
+    @paycheck = payday_instance.paycheck
+    @cta_url = show_paycheck_automation_url(payday_instance)
+    @stream_name =
+      @paycheck.recurring_item_stream&.merchant_name || @paycheck.name
+
+    headers['X-MC-Tags'] = 'payday-automation-delayed'
+
+    if user&.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'payday_automation_delayed'
+      )
+    end
+
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: "Update about your #{@paycheck.name} automation"
+    )
+  end
+
   def payday_automation_succeeded(user:, payday_instance:, disbursements: [])
     @user = user
     @payday_instance = payday_instance

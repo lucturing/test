@@ -87,7 +87,7 @@ RSpec.describe Maintenance::Tasks do
         it "enqueues the transfer digest mailer job on the #{i} hour" do
           expect(Mailers::TransferDigestMailerJob).to receive(:perform_later)
           expect(AutomationPlus::PaycheckReminderJob).to receive(:perform_later)
-          expect(PaydayInstances::FailureNotificationJob).to receive(
+          expect(PaydayInstances::DelayNotificationJob).to receive(
             :perform_later
           )
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
@@ -102,7 +102,7 @@ RSpec.describe Maintenance::Tasks do
           expect(AutomationPlus::PaycheckReminderJob).to_not(
             receive(:perform_later)
           )
-          expect(PaydayInstances::FailureNotificationJob).to_not(
+          expect(PaydayInstances::DelayNotificationJob).to_not(
             receive(:perform_later)
           )
 

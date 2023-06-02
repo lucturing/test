@@ -1,5 +1,5 @@
 module PaydayInstances
-  class FailureNotificationJob < ActiveJob::Base
+  class DelayNotificationJob < ActiveJob::Base
     queue_as :low
 
     def perform(id: nil)
@@ -12,7 +12,7 @@ module PaydayInstances
           .members
           .each do |user|
             ActivityEvent.create(
-              event: Activity::AutomationPlus::PaydayFailed::EVENT,
+              event: Activity::AutomationPlus::PaydayDelayed::EVENT,
               user: user,
               meta: {
                 async: true,
