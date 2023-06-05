@@ -47,6 +47,10 @@ module RouteHelper
     to_url 'transfers'
   end
 
+  def zetaplus_url
+    to_url 'zetaplus'
+  end
+
   def show_transfer_url(obj)
     to_url "transfers?id=#{obj.id}"
   end
