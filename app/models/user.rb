@@ -688,11 +688,17 @@ class User < ApplicationRecord
   end
 
   def auth_token
-    Rails
-      .cache
-      .fetch("user-#{id}-auth-token", expire_in: 36.hours) do
-        Heimdall::User.get_auth_token_for_id(identity_id)
-      end
+    token =
+      Rails
+        .cache
+        .fetch("user-#{id}-auth-token", expire_in: 4.hours) do
+          Heimdall::User.get_auth_token_for_id(identity_id)
+        end
+    unless token
+      token = Heimdall::User.get_auth_token_for_id(identity_id)
+      cache_auth_token(token)
+    end
+    token
   end
 
   def cache_auth_token(token)
