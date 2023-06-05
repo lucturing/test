@@ -166,14 +166,16 @@ module Types
     def automation_plus_pricing
       {
         joint: {
-          monthly_price_in_cents: 5_99,
-          yearly_price_in_cents: 57_00,
-          yearly_discount_percentage: 20
+          monthly_price_in_cents: 9_99,
+          yearly_price_in_cents: 83_88,
+          yearly_discount_percentage: 30,
+          yearly_price_per_month: 6_99
         },
         individual: {
-          monthly_price_in_cents: 2_99,
-          yearly_price_in_cents: 28_00,
-          yearly_discount_percentage: 20
+          monthly_price_in_cents: 4_99,
+          yearly_price_in_cents: 41_88,
+          yearly_discount_percentage: 30,
+          yearly_price_per_month: 3_49
         }
       }
     end

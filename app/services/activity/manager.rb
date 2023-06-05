@@ -71,6 +71,7 @@ module Activity
       partner_transfer_errored: Activity::Transfers::PartnerErrored,
       partner_transfer_returned: Activity::Transfers::PartnerReturned,
       paycheck_rule_created: Activity::AutomationPlus::PaycheckRuleCreated,
+      payday_delayed: Activity::AutomationPlus::PaydayDelayed,
       payday_failed: Activity::AutomationPlus::PaydayFailed,
       payday_reminder: Activity::AutomationPlus::PaydayReminder,
       payday_succeeded: Activity::AutomationPlus::PaydaySucceeded,

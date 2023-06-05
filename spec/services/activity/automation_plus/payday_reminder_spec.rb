@@ -17,9 +17,7 @@ RSpec.describe Activity::AutomationPlus::PaydayReminder do
       ]
     )
   end
-  let!(:payday) do
-    paycheck_rule.payday_instances.find_by(process_on: Date.current + 1.day)
-  end
+  let!(:payday) { paycheck_rule.payday_instances.first }
 
   let(:event) do
     ActivityEvent.new(

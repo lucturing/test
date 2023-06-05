@@ -89,7 +89,8 @@ class Paycheck < ApplicationRecord
   end
 
   def next_predicted_date
-    schedule_calc.next_date
+    payday_instances.pending.unprocessed.minimum(:process_on) ||
+      schedule_calc.next_date
   end
 
   def schedule_calc

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe PaydayInstances::FailureNotificationJob, type: :job do
+RSpec.describe PaydayInstances::DelayNotificationJob, type: :job do
   include ActiveJob::TestHelper
   let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
@@ -29,7 +29,7 @@ RSpec.describe PaydayInstances::FailureNotificationJob, type: :job do
 
     it 'sends a notification to each member of the team' do
       expect { subject }.to change {
-        ActivityEvent.where(event: 'payday_failed', user: account.team.members)
+        ActivityEvent.where(event: 'payday_delayed', user: account.team.members)
           .count
       }.by(2)
     end

@@ -205,7 +205,12 @@ RSpec.describe Transfers::Handlers::Ach do
             cp.external_keys.find_by(client: account.bank_client).token,
           direction: 'credit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
-          service: 'standard'
+          service: 'standard',
+          # Used in non-production environments to simulate real ACH transfers
+          userdata: {
+            manual: true,
+            scheduled_settlement: 0
+          }
         }
       )
     end
@@ -220,7 +225,12 @@ RSpec.describe Transfers::Handlers::Ach do
             cp.external_keys.find_by(client: account.bank_client).token,
           direction: 'debit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
-          service: 'standard'
+          service: 'standard',
+          # Used in non-production environments to simulate real ACH transfers
+          userdata: {
+            manual: true,
+            scheduled_settlement: 0
+          }
         }
       )
     end

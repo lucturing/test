@@ -45,10 +45,18 @@ module Paychecks
     end
 
     def validate_schedule_limits
+      date = paycheck.schedule_calc.next_date
       checker =
         LimitChecker.new(
-          disbursements: paycheck.paycheck_rules.map(&:disbursements).flatten,
-          date: paycheck.next_predicted_date,
+          disbursements:
+            PaydayInstance
+              .pending
+              .where(
+                process_on: date,
+                paycheck: paycheck.account.paychecks.active
+              )
+              .flat_map(&:processable_disbursements),
+          date: paycheck.schedule_calc.next_date,
           account: paycheck.account
         )
       if checker.errors.present?

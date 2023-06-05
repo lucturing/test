@@ -45,7 +45,8 @@ class FeatureAccess < ApplicationRecord
         event: Activity::AutomationPlus::Enabled::EVENT,
         meta: {
           async: true,
-          team_id: owner_id
+          team_id: owner_id,
+          feature_access_id: id
         }
       )
     end

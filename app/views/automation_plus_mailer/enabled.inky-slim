@@ -1,0 +1,24 @@
+container
+  row
+    columns
+      p Hey #{@user.first_name},
+      p 
+        | Welcome to Automation+! Our mission is to help you put your finances on 
+        | autopilot so you can focus on what matters most.
+      p
+        b 
+          | Your free trial starts today, and you have 30 days to explore all the 
+          | features and benefits of Automation+ at no cost. 
+        | At the end of your trial period on #{@trial_end_date.to_fs(:month_day_and_year)}, 
+        | #{@group_type == 'individual' ? 'your personal' : "Team #{@team.name.possessive}" } 
+        | account will be automatically charged #{cents_to_dollars_string(@pricing)} 
+        | for the #{@plan} subscription.
+      
+      p If you have any questions or concerns or need assistance, feel free to message us in the app.
+
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Get started"}
+      spacer{size="16"}
+
+      p Cheers,
+      p Zeta Concierge
