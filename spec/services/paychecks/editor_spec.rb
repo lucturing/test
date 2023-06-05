@@ -42,8 +42,17 @@ RSpec.describe Paychecks::Editor do
     end
 
     context 'for an account with other paycheck rules that would break the limit' do
-      let(:p2) do
-        create(:paycheck, account: account, frequency: 'monthly', day_one: 4)
+      let!(:p2) do
+        create(
+          :paycheck,
+          :with_rules,
+          account: account,
+          frequency: 'monthly',
+          day_one: 4,
+          disbursements: [
+            { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 100 }
+          ]
+        )
       end
       let(:cp) { create(:counterparty, :ach, creator: user) }
       let!(:paycheck_rule) do
@@ -58,7 +67,6 @@ RSpec.describe Paychecks::Editor do
 
       let(:data) { { frequency: 'monthly', day_one: 4 } }
 
-      # TODO: This spec fails when the 4th is less than a week away
       it 'doesnt change the paycheck and returns an error' do
         subject.process
         expect(paycheck.reload.frequency).to_not eq 'monthly'

@@ -24,7 +24,7 @@ module Paychecks
 
     def sample_counterparty
       @sample_counterparty ||=
-        Counterparty.find_by(id: disbursements.first.to_id)
+        Counterparty.find_by(id: disbursements.map { |d| d.to_id })
     end
 
     def checker

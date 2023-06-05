@@ -46,7 +46,7 @@ class PaycheckRule < ApplicationRecord
   # this exists just to proxy to paycheck until we take on specific
   # schedule management of a/b cycles
   def next_schedule_date
-    paycheck.next_predicted_date
+    paycheck.schedule_calc.next_date
   end
 
   def schedule

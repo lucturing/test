@@ -63,7 +63,7 @@ describe Resolvers::PaginatedTransfers do
       account: account,
       paycheck: paycheck,
       paycheck_rule: paycheck_rule
-    )
+    ).reload # attempt to get truncated DB timestamp loaded for CI to stop whining
   end
 
   let(:expected_payday_rollup) do

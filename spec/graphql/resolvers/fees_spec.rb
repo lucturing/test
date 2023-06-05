@@ -19,7 +19,15 @@ describe Resolvers::Fees do
         [
           OpenStruct.new(id: 'wire_fee', amount_in_cents: 2000),
           OpenStruct.new(id: 'premium_taxes_fee', amount_in_cents: 2000),
-          OpenStruct.new(id: 'out_of_network_atm_fee', amount_in_cents: 250)
+          OpenStruct.new(id: 'out_of_network_atm_fee', amount_in_cents: 250),
+          OpenStruct.new(
+            id: 'foreign_out_of_network_atm_fee',
+            amount_in_cents: 250
+          ),
+          OpenStruct.new(
+            id: 'foreign_transaction_fee_percent',
+            amount_in_cents: 0.0275
+          )
         ]
       )
     end
@@ -45,7 +53,9 @@ describe Resolvers::Fees do
         [
           { 'id' => 'wire_fee', 'amountInCents' => 2000 },
           { 'id' => 'premium_taxes_fee', 'amountInCents' => 2000 },
-          { 'id' => 'out_of_network_atm_fee', 'amountInCents' => 250 }
+          { 'id' => 'out_of_network_atm_fee', 'amountInCents' => 250 },
+          { 'id' => 'foreign_out_of_network_atm_fee', 'amountInCents' => 250 },
+          { 'id' => 'foreign_transaction_fee_percent', 'amountInCents' => 0 }
         ]
       )
     end

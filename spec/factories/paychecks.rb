@@ -36,6 +36,7 @@
 #
 FactoryBot.define do
   factory :paycheck do
+    transient { disbursements { [] } }
     activated_at { Time.current }
     amount_in_cents { 10000_00 }
     day_one { 1 }
@@ -47,6 +48,15 @@ FactoryBot.define do
 
     after(:build) do |paycheck, e|
       paycheck.creator = paycheck.account.users.first
+    end
+    trait :with_rules do
+      after(:create) do |paycheck, e|
+        create(
+          :paycheck_rule,
+          paycheck: paycheck,
+          disbursements: e.disbursements
+        )
+      end
     end
   end
 end

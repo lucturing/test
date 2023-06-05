@@ -44,6 +44,7 @@ module Resolvers
 
       paydays =
         ::PaydayInstance
+          .pending
           .where('process_on >= ?', Date.current)
           .joins(:paycheck)
           .where(paychecks: { account_id: account.id })
