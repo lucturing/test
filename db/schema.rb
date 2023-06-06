@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_05_31_173834) do
+ActiveRecord::Schema[7.0].define(version: 2023_06_06_162344) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1508,6 +1508,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_05_31_173834) do
     t.datetime "canceled_at", precision: nil
     t.string "error_message"
     t.string "subcode"
+    t.integer "realized_amount_in_cents", default: 0, null: false
     t.index ["code"], name: "index_internal_adjustments_on_code"
     t.index ["creator_type", "creator_id"], name: "index_internal_adjustments_on_creator_type_and_creator_id"
     t.index ["from_type", "from_id"], name: "index_internal_adjustments_on_from_type_and_from_id"

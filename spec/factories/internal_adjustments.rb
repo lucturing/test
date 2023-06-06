@@ -2,27 +2,28 @@
 #
 # Table name: internal_adjustments
 #
-#  id                      :bigint           not null, primary key
-#  amount_in_cents         :integer          not null
-#  canceled_at             :datetime
-#  code                    :string           not null
-#  creator_type            :string           not null
-#  error_message           :string
-#  from_type               :string           not null
-#  idempotency_key         :string           not null
-#  processing_completed_at :datetime
-#  processing_initiated_at :datetime
-#  reason                  :text
-#  source_type             :string
-#  status                  :string
-#  subcode                 :string
-#  to_type                 :string           not null
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  creator_id              :integer          not null
-#  from_id                 :integer          not null
-#  source_id               :integer
-#  to_id                   :integer          not null
+#  id                       :bigint           not null, primary key
+#  amount_in_cents          :integer          not null
+#  canceled_at              :datetime
+#  code                     :string           not null
+#  creator_type             :string           not null
+#  error_message            :string
+#  from_type                :string           not null
+#  idempotency_key          :string           not null
+#  processing_completed_at  :datetime
+#  processing_initiated_at  :datetime
+#  realized_amount_in_cents :integer          default(0), not null
+#  reason                   :text
+#  source_type              :string
+#  status                   :string
+#  subcode                  :string
+#  to_type                  :string           not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  creator_id               :integer          not null
+#  from_id                  :integer          not null
+#  source_id                :integer
+#  to_id                    :integer          not null
 #
 # Indexes
 #

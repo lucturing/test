@@ -63,6 +63,7 @@ module Accounts
           from: payable_account,
           to: account,
           amount_in_cents: amount_in_cents,
+          realized_amount_in_cents: amount_in_cents,
           creator: Admin.system_account,
           code: InternalAdjustment::INTEREST_DISBURSEMENT_CODE,
           subcode: subcode,

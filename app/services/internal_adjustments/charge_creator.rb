@@ -78,6 +78,7 @@ module InternalAdjustments
           from: billing_account,
           to: InternalAccount.fees_account,
           amount_in_cents: chargable_amount,
+          realized_amount_in_cents: chargable_amount,
           creator: creator,
           code: type_code,
           idempotency_key: ikey
