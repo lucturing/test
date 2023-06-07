@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_06_07_143401) do
+ActiveRecord::Schema[7.0].define(version: 2023_06_06_162344) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -392,22 +392,6 @@ ActiveRecord::Schema[7.0].define(version: 2023_06_07_143401) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "processed_at"], name: "index_async_client_events_on_user_id_and_processed_at"
-  end
-
-  create_table "automation_disbursements", force: :cascade do |t|
-    t.string "source_type"
-    t.integer "source_id"
-    t.string "target_type"
-    t.integer "target_id"
-    t.integer "amount_in_cents"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.integer "transfer_id"
-    t.string "error_message"
-    t.index ["source_type", "source_id", "target_type", "target_id"], name: "unique_automation_disbursements", unique: true
-    t.index ["source_type", "source_id"], name: "index_automation_disbursements_on_source_type_and_source_id"
-    t.index ["target_type", "target_id"], name: "index_automation_disbursements_on_target_type_and_target_id"
-    t.index ["transfer_id"], name: "index_automation_disbursements_on_transfer_id"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
@@ -1776,7 +1760,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_06_07_143401) do
   create_table "paycheck_rules", force: :cascade do |t|
     t.bigint "paycheck_id", null: false
     t.string "paycheck_cycle", null: false
-    t.jsonb "deprecated_disbursements", default: []
+    t.jsonb "disbursements", default: [], null: false
     t.datetime "deleted_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1815,8 +1799,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_06_07_143401) do
     t.date "process_on"
     t.datetime "processed_at", precision: nil
     t.string "status", default: "pending", null: false
-    t.jsonb "deprecated_disbursements", default: []
-    t.jsonb "deprecated_results", default: [], null: false
+    t.jsonb "disbursements", default: [], null: false
+    t.jsonb "results", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "tran_id"
