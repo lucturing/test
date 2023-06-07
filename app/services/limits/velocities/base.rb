@@ -8,14 +8,16 @@ module Limits
                   :from,
                   :process_now,
                   :ignored_object_ids,
-                  :include_full_available_account_balance
+                  :include_full_available_account_balance,
+                  :user
 
       def initialize(
         account:,
         process_now: false,
         from: nil,
         ignored_object_ids: [],
-        include_full_available_account_balance: false
+        include_full_available_account_balance: false,
+        user: nil
       )
         @account = account
         @process_now = process_now
@@ -24,6 +26,7 @@ module Limits
         @ignored_object_ids = ignored_object_ids
         @include_full_available_account_balance =
           include_full_available_account_balance
+        @user = user
         @velocities = {}
       end
 
@@ -39,11 +42,34 @@ module Limits
 
       def internal_validate_amount(amount_in_cents:, process_on:, limit_type:)
         velocities(process_on: process_on).map do |period, amt|
+          if !account && user
+            sample_risk =
+              if user
+                   .accounts
+                   .pluck(:risk_score)
+                   .compact
+                   .include?(Accounts::RiskUpdater::LOWEST_RISK)
+                Accounts::RiskUpdater::LOWEST_RISK
+              else
+                Accounts::RiskUpdater::STANDARD_RISK
+              end
+            limit =
+              Bank.default_bank.try(
+                "#{sample_risk}_#{period}_#{limit_type}_limit".to_sym
+              ) || 0
+
+            if amount_in_cents.abs > limit
+              @errors << { "#{period}": 'Exceeds the current limit' }
+            end
+            next
+          end
+
           lre =
             account.limit_restrictions.find_by(
               period: period,
               limit_type: limit_type
             )
+
           unless lre
             msg =
               "Account has no limit restriction for #{period} period for #{limit_type}"

@@ -60,6 +60,10 @@ module AccountApplications
               account_application,
               account.reload
             ).assign!
+            DeferredTransfers::Processor.process_personal_account_open(
+              account: account,
+              async: true
+            )
             HiddenTemple::Account.new(account: account).upsert
           end
 

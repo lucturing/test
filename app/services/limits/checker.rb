@@ -10,7 +10,8 @@ module Limits
                 :errors,
                 :process_now,
                 :include_full_available_account_balance,
-                :obj_id_being_edited
+                :obj_id_being_edited,
+                :user
 
     def initialize(
       from:,
@@ -20,7 +21,8 @@ module Limits
       amount_in_cents:,
       process_now:,
       include_full_available_account_balance: false,
-      obj_id_being_edited: nil
+      obj_id_being_edited: nil,
+      user: nil
     )
       @from = from
       @to = to
@@ -31,6 +33,7 @@ module Limits
       @include_full_available_account_balance =
         include_full_available_account_balance
       @obj_id_being_edited = obj_id_being_edited
+      @user = user
       @errors = []
       validate
     end
@@ -68,7 +71,8 @@ module Limits
         process_now: process_now,
         ignored_object_ids: [obj_id_being_edited],
         include_full_available_account_balance:
-          include_full_available_account_balance
+          include_full_available_account_balance,
+        user: user
       )
     end
 

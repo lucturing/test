@@ -141,7 +141,8 @@ module Mutations
           limit_type: real_limit_type,
           date: transfer_date,
           process_now: transfer_date <= Date.current,
-          amount_in_cents: amount_in_cents
+          amount_in_cents: amount_in_cents,
+          user: current_user
         )
 
       log_event(

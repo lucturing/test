@@ -76,6 +76,31 @@ RSpec.describe Limits::Checker do
           ]
         )
       end
+
+      context 'for a "ghost" account' do
+        let(:amount_in_cents) { 12_000_00 }
+        let(:subject) do
+          described_class.new(
+            from: from,
+            to: nil,
+            amount_in_cents: amount_in_cents,
+            limit_type: limit_type,
+            process_now: process_now,
+            user: user
+          )
+        end
+
+        it "returns errors if the limit is exceeded for a 'ghost' account" do
+          expect(subject.errors).to eq(
+            [
+              {
+                amount_in_cents:
+                  "Sorry, this is over your incoming transfer limit for #{date}."
+              }
+            ]
+          )
+        end
+      end
     end
 
     context 'for an ACH credit' do
