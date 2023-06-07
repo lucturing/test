@@ -4,9 +4,17 @@ module Types
     field :name, String, null: true
     field :feature_limited, Boolean, null: true
     field :members, [Types::UserType], null: true
+    def members
+      @object.member_ids.include?(current_user.id) ? @object.members : User.none
+    end
+
     field :accounts, [Types::AccountType], null: true
     def accounts
-      @object.archived? ? @object.accounts : @object.accounts.open
+      if @object.member_ids.include?(current_user.id)
+        @object.archived? ? @object.accounts : @object.accounts.open
+      else
+        Account.none
+      end
     end
 
     field :avatar, Types::AssetType, null: true

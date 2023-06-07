@@ -7,12 +7,28 @@ module Types
           String,
           null: true,
           description: 'The type of account, e.g. individual vs joint'
-    field :apy, String, null: true, method: :apy_string
-    field :next_month_apy, String, null: true, method: :next_month_apy_string
-    field :max_earnable_apy,
-          String,
-          null: true,
-          method: :max_earnable_apy_string
+    field :apy, String, null: true
+    def apy
+      @object.user_ids.include?(current_user.id) ? @object.apy_string : nil
+    end
+    field :next_month_apy, String, null: true
+    def next_month_apy
+      if @object.user_ids.include?(current_user.id)
+        @object.next_month_apy_string
+      else
+        nil
+      end
+    end
+
+    field :max_earnable_apy, String, null: true
+    def max_earnable_apy
+      if @object.user_ids.include?(current_user.id)
+        @object.max_earnable_apy_string
+      else
+        nil
+      end
+    end
+
     field :on_dd_tier, Boolean, null: true, method: :on_dd_tier?
     field :is_vip, Boolean, null: true, method: :is_vip?
 
@@ -26,10 +42,12 @@ module Types
     def mask
       @object.mask.to_s.rjust(4, '0')
     end
+
     field :bill_reserve_window_days,
           Int,
           null: true,
           description: 'The number of days the bill reserve indexes to'
+
     field :bill_reserve_window_end,
           GraphQL::Types::ISO8601Date,
           null: true,
@@ -37,6 +55,7 @@ module Types
     def bill_reserve_window_end
       @object.bill_reserve_window_end(timezone: current_user.timezone)
     end
+
     field :card, Types::CardType, null: true
     def card
       @object
@@ -50,7 +69,11 @@ module Types
 
     field :cards, [Types::CardType], null: true
     def cards
-      @object.cards.not_canceled
+      if @object.user_ids.include?(current_user.id)
+        @object.cards.not_canceled
+      else
+        Card.none
+      end
     end
 
     field :team_id, String, null: true
@@ -99,7 +122,7 @@ module Types
 
     field :counterparties, [Types::CounterpartyType], null: true
     def counterparties
-      @context[:current_user].counterparties
+      current_user.counterparties
     end
 
     field :goals, [Types::GoalType], null: true
@@ -119,13 +142,20 @@ module Types
 
     field :raw_account_number, String, null: true
     def raw_account_number
-      @object.account_number
+      @object.user_ids.include?(current_user.id) ? @object.account_number : nil
     end
 
     field :routing_number, String, null: true
+    def routing_number
+      @object.user_ids.include?(current_user.id) ? @object.routing_number : nil
+    end
+
     field :users, [Types::UserType], null: true
 
     field :balances, Types::AccountBalancesType, null: true
+    def balances
+      @object.user_ids.include?(current_user.id) ? @object.balances : nil
+    end
 
     field :bank_client,
           Types::Enum::BankClientType,

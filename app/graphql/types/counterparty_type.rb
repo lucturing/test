@@ -12,8 +12,15 @@ class Types::CounterpartyType < Types::BaseObject
   end
   field :payment_method, String, null: true
 
-  field :account_number, String, null: true, method: :account_number
-  field :routing_number, String, null: true, method: :routing_number
+  field :account_number, String, null: true
+  def account_number
+    current_user.id == @object.creator_id ? @object.account_number : nil
+  end
+
+  field :routing_number, String, null: true
+  def routing_number
+    current_user.id == @object.creator_id ? @object.routing_number : nil
+  end
 
   field :bank_name, String, null: true
   field :bank_address, Types::AddressType, null: true
@@ -31,6 +38,10 @@ class Types::CounterpartyType < Types::BaseObject
   field :brand_color, String, null: true
 
   field :balances, Types::CounterpartyBalancesType, null: true
+  def balances
+    current_user.id == @object.creator_id ? @object.balances : nil
+  end
+
   field :linked, Boolean, null: true
   field :link_offline, Boolean, null: true, method: :plaid_link_offline
 
