@@ -94,6 +94,7 @@ describe Resolvers::PaycheckSuggestions do
       Date.current.change(day: Date.current.day > 15 ? 31 : 15)
     end
     let(:other_txes) { create_list(:tran, 2) }
+    let(:today_tx) { create_list(:tran, 1, occurred_at: Date.current) }
 
     let!(:other_paycheck_item) do
       create :recurring_item_stream,
@@ -105,6 +106,18 @@ describe Resolvers::PaycheckSuggestions do
              frequency: 'semi_monthly',
              last_date: last_payday,
              trans: other_txes,
+             source: account
+    end
+    let!(:paycheck_item_today) do
+      create :recurring_item_stream,
+             :paycheck,
+             merchant_name: 'I got paid TODAY',
+             average_amount_in_cents: 1_000_00,
+             last_amount_in_cents: 1_000_00,
+             description: 'is payday',
+             frequency: 'monthly',
+             last_date: Date.current,
+             trans: today_tx,
              source: account
     end
 
@@ -119,7 +132,7 @@ describe Resolvers::PaycheckSuggestions do
             'lastAmountInCents' => 100_000,
             'lastDate' => last_payday.iso8601,
             'name' => 'Sewer Ratz Payroll',
-            'nextPredictedDate' => Date.current.iso8601
+            'nextPredictedDate' => 2.weeks.from_now.to_date.iso8601
           },
           {
             'averageAmountInCents' => 100_000,
@@ -130,6 +143,16 @@ describe Resolvers::PaycheckSuggestions do
             'lastDate' => last_payday.iso8601,
             'name' => '2x Turtle Payroll',
             'nextPredictedDate' => semi_monthly_schema_next_date.iso8601
+          },
+          {
+            'averageAmountInCents' => 100_000,
+            'firstDate' => nil,
+            'frequency' => 'monthly',
+            'id' => paycheck_item_today.id.to_s,
+            'lastAmountInCents' => 100_000,
+            'lastDate' => Date.current.iso8601,
+            'name' => 'I got paid TODAY',
+            'nextPredictedDate' => Date.current.next_month.iso8601
           }
         ]
       )
