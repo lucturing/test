@@ -2,7 +2,7 @@ module Kyc
   class ReredactJob < ActiveJob::Base
     queue_as :low
 
-    def perform(id:)
+    def perform(id: nil)
       if id
         KycDatum.find_by(id: id).reredact
       else
