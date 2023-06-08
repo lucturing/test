@@ -248,10 +248,7 @@ describe Resolvers::Transactions do
           )
         end
         before do
-          allow_any_instance_of(Account).to receive(:raw_balance_data)
-            .and_return(
-            OpenStruct.new(available_balance: 200_00, current_balance: 200_00)
-          )
+          account.update!(current_balance: 200_00, available_balance: 200_00)
           payday_instance.process(async: false)
           expect(payday_instance.trans.count).to eq 3
         end
@@ -260,7 +257,7 @@ describe Resolvers::Transactions do
           r = subject.resolve(per_page: 5)
           expect(r.count).to eq 2
           expect(r.map(&:name)).to match_array(
-            ["Your Mom's House", 'My Paycheck automation $20.00']
+            ["Your Mom's House", 'My Paycheck automation']
           )
         end
       end

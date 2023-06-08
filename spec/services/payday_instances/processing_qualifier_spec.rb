@@ -20,7 +20,10 @@ RSpec.describe PaydayInstances::ProcessingQualifier do
     )
   end
   let!(:payday_instance) do
-    paycheck_rule.payday_instances.find_by(process_on: Date.current + 1.day)
+    paycheck_rule
+      .payday_instances
+      .first
+      .tap { |pi| pi.update(process_on: Date.current) }
   end
   let!(:future_payday_instance) { paycheck_rule.payday_instances.last }
 

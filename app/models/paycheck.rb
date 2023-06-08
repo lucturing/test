@@ -88,6 +88,10 @@ class Paycheck < ApplicationRecord
     end
   end
 
+  def derived_schedule_dates
+    schedule_calc.list.map { |d| d.to_date }
+  end
+
   def next_predicted_date
     payday_instances.pending.unprocessed.minimum(:process_on) ||
       schedule_calc.next_date

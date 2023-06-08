@@ -95,7 +95,6 @@ class Types::QueryType < Types::BaseObject
   field :admin_account, resolver: Resolvers::Admin::Account
   field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
-  field :admin_payments, resolver: Resolvers::Admin::Payments
   field :admin_analytics_events, resolver: Resolvers::Admin::AnalyticsEvents
   field :admin_beta_emails, resolver: Resolvers::Admin::BetaEmails
   field :admin_bills, resolver: Resolvers::Admin::Bills
@@ -140,11 +139,17 @@ class Types::QueryType < Types::BaseObject
   field :admin_link_logs, resolver: Resolvers::Admin::LinkLogs
   field :admin_limit_restrictions, resolver: Resolvers::Admin::LimitRestrictions
   field :admin_notes, resolver: Resolvers::Admin::AdminNotes
+  field :admin_paychecks, resolver: Resolvers::Admin::Paychecks
+  field :admin_paycheck, resolver: Resolvers::Admin::Paycheck
+  field :admin_payday_instances, resolver: Resolvers::Admin::PaydayInstances
+  field :admin_payments, resolver: Resolvers::Admin::Payments
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
   field :admin_push_rollups, resolver: Resolvers::Admin::AdminPushRollups
   field :admin_prediction_items,
         resolver: Resolvers::Admin::AdminPredictionItems
   field :admin_recent_activity, resolver: Resolvers::Admin::AdminRecentActivity
+  field :admin_recurring_item_streams,
+        resolver: Resolvers::Admin::RecurringItemStreams
   field :admin_rules, resolver: Resolvers::Admin::AdminRules
   field :admin_user, resolver: Resolvers::Admin::User
   field :admin_users, resolver: Resolvers::Admin::Users
