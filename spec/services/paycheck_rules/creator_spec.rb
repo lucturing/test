@@ -45,22 +45,6 @@ RSpec.describe PaycheckRules::Creator do
           paycheck: paycheck
         )
       end
-
-      it 'notifies teammates' do
-        expect { subject.process }.to change(ActivityEvent, :count).by(1)
-        ae = ActivityEvent.last
-        expect(ae.user).to eq account.users.last
-        expect(
-          ae.event
-        ).to eq Activity::AutomationPlus::PaycheckRuleCreated::EVENT
-        expect(ae.meta).to eq(
-          {
-            'async' => true,
-            'paycheck_rule_id' => subject.paycheck_rule.id,
-            'team_id' => account.team.id
-          }
-        )
-      end
     end
 
     context 'invalid amounts' do

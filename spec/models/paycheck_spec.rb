@@ -37,5 +37,43 @@
 require 'rails_helper'
 
 RSpec.describe Paycheck, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:account) { create(:account) }
+  let(:team) { account.team }
+  let(:user) { team.members.first }
+  let(:teammate) { team.members.second }
+  let!(:paycheck) do
+    create(
+      :paycheck,
+      :with_rules,
+      activated_at: nil,
+      creator: user,
+      account: account
+    )
+  end
+
+  describe 'after_save' do
+    context 'activated_at' do
+      context 'when not activated' do
+        it 'does not send a notification to the team' do
+          expect { paycheck.update(name: 'new name') }.not_to change {
+            ActivityEvent.where(
+              event: Activity::AutomationPlus::PaycheckRuleCreated::EVENT,
+              user: teammate
+            ).count
+          }
+        end
+      end
+
+      context 'when activated' do
+        it 'sends a notification to the team' do
+          expect { paycheck.update(activated_at: Time.current) }.to change {
+            ActivityEvent.where(
+              event: Activity::AutomationPlus::PaycheckRuleCreated::EVENT,
+              user: teammate
+            ).count
+          }.by(1)
+        end
+      end
+    end
+  end
 end
