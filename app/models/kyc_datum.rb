@@ -67,4 +67,8 @@ class KycDatum < ApplicationRecord
       user_id: person_application.user_id
     )
   end
+
+  def reredact
+    update(alloy_full: Alloy::Utils.deep_redact(alloy_full))
+  end
 end

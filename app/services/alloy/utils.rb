@@ -29,6 +29,8 @@ module Alloy
               value[k] = v
             end
           end
+        elsif value.is_a?(Array)
+          value.each_with_index { |set, i| value[i] = deep_redact(set) }
         end
         value
       end
