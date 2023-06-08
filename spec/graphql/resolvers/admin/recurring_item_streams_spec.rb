@@ -28,6 +28,7 @@ describe Resolvers::Admin::RecurringItemStreams do
           archivedAt
           averageAmountInCents
           category
+          createdAt
           description
           firstDate
           flow
@@ -64,6 +65,7 @@ describe Resolvers::Admin::RecurringItemStreams do
               'archivedAt' => nil,
               'averageAmountInCents' => nil,
               'category' => '',
+              'createdAt' => stream.reload.created_at.iso8601,
               'description' => 'Recurring',
               'firstDate' => nil,
               'flow' => 'paycheck',
