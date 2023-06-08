@@ -21,8 +21,8 @@ RSpec.describe Activity::AutomationPlus::PaycheckRuleCreated do
       user: user,
       event: 'paycheck_rule_created',
       meta: {
-        paycheck_rule_id: paycheck_rule.id,
-        team_id: paycheck_rule.paycheck.team.id
+        paycheck_id: paycheck.id,
+        team_id: paycheck.team.id
       }
     )
   end
@@ -43,10 +43,9 @@ RSpec.describe Activity::AutomationPlus::PaycheckRuleCreated do
       let(:body) { "#{user.first_name} created a new automation. Tap to view." }
       let(:meta) do
         {
-          'paycheck_rule_id' => paycheck_rule.id,
           :grouping => 'automationplus',
           'team_id' => team.id,
-          :paycheck_id => paycheck.id
+          'paycheck_id' => paycheck.id
         }
       end
       let(:expires_at) { 2.weeks.from_now }
@@ -71,11 +70,10 @@ RSpec.describe Activity::AutomationPlus::PaycheckRuleCreated do
         no_rollup: true,
         priority: 'high',
         meta: {
-          'paycheck_rule_id' => paycheck_rule.id,
           :grouping => 'automationplus',
           'team_id' => account.team.id,
           :alert_id => 123,
-          :paycheck_id => paycheck.id
+          'paycheck_id' => paycheck.id
         }
       ).and_return creator
 

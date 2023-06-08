@@ -94,9 +94,7 @@ RSpec.describe PaydayInstances::Processor do
       end
 
       before do
-        allow_any_instance_of(Account).to receive(:raw_balance_data).and_return(
-          OpenStruct.new(available_balance: 200_00, current_balance: 200_00)
-        )
+        account.update(available_balance: 200_00, current_balance: 200_00)
       end
 
       it 'notifies the user when processed' do
@@ -165,9 +163,7 @@ RSpec.describe PaydayInstances::Processor do
       end
 
       before do
-        allow_any_instance_of(Account).to receive(:raw_balance_data).and_return(
-          OpenStruct.new(available_balance: 200_00, current_balance: 200_00)
-        )
+        account.update(available_balance: 200_00, current_balance: 200_00)
       end
 
       it 'enqueues an external book transfer' do
@@ -212,9 +208,7 @@ RSpec.describe PaydayInstances::Processor do
       end
 
       before do
-        allow_any_instance_of(Account).to receive(:raw_balance_data).and_return(
-          OpenStruct.new(available_balance: 200_00, current_balance: 200_00)
-        )
+        account.update(available_balance: 200_00, current_balance: 200_00)
       end
 
       it 'enqueues an automation ach transfer' do

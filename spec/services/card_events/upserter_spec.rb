@@ -161,7 +161,7 @@ RSpec.describe CardEvents::Upserter do
             'acquirer_reference_data': 'MDJVRCCKU',
             'issuer_interchange_amount': 0
           },
-          'message_type' => 'auth-request',
+          'message_type' => CardEvent::AUTH_CAPTURE,
           'decline_reason' => nil,
           'approved_amount' => '24.32',
           'network_created_at' => '2023-04-09T16:01:11Z'

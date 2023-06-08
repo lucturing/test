@@ -12,7 +12,10 @@ RSpec.describe AutomationPlus::PaycheckReminderJob, type: :job do
     )
   end
   let!(:payday_tomorrow) do
-    paycheck_rule.payday_instances.find_by(process_on: Date.current + 1.day)
+    paycheck_rule
+      .payday_instances
+      .first
+      .tap { |pi| pi.update(process_on: Date.current + 1.day) }
   end
   let!(:payday_later) do
     create(

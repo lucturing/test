@@ -51,6 +51,7 @@ class Paycheck < ApplicationRecord
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
   after_save :handle_payday_instances, if: :saved_change_to_activated_at?
   after_save :run_predictions, if: :should_run_predictions?
+  after_save :notify_team, if: :saved_change_to_activated_at?
 
   validates :name, :frequency, :day_one, :creator_id, presence: true
 
@@ -88,6 +89,10 @@ class Paycheck < ApplicationRecord
     end
   end
 
+  def derived_schedule_dates
+    schedule_calc.list.map { |d| d.to_date }
+  end
+
   def next_predicted_date
     payday_instances.pending.unprocessed.minimum(:process_on) ||
       schedule_calc.next_date
@@ -115,5 +120,25 @@ class Paycheck < ApplicationRecord
 
   def run_predictions
     payday_instances.pending.unprocessed.each(&:run_predictions)
+  end
+
+  def notify_team
+    return unless active?
+
+    account
+      .team
+      .members
+      .map do |user|
+        next if user.id == creator.id
+        ActivityEvent.create(
+          user: user,
+          event: Activity::AutomationPlus::PaycheckRuleCreated::EVENT,
+          meta: {
+            async: true,
+            paycheck_id: id,
+            team_id: account.team.id
+          }
+        )
+      end
   end
 end

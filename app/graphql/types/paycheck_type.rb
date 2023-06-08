@@ -12,9 +12,19 @@ module Types
     field :starts_on, GraphQL::Types::ISO8601Date, null: true
     field :account_id, ID, null: true
     field :creator_id, ID, null: true
+    field :creator_name, String, null: true
+    def creator_name
+      object.creator&.name
+    end
     field :owner_id, ID, null: true
+    field :owner_name, String, null: true
+    def owner_name
+      object.owner&.name
+    end
     field :recurring_item_stream_id, ID, null: true
     field :next_predicted_date, GraphQL::Types::ISO8601Date, null: true
     field :paycheck_rules, [Types::PaycheckRuleType], null: true
+    field :payday_instances, [Types::PaydayInstanceType], null: true
+    field :derived_schedule_dates, [GraphQL::Types::ISO8601Date], null: true
   end
 end
