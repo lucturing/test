@@ -46,6 +46,10 @@ class KycDatum < ApplicationRecord
     outcome_is_manual_review? && account_app_is_in_manual_review?
   end
 
+  def reredact
+    update(alloy_full: Alloy::Utils.deep_redact(alloy_full))
+  end
+
   private
 
   def outcome_is_manual_review?
@@ -66,9 +70,5 @@ class KycDatum < ApplicationRecord
       Notifications::Event::FRAUD_DATA_UPDATE,
       user_id: person_application.user_id
     )
-  end
-
-  def reredact
-    update(alloy_full: Alloy::Utils.deep_redact(alloy_full))
   end
 end
