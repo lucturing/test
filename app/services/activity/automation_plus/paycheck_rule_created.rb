@@ -3,22 +3,18 @@ module Activity
     class PaycheckRuleCreated < Activity::Base
       EVENT = 'paycheck_rule_created'
 
-      def paycheck_rule
-        @paycheck_rule ||= PaycheckRule.find_by(id: meta['paycheck_rule_id'])
+      def paycheck
+        @paycheck ||= Paycheck.find_by(id: meta['paycheck_id'])
       end
 
       def process
-        return false unless paycheck_rule
+        return false unless paycheck
 
         title = 'New Paycheck Automation'
         body =
-          "#{paycheck_rule.paycheck.creator.first_name} created a new automation. Tap to view."
+          "#{paycheck.creator.first_name} created a new automation. Tap to view."
 
-        deliverable_meta =
-          meta.merge(
-            grouping: 'automationplus',
-            paycheck_id: paycheck_rule.paycheck.id
-          )
+        deliverable_meta = meta.merge(grouping: 'automationplus')
         alert =
           Alert.create(
             user: user,
@@ -27,7 +23,7 @@ module Activity
             event: EVENT,
             meta: deliverable_meta,
             expires_at: 2.weeks.from_now,
-            team: paycheck_rule.paycheck.account.team
+            team: paycheck.account.team
           )
 
         PushNotifications::Creator.new(

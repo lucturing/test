@@ -123,7 +123,7 @@ class Paycheck < ApplicationRecord
   end
 
   def notify_team
-    return unless active? && paycheck_rules.exists?
+    return unless active?
 
     account
       .team
@@ -135,7 +135,7 @@ class Paycheck < ApplicationRecord
           event: Activity::AutomationPlus::PaycheckRuleCreated::EVENT,
           meta: {
             async: true,
-            paycheck_rule_id: paycheck_rules.first.id,
+            paycheck_id: id,
             team_id: account.team.id
           }
         )
