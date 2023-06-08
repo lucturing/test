@@ -3,6 +3,8 @@ module Types
     description 'Paycheck that has automations associated with it'
 
     field :id, ID, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :activated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :amount_in_cents, Integer, null: true
     field :day_one, Integer, null: true
     field :day_two, Integer, null: true

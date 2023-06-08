@@ -39,12 +39,14 @@ describe Resolvers::Paychecks do
         paychecks(accountIds: $accountIds) {
           id
           amountInCents
+          createdAt
           dayOne
           dayTwo
           frequency
           name
           startsOn
           accountId
+          activatedAt
           creatorId
           ownerId
           recurringItemStreamId
@@ -73,12 +75,14 @@ describe Resolvers::Paychecks do
             {
               'id' => paycheck.id.to_s,
               'amountInCents' => 1000_00,
+              'createdAt' => paycheck.reload.created_at.iso8601,
               'dayOne' => 1,
               'dayTwo' => 15,
               'frequency' => 'monthly',
               'name' => 'lol',
               'startsOn' => paycheck.starts_on.iso8601,
               'accountId' => account.id.to_s,
+              'activatedAt' => paycheck.activated_at.iso8601,
               'creatorId' => user.id.to_s,
               'ownerId' => nil,
               'recurringItemStreamId' => nil,

@@ -3,6 +3,7 @@ module Types
     description 'Recurring Item Streams detected against an account'
 
     field :id, ID, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :archived_at, GraphQL::Types::ISO8601DateTime, null: true
     field :average_amount_in_cents, Integer, null: true
     field :category, String, null: true
