@@ -65,6 +65,7 @@ module Kyc
               person_application_ids: person_applications.map(&:id)
             }
           )
+          raise SafeJobRetryError.new
         end
       end
     end
