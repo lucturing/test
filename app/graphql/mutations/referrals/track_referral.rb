@@ -71,7 +71,16 @@ module Mutations
           owner = existing_log.referral_link.owner
           return(
             OpenStruct.new(
-              referrer_name: owner.is_a?(User) ? owner.first_name : owner.name,
+              referrer_name:
+                if owner.is_a?(User)
+                  if owner.id == User.kevin&.id
+                    'The Zeta Team'
+                  else
+                    owner.first_name
+                  end
+                else
+                  owner.name
+                end,
               referral_token: existing_log.token,
               referred_amount_in_cents:
                 existing_log.referral_offer.referred_payout_in_cents,
@@ -90,8 +99,14 @@ module Mutations
         log = creator.process
 
         if log.persisted?
+          owner = log.referral_link.owner
           OpenStruct.new(
-            referrer_name: log.referrer_name,
+            referrer_name:
+              if owner.is_a?(User)
+                owner.id == User.kevin&.id ? 'The Zeta Team' : owner.first_name
+              else
+                owner.name
+              end,
             referral_token: log.token,
             referred_amount_in_cents:
               link.referral_offer.referred_payout_in_cents,
