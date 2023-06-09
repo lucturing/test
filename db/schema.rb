@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_06_06_162344) do
+ActiveRecord::Schema[7.0].define(version: 2023_06_09_185615) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2182,6 +2182,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_06_06_162344) do
     t.string "admin_note"
     t.integer "team_id"
     t.datetime "consumed_at", precision: nil
+    t.integer "max_conversion_count"
     t.index ["consumed_at", "deactivated_at"], name: "index_referral_links_on_consumed_at_and_deactivated_at"
     t.index ["deactivated_at"], name: "index_referral_links_on_deactivated_at"
     t.index ["flagged_at"], name: "index_referral_links_on_flagged_at"

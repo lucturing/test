@@ -148,9 +148,9 @@ module Referrals
     end
 
     def update_parent_link_consumption_count
-      return unless existing_link.max_conversion_count.present?
+      return unless existing_link.max_conversion_limit.present?
 
-      if parent_link_conversion_count >= existing_link.max_conversion_count
+      if parent_link_conversion_count >= existing_link.max_conversion_limit
         existing_link.update(consumed_at: Time.current)
       end
     end

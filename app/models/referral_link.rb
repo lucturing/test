@@ -9,6 +9,7 @@
 #  flag_level            :string
 #  flagged_at            :datetime
 #  last_snoozed_at       :datetime
+#  max_conversion_count  :integer
 #  owner_type            :string           not null
 #  previously_flagged_at :datetime
 #  slug                  :string           not null
@@ -47,7 +48,6 @@ class ReferralLink < ApplicationRecord
   delegate :referrer_payout_in_cents,
            :referred_payout_in_cents,
            :max_referrer_payout_in_cents,
-           :max_conversion_count,
            :card_title,
            :card_image_url,
            :card_description,
@@ -62,6 +62,10 @@ class ReferralLink < ApplicationRecord
                           conditions: -> { where.not(team_id: nil) }
 
   scope :active, -> { where(deactivated_at: nil, consumed_at: nil) }
+
+  def max_conversion_limit
+    max_conversion_count || referral_offer.max_conversion_count
+  end
 
   def deactivate(reason: 'No reason given', fraud_suspected: false)
     update(deactivated_at: Time.current, admin_note: "Deactivated: #{reason}")

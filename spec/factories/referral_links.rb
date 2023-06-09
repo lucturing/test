@@ -9,6 +9,7 @@
 #  flag_level            :string
 #  flagged_at            :datetime
 #  last_snoozed_at       :datetime
+#  max_conversion_count  :integer
 #  owner_type            :string           not null
 #  previously_flagged_at :datetime
 #  slug                  :string           not null
