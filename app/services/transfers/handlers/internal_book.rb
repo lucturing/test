@@ -47,20 +47,22 @@ module Transfers
           processed_at: Time.now.utc,
           transaction_appeared_at: Time.now.utc
         )
-        transfer
-          .account
-          .owners
-          .where.not(id: transfer.creator_id)
-          .map do |partner|
-            ActivityEvent.create(
-              event: Activity::Transfers::BookProcessed::EVENT,
-              user: partner,
-              meta: {
-                id: transfer.id,
-                async: true
-              }
-            )
-          end
+        unless transfer.source_type == PaydayInstance.name
+          transfer
+            .account
+            .owners
+            .where.not(id: transfer.creator_id)
+            .map do |partner|
+              ActivityEvent.create(
+                event: Activity::Transfers::BookProcessed::EVENT,
+                user: partner,
+                meta: {
+                  id: transfer.id,
+                  async: true
+                }
+              )
+            end
+        end
         transfer
       end
 
