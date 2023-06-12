@@ -38,6 +38,12 @@ class WaitlistSignup < ApplicationRecord
           }
         )
       end
+      member.accounts.map do |a|
+        PusherClient.new.trigger(
+          channel: "private-accountUpdate-#{a.id}",
+          message: 'account instrumented update'
+        )
+      end
     end
   end
 end
