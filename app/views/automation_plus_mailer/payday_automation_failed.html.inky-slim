@@ -6,8 +6,12 @@ container
 
       p 
         | Your #{@payday_instance.process_on.to_fs(:month_and_day)} #{@paycheck.name} automation 
-        | didn't process because we didn't detect a #{cents_to_dollars_string(@payday_instance.amount_in_cents)} 
-        | #{@stream_name} paycheck. We'll keep trying to process your automation for two more days.
+        | didn't process because 
+        - if @insufficient_tx_detected
+          | your #{@stream_name} paycheck was not enough to process your automation. 
+        - else
+          | we didn't detect a #{cents_to_dollars_string(@payday_instance.amount_in_cents)} #{@stream_name} paycheck. 
+        | We'll keep trying to process your automation for two more days.
 
 
       p Need help or have questions? Reply to this email or message your Concierge in-app.

@@ -58,5 +58,9 @@ FactoryBot.define do
         )
       end
     end
+
+    trait :with_stream do
+      recurring_item_stream { create(:recurring_item_stream) }
+    end
   end
 end

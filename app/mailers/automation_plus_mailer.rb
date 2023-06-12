@@ -9,7 +9,8 @@ class AutomationPlusMailer < ApplicationMailer
     @cta_url = show_paycheck_automation_url(payday_instance)
     @stream_name =
       @paycheck.recurring_item_stream&.merchant_name || @paycheck.name
-
+    @insufficient_tx_detected =
+      payday_instance.matching_trans_with_low_amount.exists?
     headers['X-MC-Tags'] = 'payday-automation-failed'
 
     if user&.persisted?

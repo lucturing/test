@@ -1,6 +1,7 @@
 module Activity
   module AutomationPlus
     class PaydayFailed < Activity::Base
+      include ApplicationHelper
       EVENT = 'payday_failed'
 
       def paycheck
@@ -24,23 +25,14 @@ module Activity
           Alert.create(
             user: user,
             source: payday,
-            title: "⚠️ We didn’t detect a #{paycheck.name} paycheck",
-            subtitle: 'Tap here for more info.',
+            title: '⚠️ Action Required: Update Your Paycheck Automation',
+            subtitle:
+              "We didn't detect a #{cents_to_dollars_string(paycheck.amount_in_cents)} #{paycheck.name} paycheck, so your automation expired. Tap to edit.",
             event: EVENT,
             meta: deliverable_meta,
             expires_at: 2.weeks.from_now,
             team: team
           )
-
-        PushNotifications::Creator.new(
-          user: user,
-          title: "⚠️ We didn’t detect a #{paycheck.name} paycheck",
-          body: 'Tap here for more info.',
-          event: EVENT,
-          no_rollup: true,
-          priority: 'high',
-          meta: deliverable_meta.merge(alert_id: alert.id)
-        ).create
 
         AutomationPlusMailer.payday_automation_failed(
           user: user,

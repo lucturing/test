@@ -5,7 +5,13 @@ RSpec.describe Activity::AutomationPlus::PaydayFailed do
   let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
   let(:paycheck) do
-    create(:paycheck, name: 'Fancy paycheck', account: account, creator: user)
+    create(
+      :paycheck,
+      name: 'Fancy paycheck',
+      account: account,
+      creator: user,
+      amount_in_cents: 2000_00
+    )
   end
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let!(:paycheck_rule) do
@@ -40,8 +46,10 @@ RSpec.describe Activity::AutomationPlus::PaydayFailed do
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { '⚠️ We didn’t detect a Fancy paycheck paycheck' }
-      let(:body) { 'Tap here for more info.' }
+      let(:title) { '⚠️ Action Required: Update Your Paycheck Automation' }
+      let(:body) do
+        "We didn't detect a $2,000.00 Fancy paycheck paycheck, so your automation expired. Tap to edit."
+      end
       let(:source) { payday }
       let(:meta) do
         {
@@ -54,24 +62,6 @@ RSpec.describe Activity::AutomationPlus::PaydayFailed do
       let(:team) { account.team }
     end
 
-    it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { '⚠️ We didn’t detect a Fancy paycheck paycheck' }
-      let(:body) { 'Tap here for more info.' }
-      let(:meta) do
-        {
-          :grouping => 'automationplus',
-          'payday_id' => payday.id,
-          'team_id' => account.team.id,
-          :alert_id => a_kind_of(Integer)
-        }
-      end
-      let(:expires_at) { 2.weeks.from_now }
-      let(:team) { account.team }
-      let(:priority) { 'high' }
-      let(:no_rollup) { true }
-    end
-
-    # AutomationPlusMailer
     it 'sends an email' do
       expect(AutomationPlusMailer).to receive(:payday_automation_failed)
         .with(user: user, payday_instance: payday) { double(deliver: true) }

@@ -20,5 +20,14 @@ RSpec.describe PaydayInstances::Expirer do
       payday_instance.update(status: 'canceled')
       expect { subject.process }.to_not change(subject.payday_instance, :status)
     end
+
+    it 'sends notifications' do
+      expect { subject.process }.to change {
+        ActivityEvent.where(
+          event: Activity::AutomationPlus::PaydayFailed::EVENT,
+          user: account.users
+        ).count
+      }.by(2)
+    end
   end
 end

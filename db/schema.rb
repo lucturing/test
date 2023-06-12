@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_06_09_185615) do
+ActiveRecord::Schema[7.0].define(version: 2023_06_12_144735) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1804,6 +1804,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_06_09_185615) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "tran_id"
+    t.text "matched_nsf_tran_ids", default: [], null: false, array: true
     t.index ["paycheck_id"], name: "index_payday_instances_on_paycheck_id"
     t.index ["paycheck_rule_id", "process_on"], name: "index_payday_instances_on_paycheck_rule_id_and_process_on", unique: true
     t.index ["paycheck_rule_id"], name: "index_payday_instances_on_paycheck_rule_id"

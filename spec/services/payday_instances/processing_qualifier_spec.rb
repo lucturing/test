@@ -55,6 +55,9 @@ RSpec.describe PaydayInstances::ProcessingQualifier do
       it 'doesnt return the instance unless the tx is for enough money' do
         tx.update(amount_in_cents: 500_00)
         expect(subject.matching_instances).to eq []
+        expect(payday_instance.reload.matched_nsf_tran_ids).to contain_exactly(
+          tx.id.to_s
+        )
       end
     end
 
