@@ -24,5 +24,11 @@ FactoryBot.define do
   factory :paycheck_rule do
     disbursements { [] }
     paycheck_cycle { PaycheckRule::DEFAULT_PAYCHECK_CYCLE }
+
+    trait :skip_payday_generation do
+      after(:build) do |pr|
+        pr.define_singleton_method(:create_payday_instances) { true }
+      end
+    end
   end
 end
