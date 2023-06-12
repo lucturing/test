@@ -198,6 +198,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_open_individual_account,
         mutation: Mutations::Admin::OpenIndividualAccount
 
+  field :admin_process_payday_instance,
+        mutation: Mutations::Admin::ProcessPaydayInstance
   field :admin_process_transfer, mutation: Mutations::Admin::ProcessTransfer
   field :admin_issue_new_card, mutation: Mutations::Admin::IssueNewCard
 
