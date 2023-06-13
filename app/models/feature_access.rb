@@ -31,6 +31,7 @@ class FeatureAccess < ApplicationRecord
   scope :enabled, -> { where.not(activated_at: nil) }
 
   after_commit :notify_user, if: :saved_change_to_activated_at?
+  after_commit :trigger_updates, if: :saved_change_to_activated_at?
 
   def enabled?
     activated_at?
@@ -48,6 +49,16 @@ class FeatureAccess < ApplicationRecord
           team_id: owner_id,
           feature_access_id: id
         }
+      )
+    end
+  end
+
+  def trigger_updates
+    return unless owner.is_a?(Team)
+    owner.accounts.map do |a|
+      PusherClient.new.trigger(
+        channel: "private-accountUpdate-#{a.id}",
+        message: 'account instrumented update'
       )
     end
   end

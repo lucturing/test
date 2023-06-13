@@ -54,19 +54,53 @@ module Mutations
           metadata: metadata,
           creator: current_user
         )
-      if signup.persisted?
-        OpenStruct.new(
-          user: current_user,
-          team: team_id ? member : nil,
-          errors: []
-        )
-      else
-        OpenStruct.new(
-          user: current_user,
-          team: team_id ? member : nil,
-          errors: model_errors(signup)
+      unless signup.persisted?
+        return(
+          OpenStruct.new(
+            user: current_user,
+            team: team_id ? member : nil,
+            errors: model_errors(signup)
+          )
         )
       end
+
+      if member.is_a?(Team) && waitlist.automation_plus?
+        has_suggestions =
+          member.accounts.any? do |a|
+            a.recurring_item_streams.active.paycheck_suggestions.exists?
+          end
+
+        if current_user.is_cab? && has_suggestions
+          # immediately enable features for eligible CAB members
+          TeamFeature
+            .find_by(name: TeamFeature::PAYCHECK_AUTOMATION)
+            &.enable_for(owner: member)
+        else
+          member.members.map do |user|
+            next if user.id == current_user.id
+            ActivityEvent.create(
+              user: user,
+              event: Activity::Waitlists::Enrolled::EVENT,
+              meta: {
+                waitlist_signup_id: signup.id,
+                async: true
+              }
+            )
+          end
+          member.accounts.map do |a|
+            PusherClient.new.trigger(
+              channel: "private-accountUpdate-#{a.id}",
+              message: 'account instrumented update'
+            )
+          end
+        end
+      end
+
+      OpenStruct.new(
+        user: current_user,
+        team: team_id ? member.reload : nil,
+        errors: []
+      )
     end
   end
 end

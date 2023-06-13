@@ -30,32 +30,4 @@ RSpec.describe WaitlistSignup, type: :model do
       waitlist: waitlist
     )
   end
-  describe '#notify_team' do
-    it 'is called on create' do
-      expect(subject).to receive(:notify_team)
-      subject.save
-    end
-
-    it 'creates activity events for team members for automation plus' do
-      subject.id = 1010
-      expect(ActivityEvent).to receive(:create)
-        .with(
-          user: account.users.last,
-          event: 'waitlist_enrolled',
-          meta: {
-            waitlist_signup_id: 1010,
-            async: true
-          }
-        )
-        .and_call_original
-      subject.notify_team
-    end
-
-    context 'non automation plus waitlists' do
-      let(:waitlist) { create(:waitlist, name: 'bills') }
-      it 'doesnt create acitivty events for other waitlists' do
-        expect { subject.notify_team }.to_not change(ActivityEvent, :count)
-      end
-    end
-  end
 end

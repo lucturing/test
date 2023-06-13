@@ -47,7 +47,7 @@ module PaydayInstances
 
       if payday_instance.processed_at.present? ||
            payday_instance.status != PaydayInstance::PENDING
-        return false
+        return nil
       end
 
       begin

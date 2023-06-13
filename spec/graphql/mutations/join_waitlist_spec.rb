@@ -4,6 +4,10 @@ describe Mutations::JoinWaitlist do
   include GraphQL::TestHelpers
 
   let!(:waitlist) { Waitlist.create(name: 'personal_account') }
+  let!(:other_waitlist) { Waitlist.create(name: 'automation_plus') }
+  let!(:auotmation_feature) do
+    create(:team_feature, name: 'paycheck_automation')
+  end
   let!(:user) { create(:user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -73,6 +77,35 @@ describe Mutations::JoinWaitlist do
         it 'adds the team to the waitlist' do
           subject.resolve(list: 'personal_account', team_id: team.id)
           expect(team.reload.waitlists).to include waitlist
+        end
+
+        context 'user is a CAB member' do
+          let!(:user) { create(:user, is_cab: true) }
+
+          context 'account on the team does not have a paycheck suggestion' do
+            let(:account) { create(:account, team: team) }
+
+            it 'does not enable the paycheck automation feature for the team' do
+              expect {
+                subject.resolve(list: 'automation_plus', team_id: team.id)
+              }.to_not change { team.reload.enabled_features.pluck(:name) }
+            end
+          end
+
+          context 'account on the team has a paycheck suggestion' do
+            let(:account) { create(:account, team: team) }
+            let!(:recurring_item_stream) do
+              create(:recurring_item_stream, source: account, flow: 'paycheck')
+            end
+
+            it 'enables the paycheck automation feature for the team' do
+              expect do
+                subject.resolve(list: 'automation_plus', team_id: team.id)
+              end.to change { team.reload.enabled_features.pluck(:name) }
+                .from([])
+                .to([TeamFeature::PAYCHECK_AUTOMATION])
+            end
+          end
         end
       end
 
