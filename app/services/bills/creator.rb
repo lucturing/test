@@ -95,7 +95,7 @@ module Bills
     def backfill_smart_feature
       return unless bill.smart_reserve?
       feature = TeamFeature.find_by(name: TeamFeature::SMART_BILLS)
-      feature&.enable_for(owner: bill.account.team)
+      Features::Flipper.new(owner: bill.account.team, feature: feature).enable
     end
   end
 end

@@ -60,11 +60,9 @@ module Mutations
           )
         end
 
-        if enabled
-          team_feature.enable_for(owner: team)
-        else
-          team_feature.disable_for(owner: team)
-        end
+        flipper = Features::Flipper.new(owner: team, feature: team_feature)
+        enabled ? flipper.enable : flipper.disable
+
         OpenStruct.new(team: team.reload, errors: [])
       end
     end

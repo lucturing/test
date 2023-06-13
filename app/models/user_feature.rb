@@ -37,7 +37,7 @@ class UserFeature < Feature
         )
         return
       end
-      feature.enable_for(owner: user)
+      Features::Flipper.new(owner: user, feature: feature).enable
     end
   end
 end

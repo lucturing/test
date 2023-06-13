@@ -46,6 +46,7 @@ class Paycheck < ApplicationRecord
   has_many :payday_instances, dependent: :destroy
 
   scope :not_deleted, -> { where(deleted_at: nil) }
+  scope :deleted, -> { where.not(deleted_at: nil) }
   scope :active, -> { where.not(activated_at: nil) }
 
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
