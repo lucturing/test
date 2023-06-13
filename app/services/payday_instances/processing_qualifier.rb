@@ -21,14 +21,25 @@ module PaydayInstances
         return []
       end
 
-      @matching_instances =
+      @matching_instances, nsf_instances =
         PaydayInstance
           .unprocessed
           .where(
             process_on: processable_range,
             paycheck: tx.recurring_item_stream.paychecks.active
           )
-          .select { |instance| tx.amount_in_cents >= instance.amount_in_cents }
+          .partition do |instance|
+            tx.amount_in_cents >= instance.amount_in_cents
+          end
+
+      if nsf_instances.any?
+        nsf_instances.each do |instance|
+          instance.update(
+            matched_nsf_tran_ids: instance.matched_nsf_tran_ids | [tx.id.to_s]
+          )
+        end
+      end
+      @matching_instances
     end
   end
 end

@@ -62,6 +62,31 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
       expect(paragraphs).to eq expected
     end
 
+    context 'when there are transactions that match the paycheck, but not enough to run the automation' do
+      let!(:tran) do
+        create(
+          :tran,
+          amount_in_cents: 200_00,
+          occurred_at: date - 1.day,
+          recurring_item_stream: paycheck.recurring_item_stream
+        )
+      end
+
+      before { payday_instance.update(matched_nsf_tran_ids: [tran.id.to_s]) }
+
+      it 'renders the copy' do
+        expected = <<~BODY.chomp
+          Hi #{user.first_name},
+          Your May 24th Margie Moo automation didn't process because your Gusto paycheck was not enough to process your automation. We'll keep trying to process your automation for two more days.
+          Need help or have questions? Reply to this email or message your Concierge in-app.
+          Cheers,
+          Zeta Concierge
+        BODY
+
+        expect(paragraphs).to eq expected
+      end
+    end
+
     it 'renders the cta' do
       expect(
         body.search('a').find { |a| a.inner_text.strip == 'View Automation' }[

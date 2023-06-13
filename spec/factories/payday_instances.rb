@@ -2,17 +2,18 @@
 #
 # Table name: payday_instances
 #
-#  id               :bigint           not null, primary key
-#  disbursements    :jsonb            not null
-#  process_on       :date
-#  processed_at     :datetime
-#  results          :jsonb            not null
-#  status           :string           default("pending"), not null
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  paycheck_id      :bigint           not null
-#  paycheck_rule_id :bigint           not null
-#  tran_id          :integer
+#  id                   :bigint           not null, primary key
+#  disbursements        :jsonb            not null
+#  matched_nsf_tran_ids :text             default([]), not null, is an Array
+#  process_on           :date
+#  processed_at         :datetime
+#  results              :jsonb            not null
+#  status               :string           default("pending"), not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  paycheck_id          :bigint           not null
+#  paycheck_rule_id     :bigint           not null
+#  tran_id              :integer
 #
 # Indexes
 #

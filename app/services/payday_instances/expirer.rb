@@ -16,22 +16,21 @@ module PaydayInstances
     end
 
     def send_notifications
-      # TODO: need copy for expiry event
-      # payday_instance
-      #   .paycheck
-      #   .account
-      #   .users
-      #   .each do |user|
-      #     ActivityEvent.create(
-      #       event: ???,
-      #       user: user,
-      #       meta: {
-      #         async: true,
-      #         payday_id: payday_instance.id,
-      #         team_id: payday_instance.paycheck.account.team.id
-      #       }
-      #     )
-      #   end
+      payday_instance
+        .paycheck
+        .account
+        .users
+        .each do |user|
+          ActivityEvent.create(
+            event: Activity::AutomationPlus::PaydayFailed::EVENT,
+            user: user,
+            meta: {
+              async: true,
+              payday_id: payday_instance.id,
+              team_id: payday_instance.paycheck.account.team.id
+            }
+          )
+        end
     end
   end
 end
