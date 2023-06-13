@@ -23,17 +23,16 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
   let(:payday_instance) do
     create(
       :payday_instance,
-      process_on: date,
-      disbursements: [
-        {
-          to_id: create(:account).id,
-          to_type: 'Account',
-          amount_in_cents: 1250_00
-        }
-      ],
       paycheck_rule: create(:paycheck_rule, paycheck: paycheck),
-      paycheck: paycheck
-    )
+      paycheck: paycheck,
+      process_on: date
+    ).tap do |pi|
+      target = create(:account)
+      pi.automation_disbursements.create(
+        target: target,
+        amount_in_cents: 1250_00
+      )
+    end
   end
 
   describe '#payday_automation_failed' do

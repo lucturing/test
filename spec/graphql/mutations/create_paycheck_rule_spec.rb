@@ -22,9 +22,18 @@ describe Mutations::CreatePaycheckRule do
       result =
         subject.resolve(paycheck_id: paycheck.id, disbursements: disbursements)
       expect(result.errors).to eq []
-      expect(result.paycheck_rule.disbursements).to eq disbursements.map(
-           &:stringify_keys
-         )
+      expect(
+        result
+          .paycheck_rule
+          .automation_disbursements
+          .map { |d|
+            {
+              to_id: d.target_id,
+              to_type: d.target_type,
+              amount_in_cents: d.amount_in_cents
+            }
+          }
+      ).to eq disbursements
     end
 
     it 'returns errors if the creator has them' do

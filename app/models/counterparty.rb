@@ -85,6 +85,7 @@
 #
 
 class Counterparty < ApplicationRecord
+  include Automatable
   PAYMENT_METHODS = %w[ach wire check]
   AUTO_VERIFICATION_KEY = 'pending_automatic_verification'
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'

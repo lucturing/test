@@ -15,12 +15,12 @@ describe Resolvers::Admin::PaydayInstances do
            name: 'lol'
   end
   let!(:paycheck_rule) do
-    create :paycheck_rule,
-           paycheck: paycheck,
-           paycheck_cycle: 'a',
-           disbursements: [
-             { to_id: account.id, to_type: 'Account', amount_in_cents: 100_00 }
-           ]
+    create(:paycheck_rule, paycheck: paycheck, paycheck_cycle: 'a').tap do |pr|
+      pr.automation_disbursements.create(
+        target: account,
+        amount_in_cents: 100_00
+      )
+    end
   end
   let(:pi) { paycheck_rule.payday_instances.first }
 
@@ -89,10 +89,9 @@ describe Resolvers::Admin::PaydayInstances do
       query(query_string, variables: { accountId: account.id }, context: ctx)
     end
     it 'should return the expected response' do
-      pi.update(
-        results: [
-          { to_id: account.id, to_type: 'Account', amount_in_cents: 100_00 }
-        ]
+      pi.automation_disbursements.create(
+        target: account,
+        amount_in_cents: 100_00
       )
       puts response.errors unless response.errors.blank?
 

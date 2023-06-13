@@ -16,6 +16,7 @@ jobs:
           POSTGRES_PASSWORD: password
       - image: redis:6.2.1
     executor: ruby/default
+    parallelism: 4
     steps:
       - checkout
       - run:

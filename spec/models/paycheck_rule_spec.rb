@@ -2,15 +2,15 @@
 #
 # Table name: paycheck_rules
 #
-#  id             :bigint           not null, primary key
-#  deleted_at     :datetime
-#  deleter_type   :string
-#  disbursements  :jsonb            not null
-#  paycheck_cycle :string           not null
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  deleter_id     :integer
-#  paycheck_id    :bigint           not null
+#  id                       :bigint           not null, primary key
+#  deleted_at               :datetime
+#  deleter_type             :string
+#  deprecated_disbursements :jsonb
+#  paycheck_cycle           :string           not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  deleter_id               :integer
+#  paycheck_id              :bigint           not null
 #
 # Indexes
 #
@@ -28,15 +28,8 @@ RSpec.describe PaycheckRule, type: :model do
   let(:paycheck) { create(:paycheck, account: account) }
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let(:goal) { create(:goal, account: account) }
-  let(:disbursements) do
-    [
-      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 9999_99 },
-      { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
-    ]
-  end
-  let(:paycheck_rule) do
-    build(:paycheck_rule, paycheck: paycheck, disbursements: disbursements)
-  end
+
+  let(:paycheck_rule) { build(:paycheck_rule, paycheck: paycheck) }
 
   describe '#create_payday_instances' do
     it 'is called on created' do

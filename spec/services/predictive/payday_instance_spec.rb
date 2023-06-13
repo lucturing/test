@@ -10,32 +10,23 @@ RSpec.describe Predictive::PaydayInstance do
     create :paycheck, account: account, amount_in_cents: 1000_00
   end
   let(:rule) do
-    create :paycheck_rule,
-           paycheck: paycheck,
-           disbursements: [
-             {
-               'amount_in_cents' => 25,
-               :to_id => bill_reserve.id,
-               :to_type => 'BillReserve'
-             },
-             {
-               'amount_in_cents' => 75,
-               :to_id => counterparty.id,
-               :to_type => 'Counterparty'
-             },
-             {
-               'amount_in_cents' => 100,
-               :to_id => other_account.id,
-               :to_type => 'Account'
-             }
-           ]
+    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+      pr.automation_disbursements.create(
+        target: counterparty,
+        amount_in_cents: 75
+      )
+      pr.automation_disbursements.create(
+        target: bill_reserve,
+        amount_in_cents: 25
+      )
+      pr.automation_disbursements.create(
+        target: other_account,
+        amount_in_cents: 100
+      )
+    end
   end
   let!(:payday) do
-    rule.payday_instances.new(
-      process_on: Date.current,
-      disbursements: rule.disbursements,
-      paycheck: paycheck
-    )
+    rule.payday_instances.new(process_on: Date.current, paycheck: paycheck)
   end
 
   subject { described_class.new(payday: payday) }
@@ -61,18 +52,13 @@ RSpec.describe Predictive::PaydayInstance do
       end
 
       context 'when the parent paycheck rule is modified' do
+        let(:rule) { create(:paycheck_rule, paycheck: paycheck) }
+
         it 'updates the existing possible transactions' do
-          # payday disbursements must be nil to fall back to the rule
-          payday.update(disbursements: [])
           expect {
-            rule.update(
-              disbursements: [
-                {
-                  amount_in_cents: 99,
-                  to_id: counterparty.id,
-                  to_type: 'Counterparty'
-                }
-              ]
+            rule.automation_disbursements.create(
+              target: counterparty,
+              amount_in_cents: 99
             )
           }.to change {
               payday.prediction_item.possible_trans.not_expired.reload
@@ -82,28 +68,6 @@ RSpec.describe Predictive::PaydayInstance do
                 have_attributes(
                   amount_in_cents: 1000_00,
                   name: paycheck.name,
-                  occurred_at: payday.process_on,
-                  expired_at: nil
-                ),
-                have_attributes(
-                  amount_in_cents: -75,
-                  name:
-                    Namers::Transfers::Ach.new(
-                      transfer: OpenStruct.new(to: counterparty)
-                    ).predictive_name,
-                  occurred_at: payday.process_on,
-                  expired_at: nil
-                ),
-                have_attributes(
-                  amount_in_cents: -100,
-                  name:
-                    Namers::Transfers::Book.new(
-                      transfer:
-                        OpenStruct.new(
-                          to_account: other_account,
-                          amount_in_cents: 100
-                        )
-                    ).predictive_name,
                   occurred_at: payday.process_on,
                   expired_at: nil
                 )
@@ -142,17 +106,12 @@ RSpec.describe Predictive::PaydayInstance do
       end
 
       it 'updates or creates existing possible transactions' do
-        payday.update(
-          disbursements: [
-            {
-              'amount_in_cents' => 100,
-              :to_id => bill_reserve.id,
-              :to_type => 'BillReserve'
-            }
-          ]
+        payday.automation_disbursements.create(
+          target: bill_reserve,
+          amount_in_cents: 100
         )
 
-        expect { payday.update(disbursements: rule.disbursements) }.to change {
+        expect { payday.automation_disbursements.destroy_all }.to change {
             payday.prediction_item.possible_trans.not_expired.reload
           }
           .from(

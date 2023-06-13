@@ -98,6 +98,7 @@ class Account < ApplicationRecord
   include FraudLimitable
   include ProductTestable
   include FeatureAdoptionLevelable
+  include Automatable
 
   DEFAULT_INTEREST_RATE = 0.0060 # 0.60%
   DD_TIER_INTEREST_RATE = 0.0243 # 2.43%
@@ -282,6 +283,10 @@ class Account < ApplicationRecord
   end
 
   ## Bank Related ##
+
+  def open?
+    status == 'open'
+  end
 
   def vault_client
     @vault_client ||= Vault::Client.new(context: bank_client)

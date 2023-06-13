@@ -40,9 +40,21 @@ RSpec.describe PaycheckRules::Creator do
       it 'creates a paycheck rule' do
         expect { subject.process }.to change(PaycheckRule, :count).by(1)
         expect(subject.paycheck_rule).to have_attributes(
-          disbursements: disbursements.map(&:stringify_keys),
           paycheck_cycle: PaycheckRule::DEFAULT_PAYCHECK_CYCLE,
           paycheck: paycheck
+        )
+        expect(
+          subject
+            .paycheck_rule
+            .automation_disbursements
+            .map { |d| [d.target.class.name, d.target.id, d.amount_in_cents] }
+        ).to match_array(
+          [
+            [Goal.name, goal.id, 80_00],
+            [Counterparty.name, cp.id, 40_00],
+            [Account.name, other_account.id, 20_00],
+            [BillReserve.name, bill_reserve.id, 60_00]
+          ]
         )
       end
     end

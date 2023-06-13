@@ -1,38 +1,57 @@
 module AutomationValidations
-  def validate_disbursements
-    disbursements.map do |d|
-      obj =
-        if d[:to_type] == 'Counterparty'
-          creator
-            .counterparties
-            .where.not(context: PaySomeone::Query::CONTEXT)
-            .find_by(id: d[:to_id])
-        elsif d[:to_type] == 'Account'
-          creator.accounts.open.find_by(id: d[:to_id])
-        elsif d[:to_type].in? %w[Subaccount BillReserve Goal]
-          creator.subaccounts.find_by(
-            id: d[:to_id],
-            account_id: paycheck.account_id
-          )
-        else
-          nil
+  def lookup(d)
+    query =
+      if d[:to_type] == 'Counterparty'
+        # allowed to automate to counterparties owned by owners
+        # on the paycheck's account.
+        Counterparty
+          .where(creator: paycheck.account.owners)
+          .where.not(context: PaySomeone::Query::CONTEXT)
+      elsif d[:to_type] == 'Account'
+        # allowed to automate to any zeta accounts of your partners.
+        # this supports zetaverse where the individual account owner may not
+        # even be on this paycheck's team.
+        Account
+          .open
+          .joins(:account_ownerships)
+          .where(account_ownerships: { user: creator.me_and_partners })
+      elsif d[:to_type].in? %w[Subaccount BillReserve Goal]
+        # allowed for any paychecks on the paycheck's account.
+        paycheck.account.subaccounts
+      else
+        nil
+      end
+    query&.find_by(id: d[:to_id])
+  end
+
+  def objectified_disbursements
+    return @objectified_disbursements if @objectified_disbursements
+    @objectified_disbursements =
+      disbursements.map do |d|
+        obj = lookup(d)
+
+        unless obj
+          @errors << {
+            field: 'to_id',
+            error:
+              "Object with id #{d[:to_id]} not found for type #{d[:to_type]}"
+          }
         end
 
-      unless obj
-        @errors << {
-          field: 'to_id',
-          error: "Object with id #{d[:to_id]} not found for type #{d[:to_type]}"
-        }
-      end
-
-      unless d[:amount_in_cents] && d[:amount_in_cents] > 0
-        @errors << {
-          field: 'amount_in_cents',
-          error:
-            "Object with id #{d[:to_id]} for type #{d[:to_type]} must have an amount > 0"
-        }
-      end
-    end
+        unless d[:amount_in_cents] && d[:amount_in_cents] > 0
+          @errors << {
+            field: 'amount_in_cents',
+            error:
+              "Object with id #{d[:to_id]} for type #{d[:to_type]} must have an amount > 0"
+          }
+        end
+        if d.is_a?(OpenStruct)
+          OpenStruct.new(d.to_h.merge(to: obj))
+        else
+          d.merge(to: obj)
+        end
+      end.compact
+    @objectified_disbursements
   end
 
   def validate_limits
@@ -40,7 +59,7 @@ module AutomationValidations
       Paychecks::LimitChecker.new(
         account: paycheck.account,
         date: paycheck.next_predicted_date,
-        disbursements: disbursements
+        disbursements: objectified_disbursements
       )
     if checker.errors.present?
       checker.errors.map do |e|

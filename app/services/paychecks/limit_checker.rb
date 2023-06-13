@@ -8,8 +8,16 @@ module Paychecks
     def initialize(account:, disbursements:, date:)
       @disbursements =
         disbursements
-          .map { |d| OpenStruct.new(d) }
-          .select { |d| d.to_type == 'Counterparty' }
+          .map { |d| d.is_a?(AutomationDisbursement) ? d : OpenStruct.new(d) }
+          .select do |d|
+            if d.respond_to?(:to)
+              d.to.is_a?(Counterparty)
+            elsif d.respond_to?(:to_type)
+              d.to_type == 'Counterparty'
+            else
+              d.target_type == 'Counterparty'
+            end
+          end
       @account = account
       @date = date
     end
@@ -24,7 +32,9 @@ module Paychecks
 
     def sample_counterparty
       @sample_counterparty ||=
-        Counterparty.find_by(id: disbursements.map { |d| d.to_id })
+        Counterparty.find_by(
+          id: disbursements.map { |d| d.target_id || d.to_id }
+        )
     end
 
     def checker

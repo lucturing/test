@@ -11,21 +11,19 @@ RSpec.describe PaydayInstances::ProcessingQualifier do
   end
   let(:goal) { create(:goal, account: account) }
   let(:paycheck_rule) do
-    create(
-      :paycheck_rule,
-      paycheck: paycheck,
-      disbursements: [
-        { to_type: 'Goal', to_id: goal.id, amount_in_cents: 1000_00 }
-      ]
-    )
+    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+      pr.automation_disbursements.create(target: goal, amount_in_cents: 1000_00)
+    end
   end
   let!(:payday_instance) do
     paycheck_rule
       .payday_instances
       .first
-      .tap { |pi| pi.update(process_on: Date.current) }
+      .tap { |pi| pi.update(process_on: Date.current + 1.day) }
   end
-  let!(:future_payday_instance) { paycheck_rule.payday_instances.last }
+  let!(:future_payday_instance) do
+    paycheck_rule.payday_instances.create(process_on: 15.days.from_now)
+  end
 
   let(:tx) do
     create(

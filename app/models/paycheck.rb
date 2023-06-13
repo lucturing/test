@@ -69,10 +69,6 @@ class Paycheck < ApplicationRecord
     deleted_at.present?
   end
 
-  def active?
-    !deleted? && activated_at.present?
-  end
-
   def ensure_rules_are_deleted
     return unless deleted?
 

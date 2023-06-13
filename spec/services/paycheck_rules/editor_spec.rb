@@ -6,20 +6,14 @@ RSpec.describe PaycheckRules::Editor do
   let(:paycheck) { create(:paycheck, account: account) }
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let!(:paycheck_rule) do
-    create(
-      :paycheck_rule,
-      paycheck: paycheck,
-      disbursements: [
-        { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 999_99 }
-      ]
-    )
+    pr = create(:paycheck_rule, paycheck: paycheck)
+    pr.automation_disbursements.create(target: cp, amount_in_cents: 999_99)
+    pr.automation_disbursements.create(target: goal, amount_in_cents: 100_00)
+    pr
   end
   let(:goal) { create(:goal, account: account) }
   let(:updated_disbursements) do
-    [
-      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 999_99 },
-      { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
-    ]
+    [{ to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 299_99 }]
   end
   subject do
     described_class.new(
@@ -33,12 +27,20 @@ RSpec.describe PaycheckRules::Editor do
     context 'for valid params' do
       it 'edits the rule paycheck' do
         expect(
-          paycheck_rule.disbursements
-        ).to_not match_array updated_disbursements
+          paycheck_rule.automation_disbursements.map { |d|
+            [d.target.class.name, d.target.id, d.amount_in_cents]
+          }
+        ).to match_array(
+          [['Counterparty', cp.id, 999_99], ['Goal', goal.id, 100_00]]
+        )
         subject.process
         expect(subject.errors).to eq []
-        expect(paycheck_rule.disbursements).to match_array updated_disbursements
-                      .map(&:stringify_keys)
+        expect(
+          paycheck_rule
+            .reload
+            .automation_disbursements
+            .map { |d| [d.target.class.name, d.target.id, d.amount_in_cents] }
+        ).to match_array([['Counterparty', cp.id, 299_99]])
       end
     end
 
@@ -51,7 +53,10 @@ RSpec.describe PaycheckRules::Editor do
       end
 
       it 'doesnt change the paycheck and returns an error' do
-        expect { subject.process }.to_not change(paycheck_rule, :disbursements)
+        expect { subject.process }.to_not change(
+                        paycheck_rule,
+                        :automation_disbursements
+                      )
         expect(subject.errors).to eq [
              {
                field: 'amount_in_cents',

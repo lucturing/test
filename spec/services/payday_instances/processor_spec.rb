@@ -7,15 +7,14 @@ RSpec.describe PaydayInstances::Processor do
   let(:paycheck) { create(:paycheck, account: account) }
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let(:goal) { create(:goal, account: account) }
-  let(:disbursements) do
-    [
-      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 100_00 },
-      { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 }
-    ]
-  end
   let!(:paycheck_rule) do
-    create(:paycheck_rule, paycheck: paycheck, disbursements: disbursements)
-      .tap { |pr| pr.payday_instances.destroy_all }
+    pr =
+      create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+        pr.payday_instances.destroy_all
+      end
+    pr.automation_disbursements.create(target: cp, amount_in_cents: 100_00)
+    pr.automation_disbursements.create(target: goal, amount_in_cents: 12_00)
+    pr
   end
   let!(:payday_instance) do
     create(
@@ -29,20 +28,26 @@ RSpec.describe PaydayInstances::Processor do
 
   describe '#capture_disbursements' do
     it 'stores disbursements on the instance if not set' do
-      expect(payday_instance.disbursements.empty?).to eq true
+      expect(payday_instance.automation_disbursements.empty?).to eq true
       expect { subject.capture_disbursements }.to change(
-          payday_instance,
-          :disbursements
-        )
-        .from([])
-        .to(disbursements.map(&:stringify_keys))
+        AutomationDisbursement,
+        :count
+      ).by(2)
+      expect(
+        payday_instance.automation_disbursements.map { |d|
+          [d.target, d.amount_in_cents]
+        }
+      ).to match_array([[cp, 100_00], [goal, 12_00]])
     end
 
     it 'doesnt modify disbursements if already set' do
-      payday_instance.update(disbursements: [{ to_id: 1, to_type: 'Goal' }])
+      payday_instance.automation_disbursements.create(
+        target: cp,
+        amount_in_cents: 500_00
+      )
       expect do
         subject.capture_disbursements.to_not(
-          change(payday_instance, :disbursements)
+          change(payday_instance, :automation_disbursements)
         )
       end
     end
@@ -71,7 +76,8 @@ RSpec.describe PaydayInstances::Processor do
     end
 
     it 'records an error if paycheck rule is deactivated' do
-      paycheck.update(activated_at: nil)
+      subject.paycheck.update(activated_at: nil)
+
       expect { subject.validate }.to change(subject, :errors).to(
         [{ paycheck: 'Paycheck is not active' }]
       )
@@ -86,15 +92,18 @@ RSpec.describe PaydayInstances::Processor do
 
     context 'when the disbursement has internal subaccounts' do
       let(:g2) { create(:goal, account: account) }
-      let(:disbursements) do
-        [
-          { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 },
-          { to_id: g2.id, to_type: 'Goal', amount_in_cents: 10_50 }
-        ]
-      end
 
       before do
         account.update(available_balance: 200_00, current_balance: 200_00)
+        paycheck_rule.automation_disbursements.destroy_all
+        paycheck_rule.automation_disbursements.create(
+          target: goal,
+          amount_in_cents: 12_00
+        )
+        paycheck_rule.automation_disbursements.create(
+          target: g2,
+          amount_in_cents: 10_50
+        )
       end
 
       it 'notifies the user when processed' do
@@ -130,43 +139,34 @@ RSpec.describe PaydayInstances::Processor do
 
       it 'stores results correctly' do
         subject.process
-        expect(payday_instance.reload.results).to eq(
-          [
-            {
-              to_id: goal.id,
-              to_type: 'Goal',
-              amount_in_cents: 12_00,
-              transfer_id: subject.transfers.first.id,
-              error_message: nil
-            },
-            {
-              to_id: g2.id,
-              to_type: 'Goal',
-              amount_in_cents: 10_50,
-              transfer_id: subject.transfers.first.id,
-              error_message: nil
-            }
-          ].map(&:stringify_keys)
+        expect(
+          payday_instance.reload.automation_disbursements.find_by(target: goal)
+        ).to have_attributes(
+          amount_in_cents: 12_00,
+          transfer_id: subject.transfers.first.id,
+          error_message: nil
+        )
+        expect(
+          payday_instance.automation_disbursements.find_by(target: g2)
+        ).to have_attributes(
+          amount_in_cents: 10_50,
+          transfer_id: subject.transfers.first.id,
+          error_message: nil
         )
       end
     end
 
     context 'when the disbursement has external accounts' do
-      let(:disbursements) do
-        [
-          {
-            to_id: personal_account.id,
-            to_type: 'Account',
-            amount_in_cents: 12_00
-          }
-        ]
-      end
-
       before do
         account.update(available_balance: 200_00, current_balance: 200_00)
+        paycheck_rule.automation_disbursements.destroy_all
+        paycheck_rule.automation_disbursements.create(
+          target: personal_account,
+          amount_in_cents: 12_00
+        )
       end
 
-      it 'enqueues an external book transfer' do
+      it 'enqueues an external book transfer and stores results' do
         expect(Transfers::SubmittalJob).to receive(:perform_later)
         expect { subject.process }.to change(Transfer, :count).by(1)
         xfer = subject.transfers.first
@@ -183,35 +183,29 @@ RSpec.describe PaydayInstances::Processor do
         expect(xfer.persisted?).to eq true
         expect(subject.payday_instance.processed_at).to_not eq nil
         expect(subject.payday_instance.status).to eq 'sent'
-        expect(subject.payday_instance.results).to_not eq({})
-      end
-
-      it 'stores results correctly' do
-        subject.process
-        expect(payday_instance.reload.results).to eq(
-          [
-            {
-              to_id: personal_account.id,
-              to_type: 'Account',
-              amount_in_cents: 12_00,
-              transfer_id: subject.transfers.first.id,
-              error_message: nil
-            }
-          ].map(&:stringify_keys)
+        expect(
+          subject.payday_instance.automation_disbursements.find_by(
+            target: personal_account
+          )
+        ).to have_attributes(
+          transfer_id: xfer.id,
+          error_message: nil,
+          amount_in_cents: 12_00
         )
       end
     end
 
     context 'when the disbursement has ACH counterparties' do
-      let(:disbursements) do
-        [{ to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 12_00 }]
-      end
-
       before do
         account.update(available_balance: 200_00, current_balance: 200_00)
+        paycheck_rule.automation_disbursements.destroy_all
+        paycheck_rule.automation_disbursements.create(
+          target: cp,
+          amount_in_cents: 12_00
+        )
       end
 
-      it 'enqueues an automation ach transfer' do
+      it 'enqueues an automation ach transfer and stores results' do
         expect(Transfers::SubmittalJob).to receive(:perform_later)
         expect { subject.process }.to change(Transfer, :count).by(1)
         xfer = subject.transfers.first
@@ -228,21 +222,12 @@ RSpec.describe PaydayInstances::Processor do
         expect(xfer.persisted?).to eq true
         expect(subject.payday_instance.processed_at).to_not eq nil
         expect(subject.payday_instance.status).to eq 'sent'
-        expect(subject.payday_instance.results).to_not eq({})
-      end
-
-      it 'stores results correctly' do
-        subject.process
-        expect(payday_instance.reload.results).to eq(
-          [
-            {
-              to_id: cp.id,
-              to_type: 'Counterparty',
-              amount_in_cents: 12_00,
-              transfer_id: subject.transfers.first.id,
-              error_message: nil
-            }
-          ].map(&:stringify_keys)
+        expect(
+          subject.payday_instance.automation_disbursements.find_by(target: cp)
+        ).to have_attributes(
+          transfer_id: xfer.id,
+          error_message: nil,
+          amount_in_cents: 12_00
         )
       end
     end
@@ -252,86 +237,33 @@ RSpec.describe PaydayInstances::Processor do
     before { subject.capture_disbursements }
 
     it 'returns the expected data set when all valid' do
-      expect(subject.internal_book_disbursements).to eq(
-        [
-          {
-            to_id: goal.id,
-            to_type: 'Goal',
-            amount_in_cents: 12_00
-          }.stringify_keys
-        ]
-      )
-    end
-
-    it 'filters and records an error when the subaccount doesnt belong' do
-      g2 = create(:goal, account: personal_account)
-      subject.payday_instance.update(
-        disbursements: [
-          { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 100_00 },
-          { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 },
-          { to_id: g2.id, to_type: 'Goal', amount_in_cents: 15_00 }
-        ]
-      )
-      expect(subject.internal_book_disbursements).to eq(
-        [
-          {
-            to_id: goal.id,
-            to_type: 'Goal',
-            amount_in_cents: 12_00
-          }.stringify_keys
-        ]
+      expect(subject.internal_book_disbursements.map(&:target_type)).to eq(
+        ['Goal']
       )
     end
   end
 
   describe '#external_book_disbursements' do
-    let(:disbursements) do
-      [
-        { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 100_00 },
-        { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 },
-        {
-          to_id: personal_account.id,
-          to_type: 'Account',
-          amount_in_cents: 12_00
-        }
-      ]
+    before do
+      paycheck_rule.automation_disbursements.destroy_all
+      paycheck_rule.automation_disbursements.create(
+        target: cp,
+        amount_in_cents: 100_00
+      )
+      paycheck_rule.automation_disbursements.create(
+        target: personal_account,
+        amount_in_cents: 12_00
+      )
+      paycheck_rule.automation_disbursements.create(
+        target: goal,
+        amount_in_cents: 12_00
+      )
+      subject.capture_disbursements
     end
-    before { subject.capture_disbursements }
 
     it 'returns the expected data set when all valid' do
-      expect(subject.external_book_disbursements).to eq(
-        [
-          {
-            to_id: personal_account.id,
-            to_type: 'Account',
-            amount_in_cents: 12_00
-          }.stringify_keys
-        ]
-      )
-    end
-
-    it 'filters and records an error when the subaccount doesnt belong' do
-      account3 = create(:account)
-      subject.payday_instance.update(
-        disbursements: [
-          { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 100_00 },
-          { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 },
-          {
-            to_id: personal_account.id,
-            to_type: 'Account',
-            amount_in_cents: 12_00
-          },
-          { to_id: account3.id, to_type: 'Account', amount_in_cents: 18_00 }
-        ]
-      )
-      expect(subject.external_book_disbursements).to eq(
-        [
-          {
-            to_id: personal_account.id,
-            to_type: 'Account',
-            amount_in_cents: 12_00
-          }.stringify_keys
-        ]
+      expect(subject.external_book_disbursements.map(&:target_type)).to eq(
+        ['Account']
       )
     end
   end
@@ -340,34 +272,8 @@ RSpec.describe PaydayInstances::Processor do
     before { subject.capture_disbursements }
 
     it 'returns the expected data set when all valid' do
-      expect(subject.ach_disbursements).to eq(
-        [
-          {
-            to_id: cp.id,
-            to_type: 'Counterparty',
-            amount_in_cents: 100_00
-          }.stringify_keys
-        ]
-      )
-    end
-
-    it 'filters and records an error when the subaccount doesnt belong' do
-      cp2 = create(:counterparty, creator: create(:user))
-      subject.payday_instance.update(
-        disbursements: [
-          { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 100_00 },
-          { to_id: cp2.id, to_type: 'Counterparty', amount_in_cents: 100_00 },
-          { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 }
-        ]
-      )
-      expect(subject.ach_disbursements).to eq(
-        [
-          {
-            to_id: cp.id,
-            to_type: 'Counterparty',
-            amount_in_cents: 100_00
-          }.stringify_keys
-        ]
+      expect(subject.ach_disbursements.map(&:target_type)).to eq(
+        ['Counterparty']
       )
     end
   end

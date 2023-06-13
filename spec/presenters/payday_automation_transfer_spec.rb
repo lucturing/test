@@ -11,22 +11,12 @@ RSpec.describe PaydayAutomationTransfer do
   let(:paycheck) do
     create :paycheck, creator: user, frequency: 'monthly', account: account
   end
-  let(:automation_disbursements) do
-    [
-      {
-        'amount_in_cents' => 10_00,
-        'to_id' => cp.id,
-        'to_type' => 'Counterparty'
-      },
-      { 'amount_in_cents' => 5_00, 'to_id' => goal.id, 'to_type' => 'Goal' }
-    ]
-  end
+
   let(:paycheck_rule) do
-    create(
-      :paycheck_rule,
-      paycheck: paycheck,
-      disbursements: automation_disbursements
-    )
+    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+      pr.automation_disbursements.create(target: cp, amount_in_cents: 10_00)
+      pr.automation_disbursements.create(target: goal, amount_in_cents: 5_00)
+    end
   end
 
   let!(:payday_instance) do

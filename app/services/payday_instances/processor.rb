@@ -5,7 +5,7 @@ module PaydayInstances
     delegate :paycheck_rule,
              :paycheck,
              :status,
-             :disbursements,
+             :automation_disbursements,
              :pending?,
              to: :payday_instance
 
@@ -18,41 +18,15 @@ module PaydayInstances
     def capture_disbursements
       # a payday instance may have the disbursements pre-captured and/or
       # edited by the user. In such cases, we do not want to overwrite
-      return if disbursements.present?
+      return if automation_disbursements.present?
 
       # if disbursements have not been captured, capture it from the current
       # state of the rule.
-      payday_instance.update(disbursements: paycheck_rule.disbursements)
-    end
-
-    def disbursement_results
-      return @disbursement_results if @disbursement_results
-
-      # must deep dupe to avoid modifying the original array
-      @disbursement_results = []
-      disbursements.map { |d| @disbursement_results << d.dup }
-
-      @disbursement_results.map do |d|
-        d['transfer_id'] = nil
-        d['error_message'] = nil
-      end
-      @disbursement_results
-    end
-
-    def update_disbursement_result(
-      transfer_id: nil,
-      error_message: nil,
-      disbursement:
-    )
-      disbursement_results.map do |d|
-        if d['to_id'] == disbursement['to_id'] &&
-             d['to_type'] == disbursement['to_type']
-          d['transfer_id'] = transfer_id
-          d['error_message'] = error_message
-          d
-        else
-          d
-        end
+      paycheck_rule.automation_disbursements.map do |ad|
+        payday_instance.automation_disbursements.create(
+          target: ad.target,
+          amount_in_cents: ad.amount_in_cents
+        )
       end
     end
 
@@ -81,11 +55,8 @@ module PaydayInstances
         end
 
         process_disbursements
-        payday_instance.update(
-          processed_at: Time.current,
-          status: 'sent',
-          results: disbursement_results
-        )
+        payday_instance.update(processed_at: Time.current, status: 'sent')
+
         if errors.present?
           record_errors
           return false
@@ -104,6 +75,7 @@ module PaydayInstances
     end
 
     def validate
+      @errors << { paycheck: 'Paycheck is not active' } if !paycheck.active?
       @errors << { status: 'Payday is not pending processing' } if !pending?
       if payday_instance.processed_at.present?
         @errors << { processed_at: 'Payday has already been processed' }
@@ -111,31 +83,22 @@ module PaydayInstances
       if paycheck_rule.deleted?
         @errors << { paycheck_rule: 'Paycheck rule has been deleted' }
       end
-      @errors << { paycheck: 'Paycheck is not active' } if !paycheck.active?
     end
 
     def internal_book_disbursements
       @internal_book_disbursements ||=
-        disbursements
-          .select { |d| d['to_type'].in?(%w[Subaccount Goal BillReserve]) }
+        automation_disbursements
+          .select { |d| d.target.is_a?(Subaccount) }
           .map do |d|
-            obj =
-              if d['to_type'] == 'Subaccount'
-                paycheck.account.subaccounts.active.find_by(id: d['to_id'])
-              elsif d['to_type'] == 'Goal'
-                paycheck.account.subaccounts.active.goal.find_by(id: d['to_id'])
-              elsif d['to_type'] == 'BillReserve'
-                paycheck.account.subaccounts.active.bill_reserve.find_by(
-                  id: d['to_id']
-                )
-              end
-            if obj
+            obj = d.target
+
+            if d.target.active?
               d
             else
               error_message =
-                if d['to_type'] == 'Goal'
+                if d.target.is_a?(Goal)
                   'Can only transfer to active goals.'
-                elsif d['to_type'] == 'BillReserve'
+                elsif d.target.is_a?(BillReserve)
                   'Can only transfer to flex bills.'
                 end
               update_disbursement_result(
@@ -150,19 +113,11 @@ module PaydayInstances
 
     def external_book_disbursements
       @external_book_disbursements ||=
-        disbursements
-          .select { |d| d['to_type'].in?(%w[Account]) }
+        automation_disbursements
+          .select { |d| d.target_type.in?(%w[Account]) }
           .map do |d|
-            return nil if d['to_id'].to_i == paycheck.account_id
-            obj =
-              Account
-                .joins(:account_ownerships)
-                .where(
-                  account_ownerships: {
-                    user: paycheck.creator.me_and_partners
-                  }
-                )
-                .find_by(id: d['to_id'])
+            return nil if d.target_id.to_i == paycheck.account_id
+            obj = d.target
 
             if obj
               unless obj.closed?
@@ -187,13 +142,11 @@ module PaydayInstances
 
     def ach_disbursements
       @ach_disbursements ||=
-        disbursements
-          .select { |d| d['to_type'].in?(%w[Counterparty]) }
+        automation_disbursements
+          .where(target_type: 'Counterparty')
           .select do |d|
-            obj =
-              Counterparty
-                .where(creator: paycheck.creator.me_and_partners)
-                .find_by(id: d['to_id'])
+            obj = d.target
+
             if obj
               if obj.blacklisted?
                 update_disbursement_result(
@@ -230,8 +183,7 @@ module PaydayInstances
         Transfer.create(
           from: paycheck.account,
           to: paycheck.account,
-          amount_in_cents:
-            internal_book_disbursements.map { |e| e['amount_in_cents'] }.sum,
+          amount_in_cents: internal_book_disbursements.sum(&:amount_in_cents),
           process_on: Date.today,
           creator: paycheck.creator,
           source: payday_instance,
@@ -239,45 +191,51 @@ module PaydayInstances
           process_now: true
         )
       unless xfer.persisted?
+        internal_book_disbursements.update_all(
+          error_message: xfer.errors.full_messages.join(', ')
+        )
         @errors << { 'internal_book_transfer' => xfer.errors }
         return false
       end
 
       xfer.disbursements.create(
         creator: paycheck.creator,
-        effects: internal_book_disbursements
+        effects:
+          internal_book_disbursements.map do |d|
+            {
+              'to_type' => d.target_type,
+              'to_id' => d.target_id,
+              'amount_in_cents' => d.amount_in_cents
+            }
+          end
       )
       processor = Transfers::Processor.new(transfer: xfer)
       processor.process
-      internal_book_disbursements.map do |d|
-        update_disbursement_result(disbursement: d, transfer_id: xfer.id)
-      end
+      internal_book_disbursements.map { |d| d.update(transfer_id: xfer.id) }
       @transfers << xfer.reload
     end
 
     def process_external_books
       return unless external_book_disbursements.present?
 
-      external_book_disbursements.each do |data|
-        to = paycheck.creator.accounts.find_by(id: data['to_id'])
-        next unless to
-
+      external_book_disbursements.each do |d|
         xfer =
           Transfer.create(
             from: paycheck.account,
-            to: to,
-            amount_in_cents: data['amount_in_cents'],
+            to: d.target,
+            amount_in_cents: d.amount_in_cents,
             process_on: Date.today,
             creator: paycheck.creator,
             source: payday_instance,
             service: Transfer::ON_DEMAND_SERVICE
           )
         unless xfer.persisted?
-          @errors << { "#{data['to_type']}##{data['to_id']}" => xfer.errors }
+          d.update(error_message: xfer.errors.full_messages.join(', '))
+          @errors << { "#{d.target_type}##{d.target_id}" => xfer.errors }
           next
         end
         @transfers << xfer
-        update_disbursement_result(disbursement: data, transfer_id: xfer.id)
+        d.update(transfer_id: xfer.id)
 
         # run this async for retry logic since its external ledger
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
@@ -287,29 +245,24 @@ module PaydayInstances
     def process_aches
       return unless ach_disbursements.present?
 
-      ach_disbursements.each do |data|
-        to =
-          Counterparty
-            .where(creator: paycheck.creator.me_and_partners)
-            .find_by(id: data['to_id'])
-        next unless to
-
+      ach_disbursements.each do |d|
         xfer =
           Transfer.create(
             from: paycheck.account,
-            to: to,
-            amount_in_cents: data['amount_in_cents'],
+            to: d.target,
+            amount_in_cents: d.amount_in_cents,
             process_on: Date.today,
             creator: paycheck.creator,
             source: payday_instance,
             service: Transfer::ON_DEMAND_SERVICE
           )
         unless xfer.persisted?
-          @errors << { "#{data['to_type']}##{data['to_id']}" => xfer.errors }
+          d.update(error_message: xfer.errors.full_messages.join(', '))
+          @errors << { "#{d.target_type}##{d.target_id}" => xfer.errors }
           next
         end
         @transfers << xfer
-        update_disbursement_result(disbursement: data, transfer_id: xfer.id)
+        d.update(transfer_id: xfer.id)
 
         # run this async for retry logic since its external ledger
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)

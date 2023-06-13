@@ -225,19 +225,26 @@ describe Resolvers::Transactions do
         let(:user) { account.users.first }
         let(:paycheck) { create(:paycheck, account: account) }
         let(:goal) { create(:goal, account: account) }
+        let(:goal2) { create(:goal, account: account) }
         let(:disbursements) do
           [
             { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 },
-            { to_id: goal.id, to_type: 'Goal', amount_in_cents: 8_00 }
+            { to_id: goal2.id, to_type: 'Goal', amount_in_cents: 8_00 }
           ]
         end
         let!(:paycheck_rule) do
-          create(
-            :paycheck_rule,
-            paycheck: paycheck,
-            disbursements: disbursements
-          )
+          create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+            pr.automation_disbursements.create(
+              target: goal,
+              amount_in_cents: 12_00
+            )
+            pr.automation_disbursements.create(
+              target: goal2,
+              amount_in_cents: 8_00
+            )
+          end
         end
+
         let!(:payday_instance) { paycheck_rule.payday_instances.last }
         let!(:posted) do
           create(

@@ -2,18 +2,18 @@
 #
 # Table name: payday_instances
 #
-#  id                   :bigint           not null, primary key
-#  disbursements        :jsonb            not null
-#  matched_nsf_tran_ids :text             default([]), not null, is an Array
-#  process_on           :date
-#  processed_at         :datetime
-#  results              :jsonb            not null
-#  status               :string           default("pending"), not null
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  paycheck_id          :bigint           not null
-#  paycheck_rule_id     :bigint           not null
-#  tran_id              :integer
+#  id                       :bigint           not null, primary key
+#  deprecated_disbursements :jsonb
+#  deprecated_results       :jsonb            not null
+#  matched_nsf_tran_ids     :text             default([]), not null, is an Array
+#  process_on               :date
+#  processed_at             :datetime
+#  status                   :string           default("pending"), not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  paycheck_id              :bigint           not null
+#  paycheck_rule_id         :bigint           not null
+#  tran_id                  :integer
 #
 # Indexes
 #
@@ -40,6 +40,7 @@ class PaydayInstance < ApplicationRecord
   has_many :trans, through: :transfers
   has_one :prediction_item, as: :source, dependent: :destroy
   has_many :possible_trans, through: :prediction_item
+  has_many :automation_disbursements, as: :source
 
   before_validation :store_paycheck_ref
   after_save :run_predictions, if: :should_run_predictions?
@@ -75,11 +76,15 @@ class PaydayInstance < ApplicationRecord
   end
 
   def amount_in_cents
-    processable_disbursements.map { |d| d['amount_in_cents'] }.sum
+    processable_disbursements.sum(&:amount_in_cents)
   end
 
   def processable_disbursements
-    disbursements.presence || paycheck_rule.disbursements
+    if automation_disbursements.present?
+      automation_disbursements
+    else
+      paycheck_rule.automation_disbursements
+    end
   end
 
   def processed_amount_in_cents
@@ -87,29 +92,50 @@ class PaydayInstance < ApplicationRecord
   end
 
   def should_run_predictions?
-    saved_change_to_disbursements? || saved_change_to_status? ||
-      saved_change_to_processed_at? || saved_change_to_process_on?
+    saved_change_to_status? || saved_change_to_processed_at? ||
+      saved_change_to_process_on?
+  end
+
+  def results
+    automation_disbursements.map do |d|
+      OpenStruct.new(
+        amount_in_cents: d.amount_in_cents,
+        to_type: d.target_type,
+        to_id: d.target_id,
+        transfer_id: d.transfer_id,
+        error_message: d.error_message
+      )
+    end || []
+  end
+
+  def disbursements
+    automation_disbursements.map do |d|
+      OpenStruct.new(
+        amount_in_cents: d.amount_in_cents,
+        to_type: d.target_type,
+        to_id: d.target_id
+      )
+    end || []
   end
 
   # Used to display results in the payday_automation_succeeded summary email
   def enriched_results_for(user: nil)
     return [] unless results.is_a?(Array)
 
-    results.map do |d|
-      to = d['to_type'].constantize.find(d['to_id'])
-      transfer = Transfer.find(d['transfer_id'])
+    automation_disbursements.map do |d|
+      transfer = d.transfer_id ? Transfer.find_by(id: d.transfer_id) : nil
       name =
-        case to
+        case d.target
         when Account
-          to.team&.name
+          d.target.team&.name
         when Counterparty
-          to.name
+          d.target.name
         when Goal, BillReserve
-          to.nickname
+          d.target.nickname
         end
 
       icon_url =
-        if transfer.status.in?(Transfer::FAILED_STATUSES)
+        if !transfer || transfer.status.in?(Transfer::FAILED_STATUSES)
           'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
         elsif transfer.transaction_appeared_at?
           'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
@@ -119,9 +145,9 @@ class PaydayInstance < ApplicationRecord
         end
 
       OpenStruct.new(
-        amount_in_cents: d['amount_in_cents'],
-        to: to,
-        to_type: d['to_type'],
+        amount_in_cents: d.amount_in_cents,
+        to: d.target,
+        to_type: d.target_type,
         transfer: transfer,
         name: name,
         icon_url: icon_url

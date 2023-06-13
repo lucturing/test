@@ -7,13 +7,9 @@ describe Mutations::EditPaycheckRule do
   let(:paycheck) { create(:paycheck, account: account) }
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let!(:paycheck_rule) do
-    create(
-      :paycheck_rule,
-      paycheck: paycheck,
-      disbursements: [
-        { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 999_99 }
-      ]
-    )
+    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+      pr.automation_disbursements.create(target: cp, amount_in_cents: 999_99)
+    end
   end
   let(:goal) { create(:goal, account: account) }
   let(:updated_disbursements) do
@@ -29,11 +25,11 @@ describe Mutations::EditPaycheckRule do
   describe '#resolve' do
     it 'edits the paycheck rule' do
       expect(paycheck_rule.disbursements).to eq [
-           {
+           OpenStruct.new(
              to_id: cp.id,
              to_type: 'Counterparty',
              amount_in_cents: 999_99
-           }.stringify_keys
+           )
          ]
       result =
         subject.resolve(
@@ -42,7 +38,7 @@ describe Mutations::EditPaycheckRule do
         )
       expect(result.errors).to eq []
       expect(result.paycheck_rule.disbursements).to eq updated_disbursements
-           .map(&:stringify_keys)
+           .map { |d| OpenStruct.new(d) }
     end
 
     it 'returns errors if the creator has them' do

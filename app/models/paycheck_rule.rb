@@ -2,15 +2,15 @@
 #
 # Table name: paycheck_rules
 #
-#  id             :bigint           not null, primary key
-#  deleted_at     :datetime
-#  deleter_type   :string
-#  disbursements  :jsonb            not null
-#  paycheck_cycle :string           not null
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  deleter_id     :integer
-#  paycheck_id    :bigint           not null
+#  id                       :bigint           not null, primary key
+#  deleted_at               :datetime
+#  deleter_type             :string
+#  deprecated_disbursements :jsonb
+#  paycheck_cycle           :string           not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  deleter_id               :integer
+#  paycheck_id              :bigint           not null
 #
 # Indexes
 #
@@ -26,6 +26,7 @@ class PaycheckRule < ApplicationRecord
   belongs_to :paycheck
   belongs_to :deleter, polymorphic: true, optional: true
   has_many :payday_instances
+  has_many :automation_disbursements, as: :source
 
   scope :not_deleted,
         -> {
@@ -60,8 +61,7 @@ class PaycheckRule < ApplicationRecord
   end
 
   def should_run_predictions?
-    saved_change_to_paycheck_cycle? || saved_change_to_disbursements? ||
-      saved_change_to_deleted_at?
+    saved_change_to_paycheck_cycle? || saved_change_to_deleted_at?
   end
 
   def run_predictions
@@ -70,5 +70,15 @@ class PaycheckRule < ApplicationRecord
 
   def amount_in_cents
     disbursements.map { |d| d['amount_in_cents'] }.sum
+  end
+
+  def disbursements
+    automation_disbursements.map do |d|
+      OpenStruct.new(
+        amount_in_cents: d.amount_in_cents,
+        to_type: d.target_type,
+        to_id: d.target_id
+      )
+    end || []
   end
 end

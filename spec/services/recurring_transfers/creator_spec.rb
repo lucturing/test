@@ -525,7 +525,7 @@ RSpec.describe RecurringTransfers::Creator do
       end
 
       it 'returns nil if the user doesnt have access to the goal' do
-        expect(user).to receive(:goals).and_return Goal.none
+        expect(user).to receive(:subaccounts).and_return Goal.none
         expect(
           creator.obj_for_type(type: goal.class.to_s, id: goal.id)
         ).to eq nil

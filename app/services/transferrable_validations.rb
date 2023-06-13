@@ -22,7 +22,12 @@ module TransferrableValidations
 
   def validate_from
     if valid_type(type: from_type)
-      unless obj_for_type(type: from_type, id: from_id).present?
+      unless obj_for_type(
+               type: from_type,
+               id: from_id,
+               direction: :from,
+               is_automation: false
+             ).present?
         @errors << OBJ_TYPE_ERRORS[:from_id]
       end
     else
@@ -38,7 +43,17 @@ module TransferrableValidations
 
   def validate_to
     if valid_type(type: to_type)
-      unless obj_for_type(type: to_type, id: to_id).present?
+      unless obj_for_type(
+               type: to_type,
+               id: to_id,
+               direction: :to,
+               is_automation:
+                 begin
+                   transfer ? transfer.source.is_a?(PaydayInstance) : false
+                 rescue NameError
+                   false
+                 end
+             ).present?
         @errors << OBJ_TYPE_ERRORS[:to_id]
       end
     else

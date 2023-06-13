@@ -14,11 +14,10 @@ describe Mutations::Admin::ProcessPaydayInstance do
           :paycheck_rule,
           :skip_payday_generation,
           paycheck:
-            create(:paycheck, account: account, creator: account.users.first),
-          disbursements: [
-            { amount_in_cents: 1, to_id: goal.id, to_type: 'Goal' }
-          ]
-        )
+            create(:paycheck, account: account, creator: account.users.first)
+        ).tap do |pr|
+          pr.automation_disbursements.create(target: goal, amount_in_cents: 1)
+        end
     )
   end
   let(:ctx) { { current_admin: admin } }

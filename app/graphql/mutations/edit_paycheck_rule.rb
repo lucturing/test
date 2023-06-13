@@ -61,7 +61,7 @@ module Mutations
       OpenStruct.new(
         paycheck_rule:
           if editor.paycheck_rule.persisted? && editor.errors.empty?
-            editor.paycheck_rule
+            editor.paycheck_rule.reload
           else
             nil
           end,

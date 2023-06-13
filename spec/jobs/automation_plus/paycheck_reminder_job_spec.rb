@@ -4,6 +4,13 @@ RSpec.describe AutomationPlus::PaycheckReminderJob, type: :job do
   include ActiveJob::TestHelper
   let(:paycheck) { create(:paycheck) }
   let(:paycheck_rule) { create(:paycheck_rule, paycheck: paycheck) }
+  let!(:payday_tomorrow) do
+    paycheck_rule
+      .payday_instances
+      .first
+      .tap { |pi| pi.update(process_on: Date.current + 1.day) }
+  end
+
   let!(:payday_today) do
     create(
       :payday_instance,

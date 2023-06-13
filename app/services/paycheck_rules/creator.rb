@@ -10,10 +10,13 @@ module PaycheckRules
       @paycheck = paycheck
       @disbursements = disbursements.map(&:to_h)
       @errors = []
+      objectified_disbursements # hydrate state w/ lookups
     end
 
     def process
-      validate_disbursements
+      unless creator.id.in?(paycheck.account.owners.pluck(:id))
+        @errors << { creator_id: "Must be an owner of the paycheck's account" }
+      end
       return false if errors.any?
       validate_limits
       return false if errors.any?
@@ -27,6 +30,13 @@ module PaycheckRules
           end
       end
 
+      objectified_disbursements.map do |disb|
+        paycheck_rule.automation_disbursements.create(
+          target: disb[:to],
+          amount_in_cents: disb[:amount_in_cents]
+        )
+      end
+
       paycheck_rule.persisted?
     end
 
@@ -34,7 +44,6 @@ module PaycheckRules
       @paycheck_rule ||=
         PaycheckRule.new(
           paycheck: paycheck,
-          disbursements: disbursements,
           paycheck_cycle: PaycheckRule::DEFAULT_PAYCHECK_CYCLE
         )
     end

@@ -6,15 +6,13 @@ RSpec.describe PaydayInstances::Upserter do
   let(:paycheck) { create(:paycheck, account: account) }
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let(:goal) { create(:goal, account: account) }
-  let(:disbursements) do
-    [
-      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 9999_99 },
-      { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
-    ]
-  end
+
   let!(:paycheck_rule) do
-    create(:paycheck_rule, paycheck: paycheck, disbursements: disbursements)
-      .tap { |pr| pr.payday_instances.destroy_all }
+    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+      pr.payday_instances.destroy_all
+      pr.automation_disbursements.create(target: cp, amount_in_cents: 9999_99)
+      pr.automation_disbursements.create(target: goal, amount_in_cents: 10_00)
+    end
   end
   subject { described_class.new(paycheck_rule: paycheck_rule) }
 

@@ -29,13 +29,9 @@ describe Resolvers::OverviewComingUp do
   end
   let(:paycheck) { create(:paycheck, account: account, creator: user) }
   let!(:paycheck_rule) do
-    create(
-      :paycheck_rule,
-      paycheck: paycheck,
-      disbursements: [
-        { to_id: goal.id, to_type: 'Goal', amount_in_cents: 5_000 }
-      ]
-    )
+    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+      pr.automation_disbursements.create(target: goal, amount_in_cents: 50_00)
+    end
   end
   let!(:payday) { paycheck_rule.payday_instances.last }
 

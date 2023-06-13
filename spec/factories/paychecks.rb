@@ -51,11 +51,9 @@ FactoryBot.define do
     end
     trait :with_rules do
       after(:create) do |paycheck, e|
-        create(
-          :paycheck_rule,
-          paycheck: paycheck,
-          disbursements: e.disbursements
-        )
+        create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+          pr.automation_disbursements.create(e.disbursements)
+        end
       end
     end
 

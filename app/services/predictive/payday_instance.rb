@@ -57,10 +57,9 @@ module Predictive
           # next, all external transfers where money is leaving the account
           payday
             .processable_disbursements
-            .filter { |d| d['to_type'].in?([Counterparty.name, Account.name]) }
+            .filter { |d| d.target_type.in?([Counterparty.name, Account.name]) }
             .map do |disbursement|
-              to =
-                disbursement['to_type'].constantize.find(disbursement['to_id'])
+              to = disbursement.target
               ikey =
                 [
                   prediction_item.id,
@@ -79,7 +78,7 @@ module Predictive
                 .tap do |pt|
                   pt.update(
                     expired_at: nil,
-                    amount_in_cents: disbursement['amount_in_cents'] * -1,
+                    amount_in_cents: disbursement.amount_in_cents * -1,
                     name:
                       if to.is_a?(Counterparty)
                         Namers::Transfers::Ach.new(
@@ -90,7 +89,7 @@ module Predictive
                           transfer:
                             OpenStruct.new(
                               to_account: to,
-                              amount_in_cents: disbursement['amount_in_cents']
+                              amount_in_cents: disbursement.amount_in_cents
                             )
                         ).predictive_name
                       end

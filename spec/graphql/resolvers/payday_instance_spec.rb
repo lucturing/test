@@ -16,18 +16,14 @@ describe Resolvers::PaydayInstance do
            name: 'lol'
   end
   let!(:paycheck_rule) do
-    create :paycheck_rule,
-           paycheck: paycheck,
-           paycheck_cycle: 'a',
-           disbursements: [
-             {
-               to_id: other_account.id,
-               to_type: 'Account',
-               amount_in_cents: 100_00
-             }
-           ]
+    create(:paycheck_rule, paycheck: paycheck, paycheck_cycle: 'a').tap do |pr|
+      pr.automation_disbursements.create(
+        target: other_account,
+        amount_in_cents: 100_00
+      )
+    end
   end
-  let(:payday) { paycheck_rule.payday_instances.first }
+  let(:payday) { paycheck_rule.reload.payday_instances.first }
 
   let(:ctx) { { current_user: user } }
 

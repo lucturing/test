@@ -39,6 +39,7 @@
 
 class Subaccount < ApplicationRecord
   include Migratable
+  include Automatable
   belongs_to :creator, class_name: 'User'
   belongs_to :archiver, class_name: 'User', optional: true
   belongs_to :account

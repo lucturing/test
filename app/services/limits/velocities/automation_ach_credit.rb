@@ -18,8 +18,7 @@ module Limits
           .map do |payday_instance|
             payday_instance
               .processable_disbursements
-              .select { |d| d['to_type'] == 'Counterparty' }
-              .map { |disb| OpenStruct.new(disb) }
+              .select { |d| d.target_type == 'Counterparty' }
               .compact
           end
           .flatten

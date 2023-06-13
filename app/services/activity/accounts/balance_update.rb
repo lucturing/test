@@ -61,6 +61,7 @@ module Activity
             .map(&:accounts)
             .flatten
             .reject(&:closed?)
+            .sort_by(&:created_at)
         @balance_presenters =
           accounts.map do |account|
             account.update_from_tp

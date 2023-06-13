@@ -15,12 +15,12 @@ describe Resolvers::Admin::Paychecks do
            name: 'lol'
   end
   let!(:paycheck_rule) do
-    create :paycheck_rule,
-           paycheck: paycheck,
-           paycheck_cycle: 'a',
-           disbursements: [
-             { to_id: account.id, to_type: 'Account', amount_in_cents: 100_00 }
-           ]
+    create(:paycheck_rule, paycheck: paycheck, paycheck_cycle: 'a').tap do |pr|
+      pr.automation_disbursements.create(
+        target: account,
+        amount_in_cents: 100_00
+      )
+    end
   end
 
   let(:ctx) { { current_admin: admin } }

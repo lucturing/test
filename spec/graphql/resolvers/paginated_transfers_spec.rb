@@ -43,17 +43,9 @@ describe Resolvers::PaginatedTransfers do
   end
 
   let!(:paycheck_rule) do
-    create(
-      :paycheck_rule,
-      paycheck: paycheck,
-      disbursements: [
-        {
-          'amount_in_cents' => 10_00,
-          'to_id' => cp.id,
-          'to_type' => 'Counterparty'
-        }
-      ]
-    )
+    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+      pr.automation_disbursements.create(target: cp, amount_in_cents: 10_00)
+    end
   end
 
   let!(:historical_payday) do

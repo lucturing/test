@@ -9,13 +9,9 @@ RSpec.describe Activity::AutomationPlus::PaydayDelayed do
   end
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let!(:paycheck_rule) do
-    create(
-      :paycheck_rule,
-      paycheck: paycheck,
-      disbursements: [
-        { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 9999_99 }
-      ]
-    )
+    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+      pr.automation_disbursements.create(target: cp, amount_in_cents: 9999_99)
+    end
   end
   let!(:payday) { paycheck_rule.payday_instances.first }
 
