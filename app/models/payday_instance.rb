@@ -46,7 +46,8 @@ class PaydayInstance < ApplicationRecord
   after_save :run_predictions, if: :should_run_predictions?
 
   scope :unprocessed, -> { where(processed_at: nil) }
-  scope :upcoming, -> { unprocessed.where('process_on >= ?', Date.today) }
+  scope :upcoming,
+        -> { pending.unprocessed.where('process_on >= ?', Date.today) }
   scope :not_canceled, -> { where.not(status: CANCELED) }
 
   enum status: {
