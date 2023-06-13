@@ -46,7 +46,8 @@ class PaydayInstance < ApplicationRecord
   after_save :run_predictions, if: :should_run_predictions?
 
   scope :unprocessed, -> { where(processed_at: nil) }
-  scope :upcoming, -> { unprocessed.where('process_on >= ?', Date.today) }
+  scope :upcoming,
+        -> { pending.unprocessed.where('process_on >= ?', Date.today) }
   scope :not_canceled, -> { where.not(status: CANCELED) }
 
   enum status: {
@@ -116,6 +117,13 @@ class PaydayInstance < ApplicationRecord
         to_id: d.target_id
       )
     end || []
+  end
+
+  # Only used to display results in the payday_automation_succeeded summary email
+  def transaction_detection_range
+    (process_on.to_date - PaydayInstances::ProcessingQualifier::BUFFER_DAYS)..(
+      process_on.to_date + PaydayInstances::ProcessingQualifier::BUFFER_DAYS
+    )
   end
 
   # Used to display results in the payday_automation_succeeded summary email

@@ -52,7 +52,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
     it 'renders the copy' do
       expected = <<~BODY.chomp
       Hi #{user.first_name},
-      Your May 24th Margie Moo automation didn't process because we didn't detect a $1,250.00 Gusto paycheck. We'll keep trying to process your automation for two more days.
+      Your May 24th Margie Moo automation didn't process because we didn't detect a Gusto paycheck for at least $1,250.00 between May 22nd and May 26th. We'll keep trying to process your automation for two more days.
       Need help or have questions? Reply to this email or message your Concierge in-app.
       Cheers,
       Zeta Concierge

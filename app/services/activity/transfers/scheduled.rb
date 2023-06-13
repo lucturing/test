@@ -38,18 +38,24 @@ module Activity
             team: team
           )
 
-        PushNotifications::Creator.new(
-          user: user,
-          title: title,
-          body: 'Tap for more details.',
-          event: EVENT,
-          meta:
-            meta.merge(
-              alert_id: alert.id,
-              grouping: 'transfers',
-              team_id: team&.id
-            )
-        ).create
+        # Do not send push notifications for book transfers from automations
+        skip_push_notif =
+          transfer.external_book? && transfer.source&.is_a?(PaydayInstance)
+
+        unless skip_push_notif
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: 'Tap for more details.',
+            event: EVENT,
+            meta:
+              meta.merge(
+                alert_id: alert.id,
+                grouping: 'transfers',
+                team_id: team&.id
+              )
+          ).create
+        end
       end
 
       def transfer_name_and_direction

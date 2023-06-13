@@ -92,6 +92,49 @@ RSpec.describe Activity::Transfers::Scheduled do
       end
     end
 
+    context 'for an automation transfer' do
+      let(:other_account) do
+        create(:account, owners: [partner], name: partner.name)
+      end
+      let!(:payday) do
+        create(
+          :payday_instance,
+          paycheck_rule:
+            create(
+              :paycheck_rule,
+              paycheck: create(:paycheck, creator: partner)
+            )
+        )
+      end
+      let(:transfer) do
+        create(
+          :transfer,
+          to: other_account,
+          from: account,
+          amount_in_cents: 12_345,
+          creator: partner,
+          source: payday
+        )
+      end
+
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { "#{partner.first_name} set up a deposit" }
+        let(:body) do
+          "#{partner.first_name} setup a onetime $123.45 deposit to #{partner.name}."
+        end
+        let(:meta) do
+          event.meta.merge('id' => transfer.id, :grouping => 'transfers')
+        end
+        let(:source) { transfer }
+        let(:team) { user_team }
+      end
+
+      it 'does not send a push notification' do
+        expect(PushNotifications::Creator).to_not receive(:new)
+        subject.process
+      end
+    end
+
     context 'for a deposit' do
       before { transfer.update(from: cp, to: account) }
 

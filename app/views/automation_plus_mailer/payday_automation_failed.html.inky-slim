@@ -10,7 +10,8 @@ container
         - if @insufficient_tx_detected
           | your #{@stream_name} paycheck was not enough to process your automation. 
         - else
-          | we didn't detect a #{cents_to_dollars_string(@payday_instance.amount_in_cents)} #{@stream_name} paycheck. 
+          | we didn't detect a #{@stream_name} paycheck for at least #{cents_to_dollars_string(@payday_instance.amount_in_cents)} 
+          | between #{@stream_range.first.to_fs(:month_and_day)} and #{@stream_range.last.to_fs(:month_and_day)}. 
         | We'll keep trying to process your automation for two more days.
 
 
