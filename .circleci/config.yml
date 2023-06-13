@@ -43,3 +43,4 @@ jobs:
       - run:
           name: Rspec
           command: bundle exec rspec
+    resource_class: large
