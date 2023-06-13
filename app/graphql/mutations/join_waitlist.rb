@@ -72,9 +72,10 @@ module Mutations
 
         if current_user.is_cab? && has_suggestions
           # immediately enable features for eligible CAB members
-          TeamFeature
-            .find_by(name: TeamFeature::PAYCHECK_AUTOMATION)
-            &.enable_for(owner: member)
+          Features::Flipper.new(
+            owner: member,
+            feature: TeamFeature.find_by(name: TeamFeature::PAYCHECK_AUTOMATION)
+          ).enable
         else
           member.members.map do |user|
             next if user.id == current_user.id
