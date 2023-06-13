@@ -1,5 +1,0 @@
-class BillpayAutoToBanks < ActiveRecord::Migration[6.1]
-  def change
-    add_column :banks, :billpay_auto, :boolean, default: false
-  end
-end
