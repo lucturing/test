@@ -197,9 +197,11 @@ class CheckDeposit < ApplicationRecord
     # day across the account, not on a per check basis.
     # there wont be any more than 3 tran events b/c of the way the release staging
     # works, so we're going to use quantity to dictate what stage
-    if tran_events.one?
+    if tran_events.one? &&
+         tran_events.sum(:amount_in_cents) <= LOWER_AMOUNT_BOUNDARY_IN_CENTS
       'first_release'
-    elsif tran_events.count == 2
+    elsif tran_events.count == 2 ||
+          tran_events.sum(:amount_in_cents) == UPPER_AMOUNT_BOUNDARY_IN_CENTS
       'second_release'
     else
       'completed'
