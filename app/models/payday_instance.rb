@@ -119,6 +119,13 @@ class PaydayInstance < ApplicationRecord
     end || []
   end
 
+  # Only used to display results in the payday_automation_succeeded summary email
+  def transaction_detection_range
+    (process_on.to_date - PaydayInstances::ProcessingQualifier::BUFFER_DAYS)..(
+      process_on.to_date + PaydayInstances::ProcessingQualifier::BUFFER_DAYS
+    )
+  end
+
   # Used to display results in the payday_automation_succeeded summary email
   def enriched_results_for(user: nil)
     return [] unless results.is_a?(Array)
