@@ -14,8 +14,7 @@ class Types::CounterpartyType < Types::BaseObject
 
   field :account_number, String, null: true
   def account_number
-    if (defined?(current_admin) && current_admin.present?) ||
-         current_user&.id == @object.creator_id
+    if (current_admin.present?) || current_user&.id == @object.creator_id
       @object.account_number
     else
       nil
@@ -24,8 +23,7 @@ class Types::CounterpartyType < Types::BaseObject
 
   field :routing_number, String, null: true
   def routing_number
-    if (defined?(current_admin) && current_admin.present?) ||
-         current_user&.id == @object.creator_id
+    if (current_admin.present?) || current_user&.id == @object.creator_id
       @object.routing_number
     else
       nil
@@ -49,8 +47,7 @@ class Types::CounterpartyType < Types::BaseObject
 
   field :balances, Types::CounterpartyBalancesType, null: true
   def balances
-    if (defined?(current_admin) && current_admin.present?) ||
-         current_user&.id == @object.creator_id
+    if (current_admin.present?) || current_user&.id == @object.creator_id
       @object.balances
     else
       nil
