@@ -50,8 +50,7 @@ module Mutations
         sendable_content = content
 
         if include_sender
-          sendable_content +=
-            "\n\nThanks!\n\n - #{current_admin.full_name} @ Zeta"
+          sendable_content += "\n\n - #{current_admin.full_name} @ Zeta"
         end
         sendable_subject = subject
         sendable_subject += " | Zeta ID ##{conversation.id}" unless subject
