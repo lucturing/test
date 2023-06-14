@@ -112,6 +112,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_check_deposit, resolver: Resolvers::Admin::CheckDeposit
   field :admin_check_deposits, resolver: Resolvers::Admin::CheckDeposits
   field :admin_cohorts, resolver: Resolvers::Admin::Cohorts
+  field :admin_coming_up, resolver: Resolvers::Admin::ComingUpItems
   field :admin_content_updates, resolver: Resolvers::Admin::ContentUpdates
   field :admin_concierges, resolver: Resolvers::Admin::Concierges
   field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
