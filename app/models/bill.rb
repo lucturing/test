@@ -114,6 +114,7 @@ class Bill < ApplicationRecord
   scope :active, -> { where(deleted_at: nil) }
   scope :liabilities,
         -> { where.not(source_id: nil).where(source_type: 'ExternalAccount') }
+  scope :flex, -> { where(reserve_mode: 'manual') }
 
   # TODO: Remove once we're ordering paginated bills by `position`
   scope :with_next_outstanding_bill_payment,
