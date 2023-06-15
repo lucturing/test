@@ -4,7 +4,6 @@ class PaydayAutomationTransfer
            :created_at,
            :paycheck,
            :process_on,
-           :processed_at,
            :status,
            :updated_at,
            to: :payday_instance,
@@ -72,8 +71,10 @@ class PaydayAutomationTransfer
   end
 
   def canceled_at
-    # TODO: Check status of payday instance for cancellation
-    nil
+    # TODO: Should record the time the instance was expired/canceled on the record.
+    if payday_instance.canceled? || payday_instance.expired?
+      processed_at || updated_at
+    end
   end
 
   def canceled_by_user
@@ -162,6 +163,13 @@ class PaydayAutomationTransfer
 
   def owner_avatar_url
     owner&.profile&.avatar&.url
+  end
+
+  def processed_at
+    return nil if payday_instance.pending?
+
+    # TODO: Should record the time the instance was expired/canceled on the record.
+    payday_instance.processed_at || updated_at
   end
 
   def provider
