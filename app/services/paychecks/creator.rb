@@ -10,6 +10,55 @@ module Paychecks
       @errors = []
     end
 
+    def process
+      unless paycheck.amount_in_cents && paycheck.amount_in_cents > 0
+        @errors << {
+          field: 'amount_in_cents',
+          error: 'Must be a dollar amount greater than $0.'
+        }
+      end
+      validate_schedule
+      return false unless errors.empty?
+      unless paycheck.save
+        paycheck
+          .errors
+          .messages
+          .map do |attr, value|
+            @errors << { field: attr.to_s, error: value.join(', ') }
+          end
+      end
+
+      if errors.empty? && paycheck.persisted? && replacing_paycheck?
+        if old_paycheck.present?
+          Paychecks::Destroyer.new(paycheck: old_paycheck, editor: creator)
+            .process
+        else
+          ErrorLog.create(
+            message: 'Could not find paycheck to replace',
+            location: "#{self.class.name}#process",
+            source: account,
+            data: {
+              paycheck_id_to_replace: data.paycheck_id_to_replace,
+              account_id: account.id,
+              new_paycheck_id: paycheck.id
+            }
+          )
+        end
+      end
+      recurring_item_stream.promote!(result: paycheck, promoter: creator)
+
+      paycheck.persisted?
+    end
+
+    def replacing_paycheck?
+      data.paycheck_id_to_replace.present?
+    end
+
+    def old_paycheck
+      @old_paycheck ||=
+        account.paychecks.find_by(id: data.paycheck_id_to_replace)
+    end
+
     def paycheck
       @paycheck ||=
         Paycheck.new(
@@ -37,7 +86,10 @@ module Paychecks
       if data.recurring_stream_id
         @recurring_item_stream =
           account.recurring_item_streams.find_by(id: data.recurring_stream_id)
+      elsif replacing_paycheck?
+        @recurring_item_stream = old_paycheck.recurring_item_stream
       end
+
       return @recurring_item_stream if @recurring_item_stream
 
       @recurring_item_stream =
@@ -57,49 +109,6 @@ module Paychecks
             "#{account.id}-#{data.name.parameterize}-manual-#{Time.current.to_i}"
         )
       @recurring_item_stream
-    end
-
-    def process
-      unless paycheck.amount_in_cents && paycheck.amount_in_cents > 0
-        @errors << {
-          field: 'amount_in_cents',
-          error: 'Must be a dollar amount greater than $0.'
-        }
-      end
-      validate_schedule
-      return false unless errors.empty?
-      unless paycheck.save
-        paycheck
-          .errors
-          .messages
-          .map do |attr, value|
-            @errors << { field: attr.to_s, error: value.join(', ') }
-          end
-      end
-
-      recurring_item_stream.promote!(result: paycheck, promoter: creator)
-      if errors.empty? && paycheck.persisted? &&
-           data.paycheck_id_to_replace.present?
-        old_paycheck =
-          account.paychecks.find_by(id: data.paycheck_id_to_replace)
-        if old_paycheck.present?
-          Paychecks::Destroyer.new(paycheck: old_paycheck, editor: creator)
-            .process
-        else
-          ErrorLog.create(
-            message: 'Could not find paycheck to replace',
-            location: "#{self.class.name}#process",
-            source: account,
-            data: {
-              paycheck_id_to_replace: data.paycheck_id_to_replace,
-              account_id: account.id,
-              new_paycheck_id: paycheck.id
-            }
-          )
-        end
-      end
-
-      paycheck.persisted?
     end
   end
 end
