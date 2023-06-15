@@ -101,21 +101,11 @@ module PaydayInstances
                 elsif d.target.is_a?(BillReserve)
                   'Can only transfer to flex bills.'
                 end
-              ErrorLog.create(
-                location: "#{self.class}#internal_book_disbursements",
-                message: error_message,
-                source: payday_instance,
-                data: {
-                  disbursement_id: d.id,
-                  obj_id: d.target_id,
-                  obj_type: d.target_type
-                }
-              )
 
-              # update_disbursement_result(
-              #   disbursement: d,
-              #   error_message: error_message
-              # )
+              update_disbursement_result(
+                disbursement: d,
+                error_message: error_message
+              )
               nil
             end
           end
@@ -134,39 +124,17 @@ module PaydayInstances
               unless obj.closed?
                 d
               else
-                ErrorLog.create(
-                  location: "#{self.class}#external_book_disbursements",
-                  message: 'Can only transfer to open accounts.',
-                  source: payday_instance,
-                  data: {
-                    disbursement_id: d.id,
-                    obj_id: d.target_id,
-                    obj_type: d.target_type
-                  }
+                update_disbursement_result(
+                  disbursement: d,
+                  error_message: 'Can only transfer to open accounts.'
                 )
-
-                # update_disbursement_result(
-                #   disbursement: d,
-                #   error_message: 'Can only transfer to open accounts.'
-                # )
                 nil
               end
             else
-              ErrorLog.create(
-                location: "#{self.class}#external_book_disbursements",
-                message: 'Could not find an account to transfer to.',
-                source: payday_instance,
-                data: {
-                  disbursement_id: d.id,
-                  obj_id: d.target_id,
-                  obj_type: d.target_type
-                }
+              update_disbursement_result(
+                disbursement: d,
+                error_message: 'Could not find an account to transfer to.'
               )
-
-              # update_disbursement_result(
-              #   disbursement: d,
-              #   error_message: 'Could not find an account to transfer to.'
-              # )
               nil
             end
           end
@@ -182,21 +150,10 @@ module PaydayInstances
 
             if obj
               if obj.blacklisted?
-                # update_disbursement_result(
-                #   disbursement: d,
-                #   error_message:
-                #     'This linked account is not currently eligible for transfers.'
-                # )
-                ErrorLog.create(
-                  location: "#{self.class}#ach_disbursements",
-                  message:
-                    'This linked account is not currently eligible for transfers.',
-                  source: payday_instance,
-                  data: {
-                    disbursement_id: d.id,
-                    obj_id: obj.id,
-                    obj_type: obj.class.name
-                  }
+                update_disbursement_result(
+                  disbursement: d,
+                  error_message:
+                    'This linked account is not currently eligible for transfers.'
                 )
 
                 nil
@@ -204,20 +161,11 @@ module PaydayInstances
                 d
               end
             else
-              # update_disbursement_result(
-              #   disbursement: d,
-              #   error_message: 'Could not find a linked account to transfer to.'
-              # )
-              ErrorLog.create(
-                location: "#{self.class}#ach_disbursements",
-                message: 'Could not find a linked account to transfer to.',
-                source: payday_instance,
-                data: {
-                  disbursement_id: d.id,
-                  obj_id: d.target_id,
-                  obj_type: d.target_type
-                }
+              update_disbursement_result(
+                disbursement: d,
+                error_message: 'Could not find a linked account to transfer to.'
               )
+
               nil
             end
           end
@@ -322,6 +270,17 @@ module PaydayInstances
         # run this async for retry logic since its external ledger
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
+    end
+
+    def update_disbursement_result(
+      disbursement:,
+      transfer_id: nil,
+      error_message: nil
+    )
+      disbursement.update(
+        error_message: error_message,
+        transfer_id: transfer_id
+      )
     end
 
     def send_notifications
