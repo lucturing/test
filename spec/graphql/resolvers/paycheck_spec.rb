@@ -4,6 +4,8 @@ include GraphQL::TestHelpers
 describe Resolvers::Paycheck do
   let(:user) { create :user }
   let!(:account) { create :account, owners: [user] }
+  let(:counterparty) { create :counterparty, creator: user }
+  let(:goal) { create :goal, creator: user, account: account }
   let!(:paycheck) do
     create :paycheck,
            account: account,
@@ -17,8 +19,11 @@ describe Resolvers::Paycheck do
   let!(:paycheck_rule) do
     create(:paycheck_rule, paycheck: paycheck, paycheck_cycle: 'a').tap do |pr|
       pr.automation_disbursements.create(
-        target: account,
-        amount_in_cents: 100_00
+        [
+          { target: account, amount_in_cents: 100_00 },
+          { target: counterparty, amount_in_cents: 100 },
+          { target: goal, amount_in_cents: 1000 }
+        ]
       )
     end
   end
@@ -55,6 +60,7 @@ describe Resolvers::Paycheck do
               toId
               toType
               amountInCents
+              name
             }
           }
         }
@@ -87,7 +93,20 @@ describe Resolvers::Paycheck do
                   {
                     'amountInCents' => 10_000,
                     'toId' => account.id.to_s,
-                    'toType' => 'Account'
+                    'toType' => 'Account',
+                    'name' => "#{user.first_name.possessive} Zeta account"
+                  },
+                  {
+                    'amountInCents' => 100,
+                    'toId' => counterparty.id.to_s,
+                    'toType' => 'Counterparty',
+                    'name' => counterparty.name
+                  },
+                  {
+                    'amountInCents' => 1000,
+                    'toId' => goal.id.to_s,
+                    'toType' => 'Goal',
+                    'name' => goal.nickname
                   }
                 ],
                 'id' => paycheck_rule.id.to_s,

@@ -101,6 +101,7 @@ module PaydayInstances
                 elsif d.target.is_a?(BillReserve)
                   'Can only transfer to flex bills.'
                 end
+
               update_disbursement_result(
                 disbursement: d,
                 error_message: error_message
@@ -154,6 +155,7 @@ module PaydayInstances
                   error_message:
                     'This linked account is not currently eligible for transfers.'
                 )
+
                 nil
               else
                 d
@@ -163,6 +165,7 @@ module PaydayInstances
                 disbursement: d,
                 error_message: 'Could not find a linked account to transfer to.'
               )
+
               nil
             end
           end
@@ -267,6 +270,17 @@ module PaydayInstances
         # run this async for retry logic since its external ledger
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
+    end
+
+    def update_disbursement_result(
+      disbursement:,
+      transfer_id: nil,
+      error_message: nil
+    )
+      disbursement.update(
+        error_message: error_message,
+        transfer_id: transfer_id
+      )
     end
 
     def send_notifications

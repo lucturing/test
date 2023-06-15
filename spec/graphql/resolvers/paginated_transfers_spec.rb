@@ -58,6 +58,15 @@ describe Resolvers::PaginatedTransfers do
     ).reload # attempt to get truncated DB timestamp loaded for CI to stop whining
   end
 
+  let!(:historical_canceled_payday) do
+    create(
+      :payday_instance,
+      :canceled,
+      paycheck: paycheck,
+      paycheck_rule: paycheck_rule
+    ).reload
+  end
+
   let(:expected_payday_rollup) do
     PaydayAutomationTransfer.new(paycheck.payday_instances.first)
   end
@@ -130,7 +139,8 @@ describe Resolvers::PaginatedTransfers do
           ).to contain_exactly(
             canceled_xfer,
             xfer,
-            PaydayAutomationTransfer.new(historical_payday)
+            PaydayAutomationTransfer.new(historical_payday),
+            PaydayAutomationTransfer.new(historical_canceled_payday)
           )
         end
       end

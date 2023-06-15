@@ -35,11 +35,21 @@ module Resolvers
         base
           .map do |xfer|
             if xfer.source_type == 'PaydayInstance'
-              PaydayAutomationTransfer.new(xfer.source)
+              presentation = PaydayAutomationTransfer.new(xfer.source)
+
+              # Guards against an edge case where a child transfer is
+              # unprocessed, but the parent PaydayInstance is processed
+              if mapped_filter != 'history' &&
+                   presentation.status.in?(::PaydayInstance::PROCESSED_STATUSES)
+                nil
+              else
+                presentation
+              end
             else
               xfer
             end
           end
+          .compact
           .uniq { |xfer| xfer.id }
 
       paydays =
@@ -54,6 +64,14 @@ module Resolvers
       unprocessed_paydays =
         if filter == 'scheduled'
           paydays.upcoming
+        elsif filter == 'historical'
+          ::PaydayInstance
+            .canceled
+            .or(::PaydayInstance.expired)
+            .joins(:paycheck)
+            .where(paychecks: { account_id: account.id })
+            .merge(::Paycheck.active.not_deleted)
+            .distinct
         else
           ::PaydayInstance.none
         end.map { |payday| PaydayAutomationTransfer.new(payday) }

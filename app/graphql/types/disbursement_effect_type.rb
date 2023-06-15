@@ -5,6 +5,31 @@ module Types
       SecureRandom.hex
     end
 
+    field :name, String, null: true
+    def name
+      to =
+        if @object.respond_to?(:target)
+          @object.target
+        else
+          @object['to_type'].constantize.find_by(id: @object['to_id'])
+        end
+
+      case to
+      when ::Account
+        if to.users.include?(current_user)
+          "#{to.owner_first_names.possessive} Zeta account"
+        else
+          "an external account (***#{to.mask})"
+        end
+      when ::Counterparty
+        to.name
+      when ::Subaccount, ::Goal, ::BillReserve
+        to.nickname
+      else
+        ''
+      end
+    end
+
     field :amount_in_cents, Integer, null: true
     def amount_in_cents
       if @object.respond_to?(:amount_in_cents)

@@ -33,6 +33,8 @@ class PaydayInstance < ApplicationRecord
   EXPIRED = 'expired'
   SENT = 'sent'
 
+  PROCESSED_STATUSES = [CANCELED, EXPIRED, SENT].freeze
+
   belongs_to :paycheck
   belongs_to :paycheck_rule
   belongs_to :tran, optional: true # a Tran that triggered processing

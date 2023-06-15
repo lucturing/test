@@ -76,7 +76,12 @@ RSpec.describe Paychecks::Creator do
     end
     context 'replacing an existing paycheck' do
       let!(:existing_paycheck) do
-        create(:paycheck, account: account, name: 'Old Paycheck')
+        create(
+          :paycheck,
+          account: account,
+          name: 'Old Paycheck',
+          recurring_item_stream: stream
+        )
       end
       let(:data) do
         {
@@ -94,8 +99,11 @@ RSpec.describe Paychecks::Creator do
 
       it 'creates a new paycheck and deletes the old one' do
         expect { subject.process }.to change(Paycheck, :count).by(1)
-        expect(Paycheck.last.name).to eq('My Paycheck')
-        expect(Paycheck.last.deleted_at).to be_nil
+        new_paycheck = subject.paycheck
+        expect(new_paycheck.name).to eq('My Paycheck')
+        expect(new_paycheck.deleted_at).to be_nil
+        expect(existing_paycheck.recurring_item_stream).to eq stream
+
         expect(existing_paycheck.reload.deleted_at).not_to be_nil
       end
     end
