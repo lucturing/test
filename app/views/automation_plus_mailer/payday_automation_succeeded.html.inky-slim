@@ -20,11 +20,13 @@ container
           - if @bill_disbursements.present?
             - @bill_disbursements.each do |bill|
               row width="100%"
-                td[style="display: flex; align-items: center; flex-direction: row; width: 66%;"]
-                  img[style="margin-right: 6px; width: 19px; height: 19px; align-self: center;" src="#{bill.icon_url}"]
+                td.center[style="width: 20px;"]
+                  center
+                    img[class="center" src="#{bill.icon_url}"]
+                td.center[style="padding-left: 8px; width: 60%;"]
                   p #{bill.name}
-                td width="33%"  
-                  p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(bill.amount_in_cents)}
+                td.center
+                  p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(bill.amount_in_cents)}                  
           - else 
               p 
                 i No bills selected
@@ -33,10 +35,12 @@ container
           - if @goal_disbursements.present?
             - @goal_disbursements.each do |goal|
               row width="100%"
-                td[style="display: flex; align-items: center; flex-direction: row; width: 66%;"]
-                  img[style="margin-right: 6px; width: 19px; height: 19px; align-self: center;" src="#{goal.icon_url}"]
+                td.center[style="width: 20px;"]
+                  center
+                    img[class="center" src="#{goal.icon_url}"]
+                td.center[style="padding-left: 8px; width: 60%;"]
                   p #{goal.name}
-                td width="33%"  
+                td.center
                   p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(goal.amount_in_cents)}
           - else 
               p 
@@ -46,11 +50,13 @@ container
           - if @account_disbursements.present?
             - @account_disbursements.each do |account|
               row width="100%"
-                td[style="display: flex; align-items: center; flex-direction: row; width: 66%;"]
-                  img[style="margin-right: 6px; width: 19px; height: 19px;" src="#{account.icon_url}"]
+                td.center[style="width: 20px;"]
+                  center
+                    img[class="center" src="#{account.icon_url}"]
+                td.center[style="padding-left: 8px; width: 60%;"]
                   p #{account.name}
-                td width="33%"  
-                  p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(account.amount_in_cents)}
+                td.center
+                  p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(account.amount_in_cents)}  
           - else 
               p 
                 i No linked accounts selected                
