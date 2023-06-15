@@ -9,11 +9,12 @@ module Paychecks
     end
 
     def process
-      return true if paycheck.deleted? && paycheck.paycheck_rules.active.empty?
+      return true if paycheck.deleted?
       archive_rules
       archive_paycheck
       paycheck.recurring_item_stream&.unarchive!
       paycheck.recurring_item_stream&.unpromote!
+      paycheck.payday_instances.upcoming.map(&:run_predictions)
       paycheck.deleted?
     end
 
