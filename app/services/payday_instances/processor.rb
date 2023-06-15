@@ -99,7 +99,7 @@ module PaydayInstances
                 if d.target.is_a?(Goal)
                   'Can only transfer to active goals.'
                 elsif d.target.is_a?(BillReserve)
-                  'Can only transfer to flex bills.'
+                  'Can only transfer to active flex bills.'
                 end
 
               update_disbursement_result(
