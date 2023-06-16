@@ -135,6 +135,14 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
   end
 
   describe '#payday_automation_succeeded' do
+    let!(:tran) do
+      create(
+        :tran,
+        amount_in_cents: 899_99,
+        occurred_at: date - 1.day,
+        recurring_item_stream: paycheck.recurring_item_stream
+      ).tap { |tran| payday_instance.update(tran: tran) }
+    end
     subject do
       described_class.payday_automation_succeeded(
         user: user,
@@ -164,7 +172,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
       We detected your paycheck and are processing your Margie Moo automation. Here are the details below:
       Paycheck
       Margie Moo
-      +$10,000.00
+      +$899.99
       Bills
       No bills selected
       Goals

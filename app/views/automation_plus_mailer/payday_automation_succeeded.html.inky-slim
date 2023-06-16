@@ -14,7 +14,7 @@ container
           th width="66%"
             p #{@paycheck.name}
           th width="33%"
-            p{style="width: 100%;text-align: right"} +#{cents_to_dollars_string(@paycheck.amount_in_cents)}
+            p{style="width: 100%;text-align: right"} +#{cents_to_dollars_string(@payday_instance.trigger_amount_in_cents || @paycheck.amount_in_cents)}
         p
           b Bills
           - if @bill_disbursements.present?

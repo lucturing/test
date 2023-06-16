@@ -111,6 +111,10 @@ class PaydayInstance < ApplicationRecord
     end || []
   end
 
+  def trigger_amount_in_cents
+    tran&.amount_in_cents
+  end
+
   def disbursements
     automation_disbursements.map do |d|
       OpenStruct.new(
