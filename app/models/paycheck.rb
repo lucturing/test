@@ -70,6 +70,10 @@ class Paycheck < ApplicationRecord
     deleted_at.present?
   end
 
+  def deactivate!
+    update!(activated_at: nil)
+  end
+
   def ensure_rules_are_deleted
     return unless deleted?
 

@@ -59,6 +59,103 @@ describe Mutations::DeleteGoal do
           subject.resolve(id: goal.id, archive_type: 'soft')
         ).to eq OpenStruct.new(ok: true, errors: [])
       end
+
+      context 'goal is targeted by a payday automation' do
+        let(:paycheck) do
+          create(
+            :paycheck,
+            account: user.accounts.first,
+            amount_in_cents: 1000,
+            creator: user
+          )
+        end
+        let(:rule) do
+          create(
+            :paycheck_rule,
+            :skip_payday_generation,
+            paycheck: paycheck,
+            disbursements: [{ target: goal, amount_in_cents: 1000 }]
+          )
+        end
+
+        let!(:payday_instance) do
+          create(
+            :payday_instance,
+            process_on: 2.days.from_now,
+            disbursements: [{ target: goal, amount_in_cents: 1000 }],
+            paycheck: paycheck,
+            paycheck_rule: rule
+          )
+        end
+
+        let!(:historical_payday_instance) do
+          create(
+            :payday_instance,
+            :historical,
+            process_on: 2.days.ago,
+            disbursements: [{ target: goal, amount_in_cents: 1000 }],
+            paycheck: paycheck,
+            paycheck_rule: rule
+          )
+        end
+
+        it 'removes the goal from the paycheck rule' do
+          expect { subject.resolve(id: goal.id) }.to change {
+              rule.reload.disbursements.count
+            }
+            .from(1)
+            .to(0)
+        end
+
+        context 'if that was the only disbursement for the rule' do
+          it 'deactivates the paycheck' do
+            expect { subject.resolve(id: goal.id) }.to change {
+                paycheck.reload.active?
+              }
+              .from(true)
+              .to(false)
+          end
+        end
+
+        context 'if that was not the only disbursement for the rule' do
+          let(:rule) do
+            create(
+              :paycheck_rule,
+              :skip_payday_generation,
+              paycheck: paycheck,
+              disbursements: [
+                { target: goal, amount_in_cents: 1000 },
+                {
+                  target:
+                    create(:goal, account: user.accounts.first, creator: user),
+                  amount_in_cents: 1000
+                }
+              ]
+            )
+          end
+
+          it 'does not deactivate the paycheck' do
+            expect { subject.resolve(id: goal.id) }.to_not(
+              change { paycheck.reload.active? }.from(true)
+            )
+          end
+        end
+
+        it 'removes the goal from the payday instance' do
+          expect { subject.resolve(id: goal.id) }.to change {
+              payday_instance.reload.disbursements.count
+            }
+            .from(1)
+            .to(0)
+        end
+
+        it 'does not remove the goal from the historical payday instance' do
+          expect { subject.resolve(id: goal.id) }.to_not(
+            change { historical_payday_instance.reload.disbursements.count }
+              .from(1)
+          )
+        end
+      end
     end
 
     it 'returns a generic error if archiving failed' do

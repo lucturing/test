@@ -11,7 +11,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            bill: nil, errors: [error_response('user', 'must be signed in')]
+            bill: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -21,7 +22,8 @@ module Mutations
       unless bill
         return(
           OpenStruct.new(
-            bill: nil, errors: [error_response('id', 'could not be found')]
+            bill: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -32,24 +34,35 @@ module Mutations
         log_event(
           name: 'bill-deleted',
           source: 'Mutations::DeleteBill',
-          data: { id: bill.id }
+          data: {
+            id: bill.id
+          }
         )
-        bill.account.users.where.not(id: current_user.id).each do |partner|
-          ActivityEvent.create!(
-            event: Activity::Bills::Stopped::EVENT,
-            user: partner,
-            meta: { id: bill.id }
-          )
-        end
+        bill
+          .account
+          .users
+          .where.not(id: current_user.id)
+          .each do |partner|
+            ActivityEvent.create!(
+              event: Activity::Bills::Stopped::EVENT,
+              user: partner,
+              meta: {
+                id: bill.id
+              }
+            )
+          end
         OpenStruct.new(bill: bill.reload, errors: [])
       else
         log_event(
           name: 'bill-deletion-failed',
           source: 'Mutations::DeleteBill',
-          data: { id: bill.id }
+          data: {
+            id: bill.id
+          }
         )
         OpenStruct.new(
-          bill: bill, errors: [error_response('id', 'could not be deleted')]
+          bill: bill,
+          errors: [error_response('id', 'could not be deleted')]
         )
       end
     end

@@ -33,7 +33,9 @@ RSpec.describe PaydayInstance, type: :model do
   let(:account) { create(:account) }
   let(:goal) { create(:goal, account: account) }
   let(:paycheck) { create(:paycheck, :with_stream, account: account) }
-  let(:rule) { create(:paycheck_rule, paycheck: paycheck) }
+  let(:rule) do
+    create(:paycheck_rule, :skip_payday_generation, paycheck: paycheck)
+  end
   let(:payday_instance) do
     create(
       :payday_instance,

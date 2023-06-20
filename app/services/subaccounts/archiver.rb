@@ -25,6 +25,7 @@ module Subaccounts
       ).process
 
       return false unless transfer_funds_to_checking
+      return false unless remove_from_automations
 
       if archive_type == 'hard'
         subaccount.update(archiver: archiver, archived_at: Time.now.utc)
@@ -53,6 +54,22 @@ module Subaccounts
         )
       Transfers::Processor.new(transfer: xfer).process
       xfer.reload.status == 'sent'
+    end
+
+    def remove_from_automations
+      subaccount
+        .targeting_payday_instances
+        .unprocessed
+        .not_canceled
+        .not_expired
+        .each do |pi|
+          pi.automation_disbursements.where(target: subaccount).map(&:destroy)
+        end
+
+      subaccount.targeting_paycheck_rules.each do |rule|
+        rule.automation_disbursements.where(target: subaccount).map(&:destroy)
+        rule.paycheck.deactivate! if rule.reload.automation_disbursements.empty?
+      end
     end
   end
 end

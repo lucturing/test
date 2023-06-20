@@ -22,7 +22,13 @@
 #
 FactoryBot.define do
   factory :paycheck_rule do
+    transient { disbursements { [] } }
+
     paycheck_cycle { PaycheckRule::DEFAULT_PAYCHECK_CYCLE }
+
+    after(:create) do |pi, evaluator|
+      evaluator.disbursements.each { |d| pi.automation_disbursements.create(d) }
+    end
 
     trait :skip_payday_generation do
       after(:build) do |pr|

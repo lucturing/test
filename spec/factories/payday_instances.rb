@@ -29,6 +29,12 @@
 #
 FactoryBot.define do
   factory :payday_instance do
+    transient { disbursements { [] } }
+
+    after(:create) do |pi, evaluator|
+      evaluator.disbursements.each { |d| pi.automation_disbursements.create(d) }
+    end
+
     trait :historical do
       transient do
         account { create(:account) }

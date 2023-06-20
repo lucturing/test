@@ -51,6 +51,7 @@ class PaydayInstance < ApplicationRecord
   scope :upcoming,
         -> { pending.unprocessed.where('process_on >= ?', Date.today) }
   scope :not_canceled, -> { where.not(status: CANCELED) }
+  scope :not_expired, -> { where.not(status: EXPIRED) }
 
   enum status: {
          pending: PENDING,
