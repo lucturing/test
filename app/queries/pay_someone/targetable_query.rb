@@ -14,6 +14,7 @@ module PaySomeone
         Account
           .open
           .individual
+          .zeta_pay_eligible
           .joins(:owners)
           .where(owners: { id: user.partners.pluck(:id) })
           .map do |account|

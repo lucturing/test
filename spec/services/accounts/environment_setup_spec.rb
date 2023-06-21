@@ -69,5 +69,25 @@ RSpec.describe Accounts::EnvironmentSetup do
         expect(account.product_tests).to contain_exactly active_product_test
       end
     end
+
+    context 'individual account' do
+      let!(:account) { create(:account, :individual) }
+      it 'sets zeta_pay_eligible to true' do
+        expect { subject.process }.to change {
+            account.reload.zeta_pay_eligible
+          }
+          .from(false)
+          .to(true)
+      end
+    end
+
+    context 'joint account' do
+      let!(:account) { create(:account, :joint) }
+      it 'sets zeta_pay_eligible to true' do
+        expect { subject.process }.to_not(
+          change { account.reload.zeta_pay_eligible }.from(false)
+        )
+      end
+    end
   end
 end

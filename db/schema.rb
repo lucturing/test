@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_06_21_150230) do
+ActiveRecord::Schema[7.0].define(version: 2023_06_21_210407) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -162,6 +162,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_06_21_150230) do
     t.integer "consecutive_zero_balance_days", default: 0, null: false
     t.boolean "forex_exempt", default: false, null: false
     t.integer "rolling_avg_available_amount_in_cents"
+    t.boolean "zeta_pay_eligible", default: false, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"

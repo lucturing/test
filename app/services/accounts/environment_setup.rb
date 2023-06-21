@@ -20,7 +20,10 @@ module Accounts
       ProductTests::Assigner.new(scope: 'account', participant: account).process
       Limits::Upserter.new(limited_object: account).process
       Accounts::MonthRollover.new(account: account).initialize_new_account
-
+      if account.individual?
+        # Individual accounts are zeta-pay-eligible by default
+        account.update(zeta_pay_eligible: true)
+      end
       unless account.environment_setup_at
         account.update(environment_setup_at: Time.current)
       end

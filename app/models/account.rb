@@ -63,6 +63,7 @@
 #  tp_type                                   :string
 #  virtual_cards_issued_at                   :datetime
 #  zeta_locked_at                            :datetime
+#  zeta_pay_eligible                         :boolean          default(FALSE), not null
 #  created_at                                :datetime
 #  updated_at                                :datetime
 #  account_application_id                    :integer          not null
@@ -215,6 +216,7 @@ class Account < ApplicationRecord
         }
   scope :interest_ineligible, -> { where(interest_eligible: false) }
   scope :interest_eligible, -> { where(interest_eligible: true) }
+  scope :zeta_pay_eligible, -> { where(zeta_pay_eligible: true) }
 
   scope :joint, -> { where(account_type: JOINT_TYPE) }
   scope :individual, -> { where(account_type: INDIVIDUAL_TYPE) }

@@ -63,6 +63,7 @@
 #  tp_type                                   :string
 #  virtual_cards_issued_at                   :datetime
 #  zeta_locked_at                            :datetime
+#  zeta_pay_eligible                         :boolean          default(FALSE), not null
 #  created_at                                :datetime
 #  updated_at                                :datetime
 #  account_application_id                    :integer          not null
