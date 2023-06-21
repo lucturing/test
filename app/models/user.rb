@@ -403,12 +403,11 @@ class User < ApplicationRecord
   end
 
   def partner_ids
-    @partner_ids ||=
-      teams
-        .joins(:members)
-        .where.not(users: { id: id })
-        .distinct('users.id')
-        .pluck('users.id')
+    teams
+      .joins(:members)
+      .where.not(users: { id: id })
+      .distinct('users.id')
+      .pluck('users.id')
   end
 
   # To be used in onboarding APIs to reference the 'partner' a user is onboarding with

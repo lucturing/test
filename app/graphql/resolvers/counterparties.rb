@@ -13,11 +13,10 @@ module Resolvers
     def resolve(context: nil, account_ids: [], payment_method: 'ach')
       return ::Counterparty.none unless current_user
       if context == ::PaySomeone::Query::CONTEXT
-        ::Counterparty.active.visible.where(
-          creator: current_user,
-          context: ::PaySomeone::Query::CONTEXT,
+        ::PaySomeone::TargetableQuery.new(
+          user: current_user,
           payment_method: payment_method
-        )
+        ).results
       else
         current_user
           .counterparties

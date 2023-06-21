@@ -7,6 +7,7 @@ module Types
       value 'ach'
       value 'wire'
       value 'check'
+      value 'zetapay'
     end
   end
 end

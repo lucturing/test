@@ -2,8 +2,10 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Counterparties do
-  let!(:user) { create(:user) }
-  let(:ctx) { { current_user: user } }
+  let!(:user) { create(:user, :with_partner, :with_account) }
+  let!(:partner) { user.onboarding_partner }
+  let!(:indie_account) { create(:account, :individual, owners: [partner]) }
+  let(:ctx) { { current_user: user.reload } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let!(:counterparty) do
     create(:counterparty, creator_id: user.id, name: 'Hooah')
@@ -14,6 +16,14 @@ describe Resolvers::Counterparties do
       payment_method: :wire,
       creator_id: user.id,
       name: 'Heeah'
+    )
+  end
+  let!(:check_counterparty) do
+    create(
+      :counterparty,
+      payment_method: :check,
+      creator_id: user.id,
+      name: 'Hiiah'
     )
   end
   let!(:deleted_counterparty) do
@@ -41,6 +51,23 @@ describe Resolvers::Counterparties do
 
     it 'returns wire counterparties when specified' do
       expect(subject.resolve(payment_method: 'wire')).to eq [wire_counterparty]
+    end
+
+    it 'returns check counterparties when specified' do
+      expect(subject.resolve(payment_method: 'check')).to eq [
+           check_counterparty
+         ]
+    end
+
+    it 'returns zetapay "counterparties" when specified' do
+      expect(
+        subject.resolve(
+          context: ::PaySomeone::Query::CONTEXT,
+          payment_method: 'zetapay'
+        )
+      ).to eq [
+           Counterparties::ZetaPayAccountPresenter.new(account: indie_account)
+         ]
     end
   end
 

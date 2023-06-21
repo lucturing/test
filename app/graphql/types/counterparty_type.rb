@@ -61,6 +61,6 @@ class Types::CounterpartyType < Types::BaseObject
 
   field :transferrable_type, String, null: true
   def transferrable_type
-    'Counterparty'
+    @object.try(:transferrable_type).presence || 'Counterparty'
   end
 end
