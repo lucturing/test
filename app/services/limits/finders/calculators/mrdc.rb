@@ -10,7 +10,13 @@ module Limits
         end
 
         def amount_in_cents
-          obj.rolling_avg_available_amount_in_cents.to_i * multiplier
+          amt =
+            (obj.rolling_avg_available_amount_in_cents.to_i * multiplier).to_i
+          if period == 'day'
+            [CheckDeposit::MAX_BANK_AMOUNT_IN_CENTS, amt].min
+          else
+            amt
+          end
         end
 
         def multiplier
