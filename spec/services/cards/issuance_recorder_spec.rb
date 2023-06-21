@@ -47,7 +47,7 @@ RSpec.describe Cards::IssuanceRecorder do
       expect(user).to receive(:owner_id_for_account).and_return owner_id
       expect(
         subject.issuance_idempotency_key(count: 0)
-      ).to eq "card-issuance-#{phy_card_product.id}-abc123-0"
+      ).to eq "card-issuance-#{phy_card_product.id}-#{account.id}-abc123-0"
     end
   end
 
@@ -61,7 +61,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{phy_card_product.id}-abc123-0"
+        ).to eq "card-issuance-#{phy_card_product.id}-#{account.id}-abc123-0"
       end
 
       context 'user with existing physical card' do
@@ -241,7 +241,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{phy_card_product.id}-abc123-1"
+        ).to eq "card-issuance-#{phy_card_product.id}-#{account.id}-abc123-1"
       end
 
       it 'issues a new card if the users existing card is terminated' do
@@ -264,7 +264,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{phy_card_product.id}-abc123-2"
+        ).to eq "card-issuance-#{phy_card_product.id}-#{account.id}-abc123-2"
       end
     end
 
@@ -298,7 +298,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-1"
+        ).to eq "card-issuance-#{virtual_card_product.id}-#{account.id}-abc123-1"
       end
 
       it 'issues a new virtual card if the user already has one' do
@@ -317,7 +317,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-1"
+        ).to eq "card-issuance-#{virtual_card_product.id}-#{account.id}-abc123-1"
       end
 
       it 'issues a new virtual card if the user already has one virtual and one physical' do
@@ -345,7 +345,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-1"
+        ).to eq "card-issuance-#{virtual_card_product.id}-#{account.id}-abc123-1"
       end
     end
   end

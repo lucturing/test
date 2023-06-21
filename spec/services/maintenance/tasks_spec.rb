@@ -320,7 +320,7 @@ RSpec.describe Maintenance::Tasks do
     end
 
     it 'runs the account app updater' do
-      expect(AccountApplications::UpdaterJob).to receive(:perform_later)
+      expect(AccountApplications::LowUpdaterJob).to receive(:perform_later)
       subject.run_hourly
     end
 

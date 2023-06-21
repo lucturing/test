@@ -35,7 +35,7 @@ module Cards
               )
       end
       @idempotency_key ||=
-        "card-issuance-#{card_product.id}-#{owner_id}-#{count}"
+        "card-issuance-#{card_product.id}-#{account.id}-#{owner_id}-#{count}"
     end
 
     def issue_first_card
