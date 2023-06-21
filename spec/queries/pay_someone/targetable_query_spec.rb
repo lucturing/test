@@ -4,7 +4,12 @@ RSpec.describe PaySomeone::TargetableQuery do
   let!(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:partner_account) { create(:account, :individual, owners: [partner]) }
+  let!(:partner_account) do
+    create(:account, :individual, zeta_pay_eligible: true, owners: [partner])
+  end
+  let!(:ineligible_partner_account) do
+    create(:account, :individual, zeta_pay_eligible: false, owners: [partner])
+  end
   let(:payment_method) { 'ach' }
 
   subject { described_class.new(user: user, payment_method: payment_method) }
@@ -79,7 +84,7 @@ RSpec.describe PaySomeone::TargetableQuery do
       end
       context 'zetapay context' do
         let(:payment_method) { 'zetapay' }
-        it 'returns a fake counterparty per partner' do
+        it 'returns a fake counterparty per zeta-pay-enabled partner account' do
           expect(subject.results).to contain_exactly(
             Counterparties::ZetaPayAccountPresenter.new(
               account: partner_account
