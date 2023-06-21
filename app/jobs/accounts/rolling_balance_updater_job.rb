@@ -9,6 +9,7 @@ module Accounts
       else
         Account
           .not_closed
+          .not_demo
           .select(:id)
           .map do |a|
             Accounts::RollingBalanceUpdaterJob.perform_later(id: a.id)
