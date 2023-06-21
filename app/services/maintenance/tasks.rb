@@ -18,7 +18,11 @@ module Maintenance
     DOC_REQ_REMINDER_HOUR = 8 # 8a PT, 11a ET
     FEE_REPORT_DAY = 1
     STATEMENTS_DAY = 3
+    INTEREST_CALC_DAY = 3
+    INTEREST_PAY_DAY = 14
+    INTEREST_PAY_HOUR = 8
     ENGAGEMENT_CALC_DAY = 1
+    REVIEW_REQUEST_HOUR = 10
 
     DAY_ROLLOVER_HOUR = 21 # 9p PT, 12a ET
 
@@ -96,6 +100,15 @@ module Maintenance
         Engagement::UserProfileUpdaterJob.perform_later
       end
 
+      if p_time.day == INTEREST_PAY_DAY
+        if p_time.hour == REVIEW_REQUEST_HOUR
+          Reviews::SendReviewRequestEmailsJob.perform_later
+        end
+        if p_time.hour == INTEREST_PAY_HOUR
+          Accounts::InterestProcessorJob.perform_later
+        end
+      end
+
       Users::IvrKeyExpiryJob.perform_later
       CheckDeposits::UpdaterJob.perform_later
       Predictive::CullJob.perform_later
@@ -108,7 +121,6 @@ module Maintenance
       true
     end
 
-    # When updating, please update https://docs.google.com/document/d/19q53LHu4mtrN-kWd90zuvpozVMyV9teh3WkmQP_1FqA/edit#
     def run_daily
       if Time.current.month == 1 && Time.current.day == 1
         Holidays::NewYearsJob.perform_later
@@ -117,8 +129,9 @@ module Maintenance
         Holidays::ValentinesDayJob.perform_later
       end
 
-      # calculate last months interest on the 3rd
-      Accounts::InterestCalculatorJob.perform_later if Time.current.day == 3
+      if Time.current.day == INTEREST_CALC_DAY
+        Accounts::InterestCalculatorJob.perform_later
+      end
 
       tomorrow = (p_time + 1.day).to_date
       if !tomorrow.on_weekend? && tomorrow.bank_holiday?

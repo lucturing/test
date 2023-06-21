@@ -8,6 +8,10 @@ module Accounts
         return if mas.interest_processed_at
         InterestProcessor.new(snapshot: mas).process
       else
+        Canary::Escalations::Slack.notify(
+          "Paying Interest for #{month}/#{year}",
+          channel: :eng
+        )
         MonthlyAccountSnapshot
           .where(month: month, year: year, interest_processed_at: nil)
           .find_each { |mas| InterestProcessorJob.perform_later(id: mas.id) }

@@ -44,6 +44,38 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    context 'interest pay day' do
+      it 'enqueues the payment job at the appropriate hour on the 14th' do
+        expect(Accounts::InterestProcessorJob).to receive(:perform_later)
+        Timecop.freeze(
+          Date
+            .parse('2023-06-14')
+            .in_time_zone('Pacific Time (US & Canada)')
+            .beginning_of_day + 8.hours
+        ) { subject.run_hourly }
+      end
+
+      it 'does not enqueue the payment job at the wrong hour on the 14th' do
+        expect(Accounts::InterestProcessorJob).to_not receive(:perform_later)
+        Timecop.freeze(
+          Date
+            .parse('2023-06-14')
+            .in_time_zone('Pacific Time (US & Canada)')
+            .beginning_of_day + 7.hours
+        ) { subject.run_hourly }
+      end
+
+      it 'does not enqueue the payment job at the right hour on the 13th' do
+        expect(Accounts::InterestProcessorJob).to_not receive(:perform_later)
+        Timecop.freeze(
+          Date
+            .parse('2023-06-13')
+            .in_time_zone('Pacific Time (US & Canada)')
+            .beginning_of_day + 8.hours
+        ) { subject.run_hourly }
+      end
+    end
+
     context 'Transfer risk assessment' do
       [Maintenance::Tasks::RISK_ASSESSMENT_STANDARD_HOUR].map do |i|
         it "enqueues the standard batch job on the #{i} hour" do
