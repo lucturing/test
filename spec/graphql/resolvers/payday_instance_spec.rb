@@ -23,7 +23,7 @@ describe Resolvers::PaydayInstance do
       )
     end
   end
-  let(:payday) { paycheck_rule.reload.payday_instances.first }
+  let!(:payday) { paycheck_rule.reload.payday_instances.first }
 
   let(:ctx) { { current_user: user } }
 

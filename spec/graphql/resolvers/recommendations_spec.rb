@@ -120,7 +120,7 @@ describe Resolvers::Recommendations do
         before { stub_const('Recommendation::LOVE_NOTE_APP_VERSION', '5.0.0') }
 
         it 'should return the expected response' do
-          feature.enable_for(owner: user)
+          Features::Flipper.new(owner: user, feature: feature).enable
           recos = response.data.dig('recommendations')
           expect(recos).to contain_exactly(love_note, dd_tier, sync, setup)
         end

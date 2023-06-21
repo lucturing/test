@@ -29,60 +29,21 @@ module Limits
           escalation: 'sre',
           source: obj
         )
+        return
       end
-      get_limited_amount
+
+      finder.amount_in_cents
     end
 
     private
 
-    def account
-      if obj.is_a?(Account)
-        obj
-      elsif obj.is_a?(Card)
-        obj.account
-      else
-        nil
-      end
-    end
-
-    def bank
-      return @bank if @bank
-      @bank = account&.bank
-
-      unless @bank
-        raise LimitNotFoundError.new(
-                "Account ##{obj.id} does not have a bank to check"
-              )
-      end
-      @bank
-    end
-
-    def get_limited_amount
-      if override&.applicable?
-        return override.amount_in_cents
-      else
-        risk = obj.is_a?(Card) && obj.is_vip? ? 'vip' : account.risk_score
-
-        field = "#{risk}_#{period}_#{limit_type}_limit"
-
-        if bank.respond_to?(field.to_sym)
-          bank.send(field)
+    def finder
+      @finder ||=
+        if limit_type == LimitRestriction::MRDC_KEY
+          Finders::Dynamic
         else
-          raise LimitNotFoundError.new(
-                  "Bank ##{bank.id} does not define #{field}"
-                )
-        end
-      end
-    end
-
-    def override
-      @override ||=
-        case obj
-        when Card
-          Limits::Overrides::VirtualCard.new(account: account) if obj.virtual?
-        else
-          nil
-        end
+          Finders::Static
+        end.new(obj: obj, limit_type: limit_type, period: period)
     end
   end
 end

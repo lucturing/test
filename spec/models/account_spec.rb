@@ -54,6 +54,7 @@
 #  qualified_for_referral_full_conversion_at :datetime
 #  risk_score                                :string           default("standard"), not null
 #  risk_score_admin_override                 :boolean          default(FALSE), not null
+#  rolling_avg_available_amount_in_cents     :integer
 #  routing_number_archive                    :string
 #  status                                    :string           not null
 #  tier                                      :string

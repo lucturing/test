@@ -99,7 +99,7 @@ describe Resolvers::Teams do
 
     let(:response) { query(query_string, variables: {}, context: ctx) }
 
-    before { bills_feature.enable_for(owner: team) }
+    before { Features::Flipper.new(owner: team, feature: bills_feature).enable }
 
     it 'should return the expected response for a scheduled payment' do
       teams = response.data['teams']

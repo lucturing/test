@@ -88,15 +88,15 @@ describe Resolvers::Admin::Transactions do
 
       context 'query by multiple transaction ids' do
         it 'returns all transactions per transaction id' do
-          expect(
+          response =
             subject.resolve(
               account_id: account.id,
               transaction_ids: [transaction, transaction2]
             )
-          ).to eq OpenStruct.new(
-               transactions: [transaction2, transaction],
-               page_count: 1
-             )
+          expect(response.page_count).to eq 1
+          expect(response.transactions).to match_array(
+            [transaction2, transaction]
+          )
         end
 
         it 'allows querying by single transaction id' do

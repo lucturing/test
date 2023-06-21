@@ -161,6 +161,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_06_21_150230) do
     t.integer "pod_id"
     t.integer "consecutive_zero_balance_days", default: 0, null: false
     t.boolean "forex_exempt", default: false, null: false
+    t.integer "rolling_avg_available_amount_in_cents"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"

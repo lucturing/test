@@ -1,7 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe CheckDeposits::Creator do
-  let(:account) { create(:account, :with_limits) }
+  let(:account) do
+    create(
+      :account,
+      :with_limits,
+      rolling_avg_available_amount_in_cents: 1200_00
+    )
+  end
   let!(:user) { account.users.first }
   let(:goal) do
     create(:goal, account: account, user_ids: [user.id], creator: user)

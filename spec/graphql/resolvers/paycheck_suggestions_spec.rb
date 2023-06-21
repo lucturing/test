@@ -91,7 +91,8 @@ describe Resolvers::PaycheckSuggestions do
     end
 
     let(:semi_monthly_schema_next_date) do
-      Date.current.change(day: Date.current.day > 15 ? 31 : 15)
+      last_day = Date.current.end_of_month.day
+      Date.current.change(day: Date.current.day > 15 ? last_day : 15)
     end
     let(:other_txes) { create_list(:tran, 2) }
     let(:today_tx) { create_list(:tran, 1, occurred_at: Date.current) }

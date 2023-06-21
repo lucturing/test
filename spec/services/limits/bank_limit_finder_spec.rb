@@ -18,12 +18,12 @@ RSpec.describe Limits::BankLimitFinder do
 
   describe '.amount_for' do
     let(:limited_object) { account }
-    let(:limit_type) { 'mrdc' }
+    let(:limit_type) { 'ach_credit' }
     let(:risk_score) { 'standard' }
     let(:period) { 'day' }
 
     it 'returns the amount in cents of the banks limit' do
-      expect(subject).to eq bank.standard_day_mrdc_limit
+      expect(subject).to eq bank.standard_day_ach_credit_limit
     end
 
     context 'physical_card limit' do
@@ -97,7 +97,7 @@ RSpec.describe Limits::BankLimitFinder do
 
       it 'raises an error' do
         expect { subject }.to raise_error(
-          described_class::LimitNotFoundError,
+          Limits::BankLimitFinder::LimitNotFoundError,
           "Bank ##{bank.id} does not define standard_day_stress_limit"
         )
       end
