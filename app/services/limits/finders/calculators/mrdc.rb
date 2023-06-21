@@ -12,7 +12,7 @@ module Limits
         def amount_in_cents
           amt =
             (obj.rolling_avg_available_amount_in_cents.to_i * multiplier).to_i
-          if period == 'day'
+          if period == LimitRestriction::PERIOD_DAY
             [CheckDeposit::MAX_BANK_AMOUNT_IN_CENTS, amt].min
           else
             amt
