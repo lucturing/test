@@ -5,6 +5,7 @@ module Mutations
     argument :id, ID, required: true
     argument :bill_reserve_target_in_cents, Integer, required: false
     argument :bill_reserve_window_days, Integer, required: false
+    argument :zeta_pay_eligible, Boolean, required: false
 
     field :account, Types::AccountType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -12,7 +13,8 @@ module Mutations
     def resolve(
       id:,
       bill_reserve_target_in_cents: nil,
-      bill_reserve_window_days: nil
+      bill_reserve_window_days: nil,
+      zeta_pay_eligible: nil
     )
       unless current_user
         return(
@@ -31,6 +33,10 @@ module Mutations
             errors: [error_response('id', 'could not be found')]
           )
         )
+      end
+
+      unless zeta_pay_eligible.nil?
+        account.zeta_pay_eligible = zeta_pay_eligible
       end
 
       unless bill_reserve_target_in_cents.nil?

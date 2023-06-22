@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Counterparties::ZetaPayAccountPresenter do
   include GraphQL::TestHelpers
-  let(:account) { create :account, :individual }
+  let(:account) { create :account, :individual, :zeta_pay_eligible }
   let(:user) { account.primary_user }
   let(:partner) { create :user }
   let!(:joint_account) { create :account, :joint, owners: [user, partner] }

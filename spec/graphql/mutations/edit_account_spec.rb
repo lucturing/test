@@ -39,6 +39,27 @@ describe Mutations::EditAccount do
          ]
     end
 
+    context 'changing the accounts zeta pay eligibility' do
+      it 'updates the accounts zeta pay eligibility if provided' do
+        expect {
+          subject.resolve(id: account.id, zeta_pay_eligible: true)
+        }.to change { account.reload.zeta_pay_eligible }.from(false).to(true)
+      end
+
+      it 'updates the accounts zeta pay eligibility if value is false' do
+        account.update(zeta_pay_eligible: true)
+        expect {
+          subject.resolve(id: account.id, zeta_pay_eligible: false)
+        }.to change { account.reload.zeta_pay_eligible }.from(true).to(false)
+      end
+
+      it 'doesnt update the accounts zeta pay eligibility if nil is passed' do
+        expect { subject.resolve(id: account.id) }.to_not change {
+                        account.reload.zeta_pay_eligible
+                      }
+      end
+    end
+
     context 'changing the bill reserve' do
       it 'updates the bill reserve target if provided' do
         expect(account.bill_reserve_target_in_cents).to eq 5000
@@ -86,6 +107,9 @@ describe Mutations::EditAccount do
         editAccount(input: $input) {
           account {
             id
+            zetaPayEligible
+            billReserveWindowDays
+            billReserveWindowEnd
           }
         }
       }
@@ -108,8 +132,13 @@ describe Mutations::EditAccount do
         :updated_balance_data
       ).and_return OpenStruct.new(current_balance: 0, available_balance: 0)
       acct = response.data.dig('editAccount', 'account')
-      expect(acct).to be_present
-      expect(acct['id']).to eq account.id.to_s
+      expect(acct).to match(
+        'id' => account.id.to_s,
+        'zetaPayEligible' => false,
+        'billReserveWindowDays' => account.bill_reserve_window_days,
+        'billReserveWindowEnd' =>
+          account.bill_reserve_window_end.to_date.iso8601
+      )
     end
   end
 end

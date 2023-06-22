@@ -140,6 +140,10 @@ FactoryBot.define do
       account_type { Account::INDIVIDUAL_TYPE }
     end
 
+    trait :zeta_pay_eligible do
+      zeta_pay_eligible { true }
+    end
+
     bank do
       Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
         unless b.persisted?

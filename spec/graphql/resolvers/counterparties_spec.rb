@@ -4,7 +4,9 @@ include GraphQL::TestHelpers
 describe Resolvers::Counterparties do
   let!(:user) { create(:user, :with_partner, :with_account) }
   let!(:partner) { user.onboarding_partner }
-  let!(:indie_account) { create(:account, :individual, owners: [partner]) }
+  let!(:indie_account) do
+    create(:account, :individual, :zeta_pay_eligible, owners: [partner])
+  end
   let(:ctx) { { current_user: user.reload } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let!(:counterparty) do

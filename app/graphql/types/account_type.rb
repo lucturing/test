@@ -182,5 +182,6 @@ module Types
           GraphQL::Types::ISO8601DateTime,
           null: true,
           method: :zeta_locked_at
+    field :zeta_pay_eligible, Boolean, null: true
   end
 end
