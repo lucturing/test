@@ -139,7 +139,7 @@ module Transfers
                       "ACH could not be submitted - #{response.to_h}"
                     )
             end
-          elsif response.status == 403 &&
+          elsif response.status == 400 &&
                 (
                   response.data&.error&.downcase&.include?(
                     'ach matches the counterparty'

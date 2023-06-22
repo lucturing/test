@@ -322,7 +322,7 @@ RSpec.describe Transfers::Handlers::Ach do
     let(:matching_from_and_to_response) do
       Vault::Responses::Generic.new(
         OpenStruct.new(
-          status: 403,
+          status: 400,
           body: {
             error: 'Originating account identical to counterparty.'
           }.to_json
