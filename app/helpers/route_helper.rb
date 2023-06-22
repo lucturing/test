@@ -59,6 +59,10 @@ module RouteHelper
     to_url "payday?id=#{obj.id}"
   end
 
+  def show_zetapay_tx_url(obj)
+    to_url "zetapay?id=#{obj.id}"
+  end
+
   def to_url(path)
     ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
   end
