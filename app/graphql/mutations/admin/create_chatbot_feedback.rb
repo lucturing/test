@@ -5,11 +5,38 @@ module Mutations
       argument :answer, String, required: true
       argument :preferred_answer, String, required: false
       argument :rating, Integer, required: true
+      argument :llm_source, String, required: false
+      argument :llm_model, String, required: false
+      argument :temperature, Integer, required: false
+      argument :max_content, Integer, required: false
+      argument :max_tokens, Integer, required: false
+      argument :max_single_embedding_tokens, Integer, required: :false
+      argument :top_p, Integer, required: false
+      argument :frequency_penalty, Integer, required: false
+      argument :presence_penalty, Integer, required: false
+      argument :embeddings_creation_model, String, required: false
+      argument :embeddings_version, String, required: false
 
       field :ok, Boolean, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(question:, answer:, preferred_answer: nil, rating:)
+      def resolve(
+        question:,
+        answer:,
+        preferred_answer: nil,
+        rating:,
+        llm_source: nil,
+        llm_model: nil,
+        temperature: nil,
+        max_content: nil,
+        max_tokens: nil,
+        max_single_embedding_tokens: nil,
+        top_p: nil,
+        frequency_penalty: nil,
+        presence_penalty: nil,
+        embeddings_creation_model: nil,
+        embeddings_version: nil
+      )
         unless current_admin
           return(
             OpenStruct.new(
@@ -22,10 +49,21 @@ module Mutations
         ExternalApiLog.create(
           code: 'cx-chatbot-feedback',
           response_data: {
-            question: question,
-            answer: answer,
+            initial_prompt: question,
+            llm_answer: answer,
             preferred_answer: preferred_answer,
-            rating: rating
+            rating: rating,
+            llm_source: llm_source,
+            llm_model: llm_model,
+            temperature: temperature,
+            max_content: max_content,
+            max_tokens: max_tokens,
+            max_single_embedding_tokens: max_single_embedding_tokens,
+            top_p: top_p,
+            frequency_penalty: frequency_penalty,
+            presence_penalty: presence_penalty,
+            embeddings_creation_model: embeddings_creation_model,
+            embeddings_version: embeddings_version
           },
           status_code: rating,
           source: current_admin
