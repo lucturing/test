@@ -32,7 +32,7 @@ describe Resolvers::PaydayInstance do
     create :payday_instance,
            paycheck: paycheck,
            paycheck_rule: paycheck_rule,
-           process_on: Date.current
+           process_on: Date.current + 1
   end
 
   let(:ctx) { { current_user: user } }
@@ -87,7 +87,7 @@ describe Resolvers::PaydayInstance do
     GRAPHQL
 
     let(:response) do
-      query(query_string, variables: { id: paycheck.id }, context: ctx)
+      query(query_string, variables: { id: payday.id }, context: ctx)
     end
     it 'should return the expected response' do
       puts response.errors unless response.errors.blank?

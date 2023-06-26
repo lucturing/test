@@ -76,6 +76,15 @@ module Transfers
                 )
         end
 
+        if transfer.from.is_a?(Account) &&
+             account.available_balance < amount_in_cents
+          cancel!(msg: 'insufficient funds', nsf: true)
+          raise(
+            Transfers::ProcessingError,
+            "Cannot send ACH Transfer #{transfer.id}; account does not have sufficient funds"
+          )
+        end
+
         if account.demo?
           cancel!(msg: 'demo accounts cannot transfer funds')
           raise Transfers::ProcessingError.new(

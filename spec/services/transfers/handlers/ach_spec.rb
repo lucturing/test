@@ -1,7 +1,14 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::Ach do
-  let_it_be(:account) { create(:account, tp_id: '321cba', bank_client: 'fbo') }
+  let_it_be(:account) do
+    create(
+      :account,
+      tp_id: '321cba',
+      bank_client: 'fbo',
+      last_available_balance: 1_000_00
+    )
+  end
   let_it_be(:user) { account.users.first }
   let_it_be(:partner) { account.users.second }
 
@@ -115,6 +122,25 @@ RSpec.describe Transfers::Handlers::Ach do
         "Invalid 'from' type"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
+    end
+
+    it 'does not raise an error if the "from" is a counterparty and the account balance is < xfer amount' do
+      xfer.from = cp
+      xfer.to = account.tap { |a| a.update(last_available_balance: 0) }
+
+      expect { subject.validate_transfer }.to_not raise_error
+    end
+
+    it 'raises an error if the "to" is a counterparty and the account has insufficient funds' do
+      xfer.to = cp
+      xfer.from = account.tap { |a| a.update(last_available_balance: 0) }
+      expect { subject.validate_transfer }.to raise_error(
+        Transfers::ProcessingError,
+        "Cannot send ACH Transfer #{xfer.id}; account does not have sufficient funds"
+      )
+      expect(xfer.reload.error_message).to eq 'insufficient funds'
       expect(xfer.canceled_at).to_not eq nil
       expect(xfer.canceled_by_user).to eq false
     end

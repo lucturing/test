@@ -140,6 +140,15 @@ module Transfers
                     )
             end
           elsif response.status == 400 &&
+                response.data&.error&.match?(
+                  /amount must not exceed.+available balance/
+                )
+            cancel!(msg: 'insufficient funds', nsf: true)
+            raise(
+              Transfers::ProcessingError,
+              "Cannot send Transfer #{transfer.id}; due to insufficient funds"
+            )
+          elsif response.status == 400 &&
                 (
                   response.data&.error&.downcase&.include?(
                     'ach matches the counterparty'

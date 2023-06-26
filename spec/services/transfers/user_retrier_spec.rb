@@ -119,7 +119,7 @@ RSpec.describe Transfers::UserRetrier, :include_vault_client do
           let(:ach_get_response) do
             Vault::Responses::Generic.new(
               OpenStruct.new(
-                status: 403,
+                status: 400,
                 body: { error: 'ach matches the counterparty' }.to_json
               )
             )
