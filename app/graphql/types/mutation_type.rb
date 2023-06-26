@@ -131,6 +131,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_archive_rule, mutation: Mutations::Admin::ArchiveRule
 
   field :admin_create_beta_email, mutation: Mutations::Admin::CreateBetaEmail
+  field :admin_create_chatbot_feedback,
+        mutation: Mutations::Admin::CreateChatbotFeedback
   field :admin_create_comment, mutation: Mutations::Admin::CreateAdminComment
   field :admin_create_content_update,
         mutation: Mutations::Admin::CreateContentUpdate
