@@ -6,7 +6,7 @@ module AccountApplications
         attr_accessor :account
 
         delegate :vault_client, to: :account_application
-        delegate :data, to: :response
+        delegate :data, to: :response, allow_nil: true
 
         def initialize(account_application:)
           @account_application = account_application
