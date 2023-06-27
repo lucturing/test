@@ -16,6 +16,7 @@
 #  updated_at              :datetime         not null
 #  billing_account_id      :integer
 #  canceler_id             :integer
+#  subscription_plan_id    :integer          not null
 #
 # Indexes
 #

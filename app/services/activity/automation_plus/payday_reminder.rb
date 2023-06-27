@@ -18,8 +18,9 @@ module Activity
 
         PushNotifications::Creator.new(
           user: user,
-          title: '💸 Get ready!',
-          body: "#{paycheck.name} Automation is scheduled for tomorrow.",
+          title:
+            "💸 Your #{paycheck.name} Automation is scheduled for tomorrow.",
+          body: 'Need to make a change? Tap to review.',
           event: EVENT,
           no_rollup: true,
           priority: 'high',

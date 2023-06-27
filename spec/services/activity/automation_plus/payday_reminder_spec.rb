@@ -36,8 +36,10 @@ RSpec.describe Activity::AutomationPlus::PaydayReminder do
 
   describe '#process' do
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { '💸 Get ready!' }
-      let(:body) { 'Fancy paycheck Automation is scheduled for tomorrow.' }
+      let(:title) do
+        '💸 Your Fancy paycheck Automation is scheduled for tomorrow.'
+      end
+      let(:body) { 'Need to make a change? Tap to review.' }
       let(:meta) do
         {
           :grouping => 'automationplus',
