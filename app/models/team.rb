@@ -53,6 +53,8 @@ class Team < ApplicationRecord
            source: :feature
   has_many :waitlist_signups, as: :member
   has_many :waitlists, through: :waitlist_signups
+  has_many :subscription_teams
+  has_many :subscriptions, through: :subscription_teams
 
   after_save :instrument_update
   after_save :update_user_trackers

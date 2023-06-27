@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_06_21_210407) do
+ActiveRecord::Schema[7.0].define(version: 2023_06_26_212956) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2450,6 +2450,73 @@ ActiveRecord::Schema[7.0].define(version: 2023_06_21_210407) do
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["soft_archived_at"], name: "index_subaccounts_on_soft_archived_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
+  end
+
+  create_table "subscription_invoices", force: :cascade do |t|
+    t.integer "subscription_id"
+    t.integer "amount_in_cents"
+    t.date "date_of_billing"
+    t.datetime "billing_completed_at"
+    t.string "status"
+    t.integer "account_id"
+    t.datetime "billing_canceled_at"
+    t.string "billing_cancelation_reason"
+    t.datetime "refunded_at"
+    t.integer "refunder_id"
+    t.string "refund_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_subscription_invoices_on_account_id"
+    t.index ["date_of_billing"], name: "index_subscription_invoices_on_date_of_billing"
+    t.index ["status"], name: "index_subscription_invoices_on_status"
+    t.index ["subscription_id", "date_of_billing"], name: "uniq_invoice_dates", unique: true
+    t.index ["subscription_id"], name: "index_subscription_invoices_on_subscription_id"
+  end
+
+  create_table "subscription_plans", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "code", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "frequency", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "team_limit", default: 1, null: false
+    t.integer "free_trial_quantity", default: 0, null: false
+    t.string "free_trial_type", default: "months", null: false
+    t.boolean "ui_exposed", default: false, null: false
+    t.boolean "refund_proration_on_cancelation", default: false, null: false
+    t.text "eligible_team_types", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_subscription_plans_on_active"
+    t.index ["code"], name: "index_subscription_plans_on_code"
+    t.index ["eligible_team_types"], name: "index_subscription_plans_on_eligible_team_types", using: :gin
+    t.index ["ui_exposed"], name: "index_subscription_plans_on_ui_exposed"
+  end
+
+  create_table "subscription_teams", force: :cascade do |t|
+    t.integer "team_id"
+    t.integer "subscription_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_id", "subscription_id"], name: "index_subscription_teams_on_team_id_and_subscription_id", unique: true
+  end
+
+  create_table "subscriptions", force: :cascade do |t|
+    t.integer "billing_account_id"
+    t.integer "amount_in_cents"
+    t.date "free_trial_ends_on"
+    t.date "first_billing_date"
+    t.datetime "canceled_at"
+    t.string "canceler_type"
+    t.integer "canceler_id"
+    t.string "status"
+    t.string "cancelation_code"
+    t.date "deactivate_features_on"
+    t.datetime "deactivated_features_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["billing_account_id"], name: "index_subscriptions_on_billing_account_id"
+    t.index ["status"], name: "index_subscriptions_on_status"
   end
 
   create_table "survey_responses", force: :cascade do |t|

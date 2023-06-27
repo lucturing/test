@@ -1,0 +1,56 @@
+# == Schema Information
+#
+# Table name: subscriptions
+#
+#  id                      :bigint           not null, primary key
+#  amount_in_cents         :integer
+#  cancelation_code        :string
+#  canceled_at             :datetime
+#  canceler_type           :string
+#  deactivate_features_on  :date
+#  deactivated_features_at :datetime
+#  first_billing_date      :date
+#  free_trial_ends_on      :date
+#  status                  :string
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  billing_account_id      :integer
+#  canceler_id             :integer
+#
+# Indexes
+#
+#  index_subscriptions_on_billing_account_id  (billing_account_id)
+#  index_subscriptions_on_status              (status)
+#
+class Subscription < ApplicationRecord
+  ACTIVE_KEY = 'active'
+  CANCELED_KEY = 'canceled'
+  STATUSES = [ACTIVE_KEY, CANCELED_KEY].freeze
+
+  GENERAL_CANCEL_CODE = 'general'
+
+  belongs_to :canceler, polymorphic: true, optional: true
+  belongs_to :billing_account, class_name: Account.name
+  belongs_to :subscription_plan
+
+  has_many :subscription_teams
+  has_many :teams, through: :subscription_teams
+  has_many :subscription_invoices
+
+  validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
+  validates :first_billing_date,
+            :status,
+            :billing_account_id,
+            :amount_in_cents,
+            presence: true
+
+  validates :status, inclusion: { in: STATUSES }
+
+  scope :active, -> { where(status: ACTIVE_KEY) }
+
+  after_create :create_subscription_invoices
+
+  def create_subscription_invoices
+    Subscriptions::InvoiceCreator.new(subscription: self).process
+  end
+end

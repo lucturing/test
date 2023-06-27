@@ -1,0 +1,64 @@
+# == Schema Information
+#
+# Table name: subscription_invoices
+#
+#  id                         :bigint           not null, primary key
+#  amount_in_cents            :integer
+#  billing_cancelation_reason :string
+#  billing_canceled_at        :datetime
+#  billing_completed_at       :datetime
+#  date_of_billing            :date
+#  refund_reason              :string
+#  refunded_at                :datetime
+#  status                     :string
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#  account_id                 :integer
+#  refunder_id                :integer
+#  subscription_id            :integer
+#
+# Indexes
+#
+#  index_subscription_invoices_on_account_id       (account_id)
+#  index_subscription_invoices_on_date_of_billing  (date_of_billing)
+#  index_subscription_invoices_on_status           (status)
+#  index_subscription_invoices_on_subscription_id  (subscription_id)
+#  uniq_invoice_dates                              (subscription_id,date_of_billing) UNIQUE
+#
+class SubscriptionInvoice < ApplicationRecord
+  PENDING_KEY = 'pending'.freeze
+  COMPLETED_KEY = 'completed'.freeze
+  CANCELED_KEY = 'canceled'.freeze
+  REFUNDED_KEY = 'refunded'.freeze
+  PAST_DUE_KEY = 'past_due'.freeze
+
+  STATUSES = [
+    PENDING_KEY,
+    COMPLETED_KEY,
+    CANCELED_KEY,
+    REFUNDED_KEY,
+    PAST_DUE_KEY
+  ].freeze
+
+  belongs_to :subscription
+  belongs_to :account
+  belongs_to :refunder, class_name: Admin.name, optional: true
+
+  validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
+  validates :date_of_billing,
+            :amount_in_cents,
+            :subscription_id,
+            :account_id,
+            :status,
+            presence: true
+  validates :status, inclusion: { in: STATUSES }
+  scope :unprocessed, -> { where(billing_completed_at: nil) }
+
+  def completed?
+    billing_completed_at.present?
+  end
+
+  def canceled?
+    status == CANCELED_KEY
+  end
+end

@@ -14,6 +14,16 @@ module Features
           .map do |paycheck|
             Paychecks::Destroyer.new(paycheck: paycheck).process
           end
+
+        owner
+          .subscriptions
+          .active
+          .map do |sub|
+            Subscriptions::Canceler.new(
+              subscription: sub,
+              canceler: Admin.system_account
+            ).process
+          end
       end
     end
   end
