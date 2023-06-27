@@ -8,7 +8,7 @@ module Mutations
       argument :llm_source, String, required: false
       argument :llm_model, String, required: false
       argument :temperature, Integer, required: false
-      argument :max_content, Integer, required: false
+      argument :max_context, Integer, required: false
       argument :max_tokens, Integer, required: false
       argument :max_single_embedding_tokens, Integer, required: :false
       argument :top_p, Integer, required: false
@@ -28,7 +28,7 @@ module Mutations
         llm_source: nil,
         llm_model: nil,
         temperature: nil,
-        max_content: nil,
+        max_context: nil,
         max_tokens: nil,
         max_single_embedding_tokens: nil,
         top_p: nil,
@@ -56,7 +56,7 @@ module Mutations
             llm_source: llm_source,
             llm_model: llm_model,
             temperature: temperature,
-            max_content: max_content,
+            max_context: max_context,
             max_tokens: max_tokens,
             max_single_embedding_tokens: max_single_embedding_tokens,
             top_p: top_p,
