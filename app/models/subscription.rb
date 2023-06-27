@@ -53,4 +53,17 @@ class Subscription < ApplicationRecord
   def create_subscription_invoices
     Subscriptions::InvoiceCreator.new(subscription: self).process
   end
+
+  def billing_dates
+    @billing_dates ||=
+      RecurringSchedule.new(
+        obj:
+          OpenStruct.new(
+            frequency: subscription_plan.frequency,
+            day_one: first_billing_date.day,
+            month_one: first_billing_date.month,
+            starts_on: first_billing_date
+          )
+      ).list
+  end
 end
