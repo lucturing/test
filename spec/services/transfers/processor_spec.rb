@@ -134,6 +134,21 @@ RSpec.describe Transfers::Processor do
       ).to eq Transfers::Handlers::ExternalBook
     end
 
+    it 'returns the correct handler for an account to partner account transfer' do
+      partner_account = create(:account, :individual, owners: [partner])
+      xfer =
+        create(
+          :transfer,
+          from: account,
+          to: partner_account,
+          creator: user,
+          amount_in_cents: 10_000
+        )
+      expect(
+        described_class.new(transfer: xfer).handler
+      ).to eq Transfers::Handlers::ExternalBook
+    end
+
     it 'returns the correct handler for a check transfer' do
       xfer =
         create(

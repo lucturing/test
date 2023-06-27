@@ -132,6 +132,31 @@ RSpec.describe Transfers::Handlers::ExternalBook do
         expect { subject.validate_permissions }.to_not raise_error
         expect(xfer.reload.canceled_at).to eq nil
       end
+
+      it 'raises an error even if from account belongs to a fellow team member' do
+        xfer.update(
+          from: create(:account, :individual, owners: [account.users.last]),
+          to: account
+        )
+        msg =
+          'Transfer creator does not have permission to transfer between those accounts'
+        expect { subject.validate_permissions }.to raise_error(
+          Transfers::ProcessingError,
+          msg
+        )
+        expect(xfer.reload.error_message).to eq msg
+        expect(xfer.canceled_at).to_not eq nil
+        expect(xfer.canceled_by_user).to eq false
+      end
+
+      it 'doesnt raise an error if target account belongs to a fellow team member' do
+        xfer.update(
+          from: account,
+          to: create(:account, :individual, owners: [account.users.last])
+        )
+        expect { subject.validate_permissions }.to_not raise_error
+        expect(xfer.reload.canceled_at).to eq nil
+      end
     end
   end
 

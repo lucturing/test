@@ -12,8 +12,8 @@ module TransferrableLookup
           user.counterparties
         end
       elsif type == 'Account'
-        if direction == :to && is_automation
-          # you can automate ach TO any account you or your partners own
+        if direction == :to
+          # you can automate or send $ TO any account you or your partners own
           Account
             .joins(:account_ownerships)
             .where(account_ownerships: { user: user.me_and_partners })

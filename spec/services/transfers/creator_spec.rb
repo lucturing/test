@@ -6,6 +6,7 @@ RSpec.describe Transfers::Creator do
     create(:account, :with_limits, last_current_balance: account_balance)
   end
   let_it_be(:user) { account.users.first }
+  let_it_be(:partner) { account.users.last }
   let_it_be(:to) { create(:goal, account: account, creator: user) }
   let_it_be(:counterparty) do
     create(:counterparty, creator: user, risk_score: 'low')
@@ -310,6 +311,126 @@ RSpec.describe Transfers::Creator do
     end
   end
 
+  describe '#validate_from' do
+    let(:data) do
+      {
+        from_id: from.id,
+        from_type: from.class.to_s,
+        to_id: to.id,
+        to_type: to.class.to_s,
+        service: 'standard',
+        amount_in_cents: 10_000,
+        process_on: Date.today.iso8601,
+        notes: 'This is for my conscience'
+      }
+    end
+
+    context 'the from account is found and is the creators' do
+      let(:from) { account }
+      it 'doesnt append errors' do
+        subject.validate_from
+        expect(subject.errors).to eq []
+      end
+    end
+
+    context 'if the from account is not found' do
+      let(:from) { double(id: Account.maximum(:id) + 10, class: 'Account') }
+      it 'appends errors' do
+        subject.validate_from
+        expect(subject.errors).to eq [
+             { field: 'from_id', error: 'could not be found' }
+           ]
+      end
+    end
+
+    context 'if the from account is not the creators' do
+      let(:from) { create(:account, owners: [user.partners.first]) }
+      it 'appends errors' do
+        subject.validate_from
+        expect(subject.errors).to eq [
+             { field: 'from_id', error: 'could not be found' }
+           ]
+      end
+    end
+
+    context 'if the from account is a counterparty' do
+      let(:from) { counterparty }
+
+      it 'doesnt append errors' do
+        subject.validate_from
+        expect(subject.errors).to eq []
+      end
+
+      context 'and the context is paysomeone' do
+        let(:from) { create :counterparty, context: :paysomeone }
+
+        it 'appends errors' do
+          subject.validate_from
+          expect(subject.errors).to eq [
+               { field: 'from_id', error: 'could not be found' },
+               {
+                 error: "Sorry, you can't pull funds from that account",
+                 field: 'from_type'
+               }
+             ]
+        end
+      end
+    end
+  end
+
+  describe '#validate_to' do
+    let(:data) do
+      {
+        from_id: account.id,
+        from_type: account.class.to_s,
+        to_id: to.id,
+        to_type: to.class.to_s,
+        service: 'standard',
+        amount_in_cents: 10_000,
+        process_on: Date.today.iso8601,
+        notes: 'This is for my conscience'
+      }
+    end
+
+    context 'the to account is found and is the creators' do
+      let(:to) { create(:account, owners: [user]) }
+
+      it 'doesnt append errors' do
+        subject.validate_to
+        expect(subject.errors).to eq []
+      end
+    end
+
+    context 'if the from account is not found' do
+      let(:to) { double(id: Account.maximum(:id) + 10, class: 'Account') }
+
+      it 'appends errors' do
+        subject.validate_to
+        expect(subject.errors).to eq [
+             { field: 'to_id', error: 'could not be found' }
+           ]
+      end
+    end
+
+    context 'if the from account is not the creators' do
+      let(:to) { create(:account, owners: [user.partners.first]) }
+      it 'does not append errors' do
+        subject.validate_to
+        expect(subject.errors).to eq []
+      end
+    end
+
+    context 'if the from account is not the creators or their partners' do
+      let(:to) { create(:account) }
+      it 'appends errors' do
+        subject.validate_to
+        expect(subject.errors).to eq [
+             { field: 'to_id', error: 'could not be found' }
+           ]
+      end
+    end
+  end
+
   describe '#create' do
     it 'validates the necessary things' do
       expect(subject).to receive(:validate_from)
@@ -320,7 +441,7 @@ RSpec.describe Transfers::Creator do
       subject.create
     end
 
-    context 'book transfer' do
+    context 'internal book transfer' do
       it 'persists the transfer if there are no errors' do
         subject.create
         expect(subject.transfer.persisted?).to eq true
@@ -774,6 +895,59 @@ RSpec.describe Transfers::Creator do
         expect(subject.obj.provider).to eq 'book'
         expect(subject.obj.account).to eq account
       end
+    end
+  end
+
+  describe 'Cross-team, cross account transfers from joint to one of the partners personal accounts' do
+    let_it_be(:account2) do
+      create(:account, :with_limits, tp_id: '321cba', owners: [partner])
+    end
+    let(:params) do
+      {
+        from_id: account.id,
+        from_type: 'Account',
+        to_id: account2.id,
+        to_type: 'Account',
+        service: 'sameday',
+        amount_in_cents: 1_00,
+        process_on: Date.current
+      }
+    end
+
+    let(:subject) { described_class.new(user: user, data: params) }
+
+    it 'creates the transfer with expected props' do
+      expect { subject.create }.to_not raise_error
+      expect(subject.errors).to eq []
+      expect(subject.obj.persisted?).to eq true
+      expect(subject.obj.provider).to eq 'book'
+    end
+  end
+
+  describe 'Cross-team, cross account transfers from partners personal account to joint account' do
+    let_it_be(:account2) do
+      create(:account, :with_limits, tp_id: '321cba', owners: [partner])
+    end
+    let(:params) do
+      {
+        from_id: account2.id,
+        from_type: 'Account',
+        to_id: account.id,
+        to_type: 'Account',
+        service: 'sameday',
+        amount_in_cents: 1_00,
+        process_on: Date.current
+      }
+    end
+
+    let(:subject) { described_class.new(user: user, data: params) }
+
+    it 'raises errors and doesnt create the transfer' do
+      expect { subject.create }.to_not raise_error
+      expect(subject.errors).to eq [
+           { error: 'could not be found', field: 'from_id' }
+         ]
+      expect(subject.obj.persisted?).to eq false
     end
   end
 

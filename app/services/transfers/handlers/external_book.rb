@@ -1,6 +1,13 @@
 module Transfers
   module Handlers
     class ExternalBook < Base
+      include TransferrableLookup
+
+      def user
+        # Needed for TransferrableLookup to check access permissions
+        transfer.creator
+      end
+
       def from_account_id
         if from.is_a?(Account) || from.is_a?(InternalAccount)
           from.external_id
@@ -67,23 +74,20 @@ module Transfers
       def validate_permissions
         return if transfer.source_ownership_overrider.is_a?(Admin)
 
-        left_a =
-          if transfer.from.is_a?(Account)
-            transfer.from
-          elsif transfer.from.is_a?(Subaccount)
-            transfer.from.account
-          end
-        right_a =
-          if transfer.to.is_a?(Account)
-            transfer.to
-          elsif transfer.to.is_a?(Subaccount)
-            transfer.to.account
-          end
+        # Permission checking for access to each item is handled in TransferrableLookup
+        from_is_allowed =
+          obj_for_type(
+            type: transfer.from_type,
+            id: transfer.from_id,
+            direction: :from
+          ).present?
 
-        from_is_allowed = left_a.user_ids.include?(transfer.creator_id)
-
-        # this will need re-evaluated for peer-to-peer transfer payments
-        to_is_allowed = right_a.user_ids.include?(transfer.creator_id)
+        to_is_allowed =
+          obj_for_type(
+            type: transfer.to_type,
+            id: transfer.to_id,
+            direction: :to
+          ).present?
 
         unless to_is_allowed && from_is_allowed
           msg =
