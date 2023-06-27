@@ -1,6 +1,7 @@
 module Mutations
   module Admin
     class CreateChatbotFeedback < BaseMutation
+      argument :initial_prompt, String, required: false
       argument :question, String, required: true
       argument :answer, String, required: true
       argument :preferred_answer, String, required: false
@@ -21,6 +22,7 @@ module Mutations
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
+        initial_prompt: nil,
         question:,
         answer:,
         preferred_answer: nil,
@@ -49,7 +51,8 @@ module Mutations
         ExternalApiLog.create(
           code: 'cx-chatbot-feedback',
           response_data: {
-            initial_prompt: question,
+            initial_prompt: initial_prompt,
+            question: question,
             llm_answer: answer,
             preferred_answer: preferred_answer,
             rating: rating,
