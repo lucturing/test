@@ -28,7 +28,11 @@ module Mutations
         )
       end
 
-      xfer = ::Transfer.find_by(id: transfer_id, creator_id: current_user.id)
+      xfer =
+        ::Transfer.find_by(
+          id: transfer_id,
+          account_id: current_user.accounts.pluck(:id)
+        )
 
       unless xfer
         log_event(
@@ -63,7 +67,10 @@ module Mutations
       log_event(
         name: 'transfer-skipped',
         source: 'Mutations::SkipTransfer',
-        data: { id: transfer_id, recurring_transfer_id: recurring_transfer_id }
+        data: {
+          id: transfer_id,
+          recurring_transfer_id: recurring_transfer_id
+        }
       )
 
       OpenStruct.new(transfer: xfer, recurring_transfer: recurring, errors: [])
