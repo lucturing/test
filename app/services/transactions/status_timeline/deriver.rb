@@ -135,7 +135,9 @@ module Transactions
       def tx_posted_item
         {
           description: 'Transaction posted',
-          timestamp: tran.bank_timestamp || tran.occurred_at
+          timestamp:
+            tran.bank_timestamp || tran.transfer&.transaction_appeared_at ||
+              tran.occurred_at
         }
       end
 
