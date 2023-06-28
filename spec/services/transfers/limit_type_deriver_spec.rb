@@ -115,6 +115,33 @@ RSpec.describe Transfers::LimitTypeDeriver do
       end
     end
 
+    context 'zeta pay' do
+      let!(:indie_account) do
+        create(
+          :account,
+          :individual,
+          :zeta_pay_eligible,
+          owners: [user.partners.first]
+        )
+      end
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: account,
+          to: indie_account,
+          amount_in_cents: 50_00,
+          context: 'paysomeone'
+        )
+      end
+
+      let(:determination) { described_class.which_for(transfer) }
+
+      it 'returns the correct determination' do
+        expect(determination).to eq 'zeta_pay'
+      end
+    end
+
     context 'internal book' do
       let(:transfer) do
         create(

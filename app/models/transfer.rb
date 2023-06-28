@@ -249,6 +249,11 @@ class Transfer < ApplicationRecord
     source&.is_a?(PaydayInstance)
   end
 
+  def from_zeta_pay?
+    provider == BOOK_KEY && paysomeone? && to.is_a?(Account) &&
+      to.zeta_pay_eligible?
+  end
+
   def valid_provider?
     provider.in?(PROVIDERS)
   end

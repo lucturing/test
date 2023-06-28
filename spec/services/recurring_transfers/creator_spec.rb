@@ -454,8 +454,7 @@ RSpec.describe RecurringTransfers::Creator do
     end
 
     it 'returns an error if the expected object is not found or permissable' do
-      expect(user).to receive(:accounts).at_least(1).time.and_return Account
-                    .none
+      data[:to_id] = Account.maximum(:id) + 1
       creator.validate_to
       expect(creator.errors).to eq [
            { field: 'to_id', error: 'could not be found' }

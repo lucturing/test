@@ -65,6 +65,8 @@ module Limits
         Velocities::CheckIssue
       when LimitRestriction::AUTOMATION_ACH_CREDIT_KEY
         Velocities::AutomationAchCredit
+      when LimitRestriction::ZETA_PAY_KEY
+        Velocities::ZetaPay
       end.new(
         account: fake.account,
         from: from,
@@ -189,6 +191,20 @@ module Limits
               "Sorry, this is over your paycheck automation transfer limit for #{nice_date}."
           }
         end
+      end
+    end
+
+    def validate_zeta_pay
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
+      if issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your Zeta Pay limit for #{nice_date}."
+        }
       end
     end
 

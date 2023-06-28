@@ -20,18 +20,21 @@
 #  min_day_physical_card_limit                :integer
 #  min_day_virtual_card_limit                 :integer
 #  min_day_wire_limit                         :integer
+#  min_day_zeta_pay_limit                     :integer
 #  min_month_ach_credit_limit                 :integer
 #  min_month_ach_debit_limit                  :integer
 #  min_month_automation_ach_credit_limit      :integer
 #  min_month_check_issue_limit                :integer
 #  min_month_mrdc_limit                       :integer
 #  min_month_wire_limit                       :integer
+#  min_month_zeta_pay_limit                   :integer
 #  min_week_ach_credit_limit                  :integer
 #  min_week_ach_debit_limit                   :integer
 #  min_week_automation_ach_credit_limit       :integer
 #  min_week_check_issue_limit                 :integer
 #  min_week_mrdc_limit                        :integer
 #  min_week_wire_limit                        :integer
+#  min_week_zeta_pay_limit                    :integer
 #  mrdc                                       :boolean          default(FALSE), not null
 #  name                                       :string
 #  physical_cards                             :boolean          default(FALSE), not null
@@ -44,18 +47,21 @@
 #  standard_day_physical_card_limit           :integer
 #  standard_day_virtual_card_limit            :integer
 #  standard_day_wire_limit                    :integer
+#  standard_day_zeta_pay_limit                :integer
 #  standard_month_ach_credit_limit            :integer
 #  standard_month_ach_debit_limit             :integer
 #  standard_month_automation_ach_credit_limit :integer
 #  standard_month_check_issue_limit           :integer
 #  standard_month_mrdc_limit                  :integer
 #  standard_month_wire_limit                  :integer
+#  standard_month_zeta_pay_limit              :integer
 #  standard_week_ach_credit_limit             :integer
 #  standard_week_ach_debit_limit              :integer
 #  standard_week_automation_ach_credit_limit  :integer
 #  standard_week_check_issue_limit            :integer
 #  standard_week_mrdc_limit                   :integer
 #  standard_week_wire_limit                   :integer
+#  standard_week_zeta_pay_limit               :integer
 #  state_abbr                                 :string
 #  street_address_1                           :string
 #  street_address_2                           :string

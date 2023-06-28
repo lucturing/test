@@ -37,6 +37,7 @@ class LimitRestriction < ApplicationRecord
   WIRE_KEY = 'wire'
   ZETA_ACH_KEY = 'zeta_ach'
   ZETA_BOOK_KEY = 'zeta_book'
+  ZETA_PAY_KEY = 'zeta_pay'
 
   LIMITED_LIMIT_TYPES = [
     ACH_CREDIT_KEY,
@@ -44,7 +45,8 @@ class LimitRestriction < ApplicationRecord
     AUTOMATION_ACH_CREDIT_KEY,
     CHECK_ISSUE_KEY,
     MRDC_KEY,
-    WIRE_KEY
+    WIRE_KEY,
+    ZETA_PAY_KEY
   ]
   UNLIMITED_LIMIT_TYPES = [BOOK_KEY, ZETA_ACH_KEY, ZETA_BOOK_KEY]
   ALL_LIMIT_TYPES = (LIMITED_LIMIT_TYPES + UNLIMITED_LIMIT_TYPES).uniq

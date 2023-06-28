@@ -355,5 +355,47 @@ RSpec.describe Limits::Checker do
         )
       end
     end
+
+    context 'for a zeta-pay transfer' do
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: account,
+          to: indie_account,
+          amount_in_cents: 500_00,
+          context: 'paysomeone',
+          limit_type: Transfer::ZETA_PAY_KEY,
+          process_on: Date.current
+        )
+      end
+      let!(:indie_account) do
+        create(
+          :account,
+          :individual,
+          :zeta_pay_eligible,
+          owners: [user.partners.first]
+        )
+      end
+      let(:from) { account }
+      let(:to) { indie_account }
+      let(:limit_type) { 'zeta_pay' }
+
+      it 'does not return errors if the amount will not exceed limit' do
+        expect(subject.errors).to be_empty
+      end
+
+      it 'returns errors if the amount will exceed limit' do
+        transfer
+        expect(subject.errors).to eq(
+          [
+            {
+              amount_in_cents:
+                "Sorry, this is over your Zeta Pay limit for #{date}."
+            }
+          ]
+        )
+      end
+    end
   end
 end

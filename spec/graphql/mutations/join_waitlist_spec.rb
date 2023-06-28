@@ -5,8 +5,15 @@ describe Mutations::JoinWaitlist do
 
   let!(:waitlist) { Waitlist.create(name: 'personal_account') }
   let!(:other_waitlist) { Waitlist.create(name: 'automation_plus') }
-  let!(:auotmation_feature) do
+  let!(:automation_feature) do
     create(:team_feature, name: 'paycheck_automation')
+  end
+  let!(:automation_plan) do
+    create(
+      :subscription_plan,
+      code: 'automation_plus_monthly_joint',
+      amount_in_cents: 1000
+    )
   end
   let!(:user) { create(:user) }
   let(:ctx) { { current_user: user } }
