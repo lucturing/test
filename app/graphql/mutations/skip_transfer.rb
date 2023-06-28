@@ -54,17 +54,7 @@ module Mutations
       end
 
       xfer.cancel!(by_user: true) if xfer.status != 'canceled'
-
-      recurring =
-        if recurring_transfer_id
-          current_user.recurring_transfers.find_by(id: recurring_transfer_id)
-        elsif xfer.recurring_transfer
-          xfer.recurring_transfer
-        else
-          nil
-        end
-
-      recurring.create_next_transfer_from_skip if recurring
+      xfer.reload.recurring_transfer&.create_next_transfer_from_skip
 
       log_event(
         name: 'transfer-skipped',
@@ -75,7 +65,11 @@ module Mutations
         }
       )
 
-      OpenStruct.new(transfer: xfer, recurring_transfer: recurring, errors: [])
+      OpenStruct.new(
+        transfer: xfer,
+        recurring_transfer: xfer.recurring_transfer,
+        errors: []
+      )
     end
   end
 end
