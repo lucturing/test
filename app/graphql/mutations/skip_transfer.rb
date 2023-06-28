@@ -58,6 +58,8 @@ module Mutations
       recurring =
         if recurring_transfer_id
           current_user.recurring_transfers.find_by(id: recurring_transfer_id)
+        elsif xfer.recurring_transfer
+          xfer.recurring_transfer
         else
           nil
         end
