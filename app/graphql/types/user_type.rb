@@ -9,6 +9,9 @@ module Types
     end
 
     field :accounts, [Types::AccountType], null: true
+    def accounts
+      @object.id == current_user&.id ? @object.accounts : Account.none
+    end
     field :awaiting_documentation,
           Boolean,
           null: true,
@@ -21,7 +24,11 @@ module Types
           description:
             'Collection of unterminated virtual cards the current user has for this account'
     def physical_cards
-      @object.cards.physical.not_canceled
+      if @object.id == current_user&.id
+        @object.cards.physical.not_canceled
+      else
+        Card.none
+      end
     end
 
     # DEPRECATED
