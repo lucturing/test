@@ -20,6 +20,7 @@ module Transferrable
     ZETA_BOOK_KEY = LimitRestriction::ZETA_BOOK_KEY unless defined?(
       ZETA_BOOK_KEY
     )
+    ZETA_PAY_KEY = LimitRestriction::ZETA_PAY_KEY unless defined?(ZETA_PAY_KEY)
 
     PROVIDERS = [
       ACH_KEY,
@@ -27,7 +28,8 @@ module Transferrable
       CHECK_ISSUE_KEY,
       WIRE_KEY,
       ZETA_BOOK_KEY,
-      ZETA_ACH_KEY
+      ZETA_ACH_KEY,
+      ZETA_PAY_KEY
     ] unless defined?(PROVIDERS)
 
     belongs_to :from, polymorphic: true
