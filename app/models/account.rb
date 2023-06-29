@@ -505,6 +505,10 @@ class Account < ApplicationRecord
     created_at < 30.days.ago
   end
 
+  def had_a_direct_deposit?
+    first_direct_deposit_at.present?
+  end
+
   def can_zeta_book_transfer_to?(obj)
     # external_id is delegated to account by the subaccount, so this returns true
     # for both the parent Account and its child Subaccounts

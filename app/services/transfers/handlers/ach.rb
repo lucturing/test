@@ -35,6 +35,7 @@ module Transfers
 
       def dd_pt_2_notify_if_needed
         return unless transfer.from_type == 'Counterparty'
+        return if transfer.account.had_a_direct_deposit?
         if transfer.account.notification_meta[
              'direct_deposit_reminder_journey_pt2'
            ].present?
@@ -67,6 +68,7 @@ module Transfers
 
       def dd_pt_3_notify_if_needed
         return unless transfer.from_type == 'Counterparty'
+        return if transfer.account.had_a_direct_deposit?
         if transfer.account.notification_meta[
              'direct_deposit_reminder_journey_pt3'
            ].present?

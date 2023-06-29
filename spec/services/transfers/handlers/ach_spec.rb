@@ -485,6 +485,12 @@ RSpec.describe Transfers::Handlers::Ach do
       expect(Mailchimp::Journeys).to_not receive(:new)
       subject.dd_pt_2_notify_if_needed
     end
+
+    it 'doesnt notify if the account had a dirdep' do
+      account.update(first_direct_deposit_at: Time.current)
+      expect(Mailchimp::Journeys).to_not receive(:new)
+      subject.dd_pt_2_notify_if_needed
+    end
   end
 
   describe '#dd_pt_3_notify_if_needed' do
@@ -548,6 +554,12 @@ RSpec.describe Transfers::Handlers::Ach do
         Time.current
       account.save
 
+      expect(Mailchimp::Journeys).to_not receive(:new)
+      subject.dd_pt_3_notify_if_needed
+    end
+
+    it 'doesnt notify if the account had a dirdep' do
+      account.update(first_direct_deposit_at: Time.current)
       expect(Mailchimp::Journeys).to_not receive(:new)
       subject.dd_pt_3_notify_if_needed
     end
