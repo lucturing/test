@@ -35,6 +35,18 @@ FactoryBot.define do
       evaluator.disbursements.each { |d| pi.automation_disbursements.create(d) }
     end
 
+    trait :with_paycheck do
+      process_on { 1.week.from_now }
+      transient do
+        account { create(:account) }
+        goal { create(:goal, account: account) }
+        disbursements { [{ amount_in_cents: 10_00, target: goal }] }
+      end
+      paycheck_rule do
+        create(:paycheck_rule, paycheck: create(:paycheck, account: account))
+      end
+    end
+
     trait :historical do
       transient do
         account { create(:account) }

@@ -72,7 +72,9 @@ module Transfers
 
       def from_balance_in_cents
         @from_balance_in_cents ||=
-          if from.is_a?(Account)
+          if transfer.source.is_a?(PaydayInstance) && from.is_a?(Account)
+            from.available_balance
+          elsif from.is_a?(Account)
             Accounts::BalancePresenter.new(account: from)
               .available_checking_balance
           elsif from.is_a?(Subaccount)

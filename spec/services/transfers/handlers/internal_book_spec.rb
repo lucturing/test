@@ -134,6 +134,21 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
         )
       end
 
+      context 'if transfer is from a payday instance' do
+        before do
+          a_to_g.update(
+            source: create(:payday_instance, :with_paycheck, account: account)
+          )
+        end
+
+        it 'doesnt raise an error if the account has enough available funds' do
+          expect_any_instance_of(Account).to receive(
+            :available_balance
+          ).and_return 100_000
+          expect { subject.validate_transfer }.to_not raise_error
+        end
+      end
+
       it 'raises an error if include_full_available_account_balance is true and the account has insufficient checking funds' do
         expect_any_instance_of(Account).to receive(
           :available_balance
