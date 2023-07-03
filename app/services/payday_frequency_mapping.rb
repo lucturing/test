@@ -11,7 +11,7 @@ class PaydayFrequencyMapping
             weekly: 1,
             every_other_week: 2,
             semi_monthly: 2,
-            monthly: 4,
+            monthly: 5,
             every_other_month: 8,
             quarterly: 13,
             semi_yearly: 26,

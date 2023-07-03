@@ -91,11 +91,11 @@ RSpec.describe Paychecks::Suggestor do
             [
               OpenStruct.new(
                 to: bill.bill_reserve,
-                total_needed_in_cents: 25_00,
-                amount_in_cents: 25_00,
+                total_needed_in_cents: 20_00,
+                amount_in_cents: 20_00,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 4
+                paycheck_instance_count: 5
               )
             ]
           )
@@ -374,8 +374,8 @@ RSpec.describe Paychecks::Suggestor do
                 OpenStruct.new(
                   to: bill.bill_reserve,
                   total_needed_in_cents: 500_00,
-                  amount_in_cents: 490_00,
-                  other_contribution_amount_in_cents: 10_00,
+                  amount_in_cents: 460_00,
+                  other_contribution_amount_in_cents: 40_00, # $20 semi monthly
                   total_other_contribution_over_time: 40_00,
                   paycheck_instance_count: 0.2
                 )
@@ -394,7 +394,7 @@ RSpec.describe Paychecks::Suggestor do
                   to: bill.bill_reserve,
                   total_needed_in_cents: 500_00,
                   amount_in_cents: 0,
-                  other_contribution_amount_in_cents: 550_00,
+                  other_contribution_amount_in_cents: 2200_00, # $2200 monthly over 5 weeks is $440
                   total_other_contribution_over_time: 2200_00,
                   paycheck_instance_count: 0.2
                 )
@@ -402,16 +402,17 @@ RSpec.describe Paychecks::Suggestor do
             )
           end
 
-          it 'suggests the bill with the right amounts for a every_other_week other paycheck' do
+          it 'suggests the bill with the right amounts for a every_other_week other paycheck',
+             :focus do
             paycheck.update(frequency: 'every_other_week')
             expect(subject.suggestions).to eq(
               [
                 OpenStruct.new(
                   to: bill.bill_reserve,
                   total_needed_in_cents: 500_00,
-                  amount_in_cents: 490_00,
-                  other_contribution_amount_in_cents: 10_00,
-                  total_other_contribution_over_time: 40_00,
+                  amount_in_cents: 450_00,
+                  other_contribution_amount_in_cents: 50_00,
+                  total_other_contribution_over_time: 50_00,
                   paycheck_instance_count: 0.2
                 )
               ]

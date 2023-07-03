@@ -58,12 +58,17 @@ module Paychecks
       if obj.is_a?(Bill)
         other_disbursements.reduce(0) do |sum, disb|
           # dig in order of bill freq, then paycheck freq
-          denominator =
-            denominator_mapping.dig(
-              obj.frequency.to_s,
-              disb.source.paycheck.frequency.to_s
-            ) || 1
-          sum + (disb.amount_in_cents * (1.to_f / denominator)).floor
+          partner_per_bill_payment =
+            (
+              disb.amount_in_cents *
+                denominator_mapping.dig(
+                  disb.source.paycheck.frequency,
+                  obj.frequency
+                )
+            ).to_i
+          sum +
+            partner_per_bill_payment *
+              denominator_mapping.dig(obj.frequency, frequency)
         end
       elsif obj.is_a?(Goal)
         other_disbursements.reduce(0) do |sum, disb|
@@ -103,17 +108,30 @@ module Paychecks
     # for bills, we need to do the inverse of the denominator mapping
     # to get the number of payday instances
     def total_other_contribution_over_time_for(obj)
-      (
-        instance_count_for(obj, inverse: true) *
-          other_contribution_amount_in_cents_for(obj)
-      ).to_i
+      if obj.is_a?(Bill)
+        other_contribution_amount_in_cents_for(obj)
+      else
+        (
+          instance_count_for(obj, inverse: true) *
+            other_contribution_amount_in_cents_for(obj)
+        ).to_i
+      end
     end
 
+    # this is the recommended amount needed per paycheck to meet your goal
+    # this is the recommended amount needed per paycheck to meet your bill
     def amount_in_cents_for(obj)
-      amt = total_needed_for(obj) - other_contribution_amount_in_cents_for(obj)
+      amt =
+        if obj.is_a?(Goal)
+          total_needed_for(obj) - other_contribution_amount_in_cents_for(obj)
+        else
+          total_needed_for(obj) - other_contribution_amount_in_cents_for(obj)
+        end
       amt < 0 ? 0 : amt
     end
 
+    # this is the total amount of money needed per paycheck to meet your bill
+    # this is the total amount of money needed per paycheck to meet your goal
     def total_needed_for(obj)
       amt =
         if obj.is_a?(Bill)
