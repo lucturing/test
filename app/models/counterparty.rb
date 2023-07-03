@@ -185,13 +185,15 @@ class Counterparty < ApplicationRecord
   end
 
   def account_number
-    return if tp_payment_data.blank?
-    tp_payment_data['account_number']
+    Caching::SimpleValue
+      .new("counterparty-#{id}-AN", expire_in: 3.days)
+      .fetch_no_nil { tp_payment_data&.dig('account_number') }
   end
 
   def routing_number
-    return if tp_payment_data.blank?
-    tp_payment_data['routing_number']
+    Caching::SimpleValue
+      .new("counterparty-#{id}-RN", expire_in: 3.days)
+      .fetch_no_nil { tp_payment_data&.dig('routing_number') }
   end
 
   def high_risk?

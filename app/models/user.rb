@@ -676,9 +676,9 @@ class User < ApplicationRecord
 
   # Used in 'magic links'
   def temporary_auth_token
-    Rails
-      .cache
-      .fetch("user-#{id}-temporary-auth-token", expire_in: 36.hours) do
+    Caching::SimpleValue
+      .new("user-#{id}-temporary-auth-token", expire_in: 32.hours)
+      .fetch_no_nil do
         Heimdall::User.get_auth_token_for_id(
           identity_id,
           auth_expires_at: 3.days.from_now
@@ -687,17 +687,9 @@ class User < ApplicationRecord
   end
 
   def auth_token
-    token =
-      Rails
-        .cache
-        .fetch("user-#{id}-auth-token", expire_in: 4.hours) do
-          Heimdall::User.get_auth_token_for_id(identity_id)
-        end
-    unless token
-      token = Heimdall::User.get_auth_token_for_id(identity_id)
-      cache_auth_token(token)
-    end
-    token
+    Caching::SimpleValue
+      .new("user-#{id}-auth-token", expire_in: 4.hours)
+      .fetch_no_nil { Heimdall::User.get_auth_token_for_id(identity_id) }
   end
 
   def cache_auth_token(token)

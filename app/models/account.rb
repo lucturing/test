@@ -357,17 +357,15 @@ class Account < ApplicationRecord
   end
 
   def routing_number
-    Rails
-      .cache
-      .fetch(routing_cache_key, expires_in: 2.hours) { tp_data&.routing_number }
+    Caching::SimpleValue
+      .new(routing_cache_key, expire_in: 3.months)
+      .fetch_no_nil { tp_data&.routing_number }
   end
 
   def account_number
-    Rails
-      .cache
-      .fetch(account_number_cache_key, expires_in: 2.hours) do
-        tp_data&.account_number
-      end
+    Caching::SimpleValue
+      .new(account_number_cache_key, expire_in: 8.hours)
+      .fetch_no_nil { tp_data&.account_number }
   end
 
   def current_month_snapshot
