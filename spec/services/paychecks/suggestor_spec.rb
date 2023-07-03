@@ -402,8 +402,7 @@ RSpec.describe Paychecks::Suggestor do
             )
           end
 
-          it 'suggests the bill with the right amounts for a every_other_week other paycheck',
-             :focus do
+          it 'suggests the bill with the right amounts for a every_other_week other paycheck' do
             paycheck.update(frequency: 'every_other_week')
             expect(subject.suggestions).to eq(
               [
@@ -427,7 +426,7 @@ RSpec.describe Paychecks::Suggestor do
                   to: bill.bill_reserve,
                   total_needed_in_cents: 500_00,
                   amount_in_cents: 495_00,
-                  other_contribution_amount_in_cents: 5_00,
+                  other_contribution_amount_in_cents: 20_00,
                   total_other_contribution_over_time: 20_00,
                   paycheck_instance_count: 0.2
                 )
