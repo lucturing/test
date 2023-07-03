@@ -59,6 +59,7 @@ class RecurringSchedule
       # day one is 1-7. wday is 0-6. This ternary protects against an
       # infinite loop in the case where day_one gets manually set to 0
       wday = day_one - 1 < 0 ? 6 : day_one - 1
+      raise Exception.new('wday is out of range') unless wday.between?(0, 6)
       d += 1.day while d.wday != wday
     elsif frequency.in?(%w[monthly semi_monthly])
       return nil unless day_one

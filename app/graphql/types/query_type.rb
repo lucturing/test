@@ -48,6 +48,9 @@ class Types::QueryType < Types::BaseObject
   field :link_token, resolver: Resolvers::LinkToken, null: true
   field :marqeta_token, resolver: Resolvers::MarqetaToken, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
+  field :paycheck_frequency_mapping,
+        resolver: Resolvers::PaycheckFrequencyMapping,
+        null: true
   field :paginated_bills, resolver: Resolvers::PaginatedBills
   field :paginated_goals, resolver: Resolvers::PaginatedGoals, null: true
   field :paginated_transfers, resolver: Resolvers::PaginatedTransfers

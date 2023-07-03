@@ -4,7 +4,7 @@ module Paychecks
 
     def initialize(account:, frequency:)
       @account = account
-      @frequency = frequency
+      @frequency = frequency # paycheck frequency
     end
 
     def suggestions
@@ -15,69 +15,123 @@ module Paychecks
         .map do |bill|
           OpenStruct.new(
             to: bill.bill_reserve,
-            amount_in_cents: amount_in_cents_for(bill)
+            total_needed_in_cents: total_needed_for(bill),
+            amount_in_cents: amount_in_cents_for(bill),
+            other_contribution_amount_in_cents:
+              other_contribution_amount_in_cents_for(bill),
+            total_other_contribution_over_time:
+              total_other_contribution_over_time_for(bill),
+            paycheck_instance_count: instance_count_for(bill)
           )
-        end
+        end +
+        account
+          .goals
+          .active
+          .map do |goal|
+            next unless goal.automation_eligible?
+            OpenStruct.new(
+              to: goal,
+              total_needed_in_cents: total_needed_for(goal),
+              amount_in_cents: amount_in_cents_for(goal),
+              other_contribution_amount_in_cents:
+                other_contribution_amount_in_cents_for(goal),
+              total_other_contribution_over_time:
+                total_other_contribution_over_time_for(goal),
+              paycheck_instance_count: instance_count_for(goal)
+            )
+          end
+          .compact
     end
 
     private
 
-    def amount_in_cents_for(obj)
+    def other_contribution_amount_in_cents_for(obj)
+      other_disbursements =
+        AutomationDisbursement
+          .where(
+            target: obj.is_a?(Bill) ? obj.bill_reserve : obj,
+            source_type: PaycheckRule.name
+          )
+          .select { |ad| ad.source.paycheck.active? }
+      return 0 unless other_disbursements.present?
+
       if obj.is_a?(Bill)
-        denominator =
-          denominator_mapping.dig(frequency.to_s, obj.frequency.to_s) || 1
-        (obj.amount_in_cents.to_f / denominator).ceil
+        other_disbursements.reduce(0) do |sum, disb|
+          # dig in order of bill freq, then paycheck freq
+          denominator =
+            denominator_mapping.dig(
+              obj.frequency.to_s,
+              disb.source.paycheck.frequency.to_s
+            ) || 1
+          sum + (disb.amount_in_cents * (1.to_f / denominator)).floor
+        end
+      elsif obj.is_a?(Goal)
+        other_disbursements.reduce(0) do |sum, disb|
+          # dig in order of bill freq, then paycheck freq
+          denominator =
+            denominator_mapping.dig(
+              disb.source.paycheck.frequency.to_s,
+              disb.source.paycheck.frequency.to_s
+            ) || 1
+          sum + (disb.amount_in_cents * (1.to_f / denominator)).floor
+        end
       else
-        obj.amount_in_cents
+        0
       end
     end
 
-    # mapping of paycheck frequencies as top level keys with
-    # the subobject being the frequency of the bill
+    # default for bills finds the number of bill payments within the paycheck
+    # frequency. Goals is the same every time since goals have no frequency
+    def instance_count_for(obj, inverse: false)
+      if obj.is_a?(Bill)
+        if inverse
+          denominator_mapping.dig(obj.frequency.to_s, frequency.to_s) || 1
+        else
+          # dig in order of paycheck freq, then bill freq
+          denominator_mapping.dig(frequency.to_s, obj.frequency.to_s) || 1
+        end
+      else
+        AutosaveCalculator.new(
+          frequency: frequency,
+          target_date: obj.target_date,
+          amount_in_cents: (obj.target_amount_in_cents - obj.balance_in_cents)
+        ).instance_count
+      end
+    end
+
+    ## For goals, we figure out the # of payday instances cleanly.
+    # for bills, we need to do the inverse of the denominator mapping
+    # to get the number of payday instances
+    def total_other_contribution_over_time_for(obj)
+      (
+        instance_count_for(obj, inverse: true) *
+          other_contribution_amount_in_cents_for(obj)
+      ).to_i
+    end
+
+    def amount_in_cents_for(obj)
+      amt = total_needed_for(obj) - other_contribution_amount_in_cents_for(obj)
+      amt < 0 ? 0 : amt
+    end
+
+    def total_needed_for(obj)
+      amt =
+        if obj.is_a?(Bill)
+          (obj.amount_in_cents.to_f / instance_count_for(obj)).ceil
+        elsif obj.is_a?(Goal)
+          AutosaveCalculator.new(
+            frequency: frequency,
+            target_date: obj.target_date,
+            amount_in_cents: (obj.target_amount_in_cents - obj.balance_in_cents)
+          ).amount_in_cents_per_instance
+        else
+          obj.amount_in_cents
+        end
+      amt < 0 ? 0 : amt
+    end
+
     def denominator_mapping
-      @denominator_mapping ||=
-        {
-          weekly: {
-            weekly: 1,
-            every_other_week: 2,
-            semi_monthly: 2,
-            monthly: 4,
-            every_other_month: 8,
-            quarterly: 13,
-            semi_yearly: 26,
-            yearly: 52
-          }.stringify_keys,
-          every_other_week: {
-            weekly: 0.5,
-            every_other_week: 1,
-            semi_monthly: 2,
-            monthly: 2,
-            every_other_month: 4,
-            quarterly: 6,
-            semi_yearly: 13,
-            yearly: 26
-          }.stringify_keys,
-          semi_monthly: {
-            weekly: 0.4,
-            every_other_week: 0.67,
-            semi_monthly: 1,
-            monthly: 2,
-            every_other_month: 4,
-            quarterly: 6,
-            semi_yearly: 12,
-            yearly: 24
-          }.stringify_keys,
-          monthly: {
-            weekly: 0.2,
-            every_other_week: 0.33,
-            semi_monthly: 0.5,
-            monthly: 1,
-            every_other_month: 2,
-            quarterly: 3,
-            semi_yearly: 6,
-            yearly: 12
-          }.stringify_keys
-        }.stringify_keys
+      @denominator_mapping ||= PaydayFrequencyMapping.mapping
     end
   end
 end

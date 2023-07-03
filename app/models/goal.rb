@@ -121,4 +121,9 @@ class Goal < Subaccount
       update(autosave_after_completed: true)
     end
   end
+
+  def automation_eligible?
+    return false if completed?
+    target_date && target_date > Date.current && target_amount_in_cents.present?
+  end
 end
