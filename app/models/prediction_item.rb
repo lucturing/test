@@ -65,4 +65,9 @@ class PredictionItem < ApplicationRecord
       resolution: resolution
     )
   end
+
+  def unresolve!
+    update(resolved_at: nil, resolver: nil, resolution: nil)
+    run_predict
+  end
 end

@@ -81,6 +81,7 @@ class RecurringItemStream < ApplicationRecord
 
   def unpromote!
     update(promoted_at: nil, result: nil)
+    prediction_item&.unresolve!
   end
 
   def archived?
