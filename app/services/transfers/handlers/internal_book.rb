@@ -151,8 +151,7 @@ module Transfers
             transfer.account&.team&.new_or_existing_category(
               name: ::Transactions::Enricher::TRANSFER_CAT_NAME
             ),
-          recurring_transfer_frequency: namer.recurring_transfer_frequency,
-          zeta_ownership: transfer.recurring_transfer_id.present? # if zeta did it from recurring, we own it
+          recurring_transfer_frequency: namer.recurring_transfer_frequency
         }
       end
 

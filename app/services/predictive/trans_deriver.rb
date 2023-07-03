@@ -78,17 +78,9 @@ module Predictive
         amount_in_cents: amount_in_cents * amount_multiplier,
         name: namer.predictive_name,
         description: namer.description,
-        owner_id:
-          if source.recurring_transfer.present? ||
-               source.source&.is_a?(BillPayment)
-            nil
-          else
-            source.creator_id
-          end,
+        owner_id: source.source&.is_a?(BillPayment) ? nil : source.creator_id,
         # if the transfer is recurring or bill autopay, zeta did it
-        zeta_ownership:
-          source.recurring_transfer.present? ||
-            source.source&.is_a?(BillPayment)
+        zeta_ownership: source.source&.is_a?(BillPayment)
       )
     end
 

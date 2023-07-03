@@ -342,7 +342,8 @@ class Tran < ApplicationRecord
   end
 
   def is_zeta_ownership?
-    interest || zeta_ownership || transfer&.from_payday_instance?
+    interest || zeta_ownership || transfer&.from_payday_instance? ||
+      transfer&.source&.is_a?(BillPayment) || false
   end
 
   def update_status_timeline
