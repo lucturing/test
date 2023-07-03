@@ -425,7 +425,7 @@ RSpec.describe Paychecks::Suggestor do
                 OpenStruct.new(
                   to: bill.bill_reserve,
                   total_needed_in_cents: 500_00,
-                  amount_in_cents: 495_00,
+                  amount_in_cents: 480_00,
                   other_contribution_amount_in_cents: 20_00,
                   total_other_contribution_over_time: 20_00,
                   paycheck_instance_count: 0.2
