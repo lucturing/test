@@ -123,10 +123,10 @@ class Card < ApplicationRecord
 
   def raw_card_data
     return @raw_card_data if @raw_card_data
-    @raw_card_data ||=
-      Caching::SimpleValue
-        .new("raw-card-data-#{id}", expire_in: 6.hours)
-        .fetch_no_nil do
+    @raw_card_data =
+      Rails
+        .cache
+        .fetch("raw-card-data-#{id}", expires_in: 6.hours) do
           # fun way of saying "try once, if fails, try again"
           get_raw_card_data || get_raw_card_data
         end
