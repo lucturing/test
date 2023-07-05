@@ -10,7 +10,7 @@ module AccountApplications
         app.update_from_source
       else
         AccountApplication
-          .where(status: 'manual_review')
+          .where(status: 'manual_review', updated_at: 90.days.ago..Time.current)
           .pluck(:id)
           .map { |app_id| UpdaterJob.perform_later(id: app_id) }
       end
