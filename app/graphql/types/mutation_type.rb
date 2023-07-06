@@ -196,6 +196,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_team, mutation: Mutations::Admin::AdminEditTeam
   field :admin_edit_referral_log, mutation: Mutations::Admin::EditReferralLog
   field :admin_edit_referral_link, mutation: Mutations::Admin::EditReferralLink
+  field :admin_expire_payday_instance,
+        mutation: Mutations::Admin::ExpirePaydayInstance
   field :admin_expunge_user_data, mutation: Mutations::Admin::ExpungeUserData
   field :admin_open_individual_account,
         mutation: Mutations::Admin::OpenIndividualAccount
