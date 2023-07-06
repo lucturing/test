@@ -4,7 +4,8 @@ module Users
 
     def perform
       Profile
-        .where(anniversary: Date.current)
+        .where('extract(month from anniversary) = ?', Date.current.month)
+        .where('extract(day from anniversary) = ?', Date.current.day)
         .map do |profile|
           ActivityEvent.create(user: profile.user, event: 'anniversary')
         end
