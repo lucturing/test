@@ -13,7 +13,9 @@ describe Resolvers::AppKeys do
            moneypass: '',
            google_maps_key: '',
            global_waitlist_on: true,
-           token_id_key: ''
+           token_id_key: '',
+           platform_status_message: '',
+           platform_status_level: ''
          )
     end
 
@@ -32,14 +34,15 @@ describe Resolvers::AppKeys do
            moneypass: 'money',
            google_maps_key: 'maps',
            global_waitlist_on: true,
-           token_id_key: 'tokenid'
+           token_id_key: 'tokenid',
+           platform_status_message: nil,
+           platform_status_level: nil
          )
     end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query appKeys($zetaAppKey: String!) {
           appKeys(zetaAppKey: $zetaAppKey) {
             id
@@ -47,12 +50,14 @@ describe Resolvers::AppKeys do
             googleMapsKey
             globalWaitlistOn
             tokenIdKey
+            platformStatusMessage
+            platformStatusLevel
           }
         }
       GRAPHQL
-    end
 
     before do
+      allow(ENV).to receive(:fetch).and_return ''
       allow(ENV).to receive(:fetch).with('MONEYPASS_KEY').and_return 'money'
       allow(ENV).to receive(:fetch).with('GOOGLE_MAPS_KEY').and_return 'maps'
       allow(ENV).to receive(:fetch).with('TOKEN_ID_KEY').and_return 'tokenid'
@@ -60,6 +65,8 @@ describe Resolvers::AppKeys do
         'GLOBAL_WAITLIST_ON',
         false
       ).and_return 'true'
+      SystemFeature.set(feature: 'platform_status_message', value: 'message')
+      SystemFeature.set(feature: 'platform_status_level', value: 'info')
     end
 
     let(:response) do
@@ -73,6 +80,8 @@ describe Resolvers::AppKeys do
       expect(r['googleMapsKey']).to eq 'maps'
       expect(r['globalWaitlistOn']).to eq true
       expect(r['tokenIdKey']).to eq 'tokenid'
+      expect(r['platformStatusMessage']).to eq 'message'
+      expect(r['platformStatusLevel']).to eq 'info'
     end
   end
 end

@@ -10,7 +10,11 @@ module Resolvers
           moneypass: ENV.fetch('MONEYPASS_KEY'),
           google_maps_key: ENV.fetch('GOOGLE_MAPS_KEY'),
           global_waitlist_on: waitlist_enabled,
-          token_id_key: ENV.fetch('TOKEN_ID_KEY')
+          token_id_key: ENV.fetch('TOKEN_ID_KEY'),
+          platform_status_message:
+            SystemFeature.get(feature: 'platform_status_message')&.value,
+          platform_status_level:
+            SystemFeature.get(feature: 'platform_status_level')&.value
         )
       else
         OpenStruct.new(
@@ -18,7 +22,9 @@ module Resolvers
           moneypass: '',
           google_maps_key: '',
           global_waitlist_on: true,
-          token_id_key: ''
+          token_id_key: '',
+          platform_status_message: '',
+          platform_status_level: ''
         )
       end
     end
