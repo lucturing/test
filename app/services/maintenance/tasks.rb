@@ -163,6 +163,7 @@ module Maintenance
       Conversations::StatusUpdaterJob.perform_later
 
       Users::BirthdayJob.perform_later
+      Users::AnniversaryJob.perform_later
 
       Categories::FrequentlyUsedUpdaterJob.perform_later
 
