@@ -6,10 +6,20 @@ module Types
     field :moneypass, String, null: true, description: 'Moneypass API key'
     field :global_waitlist_on,
           Boolean,
-          null: true, description: 'If the global waitlist is turned on'
+          null: true,
+          description: 'If the global waitlist is turned on'
     field :token_id_key, String, null: true, description: 'TokenID API key'
     field :google_maps_key,
           String,
-          null: true, description: 'Google Maps API key'
+          null: true,
+          description: 'Google Maps API key'
+    field :platform_status_message,
+          String,
+          null: true,
+          description: 'Any status messages from the platform'
+    field :platform_status_level,
+          String,
+          null: true,
+          description: 'The severity of the status messages from the platform'
   end
 end
