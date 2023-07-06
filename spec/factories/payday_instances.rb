@@ -5,12 +5,14 @@
 #  id                       :bigint           not null, primary key
 #  deprecated_disbursements :jsonb
 #  deprecated_results       :jsonb            not null
+#  manual_processor_type    :string
 #  matched_nsf_tran_ids     :text             default([]), not null, is an Array
 #  process_on               :date
 #  processed_at             :datetime
 #  status                   :string           default("pending"), not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  manual_processor_id      :integer
 #  paycheck_id              :bigint           not null
 #  paycheck_rule_id         :bigint           not null
 #  tran_id                  :integer

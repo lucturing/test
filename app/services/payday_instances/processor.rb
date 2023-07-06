@@ -1,6 +1,11 @@
 module PaydayInstances
   class Processor
-    attr_reader :payday_instance, :errors, :transfers
+    attr_reader :payday_instance,
+                :errors,
+                :transfers,
+                :skip_notifications,
+                :manual_processor,
+                :idempotency_key
 
     delegate :paycheck_rule,
              :paycheck,
@@ -9,10 +14,19 @@ module PaydayInstances
              :pending?,
              to: :payday_instance
 
-    def initialize(payday_instance:)
+    def initialize(
+      payday_instance:,
+      skip_notifications: false,
+      manual_processor: nil,
+      idempotency_key: nil
+    )
       @payday_instance = payday_instance
+      @skip_notifications = skip_notifications
+      @manual_processor = manual_processor
       @errors = []
       @transfers = []
+      @idempotency_key =
+        idempotency_key || "payday_processing_#{payday_instance.id}"
     end
 
     def capture_disbursements
@@ -31,8 +45,7 @@ module PaydayInstances
     end
 
     def process
-      key = "payday_processing_#{payday_instance.id}"
-      RedisMutex.with_lock(key) do
+      RedisMutex.with_lock(idempotency_key) do
         # fallback to ensure we have a next instance
         Canary::Feeder.trigger(
           'paycheck_rules.next_instance_checker',
@@ -41,9 +54,9 @@ module PaydayInstances
 
         # ensure idempotency
         begin
-          IdempotencyKey.create(key: key, location: self.class.name)
+          IdempotencyKey.create(key: idempotency_key, location: self.class.name)
         rescue ActiveRecord::RecordNotUnique
-          @errors << { idempotency_key: 'already processed' }
+          @errors << { idempotency_key: 'Payday has already been processed' }
           return false
         end
 
@@ -55,13 +68,17 @@ module PaydayInstances
         end
 
         process_disbursements
-        payday_instance.update(processed_at: Time.current, status: 'sent')
+        payday_instance.update(
+          processed_at: Time.current,
+          status: 'sent',
+          manual_processor: manual_processor
+        )
 
         if errors.present?
           record_errors
           return false
         end
-        send_notifications
+        send_notifications unless skip_notifications
         paycheck_rule.create_payday_instances
       end
     end
@@ -284,6 +301,7 @@ module PaydayInstances
     end
 
     def send_notifications
+      return if skip_notifications
       paycheck
         .account
         .owners
