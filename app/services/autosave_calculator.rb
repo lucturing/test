@@ -8,7 +8,7 @@ class AutosaveCalculator
   end
 
   def amount_in_cents_per_instance
-    (amount_in_cents.to_f / instance_count).to_i
+    (amount_in_cents.to_f / instance_count).ceil # always round up
   end
 
   def instance_count

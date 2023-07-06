@@ -37,7 +37,16 @@ describe Resolvers::PaycheckDisbursementSuggestions do
         expect(
           subject.resolve(account_id: account.id, frequency: 'monthly')
         ).to eq(
-          [OpenStruct.new(to: bill.bill_reserve, amount_in_cents: 500_00)]
+          [
+            OpenStruct.new(
+              to: bill.bill_reserve,
+              amount_in_cents: 43_340,
+              total_needed_in_cents: 43_340,
+              other_contribution_amount_in_cents: 0,
+              total_other_contribution_over_time: 0,
+              paycheck_instance_count: 0.23
+            )
+          ]
         )
       end
     end
@@ -78,7 +87,7 @@ describe Resolvers::PaycheckDisbursementSuggestions do
                'to' => {
                  'id' => bill.bill_reserve.id.to_s
                },
-               'amountInCents' => 500_00
+               'amountInCents' => 43_340
              }
            ]
          )
