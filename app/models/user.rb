@@ -193,8 +193,29 @@ class User < ApplicationRecord
     end
   end
 
-  def self.find_by_email(e)
-    find_by('lower(email) = ?', e.gsub(/\s/, ''))
+  class << self
+    def find_by_email(e)
+      find_by('lower(email) = ?', e.gsub(/\s/, ''))
+    end
+
+    def open_account_owners
+      AccountOwnership
+        .joins(:account)
+        .where(
+          account: {
+            status: 'open',
+            close_requested_at: nil,
+            closed_at: nil,
+            interest_eligible: true
+          }
+        )
+        .distinct(:user_id)
+        .pluck(:user_id)
+    end
+
+    def open_account_owner_ids
+      open_account_owners.distinct(:id).pluck(:id)
+    end
   end
 
   def downcase_email

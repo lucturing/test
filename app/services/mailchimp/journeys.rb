@@ -137,6 +137,11 @@ module Mailchimp
         id: 247,
         step: 1531,
         server: 'us15'
+      },
+      'tos_update_july_2023' => {
+        id: 296,
+        step: 1784,
+        server: 'us15'
       }
     }
 
