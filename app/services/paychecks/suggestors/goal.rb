@@ -66,12 +66,11 @@ module Paychecks
         return 0 unless other_disbursements.present?
 
         other_disbursements.reduce(0) do |sum, disb|
-          denominator =
-            denominator_mapping.dig(
-              disb.source.paycheck.frequency.to_s,
-              pay_frequency
-            ) || 1
-          sum + (disb.amount_in_cents.to_f / denominator).floor
+          multiplier =
+            multiplier_mapping
+              .dig(disb.source.paycheck.frequency, pay_frequency)
+              .ceil(3)
+          sum + (disb.amount_in_cents.to_f * multiplier).floor
         end
       end
 
@@ -79,8 +78,8 @@ module Paychecks
         other_contribution_amount_in_cents * paychecks_per_goal
       end
 
-      def denominator_mapping
-        @denominator_mapping ||= PaydayFrequencyMapping.mapping
+      def multiplier_mapping
+        @multiplier_mapping ||= PaydayFrequencyMapping.mapping
       end
     end
   end

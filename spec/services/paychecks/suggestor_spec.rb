@@ -331,9 +331,9 @@ RSpec.describe Paychecks::Suggestor do
                 OpenStruct.new(
                   to: goal,
                   total_needed_in_cents: 92_31,
-                  amount_in_cents: 82_31,
-                  other_contribution_amount_in_cents: 10_00,
-                  total_other_contribution_over_time: 130_00,
+                  amount_in_cents: 52_31,
+                  other_contribution_amount_in_cents: 40_00,
+                  total_other_contribution_over_time: 520_00,
                   paycheck_instance_count: 13
                 )
               ]
@@ -356,7 +356,7 @@ RSpec.describe Paychecks::Suggestor do
                   to: goal,
                   total_needed_in_cents: nil,
                   amount_in_cents: nil,
-                  other_contribution_amount_in_cents: 10_00,
+                  other_contribution_amount_in_cents: 40_00,
                   total_other_contribution_over_time: nil,
                   paycheck_instance_count: nil
                 )
@@ -372,8 +372,8 @@ RSpec.describe Paychecks::Suggestor do
                 to: goal,
                 total_needed_in_cents: nil,
                 amount_in_cents: nil,
-                other_contribution_amount_in_cents: 10_00,
-                total_other_contribution_over_time: 130_00,
+                other_contribution_amount_in_cents: 40_00,
+                total_other_contribution_over_time: 520_00,
                 paycheck_instance_count: 13
               )
             )
@@ -387,7 +387,7 @@ RSpec.describe Paychecks::Suggestor do
                 to: goal,
                 total_needed_in_cents: nil,
                 amount_in_cents: nil,
-                other_contribution_amount_in_cents: 10_00,
+                other_contribution_amount_in_cents: 40_00,
                 total_other_contribution_over_time: nil,
                 paycheck_instance_count: nil
               )

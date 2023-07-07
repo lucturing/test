@@ -23,13 +23,11 @@ module Paychecks
       end
 
       def bill_payments_per_paycheck
-        denominator_mapping.dig(bill.frequency.to_s, pay_frequency.to_s).ceil(3)
+        multiplier_mapping.dig(bill.frequency.to_s, pay_frequency.to_s).ceil(3)
       end
 
       def paychecks_per_bill_payment
-        denominator_mapping
-          .dig(pay_frequency.to_s, bill.frequency.to_s)
-          .floor(3)
+        multiplier_mapping.dig(pay_frequency.to_s, bill.frequency.to_s).floor(3)
       end
 
       # this is the total sum of all the bill payments that occur within the
@@ -66,7 +64,7 @@ module Paychecks
               sum + disb.amount_in_cents
             else
               multiplier =
-                denominator_mapping
+                multiplier_mapping
                   .dig(disb.source.paycheck.frequency, pay_frequency)
                   .ceil(3)
               sum + (disb.amount_in_cents * multiplier)
@@ -78,8 +76,8 @@ module Paychecks
         other_contribution_amount_in_cents
       end
 
-      def denominator_mapping
-        @denominator_mapping ||= PaydayFrequencyMapping.mapping
+      def multiplier_mapping
+        @multiplier_mapping ||= PaydayFrequencyMapping.mapping
       end
     end
   end
