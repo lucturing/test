@@ -18,7 +18,7 @@ module Paychecks
             other_contribution_amount_in_cents,
           total_other_contribution_over_time:
             total_other_contribution_over_time,
-          paycheck_instance_count: paychecks_per_bill_payment
+          paycheck_instance_count: paycheck_multiplier
         )
       end
 
@@ -28,6 +28,10 @@ module Paychecks
 
       def paychecks_per_bill_payment
         multiplier_mapping.dig(pay_frequency.to_s, bill.frequency.to_s).floor(3)
+      end
+
+      def paycheck_multiplier
+        multiplier_mapping.dig(pay_frequency.to_s, bill.frequency.to_s).ceil(3)
       end
 
       # this is the total sum of all the bill payments that occur within the

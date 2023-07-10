@@ -30,9 +30,9 @@ module Types
           description:
             'The total amount of other contributions to this object in its lifecycle - primarily applies to Goals with target dates'
     field :paycheck_instance_count,
-          Integer,
+          Float,
           null: true,
           description:
-            'how many paycheck instances are in the range - primarily for goals'
+            'how many paycheck instances are in the range - primarily for goals. NOTE: this must support decimal places'
   end
 end
