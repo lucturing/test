@@ -37,7 +37,7 @@ module Paychecks
       # this is the total sum of all the bill payments that occur within the
       # paycheck frequency
       def total_needed
-        (bill.amount_in_cents * bill_payments_per_paycheck).ceil # always round up
+        bill.amount_in_cents
       end
 
       # this is the recommended amount needed per paycheck to meet your bill
