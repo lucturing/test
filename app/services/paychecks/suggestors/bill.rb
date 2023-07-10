@@ -64,7 +64,7 @@ module Paychecks
         # amount by the multiplier.
         @other_contribution_amount_in_cents =
           other_disbursements.reduce(0) do |sum, disb|
-            if disb.source.paycheck.frequency == bill.frequency
+            if disb.source.paycheck.frequency == pay_frequency
               sum + disb.amount_in_cents
             else
               multiplier =
