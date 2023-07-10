@@ -46,17 +46,21 @@ module Paychecks
         amt < 0 ? 0 : amt
       end
 
-      def other_contribution_amount_in_cents
-        if @other_contribution_amount_in_cents
-          return @other_contribution_amount_in_cents
-        end
-        other_disbursements =
+      def other_disbursements
+        @other_disbursements ||=
           AutomationDisbursement
             .where(target: bill.bill_reserve, source_type: PaycheckRule.name)
             .select do |ad|
               ad.source.paycheck.active? &&
                 !ad.source.paycheck.id.in?(excluded_paycheck_ids)
             end
+      end
+
+      def other_contribution_amount_in_cents
+        if @other_contribution_amount_in_cents
+          return @other_contribution_amount_in_cents
+        end
+
         return 0 unless other_disbursements.present?
 
         # take each disbursement, and get the multiplier for its frequency
@@ -73,7 +77,7 @@ module Paychecks
       end
 
       def total_other_contribution_over_time
-        other_contribution_amount_in_cents
+        other_contribution_amount_in_cents * paychecks_per_bill_payment
       end
 
       def multiplier_mapping
