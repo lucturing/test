@@ -37,14 +37,12 @@ module Paychecks
       # this is the total sum of all the bill payments that occur within the
       # paycheck frequency
       def total_needed
-        bill.amount_in_cents
+        (bill.amount_in_cents * bill_payments_per_paycheck).ceil # always round up
       end
 
       # this is the recommended amount needed per paycheck to meet your bill
       def amount_in_cents
-        amt =
-          (total_needed - other_contribution_amount_in_cents) *
-            bill_payments_per_paycheck # total per bill payment per paycheck
+        amt = total_needed - other_contribution_amount_in_cents
         amt < 0 ? 0 : amt
       end
 
@@ -68,7 +66,7 @@ module Paychecks
           other_disbursements.reduce(0) do |sum, disb|
             multiplier =
               multiplier_mapping
-                .dig(disb.source.paycheck.frequency, bill.frequency)
+                .dig(disb.source.paycheck.frequency, pay_frequency)
                 .ceil(3)
             sum + (disb.amount_in_cents * multiplier)
           end
