@@ -42,7 +42,9 @@ module Paychecks
 
       # this is the recommended amount needed per paycheck to meet your bill
       def amount_in_cents
-        amt = total_needed - other_contribution_amount_in_cents
+        amt =
+          (total_needed - other_contribution_amount_in_cents) *
+            bill_payments_per_paycheck # total per bill payment per paycheck
         amt < 0 ? 0 : amt
       end
 
