@@ -28,11 +28,19 @@ class Api::InAppProvisioningController < Api::BaseController
           id: card.tp_id,
           device_type: params['device_type'],
           provisioning_app_version: params['provisioning_app_version'],
-          certificates: params['certificates'],
+          certificates: params['certificates[]'],
           nonce: params['nonce'],
           nonce_signature: params['nonce_signature']
         )
 
+    SystemLog.create(
+      creator: current_user,
+      context: 'info',
+      event: 'apple_pay_wallet_provision_response',
+      source: card,
+      message: 'apple pay provisioning response',
+      data: response.to_h
+    )
     render status: 200,
            json: {
              cardId: response.card_id,
