@@ -11,6 +11,15 @@ class Api::InAppProvisioningController < Api::BaseController
       return render status: 404, json: { error: 'id must be present and valid' }
     end
 
+    SystemLog.create(
+      creator: current_user,
+      context: 'info',
+      event: 'apple_pay_wallet_provision_call',
+      source: card,
+      message: 'apple pay provisioning params',
+      data: params
+    )
+
     response =
       Vault::Client
         .new(context: card.bank_client)
