@@ -26,7 +26,7 @@ module Accounts
 
     def earned_amount_in_cents
       @earned_amount_in_cents ||=
-        (((daily_interest.sum / 100).round(2).to_f) * 100).to_i
+        (((daily_interest.sum / 100).floor(2).to_f) * 100).to_i
     end
 
     def interest_rate
