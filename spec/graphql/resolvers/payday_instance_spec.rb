@@ -51,6 +51,7 @@ describe Resolvers::PaydayInstance do
         paydayInstance(id: $id) {
           id
           amountInCents
+          manuallyProcessed
           paycheckId
           paycheckRuleId
           paycheckName
@@ -97,6 +98,7 @@ describe Resolvers::PaydayInstance do
           {
             'id' => payday.id.to_s,
             'amountInCents' => 100_00,
+            'manuallyProcessed' => false,
             'paycheckId' => paycheck.id.to_s,
             'paycheckRuleId' => paycheck_rule.id.to_s,
             'paycheckName' => paycheck.name,
@@ -133,6 +135,7 @@ describe Resolvers::PaydayInstance do
             {
               'id' => payday.id.to_s,
               'amountInCents' => 100_00,
+              'manuallyProcessed' => false,
               'paycheckId' => paycheck.id.to_s,
               'paycheckRuleId' => paycheck_rule.id.to_s,
               'paycheckName' => paycheck.name,

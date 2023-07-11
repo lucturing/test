@@ -98,6 +98,10 @@ class PaydayInstance < ApplicationRecord
     results.map { |d| d['amount_in_cents'] }.sum if results.is_a?(Array)
   end
 
+  def manually_processed?
+    processed_at.present? && manual_processor.present?
+  end
+
   def should_run_predictions?
     saved_change_to_status? || saved_change_to_processed_at? ||
       saved_change_to_process_on?
