@@ -9,6 +9,7 @@ module Types
       object.disbursements.presence || object.paycheck_rule.disbursements
     end
     field :frequency, String, null: true
+    field :manually_processed, Boolean, null: true, method: :manually_processed?
     field :paycheck, Types::PaycheckType, null: true
     field :paycheck_id, ID, null: true
     field :paycheck_rule, Types::PaycheckRuleType, null: true
