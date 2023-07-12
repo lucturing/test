@@ -2,15 +2,6 @@ class Api::InAppProvisioningController < Api::BaseController
   skip_before_action :require_api_client, only: :apple
 
   def apple
-    unless params[:id]
-      return render status: 404, json: { error: 'id must be present and valid' }
-    end
-
-    card = current_user.cards.find_by(id: params[:id])
-    unless card
-      return render status: 404, json: { error: 'id must be present and valid' }
-    end
-
     SystemLog.create(
       creator: current_user,
       context: 'info',
@@ -19,6 +10,14 @@ class Api::InAppProvisioningController < Api::BaseController
       message: 'apple pay provisioning params',
       data: params
     )
+    unless params[:id]
+      return render status: 404, json: { error: 'id must be present and valid' }
+    end
+
+    card = current_user.cards.find_by(id: params[:id])
+    unless card
+      return render status: 404, json: { error: 'id must be present and valid' }
+    end
 
     response =
       Vault::Client
