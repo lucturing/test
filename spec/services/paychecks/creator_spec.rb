@@ -56,6 +56,24 @@ RSpec.describe Paychecks::Creator do
       end
     end
 
+    context 'with an already-promoted stream' do
+      before do
+        stream.promote!(
+          result: create(:paycheck, creator: user),
+          promoter: user
+        )
+      end
+
+      it 'does not promote the stream' do
+        expect { subject.process }.not_to change { stream.reload.promoted_at? }
+        expect(subject.errors).to include(
+          field: 'recurring_stream_id',
+          error:
+            "#{user.first_name} already automated this paycheck. Select a different paycheck to continue."
+        )
+      end
+    end
+
     context 'with no recurring stream provided' do
       let(:data) do
         {
@@ -74,6 +92,7 @@ RSpec.describe Paychecks::Creator do
         expect(subject.paycheck.recurring_item_stream).to be_present
       end
     end
+
     context 'replacing an existing paycheck' do
       let!(:existing_paycheck) do
         create(

@@ -47,7 +47,7 @@ FactoryBot.define do
     account { create(:account) }
 
     after(:build) do |paycheck, e|
-      paycheck.creator = paycheck.account.users.first
+      paycheck.creator = paycheck.creator || paycheck.account.users.first
     end
     trait :with_rules do
       after(:create) do |paycheck, e|

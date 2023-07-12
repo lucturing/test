@@ -74,7 +74,7 @@ module Mutations
           OpenStruct.new(
             paycheck: nil,
             errors:
-              creator.errors.map { |e| error_response(e[:field], e[:message]) }
+              creator.errors.map { |e| error_response(e[:field], e[:error]) }
           )
         )
       end

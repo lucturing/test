@@ -17,7 +17,21 @@ module Paychecks
           error: 'Must be a dollar amount greater than $0.'
         }
       end
+
       validate_schedule
+      if !replacing_paycheck? && recurring_item_stream&.promoted?
+        promoter = recurring_item_stream.result&.creator
+        @errors << {
+          field: 'recurring_stream_id',
+          error:
+            if promoter
+              "#{promoter.first_name} already automated this paycheck. Select a different paycheck to continue."
+            else
+              'This paycheck has already been automated. Select a different paycheck to continue.'
+            end
+        }
+      end
+
       return false unless errors.empty?
       unless paycheck.save
         paycheck
