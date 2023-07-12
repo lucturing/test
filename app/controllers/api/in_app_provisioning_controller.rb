@@ -28,7 +28,7 @@ class Api::InAppProvisioningController < Api::BaseController
           id: card.tp_id,
           device_type: params[:device_type],
           provisioning_app_version: params[:provisioning_app_version],
-          certificates: params[:certificates],
+          certificates: params[:certificates].map { |c| CGI.unescape(c) },
           nonce: params[:nonce],
           nonce_signature: params[:nonce_signature]
         )
