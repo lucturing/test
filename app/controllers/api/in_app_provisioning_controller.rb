@@ -6,7 +6,6 @@ class Api::InAppProvisioningController < Api::BaseController
       creator: current_user,
       context: 'info',
       event: 'apple_pay_wallet_provision_call',
-      source: card,
       message: 'apple pay provisioning params',
       data: params
     )
