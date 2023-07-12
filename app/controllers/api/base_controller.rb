@@ -14,16 +14,25 @@ class Api::BaseController < ApplicationController
   def api_client
     @api_client ||=
       ApiClient.find_by(
-        client_id: params[:client_id], client_secret: params[:client_secret]
+        client_id: params[:client_id],
+        client_secret: params[:client_secret]
       )
   end
   helper_method :api_client
 
   def require_current_user
     unless current_user
+      SystemLog.create(
+        context: 'info',
+        event: 'invalid_api_params',
+        message: 'Request for /api occurred with invalid params',
+        data: params
+      )
       return(
         render status: 403,
-               json: { error: 'User Auth Token must be present and valid' }
+               json: {
+                 error: 'User Auth Token must be present and valid'
+               }
       )
     end
   end
