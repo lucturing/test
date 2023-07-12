@@ -26,6 +26,7 @@ module ApiRoutes
         resources :transactions, only: %i[index]
         resource :account_webhook_enrollments, only: %i[create destroy]
         get '/in_app_provisioning/apple', to: 'in_app_provisioning#apple'
+        post '/in_app_provisioning/apple', to: 'in_app_provisioning#apple'
         post '/pusher/auth', to: 'pusher#auth'
       end
 
