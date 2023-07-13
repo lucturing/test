@@ -198,17 +198,20 @@ class User < ApplicationRecord
       find_by('lower(email) = ?', e.gsub(/\s/, ''))
     end
 
-    def open_account_owners
-      AccountOwnership
-        .joins(:account)
+    def open_account_owner
+      User
+        .joins(account_ownerships: :account)
         .where(
-          account: {
-            status: 'open',
-            close_requested_at: nil,
-            closed_at: nil,
-            interest_eligible: true
+          account_ownerships: {
+            accounts: {
+              status: 'open',
+              close_requested_at: nil,
+              closed_at: nil,
+              interest_eligible: true
+            }
           }
         )
+        .distinct(:id)
     end
 
     def open_account_owner_ids
