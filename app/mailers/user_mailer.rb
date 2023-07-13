@@ -66,7 +66,7 @@ class UserMailer < ApplicationMailer
     end
     mail(
       to: user.email,
-      from: 'Zeta <support@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Changes to our policies effective August 13th'
     )
   end
