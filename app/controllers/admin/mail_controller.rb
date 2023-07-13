@@ -287,6 +287,8 @@ class Admin::MailController < AdminController
               reset_password_token: rand(100_000..999_999)
             )
         )
+      elsif params[:t] == 'july_tos_update'
+        UserMailer.july_tos_mailer(user: User.new(email: 'test@test.com'))
       elsif params[:t] == 'profile_changed'
         UserMailer.profile_changed(
           user: user,

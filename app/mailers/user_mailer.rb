@@ -52,4 +52,22 @@ class UserMailer < ApplicationMailer
       subject: 'You asked to reset your password.'
     )
   end
+
+  def july_tos_mailer(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'tos-update-july-2023'
+    if user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'july_2023_tos_update'
+      )
+    end
+    mail(
+      to: user.email,
+      from: 'Zeta <support@askzeta.com>',
+      subject: 'Changes to our policies effective August 13th'
+    )
+  end
 end

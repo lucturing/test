@@ -1,0 +1,41 @@
+container
+  row
+    columns
+      img{style="width: 138px;" src="https://mcusercontent.com/f1f5300cbef2bc0c7ee8414cb/images/b3fe9e17-8d47-2cdb-2b7d-aa213ad9766c.png"}
+      spacer{size="16"}
+      spacer{size="16"}
+      h1.bold Updates to Zeta
+
+      spacer{size="16"}
+
+      p We're making several changes today to our agreements, interest rate, fee schedule, and VIP program that we wanted to outline below.
+      br
+
+      h3 Interest rate:
+      ul
+        li Effective August 13, 2023, Zeta’s interest rates are as follows: 2.43% APY applies to the entire balance for customers who qualify for VIP status. Interest rates may change after the account is opened. Fees may reduce earnings.
+        li We will no longer pay out interest for accounts that do not qualify for VIP status. However, we are expanding the qualifications for our VIP tier to allow more families to qualify.
+        li To learn about how to qualify for VIP status, <a href="https://www.askzeta.com/help/zeta-vip/what-is-zetas-vip-tier?from_search=121531811">see here</a>.
+      br
+      h3 VIP Tier:
+      ul
+        li Thanks to the feedback we have received on our VIP tier, we have chosen to expand the program so families without W2 income can also qualify.
+        li Effective August 13, 2023, in addition to our direct deposit options <a href="https://www.askzeta.com/help/zeta-vip/what-is-zetas-vip-tier?from_search=121531811">outlined here</a>, Zeta customers will be able to gain VIP status by maintaining a daily average balance of $5,000. You will need to meet either deposit requirement to qualify for VIP status.
+        li Your account is assessed for VIP status on a monthly basis. If your account meets the requirements of a VIP, you will earn 2.43% APY on your entire balance for that account starting the following month.
+        li Zeta reserves the right to remove an account’s VIP status for any reason.
+      br
+      h3 Fee schedule:
+      ul
+        li We have introduced a few new fees to accommodate the launch of our premium features and support our account operations. You can view a full list of fees at <a href="https://www.askzeta.com/fees">Zeta fees</a>.
+      br
+      h3 Agreements:
+      ul
+        li We have updated our Privacy Policy, Terms of Use, and Zeta-Piermont Account and Cardholder agreement. These updates aim to help clarify our existing policies and add support for the new features we are rolling out. You can access these agreements <a href="https://www.askzeta.com/legal">here</a>.
+      br
+      p If you have any questions about these changes, please don’t hesitate to reach out to your Concierge in-app.
+      br
+      p
+        | Thanks,
+        br
+        | Zeta Concierge
+      
