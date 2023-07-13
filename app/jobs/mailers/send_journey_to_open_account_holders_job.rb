@@ -3,10 +3,6 @@ module Mailers
     queue_as :low
 
     def perform(user_id: nil, journey_name:)
-      holidate = Date.current + 4.days
-      return false if holidate.on_weekend?
-      return false unless holidate.bank_holiday?
-
       if user_id
         user = User.find_by(id: user_id)
         return if user.blank?
