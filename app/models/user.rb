@@ -198,7 +198,7 @@ class User < ApplicationRecord
       find_by('lower(email) = ?', e.gsub(/\s/, ''))
     end
 
-    def open_account_owner
+    def open_account_owners
       User
         .joins(account_ownerships: :account)
         .where(
@@ -215,7 +215,7 @@ class User < ApplicationRecord
     end
 
     def open_account_owner_ids
-      open_account_owners.distinct(:id).pluck(:id)
+      open_account_owners.pluck(:id)
     end
   end
 
