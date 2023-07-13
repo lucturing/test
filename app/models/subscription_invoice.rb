@@ -53,6 +53,7 @@ class SubscriptionInvoice < ApplicationRecord
             presence: true
   validates :status, inclusion: { in: STATUSES }
   scope :unprocessed, -> { where(billing_completed_at: nil) }
+  scope :pending, -> { where(status: PENDING_KEY) }
 
   def completed?
     billing_completed_at.present?
