@@ -1,5 +1,5 @@
 class RecurringSchedule
-  attr_reader :obj
+  attr_reader :obj, :use_prior_business_day
 
   delegate :frequency,
            :day_one,
@@ -9,8 +9,9 @@ class RecurringSchedule
            :starts_on,
            to: :obj
 
-  def initialize(obj:)
+  def initialize(obj:, use_prior_business_day: false)
     @obj = obj
+    @use_prior_business_day = use_prior_business_day
   end
 
   def modifier
@@ -115,27 +116,33 @@ class RecurringSchedule
   end
 
   def next_date
-    if frequency == 'onetime'
-      date_one < Date.current ? nil : date_one
-    else
-      list[0]
-    end
+    d =
+      if frequency == 'onetime'
+        date_one < Date.current ? nil : date_one
+      else
+        list[0]
+      end
+    use_prior_business_day ? adjust_for_banking_days(d) : d
   end
 
   def date_after_next
-    if frequency == 'onetime'
-      date_one < Date.current ? nil : date_one
-    else
-      list[1]
-    end
+    d =
+      if frequency == 'onetime'
+        date_one < Date.current ? nil : date_one
+      else
+        list[1]
+      end
+    use_prior_business_day ? adjust_for_banking_days(d) : d
   end
 
   def date_after(date: Date.current)
-    if frequency == 'onetime'
-      date_one < date ? nil : date_one
-    else
-      list.find { |d| d > date }
-    end
+    d =
+      if frequency == 'onetime'
+        date_one < date ? nil : date_one
+      else
+        list.find { |d| d > date }
+      end
+    use_prior_business_day ? adjust_for_banking_days(d) : d
   end
 
   def list(limit: nil)
@@ -193,6 +200,16 @@ class RecurringSchedule
         end
       end
     end
-    dates.sort
+    if use_prior_business_day
+      dates.sort.map { |d| adjust_for_banking_days(d).to_date }
+    else
+      dates.sort
+    end
+  end
+
+  def adjust_for_banking_days(date)
+    d = date
+    d -= 1.day while d.on_weekend? || d.bank_holiday?
+    d
   end
 end

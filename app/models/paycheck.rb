@@ -107,7 +107,8 @@ class Paycheck < ApplicationRecord
           day_one: day_one,
           day_two: day_two,
           starts_on: starts_on
-        )
+        ),
+      use_prior_business_day: true
     )
   end
 
