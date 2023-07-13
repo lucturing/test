@@ -209,8 +209,6 @@ class User < ApplicationRecord
             interest_eligible: true
           }
         )
-        .distinct(:user_id)
-        .pluck(:user_id)
     end
 
     def open_account_owner_ids
