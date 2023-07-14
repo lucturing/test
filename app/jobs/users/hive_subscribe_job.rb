@@ -3,6 +3,7 @@ module Users
     queue_as :low
 
     def perform(id:, segments: ['all'])
+      return true if ENV['SERVER_ENV'] == 'preprod'
       user = User.find_by(id: id)
       return unless user
       subscriber = Hive::Subscriber.new(user: user)
