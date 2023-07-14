@@ -3,6 +3,7 @@ module Accounts
     queue_as :low
 
     def perform(id: nil, month: 1.month.ago.month, year: 1.month.ago.year)
+      return true if ENV['SERVER_ENV'] == 'preprod'
       if id
         mas = MonthlyAccountSnapshot.find_by(id: id)
         return if mas.interest_processed_at

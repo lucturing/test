@@ -3,6 +3,7 @@ module Transactions
     queue_as :low
 
     def perform(id:)
+      return true if ENV['SERVER_ENV'] == 'preprod'
       tx = Tran.find(id)
 
       if TpUpdater.new(tx: tx).process
