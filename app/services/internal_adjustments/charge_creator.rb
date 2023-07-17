@@ -75,6 +75,11 @@ module InternalAdjustments
         end
     end
 
+    def reason
+      return nil unless source.is_a?((SubscriptionInvoice))
+      source.subscription.code
+    end
+
     def ia
       @ia ||=
         InternalAdjustment.new(
@@ -85,6 +90,7 @@ module InternalAdjustments
           realized_amount_in_cents: chargable_amount,
           creator: creator,
           code: type_code,
+          reason: reason,
           idempotency_key: ikey
         )
     end

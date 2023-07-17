@@ -37,15 +37,18 @@ module Subscriptions
     end
 
     def billing_dates
-      RecurringSchedule.new(
-        obj:
-          OpenStruct.new(
-            frequency: subscription_plan.frequency,
-            day_one: first_billing_date.day,
-            month_one: first_billing_date.month,
-            starts_on: first_billing_date
-          )
-      ).list
+      RecurringSchedule
+        .new(
+          obj:
+            OpenStruct.new(
+              frequency: subscription_plan.frequency,
+              day_one: first_billing_date.day,
+              month_one: first_billing_date.month,
+              starts_on: first_billing_date
+            )
+        )
+        .list
+        .select { |d| d > Date.current }
     end
   end
 end
