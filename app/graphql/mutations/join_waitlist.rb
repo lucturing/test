@@ -70,8 +70,9 @@ module Mutations
             a.recurring_item_streams.active.paycheck_suggestions.exists?
           end
 
-        if current_user.is_cab? && has_suggestions
-          # immediately enable features for eligible CAB members
+        # immediately enable features for eligible CAB & VIP members
+        if has_suggestions &&
+             (current_user.is_cab? || member.accounts.any?(&:is_vip?))
           Features::Flipper.new(
             owner: member,
             feature: TeamFeature.find_by(name: TeamFeature::PAYCHECK_AUTOMATION)

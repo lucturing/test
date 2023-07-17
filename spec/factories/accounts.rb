@@ -144,6 +144,16 @@ FactoryBot.define do
       zeta_pay_eligible { true }
     end
 
+    trait :vip do
+      after(:create) do |a|
+        a.monthly_account_snapshots.create(
+          dd_payroll: true,
+          month: Date.today.month,
+          year: Date.today.year
+        )
+      end
+    end
+
     bank do
       Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
         unless b.persisted?

@@ -86,6 +86,44 @@ describe Mutations::JoinWaitlist do
           expect(team.reload.waitlists).to include waitlist
         end
 
+        context 'account has a paycheck suggestion' do
+          let!(:account) { create(:account, team: team) }
+          let!(:recurring_item_stream) do
+            create(:recurring_item_stream, source: account, flow: 'paycheck')
+          end
+
+          it 'does not enable the paycheck automation feature for the team' do
+            expect {
+              subject.resolve(list: 'automation_plus', team_id: team.id)
+            }.to_not change { team.reload.enabled_features.pluck(:name) }
+          end
+        end
+
+        context 'team contains VIP account(s)' do
+          let!(:account) { create(:account, :vip, team: team) }
+
+          context 'account on the team does not have a paycheck suggestion' do
+            it 'does not enable the paycheck automation feature for the team' do
+              expect {
+                subject.resolve(list: 'automation_plus', team_id: team.id)
+              }.to_not change { team.reload.enabled_features.pluck(:name) }
+            end
+          end
+
+          context 'account has a paycheck suggestion' do
+            let!(:recurring_item_stream) do
+              create(:recurring_item_stream, source: account, flow: 'paycheck')
+            end
+            it 'enables the paycheck automation feature for the team' do
+              expect do
+                subject.resolve(list: 'automation_plus', team_id: team.id)
+              end.to change { team.reload.enabled_features.pluck(:name) }
+                .from([])
+                .to([TeamFeature::PAYCHECK_AUTOMATION])
+            end
+          end
+        end
+
         context 'user is a CAB member' do
           let!(:user) { create(:user, is_cab: true) }
 
