@@ -53,6 +53,10 @@ class Subscription < ApplicationRecord
 
   delegate :yearly?, :monthly?, :code, to: :subscription_plan
 
+  def active?
+    status == ACTIVE_KEY
+  end
+
   def create_subscription_invoices
     Subscriptions::InvoiceCreator.new(subscription: self).process
   end

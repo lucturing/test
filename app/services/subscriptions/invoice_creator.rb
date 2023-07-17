@@ -7,6 +7,7 @@ module Subscriptions
              :amount_in_cents,
              :subscription_plan,
              :first_billing_date,
+             :active?,
              to: :subscription
 
     def initialize(subscription:)
@@ -14,6 +15,7 @@ module Subscriptions
     end
 
     def process
+      return nil unless active?
       existing =
         SubscriptionInvoice.find_by(
           subscription: subscription,
