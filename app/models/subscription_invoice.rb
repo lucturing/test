@@ -31,6 +31,7 @@ class SubscriptionInvoice < ApplicationRecord
   CANCELED_KEY = 'canceled'.freeze
   REFUNDED_KEY = 'refunded'.freeze
   PAST_DUE_KEY = 'past_due'.freeze
+  BILLING_ERROR_KEY = 'billing_error'.freeze
 
   STATUSES = [
     PENDING_KEY,

@@ -51,6 +51,8 @@ class Subscription < ApplicationRecord
 
   after_create :create_subscription_invoices
 
+  delegate :yearly?, :monthly?, to: :subscription_plan
+
   def create_subscription_invoices
     Subscriptions::InvoiceCreator.new(subscription: self).process
   end

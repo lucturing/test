@@ -22,66 +22,50 @@ module Namers
     delegate :credit?, to: :tx, allow_nil: true
 
     def name
-      if source.root_adjustment&.is_a?(InternalAdjustment)
-        return(
+      namer ? namer.name : fallback_name
+    end
+
+    def is_internal_adjustment?
+      provider == ::Transfer::BOOK_KEY &&
+        source.root_adjustment&.is_a?(InternalAdjustment)
+    end
+
+    def namer
+      return nil unless namer_class
+      @namer ||=
+        if is_internal_adjustment?
           Namers::Transfers::InternalAdjustment.new(transfer: source, tx: tx)
-            .name
-        )
-      end
-
-      namer =
-        case provider
-        when ::Transfer::ACH_KEY
-          Namers::Transfers::Ach
-        when ::Transfer::BOOK_KEY
-          Namers::Transfers::Book
-        when ::Transfer::CHECK_ISSUE_KEY
-          Namers::Transfers::CheckIssue
-        when ::Transfer::WIRE_KEY
-          Namers::Transfers::Wire
-        when ::Transfer::ZETA_ACH_KEY
-          Namers::Transfers::ZetaAch
-        when ::Transfer::ZETA_BOOK_KEY
-          Namers::Transfers::InternalBook
+        else
+          namer_class&.new(transfer: source, tx: tx)
         end
+    end
 
-      namer ? namer.new(transfer: source, tx: tx).name : fallback_name
+    def namer_class
+      case provider
+      when ::Transfer::ACH_KEY
+        Namers::Transfers::Ach
+      when ::Transfer::BOOK_KEY
+        Namers::Transfers::Book
+      when ::Transfer::CHECK_ISSUE_KEY
+        Namers::Transfers::CheckIssue
+      when ::Transfer::WIRE_KEY
+        Namers::Transfers::Wire
+      when ::Transfer::ZETA_ACH_KEY
+        Namers::Transfers::ZetaAch
+      when ::Transfer::ZETA_BOOK_KEY
+        Namers::Transfers::InternalBook
+      end
     end
 
     def predictive_name
-      if source.root_adjustment&.is_a?(InternalAdjustment)
-        return(
-          Namers::Transfers::InternalAdjustment.new(transfer: source, tx: tx)
-            .predictive_name
-        )
-      end
-
-      namer =
-        case provider
-        when ::Transfer::ACH_KEY
-          Namers::Transfers::Ach
-        when ::Transfer::BOOK_KEY
-          Namers::Transfers::Book
-        when ::Transfer::CHECK_ISSUE_KEY
-          Namers::Transfers::CheckIssue
-        when ::Transfer::WIRE_KEY
-          Namers::Transfers::Wire
-        when ::Transfer::ZETA_ACH_KEY
-          Namers::Transfers::ZetaAch
-        when ::Transfer::ZETA_BOOK_KEY
-          Namers::Transfers::InternalBook
-        end
-
-      if namer
-        namer.new(transfer: source, tx: tx).predictive_name
-      else
-        fallback_name
-      end
+      namer ? namer.predictive_name : fallback_name
     end
 
     def description
       return "Due #{source.due_date}" if source.is_a?(BillPayment)
-      return '' if root_adjustment
+
+      # transfer -> internal adjustment
+      return namer.description if is_internal_adjustment?
 
       creator_name = creator.first_name.possessive
       frequency =

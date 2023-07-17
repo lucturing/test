@@ -49,6 +49,8 @@ module InternalAdjustments
     def chargable_amount
       if type_code == Fee::FOREIGN_TRANSACTION_KEY
         (source.amount_in_cents * Fee::FEES[type_code]).ceil.abs
+      elsif source.is_a?(SubscriptionInvoice)
+        source.amount_in_cents
       else
         Fee::FEES[type_code] || 0
       end
@@ -66,6 +68,8 @@ module InternalAdjustments
           Fee::FOREIGN_TRANSACTION_KEY
         elsif source.is_a?(TaxFiling) && source.successful?
           Fee::PREMIUM_TAXES_FEE
+        elsif source.is_a?((SubscriptionInvoice))
+          Fee::SUBSCRIPTION_INVOICE_FEE_KEY
         else
           nil
         end

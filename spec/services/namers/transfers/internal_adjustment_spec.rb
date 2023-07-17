@@ -79,6 +79,14 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
         end
       end
 
+      context 'Premium fees' do
+        let(:code) { 'premium_fee' }
+
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Zeta+'
+        end
+      end
+
       context 'when we deposit funds' do
         let(:ia) do
           create(

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_07_05_212111) do
+ActiveRecord::Schema[7.0].define(version: 2023_07_17_195926) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -87,6 +87,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_05_212111) do
     t.string "access_level", default: "owner", null: false
     t.bigint "account_id"
     t.bigint "team_id"
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.index ["account_id", "team_id"], name: "index_account_teams_on_account_id_and_team_id", unique: true
     t.index ["account_id"], name: "index_account_teams_on_account_id"
     t.index ["team_id"], name: "index_account_teams_on_team_id"

@@ -4,6 +4,8 @@
 #
 #  id           :bigint           not null, primary key
 #  access_level :string           default("owner"), not null
+#  created_at   :datetime
+#  updated_at   :datetime
 #  account_id   :bigint
 #  team_id      :bigint
 #

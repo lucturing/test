@@ -98,6 +98,13 @@ RSpec.describe InternalAdjustments::ChargeCreator do
       # 2.75% of 100.00 is 2.75
       expect(subject.chargable_amount).to eq 275
     end
+
+    it 'returns the invoice amount if its for a subscription' do
+      allow(subject).to receive(:source).and_return SubscriptionInvoice.new(
+                                    amount_in_cents: 321
+                                  )
+      expect(subject.chargable_amount).to eq 321
+    end
   end
 
   describe '#type_code' do
@@ -111,6 +118,13 @@ RSpec.describe InternalAdjustments::ChargeCreator do
           source: build(:card_event, atm_network_fee_in_cents: 500)
         )
       expect(charger.type_code).to eq 'out_of_network_atm_fee'
+    end
+
+    context 'for subscriptions' do
+      let(:source) { SubscriptionInvoice.new(amount_in_cents: 321) }
+      it 'returns the subscription code' do
+        expect(subject.type_code).to eq 'premium_fee'
+      end
     end
 
     it 'returns foreign oon ATM when appropriate' do

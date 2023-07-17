@@ -34,4 +34,12 @@ class SubscriptionPlan < ApplicationRecord
       base
     end
   end
+
+  def yearly?
+    frequency == 'yearly'
+  end
+
+  def monthly?
+    frequency == 'monthly'
+  end
 end

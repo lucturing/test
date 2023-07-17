@@ -17,6 +17,9 @@ class Fee
   FOREIGN_TRANSACTION_KEY = 'foreign_transaction_fee_percent'
   FOREIGN_TRANSACTION_RETURN_KEY = "#{FOREIGN_TRANSACTION_KEY}_return"
 
+  SUBSCRIPTION_INVOICE_FEE_KEY = 'premium_fee'
+  SUBSCRIPTION_INVOICE_FEE_RETURN_KEY = 'premium_fee_return'
+
   FEES = {
     # Service FEes
     wire_fee: 2000,

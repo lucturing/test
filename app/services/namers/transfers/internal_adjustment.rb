@@ -53,10 +53,22 @@ module Namers
           'Foreign Transaction Fee Return'
         elsif code == Fee::PREMIUM_TAXES_FEE
           'Taxes+'
+        elsif code == Fee::SUBSCRIPTION_INVOICE_FEE_KEY
+          'Zeta+'
         elsif to_type == 'Account'
           'Zeta Deposit'
         else
           'Zeta Fee'
+        end
+      end
+
+      def description
+        if code == Fee::SUBSCRIPTION_INVOICE_FEE_KEY
+          t = source.subscription.billing_account.joint? ? 'joint' : 'personal'
+          f = source.subscription.yearly? ? 'yearly' : 'monthly'
+          "Zeta+ #{f} #{t} subscription fee"
+        else
+          ''
         end
       end
 
