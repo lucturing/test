@@ -9,6 +9,11 @@ module SubscriptionInvoices
     def process
       return if invoice.completed? || invoice.canceled?
 
+      if invoice.account.last_available_balance < invoice.amount_in_cents
+        mark_billing_failed
+        return
+      end
+
       if invoice.amount_in_cents.zero?
         mark_billing_complete
         return
