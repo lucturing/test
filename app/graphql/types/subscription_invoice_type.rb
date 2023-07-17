@@ -1,5 +1,5 @@
 module Types
-  class SubscriptionInvoice < BaseObject
+  class SubscriptionInvoiceType < BaseObject
     description 'An invoice for a subscription'
 
     field :id, ID, null: true
