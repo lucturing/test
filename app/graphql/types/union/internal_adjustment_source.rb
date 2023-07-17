@@ -4,7 +4,8 @@ class Types::Union::InternalAdjustmentSource < Types::Union::Base
                  Types::InternalAccountType,
                  Types::TransferType,
                  Types::CardEventType,
-                 Types::AdminReferralLogType
+                 Types::AdminReferralLogType,
+                 Types::SubscriptionInvoiceType
 
   def self.resolve_type(object, context)
     if object.is_a? Account
@@ -17,6 +18,8 @@ class Types::Union::InternalAdjustmentSource < Types::Union::Base
       Types::CardEventType
     elsif object.is_a? ReferralLog
       Types::AdminReferralLogType
+    elsif object.is_a? SubscriptionInvoice
+      Types::SubscriptionInvoiceType
     end
   end
 end
