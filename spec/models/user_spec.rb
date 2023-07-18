@@ -126,6 +126,23 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe '#zeta_pay_eligible?' do
+    context 'user does not have a zeta_pay_eligible account' do
+      it 'is false' do
+        expect(user.zeta_pay_eligible?).to be false
+      end
+    end
+
+    context 'user has a zeta_pay_eligible account' do
+      let!(:personal_account) do
+        create :account, :zeta_pay_eligible, :individual, owners: [user]
+      end
+
+      it 'is true' do
+        expect(user.zeta_pay_eligible?).to be true
+      end
+    end
+  end
   describe '#regenerate_two_factor_code' do
     let(:user) do
       create :user,
