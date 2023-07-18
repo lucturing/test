@@ -1,6 +1,6 @@
 module PaydayInstances
   class ProcessingQualifier
-    BUFFER_DAYS = 2
+    BUFFER_DAYS = 5
     attr_reader :tx, :errors
 
     def initialize(tx:)
