@@ -55,5 +55,10 @@ module Types
           String,
           null: true,
           description: 'The card expiration date in MMYY format'
+
+    field :add_to_wallet_enabled, Boolean, null: true
+    def add_to_wallet_enabled
+      @object.user.team_member?
+    end
   end
 end
