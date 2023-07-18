@@ -58,7 +58,7 @@ module Types
 
     field :add_to_wallet_enabled, Boolean, null: true
     def add_to_wallet_enabled
-      @object.user.team_member?
+      @object.user&.team_member?
     end
   end
 end
