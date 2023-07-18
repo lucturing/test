@@ -83,6 +83,8 @@ describe Resolvers::Teams do
           isVip
           members {
             firstName
+            zetaPayEligible
+            zetaPayAccountId
           }
           accounts {
             id
@@ -101,6 +103,10 @@ describe Resolvers::Teams do
 
     before { Features::Flipper.new(owner: team, feature: bills_feature).enable }
 
+    let!(:zetapay_account) do
+      create :account, :zeta_pay_eligible, :individual, owners: [user]
+    end
+
     it 'should return the expected response for a scheduled payment' do
       teams = response.data['teams']
       team1 = {
@@ -110,8 +116,16 @@ describe Resolvers::Teams do
         'groupType' => 'couple',
         'isVip' => false,
         'members' => [
-          { 'firstName' => user.first_name },
-          { 'firstName' => user.onboarding_partner.first_name }
+          {
+            'firstName' => user.first_name,
+            'zetaPayEligible' => true,
+            'zetaPayAccountId' => zetapay_account.id.to_s
+          },
+          {
+            'firstName' => user.onboarding_partner.first_name,
+            'zetaPayEligible' => false,
+            'zetaPayAccountId' => nil
+          }
         ],
         'bankClient' => 'fbo',
         'accounts' => [
@@ -133,7 +147,13 @@ describe Resolvers::Teams do
         'isVip' => false,
         'groupType' => 'couple',
         'bankClient' => 'miser',
-        'members' => [{ 'firstName' => user.first_name }],
+        'members' => [
+          {
+            'firstName' => user.first_name,
+            'zetaPayEligible' => true,
+            'zetaPayAccountId' => zetapay_account.id.to_s
+          }
+        ],
         'accounts' => [
           { 'id' => limited_team.accounts.first.id.to_s, 'physicalCards' => [] }
         ],
@@ -141,7 +161,28 @@ describe Resolvers::Teams do
         'waitlists' => []
       }
 
-      expect(teams).to match_array([team1, team2])
+      team3 = {
+        'id' => zetapay_account.team.id.to_s,
+        'name' => zetapay_account.team.name,
+        'featureLimited' => false,
+        'isVip' => false,
+        'groupType' => 'individual',
+        'bankClient' => 'fbo',
+        'members' => [
+          {
+            'firstName' => user.first_name,
+            'zetaPayEligible' => true,
+            'zetaPayAccountId' => zetapay_account.id.to_s
+          }
+        ],
+        'accounts' => [
+          { 'id' => zetapay_account.id.to_s, 'physicalCards' => [] }
+        ],
+        'features' => [],
+        'waitlists' => []
+      }
+
+      expect(teams).to match_array([team1, team2, team3])
     end
   end
 end

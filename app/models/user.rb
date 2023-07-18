@@ -240,6 +240,14 @@ class User < ApplicationRecord
     !kyc_application_denied_at?
   end
 
+  def zeta_pay_eligible?
+    accounts.open.zeta_pay_eligible.exists?
+  end
+
+  def zeta_pay_account
+    accounts.open.zeta_pay_eligible.first
+  end
+
   def fake_partner?
     email.include?('fake-partner') && email.include?('@askzeta.com')
   end

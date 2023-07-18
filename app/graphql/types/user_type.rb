@@ -163,6 +163,11 @@ module Types
           null: true,
           method: :can_apply_for_account?
     field :zeta_team_member, Boolean, null: true, method: :team_member?
+    field :zeta_pay_eligible, Boolean, null: true, method: :zeta_pay_eligible?
+    field :zeta_pay_account_id, ID, null: true
+    def zeta_pay_account_id
+      @object.zeta_pay_account&.id
+    end
 
     # TEMPORARY: This is a temporary field; remove once Subscriptions are fully implemented
     field :automation_plus_pricing,

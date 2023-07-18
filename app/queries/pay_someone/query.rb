@@ -1,6 +1,7 @@
 module PaySomeone
   class Query
     CONTEXT = 'paysomeone'
+    ZETA_PAY_CONTEXT = 'zeta_pay'
     BILL_CONTEXT = 'checkbook'
 
     attr_reader :user, :filter, :account
