@@ -50,7 +50,9 @@ class Admin::MailController < AdminController
                   recurring_item_stream:
                     OpenStruct.new(merchant_name: 'WALM PPD'),
                   name: 'Walmart'
-                )
+                ),
+              matching_trans_with_low_amount: Tran.none,
+              transaction_detection_range: 2.days.ago..2.days.from_now
             )
         )
       elsif params[:t] == 'payday_succeeded'

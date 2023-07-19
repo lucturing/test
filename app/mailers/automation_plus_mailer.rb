@@ -27,7 +27,7 @@ class AutomationPlusMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: "Your #{@paycheck.name} automation failed"
+      subject: 'Action Required: Update Your Paycheck Automation'
     )
   end
 
