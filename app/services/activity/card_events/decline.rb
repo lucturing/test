@@ -10,6 +10,7 @@ module Activity
                :decline_category,
                :denied?,
                :clean_name,
+               :merchant,
                to: :card_event
 
       def card_event
@@ -97,7 +98,7 @@ module Activity
         when :usage_limit_reached
           "Your purchase at #{clean_name} will put you over your #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit."
         when :blocked_merchant
-          "Your authorization at #{clean_name} was declined because your #{team_name} balance is too low. Tap here to make a deposit."
+          "Your card declined at #{clean_name} because your #{team_name} #{merchant&.mcc == Fraud::AccountMccRestrictionUpdater::GAS_STATION_CODE ? 'account balance is not sufficient for a self service pump authorization. Please prepay for gas inside the store instead.' : 'balance is too low. Tap here to make a deposit.'}"
         when :card_not_active
           "Tap here to activate your #{team_name} card ending in #{card.last_four} to use it at #{clean_name}."
         when :nsf

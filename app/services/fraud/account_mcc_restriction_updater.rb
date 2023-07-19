@@ -1,6 +1,7 @@
 module Fraud
   class AccountMccRestrictionUpdater
     GAS_STATION_CODE = '5542'
+    BALANCE_THRESHOLD = 125_00
 
     attr_reader :account
 
@@ -22,8 +23,7 @@ module Fraud
     end
 
     def restricted_mccs
-      if account.last_available_balance < 5000 &&
-           account.trans.where(direct_deposit: true).empty?
+      if account.last_available_balance < BALANCE_THRESHOLD && !account.is_vip?
         [GAS_STATION_CODE]
       else
         []

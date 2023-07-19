@@ -152,7 +152,18 @@ RSpec.describe Activity::CardEvents::Decline do
       )
       expect(
         subject.body
-      ).to eq "Your authorization at Amazon was declined because your Team #{account.team.name} balance is too low. Tap here to make a deposit."
+      ).to eq "Your card declined at Amazon because your Team #{account.team.name} balance is too low. Tap here to make a deposit."
+    end
+
+    it 'returns the expected body for blocked gas station merchant' do
+      merchant = create(:merchant, mcc: '5542')
+      card_event.update(
+        decline_reason: 'Denied By Card Controls: Blocked Merchant',
+        merchant: merchant
+      )
+      expect(
+        subject.body
+      ).to eq "Your card declined at Amazon because your Team #{account.team.name} account balance is not sufficient for a self service pump authorization. Please prepay for gas inside the store instead."
     end
     it 'returns the expected body for invalid cvv' do
       card_event.update(decline_reason: 'Invalid CVV')
@@ -230,7 +241,7 @@ RSpec.describe Activity::CardEvents::Decline do
         )
         expect(
           subject.body
-        ).to eq 'Your authorization at Amazon was declined because your Personal Account balance is too low. Tap here to make a deposit.'
+        ).to eq 'Your card declined at Amazon because your Personal Account balance is too low. Tap here to make a deposit.'
       end
     end
   end
