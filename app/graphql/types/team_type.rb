@@ -42,5 +42,7 @@ module Types
     def bank_client
       @object.accounts.pluck(:bank_client).first
     end
+
+    field :subscriptions, [Types::BillingSubscriptionType], null: true
   end
 end
