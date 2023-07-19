@@ -1,5 +1,5 @@
 class RecurringSchedule
-  attr_reader :obj, :use_prior_business_day
+  attr_reader :obj, :exclude_today, :use_prior_business_day
 
   delegate :frequency,
            :day_one,
@@ -9,8 +9,9 @@ class RecurringSchedule
            :starts_on,
            to: :obj
 
-  def initialize(obj:, use_prior_business_day: false)
+  def initialize(obj:, exclude_today: false, use_prior_business_day: false)
     @obj = obj
+    @exclude_today = exclude_today
     @use_prior_business_day = use_prior_business_day
   end
 
@@ -146,7 +147,9 @@ class RecurringSchedule
   end
 
   def list(limit: nil)
-    full_list(limit: limit).reject { |d| d < Date.current }.sort
+    full_list(limit: limit)
+      .reject { |d| exclude_today ? d <= Date.current : d < Date.current }
+      .sort
   end
 
   def full_list(limit: nil)

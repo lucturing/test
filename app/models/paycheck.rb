@@ -108,6 +108,7 @@ class Paycheck < ApplicationRecord
           day_two: day_two,
           starts_on: starts_on
         ),
+      exclude_today: true,
       use_prior_business_day: true
     )
   end
