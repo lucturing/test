@@ -72,4 +72,23 @@ RSpec::Matchers.define :be_a_valid_uuid do
   description { 'a valid v4 UUID' }
 end
 
+RSpec::Matchers.define :contain_link do |expected|
+  match do |nokogiri_structure|
+    nokogiri_structure
+      .search('a')
+      .any? do |link|
+        link.attributes['href'].value.ends_with?(expected[:path]) &&
+          link.attributes['title'].value.match?(expected[:title])
+      end
+  end
+
+  failure_message do
+    "expected Nokogiri.HTML instance to contain a link with href ending in '#{expected[:path]}' and title '#{expected[:title]}'."
+  end
+
+  description do
+    "a link with href ending in #{expected[:path]} and title #{expected[:title]}"
+  end
+end
+
 RSpec::Matchers.alias_matcher :a_valid_uuid, :be_a_valid_uuid

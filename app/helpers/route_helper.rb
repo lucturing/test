@@ -55,6 +55,10 @@ module RouteHelper
     to_url "transfers?id=#{obj.id}"
   end
 
+  def update_address_url
+    to_url 'update_address'
+  end
+  
   def show_paycheck_automation_url(obj)
     to_url "payday?id=#{obj.id}"
   end

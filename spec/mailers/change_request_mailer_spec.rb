@@ -16,6 +16,10 @@ RSpec.describe ChangeRequestMailer, type: :mailer do
       body = Nokogiri.HTML(mail.body.encoded)
       paragraphs = body.search('p').to_a.join("\n")
 
+      expect(body).to contain_link(
+        { path: '/update_address', title: 'Profile settings' }
+      )
+
       expect(paragraphs).to eq <<~BODY.chomp
         Hi #{user.first_name},
         For us to update your address, we will need to verify it. You can upload the documentation needed from your profile settings in the Zeta app. If you have any questions, feel free to message your Concierge in the app.

@@ -59,7 +59,7 @@ class ChangeRequestMailer < ApplicationMailer
     end
 
     @user = request.user
-    @cta_url = overview_url
+    @cta_url = update_address_url
 
     mail(
       to: request.user.email,
