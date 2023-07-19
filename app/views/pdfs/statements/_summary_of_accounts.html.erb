@@ -19,6 +19,12 @@
           <% end %>
           <br />
           <span><%= cents_to_dollars_string(@midmonth ? @account.last_current_balance : balance_calc.ending_current_balance_in_cents)%></span>
+          <br />
+          <% if @account.last_month_apy_string.present? %>
+            <strong>APY</strong>
+            <br />
+            <span><%= @account.last_month_apy_string %>%</span>
+          <% end %>
         </p>
       </td>
     </tr>
