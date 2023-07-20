@@ -729,7 +729,8 @@ RSpec.describe Transfers::Creator do
               :counterparty,
               creator: user,
               risk_score: 'high',
-              nickname: "Dave's"
+              nickname: "Dave's",
+              plaid_institution_id: 'ins_1'
             )
           end
 
@@ -745,6 +746,20 @@ RSpec.describe Transfers::Creator do
                        "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %-d')}. Please contact your Concierge for more information."
                    }
                  ]
+            end
+
+            context 'when its from a microdeposit counterparty' do
+              it 'returns an error' do
+                counterparty.update(plaid_institution_id: nil)
+                expect { subject.create }.to_not change(Transfer, :count)
+                expect(subject.errors).to eq [
+                     {
+                       field: 'amount_in_cents',
+                       error:
+                         'Linked account is not fully supported by the Plaid network. To transfer into Zeta, log in to the other institution to create the transfer.'
+                     }
+                   ]
+              end
             end
 
             context 'when theres another transfer scheduled too closely' do

@@ -72,6 +72,16 @@ module TransferrableValidations
   def validate_counterparty_risk_limitations
     return unless requires_high_risk_limitations?
 
+    # stop microdeposit counterparty ach_pulls
+    if from.plaid_institution_id.nil?
+      @errors << {
+        field: 'amount_in_cents',
+        error:
+          'Linked account is not fully supported by the Plaid network. To transfer into Zeta, log in to the other institution to create the transfer.'
+      }
+      return
+    end
+
     # if this transfer exceeds the risk level limit (separate from account level limits)
     # then stop the transfer.
     if amount_in_cents > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
@@ -80,6 +90,7 @@ module TransferrableValidations
         error:
           "This transfer will exceed your limit on #{limit_check_date.strftime('%B %-d')}. Please contact your Concierge for more information."
       }
+      return
     end
 
     back_date =

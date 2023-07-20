@@ -101,6 +101,19 @@ module Transfers
           unless counterparty.high_risk? && transfer.from_type == 'Counterparty'
             return
           end
+
+          # ACH pulls are disallowed for microdeposit counterparties
+          if counterparty.plaid_institution_id.nil?
+            cancel!(
+              msg:
+                'Linked account is not fully supported by the Plaid network. To transfer into Zeta log in to the other institution to create the transfer.',
+              cancelation_code: Transfer::PLAID_VERIF_UNKNOWN_FAILED
+            )
+            raise Transfers::ProcessingError.new(
+                    Transfer::PLAID_VERIF_UNKNOWN_FAILED
+                  )
+          end
+
           if transfer.amount_in_cents > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
             cancel!(
               msg: 'This transfer will exceed your limit.',

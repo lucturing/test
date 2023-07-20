@@ -148,8 +148,25 @@ RSpec.describe Transfers::Handlers::Ach do
 
   describe '#validate_high_risk_counterparty' do
     before do
-      cp.update(risk_score: Counterparty::HIGH_RISK_SCORE)
+      cp.update(
+        risk_score: Counterparty::HIGH_RISK_SCORE,
+        plaid_institution_id: 'abc_123'
+      )
       xfer.update(from: cp, to: account)
+    end
+
+    it 'cancels the transfer if the counterparty is the from and high risk and microdeposits' do
+      xfer.from.update(plaid_institution_id: nil)
+
+      expect { subject.validate_high_risk_counterparty }.to raise_error(
+        Transfers::ProcessingError,
+        Transfer::PLAID_VERIF_UNKNOWN_FAILED
+      )
+      expect(
+        xfer.reload.error_message
+      ).to eq 'Linked account is not fully supported by the Plaid network. To transfer into Zeta log in to the other institution to create the transfer.'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
     end
 
     context 'based on amount' do
