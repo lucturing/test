@@ -134,13 +134,20 @@ class CardEvent < ApplicationRecord
   end
 
   def notifiable?
-    decline_reason&.downcase.in?(NOTIFIABLE_DECLINE_REASONS.keys)
+    NOTIFIABLE_DECLINE_REASONS
+      .keys
+      .select { |k| decline_reason.downcase.include?(k) }
+      .present?
   end
 
   def decline_category
     return nil if decline_reason.blank?
-
-    NOTIFIABLE_DECLINE_REASONS[decline_reason.downcase] || :other
+    key =
+      NOTIFIABLE_DECLINE_REASONS
+        .keys
+        .select { |k| decline_reason.downcase.include?(k) }
+        .first
+    key ? NOTIFIABLE_DECLINE_REASONS[key] : :other
   end
 
   def is_foreign_out_of_network_atm?
