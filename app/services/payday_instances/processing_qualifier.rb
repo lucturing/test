@@ -16,18 +16,12 @@ module PaydayInstances
 
     def matching_instances
       return @matching_instances if @matching_instances
-      unless tx.recurring_item_stream &&
-               tx.recurring_item_stream&.paychecks&.active&.any?
-        return []
-      end
+      return [] unless matching_paychecks.any?
 
       @matching_instances, nsf_instances =
         PaydayInstance
           .unprocessed
-          .where(
-            process_on: processable_range,
-            paycheck: tx.recurring_item_stream.paychecks.active
-          )
+          .where(process_on: processable_range, paycheck: matching_paychecks)
           .partition do |instance|
             tx.amount_in_cents >= instance.amount_in_cents
           end
@@ -40,6 +34,23 @@ module PaydayInstances
         end
       end
       @matching_instances
+    end
+
+    private
+
+    def matching_item_streams
+      if tx.recurring_item_stream
+        RecurringItemStream.where(id: tx.recurring_item_stream.id)
+      else
+        RecurringItemStream
+          .where(source: tx.account)
+          .where('lower(merchant_name) = ?', tx.name.downcase)
+      end
+    end
+
+    def matching_paychecks
+      @matching_paychecks ||=
+        Paycheck.where(recurring_item_stream: matching_item_streams).active
     end
   end
 end

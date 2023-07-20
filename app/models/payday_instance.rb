@@ -70,7 +70,11 @@ class PaydayInstance < ApplicationRecord
   end
 
   def process(async: true, tx: nil)
-    update(tran: tx) if tx
+    if tx
+      update(tran: tx)
+      tx.update(recurring_item_stream_id: paycheck.recurring_item_stream_id)
+    end
+
     if async
       PaydayInstances::ProcessorJob.perform_later(id: id)
     else

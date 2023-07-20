@@ -2,8 +2,14 @@ require 'rails_helper'
 
 RSpec.describe PaydayInstances::ProcessingQualifier do
   let(:account) { create(:account, :with_limits) }
+  let(:name) { 'My Paycheck' }
   let(:ris) do
-    create(:recurring_item_stream, flow: 'paycheck', source: account)
+    create(
+      :recurring_item_stream,
+      flow: 'paycheck',
+      source: account,
+      merchant_name: name
+    )
   end
   let(:user) { account.users.first }
   let(:paycheck) do
@@ -31,7 +37,9 @@ RSpec.describe PaydayInstances::ProcessingQualifier do
       occurred_at: Date.today,
       amount_in_cents: 1200_00,
       direct_deposit: true,
-      recurring_item_stream: ris
+      recurring_item_stream: ris,
+      account: account,
+      name: name
     )
   end
   subject { described_class.new(tx: tx) }
@@ -39,7 +47,7 @@ RSpec.describe PaydayInstances::ProcessingQualifier do
   describe '#processable_range' do
     it 'returns the expected range' do
       expect(subject.processable_range).to eq(
-        2.days.ago.to_date..2.days.from_now.to_date
+        5.days.ago.to_date..5.days.from_now.to_date
       )
     end
   end
@@ -59,8 +67,15 @@ RSpec.describe PaydayInstances::ProcessingQualifier do
       end
     end
 
+    context 'when one instance matches and the tx isnt associated to the RIS' do
+      it 'returns the singular matching payday instance if found' do
+        tx.update(recurring_item_stream: nil)
+        expect(subject.matching_instances).to eq [payday_instance]
+      end
+    end
+
     context 'when none match' do
-      before { payday_instance.update(process_on: 3.days.ago) }
+      before { payday_instance.update(process_on: 6.days.ago) }
 
       it 'returns an empty array' do
         expect(subject.matching_instances).to eq []
