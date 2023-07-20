@@ -134,6 +134,7 @@ class CardEvent < ApplicationRecord
   end
 
   def notifiable?
+    return false unless decline_reason.present?
     NOTIFIABLE_DECLINE_REASONS
       .keys
       .select { |k| decline_reason.downcase.include?(k) }
