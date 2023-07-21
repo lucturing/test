@@ -81,7 +81,7 @@ module Transactions
 
     def process_payday_rules
       transactions
-        .select(&:direct_deposit)
+        .select(&:credit?)
         .map do |deposit|
           PaydayInstances::ProcessingQualifier
             .new(tx: deposit.reload)
