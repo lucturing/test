@@ -38,24 +38,26 @@ RSpec.describe RecurringItemStreams::Paychecks do
       end
 
       it 'returns a paycheck item' do
-        expect(subject.items).to eq(
-          [
-            OpenStruct.new(
-              flow: 'paycheck',
-              last_date: tx2.occurred_at.to_date,
-              last_amount_in_cents: tx2.amount_in_cents,
-              merchant_name: 'Gusto Payroll',
-              status: 'ACTIVE',
-              first_date: tx1.occurred_at.to_date,
-              description: tx2.description,
-              category: 'paycheck',
-              is_active: true,
-              average_amount_in_cents: 75_000,
-              transaction_ids: [tx1.id, tx2.id],
-              frequency: 'monthly'
-            )
-          ]
-        )
+        Timecop.freeze('2023-04-01') do
+          expect(subject.items).to eq(
+            [
+              OpenStruct.new(
+                flow: 'paycheck',
+                last_date: tx2.occurred_at.to_date,
+                last_amount_in_cents: tx2.amount_in_cents,
+                merchant_name: 'Gusto Payroll',
+                status: 'ACTIVE',
+                first_date: tx1.occurred_at.to_date,
+                description: tx2.description,
+                category: 'paycheck',
+                is_active: true,
+                average_amount_in_cents: 75_000,
+                transaction_ids: [tx1.id, tx2.id],
+                frequency: 'monthly'
+              )
+            ]
+          )
+        end
       end
     end
   end
@@ -68,7 +70,7 @@ RSpec.describe RecurringItemStreams::Paychecks do
         direct_deposit: true,
         amount_in_cents: 50_000,
         name: 'Gusto Payroll',
-        occurred_at: '2023-03-01',
+        occurred_at: Date.today.beginning_of_month,
         category: category
       )
     end

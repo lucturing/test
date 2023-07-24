@@ -72,7 +72,7 @@ describe Mutations::ProcessPaydayInstance do
           skip_notifications: true,
           manual_processor: user,
           idempotency_key:
-            "payday_reprocessing_#{payday_instance.id}_#{Time.current.strftime('%Y%m%d%H%M')}"
+            "payday_reprocessing_#{payday_instance.id}_#{Time.current.strftime('%Y%m%d%H')}"
         )
         .and_call_original
       expect(subject.resolve(id: payday_instance.id)).to eq OpenStruct.new(

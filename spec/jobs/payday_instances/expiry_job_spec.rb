@@ -20,7 +20,7 @@ RSpec.describe PaydayInstances::ExpiryJob, type: :job do
 
   context 'without an id provided' do
     it 'enqueues a job for each ready to expire instance' do
-      payday_instance.update(process_on: 3.days.ago)
+      payday_instance.update(process_on: 6.days.ago)
       expect(PaydayInstances::ExpiryJob).to receive(:perform_later).with(
         id: payday_instance.id
       )
