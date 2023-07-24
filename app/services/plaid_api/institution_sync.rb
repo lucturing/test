@@ -33,7 +33,14 @@ module PlaidApi
     def fetch(count, offset)
       request =
         Plaid::InstitutionsGetRequest.new(
-          { count: count, offset: offset, country_codes: ['US'] }
+          {
+            count: count,
+            offset: offset,
+            country_codes: ['US'],
+            options: {
+              include_optional_metadata: true
+            }
+          }
         )
       response = client.institutions_get(request)
     rescue Faraday::ConnectionFailed, Faraday::SSLError
