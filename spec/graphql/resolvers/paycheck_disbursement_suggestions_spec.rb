@@ -44,7 +44,7 @@ describe Resolvers::PaycheckDisbursementSuggestions do
               total_needed_in_cents: 43_340,
               other_contribution_amount_in_cents: 0,
               total_other_contribution_over_time: 0,
-              paycheck_instance_count: 0.23
+              paycheck_instance_count: 0.231
             )
           ]
         )

@@ -9,8 +9,8 @@ container
         - if @insufficient_tx_detected
           ' your #{@stream_name} paycheck was not enough to process your automation.
         - else
-          ' we didn't detect a #{@stream_name} paycheck for at least #{cents_to_dollars_string(@payday_instance.amount_in_cents)} 
-          ' between #{@stream_range.first.to_fs(:month_and_day)} and #{@stream_range.last.to_fs(:month_and_day)}. 
+          ' we didn't detect a #{@stream_name} paycheck for at least #{cents_to_dollars_string(@payday_instance.amount_in_cents)}
+          ' between #{@stream_range.first.to_fs(:month_and_day)} and #{@stream_range.last.to_fs(:month_and_day)}.
         ' You can process it manually by clicking the link below.
 
       p Did something change with your paycheck info? No worries, tap below to update your paycheck Automation, so we can smoothly process the automation on your next payday.

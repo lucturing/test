@@ -44,16 +44,19 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
     end
 
     it 'renders the headers' do
-      expect(subject.subject).to eq('Your Margie Moo automation failed')
+      expect(subject.subject).to eq(
+        'Action Required: Update Your Paycheck Automation'
+      )
       expect(subject.to).to eq([user.email])
       expect(subject.from).to eq(['concierge@askzeta.com'])
     end
 
     it 'renders the copy' do
       expected = <<~BODY.chomp
-      Hi #{user.first_name},
-      Your May 24th Margie Moo automation didn't process because we didn't detect a Gusto paycheck for at least $1,250.00 between May 22nd and May 26th. We'll keep trying to process your automation for two more days.
-      Need help or have questions? Reply to this email or message your Concierge in-app.
+      Hey #{user.first_name},
+      Your Margie Moo automation expired because we didn't detect a Gusto paycheck for at least $1,250.00 between May 19th and May 29th. You can process it manually by clicking the link below.
+      Did something change with your paycheck info? No worries, tap below to update your paycheck Automation, so we can smoothly process the automation on your next payday.
+      Need a hand setting up your Paycheck Automation? Message your Zeta Concierge in app.
       Cheers,
       Zeta Concierge
       BODY
@@ -75,9 +78,10 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
 
       it 'renders the copy' do
         expected = <<~BODY.chomp
-          Hi #{user.first_name},
-          Your May 24th Margie Moo automation didn't process because your Gusto paycheck was not enough to process your automation. We'll keep trying to process your automation for two more days.
-          Need help or have questions? Reply to this email or message your Concierge in-app.
+          Hey #{user.first_name},
+          Your Margie Moo automation expired because your Gusto paycheck was not enough to process your automation. You can process it manually by clicking the link below.
+          Did something change with your paycheck info? No worries, tap below to update your paycheck Automation, so we can smoothly process the automation on your next payday.
+          Need a hand setting up your Paycheck Automation? Message your Zeta Concierge in app.
           Cheers,
           Zeta Concierge
         BODY
@@ -88,7 +92,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
 
     it 'renders the cta' do
       expect(
-        body.search('a').find { |a| a.inner_text.strip == 'View Automation' }[
+        body.search('a').find { |a| a.inner_text.strip == 'Update Automation' }[
           'href'
         ]
       ).to end_with("payday?id=#{payday_instance.id}")

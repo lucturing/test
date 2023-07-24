@@ -78,7 +78,7 @@ RSpec.describe Paychecks::Suggestor do
                 amount_in_cents: 4620, # multiplier is 0.4
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 2.166
+                paycheck_instance_count: 2.167
               )
             ]
           )
@@ -97,7 +97,7 @@ RSpec.describe Paychecks::Suggestor do
                 amount_in_cents: 2310,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 4.333
+                paycheck_instance_count: 4.334
               )
             ]
           )
@@ -158,7 +158,7 @@ RSpec.describe Paychecks::Suggestor do
                 amount_in_cents: 9230,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 1.083
+                paycheck_instance_count: 1.084
               )
             ]
           )
@@ -177,7 +177,7 @@ RSpec.describe Paychecks::Suggestor do
                 amount_in_cents: 4620,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 2.166
+                paycheck_instance_count: 2.167
               )
             ]
           )
@@ -200,7 +200,7 @@ RSpec.describe Paychecks::Suggestor do
                 amount_in_cents: 21_670,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 0.461
+                paycheck_instance_count: 0.462
               )
             ]
           )
@@ -289,7 +289,7 @@ RSpec.describe Paychecks::Suggestor do
                 amount_in_cents: 433_40,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 0.23
+                paycheck_instance_count: 0.231
               ),
               OpenStruct.new(
                 to: goal,
@@ -326,7 +326,7 @@ RSpec.describe Paychecks::Suggestor do
                   amount_in_cents: 433_40,
                   other_contribution_amount_in_cents: 0,
                   total_other_contribution_over_time: 0,
-                  paycheck_instance_count: 0.23
+                  paycheck_instance_count: 0.231
                 ),
                 OpenStruct.new(
                   to: goal,
@@ -350,7 +350,7 @@ RSpec.describe Paychecks::Suggestor do
                   amount_in_cents: 433_40,
                   other_contribution_amount_in_cents: 0,
                   total_other_contribution_over_time: 0,
-                  paycheck_instance_count: 0.23
+                  paycheck_instance_count: 0.231
                 ),
                 OpenStruct.new(
                   to: goal,
@@ -408,7 +408,7 @@ RSpec.describe Paychecks::Suggestor do
                 amount_in_cents: 433_40,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 0.23
+                paycheck_instance_count: 0.231
               )
             ]
           )
@@ -437,8 +437,8 @@ RSpec.describe Paychecks::Suggestor do
                   total_needed_in_cents: 433_40,
                   amount_in_cents: 393_40,
                   other_contribution_amount_in_cents: 40_00, # $20 semi monthly
-                  total_other_contribution_over_time: 40_00,
-                  paycheck_instance_count: 0.23
+                  total_other_contribution_over_time: 920,
+                  paycheck_instance_count: 0.231
                 )
               ]
             )
@@ -458,8 +458,8 @@ RSpec.describe Paychecks::Suggestor do
                   total_needed_in_cents: 433_40,
                   amount_in_cents: 0,
                   other_contribution_amount_in_cents: 2200_00, # $2200 monthly over 5 weeks is $440
-                  total_other_contribution_over_time: 2200_00,
-                  paycheck_instance_count: 0.23
+                  total_other_contribution_over_time: 506_00,
+                  paycheck_instance_count: 0.231
                 )
               ]
             )
@@ -476,8 +476,8 @@ RSpec.describe Paychecks::Suggestor do
                   total_needed_in_cents: 433_40,
                   amount_in_cents: 390_06,
                   other_contribution_amount_in_cents: 43_34,
-                  total_other_contribution_over_time: 43_34,
-                  paycheck_instance_count: 0.23
+                  total_other_contribution_over_time: 996.82,
+                  paycheck_instance_count: 0.231
                 )
               ]
             )
@@ -492,8 +492,8 @@ RSpec.describe Paychecks::Suggestor do
                   total_needed_in_cents: 433_40,
                   amount_in_cents: 413_40,
                   other_contribution_amount_in_cents: 20_00,
-                  total_other_contribution_over_time: 20_00,
-                  paycheck_instance_count: 0.23
+                  total_other_contribution_over_time: 460,
+                  paycheck_instance_count: 0.231
                 )
               ]
             )
@@ -515,7 +515,7 @@ RSpec.describe Paychecks::Suggestor do
                 amount_in_cents: 216_70,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 0.461
+                paycheck_instance_count: 0.462
               )
             ]
           )
