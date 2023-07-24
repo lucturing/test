@@ -40,24 +40,26 @@ RSpec.describe RecurringItemStreams::Bills do
       end
 
       it 'returns a bill item' do
-        expect(subject.items).to eq(
-          [
-            OpenStruct.new(
-              flow: 'bill',
-              last_date: tx2.occurred_at.to_date,
-              last_amount_in_cents: tx2.amount_in_cents.abs,
-              merchant_name: 'Dominion Power',
-              status: 'ACTIVE',
-              first_date: tx1.occurred_at.to_date,
-              description: tx2.description,
-              category: category.name,
-              is_active: true,
-              average_amount_in_cents: 252_20,
-              transaction_ids: [tx1.id, tx2.id],
-              frequency: 'MONTHLY'
-            )
-          ]
-        )
+        Timecop.freeze('2023-04-01') do
+          expect(subject.items).to eq(
+            [
+              OpenStruct.new(
+                flow: 'bill',
+                last_date: tx2.occurred_at.to_date,
+                last_amount_in_cents: tx2.amount_in_cents.abs,
+                merchant_name: 'Dominion Power',
+                status: 'ACTIVE',
+                first_date: tx1.occurred_at.to_date,
+                description: tx2.description,
+                category: category.name,
+                is_active: true,
+                average_amount_in_cents: 252_20,
+                transaction_ids: [tx1.id, tx2.id],
+                frequency: 'MONTHLY'
+              )
+            ]
+          )
+        end
       end
     end
   end
