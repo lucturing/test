@@ -8,6 +8,9 @@ RSpec.describe PaySomeone::Query do
   let!(:other_account) do
     create(:account, owners: [user, user.onboarding_partner])
   end
+  let!(:individual_account) do
+    create(:account, :individual, owners: [user.onboarding_partner])
+  end
   let(:filter) { 'upcoming' }
 
   subject { described_class.new(user: user, filter: filter, account: account) }
@@ -51,6 +54,20 @@ RSpec.describe PaySomeone::Query do
         ).reload
       end
 
+      let!(:zpay_xfer) do
+        create(
+          :transfer,
+          from: account,
+          account: account,
+          to: individual_account,
+          creator: user,
+          process_on: Date.current,
+          amount_in_cents: 20_00,
+          status: 'hold',
+          context: PaySomeone::Query::ZETA_PAY_CONTEXT
+        ).reload
+      end
+
       let!(:old_xfer) do
         create(
           :transfer,
@@ -71,6 +88,21 @@ RSpec.describe PaySomeone::Query do
       context 'upcoming' do
         it 'returns the upcoming results of the pay someone query' do
           expect(subject.results).to match_array [xfer]
+        end
+
+        context 'with zeta pay' do
+          subject do
+            described_class.new(
+              user: user,
+              filter: 'upcoming',
+              account: account,
+              include_zeta_pay: true
+            )
+          end
+
+          it 'returns the upcoming results of the pay someone query' do
+            expect(subject.results).to match_array [xfer, zpay_xfer]
+          end
         end
       end
 

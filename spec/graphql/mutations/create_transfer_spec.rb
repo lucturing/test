@@ -23,7 +23,8 @@ describe Mutations::CreateTransfer do
       notes: 'Hello darkness my old friend',
       memo: 'imagine that',
       original_transfer_id: nil,
-      include_full_available_account_balance: true
+      include_full_available_account_balance: true,
+      zeta_payee_id: nil
     }
   end
 

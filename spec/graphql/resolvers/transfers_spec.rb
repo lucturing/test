@@ -16,7 +16,8 @@ describe Resolvers::Transfers do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      source: bill.bill_payments.first
+      source: bill.bill_payments.first,
+      zeta_payee_id: account.users.last.id
     )
   end
   let!(:book_xfer) do
@@ -59,6 +60,13 @@ describe Resolvers::Transfers do
             creator {
               ... on User {
                 id
+              }
+            }
+            zetaPayee {
+              name
+              id
+              avatar {
+                url
               }
             }
             from {
@@ -119,6 +127,11 @@ describe Resolvers::Transfers do
               'eligibleForRetry' => false,
               'billPayment' => {
                 'id' => xfer.source_id.to_s
+              },
+              'zetaPayee' => {
+                'name' => account.users.last.name,
+                'id' => account.users.last.id.to_s,
+                'avatar' => nil
               }
             },
             {
@@ -136,7 +149,8 @@ describe Resolvers::Transfers do
               'frequency' => 'onetime',
               'amountInCents' => book_xfer.amount_in_cents,
               'eligibleForRetry' => false,
-              'billPayment' => nil
+              'billPayment' => nil,
+              'zetaPayee' => nil
             }
           ]
         )
