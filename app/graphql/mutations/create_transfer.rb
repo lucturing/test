@@ -80,6 +80,10 @@ module Mutations
              ID,
              required: false,
              description: 'Idempotency key'
+    argument :zeta_payee_id,
+             ID,
+             required: false,
+             description: 'Recipient User ID for Zeta Pay transfers'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -100,7 +104,8 @@ module Mutations
       memo: nil,
       original_transfer_id: nil,
       include_full_available_account_balance: false,
-      idempotency_key: nil
+      idempotency_key: nil,
+      zeta_payee_id: nil
     )
       unless current_user
         return(
@@ -126,7 +131,8 @@ module Mutations
         service: service,
         original_transfer_id: original_transfer_id,
         include_full_available_account_balance:
-          include_full_available_account_balance
+          include_full_available_account_balance,
+        zeta_payee_id: zeta_payee_id
       }
 
       if idempotency_key.present?

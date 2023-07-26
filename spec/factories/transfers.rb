@@ -55,6 +55,7 @@
 #  source_ownership_overrider_id          :integer
 #  to_id                                  :integer          not null
 #  tp_id                                  :string
+#  zeta_payee_id                          :integer
 #
 # Indexes
 #

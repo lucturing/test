@@ -431,6 +431,55 @@ RSpec.describe Transfers::Creator do
     end
   end
 
+  describe '#validate_recipient' do
+    context 'context is zeta_pay and zeta_payee_id is a valid user ID' do
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: to.id,
+          to_type: to.class.to_s,
+          context: 'zeta_pay',
+          amount_in_cents: 10_000,
+          process_on: Date.today.iso8601,
+          notes: 'This is for my conscience',
+          zeta_payee_id: partner.id
+        }
+      end
+
+      it 'doesnt append errors' do
+        subject.validate_recipient
+        expect(subject.errors).to eq []
+      end
+    end
+
+    context 'context is zeta_pay and zeta_payee_id is blank' do
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: to.id,
+          to_type: to.class.to_s,
+          context: 'zeta_pay',
+          amount_in_cents: 10_000,
+          process_on: Date.today.iso8601,
+          notes: 'This is for my conscience'
+        }
+      end
+
+      it 'appends errors' do
+        subject.validate_recipient
+        expect(subject.errors).to eq [
+             {
+               field: 'zeta_payee_id',
+               error:
+                 'Must specify a recipient when sending a Zeta Pay transfer.'
+             }
+           ]
+      end
+    end
+  end
+
   describe '#create' do
     it 'validates the necessary things' do
       expect(subject).to receive(:validate_from)

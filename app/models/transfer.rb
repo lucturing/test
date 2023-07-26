@@ -55,6 +55,7 @@
 #  source_ownership_overrider_id          :integer
 #  to_id                                  :integer          not null
 #  tp_id                                  :string
+#  zeta_payee_id                          :integer
 #
 # Indexes
 #
@@ -153,6 +154,7 @@ class Transfer < ApplicationRecord
              foreign_key: :approved_by_id,
              class_name: 'Admin'
   belongs_to :original_transfer, optional: true, class_name: 'Transfer'
+  belongs_to :zeta_payee, optional: true, class_name: 'User'
 
   has_many :trans
   has_many :risk_datum, as: :source

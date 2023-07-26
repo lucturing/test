@@ -4,12 +4,18 @@ module PaySomeone
     ZETA_PAY_CONTEXT = 'zeta_pay'
     BILL_CONTEXT = 'checkbook'
 
-    attr_reader :user, :filter, :account
+    attr_reader :user, :filter, :account, :include_zeta_pay
 
-    def initialize(user:, account: user.accounts.open.first, filter: 'upcoming')
+    def initialize(
+      user:,
+      account: user.accounts.open.first,
+      filter: 'upcoming',
+      include_zeta_pay: false
+    )
       @user = user
       @account = account
       @filter = filter
+      @include_zeta_pay = include_zeta_pay
     end
 
     def results
@@ -20,12 +26,16 @@ module PaySomeone
       Transfers::Filtered
         .new(user: user, filter: actual_filter, account: account)
         .transfers
-        .where(context: CONTEXT)
+        .where(context: transfer_contexts)
     end
 
     def actual_filter
       return 'current_and_future' if filter == 'upcoming'
       filter
+    end
+
+    def transfer_contexts
+      include_zeta_pay ? [CONTEXT, ZETA_PAY_CONTEXT] : [CONTEXT]
     end
 
     def bill_payments

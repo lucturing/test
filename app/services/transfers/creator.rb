@@ -7,7 +7,8 @@ module Transfers
 
     attr_reader :data, :user, :obj, :errors, :source_ownership_overrider
 
-    delegate :from_id,
+    delegate :context,
+             :from_id,
              :from_type,
              :to_id,
              :to_type,
@@ -16,6 +17,7 @@ module Transfers
              :process_on,
              :process_now,
              :include_full_available_account_balance,
+             :zeta_payee_id,
              to: :data
 
     alias transfer obj
@@ -106,6 +108,7 @@ module Transfers
       validate_process_on
       validate_amount
       validate_conflicts
+      validate_recipient
 
       if errors.empty?
         obj.save if obj.valid?
@@ -182,6 +185,15 @@ module Transfers
       return nil unless from_type == 'Counterparty'
       @current_from_balance_in_cents ||=
         Counterparty.find_by(id: from_id)&.last_current_balance
+    end
+
+    def validate_recipient
+      if context == 'zeta_pay' && User.find_by(id: zeta_payee_id).blank?
+        @errors << {
+          field: 'zeta_payee_id',
+          error: 'Must specify a recipient when sending a Zeta Pay transfer.'
+        }
+      end
     end
   end
 end

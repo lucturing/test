@@ -5,6 +5,9 @@ describe Resolvers::PaySomeone do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:other_account) { create(:account, owners: [user]) }
+  let(:individual_account) do
+    create(:account, :individual, owners: [account.users.last])
+  end
 
   let(:cp) { create(:counterparty, creator_id: user.id) }
   let!(:xfer) do
@@ -16,6 +19,18 @@ describe Resolvers::PaySomeone do
       amount_in_cents: 10_000,
       completion_estimate: 5.days.from_now,
       context: PaySomeone::Query::CONTEXT
+    ).reload
+  end
+
+  let!(:zpay_xfer) do
+    create(
+      :transfer,
+      from: account,
+      to: individual_account,
+      creator: user,
+      amount_in_cents: 10_00,
+      completion_estimate: 5.days.from_now,
+      context: PaySomeone::Query::ZETA_PAY_CONTEXT
     ).reload
   end
 
@@ -31,15 +46,9 @@ describe Resolvers::PaySomeone do
     ).reload
   end
 
-  let(:subject) do
-    described_class.new(
-      object: nil,
-      context: {
-        current_user: user
-      },
-      field: nil
-    )
-  end
+  let(:ctx) { { current_user: user } }
+
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   describe '#resolve' do
     context 'without an authenticated user' do
@@ -57,7 +66,8 @@ describe Resolvers::PaySomeone do
         expect(PaySomeone::Query).to receive(:new).with(
           user: user,
           account: user.main_account,
-          filter: 'upcoming'
+          filter: 'upcoming',
+          include_zeta_pay: false
         ).and_return q
         expect(subject.resolve).to match_array [xfer]
       end
@@ -68,7 +78,8 @@ describe Resolvers::PaySomeone do
         expect(PaySomeone::Query).to receive(:new).with(
           user: user,
           account: user.main_account,
-          filter: 'historical'
+          filter: 'historical',
+          include_zeta_pay: false
         ).and_return q
         expect(subject.resolve(filter: 'historical')).to match_array [xfer]
       end
@@ -84,20 +95,32 @@ describe Resolvers::PaySomeone do
         expect(PaySomeone::Query).to receive(:new).with(
           user: user,
           account: other_account,
-          filter: 'upcoming'
+          filter: 'upcoming',
+          include_zeta_pay: false
         ).and_return q
         expect(subject.resolve(account_id: other_account.id)).to(
           match_array [other_xfer]
         )
       end
+
+      context 'with zeta pay' do
+        let(:ctx) { { current_user: user, app_version: '6.1.0' } }
+
+        it 'returns the upcoming results of the pay someone query' do
+          expect(subject.resolve).to match_array [xfer, zpay_xfer]
+        end
+      end
     end
   end
 
   describe 'integration' do
+    let(:ctx) { { current_user: user, app_version: '6.1.0' } }
+
     let(:query_string) { <<-GRAPHQL }
         query paySomeone($filter: String) {
           paySomeone(filter: $filter) {
             ... on Transfer {
+              zetaContext
               id
               from {
                 ... on Account {
@@ -141,6 +164,7 @@ describe Resolvers::PaySomeone do
         [
           {
             'id' => xfer.id.to_s,
+            'zetaContext' => 'paysomeone',
             'from' => {
               'id' => xfer.from.id.to_s
             },
