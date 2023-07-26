@@ -25,8 +25,7 @@ module CheckDeposits
         when CheckDeposit::RETURNED_STATUS
           handle_returned
         when CheckDeposit::OCR_FAILED_STATUS
-          # this needs handled. its a convo w/ @brett
-          nil
+          handle_errored
         else
           nil
         end
