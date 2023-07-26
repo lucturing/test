@@ -6,7 +6,7 @@ container
       p 
         | Your #{@paycheck.name} automation for #{@payday_instance.process_on.to_fs(:month_and_day)} 
         | didn't process because we didn't detect a #{cents_to_dollars_string(@payday_instance.amount_in_cents)} 
-        | #{@stream_name} paycheck. We'll keep trying to process your automation for two more days.
+        | #{@stream_name} paycheck. We'll keep trying to process your automation for five more days.
 
       p Your paycheck may be delayed because
       ul
