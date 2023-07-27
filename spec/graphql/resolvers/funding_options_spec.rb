@@ -17,7 +17,9 @@ describe Resolvers::FundingOptions do
       user_ids: other_account.user_ids
     )
   end
-  let!(:counterparty) { create(:counterparty, creator: user) }
+  let!(:counterparty) do
+    create(:counterparty, creator: user, risk_score: 'high')
+  end
   let!(:other_counterparty) { create(:counterparty, creator: user) }
 
   let(:ctx) { { current_user: user } }
@@ -72,6 +74,7 @@ describe Resolvers::FundingOptions do
             counterparties {
               id
               accountId
+              riskScore
             }
             goals {
               id
@@ -91,6 +94,7 @@ describe Resolvers::FundingOptions do
         r = response.data['fundingOptions']
         expect(r['accounts'][0]['id']).to eq account.id.to_s
         expect(r['counterparties'][0]['id']).to eq counterparty.id.to_s
+        expect(r['counterparties'][0]['riskScore']).to eq 'high'
         expect(r['goals'][0]['id']).to eq goal.id.to_s
       end
     end

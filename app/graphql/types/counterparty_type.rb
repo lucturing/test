@@ -63,4 +63,5 @@ class Types::CounterpartyType < Types::BaseObject
   def transferrable_type
     @object.try(:transferrable_type).presence || 'Counterparty'
   end
+  field :risk_score, String, null: true
 end
