@@ -359,7 +359,8 @@ class Counterparty < ApplicationRecord
   def should_notify_subscriptions?
     saved_change_to_created_at? || saved_change_to_last_available_balance? ||
       saved_change_to_last_current_balance? || saved_change_to_deleted_at? ||
-      saved_change_to_name? || saved_change_to_plaid_institution_name?
+      saved_change_to_name? || saved_change_to_plaid_institution_name? ||
+      saved_change_to_risk_score?
   end
 
   def update_funding_options
