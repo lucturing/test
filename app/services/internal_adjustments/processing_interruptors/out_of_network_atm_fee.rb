@@ -45,11 +45,6 @@ module InternalAdjustments
 
         return @errors.empty?
       end
-
-      # The card event should have an associated transaction, and it should have a debited amount
-      def has_prerequisites?
-        source.tran.amount_in_cents < 0
-      end
     end
   end
 end

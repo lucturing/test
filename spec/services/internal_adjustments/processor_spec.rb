@@ -171,5 +171,30 @@ RSpec.describe InternalAdjustments::Processor do
            }
          ]
     end
+
+    context 'when the source tran has an amount_in_cents of 0' do
+      let(:tran) do
+        create(:tran, external_trace_id: 'abc123', amount_in_cents: 0)
+      end
+      let(:card_event) { create(:card_event, trace_id: 'abc123', tran: tran) }
+      let(:ia) do
+        create(
+          :internal_adjustment,
+          from: account,
+          to: internal_account,
+          amount_in_cents: 3000,
+          source: card_event,
+          code: Fee::FOREIGN_TRANSACTION_KEY
+        )
+      end
+
+      it 'does not process the transfer' do
+        expect(Transfers::Processor).not_to receive(:new)
+        subject.process
+        expect(subject.errors).to eq [
+             { interruption: 'The Trans from the card event is not a debit.' }
+           ]
+      end
+    end
   end
 end

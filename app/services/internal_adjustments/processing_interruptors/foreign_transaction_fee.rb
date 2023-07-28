@@ -15,6 +15,20 @@ module InternalAdjustments
           return false
         end
 
+        unless source.tran.amount_in_cents < 0
+          msg = 'The Trans from the card event is not a debit.'
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            message: msg,
+            source: ia,
+            data: {
+              ia_id: ia.id
+            }
+          )
+          @errors << { interruption: msg }
+          return false
+        end
+
         if ia.from.forex_exempt?
           @errors << {
             interruption: 'Account is exempt from foreign transaction fees.'
@@ -37,11 +51,6 @@ module InternalAdjustments
         end
 
         return @errors.empty?
-      end
-
-      # The card event should have an associated transaction, and it should have a debited amount
-      def has_prerequisites?
-        source.tran.amount_in_cents < 0
       end
     end
   end
