@@ -13,6 +13,10 @@ module Canary
         end
       end
 
+      def find_missing_upcoming_payments
+        Canary::Monitors::Bills::MissingPaymentChecker.analyze_all
+      end
+
       def ensure_upcoming_payments
         BillPayment
           .where(due_date: 1.day.ago.beginning_of_day..Time.current)

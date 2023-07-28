@@ -6,6 +6,10 @@ RSpec.describe RecurringItemStreams::Bills do
 
   let(:subject) { described_class.new(account: account) }
 
+  before { Timecop.freeze('2023-05-01') }
+
+  after { Timecop.return }
+
   describe '#items' do
     context 'with no matchers' do
       it 'returns an empty array' do

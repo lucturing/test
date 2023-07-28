@@ -207,6 +207,7 @@ module Maintenance
         counterparties.auto_verification_checker
         transfers.upstream_parity_checker
         bills.find_out_of_plaid_sync
+        bills.find_missing_upcoming_payments
         bills.ensure_upcoming_payments
         fraud_sync.counterparty_checker
         cards.limit_adjustment_checker

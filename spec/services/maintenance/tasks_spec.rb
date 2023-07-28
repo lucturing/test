@@ -371,6 +371,7 @@ RSpec.describe Maintenance::Tasks do
         transfers.upstream_parity_checker
         bills.find_out_of_plaid_sync
         bills.ensure_upcoming_payments
+        bills.find_missing_upcoming_payments
         fraud_sync.counterparty_checker
         cards.limit_adjustment_checker
         cards.limit_sync_checker
