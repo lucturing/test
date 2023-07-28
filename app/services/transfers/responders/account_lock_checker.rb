@@ -91,7 +91,7 @@ module Transfers
       end
 
       def negative_balance_failed?
-        account.last_current_balance < 0 && tp_error == 'R01'
+        account.last_current_balance < 0
       end
 
       def real_bad_fail?
