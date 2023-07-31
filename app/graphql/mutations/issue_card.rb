@@ -6,13 +6,18 @@ module Mutations
 
     argument :account_id, ID, required: true
     argument :modality, Types::Enum::CardModalityType, required: false
+    argument :idempotency_key, String, required: false
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
 
     attr_reader :account_id, :modality
 
-    def resolve(account_id:, modality: CardProduct::PHYSICAL_KEY)
+    def resolve(
+      account_id:,
+      modality: CardProduct::PHYSICAL_KEY,
+      idempotency_key: nil
+    )
       unless current_user.present?
         return(
           OpenStruct.new(
@@ -35,6 +40,21 @@ module Mutations
             ]
           )
         )
+      end
+
+      if idempotency_key.present?
+        begin
+          IdempotencyKey.create(
+            key: idempotency_key,
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          errors << {
+            idempotency_key:
+              'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+          }
+        end
       end
 
       if account.cards.send(modality.to_sym).not_canceled.present?
