@@ -6,11 +6,12 @@ module Mutations
              ID,
              required: true,
              description: 'The ID of the account to issue the card to'
+    argument :idempotency_key, String, required: false
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(account_id:)
+    def resolve(account_id:, idempotency_key: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -46,6 +47,22 @@ module Mutations
           )
         )
       end
+
+      if idempotency_key.present?
+        begin
+          IdempotencyKey.create(
+            key: idempotency_key,
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          errors << {
+            idempotency_key:
+              'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+          }
+        end
+      end
+
       iiv =
         Cards::InstantIssueVirtual.new(
           account: account,
