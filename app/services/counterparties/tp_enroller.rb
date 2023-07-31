@@ -18,6 +18,10 @@ module Counterparties
         counterparty.update(name_on_account: usable_name)
       end
       Counterparties::IdentityUpdaterJob.perform_later(id: counterparty.id)
+      if ach_data['routing'].present? &&
+           counterparty.cached_routing_number.blank?
+        counterparty.update(cached_routing_number: ach_data['routing'])
+      end
 
       Bank.active.map do |bank|
         if counterparty.external_key_for(

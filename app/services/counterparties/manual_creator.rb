@@ -111,6 +111,11 @@ module Counterparties
 
       return true if counterparty.check?
 
+      if params.routing_number.present? &&
+           counterparty.cached_routing_number.blank?
+        counterparty.update(cached_routing_number: params.routing_number)
+      end
+
       checker =
         Fraud::CounterpartyBlacklistChecker.new(
           account_number: params.account_number.to_s,
