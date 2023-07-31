@@ -4,18 +4,19 @@ module Canary
       class MissingPaymentChecker
         class << self
           def analyze_all
-            Bill
-              .active
-              .where.not(
-                id: Bill.active.with_next_outstanding_bill_payment.select(:id)
-              )
-              .where.not(source_type: 'ExternalAccount')
-              .select do |b|
-                b
-                  .bill_payments
-                  .where('due_date >= ?::DATE', Date.current)
-                  .empty?
-              end
+            problem_children =
+              Bill
+                .active
+                .where.not(
+                  id: Bill.active.with_next_outstanding_bill_payment.select(:id)
+                )
+                .where.not(source_type: 'ExternalAccount')
+                .select do |b|
+                  b
+                    .bill_payments
+                    .where('due_date >= ?::DATE', Date.current)
+                    .empty?
+                end
             log(
               "Found #{problem_children.count} bills with missing payments",
               { bill_ids: problem_children.map(&:id) }
