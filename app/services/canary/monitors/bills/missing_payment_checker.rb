@@ -17,10 +17,12 @@ module Canary
                     .where('due_date >= ?::DATE', Date.current)
                     .empty?
                 end
-            log(
-              "Found #{problem_children.count} bills with missing payments",
-              { bill_ids: problem_children.map(&:id) }
-            )
+            if problem_children.any?
+              log(
+                "Found #{problem_children.count} bills with missing payments",
+                { bill_ids: problem_children.map(&:id) }
+              )
+            end
           end
 
           def log(message, data)
