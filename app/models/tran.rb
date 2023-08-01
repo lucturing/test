@@ -115,6 +115,7 @@ class Tran < ApplicationRecord
   alias_attribute :goal_id, :subaccount_id
 
   belongs_to :account
+  has_one :team, through: :account
   belongs_to :transfer, optional: true
   belongs_to :goal,
              -> { where(type: 'Goal') },
@@ -197,6 +198,13 @@ class Tran < ApplicationRecord
   scope :for_deposit_transfers,
         lambda {
           credit.joins(:transfer).where(transfer: { from_type: 'Counterparty' })
+        }
+  scope :for_incoming_zeta_pay_transfers,
+        lambda {
+          credit
+            .joins(:transfer)
+            .where(transfer: { context: PaySomeone::Query::ZETA_PAY_CONTEXT })
+            .where.not(transfer: { zeta_payee_id: nil })
         }
 
   scope :not_archived, -> { where(archived_at: nil) }

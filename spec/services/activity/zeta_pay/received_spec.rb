@@ -19,7 +19,7 @@ RSpec.describe Activity::ZetaPay::Received do
 
   describe 'constants' do
     it 'has the correct value for EVENT' do
-      expect(described_class::EVENT).to eq 'zeta_pay_recieved'
+      expect(described_class::EVENT).to eq 'zeta_pay_received'
     end
   end
 
@@ -32,7 +32,7 @@ RSpec.describe Activity::ZetaPay::Received do
         "#{user.first_name} sent $9.98 to your personal account using Zeta Pay."
       end
 
-      let(:source) { tx }
+      let(:source) { xfer }
       let(:meta) { event.meta.merge(grouping: 'zetapay') }
       let(:expires_at) { 2.weeks.from_now }
       let(:team) { account.team }

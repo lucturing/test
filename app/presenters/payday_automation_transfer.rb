@@ -141,6 +141,10 @@ class PaydayAutomationTransfer
     paycheck.account
   end
 
+  def from_account
+    paycheck.account
+  end
+
   def include_full_available_account_balance
     true
   end

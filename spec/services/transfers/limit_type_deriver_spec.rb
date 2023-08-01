@@ -131,7 +131,7 @@ RSpec.describe Transfers::LimitTypeDeriver do
           from: account,
           to: indie_account,
           amount_in_cents: 50_00,
-          context: 'paysomeone'
+          context: 'zeta_pay'
         )
       end
 

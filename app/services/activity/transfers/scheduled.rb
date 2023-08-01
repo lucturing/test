@@ -16,7 +16,10 @@ module Activity
         end
 
         # Pay Someone transfers have their own alerts
-        return if transfer.context == ::PaySomeone::Query::CONTEXT
+        if transfer.context == ::PaySomeone::Query::CONTEXT ||
+             transfer.context == ::PaySomeone::Query::ZETA_PAY_CONTEXT
+          return
+        end
 
         return if user.id == transfer.creator_id || transfer.internal_book?
         adj = transfer.to_type == 'Counterparty' ? 'withdrawal' : 'deposit'

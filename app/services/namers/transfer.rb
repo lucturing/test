@@ -18,6 +18,7 @@ module Namers
              :disbursements,
              :account_direction,
              :provider,
+             :zeta_pay?,
              to: :source
     delegate :credit?, to: :tx, allow_nil: true
 
@@ -65,7 +66,7 @@ module Namers
       return "Due #{source.due_date}" if source.is_a?(BillPayment)
 
       # transfer -> internal adjustment
-      return namer.description if is_internal_adjustment?
+      return namer.description if is_internal_adjustment? || zeta_pay?
 
       creator_name = creator.first_name.possessive
       frequency =

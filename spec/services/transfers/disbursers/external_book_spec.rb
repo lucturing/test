@@ -88,7 +88,9 @@ RSpec.describe Transfers::Disbursers::ExternalBook do
             parent: credit_tx,
             transfer: transfer,
             name: "moved $1.00 to #{user.first_name.possessive} Zeta account",
-            owner: transfer.creator
+            owner: transfer.creator,
+            description:
+              "#{user.first_name.possessive} transfer to #{user.first_name.possessive} Zeta account"
           }
         )
       end
@@ -118,7 +120,9 @@ RSpec.describe Transfers::Disbursers::ExternalBook do
             parent: debit_tx,
             transfer: transfer,
             name: "moved $1.00 to #{user.first_name.possessive} Zeta account",
-            owner: transfer.creator
+            owner: transfer.creator,
+            description:
+              "#{user.first_name.possessive} transfer to #{user.first_name.possessive} Zeta account"
           }
         )
       end

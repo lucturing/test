@@ -129,6 +129,13 @@ FactoryBot.define do
       from { account || creator.accounts.first }
     end
 
+    trait :zeta_pay do
+      context { PaySomeone::Query::ZETA_PAY_CONTEXT }
+      to { create(:account) }
+      zeta_payee { create(:user) }
+      from { account || creator.accounts.first }
+    end
+
     trait :internal_book do
       to do
         create(

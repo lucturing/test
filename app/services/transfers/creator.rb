@@ -188,7 +188,8 @@ module Transfers
     end
 
     def validate_recipient
-      if context == 'zeta_pay' && User.find_by(id: zeta_payee_id).blank?
+      if context == PaySomeone::Query::ZETA_PAY_CONTEXT &&
+           User.find_by(id: zeta_payee_id).blank?
         @errors << {
           field: 'zeta_payee_id',
           error: 'Must specify a recipient when sending a Zeta Pay transfer.'

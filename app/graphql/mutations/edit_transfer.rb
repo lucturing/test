@@ -78,7 +78,7 @@ module Mutations
                 errors: [
                   error_response(
                     'amount_in_cents',
-                    "Your current balance is #{cents_to_dollars_string(xfer.account.available_balance)}, and not enough for this transfer."
+                    "Your current balance is #{cents_to_dollars_string(xfer.account.available_balance)}, and is not enough for this transfer."
                   )
                 ]
               )

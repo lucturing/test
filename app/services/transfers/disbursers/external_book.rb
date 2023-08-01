@@ -55,12 +55,16 @@ module Transfers
         end
       end
 
+      def namer
+        @namer ||= Namers::Transfer.new(source: transfer)
+      end
+
       def child_attributes
         {
-          name: Namers::Transfer.new(source: transfer).name,
+          name: namer.name,
           subaccount: target_subaccount,
           account: target_account,
-          description: '',
+          description: namer.description,
           amount_in_cents: amount_in_cents,
           occurred_at: tx.occurred_at,
           display_date: tx.display_date,

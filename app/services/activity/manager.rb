@@ -100,7 +100,8 @@ module Activity
       waitlist_enrolled: Activity::Waitlists::Enrolled,
       withdrawal_posted: Activity::Transfers::WithdrawalPosted,
       vip_enabled: Activity::Vip::Enabled,
-      vip_disabled: Activity::Vip::Disabled
+      vip_disabled: Activity::Vip::Disabled,
+      zeta_pay_received: Activity::ZetaPay::Received
     }
 
     def handle_async?

@@ -70,7 +70,7 @@ class RecurringTransfer < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
 
-  def from_zeta_pay?
+  def zeta_pay?
     # TODO: If we allow recurring transfers to be created
     # from Zeta Pay, we'll need to update this method.
     false

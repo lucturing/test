@@ -82,11 +82,14 @@ module Transactions
         unprocessed_txs = transactions.unprocessed.where(archived_at: nil)
         new_deposit_txs = unprocessed_txs.for_deposit_transfers
         new_withdrawal_txs = unprocessed_txs.for_withdrawal_transfers
+        new_incoming_zeta_pay_txs =
+          unprocessed_txs.for_incoming_zeta_pay_transfers
         wire_txs = unprocessed_txs.from_wire
         other_new_txs =
           unprocessed_txs
             .where.not(id: new_deposit_txs.pluck(:id))
             .where.not(id: new_withdrawal_txs.pluck(:id))
+            .where.not(id: new_incoming_zeta_pay_txs.pluck(:id))
             .where('original_name NOT ILIKE ?', Tran::DEPOSIT_HEURISTIC)
 
         # need to update transfer clearance before the notification
@@ -106,6 +109,14 @@ module Transactions
           end
         end
 
+        if new_incoming_zeta_pay_txs.present?
+          new_incoming_zeta_pay_txs.map do |tx|
+            unless tx.transfer.cleared_at
+              tx.transfer.update(cleared_at: Time.current)
+            end
+          end
+        end
+
         users.map do |user|
           wire_txs.each do |tx|
             Mailers::WireMailerJob.perform_later(
@@ -113,10 +124,22 @@ module Transactions
               event: :wire_processed
             )
           end
-          if account.team.push_updates_to?(user: user, type: :push_new_charges)
-            @activity_events +=
-              ActivityEvent.create(
-                other_new_txs.map do |t|
+
+          @activity_events +=
+            ActivityEvent.create(
+              other_new_txs
+                .filter do |tx|
+                  # Avoid creating activity events for new transactions for teams
+                  # that have opted out of push notifications. If `NewTransaction`
+                  # activity is updated to send an Alert or other comms, this filter
+                  # should be removed
+                  tx.is_zeta_interest? ||
+                    tx.team.push_updates_to?(
+                      user: user,
+                      type: :push_new_charges
+                    )
+                end
+                .map do |t|
                   {
                     event:
                       if t.is_zeta_interest?
@@ -132,24 +155,32 @@ module Transactions
                     }
                   }
                 end
-              )
+            )
 
-            @activity_events +=
-              Transactions::TransferNotifier.new(
-                transactions: new_deposit_txs,
-                user: user
-              ).send_notifications
+          @activity_events +=
+            Transactions::TransferNotifier.new(
+              transactions: new_incoming_zeta_pay_txs,
+              user: user
+            ).send_notifications
 
-            @activity_events +=
-              Transactions::TransferNotifier.new(
-                transactions: new_withdrawal_txs,
-                user: user
-              ).send_notifications
-          end
+          @activity_events +=
+            Transactions::TransferNotifier.new(
+              transactions: new_deposit_txs,
+              user: user
+            ).send_notifications
+
+          @activity_events +=
+            Transactions::TransferNotifier.new(
+              transactions: new_withdrawal_txs,
+              user: user
+            ).send_notifications
         end
 
         new_deposit_txs.update_all(processed_notifications_at: Time.current)
         new_withdrawal_txs.update_all(processed_notifications_at: Time.current)
+        new_incoming_zeta_pay_txs.update_all(
+          processed_notifications_at: Time.current
+        )
         other_new_txs.update_all(processed_notifications_at: Time.current)
       end
     rescue RedisMutex::LockError => e

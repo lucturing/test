@@ -213,7 +213,7 @@ module Limits
     def nsf_copy
       "#{include_full_available_account_balance ? 'Your account' : from.nickname} balance is #{
         cents_to_dollars_string(available_from_balance)
-      }, and not enough to send this #{payment_method} today."
+      }, and is not enough to send this #{payment_method} today."
     end
 
     def payment_method
