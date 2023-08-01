@@ -52,6 +52,10 @@ describe Resolvers::Accounts do
               billReserveTargetBalance
               billReserveBalance
             }
+            fees {
+              id
+              amountInCents
+            }
             card {
               id
             }
@@ -95,6 +99,20 @@ describe Resolvers::Accounts do
                 'billReserveTargetBalance' => 0,
                 'billReserveBalance' => 0
               },
+              'fees' => [
+                { 'amountInCents' => 2000, 'id' => 'wire_fee' },
+                { 'amountInCents' => 2000, 'id' => 'premium_taxes_fee' },
+                { 'amountInCents' => 300, 'id' => 'check_issue_fee' },
+                {
+                  'amountInCents' => 250,
+                  'id' => 'foreign_out_of_network_atm_fee'
+                },
+                { 'amountInCents' => 250, 'id' => 'out_of_network_atm_fee' },
+                {
+                  'amountInCents' => 0,
+                  'id' => 'foreign_transaction_fee_percent'
+                }
+              ],
               'card' => nil,
               'initiallyFundedAt' => account.initially_funded_at&.iso8601,
               'productName' => account.account_application.product,

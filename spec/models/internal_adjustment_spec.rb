@@ -68,6 +68,8 @@ RSpec.describe InternalAdjustment, type: :model do
                     foreign_out_of_network_atm_fee_return
                     premium_fee
                     premium_fee_return
+                    check_issue_fee
+                    check_issue_fee_return
                   ]
     end
   end

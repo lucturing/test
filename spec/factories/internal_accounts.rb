@@ -32,5 +32,10 @@ FactoryBot.define do
     last_current_balance_in_cents { 10_000 }
     last_available_balance_in_cents { 10_000 }
     external_id { 'acct_123456' }
+
+    trait :fee do
+      purpose { 'To charge fees' }
+      key { 'funding-book-mirror' }
+    end
   end
 end

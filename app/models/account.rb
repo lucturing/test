@@ -338,6 +338,10 @@ class Account < ApplicationRecord
     @updated_balance_data ||= Accounts::BalanceUpdater.new(account: self).fetch
   end
 
+  def fees
+    @fees ||= Accounts::FeePresenter.new(account: self).present
+  end
+
   def routing_cache_key
     "account-#{id}-RN"
   end

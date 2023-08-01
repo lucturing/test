@@ -51,13 +51,24 @@ module Transactions
             tx_posted_item
           ]
         when Tran::FEE_TYPE
-          [
-            {
-              description: 'Zeta charged a fee',
-              timestamp: tran.bank_timestamp || tran.occurred_at
-            },
-            tx_posted_item
-          ]
+          if tran.transfer&.source&.code == Fee::CHECK_ISSUE_KEY
+            [
+              {
+                description:
+                  "#{tran.owner&.first_name || 'You'} mailed a check",
+                timestamp: tran.bank_timestamp || tran.occurred_at
+              },
+              tx_posted_item
+            ]
+          else
+            [
+              {
+                description: 'Zeta charged a fee',
+                timestamp: tran.bank_timestamp || tran.occurred_at
+              },
+              tx_posted_item
+            ]
+          end
         else
           tran.pending? ? [tx_pending_item] : [tx_posted_item]
         end

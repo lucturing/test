@@ -252,6 +252,17 @@ class Transfer < ApplicationRecord
     source&.is_a?(PaydayInstance)
   end
 
+  def fee_eligible?
+    # Do not assess fee if this transfer has already been disbursed,
+    # fee has already been charged, or transfer is for a VIP account
+    return false unless check? || wire?
+    return false if transaction_appeared_at?
+    return false if fee_adjustments.exists?
+    return true if wire?
+
+    !account.is_vip?
+  end
+
   def valid_provider?
     provider.in?(PROVIDERS)
   end

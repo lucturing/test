@@ -196,5 +196,10 @@ module Transfers
         }
       end
     end
+
+    def fee_eligible?
+      return false unless obj
+      obj.fee_eligible?
+    end
   end
 end

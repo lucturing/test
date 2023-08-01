@@ -35,8 +35,20 @@ module Transactions
         @matched_card ||= Card.find_by(tp_id: data.card_id)
       end
 
+      def is_zeta_fee_charge?
+        matched_transfer.present? &&
+          matched_transfer.from_internal_adjustment? &&
+          matched_transfer.source.code&.in?(Fee::FEES.keys)
+      end
+
       def owner_id
-        if matched_transfer.present? && matched_transfer.creator.is_a?(User)
+        if is_zeta_fee_charge?
+          if matched_transfer.source&.source&.respond_to?(:creator_id)
+            matched_transfer.source&.source&.creator_id
+          elsif matched_transfer.source&.source&.respond_to?(:user_id)
+            matched_transfer.source&.source&.user_id
+          end
+        elsif matched_transfer.present? && matched_transfer.creator.is_a?(User)
           matched_transfer.creator_id
         elsif matched_card.present?
           matched_card.user&.id

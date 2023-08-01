@@ -201,14 +201,28 @@ module TransferrableValidations
         }
       end
     end
-    if try(:process_now) && amount_in_cents > from_balance_in_cents
-      @errors << {
-        field: 'amount_in_cents',
-        error:
-          "#{from.nickname} balance is #{
-            cents_to_dollars_string(from_balance_in_cents)
-          }, and is not enough for this transfer."
-      }
+    if try(:fee_eligible?)
+      fee_amount =
+        InternalAdjustments::ChargeCreator.new(source: @obj).chargable_amount
+      if amount_in_cents + fee_amount > from_balance_in_cents
+        @errors << {
+          field: 'amount_in_cents',
+          error:
+            "#{from.nickname} balance is #{
+              cents_to_dollars_string(from_balance_in_cents)
+            }, and not enough for this transfer and its fee."
+        }
+      end
+    elsif try(:process_now)
+      if amount_in_cents > from_balance_in_cents
+        @errors << {
+          field: 'amount_in_cents',
+          error:
+            "#{from.nickname} balance is #{
+              cents_to_dollars_string(from_balance_in_cents)
+            }, and not enough for this transfer."
+        }
+      end
     end
   end
 

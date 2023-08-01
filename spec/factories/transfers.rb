@@ -125,6 +125,7 @@ FactoryBot.define do
     end
 
     trait :check do
+      provider { Transfer::CHECK_ISSUE_KEY }
       to { create(:counterparty, :check, creator: creator) }
       from { account || creator.accounts.first }
     end

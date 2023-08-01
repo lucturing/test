@@ -23,6 +23,10 @@ module Namers
       def name
         if code == 'interest_disbursement'
           subcode == 'vip' ? VIP_TX_NAME : INTEREST_TX_NAME
+        elsif code == Fee::CHECK_ISSUE_KEY
+          'Check issue fee'
+        elsif code == Fee::CHECK_ISSUE_RETURN_KEY
+          'Check issue fee refund'
         elsif code == Referrals::Payout::REFERRED_CODE
           referrer_name = source&.referral_link&.owner&.first_name
           if referrer_name

@@ -58,6 +58,8 @@ module Transactions
 
         if ia.code == Fee::WIRE_KEY
           return "Wire fee from #{str} wire"
+        elsif ia.code == Fee::CHECK_ISSUE_KEY
+          return "Check issue fee from #{str} check"
         else
           return ''
         end
