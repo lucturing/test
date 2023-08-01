@@ -38,6 +38,11 @@ module Types
           description: 'The features enabled for an account',
           method: :enabled_bank_features
 
+    field :fees, [Types::FeeType], null: true
+    def fees
+      []
+    end
+
     field :mask, String, null: true
     def mask
       @object.mask.to_s.rjust(4, '0')
