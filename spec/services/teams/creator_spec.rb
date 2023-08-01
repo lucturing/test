@@ -4,6 +4,8 @@ RSpec.describe Teams::Creator do
   describe '#create' do
     let(:account) { create :account, :without_team }
     let(:user) { account.users.first }
+    let!(:zeta_pay_feature) { create :team_feature, :zeta_pay }
+
     subject do
       described_class.new(
         accounts: [account],
@@ -48,6 +50,51 @@ RSpec.describe Teams::Creator do
     it 'adds accounts to team' do
       subject.create
       expect(subject.result.accounts).to contain_exactly(account)
+    end
+
+    it 'enables default team features for this team' do
+      subject.create
+      expect(
+        subject.result.reload.enabled_features.pluck(:name)
+      ).to contain_exactly(TeamFeature::ZETA_PAY)
+    end
+
+    context 'for a joint team' do
+      let(:joint_account) { create :account, :joint, :without_team }
+      let(:joint_user) { joint_account.users.first }
+
+      subject do
+        described_class.new(
+          accounts: [joint_account],
+          members: joint_account.users,
+          creator: user,
+          name: 'Team spifty'
+        )
+      end
+
+      it 'does not assign users a zeta tag' do
+        subject.create
+        expect(joint_user.reload.zeta_tags.active).to be_nil
+      end
+    end
+
+    context 'for an individual team' do
+      let(:individual_account) { create :account, :individual, :without_team }
+      let(:individual_user) { individual_account.users.first }
+
+      subject do
+        described_class.new(
+          accounts: [individual_account],
+          members: [individual_user],
+          creator: user,
+          name: 'Team thrifty'
+        )
+      end
+
+      it 'assigns users a zeta tag' do
+        subject.create
+        expect(individual_user.reload.zeta_tags.active).to_not be_nil
+      end
     end
 
     context 'when team name is blank' do
