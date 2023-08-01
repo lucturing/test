@@ -191,5 +191,14 @@ module Types
         }
       }
     end
+
+    field :zeta_tag, String, null: true
+    def zeta_tag
+      if @object.zeta_pay_eligible? || @object.id == current_user&.id
+        @object.zeta_tags.active&.name
+      else
+        nil
+      end
+    end
   end
 end

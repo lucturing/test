@@ -72,6 +72,7 @@ RSpec.describe Accounts::EnvironmentSetup do
 
     context 'individual account' do
       let!(:account) { create(:account, :individual) }
+      let(:user) { account.users.first }
       it 'sets zeta_pay_eligible to true' do
         expect { subject.process }.to change {
             account.reload.zeta_pay_eligible
@@ -79,11 +80,22 @@ RSpec.describe Accounts::EnvironmentSetup do
           .from(false)
           .to(true)
       end
+
+      it 'generates a zeta_tag for the user' do
+        expect { subject.process }.to change { user.zeta_tags.active }
+          .from(nil)
+          .to(
+            an_object_having_attributes(
+              name: user.name.parameterize,
+              deleted_at: nil
+            )
+          )
+      end
     end
 
     context 'joint account' do
       let!(:account) { create(:account, :joint) }
-      it 'sets zeta_pay_eligible to true' do
+      it 'does not set zeta_pay_eligible to true' do
         expect { subject.process }.to_not(
           change { account.reload.zeta_pay_eligible }.from(false)
         )

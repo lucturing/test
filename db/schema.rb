@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_07_18_195801) do
+ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3014,6 +3014,17 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_18_195801) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["source", "processed_at"], name: "index_webhook_records_on_source_and_processed_at"
+  end
+
+  create_table "zeta_tags", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_zeta_tags_on_lower_name", unique: true
+    t.index ["deleted_at"], name: "index_zeta_tags_on_deleted_at"
+    t.index ["user_id"], name: "index_zeta_tags_on_user_id", unique: true, where: "(deleted_at IS NULL)"
   end
 
   add_foreign_key "account_teams", "accounts"

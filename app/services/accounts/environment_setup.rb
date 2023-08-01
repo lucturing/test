@@ -23,7 +23,11 @@ module Accounts
       if account.individual?
         # Individual accounts are zeta-pay-eligible by default
         account.update(zeta_pay_eligible: true)
+        account.users.each do |user|
+          Users::GenerateDefaultZetaTag.new(user: user).process
+        end
       end
+
       unless account.environment_setup_at
         account.update(environment_setup_at: Time.current)
       end

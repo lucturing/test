@@ -108,6 +108,7 @@ describe Resolvers::CurrentUser do
             infoChangeRequestId
             canApplyForAccount
             zetaTeamMember
+            zetaTag
           }
         }
       GRAPHQL
@@ -261,7 +262,8 @@ describe Resolvers::CurrentUser do
               yearly_discount_percentage: 30,
               yearly_price_per_month: 3_49
             }
-          }
+          },
+          'zetaTag' => nil
         }
       )
     end

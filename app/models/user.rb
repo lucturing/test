@@ -174,6 +174,11 @@ class User < ApplicationRecord
   has_many :paycheck_rules, through: :paychecks
   has_many :payday_instances, through: :paycheck_rules
   has_many :subaccount_user_preferences
+  has_many :zeta_tags do
+    def active
+      find_by(deleted_at: nil)
+    end
+  end
 
   after_create :log_creation
   after_create :initialize_identity
