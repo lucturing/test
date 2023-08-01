@@ -29,10 +29,6 @@ module ZetaPay
       end
     end
 
-    def current_tag
-      user.zeta_tags.active
-    end
-
     def existing_tag
       @existing_tag ||= user.zeta_tags.find_by(name: name.parameterize)
     end
