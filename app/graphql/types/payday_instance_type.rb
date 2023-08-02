@@ -6,7 +6,8 @@ module Types
     field :amount_in_cents, Integer, null: true
     field :disbursements, [Types::DisbursementEffectType], null: true
     def disbursements
-      if object.paycheck.account_id.in?(current_user.accounts.map(&:id))
+      if current_admin ||
+           object.paycheck.account_id.in?(current_user.accounts.map(&:id))
         object.disbursements.presence || object.paycheck_rule.disbursements
       else
         []
@@ -16,7 +17,8 @@ module Types
     field :manually_processed, Boolean, null: true, method: :manually_processed?
     field :paycheck, Types::PaycheckType, null: true
     def paycheck
-      if object.paycheck.account_id.in?(current_user.accounts.map(&:id))
+      if current_admin ||
+           object.paycheck.account_id.in?(current_user.accounts.map(&:id))
         object.paycheck
       else
         nil
@@ -38,7 +40,7 @@ module Types
           null: true,
           description: 'The transaction that triggered processing'
     def tran
-      if object.tran && current_user
+      if current_admin || (object.tran && current_user)
         if object.tran.account_id.in?(current_user.accounts.map(&:id))
           object.tran
         else
@@ -52,7 +54,8 @@ module Types
           description:
             'Transactions that were created by processing this instance.'
     def trans
-      if object.paycheck.account_id.in?(current_user.accounts.map(&:id))
+      if current_admin ||
+           object.paycheck.account_id.in?(current_user.accounts.map(&:id))
         object.display_trans
       else
         object.display_trans(for_accounts: current_user.accounts)
