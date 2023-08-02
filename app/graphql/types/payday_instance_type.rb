@@ -17,8 +17,8 @@ module Types
     field :manually_processed, Boolean, null: true, method: :manually_processed?
     field :paycheck, Types::PaycheckType, null: true
     def paycheck
-      if current_admin ||
-           object.paycheck.account_id.in?(current_user.accounts.map(&:id))
+      return object.paycheck if current_admin
+      if object.paycheck.account_id.in?(current_user.accounts.map(&:id))
         object.paycheck
       else
         nil
@@ -40,7 +40,9 @@ module Types
           null: true,
           description: 'The transaction that triggered processing'
     def tran
-      if current_admin || (object.tran && current_user)
+      return object.tran if current_admin
+
+      if object.tran && current_user
         if object.tran.account_id.in?(current_user.accounts.map(&:id))
           object.tran
         else
@@ -54,8 +56,8 @@ module Types
           description:
             'Transactions that were created by processing this instance.'
     def trans
-      if current_admin ||
-           object.paycheck.account_id.in?(current_user.accounts.map(&:id))
+      return object.display_trans if current_admin
+      if object.paycheck.account_id.in?(current_user.accounts.map(&:id))
         object.display_trans
       else
         object.display_trans(for_accounts: current_user.accounts)
