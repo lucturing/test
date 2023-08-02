@@ -1,9 +1,9 @@
 module Transactions
   class Index
     include ApplicationHelper
-    attr_reader :user, :base_query, :rollup
+    attr_reader :user, :base_query, :rollup, :rollup_for_account
 
-    def initialize(user:, base_query:, rollup: true)
+    def initialize(user:, base_query:, rollup:, rollup_for_account:)
       @user = user
       @base_query = base_query
       @rollup = rollup
@@ -14,9 +14,15 @@ module Transactions
     end
 
     def rollup_transactions
+      return Tran.none unless rollup_for_account
       base_query
         .joins(:transfer)
-        .where(transfer: { source_type: PaydayInstance.name })
+        .where(
+          transfer: {
+            source_type: PaydayInstance.name,
+            account_id: rollup_for_account&.id
+          }
+        )
     end
 
     def rollups
