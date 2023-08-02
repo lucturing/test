@@ -114,6 +114,15 @@ module Resolvers
         end
       end
 
+      trans =
+        if args[:amount_type] == 'credit'
+          trans.credit
+        elsif args[:amount_type] == 'debit'
+          trans.debit
+        else
+          trans
+        end.order('trans.display_date DESC, trans.created_at DESC')
+
       if args.key? :per_page
         id = args.fetch(:starting_after_id, nil)
         last_tx = Tran.select(:display_date, :created_at).find_by(id: id)
@@ -137,15 +146,6 @@ module Resolvers
           trans = trans.limit(args[:per_page])
         end
       end
-
-      trans =
-        if args[:amount_type] == 'credit'
-          trans.credit
-        elsif args[:amount_type] == 'debit'
-          trans.debit
-        else
-          trans
-        end.order('trans.display_date DESC, trans.created_at DESC')
 
       ::Transactions::Index.new(
         user: current_user,
