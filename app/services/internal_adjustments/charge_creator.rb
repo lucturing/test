@@ -60,6 +60,8 @@ module InternalAdjustments
       @type_code ||=
         if source.is_a?(Transfer) && source.wire?
           Fee::WIRE_KEY
+        elsif source.is_a?(Transfer) && source.check?
+          Fee::CHECK_ISSUE_KEY
         elsif source.is_a?(CardEvent) && source.is_foreign_out_of_network_atm?
           Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
         elsif source.is_a?(CardEvent) && source.is_out_of_network_atm?

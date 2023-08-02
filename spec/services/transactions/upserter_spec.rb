@@ -7,6 +7,7 @@ RSpec.describe Transactions::Upserter do
       ach_id: 'ach_1234567',
       amount: '1975.00',
       balance: '256147.27',
+      book_id: 'book_123',
       check_id: 'ck-123',
       check_number: '123',
       date: '2017-11-27',
@@ -22,6 +23,7 @@ RSpec.describe Transactions::Upserter do
       tp_issued_check_id: 'chk_123'
     }
   end
+  let!(:system_account) { create(:internal_account, :fee) }
   let(:card) { create(:card, user: account.users.first) }
 
   let(:subject) { described_class.new(data: data, account: account) }
@@ -294,6 +296,97 @@ RSpec.describe Transactions::Upserter do
       it 'stores the card owner as owner' do
         tran = subject.process
         expect(tran.owner).to eq account.users.first
+      end
+    end
+
+    context 'from a check issue' do
+      let!(:xfer) do
+        create(
+          :transfer,
+          :paysomeone,
+          :check,
+          tp_id: 'check_123',
+          from: account,
+          amount_in_cents: 10_000,
+          creator: account.users.first
+        )
+      end
+
+      let(:data) do
+        {
+          amount: '1975.00',
+          balance: '256147.27',
+          issued_check_id: 'check_123',
+          date: '2017-11-27',
+          desc: 'EXT-XFER Sq. Nbr.: 123456',
+          fingerprint: '2k7vxetham4i1v3ceb5vs6',
+          id: 'mtx_113333abcd',
+          summary: 'ACME CORP VENDOR PMT'
+        }
+      end
+
+      it 'stores the check creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq xfer.creator
+      end
+    end
+
+    context 'from a check issue fee' do
+      let(:check_issue) do
+        create(
+          :transfer,
+          :paysomeone,
+          :check,
+          from: account,
+          amount_in_cents: 10_000,
+          creator: account.users.first
+        )
+      end
+
+      let!(:xfer) do
+        create(
+          :transfer,
+          from: account,
+          to: system_account,
+          tp_id: 'book_123',
+          source:
+            create(
+              :internal_adjustment,
+              code: Fee::CHECK_ISSUE_KEY,
+              source: check_issue
+            ),
+          amount_in_cents: 3_00
+        )
+      end
+      let(:data) do
+        {
+          amount: '1975.00',
+          balance: '256147.27',
+          book_id: 'book_123',
+          date: '2017-11-27',
+          desc: 'EXT-XFER Sq. Nbr.: 123456',
+          fingerprint: '2k7vxetham4i1v3ceb5vs6',
+          id: 'mtx_113333abcd',
+          summary: 'ACME CORP VENDOR PMT',
+          type: 'charge',
+          type_source: 'ach'
+        }
+      end
+      it 'stores the transfer but not goal id' do
+        tran = subject.process
+        expect(tran.transfer_id).to eq xfer.id
+        expect(tran.goal_id).to eq nil
+      end
+
+      it 'stores the transfer creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq check_issue.creator
+      end
+
+      it 'runs the transfer disburser' do
+        expect(Transfers::Disburser).to receive(:new).and_call_original
+        expect_any_instance_of(Transfers::Disburser).to receive(:process)
+        subject.process
       end
     end
   end

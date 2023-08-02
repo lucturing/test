@@ -36,7 +36,7 @@ module Transfers
       elsif provider == Transfer::ZETA_ACH_KEY
         LimitRestriction::ZETA_ACH_KEY
       elsif provider == Transfer::BOOK_KEY
-        if transfer.from_zeta_pay?
+        if transfer.zeta_pay?
           LimitRestriction::ZETA_PAY_KEY
         else
           LimitRestriction::BOOK_KEY

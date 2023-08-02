@@ -14,7 +14,13 @@ module Teams
     end
 
     def create
-      create_team.tap { |success| assign_default_team_ids if success }
+      create_team.tap do |success|
+        if success
+          assign_default_team_ids
+          set_up_default_features
+          issue_zeta_tags
+        end
+      end
     end
 
     def result
@@ -60,6 +66,18 @@ module Teams
           user.reload
         end
       end
+    end
+
+    def issue_zeta_tags
+      if team.individual?
+        team.members.each do |user|
+          Users::GenerateDefaultZetaTag.new(user: user).process
+        end
+      end
+    end
+
+    def set_up_default_features
+      TeamFeature.set_up_for(team)
     end
   end
 end

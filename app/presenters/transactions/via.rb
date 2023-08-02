@@ -75,6 +75,8 @@ module Transactions
         else
           "See #{transfer.provider} payment"
         end
+      elsif transfer.zeta_pay?
+        'Zeta Pay'
       else
         "See #{transfer.frequency} transfer"
       end

@@ -90,6 +90,71 @@ RSpec.describe Transfers::Creator do
         data[:memo] = 'my memo'
         expect(subject.transfer.memo).to eq 'my memo'
       end
+
+      context 'when process_now is true & account balance is insufficient' do
+        let(:data) do
+          {
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: counterparty.id,
+            to_type: counterparty.class.to_s,
+            service: 'standard',
+            amount_in_cents: 10_000,
+            process_on: Date.today.iso8601,
+            process_now: true,
+            notes: 'This is for my conscience'
+          }
+        end
+        let_it_be(:account_balance) { 0 }
+
+        it 'does not create the transfer' do
+          expect { subject.create }.to_not(change { Transfer.count })
+          expect(subject.transfer).to_not be_persisted
+        end
+
+        it 'populates validation errors' do
+          subject.create
+          expect(subject.errors).to eq [
+               {
+                 error:
+                   'Available to Spend balance is $0.00, and not enough for this transfer and its fee.',
+                 field: 'amount_in_cents'
+               }
+             ]
+        end
+      end
+      context 'when process_now is true & account balance would not cover the fee + check amount' do
+        let(:data) do
+          {
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: counterparty.id,
+            to_type: counterparty.class.to_s,
+            service: 'standard',
+            amount_in_cents: 10_000,
+            process_on: Date.today.iso8601,
+            process_now: true,
+            notes: 'This is for my conscience'
+          }
+        end
+        let_it_be(:account_balance) { 10_000 }
+
+        it 'does not create the transfer' do
+          expect { subject.create }.to_not(change { Transfer.count })
+          expect(subject.transfer).to_not be_persisted
+        end
+
+        it 'populates validation errors' do
+          subject.create
+          expect(subject.errors).to eq [
+               {
+                 error:
+                   'Available to Spend balance is $100.00, and not enough for this transfer and its fee.',
+                 field: 'amount_in_cents'
+               }
+             ]
+        end
+      end
     end
 
     it 'records an error if the process_on datetime isnt valid' do
@@ -535,7 +600,7 @@ RSpec.describe Transfers::Creator do
             expect(subject.errors).to eq [
                  {
                    error:
-                     'Available to Spend balance is $1,000.00, and not enough for this transfer.',
+                     'Available to Spend balance is $1,000.00, and is not enough for this transfer.',
                    field: 'amount_in_cents'
                  }
                ]
@@ -615,7 +680,7 @@ RSpec.describe Transfers::Creator do
             expect(subject.errors).to eq [
                  {
                    error:
-                     'Available to Spend balance is $2.50, and not enough for this transfer.',
+                     'Available to Spend balance is $2.50, and is not enough for this transfer and its fee.',
                    field: 'amount_in_cents'
                  }
                ]
@@ -652,7 +717,7 @@ RSpec.describe Transfers::Creator do
             expect(subject.errors).to eq [
                  {
                    error:
-                     'Available to Spend balance is $2.50, and not enough for this transfer.',
+                     'Available to Spend balance is $2.50, and is not enough for this transfer.',
                    field: 'amount_in_cents'
                  }
                ]

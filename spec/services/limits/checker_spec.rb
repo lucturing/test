@@ -204,7 +204,7 @@ RSpec.describe Limits::Checker do
             [
               {
                 amount_in_cents:
-                  'Available to Spend balance is $1.00, and not enough to send this wire transfer today.'
+                  'Available to Spend balance is $1.00, and is not enough to send this wire transfer today.'
               }
             ]
           )
@@ -270,7 +270,7 @@ RSpec.describe Limits::Checker do
               [
                 {
                   amount_in_cents:
-                    'Potato balance is $1.00, and not enough to send this check today.'
+                    'Potato balance is $1.00, and is not enough to send this check today.'
                 }
               ]
             )
@@ -297,7 +297,7 @@ RSpec.describe Limits::Checker do
                 [
                   {
                     amount_in_cents:
-                      'Your account balance is $13.00, and not enough to send this check today.'
+                      'Your account balance is $13.00, and is not enough to send this check today.'
                   }
                 ]
               )

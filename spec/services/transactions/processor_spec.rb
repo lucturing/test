@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Transactions::Processor do
   include ActiveJob::TestHelper
   let_it_be(:team) { create(:team) }
-  let_it_be(:account) { create(:account, team: team) }
+  let_it_be(:account) { create(:account, :zeta_pay_eligible, team: team) }
   let_it_be(:user) { account.users.first }
   let_it_be(:partner) { account.users.last }
   let_it_be(:relationship) do
@@ -150,24 +150,7 @@ RSpec.describe Transactions::Processor do
       mutex.unlock
     end
 
-    it 'creates an activity event for each transaction if the user is enrolled in pushes' do
-      partner.team_memberships.update_all(push_new_charges: false)
-      account.reload # needed to update the cached users
-      expect { subject.handle_notifications }.to change(ActivityEvent, :count)
-        .by(2)
-      expect(subject.activity_events.map(&:event).uniq).to eq %w[
-           new_transaction
-         ]
-      expect(subject.activity_events.map(&:user).uniq).to eq [user]
-      expect(subject.activity_events.map(&:meta).uniq).to match_array(
-        [
-          { 'id' => t1.id, 'async' => true, 'account_id' => account.id },
-          { 'id' => t2.id, 'async' => true, 'account_id' => account.id }
-        ]
-      )
-    end
-
-    it 'creates an activity event for each transaction if the partner is enrolled in pushes' do
+    it 'creates an activity event for each transaction if push_new_charges is true' do
       user.team_memberships.update_all(push_new_charges: false)
       account.reload # needed to update the cached users
       expect { subject.handle_notifications }.to change(ActivityEvent, :count)
@@ -175,7 +158,7 @@ RSpec.describe Transactions::Processor do
       expect(subject.activity_events.map(&:event).uniq).to eq %w[
            new_transaction
          ]
-      expect(subject.activity_events.map(&:user).uniq).to eq [partner]
+      expect(subject.activity_events.map(&:user).uniq).to match_array([partner])
       expect(subject.activity_events.map(&:meta).uniq).to match_array(
         [
           { 'id' => t1.id, 'async' => true, 'account_id' => account.id },
@@ -186,7 +169,7 @@ RSpec.describe Transactions::Processor do
 
     context 'deposit transactions' do
       let(:transactions) do
-        [t1, t2, t3, merchant_hold, purchase, potential_transfer_tx]
+        [t1, t2, t3, t4, merchant_hold, purchase, potential_transfer_tx]
       end
       let(:counterparty) do
         create :counterparty, creator: user, account: account
@@ -218,7 +201,19 @@ RSpec.describe Transactions::Processor do
                from: account,
                to: counterparty,
                amount_in_cents: 2000,
-               tp_id: 'xfer-2'
+               tp_id: 'xfer-3'
+      end
+
+      let(:paysomeone_transfer) do
+        create :transfer,
+               :zeta_pay,
+               amount_in_cents: 2050,
+               skip_notifications: true,
+               creator: partner,
+               from: create(:account, owners: [partner]),
+               to: account,
+               tp_id: 'xfer-4',
+               zeta_payee: user
       end
 
       let(:t1) do
@@ -247,6 +242,15 @@ RSpec.describe Transactions::Processor do
           amount_in_cents: -2000,
           original_name: 'Transfer to my Secret Bank',
           transfer: transfer3
+        )
+      end
+      let(:t4) do
+        create(
+          :tran,
+          account: account,
+          amount_in_cents: 2050,
+          original_name: 'Fred sent ya cash',
+          transfer: paysomeone_transfer
         )
       end
 
@@ -290,12 +294,30 @@ RSpec.describe Transactions::Processor do
 
       it 'creates an event for the first deposit-related transaction if not notified before',
          :aggregate_failures do
-        partner.team_memberships.update_all(push_new_charges: false)
         account.reload # needed to update cached users
-        expect { subject.handle_notifications }.to change(ActivityEvent, :count)
-          .by(5)
+        expect { subject.handle_notifications }.to change {
+          ActivityEvent.where(user: user).count
+        }.by(6)
+        expect(
+          subject
+            .activity_events
+            .select { |ae| ae.user_id == user.id }
+            .map(&:event)
+        ).to eq %w[
+             new_transaction
+             new_transaction
+             zeta_pay_received
+             first_ach_deposit_posted
+             deposit_posted
+             withdrawal_posted
+           ]
 
-        expect(subject.activity_events.map(&:event)).to eq %w[
+        expect(
+          subject
+            .activity_events
+            .select { |ae| ae.user_id == partner.id }
+            .map(&:event)
+        ).to eq %w[
              new_transaction
              new_transaction
              first_ach_deposit_posted
@@ -306,15 +328,34 @@ RSpec.describe Transactions::Processor do
 
       it 'only creates an event for the first deposit-related transaction if not notified before',
          :aggregate_failures do
-        partner.team_memberships.update_all(push_new_charges: false)
         account.update(first_ach_deposit_posted_at: Time.current)
 
         account.users.reload # needed to update cached users
 
-        expect { subject.handle_notifications }.to change(ActivityEvent, :count)
-          .by(5)
+        expect { subject.handle_notifications }.to change {
+          ActivityEvent.where(user: user).count
+        }.by(6)
 
-        expect(subject.activity_events.map(&:event)).to eq %w[
+        expect(
+          subject
+            .activity_events
+            .select { |ae| ae.user_id == user.id }
+            .map(&:event)
+        ).to eq %w[
+             new_transaction
+             new_transaction
+             zeta_pay_received
+             deposit_posted
+             deposit_posted
+             withdrawal_posted
+           ]
+
+        expect(
+          subject
+            .activity_events
+            .select { |ae| ae.user_id == partner.id }
+            .map(&:event)
+        ).to eq %w[
              new_transaction
              new_transaction
              deposit_posted

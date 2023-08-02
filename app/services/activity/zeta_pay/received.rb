@@ -2,7 +2,7 @@ module Activity
   module ZetaPay
     class Received < Activity::Base
       include ApplicationHelper
-      EVENT = 'zeta_pay_recieved'
+      EVENT = 'zeta_pay_received'
 
       def process
         send_email
@@ -13,7 +13,7 @@ module Activity
       private
 
       def body
-        "#{user.first_name} sent #{amount} to your personal account using Zeta Pay."
+        "#{sender.first_name} sent #{amount} to your personal account using Zeta Pay."
       end
 
       def amount
@@ -26,6 +26,10 @@ module Activity
 
       def tx
         Tran.find_by(id: meta['transaction_id'])
+      end
+
+      def sender
+        tx.transfer.creator
       end
 
       def send_email
@@ -42,7 +46,7 @@ module Activity
           title: "💰 You've got money!",
           subtitle: body,
           event: EVENT,
-          source: tx,
+          source: tx.transfer,
           meta: meta.merge(grouping: 'zetapay'),
           expires_at: 2.weeks.from_now,
           team: team
@@ -50,6 +54,8 @@ module Activity
       end
 
       def send_push_notification
+        return unless team.push_updates_to?(user: user, type: :push_new_charges)
+
         PushNotifications::Creator.new(
           user: user,
           title: 'Cha-Ching - you got money! 🤑',

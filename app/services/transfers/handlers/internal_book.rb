@@ -13,7 +13,7 @@ module Transfers
           raise InsufficientGoalFundsError.new(
                   "#{from.nickname} balance is #{
                     cents_to_dollars_string(from_balance_in_cents)
-                  }, and not enough for this transfer."
+                  }, and is not enough for this transfer."
                 )
         end
         unless from.can_zeta_book_transfer_to?(to)

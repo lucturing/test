@@ -217,6 +217,47 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
         end
       end
 
+      context 'with a paysomeone check transfer fee' do
+        let(:tran) do
+          create :tran,
+                 amount_in_cents: -20_00,
+                 owner: user,
+                 transfer:
+                   create(
+                     :transfer,
+                     :ach_debit,
+                     account: account,
+                     source:
+                       create(
+                         :internal_adjustment,
+                         from: create(:internal_account),
+                         code: Fee::CHECK_ISSUE_KEY,
+                         to: account
+                       ),
+                     processed_at: Time.current.beginning_of_minute
+                   )
+        end
+
+        it 'contains the correct status line items' do
+          expect(subject.timeline).to eq(
+            [
+              {
+                description: "#{user.first_name} mailed a check",
+                timestamp: tran.occurred_at,
+                position: 1,
+                active: false
+              },
+              {
+                description: 'Transaction posted',
+                timestamp: tran.occurred_at,
+                position: 2,
+                active: true
+              }
+            ]
+          )
+        end
+      end
+
       context 'with a paysomeone wire transfer' do
         let(:tran) do
           create :tran,

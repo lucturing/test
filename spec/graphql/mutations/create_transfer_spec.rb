@@ -407,7 +407,7 @@ describe Mutations::CreateTransfer do
                'message' =>
                  "#{
                    from.nickname
-                 } balance is $80.00, and not enough for this transfer."
+                 } balance is $80.00, and is not enough for this transfer."
              }
            ]
       end

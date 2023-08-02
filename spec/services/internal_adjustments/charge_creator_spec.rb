@@ -26,6 +26,10 @@ RSpec.describe InternalAdjustments::ChargeCreator do
     it 'has the proper amount for out of network atms' do
       expect(Fee::FEES[:out_of_network_atm_fee]).to eq 2_50
     end
+
+    it 'has the proper amount for check issuance' do
+      expect(Fee::FEES[:check_issue_fee]).to eq 3_00
+    end
   end
 
   describe '#new' do
@@ -105,11 +109,25 @@ RSpec.describe InternalAdjustments::ChargeCreator do
                                   )
       expect(subject.chargable_amount).to eq 321
     end
+
+    it 'returns the correct amount for a check issue fee' do
+      allow(subject).to receive(:type_code).and_return Fee::CHECK_ISSUE_KEY
+      expect(subject.chargable_amount).to eq 300
+    end
   end
 
   describe '#type_code' do
     it 'returns wire_fee when appropriate' do
       expect(subject.type_code).to eq 'wire_fee'
+    end
+
+    it 'returns check_issue_fee when appropriate' do
+      charger =
+        described_class.new(
+          source: build(:transfer, :check, amount_in_cents: 100_00)
+        )
+
+      expect(charger.type_code).to eq 'check_issue_fee'
     end
 
     it 'returns oon ATM when appropriate' do

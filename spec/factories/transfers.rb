@@ -125,7 +125,15 @@ FactoryBot.define do
     end
 
     trait :check do
+      provider { Transfer::CHECK_ISSUE_KEY }
       to { create(:counterparty, :check, creator: creator) }
+      from { account || creator.accounts.first }
+    end
+
+    trait :zeta_pay do
+      context { PaySomeone::Query::ZETA_PAY_CONTEXT }
+      to { create(:account) }
+      zeta_payee { create(:user) }
       from { account || creator.accounts.first }
     end
 

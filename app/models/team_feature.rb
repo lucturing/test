@@ -19,10 +19,32 @@ class TeamFeature < Feature
   MULTI_DISBURSEMENT_TRANSFERS = 'multi_disbursement_transfers'
   ZETA_PAY = 'zeta_pay'
 
+  ENABLED_BY_DEFAULT = [ZETA_PAY].freeze
+
   enum name: {
          smart_bills: SMART_BILLS,
          paycheck_automation: PAYCHECK_AUTOMATION,
          multi_disbursement_transfers: MULTI_DISBURSEMENT_TRANSFERS,
          zeta_pay: ZETA_PAY
        }
+
+  def self.set_up_for(team)
+    ENABLED_BY_DEFAULT.each do |feature_name|
+      feature = find_by(name: feature_name)
+      if feature.blank?
+        ErrorLog.create(
+          message:
+            "Failed to enable #{feature_name} feature (not found) for Team",
+          location: "#{self.class.name}#set_up_for",
+          source: team,
+          data: {
+            feature_name: feature_name,
+            team_id: team.id
+          }
+        )
+        return
+      end
+      Features::Flipper.new(owner: team, feature: feature).enable
+    end
+  end
 end

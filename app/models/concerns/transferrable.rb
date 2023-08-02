@@ -28,8 +28,7 @@ module Transferrable
       CHECK_ISSUE_KEY,
       WIRE_KEY,
       ZETA_BOOK_KEY,
-      ZETA_ACH_KEY,
-      ZETA_PAY_KEY
+      ZETA_ACH_KEY
     ] unless defined?(PROVIDERS)
 
     belongs_to :from, polymorphic: true
@@ -112,18 +111,14 @@ module Transferrable
     end
 
     def involved_account
-      if from.is_a?(Account) && to.is_a?(Account)
+      if from.is_a?(Account)
         from # this goes first - we always push from one account to another to avoid holds
-      elsif to.is_a?(Account)
-        to
-      elsif from.is_a?(Account)
-        from
-      elsif from.is_a?(Subaccount) && to.is_a?(Subaccount)
-        from.account # this goes first - we always push from account to account
-      elsif to.is_a?(Subaccount)
-        to.account
       elsif from.is_a?(Subaccount)
         from.account
+      elsif to.is_a?(Account)
+        to
+      elsif to.is_a?(Subaccount)
+        to.account
       else
         nil
       end

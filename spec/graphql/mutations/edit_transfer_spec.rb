@@ -84,7 +84,7 @@ describe Mutations::EditTransfer do
                  {
                    path: %w[attributes amountInCents],
                    message:
-                     'Your current balance is $2.00, and not enough for this transfer.'
+                     'Your current balance is $2.00, and is not enough for this transfer.'
                  }
                ]
              )

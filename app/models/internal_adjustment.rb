@@ -58,7 +58,9 @@ class InternalAdjustment < ApplicationRecord
         Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY,
         Fee::FOREIGN_OUT_OF_NETWORK_ATM_RETURN_KEY,
         Fee::SUBSCRIPTION_INVOICE_FEE_KEY,
-        Fee::SUBSCRIPTION_INVOICE_FEE_RETURN_KEY
+        Fee::SUBSCRIPTION_INVOICE_FEE_RETURN_KEY,
+        Fee::CHECK_ISSUE_KEY,
+        Fee::CHECK_ISSUE_RETURN_KEY
       ]
     ).map(&:freeze)
 
@@ -138,6 +140,8 @@ class InternalAdjustment < ApplicationRecord
       Fee::FOREIGN_TRANSACTION_RETURN_KEY
     elsif code === Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
       Fee::FOREIGN_OUT_OF_NETWORK_ATM_RETURN_KEY
+    elsif code === Fee::CHECK_ISSUE_KEY
+      Fee::CHECK_ISSUE_RETURN_KEY
     else
       'other'
     end

@@ -189,6 +189,7 @@ class Transfer < ApplicationRecord
   scope :from_recurring, -> { where.not(recurring_transfer_id: nil) }
   scope :from_bill_payment, -> { where(source_type: BillPayment.name) }
   scope :paysomeone, -> { where(context: PaySomeone::Query::CONTEXT) }
+  scope :zeta_pay, -> { where(context: PaySomeone::Query::ZETA_PAY_CONTEXT) }
 
   before_create :set_metadata
   before_save :disallow_bypass_ach_limit, unless: :internal_ach?
@@ -251,9 +252,15 @@ class Transfer < ApplicationRecord
     source&.is_a?(PaydayInstance)
   end
 
-  def from_zeta_pay?
-    provider == BOOK_KEY && paysomeone? && to.is_a?(Account) &&
-      to.zeta_pay_eligible?
+  def fee_eligible?
+    # Do not assess fee if this transfer has already been disbursed,
+    # fee has already been charged, or transfer is for a VIP account
+    return false unless check? || wire?
+    return false if transaction_appeared_at?
+    return false if fee_adjustments.exists?
+    return true if wire?
+
+    !account.is_vip?
   end
 
   def valid_provider?
@@ -565,6 +572,21 @@ class Transfer < ApplicationRecord
 
   def paysomeone?
     context == 'paysomeone'
+  end
+
+  def zeta_pay?
+    context == PaySomeone::Query::ZETA_PAY_CONTEXT && provider == BOOK_KEY &&
+      zeta_pay_recipient_account&.zeta_pay_eligible?
+  end
+
+  def zeta_pay_recipient_account
+    return nil unless context == PaySomeone::Query::ZETA_PAY_CONTEXT
+
+    if to.is_a?(Account)
+      to
+    elsif to.is_a?(Subaccount)
+      to.account
+    end
   end
 
   def owner

@@ -86,7 +86,7 @@ module BillPayments
           errors << {
             field: 'amount_in_cents',
             error:
-              "Your current balance is #{cents_to_dollars_string(transfer.account.current_balance)}, and not enough for this payment."
+              "Your current balance is #{cents_to_dollars_string(transfer.account.current_balance)}, and is not enough for this payment."
           }
         elsif limit_checker.errors.present?
           errors << {

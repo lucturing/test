@@ -52,6 +52,16 @@ module Types
     end
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true
+    def from
+      return nil unless @object.from.present?
+
+      if @object.context == PaySomeone::Query::ZETA_PAY_CONTEXT
+        @object.from_account.users.include?(current_user) ? @object.from : nil
+      else
+        @object.from
+      end
+    end
+
     field :include_full_available_account_balance, Boolean, null: true
     field :limit_type, String, null: true
     field :memo, String, null: true

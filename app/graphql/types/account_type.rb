@@ -39,9 +39,6 @@ module Types
           method: :enabled_bank_features
 
     field :fees, [Types::FeeType], null: true
-    def fees
-      []
-    end
 
     field :mask, String, null: true
     def mask

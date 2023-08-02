@@ -98,5 +98,26 @@ RSpec.describe Transfers::Disburser do
       ).and_return processor
       subject.process
     end
+
+    context 'with a chargeable check' do
+      let!(:fees_account) do
+        create :internal_account, key: 'funding-book-mirror'
+      end
+      let(:transfer) do
+        create(:transfer, :check, creator: user, amount_in_cents: 50_00)
+      end
+
+      before do
+        stub_const('Transfers::Disburser::CHARGE_CHECK_FEES', true)
+        allow_any_instance_of(InternalAdjustment).to receive(
+          :process
+        ).and_return true
+      end
+
+      it 'charges the check issue fee' do
+        expect { subject.process }.to change(InternalAdjustment, :count).by(1)
+        expect(InternalAdjustment.last.source).to eq transfer
+      end
+    end
   end
 end

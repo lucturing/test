@@ -2,7 +2,9 @@ require 'rails_helper'
 
 RSpec.describe Transactions::Via do
   let_it_be(:user) { create :user, :with_partner, :with_account }
-  let_it_be(:account) { user.accounts.first }
+  let_it_be(:account) do
+    user.accounts.first.tap { |a| a.update(zeta_pay_eligible: true) }
+  end
   let_it_be(:user_card) { create :card, account: account, user: user }
   let_it_be(:user_virtual_card) do
     create :card, :virtual, account: account, user: user
@@ -160,6 +162,28 @@ RSpec.describe Transactions::Via do
         it 'returns the expected result' do
           expect(subject.present).to eq(
             name: 'See ACH payment',
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
+      context 'Zeta Pay payment' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(
+                     :transfer,
+                     :zeta_pay,
+                     account: account,
+                     to: create(:account, :zeta_pay_eligible)
+                   )
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: 'Zeta Pay',
             id: tran.transfer.id,
             type: Tran::TRANSFER_TYPE,
             user_has_access: true

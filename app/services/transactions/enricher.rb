@@ -1,6 +1,7 @@
 module Transactions
   class Enricher
     TRANSFER_CAT_NAME = 'transfer'
+    FEE_CAT_NAME = 'fees'
     OTHER_INCOME_CAT_NAME = 'other income'
     TRANSFER_NAME = 'ext-xfer'
     TRANSFER_NAME_2 = 'extxfer'
@@ -22,6 +23,10 @@ module Transactions
     def transfer_category
       @transfer_category ||=
         team.new_or_existing_category(name: TRANSFER_CAT_NAME)
+    end
+
+    def fee_category
+      @fee_category ||= team.new_or_existing_category(name: FEE_CAT_NAME)
     end
 
     def other_income_category
@@ -98,6 +103,11 @@ module Transactions
         (tx.original_name || tx.name).downcase.include?(TRANSFER_NAME_2)
     end
 
+    def zeta_fee_detected?(tx)
+      return false if tx.transfer.blank?
+      xfer = tx.transfer
+      xfer.from_internal_adjustment? && xfer.source.code.in?(Fee::FEES.keys)
+    end
     def check_deposit_detected?(tx)
       tx.check_deposit_id.present?
     end
@@ -114,6 +124,8 @@ module Transactions
 
         if returned_transfer_detected?(tx)
           Processors::ReturnedTransferClawback.new(tx: tx).process
+        elsif zeta_fee_detected?(tx)
+          Processors::Transfer.new(tx: tx, category: fee_category).process
         elsif transfer_detected?(tx)
           Processors::Transfer.new(tx: tx, category: transfer_category).process
         elsif check_deposit_detected?(tx)
