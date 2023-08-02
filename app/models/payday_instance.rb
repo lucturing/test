@@ -187,9 +187,9 @@ class PaydayInstance < ApplicationRecord
 
   # only display transactions that are book to subaccounts, or real.
   # dont show our internal book transaction debit or book credits across account
-  def display_trans(user:)
+  def display_trans(for_accounts: [])
     trans
-      .where(account: user.accounts)
+      .where(account: for_accounts.present? ? for_accounts : paycheck.account)
       .where('trans.tp_id is not null or trans.subaccount_id is not null')
   end
 end

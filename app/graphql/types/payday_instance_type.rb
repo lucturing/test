@@ -52,7 +52,11 @@ module Types
           description:
             'Transactions that were created by processing this instance.'
     def trans
-      object.display_trans(user: current_user)
+      if object.paycheck.account_id.in?(current_user.accounts.map(&:id))
+        object.display_trans
+      else
+        object.display_trans(for_accounts: current_user.accounts)
+      end
     end
   end
 end
