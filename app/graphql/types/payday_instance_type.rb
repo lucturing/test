@@ -6,7 +6,11 @@ module Types
     field :amount_in_cents, Integer, null: true
     field :disbursements, [Types::DisbursementEffectType], null: true
     def disbursements
-      object.disbursements.presence || object.paycheck_rule.disbursements
+      if object.paycheck.account_id.in?(current_user.accounts.map(&:id))
+        object.disbursements.presence || object.paycheck_rule.disbursements
+      else
+        []
+      end
     end
     field :frequency, String, null: true
     field :manually_processed, Boolean, null: true, method: :manually_processed?
