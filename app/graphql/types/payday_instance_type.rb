@@ -27,9 +27,9 @@ module Types
           null: true,
           description: 'The transaction that triggered processing'
     def tran
-      if @object.tran && current_user
-        if @object.tran.account_id.in?(current_user.accounts.map(&:id))
-          @object.tran
+      if object.tran && current_user
+        if object.tran.account_id.in?(current_user.accounts.map(&:id))
+          object.tran
         else
           nil
         end
@@ -41,7 +41,7 @@ module Types
           description:
             'Transactions that were created by processing this instance.'
     def trans
-      @object.display_trans(user: current_user)
+      object.display_trans(user: current_user)
     end
   end
 end
