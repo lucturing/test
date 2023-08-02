@@ -19,6 +19,7 @@ module Transactions
       base_query
         .joins(:transfer)
         .where(
+          id: base_query.pluck(:id), # some how this is escaping the date range filtering
           transfer: {
             source_type: PaydayInstance.name,
             account_id: rollup_for_account&.id
