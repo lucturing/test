@@ -7,6 +7,7 @@ module Transactions
       @user = user
       @base_query = base_query
       @rollup = rollup
+      @rollup_for_account = rollup_for_account
     end
 
     def non_rollup_transactions
