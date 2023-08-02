@@ -15,6 +15,13 @@ module Types
     field :frequency, String, null: true
     field :manually_processed, Boolean, null: true, method: :manually_processed?
     field :paycheck, Types::PaycheckType, null: true
+    def paycheck
+      if object.paycheck.account_id.in?(current_user.accounts.map(&:id))
+        object.paycheck
+      else
+        nil
+      end
+    end
     field :paycheck_id, ID, null: true
     field :paycheck_rule, Types::PaycheckRuleType, null: true
     field :paycheck_rule_id, ID, null: true
