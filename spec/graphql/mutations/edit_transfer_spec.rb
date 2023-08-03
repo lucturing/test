@@ -69,13 +69,16 @@ describe Mutations::EditTransfer do
           create(
             :account,
             :with_limits,
-            last_available_balance: 200,
+            last_available_balance: 20_000,
             last_balance_updates_at: 1.minute.ago
           )
         end
-        let(:to) { create(:counterparty, :check, creator: from.users.first) }
+        let(:user) { from.users.first }
+        let(:to) { create(:counterparty, :check, creator: user) }
 
         it 'returns an error' do
+          expect(xfer.id).to be_present
+          from.update(last_available_balance: 200)
           expect(
             subject.resolve(id: xfer.id, amount_in_cents: 3000)
           ).to eq OpenStruct.new(

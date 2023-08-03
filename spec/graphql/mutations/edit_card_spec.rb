@@ -155,12 +155,24 @@ describe Mutations::EditCard do
                 )
               )
             )
-          expect(user).to receive(:owner_id_for_account).with(
+          allow_any_instance_of(Cards::IssuanceRecorder).to receive(
+            :issue_new_card
+          ).and_return CardIssueRecord.new
+          allow_any_instance_of(User).to receive(:owner_id_for_account).with(
             card.account
           ).and_return 'abc123'
           expect(
             subject.resolve(id: card.id, status: 'terminated', reason: 'stolen')
-          ).to eq OpenStruct.new(card: card.reload, errors: [])
+          ).to eq OpenStruct.new(
+               card: card.reload,
+               errors: [
+                 {
+                   path: %w[attributes status],
+                   message:
+                     "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
+                 }
+               ]
+             )
 
           expect(card.status).to eq 'terminated'
           expect(card.termination_reason).to eq 'stolen'

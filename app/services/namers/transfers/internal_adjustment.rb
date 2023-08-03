@@ -59,6 +59,10 @@ module Namers
           'Taxes+'
         elsif code == Fee::SUBSCRIPTION_INVOICE_FEE_KEY
           'Zeta+'
+        elsif code == Fee::CARD_REPLACEMENT_KEY
+          'Card Replacement Fee'
+        elsif code == Fee::CARD_REPLACEMENT_RETURN_KEY
+          'Card Replacement Fee Return'
         elsif to_type == 'Account'
           'Zeta Deposit'
         else

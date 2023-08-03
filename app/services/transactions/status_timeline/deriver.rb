@@ -51,7 +51,16 @@ module Transactions
             tx_posted_item
           ]
         when Tran::FEE_TYPE
-          if tran.transfer&.source&.code == Fee::CHECK_ISSUE_KEY
+          if tran.transfer&.source&.code == Fee::CARD_REPLACEMENT_KEY
+            [
+              {
+                description:
+                  "#{tran.owner&.first_name || 'You'} replaced their card",
+                timestamp: tran.bank_timestamp || tran.occurred_at
+              },
+              tx_posted_item
+            ]
+          elsif tran.transfer&.source&.code == Fee::CHECK_ISSUE_KEY
             [
               {
                 description:

@@ -9,7 +9,10 @@ module Cards
                 :card_issue_record,
                 :card_product,
                 :skip_auto_enqueue,
-                :override_active_check
+                :override_active_check,
+                :replaces_card_id,
+                :fee_code,
+                :fee_override_reason
 
     def initialize(
       user:,
@@ -17,7 +20,10 @@ module Cards
       card_product:,
       skip_notifications: false,
       skip_auto_enqueue: false,
-      override_active_check: false
+      override_active_check: false,
+      replaces_card_id: nil,
+      fee_code: nil,
+      fee_override_reason: nil
     )
       @user = user
       @account = account
@@ -25,6 +31,9 @@ module Cards
       @skip_notifications = skip_notifications
       @skip_auto_enqueue = skip_auto_enqueue
       @override_active_check = override_active_check
+      @replaces_card_id = replaces_card_id
+      @fee_code = fee_code
+      @fee_override_reason = fee_override_reason
       @errors = []
     end
 
@@ -126,7 +135,10 @@ module Cards
           user: user,
           skip_notifications: skip_notifications,
           idempotency_key: issuance_idempotency_key(count: count),
-          card_product: card_product
+          card_product: card_product,
+          replaces_card_id: replaces_card_id,
+          fee_code: fee_code,
+          fee_override_reason: fee_override_reason
         )
       @card_issue_record.enqueue_issuing unless skip_auto_enqueue
       @card_issue_record

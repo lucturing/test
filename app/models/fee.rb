@@ -2,11 +2,13 @@ class Fee
   NONE_KEY = 'none'
 
   # Service Fees
-  WIRE_KEY = 'wire_fee'
-  WIRE_RETURN_KEY = 'wire_return'
-  PREMIUM_TAXES_FEE = 'premium_taxes_fee'
+  CARD_REPLACEMENT_KEY = 'card_replacement_fee'
+  CARD_REPLACEMENT_RETURN_KEY = 'card_replacement_fee_return'
   CHECK_ISSUE_KEY = 'check_issue_fee'
   CHECK_ISSUE_RETURN_KEY = "#{CHECK_ISSUE_KEY}_return"
+  PREMIUM_TAXES_FEE = 'premium_taxes_fee'
+  WIRE_KEY = 'wire_fee'
+  WIRE_RETURN_KEY = 'wire_return'
 
   # ATM Fees
   FOREIGN_OUT_OF_NETWORK_ATM_KEY = 'foreign_out_of_network_atm_fee'
@@ -24,9 +26,10 @@ class Fee
 
   FEES = {
     # Service Fees
-    wire_fee: 2000,
-    premium_taxes_fee: 2000,
+    card_replacement_fee: 500,
     check_issue_fee: 300,
+    premium_taxes_fee: 2000,
+    wire_fee: 2000,
     # ATM Fees
     foreign_out_of_network_atm_fee: 250,
     out_of_network_atm_fee: 250,

@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Cards < BaseResolver
-      type [Types::CardType], null: true
+      type [Types::AdminCardType], null: true
 
       argument :user_ids, [ID], required: true
       argument :account_id, ID, required: false

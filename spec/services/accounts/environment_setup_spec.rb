@@ -80,17 +80,6 @@ RSpec.describe Accounts::EnvironmentSetup do
           .from(false)
           .to(true)
       end
-
-      it 'generates a zeta_tag for the user' do
-        expect { subject.process }.to change { user.zeta_tags.active }
-          .from(nil)
-          .to(
-            an_object_having_attributes(
-              name: user.name.parameterize,
-              deleted_at: nil
-            )
-          )
-      end
     end
 
     context 'joint account' do

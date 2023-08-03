@@ -43,22 +43,6 @@ describe Mutations::Admin::AdminEditCard do
            )
       end
 
-      it 'returns an error if the card is from miser' do
-        card.update(bank_client: 'miser')
-        expect(
-          subject.resolve(id: card.id, status: card_status)
-        ).to eq OpenStruct.new(
-             card: nil,
-             errors: [
-               {
-                 path: %w[attributes id],
-                 message:
-                   'That card cannot be edited this way. Please call the number on the back of the card.'
-               }
-             ]
-           )
-      end
-
       context 'when editing status' do
         it 'changes an unactivated card to active' do
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
@@ -148,7 +132,7 @@ describe Mutations::Admin::AdminEditCard do
                errors: [
                  {
                    path: %w[attributes status],
-                   message: "You can't cancel a card without a valid reason."
+                   message: "You can't terminate a card without a valid reason."
                  }
                ]
              )

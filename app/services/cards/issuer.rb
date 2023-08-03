@@ -153,6 +153,35 @@ module Cards
         if card.virtual?
           Cards::Updater.new(card: card).update_status(new_status: Card::ACTIVE)
         end
+        if card_issue_record.chargeable?
+          begin
+            charger =
+              InternalAdjustments::ChargeCreator.new(
+                source: card_issue_record,
+                billing_account: card.account,
+                ikey: "card-replacement-fee-#{card_issue_record.id}"
+              )
+            ia = charger.process
+            if charger.errors.present?
+              ErrorLog.create(
+                message: 'Card replacement fee could not be charged',
+                source: card_issue_record,
+                escalation: ErrorLog::SRE_ESCALATION
+              )
+            else
+              ia.process
+            end
+          rescue StandardError => e
+            ErrorLog.create(
+              message: 'Card replacement fee could not be charged',
+              source: card_issue_record,
+              escalation: ErrorLog::SRE_ESCALATION,
+              data: {
+                error: e.message
+              }
+            )
+          end
+        end
 
         Canary::Feeder.trigger(
           'cards.limit_sync_checker',

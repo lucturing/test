@@ -47,6 +47,7 @@ class Types::QueryType < Types::BaseObject
   field :info_change_request, resolver: Resolvers::InfoChangeRequest, null: true
   field :link_token, resolver: Resolvers::LinkToken, null: true
   field :marqeta_token, resolver: Resolvers::MarqetaToken, null: true
+  field :new_card_fee_code, resolver: Resolvers::NewCardFeeCode, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
   field :paycheck_frequency_mapping,
         resolver: Resolvers::PaycheckFrequencyMapping,

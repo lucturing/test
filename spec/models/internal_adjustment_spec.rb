@@ -70,6 +70,8 @@ RSpec.describe InternalAdjustment, type: :model do
                     premium_fee_return
                     check_issue_fee
                     check_issue_fee_return
+                    card_replacement_fee
+                    card_replacement_fee_return
                   ]
     end
   end

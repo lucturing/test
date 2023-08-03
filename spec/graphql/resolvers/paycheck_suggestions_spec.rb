@@ -153,7 +153,8 @@ describe Resolvers::PaycheckSuggestions do
             'lastAmountInCents' => 100_000,
             'lastDate' => Date.current.iso8601,
             'name' => 'I got paid TODAY',
-            'nextPredictedDate' => Date.current.next_month.iso8601
+            'nextPredictedDate' =>
+              Date.current.next_month.beginning_of_month.to_date.iso8601
           }
         ]
       )

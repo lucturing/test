@@ -104,7 +104,13 @@ module Mutations
 
       if status && card.status != status
         if status == ::Card::TERMINATED
-          updater.terminate(reason: reason, issue_new_card: issue_new_card)
+          updater =
+            Cards::Terminator.new(
+              card: card,
+              reason: reason,
+              issue_new_card: issue_new_card
+            )
+          updater.process
         else
           updater.update_status(new_status: status)
         end

@@ -18,6 +18,11 @@ module Mutations
                Boolean,
                required: false,
                description: 'Whether to alert the user or not'
+      argument :fee_override_reason,
+               String,
+               required: false,
+               description:
+                 'If theres a CX reason that we want to force override any fees'
 
       field :card_record, Types::AdminCardIssueRecordType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -26,7 +31,8 @@ module Mutations
         account_id:,
         user_id:,
         override_active_check: false,
-        skip_notifications: true
+        skip_notifications: true,
+        fee_override_reason: nil
       )
         unless current_admin.present?
           return(
@@ -70,50 +76,57 @@ module Mutations
           )
         end
 
-        if override_active_check
-          recorder =
-            Cards::IssuanceRecorder.new(
-              user: user,
-              account: account,
-              skip_notifications: true,
-              override_active_check: override_active_check,
-              skip_auto_enqueue: true,
-              card_product:
-                CardProduct.default_physical(
-                  bank_client: account.bank_client,
-                  account_type: account.account_type
-                )
+        fee_code_deriver =
+          Cards::FeeCodeDeriver.new(
+            account: account,
+            user: user,
+            override_fees: fee_override_reason.present?
+          )
+        recorder =
+          Cards::IssuanceRecorder.new(
+            user: user,
+            account: account,
+            skip_notifications: true,
+            override_active_check: override_active_check,
+            skip_auto_enqueue: true,
+            card_product:
+              CardProduct.default_physical(
+                bank_client: account.bank_client,
+                account_type: account.account_type
+              ),
+            fee_code: fee_code_deriver.fee_code,
+            fee_override_reason:
+              fee_override_reason.present? ? fee_override_reason : nil
+          )
+
+        cir = recorder.issue_new_card
+
+        unless recorder.errors.empty? && cir.present?
+          return(
+            OpenStruct.new(
+              card_record: nil,
+              errors: [error_response('error', recorder.errors)]
             )
+          )
+        end
 
-          cir = recorder.issue_new_card
+        issuer =
+          Cards::Issuer.new(
+            card_issue_record: cir,
+            override_active_check: override_active_check
+          )
 
-          unless recorder.errors.empty? && cir.present?
-            return(
-              OpenStruct.new(
-                card_record: nil,
-                errors: [error_response('error', recorder.errors)]
-              )
+        issuer.process
+
+        if cir.card_id.present?
+          return OpenStruct.new(card_record: cir.reload, errors: [])
+        else
+          return(
+            OpenStruct.new(
+              card_record: nil,
+              errors: [error_response('card', 'was not issued')]
             )
-          end
-
-          issuer =
-            Cards::Issuer.new(
-              card_issue_record: cir,
-              override_active_check: override_active_check
-            )
-
-          issuer.process
-
-          if cir.card_id.present?
-            return OpenStruct.new(card_record: cir.reload, errors: [])
-          else
-            return(
-              OpenStruct.new(
-                card_record: nil,
-                errors: [error_response('card', 'was not issued')]
-              )
-            )
-          end
+          )
         end
       end
     end

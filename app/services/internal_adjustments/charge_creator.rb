@@ -72,6 +72,8 @@ module InternalAdjustments
           Fee::PREMIUM_TAXES_FEE
         elsif source.is_a?((SubscriptionInvoice))
           Fee::SUBSCRIPTION_INVOICE_FEE_KEY
+        elsif source.is_a?(CardIssueRecord)
+          Fee::CARD_REPLACEMENT_KEY
         else
           nil
         end

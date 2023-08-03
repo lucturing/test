@@ -19,11 +19,22 @@ module Mutations
                required: false,
                description:
                  'Whether a new card should be issued to replace the terminated one. Defaults to true'
+      argument :fee_override_reason,
+               String,
+               required: false,
+               description:
+                 'If theres a CX reason that we want to force override any fees'
 
-      field :card, Types::CardType, null: true
+      field :card, Types::AdminCardType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, status:, reason: nil, issue_new_card: false)
+      def resolve(
+        id:,
+        status:,
+        reason: nil,
+        issue_new_card: false,
+        fee_override_reason: nil
+      )
         unless current_admin
           return(
             OpenStruct.new(
@@ -40,20 +51,6 @@ module Mutations
             OpenStruct.new(
               card: nil,
               errors: [error_response('id', 'could not be found')]
-            )
-          )
-        end
-
-        if card.bank_client == Vault::Client::TP_MISER_KEY
-          return(
-            OpenStruct.new(
-              card: nil,
-              errors: [
-                error_response(
-                  'id',
-                  'That card cannot be edited this way. Please call the number on the back of the card.'
-                )
-              ]
             )
           )
         end
@@ -79,19 +76,25 @@ module Mutations
               errors: [
                 error_response(
                   'status',
-                  "You can't cancel a card without a valid reason."
+                  "You can't terminate a card without a valid reason."
                 )
               ]
             )
           )
         end
 
-        user = User.find_by(id: card.user_id)
-
-        updater = Cards::Updater.new(card: card, user: user)
+        updater = Cards::Updater.new(card: card, user: card.user)
 
         if status && status == 'terminated'
-          updater.terminate(reason: reason, issue_new_card: issue_new_card)
+          updater =
+            Cards::Terminator.new(
+              card: card,
+              issue_new_card: issue_new_card,
+              reason: reason,
+              override_fees: fee_override_reason.present?,
+              fee_override_reason: fee_override_reason
+            )
+          updater.process
         elsif status
           updater.update_status(new_status: status)
         end

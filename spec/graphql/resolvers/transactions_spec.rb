@@ -261,7 +261,7 @@ describe Resolvers::Transactions do
         end
 
         it 'returns the rollup with expected values' do
-          r = subject.resolve(per_page: 5)
+          r = subject.resolve(per_page: 5, account_id: account.id)
           expect(r.count).to eq 2
           expect(r.map(&:name)).to match_array(
             ["Your Mom's House", 'My Paycheck automation']

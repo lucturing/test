@@ -153,7 +153,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.integer "consecutive_overdraft_days", default: 0, null: false
     t.datetime "qualified_for_referral_full_conversion_at", precision: nil
     t.string "closure_workflow", default: "standard"
-    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.006", null: false
+    t.decimal "default_interest_rate", precision: 5, scale: 5, default: "0.0", null: false
     t.datetime "ach_trusted_at", precision: nil
     t.string "tier"
     t.string "account_type", default: "joint", null: false
@@ -734,6 +734,9 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.boolean "skip_notifications", default: false
     t.datetime "disable_processing_set_at", precision: nil
     t.integer "card_id"
+    t.integer "replaces_card_id"
+    t.string "fee_code"
+    t.string "fee_override_reason"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["card_id"], name: "index_card_issue_records_on_card_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
@@ -1717,7 +1720,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "interest_amount_in_cents", default: 0, null: false
-    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.006", null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.0", null: false
     t.boolean "dd_payroll"
     t.datetime "dd_payroll_set_at", precision: nil
     t.date "range_start"
@@ -1725,6 +1728,11 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.string "interest_payment_status"
     t.integer "internal_adjustment_id"
     t.string "interest_payment_errors"
+    t.integer "avg_daily_balance_in_cents"
+    t.datetime "avg_daily_balance_in_cents_recorded_at"
+    t.boolean "avg_daily_balance_enabled", default: false
+    t.datetime "avg_daily_balance_enabled_at"
+    t.boolean "is_vip", default: false
     t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
   end
 

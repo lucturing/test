@@ -4,6 +4,8 @@
 #
 #  id                        :bigint           not null, primary key
 #  disable_processing_set_at :datetime
+#  fee_code                  :string
+#  fee_override_reason       :string
 #  idempotency_key           :string
 #  processed_at              :datetime
 #  skip_notifications        :boolean          default(FALSE)
@@ -12,6 +14,7 @@
 #  account_id                :integer
 #  card_id                   :integer
 #  card_product_id           :integer
+#  replaces_card_id          :integer
 #  user_id                   :integer
 #
 # Indexes

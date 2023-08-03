@@ -1,6 +1,6 @@
 module Cards
   class Updater
-    attr_reader :card, :user, :errors, :response
+    attr_reader :card, :user, :errors, :response, :override_fees
 
     def self.enqueue
       Card
@@ -23,9 +23,10 @@ module Cards
         .map { |id| Cards::LimitUpdaterJob.perform_later(id: id) }
     end
 
-    def initialize(card:, user: nil)
+    def initialize(card:, user: nil, override_fees: false)
       @card = card
       @user = user || card.user
+      @override_fees = override_fees
       @errors = []
 
       unless card.user_id == @user.id
@@ -156,88 +157,23 @@ module Cards
       end
     end
 
-    def terminate(reason:, issue_new_card: false)
-      case reason
-      when Card::DAMAGED
-        issue_replacement_card(
-          reason,
-          override_active_check: true,
-          process_immediately: true
-        )
-
-        return false if errors.present?
-
-        card.update(
-          termination_reason: reason,
-          replacement_requested_at: Time.current
-        )
-      when Card::LOST, Card::STOLEN, Card::OTHER, Card::REPLACED
-        response =
-          card.vault_client.card_api.update(
-            id: card.tp_id,
-            params: {
-              status: Card::TERMINATED
-            }
-          )
-        if response&.data&.id
-          card.update(
-            status: response.data.status,
-            termination_reason: reason,
-            terminated_at: Time.now.utc
-          )
-        else
-          ErrorLog.create(
-            data: {
-              response: response
-            },
-            source: card,
-            location: self.class,
-            message: 'Card could not be canceled.'
-          )
-          process # to force a status update
-          errors << {
-            status: 'Card could not be canceled. Please try again later.'
-          }
-          return false
-        end
-
-        issue_replacement_card(reason) if issue_new_card
-
-        unless reason == Card::OTHER
-          ActivityEvent.create(
-            user: user,
-            event:
-              if reason == Card::REPLACED
-                "card_#{Card::DAMAGED}"
-              else
-                "card_#{reason}"
-              end,
-            meta: {
-              id: card.id
-            }
-          )
-        end
-      else
-        errors << { reason: 'Must be a valid termination reason.' }
-        return false
-      end
-    end
-
     private
 
     def terminate_other_physical_cards
       other_activated_physical_cards_for_account.map do |other_card|
-        terminator = self.class.new(card: other_card, user: nil)
-
         # Use the reason the user recorded when ordering a replacement, or default to "other"
-        terminator.terminate(
-          reason:
-            if other_card.termination_reason == Card::DAMAGED
-              Card::REPLACED
-            else
-              other_card.termination_reason || Card::OTHER
-            end
-        )
+        terminator =
+          Terminator.new(
+            card: other_card,
+            reason:
+              if other_card.termination_reason == Card::DAMAGED
+                Card::REPLACED
+              else
+                other_card.termination_reason || Card::OTHER
+              end
+          )
+
+        terminator.process
         unless other_card.reload.terminated?
           errors << {
             status:
@@ -247,78 +183,15 @@ module Cards
       end
     end
 
-    def issue_replacement_card(
-      reason,
-      override_active_check: false,
-      process_immediately: false
-    )
-      card_product =
-        if card.physical?
-          CardProduct.default_physical(
-            bank_client: card.bank_client,
-            account_type: card.account.account_type
-          )
-        elsif card.virtual?
-          CardProduct.default_virtual(
-            bank_client: card.bank_client,
-            account_type: card.account.account_type
-          )
-        end
-      recorder =
-        Cards::IssuanceRecorder.new(
-          user: user,
-          account: card.account,
-          card_product: card_product,
-          override_active_check: override_active_check,
-          skip_auto_enqueue: process_immediately
-        )
-      cir = recorder.issue_new_card
-
-      if recorder.errors.present?
-        @errors = recorder.errors
-        return false
-      end
-
-      if !cir.persisted?
-        message =
-          "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
-        ErrorLog.create(
-          location: "#{self.class}#issue_replacement_card",
-          source: card,
-          message: message,
-          data: {
-            card_id: card.id,
-            reason: reason,
-            issue_new_card: true,
-            errors: recorder.errors
-          }
-        )
-        errors << { status: message }
-        return false
-      end
-
-      if process_immediately
-        issuer =
-          Cards::Issuer.new(card_issue_record: cir, override_active_check: true)
-        issuer.process
-        unless issuer.cir.processed_at.present?
-          errors << {
-            status:
-              "Replacement card couldn't be issued. Please contact your Concierge."
-          }
-          return false
-        end
-      end
-    end
-
     def other_activated_physical_cards_for_account
-      card
-        .user
-        .cards
-        .physical
-        .activated
-        .where(account: card.account)
-        .where.not(id: card.id)
+      @other_activated_physical_cards_for_account ||=
+        card
+          .user
+          .cards
+          .physical
+          .activated
+          .where(account: card.account)
+          .where.not(id: card.id)
     end
   end
 end

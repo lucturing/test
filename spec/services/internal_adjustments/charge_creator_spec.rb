@@ -103,6 +103,13 @@ RSpec.describe InternalAdjustments::ChargeCreator do
       expect(subject.chargable_amount).to eq 275
     end
 
+    it 'returns the correct amount for card replacement fee' do
+      allow(subject).to receive(:type_code).and_return Fee::CARD_REPLACEMENT_KEY
+
+      # 2.75% of 100.00 is 2.75
+      expect(subject.chargable_amount).to eq 500
+    end
+
     it 'returns the invoice amount if its for a subscription' do
       allow(subject).to receive(:source).and_return SubscriptionInvoice.new(
                                     amount_in_cents: 321

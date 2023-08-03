@@ -67,7 +67,7 @@ class Card < ApplicationRecord
   USER_EDITABLE_STATUS_CODES = [ACTIVE, SUSPENDED, TERMINATED]
   STATUS_CODES = [UNACTIVATED, ACTIVE, SUSPENDED, TERMINATED]
   DEACTIVATED_STATUS_CODES = [SUSPENDED, TERMINATED]
-  TERMINATION_REASONS = [DAMAGED, LOST, STOLEN, OTHER]
+  TERMINATION_REASONS = [DAMAGED, LOST, STOLEN, OTHER, REPLACED]
   DEFAULT_MODALITY = 'physical'
 
   belongs_to :account
@@ -76,6 +76,7 @@ class Card < ApplicationRecord
   has_many :card_events
   has_many :limit_restrictions, as: :limited_object
   has_many :trans
+  has_one :card_issue_record
 
   delegate :vault_client, to: :account
   delegate :primary_color,
@@ -83,6 +84,11 @@ class Card < ApplicationRecord
            :icon_top_color,
            :icon_bottom_color,
            to: :card_product
+  delegate :fee_code,
+           :fee_override_reason,
+           :replaces_card_id,
+           to: :card_issue_record,
+           allow_nil: true
 
   after_create :generate_limit_restriction
   after_save :instrument_account_update
@@ -117,8 +123,8 @@ class Card < ApplicationRecord
     raw_card_data&.fetch(:cvv, nil)
   end
 
-  def expiration
-    raw_card_data&.fetch(:expiration, nil)
+  def expiry_date
+    Date.parse("#{expiration.slice(2..3)}-#{expiration.slice(0..1)}-01")
   end
 
   def raw_card_data

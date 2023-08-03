@@ -9,6 +9,7 @@ RSpec.describe Accounts::FeePresenter do
     it 'returns the fees for the account' do
       expect(subject.present).to contain_exactly(
         OpenStruct.new(id: 'wire_fee', amount_in_cents: 2000),
+        OpenStruct.new(id: 'card_replacement_fee', amount_in_cents: 500),
         OpenStruct.new(id: 'check_issue_fee', amount_in_cents: 300),
         OpenStruct.new(id: 'premium_taxes_fee', amount_in_cents: 2000),
         OpenStruct.new(id: 'out_of_network_atm_fee', amount_in_cents: 250),

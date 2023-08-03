@@ -34,7 +34,7 @@ class Types::AdminAccountType < Types::BaseObject
   field :bill_reserve_target_in_cents, Integer, null: true
   field :cards_issued_at, GraphQL::Types::ISO8601DateTime, null: true
 
-  field :cards, [Types::CardType], null: true
+  field :cards, [Types::AdminCardType], null: true
 
   field :first_debited_at, GraphQL::Types::ISO8601DateTime, null: true
 

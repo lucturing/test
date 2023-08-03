@@ -145,12 +145,16 @@ class AccountApplication < ApplicationRecord
   end
 
   def submit
-    if kyc_model == Alloy::Utils::ZETA_MODEL
-      AccountApplications::Submitters::Tp::V2.new(account_application: self)
-        .process
+    if additional_account_application?
+
     else
-      AccountApplications::Submitters::Tp::V1.new(account_application: self)
-        .process
+      if kyc_model == Alloy::Utils::ZETA_MODEL
+        AccountApplications::Submitters::Tp::V2.new(account_application: self)
+          .process
+      else
+        AccountApplications::Submitters::Tp::V1.new(account_application: self)
+          .process
+      end
     end
   end
 end

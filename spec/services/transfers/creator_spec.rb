@@ -600,7 +600,7 @@ RSpec.describe Transfers::Creator do
             expect(subject.errors).to eq [
                  {
                    error:
-                     'Available to Spend balance is $1,000.00, and is not enough for this transfer.',
+                     'Available to Spend balance is $1,000.00, and not enough for this transfer.',
                    field: 'amount_in_cents'
                  }
                ]
@@ -680,7 +680,7 @@ RSpec.describe Transfers::Creator do
             expect(subject.errors).to eq [
                  {
                    error:
-                     'Available to Spend balance is $2.50, and is not enough for this transfer and its fee.',
+                     'Available to Spend balance is $2.50, and not enough for this transfer and its fee.',
                    field: 'amount_in_cents'
                  }
                ]
@@ -717,7 +717,7 @@ RSpec.describe Transfers::Creator do
             expect(subject.errors).to eq [
                  {
                    error:
-                     'Available to Spend balance is $2.50, and is not enough for this transfer.',
+                     'Available to Spend balance is $2.50, and not enough for this transfer.',
                    field: 'amount_in_cents'
                  }
                ]
