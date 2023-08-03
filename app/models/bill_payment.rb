@@ -370,7 +370,7 @@ class BillPayment < ApplicationRecord
           transfer.status == Transfer::CLEARED_STATUS
       clearance_at =
         if transfer.cleared_at?
-          " on #{transfer.cleared_at.to_s(:month_day_and_year)}"
+          " on #{transfer.cleared_at.to_fs(:month_day_and_year)}"
         else
           ''
         end
@@ -383,7 +383,7 @@ class BillPayment < ApplicationRecord
         ) || transfer.process_on <= Date.current || transfer.processed_at?
       arrival_estimate =
         if check?
-          "between #{completion_estimator.from.to_s(:month_day_and_year)} and #{completion_estimator.to.to_s(:month_day_and_year)}"
+          "between #{completion_estimator.from.to_fs(:month_day_and_year)} and #{completion_estimator.to.to_fs(:month_day_and_year)}"
         else
           "on #{completion_estimator.from.to_s(:month_day_and_year)}"
         end
