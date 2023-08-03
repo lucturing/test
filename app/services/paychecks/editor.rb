@@ -24,7 +24,8 @@ module Paychecks
           error: 'Must be a dollar amount greater than $0.'
         }
       end
-      paycheck.amount_in_cents = data.amount_in_cents
+      paycheck.amount_in_cents = data.amount_in_cents if data.amount_in_cents
+
       paycheck.owner_id = data.owner_id if data.owner_id &&
         paycheck.account.user_ids.include?(data.owner_id.to_i)
 
