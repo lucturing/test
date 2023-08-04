@@ -202,6 +202,11 @@ module Types
           null: true,
           description: 'Indicator of pending (active hold) vs posted state'
 
+    field :rollup,
+          Boolean,
+          null: true,
+          description: 'Indicator of rollup transaction'
+
     field :transfer,
           Types::TransferType,
           null: true,

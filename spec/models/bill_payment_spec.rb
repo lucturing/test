@@ -60,7 +60,12 @@ require 'rails_helper'
 
 RSpec.describe BillPayment, :include_vault_client, type: :model do
   let!(:account) do
-    create(:account, :with_limits, bill_reserve_window_days: 14)
+    create(
+      :account,
+      :with_limits,
+      available_balance: 10_000,
+      bill_reserve_window_days: 14
+    )
   end
   let!(:user) { account.users.first }
   let!(:bill) do
@@ -566,7 +571,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
         it 'returns the correct text' do
           expect(bp.payment_status).to eq(
-            "This check was cashed on #{bp.transfer.cleared_at.to_s(:month_day_and_year)}."
+            "This check was cashed on #{bp.transfer.cleared_at.to_fs(:month_day_and_year)}."
           )
         end
       end

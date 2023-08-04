@@ -114,6 +114,8 @@ class Tran < ApplicationRecord
 
   alias_attribute :goal_id, :subaccount_id
 
+  attribute :rollup, :boolean, default: false
+
   belongs_to :account
   has_one :team, through: :account
   belongs_to :transfer, optional: true

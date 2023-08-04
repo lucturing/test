@@ -154,6 +154,36 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
         end
       end
 
+      context 'with a transaction from a payday instance transfer' do
+        let(:tran) do
+          create :tran,
+                 transfer:
+                   create(
+                     :transfer,
+                     :zeta_pay,
+                     from: create(:account),
+                     to: account.tap { |a| a.update(zeta_pay_eligible: true) }
+                   )
+        end
+
+        it 'contains the correct status line items' do
+          expect(subject.timeline).to contain_exactly(
+            {
+              description: 'Zeta initiated a transfer',
+              timestamp: tran.transfer.processed_at,
+              position: 1,
+              active: false
+            },
+            {
+              description: 'Transaction posted',
+              timestamp: tran.occurred_at,
+              position: 2,
+              active: true
+            }
+          )
+        end
+      end
+
       context 'with an outgoing paysomeone ACH transfer' do
         let(:tran) do
           create :tran,

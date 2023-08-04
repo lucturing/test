@@ -80,6 +80,7 @@ describe Resolvers::Transaction do
             ownership
             ownerAvatarUrl
             pending
+            rollup
             transfer {
               id
             }
@@ -153,6 +154,7 @@ describe Resolvers::Transaction do
       expect(t.ownership).to eq 'shared'
       expect(t.ownerAvatarUrl).to be nil
       expect(t.pending).to eq false
+      expect(t.rollup).to be false
       expect(t.transfer).to eq nil
       expect(t.transferCompletionEstimate).to eq nil
       expect(t.memories).to eq []

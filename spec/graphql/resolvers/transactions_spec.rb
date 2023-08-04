@@ -221,18 +221,18 @@ describe Resolvers::Transactions do
       end
 
       context 'with a payday instance rollup' do
-        let(:account) { create(:account, :with_limits) }
-        let(:user) { account.users.first }
-        let(:paycheck) { create(:paycheck, account: account) }
-        let(:goal) { create(:goal, account: account) }
-        let(:goal2) { create(:goal, account: account) }
-        let(:disbursements) do
+        let_it_be(:account) { create(:account, :with_limits) }
+        let_it_be(:user) { account.users.first }
+        let_it_be(:paycheck) { create(:paycheck, account: account) }
+        let_it_be(:goal) { create(:goal, account: account) }
+        let_it_be(:goal2) { create(:goal, account: account) }
+        let_it_be(:disbursements) do
           [
             { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 },
             { to_id: goal2.id, to_type: 'Goal', amount_in_cents: 8_00 }
           ]
         end
-        let!(:paycheck_rule) do
+        let_it_be(:paycheck_rule) do
           create(:paycheck_rule, paycheck: paycheck).tap do |pr|
             pr.automation_disbursements.create(
               target: goal,
@@ -245,8 +245,8 @@ describe Resolvers::Transactions do
           end
         end
 
-        let!(:payday_instance) { paycheck_rule.payday_instances.last }
-        let!(:posted) do
+        let_it_be(:payday_instance) { paycheck_rule.payday_instances.last }
+        let_it_be(:posted) do
           create(
             :posted_tran,
             account: account,
@@ -263,8 +263,8 @@ describe Resolvers::Transactions do
         it 'returns the rollup with expected values' do
           r = subject.resolve(per_page: 5, account_id: account.id)
           expect(r.count).to eq 2
-          expect(r.map(&:name)).to match_array(
-            ["Your Mom's House", 'My Paycheck automation']
+          expect(r.map { |r| [r.name, r.rollup] }).to match_array(
+            [["Your Mom's House", false], ['My Paycheck automation', true]]
           )
         end
       end
@@ -317,6 +317,7 @@ describe Resolvers::Transactions do
             }
             ownership
             pending
+            rollup
             transfer {
               id
             }
@@ -409,6 +410,7 @@ describe Resolvers::Transactions do
           supportConversation: nil,
           ownership: 'personal',
           pending: false,
+          rollup: false,
           transfer: nil,
           transferCompletionEstimate: nil,
           checkDepositCompletionEstimate: nil,

@@ -40,7 +40,7 @@ module Transactions
           else
             [mrdc_submitted_item, *mrdc_releases, mrdc_remaining_item]
           end
-        when Tran::TRANSFER_TYPE, Tran::BILLPAY_TYPE
+        when Tran::TRANSFER_TYPE, Tran::BILLPAY_TYPE, Tran::PAYDAY_TYPE
           [xfer_processed_item, tx_posted_item]
         when Tran::INTEREST_TYPE
           [
@@ -200,10 +200,15 @@ module Transactions
       end
 
       def initiator
-        transfer&.recurring_transfer_id ? 'Zeta' : creator_name
+        if transfer&.recurring_transfer_id || transfer&.zeta_pay?
+          'Zeta'
+        else
+          creator_name
+        end
       end
 
       def on_behalf_of
+        return '' if transfer&.zeta_pay?
         " for #{creator_name}" if initiator == 'Zeta'
       end
 
