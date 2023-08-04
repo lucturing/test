@@ -14,7 +14,7 @@ RSpec.describe TransferMailer, type: :mailer do
         Amount: $#{'%.2f' % (payment.amount_in_cents / 100.0)}
         To: #{payment.to_name}
         From: Available to Spend
-        Type: ACH
+        Type: #{payment.type}
         Memo: Send Date: #{payment.send_date.strftime('%m/%d/%Y')}
         Est arrival date: #{payment.estimated_arrival_dates.from&.strftime('%m/%d/%Y')}—#{payment.estimated_arrival_dates.to&.strftime('%m/%d/%Y')}
         Frequency: #{payment.frequency.humanize.capitalize}
@@ -248,12 +248,12 @@ RSpec.describe TransferMailer, type: :mailer do
 
       it 'renders the copy' do
         expected = <<~BODY.squish
-          Hi #{user.first_name},
-          This is a reminder that your scheduled recurring payments will be sent to the recipients tomorrow.
-          #{details[transfer]}
-          #{details[other_transfer]}
-          To view or cancel your payment, log in to the app.
-          Cheers, Zeta Concierge
+        Hi #{user.first_name},
+        This is a reminder that your scheduled recurring payments will be sent to the recipients tomorrow.
+        #{details[transfer]}
+        #{details[other_transfer]}
+        To view or cancel your payment, log in to the app.
+        Cheers, Zeta Concierge
         BODY
         expect(paragraphs.squish).to eq expected
       end
