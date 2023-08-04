@@ -50,7 +50,7 @@ class Paycheck < ApplicationRecord
   scope :active, -> { where.not(activated_at: nil) }
 
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
-  after_save :handle_payday_instances, if: :saved_change_to_activated_at?
+  after_save :handle_payday_instances, if: :should_update_payday_instances?
   after_save :run_predictions, if: :should_run_predictions?
   after_save :notify_team, if: :saved_change_to_activated_at?
 
@@ -111,6 +111,12 @@ class Paycheck < ApplicationRecord
       exclude_today: true,
       use_prior_business_day: true
     )
+  end
+
+  def should_update_payday_instances?
+    saved_change_to_activated_at? || saved_change_to_amount_in_cents? ||
+      saved_change_to_day_one? || saved_change_to_day_two? ||
+      saved_change_to_deleted_at?
   end
 
   def should_run_predictions?
