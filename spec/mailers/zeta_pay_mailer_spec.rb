@@ -5,7 +5,7 @@ RSpec.describe ZetaPayMailer, type: :mailer do
   let(:payee) { create :user, :with_account }
   let(:account) { payee.accounts.first }
   let(:transfer) do
-    create :transfer, account: account, memo: 'Be careful what you wish for'
+    create :transfer, account: account, notes: 'Be careful what you wish for'
   end
   let(:tx) { create :tran, transfer: transfer, amount_in_cents: 666 }
   let(:mail) do
@@ -30,7 +30,7 @@ RSpec.describe ZetaPayMailer, type: :mailer do
         #{payer.first_name} has sent you money using Zeta Pay, our convenient and secure payment service. Your funds have been deposited into your personal account instantly. Here are the details:
         Date: #{Date.current.to_date.strftime('%b %-d, %Y')}
         Amount: $6.66
-        Regarding: #{tx.transfer.memo}
+        Regarding: #{tx.transfer.notes}
         If you have any questions about this payment, contact your Zeta Concierge or #{payer.name} directly.
         Cheers,
         The Zeta Team
