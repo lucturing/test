@@ -364,7 +364,7 @@ RSpec.describe Limits::Checker do
           from: account,
           to: indie_account,
           amount_in_cents: 500_00,
-          context: 'paysomeone',
+          context: 'zeta_pay',
           limit_type: Transfer::ZETA_PAY_KEY,
           process_on: Date.current
         )

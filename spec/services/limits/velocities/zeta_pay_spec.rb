@@ -91,7 +91,7 @@ RSpec.describe Limits::Velocities::ZetaPay do
             from: account,
             to: indie_account,
             amount_in_cents: 102,
-            context: 'paysomeone',
+            context: 'zeta_pay',
             limit_type: Transfer::ZETA_PAY_KEY,
             process_on: Date.current
           )
