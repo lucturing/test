@@ -59,7 +59,7 @@ module Transactions
           name: 'Paycheck Automation',
           id: transfer.source.id,
           type: Tran::PAYDAY_TYPE,
-          user_has_access: true
+          user_has_access: transfer.account.users.include?(user)
         }
       else
         nil

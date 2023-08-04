@@ -6,7 +6,7 @@ module Types
     field :amount_in_cents, Integer, null: true
     field :disbursements, [Types::DisbursementEffectType], null: true
     def disbursements
-      if current_admin ||
+      if current_admin.present? ||
            object.paycheck.account_id.in?(current_user.accounts.map(&:id))
         object.disbursements.presence || object.paycheck_rule.disbursements
       else

@@ -57,6 +57,7 @@ module Transactions
                 :memories
               )
           tx = Tran.new(txes.first.attributes)
+          tx.rollup = true
           tx.name = "#{payday_instance.paycheck.name} automation"
           tx.amount_in_cents = payday_instance.processed_amount_in_cents
           Serialized.new(tx: tx)

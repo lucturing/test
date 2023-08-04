@@ -63,6 +63,7 @@ module Transactions
         tp_id: tx.tp_id,
         tp_ach_id: tx.tp_ach_id,
         check_deposit_completion_estimate: tx.check_deposit_completion_estimate,
+        rollup: tx.rollup,
         source_type: tx.source_type,
         source_id: tx.source_id,
         owner: tx.owner,
