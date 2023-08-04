@@ -10,7 +10,7 @@ container
 
       p Date: #{@transaction.occurred_at.to_date.to_fs(:month_day_and_year)}
       p Amount: #{cents_to_dollars_string(@transaction.amount_in_cents)}
-      p Regarding: #{@transaction.transfer.memo || 'N/A'}
+      p Regarding: #{@transaction.transfer.notes || 'N/A'}
 
       p 
         | If you have any questions about this payment, contact 
