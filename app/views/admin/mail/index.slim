@@ -74,7 +74,13 @@
     = link_to "June 2022 Attestation (MANUAL SEND)", "/admin/mail-preview?t=june_2022_attestation", class: 'btn btn-primary mb-2', target: "_blank"
     br  
     h3 Automation+
-    = link_to "Payday Automation Failed", "/admin/mail-preview?t=payday_failed", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Payday Automation Delayed", "/admin/mail-preview?t=payday_delayed", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Payday Automation Delayed (with NSF)", "/admin/mail-preview?t=payday_delayed&nsf=true", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Payday Automation Expired", "/admin/mail-preview?t=payday_failed", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Payday Automation Expired (with NSF)", "/admin/mail-preview?t=payday_failed&nsf=true", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Payday Automation Success", "/admin/mail-preview?t=payday_succeeded", class: 'btn btn-primary mb-2', target: "_blank"
     h3 Cards

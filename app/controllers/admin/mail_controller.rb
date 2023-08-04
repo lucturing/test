@@ -51,8 +51,41 @@ class Admin::MailController < AdminController
                     OpenStruct.new(merchant_name: 'WALM PPD'),
                   name: 'Walmart'
                 ),
-              matching_trans_with_low_amount: Tran.none,
-              transaction_detection_range: 2.days.ago..2.days.from_now
+              matching_trans_with_low_amount:
+                if params[:nsf] == 'true'
+                  OpenStruct.new('exists?' => true)
+                else
+                  Tran.none
+                end,
+              transaction_detection_range:
+                PaydayInstance.new(process_on: Date.today)
+                  .transaction_detection_range
+            )
+        )
+      elsif params[:t] == 'payday_delayed'
+        AutomationPlusMailer.payday_automation_delayed(
+          user:
+            OpenStruct.new(first_name: 'Noodle', email: 'noodle@askzeta.com'),
+          payday_instance:
+            OpenStruct.new(
+              id: 1,
+              process_on: Date.current,
+              amount_in_cents: 1250_00,
+              paycheck:
+                OpenStruct.new(
+                  recurring_item_stream:
+                    OpenStruct.new(merchant_name: 'WALM PPD'),
+                  name: 'Walmart'
+                ),
+              matching_trans_with_low_amount:
+                if params[:nsf] == 'true'
+                  OpenStruct.new('exists?' => true)
+                else
+                  Tran.none
+                end,
+              transaction_detection_range:
+                PaydayInstance.new(process_on: Date.today)
+                  .transaction_detection_range
             )
         )
       elsif params[:t] == 'payday_succeeded'
