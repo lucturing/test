@@ -36,6 +36,10 @@ module Mutations
              required: false,
              description:
                'The second day number relative to the frequency. semi_monthly only. Should between 1 and 31 (depending on day count)'
+    argument :owner_id,
+             ID,
+             required: false,
+             description: 'The ID of the user that owns this paycheck'
     argument :recurring_stream_id,
              ID,
              required: false,
