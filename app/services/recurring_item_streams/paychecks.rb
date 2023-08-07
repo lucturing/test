@@ -26,9 +26,9 @@ module RecurringItemStreams
             occurred_at: 3.months.ago.beginning_of_month..Time.current
           )
           .where('trans.amount_in_cents <= ?', 10_000_00)
-          .where('trans.name not ilike ?', '%Jpmorgan Chase%')
-          .where('trans.name not ilike ?', '%Irs Treas%')
-          .where('trans.name not ilike ?', '%Tcs Treas%')
+          .where('trans.processed_name not ilike ?', '%Jpmorgan Chase%')
+          .where('trans.processed_name not ilike ?', '%Irs Treas%')
+          .where('trans.processed_name not ilike ?', '%Tcs Treas%')
           .joins(:category)
           .where(category: { name: LIMITED_CATEGORIES })
           .order(:occurred_at)
@@ -55,7 +55,7 @@ module RecurringItemStreams
         flow: FLOW,
         last_date: sorted.last.occurred_at.to_date,
         last_amount_in_cents: sorted.last.amount_in_cents.abs,
-        merchant_name: sorted.last.name,
+        merchant_name: sorted.last.processed_name,
         status: 'ACTIVE',
         first_date: sorted.first.occurred_at.to_date,
         description: sorted.last.description,

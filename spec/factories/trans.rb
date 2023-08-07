@@ -29,8 +29,10 @@
 #  original_name                :string
 #  pending                      :boolean          default(FALSE)
 #  processed_data_at            :datetime
+#  processed_name               :string
 #  processed_notifications_at   :datetime
 #  recurring_transfer_frequency :string
+#  refund                       :boolean          default(FALSE), not null
 #  related_transfer_ids         :text             default([]), not null, is an Array
 #  release_hold_on              :date
 #  status_timeline              :jsonb            not null
@@ -110,6 +112,7 @@ FactoryBot.define do
     tp_type { 'charge' }
     amount_in_cents { rand(150..100_000) }
     name { Faker::Company.name }
+    processed_name { name }
     original_name { name }
     description { 'money moves!' }
     processed_data_at { Time.current }

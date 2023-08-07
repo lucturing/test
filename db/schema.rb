@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
+ActiveRecord::Schema[7.0].define(version: 2023_08_07_161859) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -50,6 +50,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.date "send_manual_review_reminders_on"
     t.string "account_type", default: "joint", null: false
     t.string "kyc_model", default: "tp_alloy", null: false
+    t.string "application_type", default: "standard", null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -2731,6 +2732,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.boolean "name_is_stable", default: false
     t.boolean "network_recurring_flagged", default: false, null: false
     t.integer "recurring_item_stream_id"
+    t.boolean "refund", default: false, null: false
+    t.string "processed_name"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"

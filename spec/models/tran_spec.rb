@@ -29,8 +29,10 @@
 #  original_name                :string
 #  pending                      :boolean          default(FALSE)
 #  processed_data_at            :datetime
+#  processed_name               :string
 #  processed_notifications_at   :datetime
 #  recurring_transfer_frequency :string
+#  refund                       :boolean          default(FALSE), not null
 #  related_transfer_ids         :text             default([]), not null, is an Array
 #  release_hold_on              :date
 #  status_timeline              :jsonb            not null

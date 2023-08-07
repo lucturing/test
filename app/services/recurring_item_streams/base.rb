@@ -11,7 +11,7 @@ module RecurringItemStreams
       if !@distribution
         @distribution = Hash.new(0)
         transactions.each do |transaction|
-          key = transaction.name
+          key = transaction.processed_name
           if @distribution.has_key?(key)
             @distribution[key][:count] += 1
             @distribution[key][:transactions] << transaction

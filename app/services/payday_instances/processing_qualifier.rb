@@ -44,7 +44,11 @@ module PaydayInstances
       else
         RecurringItemStream
           .where(source: tx.account)
-          .where('lower(merchant_name) = ?', tx.name.downcase)
+          .where(
+            'lower(merchant_name) = ? OR lower(merchant_name) = ?',
+            tx.processed_name&.downcase,
+            tx.name.downcase
+          )
       end
     end
 

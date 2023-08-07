@@ -29,8 +29,10 @@
 #  original_name                :string
 #  pending                      :boolean          default(FALSE)
 #  processed_data_at            :datetime
+#  processed_name               :string
 #  processed_notifications_at   :datetime
 #  recurring_transfer_frequency :string
+#  refund                       :boolean          default(FALSE), not null
 #  related_transfer_ids         :text             default([]), not null, is an Array
 #  release_hold_on              :date
 #  status_timeline              :jsonb            not null
@@ -215,8 +217,8 @@ class Tran < ApplicationRecord
   scope :subaccount_disbursements, -> { where(code: 'subaccount_disbursement') }
 
   before_create :set_display_date
-  before_create :ensure_category
-  before_save :ensure_category
+  before_create :ensure_category_and_name
+  before_save :ensure_category_and_name
   before_save :update_status_timeline
   after_save :update_tp_data, if: :saved_change_to_interest
   after_create :update_tp_data
@@ -274,10 +276,9 @@ class Tran < ApplicationRecord
     check_deposit&.completion_estimate&.to_date&.iso8601
   end
 
-  def ensure_category
-    return if category_id
-
-    self.category_id = account.team&.default_category&.id
+  def ensure_category_and_name
+    self.category_id = account.team&.default_category&.id unless category_id
+    self.processed_name = name unless processed_name
   end
 
   def eligible_for_enrichment

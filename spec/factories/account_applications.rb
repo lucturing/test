@@ -4,6 +4,7 @@
 #
 #  id                                :bigint           not null, primary key
 #  account_type                      :string           default("joint"), not null
+#  application_type                  :string           default("standard"), not null
 #  archived_at                       :datetime
 #  automatically_issue_cards         :boolean          default(FALSE), not null
 #  bank_client                       :string           default("miser"), not null

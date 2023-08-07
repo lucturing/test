@@ -42,7 +42,7 @@ module RecurringItemStreams
           flow: FLOW,
           last_date: sorted.last.occurred_at.to_date,
           last_amount_in_cents: sorted.last.amount_in_cents.abs,
-          merchant_name: sorted.last.name,
+          merchant_name: sorted.last.processed_name,
           status: 'ACTIVE',
           frequency: 'MONTHLY', # to update with other freqs when available
           is_active: true,

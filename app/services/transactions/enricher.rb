@@ -174,16 +174,14 @@ module Transactions
             to_update.category
           end
 
-        new_name =
-          if to_update.name_editor_id.present?
-            to_update.name
-          else
-            t_data.vendor_name ||
-              t_data.clean_name.split(' ').map(&:capitalize).join(' ')
-          end
+        processed_name =
+          t_data.vendor_name ||
+            t_data.clean_name.split(' ').map(&:capitalize).join(' ')
 
         to_update.update(
-          name: new_name,
+          name:
+            to_update.name_editor_id.present? ? to_update.name : processed_name,
+          processed_name: processed_name,
           category: new_category,
           original_category: new_category&.name,
           vendor_matcher_id: t_data.vendor_matcher_id,
