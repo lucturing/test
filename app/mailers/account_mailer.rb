@@ -58,7 +58,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.email,
-      from: 'Zeta Concierge <concierge@askzeta.com>',
+      from: 'Zeta Concierge <support@askzeta.com>',
       subject:
         "#{
           date.strftime('%B')
