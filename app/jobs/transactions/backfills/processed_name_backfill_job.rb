@@ -10,6 +10,7 @@ module Transactions
 
           trans_to_run =
             account.trans.where(
+              created_at: 90.days.ago.beginning_of_month..Time.current,
               processed_name: nil,
               transfer_id: nil,
               check_deposit_id: nil
