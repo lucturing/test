@@ -96,5 +96,5 @@ end
 
 group :production do
   gem 'rack-timeout'
-  gem 'wkhtmltopdf-heroku'
+  gem 'wkhtmltopdf-heroku', '2.12.6.1.pre.jammy'
 end
