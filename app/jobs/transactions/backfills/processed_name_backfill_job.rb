@@ -3,7 +3,7 @@ module Transactions
     class ProcessedNameBackfillJob < ActiveJob::Base
       queue_as :low
 
-      def perform(account_id:)
+      def perform(account_id: nil)
         if account_id
           account = Account.find_by(id: account_id)
           return unless account
