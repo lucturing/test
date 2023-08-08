@@ -55,14 +55,41 @@ module Activity
         @team ||= transaction.account.team
       end
 
-      def body
-        name =
-          if transaction.account.individual?
-            'Personal account'
+      def team_name
+        if transaction.account.individual?
+          if transaction.refund? || transaction.is_push_to_card? ||
+               (
+                 transaction.amount_in_cents.negative? &&
+                   transaction.card.present?
+               )
+            'your personal account'
           else
-            "Team #{transaction.account.team.name}"
+            'Personal account'
           end
-        "#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}#{user.teams.active.count > 1 ? "\n(#{name})" : nil}"
+        else
+          "Team #{transaction.account.team.name}"
+        end
+      end
+
+      def user_name
+        if transaction.account.individual?
+          'You'
+        else
+          transaction.owner&.first_name || transaction.card&.user&.first_name ||
+            'You'
+        end
+      end
+
+      def body
+        if transaction.refund?
+          "#{user_name} got refunded #{cents_to_dollars_string(transaction.amount_in_cents)} to #{team_name}"
+        elsif transaction.is_push_to_card?
+          "#{user_name} deposited #{cents_to_dollars_string(transaction.amount_in_cents)} to #{team_name}"
+        elsif transaction.amount_in_cents.negative? && transaction.card.present?
+          "#{user_name} spent #{cents_to_dollars_string(transaction.amount_in_cents.abs)} from #{team_name}"
+        else
+          "#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}#{user.teams.active.count > 1 ? "\n(#{team_name})" : nil}"
+        end
       end
     end
   end

@@ -217,6 +217,7 @@ class Tran < ApplicationRecord
   scope :subaccount_disbursements, -> { where(code: 'subaccount_disbursement') }
 
   before_create :set_display_date
+  before_save :ensure_refund_flag
   before_create :ensure_category_and_name
   before_save :ensure_category_and_name
   before_save :update_status_timeline
@@ -279,6 +280,33 @@ class Tran < ApplicationRecord
   def ensure_category_and_name
     self.category_id = account.team&.default_category&.id unless category_id
     self.processed_name = name unless processed_name
+  end
+
+  def ensure_refund_flag
+    return if refund?
+    self.refund = true if is_refund?
+  end
+
+  def is_refund?
+    return false if is_push_to_card?
+
+    # must be a card transaction for an amount greater than 0
+    return false unless amount_in_cents.positive? && card_id.present?
+
+    # not all positive card transactions are refunds
+    return false unless description&.match?(/refund/i)
+
+    # eliminate Square Cash and Zelle
+    return false if description&.match?(/SQC\*|ZEL\*/)
+
+    true
+  end
+
+  def is_push_to_card?
+    # must be a card transaction for an amount greater than 0
+    return false unless amount_in_cents.positive? && card_id.present?
+
+    card_events.exists?(message_type: 'original-credit-auth-clear-request')
   end
 
   def eligible_for_enrichment

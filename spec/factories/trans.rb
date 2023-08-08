@@ -155,6 +155,22 @@ FactoryBot.define do
       end
     end
 
+    trait :push_to_card do
+      amount_in_cents { rand(150..100_000) }
+      card { create(:card, account: account) }
+      hold_released_at { Time.current }
+      external_trace_id { SecureRandom.hex }
+      card_events do
+        create_list(
+          :card_event,
+          1,
+          card: card,
+          tran: instance,
+          message_type: 'original-credit-auth-clear-request'
+        )
+      end
+    end
+
     factory :pending_tran do
       pending { true }
     end

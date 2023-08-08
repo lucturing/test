@@ -166,6 +166,106 @@ RSpec.describe Tran, type: :model do
     end
   end
 
+  describe '#is_push_to_card?' do
+    context 'for a push to card transaction' do
+      subject { build(:tran, :push_to_card) }
+
+      it 'returns true' do
+        expect(subject.is_push_to_card?).to eq true
+      end
+    end
+
+    context 'for a general positive card transaction' do
+      subject { build(:tran, :posted_card) }
+
+      it 'returns false' do
+        expect(subject.is_push_to_card?).to eq false
+      end
+    end
+  end
+
+  describe '#ensure_refund_flag' do
+    context 'for a qualifying transaction' do
+      subject do
+        build(
+          :tran,
+          :posted_card,
+          amount_in_cents: 256_00,
+          name: 'Arbys',
+          description: 'ARBYS 123ABC456XYZ REFUND',
+          refund: false
+        )
+      end
+
+      it 'sets the refund flag to true' do
+        expect { subject.save }.to change { subject.refund }
+          .from(false)
+          .to(true)
+      end
+    end
+
+    context 'for a negative transaction' do
+      subject do
+        build(
+          :tran,
+          :posted_card,
+          amount_in_cents: -256_00,
+          name: 'Arbys',
+          description: 'ARBYS 123ABC456XYZ REFUND',
+          refund: false
+        )
+      end
+
+      it 'does not set the refund flag to true' do
+        expect { subject.save }.to_not change { subject.refund }
+      end
+    end
+
+    context 'for a non-card transaction' do
+      subject do
+        build(
+          :tran,
+          amount_in_cents: 256_00,
+          name: 'Arbys',
+          description: 'ARBYS 123ABC456XYZ REFUND',
+          refund: false
+        )
+      end
+
+      it 'does not set the refund flag to true' do
+        expect { subject.save }.to_not change { subject.refund }
+      end
+    end
+
+    context 'for a "cash-out" transaction' do
+      subject do
+        [
+          {
+            name: 'Sqccash Out Refund',
+            description: 'SQC*<Cash Out > 1 - REFUND'
+          },
+          {
+            name: 'Zelbob Bobberson Pnc Refund',
+            description: 'ZEL*BOB BOBBERSON 000000000PNC001 - REFUND'
+          }
+        ].map do |attrs|
+          build(
+            :tran,
+            :posted_card,
+            amount_in_cents: 256_00,
+            name: attrs[:name],
+            description: attrs[:description],
+            refund: false
+          )
+        end
+      end
+
+      it 'does not set the refund flag to true' do
+        expect { subject.map(&:save) }.to_not change { subject.map(&:refund) }
+      end
+    end
+  end
+
   describe '#remove_rule' do
     let(:user) { account.users.first }
     let(:rule_1) do

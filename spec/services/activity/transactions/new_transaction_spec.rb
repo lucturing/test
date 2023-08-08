@@ -35,7 +35,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
     partner.update(first_name: 'Daniel')
   end
 
-  describe 'contants' do
+  describe 'constants' do
     it 'has the correct value for EVENT' do
       expect(
         Activity::Transactions::NewTransaction::EVENT
@@ -128,6 +128,109 @@ RSpec.describe Activity::Transactions::NewTransaction do
         - $1.23
         (Personal account)
       EOF
+    end
+
+    context 'for a refund' do
+      let(:transaction) do
+        create(
+          :tran,
+          :posted_card,
+          account: account,
+          amount_in_cents: 100,
+          refund: true,
+          owner: user
+        )
+      end
+      let(:card) { transaction.card }
+
+      it 'returns the correct body' do
+        expect(subject.body).to eq <<~EOF.chomp
+          #{card.user.first_name} got refunded $1.00 to Team booyah
+        EOF
+      end
+
+      context 'for a personal account' do
+        let(:account) { create(:account, :individual) }
+        let!(:team) do
+          account.team.tap do |t|
+            t.team_memberships.update_all(push_new_charges: true)
+          end
+        end
+
+        it 'returns the correct body' do
+          expect(subject.body).to eq <<~EOF.chomp
+            You got refunded $1.00 to your personal account
+          EOF
+        end
+      end
+    end
+
+    context 'for a push to card' do
+      let(:transaction) do
+        create(
+          :tran,
+          :push_to_card,
+          account: account,
+          amount_in_cents: 100,
+          owner: user
+        )
+      end
+      let(:card) { transaction.card }
+
+      it 'returns the correct body' do
+        expect(subject.body).to eq <<~EOF.chomp
+          #{card.user.first_name} deposited $1.00 to Team booyah
+        EOF
+      end
+
+      context 'for a personal account' do
+        let(:account) { create(:account, :individual) }
+        let!(:team) do
+          account.team.tap do |t|
+            t.team_memberships.update_all(push_new_charges: true)
+          end
+        end
+
+        it 'returns the correct body' do
+          expect(subject.body).to eq <<~EOF.chomp
+            You deposited $1.00 to your personal account
+          EOF
+        end
+      end
+    end
+
+    context 'for a charge card transaction' do
+      let(:transaction) do
+        create(
+          :tran,
+          :posted_card,
+          account: account,
+          amount_in_cents: -100,
+          owner: user
+        )
+      end
+      let(:card) { transaction.card }
+
+      it 'returns the correct body' do
+        expect(subject.body).to eq <<~EOF.chomp
+          #{card.user.first_name} spent $1.00 from Team booyah
+        EOF
+      end
+
+      context 'for a personal account' do
+        let(:account) { create(:account, :individual) }
+        let!(:team) do
+          account.team.tap do |t|
+            t.team_memberships.update_all(push_new_charges: true)
+          end
+        end
+
+        it 'returns the correct body' do
+          expect(subject.body).to eq <<~EOF.chomp
+            You spent $1.00 from your personal account
+          EOF
+        end
+      end
     end
   end
 end
