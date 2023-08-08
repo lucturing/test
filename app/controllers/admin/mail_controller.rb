@@ -7,7 +7,25 @@ class Admin::MailController < AdminController
   def preview
     user = User.find_by_email('demo@askzeta.com') || User.first
     obj =
-      if params[:t] == 'invited'
+      if params[:t] == 'trial_end_reminder'
+        ZetaPlusMailer.trial_end_reminder(
+          user: OpenStruct.new(first_name: 'Noodle', email: 'email@email.com'),
+          subscription:
+            OpenStruct.new(
+              billing_account:
+                OpenStruct.new(team: OpenStruct.new(name: 'Woozles')),
+              first_billing_date: Date.current,
+              teams: [OpenStruct.new(individual?: false, name: 'Woozles')],
+              subscription_plan:
+                OpenStruct.new(
+                  name: 'Automation+',
+                  amount_in_cents: 10_00,
+                  frequency: 'monthly',
+                  humanized_trial_period: '30-day'
+                )
+            )
+        )
+      elsif params[:t] == 'invited'
         InvitationMailer.invited(
           Invitation.new(sender: user, email: 'test@test.com')
         )

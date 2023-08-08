@@ -26,16 +26,16 @@
 #
 FactoryBot.define do
   factory :subscription_plan do
-    name { "MyString" }
-    code { "MyString" }
+    name { 'Automation+' }
+    code { 'MyString' }
     amount_in_cents { 1 }
-    frequency { "MyString" }
+    frequency { 'monthly' }
     active { false }
     team_limit { 1 }
-    free_trial_quantity { 1 }
-    free_trial_type { "MyString" }
+    free_trial_quantity { 30 }
+    free_trial_type { 'days' }
     ui_exposed { false }
     refund_proration_on_cancelation { false }
-    eligible_team_types { "MyString" }
+    eligible_team_types { 'MyString' }
   end
 end

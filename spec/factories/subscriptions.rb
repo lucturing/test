@@ -25,16 +25,20 @@
 #
 FactoryBot.define do
   factory :subscription do
-    billing_account_id { 1 }
+    billing_account { create(:account) }
+    subscription_plan { create(:subscription_plan) }
     amount_in_cents { 1 }
-    free_trial_ends_on { "2023-06-26" }
-    first_billing_date { "2023-06-26" }
-    canceled_at { "2023-06-26 14:28:59" }
-    canceler_type { "MyString" }
+    free_trial_ends_on { '2023-06-26' }
+    first_billing_date { '2023-06-26' }
+    canceled_at { '2023-06-26 14:28:59' }
+    canceler_type { 'MyString' }
     canceler_id { 1 }
-    status { "MyString" }
-    cancelation_code { "MyString" }
-    deactivate_features_on { "2023-06-26" }
-    deactivated_features_at { "2023-06-26 14:28:59" }
+    cancelation_code { 'MyString' }
+    deactivate_features_on { '2023-06-26' }
+    deactivated_features_at { '2023-06-26 14:28:59' }
+
+    trait :active do
+      status { 'active' }
+    end
   end
 end

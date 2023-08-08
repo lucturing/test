@@ -35,6 +35,10 @@ class SubscriptionPlan < ApplicationRecord
     end
   end
 
+  def humanized_trial_period
+    "#{free_trial_quantity}-#{free_trial_type.singularize}"
+  end
+
   def yearly?
     frequency == 'yearly'
   end

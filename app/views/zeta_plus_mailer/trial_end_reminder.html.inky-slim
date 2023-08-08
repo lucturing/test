@@ -1,0 +1,19 @@
+container
+  row
+    columns
+      p Hey #{@individual ? @user.first_name : "Team #{@team_name}"},
+      p 
+        | Thanks for signing up for Automation+. This is a reminder that your 
+        | #{@subscription.subscription_plan.name} 
+        | #{@subscription.subscription_plan.humanized_trial_period} free trial is ending, and your 
+        | #{@subscription.subscription_plan.frequency} subscription will start on 
+        | #{@subscription.first_billing_date.to_fs(:month_day_and_year)} for 
+        | #{cents_to_dollars_string(@subscription.amount_in_cents)}. 
+      
+      p 
+        | We want to hear from you, so if you have any questions or suggestions 
+        | to improve your experience, please reply to this email and let us know. 
+        | You can cancel or update your subscriptions anytime by messaging your Concierge.
+
+      p Cheers,
+      p Jess from Team Zeta

@@ -48,6 +48,8 @@ class Subscription < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   scope :active, -> { where(status: ACTIVE_KEY) }
+  scope :reminder_needed,
+        -> { active.where('free_trial_ends_on <= ?', 5.days.from_now) }
 
   after_create :create_subscription_invoices
 

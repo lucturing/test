@@ -1,0 +1,40 @@
+require 'rails_helper'
+
+RSpec.describe ZetaPlusMailer, type: :mailer do
+  let(:user) { create(:user) }
+  let(:account) { create(:account, owners: [user]) }
+  let(:subscription) do
+    create(
+      :subscription,
+      :active,
+      billing_account: account,
+      first_billing_date: Date.parse('2023-06-26')
+    )
+  end
+  let(:body) { Nokogiri.HTML(mail.body.encoded) }
+  let(:paragraphs) { body.search('p').to_a.map(&:text).map(&:strip).join("\n") }
+
+  describe 'trial_end_reminder' do
+    let(:mail) do
+      ZetaPlusMailer.trial_end_reminder(user: user, subscription: subscription)
+    end
+
+    it 'renders the headers' do
+      expect(mail.subject).to eq('Your Zeta+ subscription starts on June 26')
+      expect(mail.to).to eq([user.email])
+      expect(mail.from).to eq(['jessica@askzeta.com'])
+    end
+
+    it 'renders the body' do
+      expected = <<~BODY.chomp
+        Hey #{user.first_name},
+        Thanks for signing up for Automation+. This is a reminder that your Automation+ 30-day free trial is ending, and your monthly subscription will start on Jun 26, 2023 for $0.01.
+        We want to hear from you, so if you have any questions or suggestions to improve your experience, please reply to this email and let us know. You can cancel or update your subscriptions anytime by messaging your Concierge.
+        Cheers,
+        Jess from Team Zeta
+      BODY
+
+      expect(paragraphs).to match(expected)
+    end
+  end
+end
