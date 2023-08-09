@@ -20,9 +20,28 @@ class ZetaPlusMailer < ApplicationMailer
 
     mail(
       to: user.email,
-      from: 'Jess from Zeta <jessica@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject:
         "Your Zeta+ subscription starts on #{@subscription.first_billing_date.to_fs(:full_month_day)}"
+    )
+  end
+
+  def _TEMP_correction_mailer(user:)
+    @user = user
+
+    if user.is_a? User
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'CORRECTION: Your Zeta+ subscription'
     )
   end
 end

@@ -1,0 +1,11 @@
+container
+  row
+    columns
+      p Hey #{@user.first_name},
+      p 
+        | The previous email you received regarding the expiration of your 
+        | free trial was sent in error. We apologize for the confusion — your 
+        | subscription is currently active.
+        
+      p Thank you,
+      p Zeta Concierge

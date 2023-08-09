@@ -37,4 +37,25 @@ RSpec.describe ZetaPlusMailer, type: :mailer do
       expect(paragraphs).to match(expected)
     end
   end
+
+  describe '_TEMP_correction_mailer' do
+    let(:mail) { ZetaPlusMailer._TEMP_correction_mailer(user: user) }
+
+    it 'renders the headers' do
+      expect(mail.subject).to eq('CORRECTION: Your Zeta+ subscription')
+      expect(mail.to).to eq([user.email])
+      expect(mail.from).to eq(['jessica@askzeta.com'])
+    end
+
+    it 'renders the body' do
+      expected = <<~BODY.chomp
+        Hey #{user.first_name},
+        The previous email you received regarding the expiration of your free trial was sent in error. We apologize for the confusion — your subscription is currently active.
+        Thank you,
+        Jess from Team Zeta
+      BODY
+
+      expect(paragraphs).to match(expected)
+    end
+  end
 end
