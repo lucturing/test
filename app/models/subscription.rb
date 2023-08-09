@@ -49,7 +49,7 @@ class Subscription < ApplicationRecord
 
   scope :active, -> { where(status: ACTIVE_KEY) }
   scope :reminder_needed,
-        -> { active.where('free_trial_ends_on <= ?', 5.days.from_now) }
+        -> { active.where('free_trial_ends_on = ?', 5.days.from_now) }
 
   after_create :create_subscription_invoices
 
