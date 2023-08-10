@@ -10,12 +10,13 @@ module Features
       def process
         return false unless owner.is_a?(Team)
         Paycheck
-          .where(account: owner.accounts)
+          .where(account: owner.household.accounts)
           .map do |paycheck|
             Paychecks::Destroyer.new(paycheck: paycheck).process
           end
 
         owner
+          .household
           .subscriptions
           .active
           .map do |sub|
