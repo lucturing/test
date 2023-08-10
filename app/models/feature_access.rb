@@ -38,19 +38,19 @@ class FeatureAccess < ApplicationRecord
   end
 
   def notify_user
-    return unless enabled?
-    return unless owner.is_a?(Team) && feature.try(:paycheck_automation?)
-    owner.members.map do |user|
-      ActivityEvent.create(
-        user: user,
-        event: Activity::AutomationPlus::Enabled::EVENT,
-        meta: {
-          async: true,
-          team_id: owner_id,
-          feature_access_id: id
-        }
-      )
-    end
+    # return unless enabled?
+    # return unless owner.is_a?(Team) && feature.try(:paycheck_automation?)
+    # owner.members.map do |user|
+    #   ActivityEvent.create(
+    #     user: user,
+    #     event: Activity::AutomationPlus::Enabled::EVENT,
+    #     meta: {
+    #       async: true,
+    #       team_id: owner_id,
+    #       feature_access_id: id
+    #     }
+    #   )
+    # end
   end
 
   def trigger_updates
