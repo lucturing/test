@@ -12,11 +12,13 @@
 #  updated_at             :datetime         not null
 #  archiver_id            :integer
 #  creator_id             :bigint
+#  household_id           :integer
 #
 # Indexes
 #
-#  index_teams_on_archived_at  (archived_at)
-#  index_teams_on_creator_id   (creator_id)
+#  index_teams_on_archived_at   (archived_at)
+#  index_teams_on_creator_id    (creator_id)
+#  index_teams_on_household_id  (household_id)
 #
 # Foreign Keys
 #
@@ -33,6 +35,7 @@ class Team < ApplicationRecord
 
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id
   belongs_to :archiver, polymorphic: true, optional: true
+  belongs_to :household, optional: true
 
   has_many :account_teams, dependent: :destroy
   has_many :accounts, through: :account_teams
@@ -53,8 +56,7 @@ class Team < ApplicationRecord
            source: :feature
   has_many :waitlist_signups, as: :member
   has_many :waitlists, through: :waitlist_signups
-  has_many :subscription_teams
-  has_many :subscriptions, through: :subscription_teams
+  has_many :subscriptions, through: :household
 
   after_save :instrument_update
   after_save :update_user_trackers

@@ -25,6 +25,10 @@
 #  index_subscription_plans_on_ui_exposed           (ui_exposed)
 #
 class SubscriptionPlan < ApplicationRecord
+  def self.default_plan
+    find_by(code: 'tier_2_monthly')
+  end
+
   def calc_billing_start_date(base)
     if free_trial_type == 'months'
       base + free_trial_quantity.months
@@ -45,5 +49,9 @@ class SubscriptionPlan < ApplicationRecord
 
   def monthly?
     frequency == 'monthly'
+  end
+
+  def feature_set
+    [TeamFeature::PAYCHECK_AUTOMATION, TeamFeature::SMART_BILLS]
   end
 end

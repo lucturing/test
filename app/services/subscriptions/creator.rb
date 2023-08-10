@@ -1,0 +1,51 @@
+module Subscriptions
+  class Creator
+    attr_reader :household, :subscription_plan, :subscription
+
+    def initialize(household:, subscription_plan:, billing_account: nil)
+      @household = household
+      @subscription_plan = subscription_plan
+      @billing_account = billing_account
+    end
+
+    def process
+      enable_features if subscription.save
+    end
+
+    def enable_features
+      household.teams.map do |team|
+        subscription_plan.feature_set.map do |feature|
+          Features::Flipper.new(
+            owner: team,
+            feature: TeamFeature.find_by(name: feature)
+          ).enable
+        end
+      end
+    end
+
+    private
+
+    def billing_account
+      @billing_account ||=
+        household.accounts.open.joint.first || household.accounts.open.last
+    end
+
+    def first_billing_date
+      @first_billing_date ||=
+        subscription_plan.calc_billing_start_date(Time.current)
+    end
+
+    def subscription
+      @subscription ||=
+        Subscription.new(
+          billing_account: billing_account,
+          subscription_plan: subscription_plan,
+          amount_in_cents: subscription_plan.amount_in_cents,
+          free_trial_ends_on: first_billing_date,
+          first_billing_date: first_billing_date,
+          status: 'active',
+          subscriber: household
+        )
+    end
+  end
+end

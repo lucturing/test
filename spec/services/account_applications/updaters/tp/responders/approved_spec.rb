@@ -79,11 +79,11 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Approved,
           ).and_return account
         end
 
-        it 'assigns the account to a pod' do
-          a = Pods::Assigner.new(account: account)
+        it 'assigns the account team to a household' do
+          a = Households::Assigner.new(team: account.team)
           expect(a).to receive(:process)
-          expect(Pods::Assigner).to receive(:new).with(
-            account: account
+          expect(Households::Assigner).to receive(:new).with(
+            team: account.team
           ).and_return a
           subject.process
         end

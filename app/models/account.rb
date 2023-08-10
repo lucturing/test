@@ -70,8 +70,8 @@
 #  bank_id                                   :integer
 #  close_requester_id                        :integer
 #  closer_id                                 :integer
+#  deprecated_household_id                   :integer
 #  funding_transfer_id                       :integer
-#  pod_id                                    :integer
 #  tp_id                                     :string           not null
 #
 # Indexes
@@ -84,11 +84,11 @@
 #  index_accounts_on_closed_for_fraud            (closed_for_fraud)
 #  index_accounts_on_consecutive_overdraft_days  (consecutive_overdraft_days)
 #  index_accounts_on_demo                        (demo)
+#  index_accounts_on_deprecated_household_id     (deprecated_household_id)
 #  index_accounts_on_first_debited_at            (first_debited_at)
 #  index_accounts_on_first_transaction_at        (first_transaction_at)
 #  index_accounts_on_last_updated_at             (last_updated_at)
 #  index_accounts_on_lock_type                   (lock_type)
-#  index_accounts_on_pod_id                      (pod_id)
 #  index_accounts_on_risk_score                  (risk_score)
 #  index_accounts_on_tier                        (tier)
 #  index_accounts_on_tp_id                       (tp_id) UNIQUE
@@ -125,11 +125,11 @@ class Account < ApplicationRecord
   belongs_to :close_requester, polymorphic: true, optional: true
   belongs_to :closer, polymorphic: true, optional: true
   belongs_to :bank, optional: true
-  belongs_to :pod, optional: true
 
   has_one :bill_info
   has_one :account_team, dependent: :destroy
   has_one :team, through: :account_team
+  has_one :household, through: :team
   has_one :internal_counterparty, -> { internal }, class_name: 'Counterparty'
   belongs_to :funding_transfer, class_name: 'Transfer', optional: true
 

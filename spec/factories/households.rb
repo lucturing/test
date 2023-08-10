@@ -1,13 +1,12 @@
 # == Schema Information
 #
-# Table name: pods
+# Table name: households
 #
 #  id         :bigint           not null, primary key
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
 FactoryBot.define do
-  factory :pod do
-    
+  factory :household do
   end
 end

@@ -12,11 +12,13 @@
 #  updated_at             :datetime         not null
 #  archiver_id            :integer
 #  creator_id             :bigint
+#  household_id           :integer
 #
 # Indexes
 #
-#  index_teams_on_archived_at  (archived_at)
-#  index_teams_on_creator_id   (creator_id)
+#  index_teams_on_archived_at   (archived_at)
+#  index_teams_on_creator_id    (creator_id)
+#  index_teams_on_household_id  (household_id)
 #
 # Foreign Keys
 #

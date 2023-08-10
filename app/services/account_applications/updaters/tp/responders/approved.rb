@@ -51,7 +51,6 @@ module AccountApplications
             account.set_routing_number(upstream_account_data.routing_number)
             account.set_account_number(upstream_account_data.account_number)
 
-            Pods::Assigner.new(account: account).process
             account_application.users.map do |user|
               Accounts::OwnerAssigner.new(account: account, user: user).process
               UserFeature.set_up_for(user)
@@ -60,6 +59,7 @@ module AccountApplications
               account_application,
               account.reload
             ).assign!
+            Households::Assigner.new(team: account.reload.team).process
             DeferredTransfers::Processor.process_personal_account_open(
               account: account,
               async: true

@@ -48,6 +48,14 @@ class Types::AdminAccountType < Types::BaseObject
   field :zeta_locked_at, GraphQL::Types::ISO8601DateTime, null: true
   field :lock_reason, String, null: true
   field :pod_id, Int, null: true
+  def pod_id
+    @object.household&.id
+  end
+  field :household_id, ID, null: true
+  def household_id
+    @object.household&.id
+  end
+
   field :tp_id, String, null: true
 
   field :funded, Boolean, null: true

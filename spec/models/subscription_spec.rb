@@ -12,16 +12,19 @@
 #  first_billing_date      :date
 #  free_trial_ends_on      :date
 #  status                  :string
+#  subscriber_type         :string
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  billing_account_id      :integer
 #  canceler_id             :integer
+#  subscriber_id           :integer
 #  subscription_plan_id    :integer          not null
 #
 # Indexes
 #
-#  index_subscriptions_on_billing_account_id  (billing_account_id)
-#  index_subscriptions_on_status              (status)
+#  index_subscriptions_on_billing_account_id                 (billing_account_id)
+#  index_subscriptions_on_status                             (status)
+#  index_subscriptions_on_subscriber_type_and_subscriber_id  (subscriber_type,subscriber_id)
 #
 require 'rails_helper'
 

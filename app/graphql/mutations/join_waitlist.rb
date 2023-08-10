@@ -73,10 +73,20 @@ module Mutations
         # immediately enable features for eligible CAB & VIP members
         if has_suggestions &&
              (current_user.is_cab? || member.accounts.any?(&:is_vip?))
-          Features::Flipper.new(
-            owner: member,
-            feature: TeamFeature.find_by(name: TeamFeature::PAYCHECK_AUTOMATION)
-          ).enable
+          plan =
+            if signup.metadata.has_key?('plan')
+              SubscriptionPlan.find_by(
+                code: "tier_2_#{signup.metadata['plan']}"
+              ) || SubscriptionPlan.default_plan
+            else
+              SubscriptionPlan.default_plan
+            end
+
+          Subscriptions::Creator.new(
+            household: member.household,
+            subscription_plan: plan,
+            billing_account: member.accounts.open.first
+          ).process
         else
           member.members.map do |user|
             next if user.id == current_user.id

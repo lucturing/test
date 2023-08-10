@@ -9,5 +9,6 @@ module Types
     def features
       @object.enabled_features.map(&:name)
     end
+    field :household, Types::HouseholdType, null: true
   end
 end

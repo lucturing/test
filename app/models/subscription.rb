@@ -12,16 +12,19 @@
 #  first_billing_date      :date
 #  free_trial_ends_on      :date
 #  status                  :string
+#  subscriber_type         :string
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  billing_account_id      :integer
 #  canceler_id             :integer
+#  subscriber_id           :integer
 #  subscription_plan_id    :integer          not null
 #
 # Indexes
 #
-#  index_subscriptions_on_billing_account_id  (billing_account_id)
-#  index_subscriptions_on_status              (status)
+#  index_subscriptions_on_billing_account_id                 (billing_account_id)
+#  index_subscriptions_on_status                             (status)
+#  index_subscriptions_on_subscriber_type_and_subscriber_id  (subscriber_type,subscriber_id)
 #
 class Subscription < ApplicationRecord
   ACTIVE_KEY = 'active'
@@ -33,6 +36,7 @@ class Subscription < ApplicationRecord
   belongs_to :canceler, polymorphic: true, optional: true
   belongs_to :billing_account, class_name: Account.name
   belongs_to :subscription_plan
+  belongs_to :subscriber, polymorphic: true
 
   has_many :subscription_teams
   has_many :teams, through: :subscription_teams

@@ -145,6 +145,7 @@ class User < ApplicationRecord
   has_many :goals, through: :accounts
   has_many :team_memberships, dependent: :destroy
   has_many :teams, through: :team_memberships
+  has_many :households, through: :teams
   has_many :active_teams,
            -> { active.with_open_accounts },
            through: :team_memberships,
