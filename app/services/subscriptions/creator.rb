@@ -13,14 +13,17 @@ module Subscriptions
     end
 
     def enable_features
-      household.teams.map do |team|
-        subscription_plan.feature_set.map do |feature|
-          Features::Flipper.new(
-            owner: team,
-            feature: TeamFeature.find_by(name: feature)
-          ).enable
+      household
+        .teams
+        .active
+        .map do |team|
+          subscription_plan.feature_set.map do |feature|
+            Features::Flipper.new(
+              owner: team,
+              feature: TeamFeature.find_by(name: feature)
+            ).enable
+          end
         end
-      end
     end
 
     private

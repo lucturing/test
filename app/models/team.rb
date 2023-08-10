@@ -75,6 +75,10 @@ class Team < ApplicationRecord
               less_than_or_equal_to: 3
             }
 
+  def active?
+    archived_at.nil?
+  end
+
   def push_updates_to?(user:, type:)
     user.team_memberships.find_by(team_id: id)&.send(type) || false
   end
