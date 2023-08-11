@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
+ActiveRecord::Schema[7.0].define(version: 2023_08_10_184304) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -160,7 +160,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.jsonb "notification_meta", default: {}, null: false
     t.boolean "interest_eligible", default: true, null: false
     t.datetime "interest_disabled_at", precision: nil
-    t.integer "pod_id"
+    t.integer "deprecated_household_id"
     t.integer "consecutive_zero_balance_days", default: 0, null: false
     t.boolean "forex_exempt", default: false, null: false
     t.integer "rolling_avg_available_amount_in_cents"
@@ -173,11 +173,11 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.index ["closed_for_fraud"], name: "index_accounts_on_closed_for_fraud"
     t.index ["consecutive_overdraft_days"], name: "index_accounts_on_consecutive_overdraft_days"
     t.index ["demo"], name: "index_accounts_on_demo"
+    t.index ["deprecated_household_id"], name: "index_accounts_on_deprecated_household_id"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
     t.index ["lock_type"], name: "index_accounts_on_lock_type"
-    t.index ["pod_id"], name: "index_accounts_on_pod_id"
     t.index ["risk_score"], name: "index_accounts_on_risk_score"
     t.index ["tier"], name: "index_accounts_on_tier"
     t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
@@ -1433,6 +1433,11 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.index ["name"], name: "index_features_on_name", unique: true
   end
 
+  create_table "households", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "idempotency_keys", force: :cascade do |t|
     t.string "key", null: false
     t.string "location"
@@ -1933,11 +1938,6 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["external_id"], name: "index_plaid_institutions_on_external_id", unique: true
-  end
-
-  create_table "pods", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "possible_trans", force: :cascade do |t|
@@ -2534,8 +2534,11 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "subscription_plan_id", null: false
+    t.string "subscriber_type"
+    t.integer "subscriber_id"
     t.index ["billing_account_id"], name: "index_subscriptions_on_billing_account_id"
     t.index ["status"], name: "index_subscriptions_on_status"
+    t.index ["subscriber_type", "subscriber_id"], name: "index_subscriptions_on_subscriber_type_and_subscriber_id"
   end
 
   create_table "survey_responses", force: :cascade do |t|
@@ -2633,8 +2636,10 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.integer "archiver_id"
     t.string "archiver_type"
     t.integer "feature_adoption_level", default: 0, null: false
+    t.integer "household_id"
     t.index ["archived_at"], name: "index_teams_on_archived_at"
     t.index ["creator_id"], name: "index_teams_on_creator_id"
+    t.index ["household_id"], name: "index_teams_on_household_id"
   end
 
   create_table "tran_events", force: :cascade do |t|
@@ -2731,6 +2736,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_07_27_165438) do
     t.boolean "name_is_stable", default: false
     t.boolean "network_recurring_flagged", default: false, null: false
     t.integer "recurring_item_stream_id"
+    t.boolean "refund", default: false, null: false
+    t.string "processed_name"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
