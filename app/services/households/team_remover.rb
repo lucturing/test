@@ -20,7 +20,10 @@ module Households
               .subscription_plan
               .feature_set
               .map do |feature|
-                Features::Flipper.new(owner: team, feature: feature).disable
+                Features::Flipper.new(
+                  owner: team,
+                  feature: TeamFeature.find_by(name: feature)
+                ).disable
               end
           end
       end
