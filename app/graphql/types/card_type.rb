@@ -30,6 +30,7 @@ module Types
     field :created_at, GraphQL::Types::ISO8601Date, null: true
     field :estimated_arrives_on, GraphQL::Types::ISO8601Date, null: true
     field :last_four, String, null: true
+    field :last_transaction_at, GraphQL::Types::ISO8601DateTime, null: true
     field :modality, String, null: true
     field :name, String, null: true
     field :pin_is_set, Boolean, null: true
