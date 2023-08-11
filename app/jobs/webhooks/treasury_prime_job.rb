@@ -1,6 +1,6 @@
 module Webhooks
   class TreasuryPrimeJob < ActiveJob::Base
-    queue_as :low
+    queue_as :urgent
 
     def perform(id:)
       record = WebhookRecord.find_by(id: id)
