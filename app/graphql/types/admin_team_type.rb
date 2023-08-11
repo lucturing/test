@@ -1,6 +1,7 @@
 module Types
   class AdminTeamType < BaseObject
     field :id, ID, null: true
+    field :archived_at, GraphQL::Types::ISO8601DateTime, null: true
     field :name, String, null: true
     field :feature_limited, Boolean, null: true
     field :members, [Types::AdminUserType], null: true
@@ -10,5 +11,6 @@ module Types
       @object.enabled_features.map(&:name)
     end
     field :household, Types::HouseholdType, null: true
+    field :avatar, Types::AssetType, null: true
   end
 end
