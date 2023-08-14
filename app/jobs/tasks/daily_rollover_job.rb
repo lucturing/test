@@ -3,8 +3,13 @@ module Tasks
     queue_as :urgent
 
     def perform
-      Accounts::MonthRolloverJob.perform_later if Date.current.day == 1
-      Accounts::BalanceSnapshotJob.perform_later
+      if Date.current.day == 1
+        # month rollover handles balance snapshots, it just needs the data
+        # immediately which is not guaranteed with the batch jobs
+        Accounts::MonthRolloverJob.perform_later
+      else
+        Accounts::BalanceSnapshotJob.perform_later
+      end
       ExternalAccounts::BalanceSnapshotJob.perform_later
       Accounts::RollingBalanceUpdaterJob.perform_later
       SubscriptionInvoices::ProcessorJob.perform_later

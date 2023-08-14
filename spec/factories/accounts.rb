@@ -142,7 +142,7 @@ FactoryBot.define do
     trait :vip do
       after(:create) do |a|
         a.monthly_account_snapshots.create(
-          dd_payroll: true,
+          is_vip: true,
           month: Date.today.month,
           year: Date.today.year
         )

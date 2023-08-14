@@ -104,6 +104,8 @@ class Account < ApplicationRecord
 
   DEFAULT_INTEREST_RATE = 0.0060 # 0.60%
   DD_TIER_INTEREST_RATE = 0.0243 # 2.43%
+  VIP_AVG_BALANCE_THRESHOLD = Tiers::Vip::AVG_BALANCE_MINIMUM_IN_CENTS
+
   JOINT_TYPE = 'joint'
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
@@ -227,7 +229,7 @@ class Account < ApplicationRecord
             .joins(:monthly_account_snapshots)
             .where(
               monthly_account_snapshots: {
-                dd_payroll: true,
+                is_vip: true,
                 range_start: [
                   Date.current.beginning_of_month,
                   Date.current.beginning_of_month + 1.month
@@ -435,16 +437,9 @@ class Account < ApplicationRecord
     DD_TIER_INTEREST_RATE * 100
   end
 
-  def on_dd_tier?
-    current_month_snapshot&.dd_payroll? || false
-  end
-
-  def next_month_on_dd_tier?
-    next_month_snapshot&.dd_payroll? || false
-  end
-
   def is_vip?
-    on_dd_tier? || next_month_on_dd_tier?
+    (current_month_snapshot&.is_vip? || false) ||
+      (next_month_snapshot&.is_vip? || false)
   end
 
   def max_earnable_apy_string

@@ -13,12 +13,12 @@ ineligible_ids = Account.where(interest_eligible: false).pluck(:id)
 [[CURRENT_MONTH,CURRENT_YEAR],[NEXT_MONTH,NEXT_YEAR]].map do |set|
   # Standard Interest
   MonthlyAccountSnapshot.where(
-    month: set[0], year: set[1], dd_payroll: [nil,false]
+    month: set[0], year: set[1], is_vip: false
   ).where.not(account_id: ineligible_ids).update_all(interest_rate: std_rate)
 
   # VIP interest
   MonthlyAccountSnapshot.where(
-    month: set[0], year: set[1], dd_payroll: true
+    month: set[0], year: set[1], is_vip: true
   ).where.not(account_id: ineligible_ids).update_all(interest_rate: vip_rate)
 end
 ```

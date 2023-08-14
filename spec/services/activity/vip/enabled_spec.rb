@@ -17,7 +17,9 @@ RSpec.describe Activity::Vip::Enabled do
       user: user,
       event: 'vip_enabled',
       meta: {
-        tran_id: tx.id
+        tran_id: tx.id,
+        account_id: account.id,
+        team_id: account.team.id
       }
     )
   end

@@ -65,19 +65,25 @@ module Transactions
       matchers.map do |dirdep|
         unless account.qualified_for_referral_full_conversion_at?
           if dirdep.amount_in_cents >= DIR_DEP_REFERRAL_THRESHOLD
-            account.update(
+            dirdep.account.update(
               qualified_for_referral_full_conversion_at: Time.current
             )
           end
         end
-        Tiers::Manager.new(
-          obj: dirdep.account,
-          tier: Tiers::Manager::DD_TIER,
-          opts: {
-            tran_id: dirdep.id
-          }
-        ).process
       end
+
+      # must look at next month so it can assess the current month's dirdeps
+      # map in case theres more than one account in the set
+      matchers
+        .map(&:account)
+        .uniq
+        .map do |a|
+          Tiers::Vip.new(
+            account: a,
+            affected_month: 1.month.from_now.month,
+            affected_year: 1.month.from_now.year
+          ).enable_if_qualifies
+        end
 
       account.sync_recurring_item_streams(
         flow: RecurringItemStreams::Paychecks::FLOW

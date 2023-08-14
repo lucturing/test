@@ -6,15 +6,24 @@ module Accounts
       @account = account
     end
 
-    def capture
-      account.update_from_tp unless account.dormant?
-      balances = BalancePresenter.new(account: account).present
+    def balances
+      @balances ||= BalancePresenter.new(account: account).present
+    end
 
-      existing =
+    def snapshot
+      @snapshot ||=
         BalanceSnapshot.find_by(
           obj: account,
           recorded_at: Time.current.beginning_of_day
-        )
+        ) ||
+          account.balance_snapshots.new(
+            recorded_at: Time.current.beginning_of_day
+          )
+    end
+
+    def capture
+      account.update_from_tp
+
       balance_data = {
         available_balance: balances.total_balance,
         current_balance: balances.total_current_balance,
@@ -24,18 +33,15 @@ module Accounts
         available_to_spend: balances.available_checking_balance
       }
 
-      if existing
-        existing.update(balance_data)
-      else
-        begin
-          account.balance_snapshots.create(
-            balance_data.merge(recorded_at: Time.current.beginning_of_day)
+      begin
+        snapshot.update(balance_data)
+      rescue ActiveRecord::RecordNotUnique
+        @snapshot =
+          BalanceSnapshot.find_by(
+            obj: account,
+            recorded_at: Time.current.beginning_of_day
           )
-        rescue ActiveRecord::RecordNotUnique
-          BalanceSnapshot
-            .find_by(obj: account, recorded_at: Time.current.beginning_of_day)
-            .update(balance_data)
-        end
+        @snapshot.update(balance_data)
       end
       account.update_consecutive_overdraft_days
       sync_eod_source_balance(from: Date.yesterday, to: Date.tomorrow)
@@ -59,14 +65,6 @@ module Accounts
 
     # to is non-inclusive
     def upstream_eod_data(from: Date.yesterday, to: nil)
-      # dont query accounts in dormant state
-      if account.dormant?
-        return [
-          { 'date' => Date.yesterday.to_s, 'balance' => 0 },
-          { 'date' => Date.today.to_s, 'balance' => 0 }
-        ]
-      end
-
       @upstream_eod_data ||=
         account
           .vault_client
