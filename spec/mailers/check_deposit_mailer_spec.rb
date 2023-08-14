@@ -12,7 +12,9 @@ RSpec.describe CheckDepositMailer, type: :mailer do
   end
 
   let(:body) { Nokogiri.HTML(mail.body.encoded) }
-  let(:paragraphs) { body.search('p').to_a.map(&:text).map(&:strip).join("\n") }
+  let(:paragraphs) do
+    body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
+  end
 
   describe '#pending' do
     let(:mail) { described_class.pending(user: user, check_deposit: deposit) }

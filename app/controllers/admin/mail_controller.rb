@@ -5,7 +5,13 @@ class Admin::MailController < AdminController
   def index; end
 
   def preview
-    user = User.find_by_email('demo@askzeta.com') || User.first
+    user =
+      User.find_by_email('demo@askzeta.com') || User.first ||
+        User.new(
+          first_name: 'Kevin',
+          email: 'test@test.com',
+          referral_share_link: 'https://askzeta.com'
+        )
     obj =
       if params[:t] == 'trial_end_reminder'
         ZetaPlusMailer.trial_end_reminder(
@@ -27,11 +33,15 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'invited'
         InvitationMailer.invited(
-          Invitation.new(sender: user, email: 'test@test.com')
+          Invitation.new(
+            sender: User.new(first_name: 'Kevin'),
+            email: 'test@test.com',
+            claim_token: 'abc123'
+          )
         )
       elsif params[:t] == 'invite_reminder'
         InvitationMailer.reminder(
-          Invitation.new(sender: user),
+          Invitation.new(sender: User.new(first_name: 'Kevin')),
           email: 'test@test.com'
         )
       elsif params[:t] == 'bank_holiday'
@@ -104,6 +114,17 @@ class Admin::MailController < AdminController
               transaction_detection_range:
                 PaydayInstance.new(process_on: Date.today)
                   .transaction_detection_range
+            )
+        )
+      elsif params[:t] == 'zeta_pay_received'
+        ZetaPayMailer.received(
+          payee: OpenStruct.new(email: 'test@askzeta.com'),
+          payer: OpenStruct.new(first_name: 'Bob', name: 'Bob Villa'),
+          transaction:
+            OpenStruct.new(
+              amount_in_cents: 1575,
+              occurred_at: Time.current,
+              transfer: OpenStruct.new(notes: 'These are some notes.')
             )
         )
       elsif params[:t] == 'payday_succeeded'
@@ -436,7 +457,7 @@ class Admin::MailController < AdminController
             OpenStruct.new(
               id: 1,
               from: Counterparty.new(name: 'Bob the Builder'),
-              creator: User.new(pffirst_name: 'Alice'),
+              creator: User.new(first_name: 'Alice'),
               process_on: Date.current,
               frequency: 'onetime',
               amount_in_cents: 12_345,

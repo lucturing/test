@@ -8,7 +8,7 @@ RSpec.describe AccountApplicationMailer, type: :mailer do
     let(:mail) { described_class.approved(user, account: account) }
     let(:body) { Nokogiri.HTML(mail.body.encoded) }
     let(:paragraph_copy) do
-      body.search('p').to_a.map(&:text).map(&:strip).join("\n")
+      body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
     end
 
     it 'renders the headers' do

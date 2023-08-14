@@ -14,7 +14,7 @@ RSpec.describe ChangeRequestMailer, type: :mailer do
 
     it 'renders the copy' do
       body = Nokogiri.HTML(mail.body.encoded)
-      paragraphs = body.search('p').to_a.join("\n")
+      paragraphs = body.search('#body-content p').to_a.join("\n")
 
       expect(body).to contain_link(
         { path: '/update_address', title: 'Profile settings' }
@@ -77,7 +77,7 @@ RSpec.describe ChangeRequestMailer, type: :mailer do
 
     it 'renders the copy' do
       body = Nokogiri.HTML(mail.body.encoded)
-      paragraphs = body.search('p').to_a.join("\n")
+      paragraphs = body.search('#body-content p').to_a.join("\n")
 
       expect(paragraphs).to eq <<~BODY.chomp
         Hi #{user.first_name},

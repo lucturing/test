@@ -19,9 +19,10 @@ RSpec.describe Statements::GenerateJob, type: :job do
     it 'triggers the upserter' do
       month = 1.month.ago.month
       year = 1.month.ago.year
-      team = create(:team)
-      account = create(:account, team: team)
-
+      user = create(:user)
+      account = create(:account, owners: [user])
+      team = account.team
+      team.team_memberships.where.not(user: user).destroy_all
       monthly_snapshot =
         account.monthly_account_snapshots.create(
           month: month,

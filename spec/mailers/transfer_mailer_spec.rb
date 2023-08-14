@@ -5,7 +5,7 @@ RSpec.describe TransferMailer, type: :mailer do
   let(:account) { user.accounts.first }
   let(:body) { Nokogiri.HTML(mail.body.encoded) }
   let(:paragraphs) do
-    body.search('p').to_a.map(&:text).map(&:strip).join(" \n")
+    body.search('#body-content p').to_a.map(&:text).map(&:strip).join(" \n")
   end
   let(:details) do
     ->(xfer) do

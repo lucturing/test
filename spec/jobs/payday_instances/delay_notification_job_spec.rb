@@ -31,7 +31,7 @@ RSpec.describe PaydayInstances::DelayNotificationJob, type: :job do
       expect { subject }.to change {
         ActivityEvent.where(event: 'payday_delayed', user: account.team.members)
           .count
-      }.by(2)
+      }.by(account.team.members.count)
     end
   end
 

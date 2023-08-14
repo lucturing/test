@@ -3,7 +3,7 @@ container
 
   row
     columns
-      img{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/welcome1.png"}
+      img{style="height: 160px !important;"  height="160" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/happyanniversaryv2.png"}
       spacer{size="16"}
 
       h1.bold Shared money, made easy.

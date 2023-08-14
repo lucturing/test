@@ -2,19 +2,26 @@ container
   row
     columns
       p Hey #{@payee.first_name},
+      spacer{size="16"}
       p 
         | #{@payer.first_name} has sent you money using 
         | Zeta Pay, our convenient and secure payment service. 
         | Your funds have been deposited into your personal 
         | account instantly. Here are the details:
-
-      p Date: #{@transaction.occurred_at.to_date.to_fs(:month_day_and_year)}
-      p Amount: #{cents_to_dollars_string(@transaction.amount_in_cents)}
-      p Regarding: #{@transaction.transfer.notes || 'N/A'}
-
+      spacer{size="16"}
+      p 
+        strong Date: 
+        | #{@transaction.occurred_at.to_date.to_fs(:month_day_and_year)}
+        br
+        strong Amount: 
+        | #{cents_to_dollars_string(@transaction.amount_in_cents)}
+        br
+        strong Regarding: 
+        | #{@transaction.transfer.notes || 'N/A'}
+      spacer{size="16"}
       p 
         | If you have any questions about this payment, contact 
         | your Zeta Concierge or #{@payer.name} directly.
-
+      spacer{size="16"}
       p Cheers,
       p The Zeta Team

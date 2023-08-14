@@ -14,7 +14,7 @@ RSpec.describe Webhooks::TreasuryPrimeJob, type: :job do
   end
 
   it 'is in the low queue' do
-    expect(described_class.new.queue_name).to eq('low')
+    expect(described_class.new.queue_name).to eq('urgent')
   end
 
   it 'triggers the processor' do

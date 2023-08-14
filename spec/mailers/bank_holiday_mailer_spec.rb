@@ -15,7 +15,7 @@ RSpec.describe BankHolidayMailer, type: :mailer do
 
     it 'renders the copy' do
       body = Nokogiri.HTML(mail.body.encoded)
-      paragraphs = body.search('p').to_a.join("\n")
+      paragraphs = body.search('#body-content p').to_a.join("\n")
 
       expect(paragraphs).to eq <<~BODY.chomp
         As a reminder, this coming Monday, February 20th, is a federal bank holiday. Deposits to and from your Zeta account may be delayed by up to one business day. If possible, please plan accordingly.

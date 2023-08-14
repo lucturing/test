@@ -36,7 +36,7 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
 
     it 'renders the copy' do
       body = Nokogiri.HTML(mail.body.encoded)
-      paragraphs = body.search('p').to_a.join("\n")
+      paragraphs = body.search('#body-content p').to_a.join("\n")
       links = body.search('a').to_a
       expect(
         links.map { |l| { href: l.attr('href'), text: l.text.strip } }
@@ -71,7 +71,7 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
 
       it 'renders the copy' do
         body = Nokogiri.HTML(mail.body.encoded)
-        paragraphs = body.search('p').to_a.join("\n")
+        paragraphs = body.search('#body-content p').to_a.join("\n")
         links = body.search('a').to_a
         expect(
           links.map { |l| { href: l.attr('href'), text: l.text.strip } }

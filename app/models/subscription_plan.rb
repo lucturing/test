@@ -52,6 +52,6 @@ class SubscriptionPlan < ApplicationRecord
   end
 
   def feature_set
-    [TeamFeature::PAYCHECK_AUTOMATION, TeamFeature::SMART_BILLS]
+    [TeamFeature::PAYCHECK_AUTOMATION]
   end
 end

@@ -13,7 +13,9 @@ RSpec.describe ZetaPayMailer, type: :mailer do
   end
 
   let(:body) { Nokogiri.HTML(mail.body.encoded) }
-  let(:paragraphs) { body.search('p').to_a.map(&:text).map(&:strip).join("\n") }
+  let(:paragraphs) do
+    body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
+  end
 
   describe '#received' do
     it 'renders the headers' do
@@ -28,9 +30,7 @@ RSpec.describe ZetaPayMailer, type: :mailer do
       expected = <<~BODY.chomp
         Hey #{payee.first_name},
         #{payer.first_name} has sent you money using Zeta Pay, our convenient and secure payment service. Your funds have been deposited into your personal account instantly. Here are the details:
-        Date: #{Date.current.to_date.strftime('%b %-d, %Y')}
-        Amount: $6.66
-        Regarding: #{tx.transfer.notes}
+        Date: #{Date.current.to_date.strftime('%b %-d, %Y')}Amount: $6.66Regarding: #{tx.transfer.notes}
         If you have any questions about this payment, contact your Zeta Concierge or #{payer.name} directly.
         Cheers,
         The Zeta Team

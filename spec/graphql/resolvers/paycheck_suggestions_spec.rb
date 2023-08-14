@@ -133,7 +133,8 @@ describe Resolvers::PaycheckSuggestions do
             'lastAmountInCents' => 100_000,
             'lastDate' => last_payday.iso8601,
             'name' => 'Sewer Ratz Payroll',
-            'nextPredictedDate' => 2.weeks.from_now.to_date.iso8601
+            'nextPredictedDate' =>
+              paycheck_item.next_predicted_date.to_date.iso8601
           },
           {
             'averageAmountInCents' => 100_000,
@@ -154,7 +155,7 @@ describe Resolvers::PaycheckSuggestions do
             'lastDate' => Date.current.iso8601,
             'name' => 'I got paid TODAY',
             'nextPredictedDate' =>
-              Date.current.next_month.beginning_of_month.to_date.iso8601
+              paycheck_item_today.next_predicted_date.to_date.iso8601
           }
         ]
       )

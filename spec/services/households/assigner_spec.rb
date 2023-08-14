@@ -20,10 +20,13 @@ RSpec.describe Households::Assigner do
     end
 
     context 'a new team with atleast 1 existing owner' do
-      let(:existing_team) { create(:team) }
+      let!(:existing_team) { create(:account).team }
       let!(:user) { existing_team.members.first }
 
-      before { user.team_memberships.create(team: team) }
+      before do
+        team.team_memberships.create(user: user)
+        subject.team.reload
+      end
 
       it 'adds the new team to the existing household and assigns' do
         expect(existing_team.household).to_not eq nil
@@ -34,12 +37,13 @@ RSpec.describe Households::Assigner do
     end
 
     context 'a new team with all existing owners' do
-      let!(:existing_team) { create(:team) }
+      let!(:existing_team) { create(:account).team }
 
       before do
         existing_team.members.map do |member|
           team.team_memberships.create(user: member)
         end
+        subject.team.reload
       end
 
       it 'assigns the account to the existing pod' do

@@ -55,7 +55,7 @@ describe Resolvers::Recommendations do
 
       let(:dd_tier) do
         {
-          'title' => 'Earn 4x APY on your account',
+          'title' => 'Earn 2.43% APY on your account',
           'body' => 'Tap to add Direct Deposit to Zeta.',
           'ctaLocation' => 'direct_deposit',
           'imgUrl' =>

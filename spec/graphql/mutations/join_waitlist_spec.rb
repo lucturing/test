@@ -2,6 +2,7 @@ require 'rails_helper'
 
 describe Mutations::JoinWaitlist do
   include GraphQL::TestHelpers
+  let!(:plan) { create(:subscription_plan, code: 'tier_2_monthly') }
 
   let!(:waitlist) { Waitlist.create(name: 'personal_account') }
   let!(:other_waitlist) { Waitlist.create(name: 'automation_plus') }

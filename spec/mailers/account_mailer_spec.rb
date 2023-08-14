@@ -7,7 +7,7 @@ RSpec.describe AccountMailer, type: :mailer do
     let(:date) { Time.zone.today }
     let(:body) { Nokogiri.HTML(subject.body.encoded) }
     let(:paragraphs) do
-      body.search('p').to_a.map(&:text).map(&:strip).join("\n")
+      body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
     end
 
     subject { described_class.monthly_statement(user: user, date: date) }
@@ -17,7 +17,7 @@ RSpec.describe AccountMailer, type: :mailer do
         "#{date.strftime('%B')} Monthly Statement for your Zeta account"
       )
       expect(subject.to).to eq([user.email])
-      expect(subject.from).to eq(['concierge@askzeta.com'])
+      expect(subject.from).to eq(['support@askzeta.com'])
     end
 
     it 'renders the copy' do

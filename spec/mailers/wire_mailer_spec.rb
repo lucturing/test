@@ -6,7 +6,9 @@ RSpec.describe WireMailer, type: :mailer do
   let(:counterparty) { create :counterparty, :wire, creator: user }
 
   let(:body) { Nokogiri.HTML(mail.body.encoded) }
-  let(:paragraphs) { body.search('p').to_a.map(&:text).map(&:strip).join("\n") }
+  let(:paragraphs) do
+    body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
+  end
 
   describe '#wire_created' do
     let(:wire) do

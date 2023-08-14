@@ -1,7 +1,7 @@
 container
   row
     columns
-      img{style="width: 160px;" width=160 src="https://d142whjg6dsdg2.cloudfront.net/images/vip2.png"}
+      img{style="height: 160px !important;"  height="160" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/vipv2.png"}
       spacer{size="16"}
       p
       
@@ -16,7 +16,7 @@ container
       p 
         ' ➜ GET INTEREST
         br
-        ' Welcome to that high-yield life! Your VIP status earns you #{Account.current_vip_apy}% effective #{@account.current_month_snapshot.is_vip? ? Time.current.strftime('%b 1, %Y') : 1.month.from_now.strftime('%b 1, %Y')}. This interest applies to your entire Zeta account balance across Available to Spend, Bill Reserve and Goals.
+        ' Welcome to that high-yield life! Your VIP status earns you #{Account.current_vip_apy}% effective #{@account.current_month_snapshot&.is_vip? ? Time.current.strftime('%b 1, %Y') : 1.month.from_now.strftime('%b 1, %Y')}. This interest applies to your entire Zeta account balance across Available to Spend, Bill Reserve and Goals.
       br
       p 
         ' ➜ SPECIAL FEATURES

@@ -17,7 +17,9 @@ RSpec.describe ReferralMailer, type: :mailer do
            referred_account: account,
            referral_link: link
   end
-  let(:paragraphs) { body.search('p').to_a.map(&:text).map(&:strip).join("\n") }
+  let(:paragraphs) do
+    body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
+  end
 
   describe '#converted' do
     let(:mail) { described_class.converted(recipient: referrer, log: log) }

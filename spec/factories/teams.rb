@@ -35,19 +35,5 @@ FactoryBot.define do
     trait :without_household do
       household { nil }
     end
-
-    after(:create) do |team|
-      if team.accounts.present?
-        team
-          .accounts
-          .map(&:users)
-          .flatten
-          .uniq
-          .map { |user| team.team_memberships.create(user: user) }
-      else
-        team.team_memberships.create(user: team.creator)
-      end
-      team.reload
-    end
   end
 end

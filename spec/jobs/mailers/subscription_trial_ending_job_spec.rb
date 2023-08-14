@@ -3,18 +3,29 @@ require 'rails_helper'
 RSpec.describe Mailers::SubscriptionTrialEndingJob, type: :job do
   include ActiveJob::TestHelper
   let!(:new_subscription) do
-    create(:subscription, :active, first_billing_date: 30.days.from_now)
+    create(
+      :subscription,
+      :active,
+      first_billing_date: 30.days.from_now,
+      free_trial_ends_on: 30.days.from_now
+    )
   end
 
   let!(:ending_subscription) do
-    create(:subscription, :active, first_billing_date: 5.days.from_now)
+    create(
+      :subscription,
+      :active,
+      first_billing_date: 5.days.from_now,
+      free_trial_ends_on: 5.days.from_now
+    )
   end
 
   let!(:canceled_subscription) do
     create(
       :subscription,
       status: :canceled,
-      first_billing_date: 5.days.from_now
+      first_billing_date: 5.days.from_now,
+      free_trial_ends_on: 5.days.from_now
     )
   end
 

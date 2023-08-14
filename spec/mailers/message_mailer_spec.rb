@@ -19,7 +19,7 @@ RSpec.describe MessageMailer, type: :mailer do
     let(:mail) { described_class.message_digest(digest: digest) }
     let(:body) { Nokogiri.HTML(mail.body.encoded) }
     let(:paragraph_copy) do
-      body.search('p').to_a.map(&:text).map(&:strip).join("\n")
+      body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
     end
 
     it 'renders the headers' do

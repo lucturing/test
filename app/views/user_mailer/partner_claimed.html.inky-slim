@@ -3,7 +3,7 @@ container
 
   row
     columns
-      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_invited.png"}
+      img{style="height: 160px !important;"  height="160" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/mike.png"}
       spacer{size="16"}
 
       h1.bold #{@user.onboarding_partner&.first_name || "Your partner"} is onboard!
