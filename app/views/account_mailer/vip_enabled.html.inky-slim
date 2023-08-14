@@ -23,11 +23,6 @@ container
         br
         ' You’ve officially unlocked mobile check deposit and wires. You’ll also be eligible for higher limits across your account and will get access to beta features as we roll them out.
       br
-      p 
-        ' ➜ PRIORITY SUPPORT
-        br
-        ' You get first dibs on support from our Concierge team. Don’t forget, you can always book 1:1 time with us #{link_to 'here.', 'https://zeta.life/MkSziy'}
-      br
       p To maintain your status and access to these VIP benefits, simply continue to direct deposit* or maintain an average daily balance of #{cents_to_dollars_string Account::VIP_AVG_BALANCE_THRESHOLD} in your Zeta account.
       br
       p 
@@ -41,4 +36,4 @@ container
       br
       p
         small 
-          ' *To qualify, your Zeta account must have one or more direct deposits totalling of $1,000 or greater within a calendar month. 
+          ' * You can qualify for Zeta's VIP tier by direct depositing a total of $1,000 or more or maintaining a minimum daily average balance of $5,000 within a calendar month.
