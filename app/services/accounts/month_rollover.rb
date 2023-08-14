@@ -28,6 +28,22 @@ module Accounts
       @account = account
     end
 
+    def snapshotter
+      @snapshotter ||= Accounts::BalanceSnapshotter.new(account: account)
+    end
+
+    def process
+      snapshotter.capture
+      account.reload
+      if account.closed?
+        record_account_closure
+        return true
+      end
+      capture_balances
+
+      handle_dd_tier
+    end
+
     def initialize_new_account
       MonthlyAccountSnapshot.create(
         account: account,
@@ -38,22 +54,29 @@ module Accounts
         starting_recorded_at: Time.current
       )
     rescue ActiveRecord::RecordNotUnique
-      true
+      MonthlyAccountSnapshot.find_by(
+        account: account,
+        month: Time.current.month,
+        year: Time.current.year
+      )
     end
 
     def record_account_closure
       unless current_snapshot.starting_recorded_at
         current_snapshot.update(
-          starting_available_balance_in_cents: balance_data.available_balance,
-          starting_current_balance_in_cents: balance_data.current_balance,
+          starting_available_balance_in_cents:
+            snapshotter.balances.total_balance,
+          starting_current_balance_in_cents:
+            snapshotter.balances.total_current_balance,
           starting_recorded_at: Time.current
         )
       end
 
       unless current_snapshot.ending_recorded_at
         current_snapshot.update(
-          ending_available_balance_in_cents: balance_data.available_balance,
-          ending_current_balance_in_cents: balance_data.current_balance,
+          ending_available_balance_in_cents: snapshotter.balances.total_balance,
+          ending_current_balance_in_cents:
+            snapshotter.balances.total_current_balance,
           ending_recorded_at: Time.current
         )
       end
@@ -93,47 +116,57 @@ module Accounts
         end
     end
 
-    def balance_data
-      @balance_data ||= account.updated_balance_data
+    def handle_dd_tier
+      # this is run in the new month, so assess this month based on last month's
+      # data and qualifications
+      vip_manager =
+        Tiers::Vip.new(
+          account: account,
+          affected_month: Time.current.month,
+          affected_year: Time.current.year
+        )
+
+      vip_manager.enable_if_qualifies
+
+      # was VIP last month but isnt this month, so run disablement
+      if vip_manager.previous_snapshot.is_vip? &&
+           !vip_manager.affected_snapshot.is_vip?
+        vip_manager.disable
+      end
     end
 
-    def process
-      if account.closed?
-        record_account_closure
-        return true
-      end
-
-      unless balance_data.available_balance && balance_data.current_balance
-        MonthRolloverJob
-          .set(wait_until: 30.seconds.from_now)
-          .perform_later(id: account.id)
-      end
-
+    def capture_balances
       unless previous_snapshot.ending_recorded_at
         previous_snapshot.update(
-          ending_available_balance_in_cents: balance_data.available_balance,
-          ending_current_balance_in_cents: balance_data.current_balance,
+          ending_available_balance_in_cents: snapshotter.balances.total_balance,
+          ending_current_balance_in_cents:
+            snapshotter.balances.total_current_balance,
           ending_recorded_at: Time.current
         )
       end
 
-      unless current_snapshot.starting_recorded_at
-        current_snapshot.update(
-          starting_available_balance_in_cents: balance_data.available_balance,
-          starting_current_balance_in_cents: balance_data.current_balance,
-          starting_recorded_at: Time.current
-        )
+      unless previous_snapshot.avg_daily_balance_in_cents_recorded_at
+        snaps =
+          account.balance_snapshots.where(recorded_at: 1.month.ago.all_month)
+        if snaps.present?
+          days_in_month = 1.month.ago.end_of_month.day
+          daily_avg = snaps.sum(:eod_source_balance_in_cents) / days_in_month
+
+          previous_snapshot.update(
+            avg_daily_balance_in_cents: daily_avg,
+            avg_daily_balance_in_cents_recorded_at: Time.current
+          )
+        end
       end
 
-      handle_dd_tier
-    end
-
-    def handle_dd_tier
-      if previous_snapshot.dd_payroll && !current_snapshot.dd_payroll
-        ::Tiers::Manager
-          .new(tier: ::Tiers::Manager::DD_TIER, obj: account)
-          .disabler
-          .process
+      unless current_snapshot.starting_recorded_at
+        current_snapshot.update(
+          starting_available_balance_in_cents:
+            snapshotter.balances.total_balance,
+          starting_current_balance_in_cents:
+            snapshotter.balances.total_current_balance,
+          starting_recorded_at: Time.current
+        )
       end
     end
   end

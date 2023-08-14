@@ -1,5 +1,6 @@
 class AccountMailer < ApplicationMailer
   include RouteHelper
+  include ApplicationHelper
 
   def direct_deposit(user:, account:, no_attachment: false, admin: nil)
     @user = user

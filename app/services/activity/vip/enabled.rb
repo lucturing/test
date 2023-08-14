@@ -4,21 +4,22 @@ module Activity
       EVENT = 'vip_enabled'
 
       def tx
-        @tx ||= Tran.find_by(account_id: user.accounts, id: meta['tran_id'])
+        @tx ||= account.trans.find_by(id: meta['tran_id'])
+      end
+
+      def account
+        @account ||= user.accounts.find_by(id: meta['account_id'])
       end
 
       def team
-        @team ||= tx.account.team
+        @team ||= user.teams.find_by(id: meta['team_id'])
       end
 
       def process
-        return false unless team && tx
-        if team.accounts.where.not(id: tx.account_id).select(&:is_vip?).present?
-          return false
-        end
+        return false unless team
 
         body =
-          'Your Zeta VIP status comes with a 4x interest boost to help you get to your goals quicker. Enjoy 😁 💰.'
+          "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. Enjoy 😁 💰."
 
         alert =
           Alert.create(
@@ -47,11 +48,11 @@ module Activity
             )
         ).create
 
-        AccountMailer.vip_enabled(user: user, account: tx.account).deliver
+        AccountMailer.vip_enabled(user: user, account: account).deliver
       end
 
       def title
-        if tx.account.individual?
+        if account.individual?
           'Congratulations! Your personal account has been upgraded.'
         else
           "Congratulations! Team #{team.name} has been upgraded."

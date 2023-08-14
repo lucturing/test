@@ -3,7 +3,7 @@ class Recommendation
   class << self
     def need_dd_tier
       {
-        title: 'Earn 4x APY on your account',
+        title: "Earn #{Account.current_vip_apy}% APY on your account",
         body: 'Tap to add Direct Deposit to Zeta.',
         cta_location: 'direct_deposit',
         img_url:

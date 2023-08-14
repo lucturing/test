@@ -1,6 +1,7 @@
 module Activity
   module Vip
     class Disabled < Activity::Base
+      include ApplicationHelper
       EVENT = 'vip_disabled'
 
       def account
@@ -42,7 +43,7 @@ module Activity
         if account.individual?
           'Unfortunately you no longer have VIP benefits on your personal account. To regain access - resume qualifying direct deposits to your account.'
         else
-          "Unfortunately Team #{team.name} no longer has VIP benefits. To regain access - resume qualifying direct deposits to your account."
+          "Unfortunately Team #{team.name} no longer has VIP benefits. To regain access - resume qualifying direct deposits to your account or keep an average daily balance of #{cents_to_dollars_string(Account::VIP_AVG_BALANCE_THRESHOLD)}."
         end
       end
 

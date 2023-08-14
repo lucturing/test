@@ -51,6 +51,7 @@ RSpec.describe Transactions::Enricher do
         create :tran,
                amount_in_cents: 25_00,
                original_category: 'paycheck',
+               account: account,
                direct_deposit: true
       end
 
@@ -75,21 +76,12 @@ RSpec.describe Transactions::Enricher do
       end
 
       it 'triggers the tier qualifier' do
-        dd =
-          Tiers::Manager.new(
-            obj: t1.account,
-            tier: 'direct_deposit',
-            opts: {
-              tran_id: t1.id
-            }
-          )
-        expect(dd).to receive(:process).and_call_original
-        expect(Tiers::Manager).to receive(:new).with(
-          obj: t1.account,
-          tier: 'direct_deposit',
-          opts: {
-            tran_id: t1.id
-          }
+        dd = Tiers::Vip.new(account: t1.account)
+        expect(dd).to receive(:enable_if_qualifies).and_call_original
+        expect(Tiers::Vip).to receive(:new).with(
+          account: t1.account,
+          affected_month: 1.month.from_now.month,
+          affected_year: 1.month.from_now.year
         ).and_return dd
         subject.process
       end
@@ -100,6 +92,7 @@ RSpec.describe Transactions::Enricher do
         create :tran,
                amount_in_cents: 200_00,
                original_category: 'paycheck',
+               account: account,
                direct_deposit: true
       end
       it 'updates account #qualified_for_referral_full_conversion_at' do

@@ -15,7 +15,7 @@ module Activity
 
         def title
           if push_part == 'pt_1'
-            'Get VIP status and earn 4x interest'
+            "Get VIP status and earn #{Account.current_vip_apy}% APY on your account"
           elsif push_part == 'pt_2'
             '💡 Zeta Insider Tip:'
           elsif push_part == 'pt_3'
@@ -23,7 +23,7 @@ module Activity
           elsif push_part == 'pt_4'
             'We wanna make you a VIP'
           elsif push_part == 'pt_5'
-            'Unlock 4x APY & other perks for free'
+            "Unlock #{Account.current_vip_apy}% APY & other perks for free"
           end
         end
 
@@ -35,9 +35,9 @@ module Activity
           elsif push_part == 'pt_3'
             'Link direct deposit so you can automate your money.'
           elsif push_part == 'pt_4'
-            'Make qualifying direct deposits to your Zeta account and we’ll make you a VIP that earns 4x interest & more'
+            "Make qualifying direct deposits or keep an average daily balance of #{cents_to_dollars_string(Account::VIP_AVG_BALANCE_THRESHOLD)} in your Zeta account and we'll make you a VIP that earns #{Account.current_vip_apy}% APY & more"
           elsif push_part == 'pt_5'
-            'Make qualifying direct deposits to your Zeta account and become a VIP'
+            "Make qualifying direct deposits or keep an average daily balance of #{cents_to_dollars_string(Account::VIP_AVG_BALANCE_THRESHOLD)} in your Zeta account and become a VIP"
           end
         end
 

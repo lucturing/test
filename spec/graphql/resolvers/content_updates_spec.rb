@@ -106,7 +106,7 @@ describe Resolvers::ContentUpdates do
             create(
               :monthly_account_snapshot,
               account: vip_account,
-              dd_payroll: true,
+              is_vip: true,
               month: Date.today.month,
               year: Date.today.year
             )

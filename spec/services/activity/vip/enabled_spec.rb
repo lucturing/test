@@ -17,7 +17,9 @@ RSpec.describe Activity::Vip::Enabled do
       user: user,
       event: 'vip_enabled',
       meta: {
-        tran_id: tx.id
+        tran_id: tx.id,
+        account_id: account.id,
+        team_id: account.team.id
       }
     )
   end
@@ -45,7 +47,7 @@ RSpec.describe Activity::Vip::Enabled do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { subject.title }
         let(:body) do
-          'Your Zeta VIP status comes with a 4x interest boost to help you get to your goals quicker. Enjoy 😁 💰.'
+          "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. Enjoy 😁 💰."
         end
         let(:source) { tx }
         let(:meta) { event.meta.merge(grouping: 'transaction') }
@@ -67,7 +69,7 @@ RSpec.describe Activity::Vip::Enabled do
           title:
             "Congratulations! Team #{account.team.name} has been upgraded.",
           body:
-            'Your Zeta VIP status comes with a 4x interest boost to help you get to your goals quicker. Enjoy 😁 💰.',
+            "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. Enjoy 😁 💰.",
           event: 'vip_enabled',
           no_rollup: true,
           priority: 'high',
@@ -89,7 +91,7 @@ RSpec.describe Activity::Vip::Enabled do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { subject.title }
       let(:body) do
-        'Your Zeta VIP status comes with a 4x interest boost to help you get to your goals quicker. Enjoy 😁 💰.'
+        "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. Enjoy 😁 💰."
       end
       let(:source) { tx }
       let(:meta) { event.meta.merge(grouping: 'transaction') }
@@ -109,7 +111,7 @@ RSpec.describe Activity::Vip::Enabled do
         user: user,
         title: 'Congratulations! Your personal account has been upgraded.',
         body:
-          'Your Zeta VIP status comes with a 4x interest boost to help you get to your goals quicker. Enjoy 😁 💰.',
+          "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. Enjoy 😁 💰.",
         event: 'vip_enabled',
         no_rollup: true,
         priority: 'high',

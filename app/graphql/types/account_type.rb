@@ -29,7 +29,11 @@ module Types
       end
     end
 
-    field :on_dd_tier, Boolean, null: true, method: :on_dd_tier?
+    field :on_dd_tier,
+          Boolean,
+          null: true,
+          method: :is_vip?,
+          description: 'DEPRECATED'
     field :is_vip, Boolean, null: true, method: :is_vip?
 
     field :features,
