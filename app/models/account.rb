@@ -262,6 +262,10 @@ class Account < ApplicationRecord
   #### DSL ####
   #############
 
+  def self.current_vip_apy
+    '%.2f' % (DD_TIER_INTEREST_RATE * 100)
+  end
+
   ## Indirect Associations ##
 
   def primary_user

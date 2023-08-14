@@ -59,10 +59,17 @@ module Activity
 
       def body
         if ia.subcode == 'vip'
+          snapshot =
+            transaction.account.monthly_account_snapshots.find_by(
+              month: (transaction.occurred_at - 1.month).month,
+              year: (transaction.occurred_at - 1.month).year
+            )
+          base =
+            "Woohoo! Your status earned you #{snapshot&.interest_rate ? '%.2f' % (snapshot.interest_rate * 100) : Account.current_vip_apy}% APY interest last month"
           if transaction.account.individual?
-            "Woohoo! Your status earned you 4x interest last month to your personal account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}"
+            "#{base} to your personal account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}"
           else
-            "Woohoo! Your status earned you 4x interest last month on Team #{transaction.account.team.name}'s account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}"
+            "#{base} on Team #{transaction.account.team.name}'s account.\n#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}"
           end
         else
           <<~EOF.chomp

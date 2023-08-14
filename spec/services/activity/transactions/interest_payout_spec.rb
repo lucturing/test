@@ -80,9 +80,14 @@ RSpec.describe Activity::Transactions::InterestPayout do
     context 'for vip' do
       context 'for joint account' do
         it 'returns the correct body' do
+          account.monthly_account_snapshots.create(
+            month: 1.month.ago.month,
+            year: 1.month.ago.year,
+            interest_rate: 0.00123
+          )
           expect(
             subject.body
-          ).to eq "Woohoo! Your status earned you 4x interest last month on Team #{account.team.name}'s account.\n+ $1.23"
+          ).to eq "Woohoo! Your status earned you 0.12% APY interest last month on Team #{account.team.name}'s account.\n+ $1.23"
         end
       end
 
@@ -90,9 +95,14 @@ RSpec.describe Activity::Transactions::InterestPayout do
         before { account.update(account_type: 'individual') }
 
         it 'returns the correct body' do
+          account.monthly_account_snapshots.create(
+            month: 1.month.ago.month,
+            year: 1.month.ago.year,
+            interest_rate: 0.00123
+          )
           expect(
             subject.body
-          ).to eq "Woohoo! Your status earned you 4x interest last month to your personal account.\n+ $1.23"
+          ).to eq "Woohoo! Your status earned you 0.12% APY interest last month to your personal account.\n+ $1.23"
         end
       end
     end

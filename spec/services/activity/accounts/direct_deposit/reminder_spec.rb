@@ -31,7 +31,7 @@ RSpec.describe Activity::Accounts::DirectDeposit::Reminder do
     end
 
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { 'Get VIP status and earn 4x interest' }
+      let(:title) { 'Get VIP status and earn 2.43% APY on your account' }
       let(:body) do
         'You can get upgraded to VIP for free when you have qualifying direct deposits to your Zeta account.'
       end
@@ -40,7 +40,7 @@ RSpec.describe Activity::Accounts::DirectDeposit::Reminder do
     end
 
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { 'Get VIP status and earn 4x interest' }
+      let(:title) { 'Get VIP status and earn 2.43% APY on your account' }
       let(:body) do
         'You can get upgraded to VIP for free when you have qualifying direct deposits to your Zeta account.'
       end
@@ -97,7 +97,7 @@ RSpec.describe Activity::Accounts::DirectDeposit::Reminder do
       it 'has the correct body' do
         expect(
           subject.body
-        ).to eq 'Make qualifying direct deposits to your Zeta account and we’ll make you a VIP that earns 4x interest & more'
+        ).to eq "Make qualifying direct deposits or keep an average daily balance of $5,000.00 in your Zeta account and we'll make you a VIP that earns 2.43% APY & more"
       end
     end
 
@@ -107,13 +107,13 @@ RSpec.describe Activity::Accounts::DirectDeposit::Reminder do
       end
 
       it 'has the correct title' do
-        expect(subject.title).to eq 'Unlock 4x APY & other perks for free'
+        expect(subject.title).to eq 'Unlock 2.43% APY & other perks for free'
       end
 
       it 'has the correct body' do
         expect(
           subject.body
-        ).to eq 'Make qualifying direct deposits to your Zeta account and become a VIP'
+        ).to eq 'Make qualifying direct deposits or keep an average daily balance of $5,000.00 in your Zeta account and become a VIP'
       end
     end
   end

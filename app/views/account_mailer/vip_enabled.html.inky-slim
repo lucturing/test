@@ -14,9 +14,9 @@ container
       spacer{size="4"}
       
       p 
-        ' ➜ 4x HIGHER INTEREST
+        ' ➜ GET INTEREST
         br
-        ' Welcome to that high-yield life! Your VIP status earns you #{@account.next_month_apy_string}% effective #{1.month.from_now.strftime('%b 1, %Y')}. This interest applies to your entire Zeta account balance across Available to Spend, Bill Reserve and Goals.
+        ' Welcome to that high-yield life! Your VIP status earns you #{Account.current_vip_apy}% effective #{@account.current_month_snapshot.is_vip? ? Time.current.('%b 1, %Y') : 1.month.from_now.strftime('%b 1, %Y')}. This interest applies to your entire Zeta account balance across Available to Spend, Bill Reserve and Goals.
       br
       p 
         ' ➜ SPECIAL FEATURES
@@ -28,7 +28,7 @@ container
         br
         ' You get first dibs on support from our Concierge team. Don’t forget, you can always book 1:1 time with us #{link_to 'here.', 'https://zeta.life/MkSziy'}
       br
-      p To maintain your status and access to these VIP benefits, simply continue to direct deposit* to your Zeta account.
+      p To maintain your status and access to these VIP benefits, simply continue to direct deposit* or maintain an average daily balance of #{cents_to_dollars_string Account::VIP_AVG_BALANCE_THRESHOLD} in your Zeta account.
       br
       p 
         ' Thanks for trusting us with your financial life.
