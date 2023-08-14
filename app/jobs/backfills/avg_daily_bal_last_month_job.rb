@@ -9,7 +9,7 @@ module Backfills
       else
         Account
           .not_closed
-          .select(:id)
+          .pluck(:id)
           .map { |id| AvgDailyBalLastMonthJob.perform_later(account_id: id) }
       end
     end
