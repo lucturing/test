@@ -64,6 +64,28 @@ class Admin::MailController < AdminController
               secure_url: 'https://askzeta.com'
             )
         )
+      elsif params[:t] == 'automation_plan_changes'
+        AutomationPlusMailer.plan_changes(
+          user:
+            OpenStruct.new(
+              first_name: 'Noodle',
+              email: 'noodle@askzeta.com',
+              households: [
+                OpenStruct.new(
+                  subscriptions:
+                    OpenStruct.new(
+                      active: [
+                        OpenStruct.new(
+                          amount_in_cents:
+                            params[:transition_copy] === 'true' ? 499 : 8188,
+                          active?: true
+                        )
+                      ]
+                    )
+                )
+              ]
+            )
+        )
       elsif params[:t] == 'payday_failed'
         AutomationPlusMailer.payday_automation_failed(
           user:

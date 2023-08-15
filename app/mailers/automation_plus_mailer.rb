@@ -137,4 +137,34 @@ class AutomationPlusMailer < ApplicationMailer
       subject: 'Your Automation+ Free Trial Starts Now!'
     )
   end
+
+  def plan_changes(user:)
+    @user = user
+    @subscription =
+      user
+        .households
+        .map { |h| h.subscriptions.active }
+        .flatten
+        .uniq
+        .sort_by(&:created_at)
+        .first
+    return false unless @subscription && @subscription.amount_in_cents > 0
+    @show_transition_copy = @subscription.amount_in_cents.in?([499, 4188])
+
+    headers['X-MC-Tags'] = 'automation-plus-plan-changes'
+    if user&.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'AutomationPlusMailer',
+        mailer: 'plan_changes'
+      )
+    end
+
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: ''
+    )
+  end
 end

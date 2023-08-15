@@ -1,0 +1,35 @@
+container
+  row
+    columns
+      p Hey #{@user.first_name},
+      
+      p Thanks for being a Zeta+ subscriber! We greatly value your support and wanted to share some important updates regarding our subscription pricing structure.
+      
+      p Based on the feedback we've received from community members like you, we're excited to announce a few key changes to our Zeta+ subscription plan, designed to offer you more value and flexibility:
+      
+      spacer{size="16"}
+
+      
+      p 
+       strong Subscription Sharing Across 4 Accounts:
+       br
+       br
+       | Starting today, your Zeta+ joint account subscription can now be shared across 4 accounts. This means you now have access to premium features on your joint account and get the same benefits on any personal accounts you or your partner have. 
+
+      spacer{size="16"}
+
+      - if @show_transition_copy
+        p 
+          strong Transition to New Plans
+          br
+          br
+          | We have good news for you if you have a personal account subscription. You can continue enjoying your subscription as is for the next year. After this period, you can switch to our joint account pricing and continue to share that subscription across any account you or your partner own (max of 4 accounts).
+
+
+      p Your participation in our community has been invaluable in guiding these changes, and we want to express our heartfelt gratitude for your input. Should you have any questions, thoughts, or concerns about these updates, please don't hesitate to reply to this email or message us directly through the app.
+      p Thank you for your continued support as a Zeta+ subscriber. We look forward to continuing this journey of enhancements and improvements together.
+
+      spacer{size="16"}
+
+      p Cheers,
+      p Jess from Zeta+ Team
