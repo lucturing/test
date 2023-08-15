@@ -3,12 +3,13 @@ require 'rails_helper'
 RSpec.describe Maintenance::Tasks do
   let(:subject) { Maintenance::Tasks.new }
   let(:p_time_start) do
-    Time.now.utc.in_time_zone('Pacific Time (US & Canada)').beginning_of_day
+    Time.current.in_time_zone('Eastern Time (US & Canada)').beginning_of_day
   end
 
   describe '#run_ten_minutes' do
     it 'enqueues the card limit updater' do
       expect(Cards::LimitUpdaterJob).to receive(:perform_later)
+      expect(Accounts::UpdaterJob).to receive(:perform_later)
       subject.run_ten_minutes
     end
   end
@@ -50,8 +51,8 @@ RSpec.describe Maintenance::Tasks do
         Timecop.freeze(
           Date
             .parse('2023-06-14')
-            .in_time_zone('Pacific Time (US & Canada)')
-            .beginning_of_day + 8.hours
+            .in_time_zone('Eastern Time (US & Canada)')
+            .beginning_of_day + 11.hours
         ) { subject.run_hourly }
       end
 
@@ -60,7 +61,7 @@ RSpec.describe Maintenance::Tasks do
         Timecop.freeze(
           Date
             .parse('2023-06-14')
-            .in_time_zone('Pacific Time (US & Canada)')
+            .in_time_zone('Eastern Time (US & Canada)')
             .beginning_of_day + 7.hours
         ) { subject.run_hourly }
       end
@@ -70,8 +71,8 @@ RSpec.describe Maintenance::Tasks do
         Timecop.freeze(
           Date
             .parse('2023-06-13')
-            .in_time_zone('Pacific Time (US & Canada)')
-            .beginning_of_day + 8.hours
+            .in_time_zone('Eastern Time (US & Canada)')
+            .beginning_of_day + 11.hours
         ) { subject.run_hourly }
       end
     end
@@ -176,7 +177,7 @@ RSpec.describe Maintenance::Tasks do
     end
 
     context 'Balance Notification Updates' do
-      [Maintenance::Tasks::ENQUEUE_BALANCE_UPDATES_HOUR].map do |i|
+      [Maintenance::Tasks::BALANCE_NOTIFIERS_HOUR].map do |i|
         it "enqueues the notification job on the #{i} hour" do
           expect(Accounts::BalanceNotificationJob).to receive(:perform_later)
           expect(Accounts::OverdrawnReminderJob).to receive(:perform_later)
@@ -184,8 +185,7 @@ RSpec.describe Maintenance::Tasks do
         end
       end
 
-      ((0..23).to_a - [Maintenance::Tasks::ENQUEUE_BALANCE_UPDATES_HOUR])
-        .map do |i|
+      ((0..23).to_a - [Maintenance::Tasks::BALANCE_NOTIFIERS_HOUR]).map do |i|
         it "doesnt enqueue the notification job on the #{i} hour" do
           expect(Accounts::BalanceNotificationJob).to_not receive(
                                                             :perform_later
@@ -241,13 +241,14 @@ RSpec.describe Maintenance::Tasks do
     end
 
     context 'Status Update' do
-      described_class::ENGAGEMENT_UPDATE_HOURS.map do |i|
+      described_class::USER_ENGAGEMENT_UPDATE_HOURS.map do |i|
         it "enqueues the job on the #{i} hour" do
           expect(Engagement::UserProfileUpdaterJob).to receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end
-      ignored_hours = (0..24).to_a - described_class::ENGAGEMENT_UPDATE_HOURS
+      ignored_hours =
+        (0..24).to_a - described_class::USER_ENGAGEMENT_UPDATE_HOURS
       ignored_hours.map do |i|
         it "doesnt enqueue the job on the #{i} hour" do
           expect(Engagement::UserProfileUpdaterJob).to_not receive(
@@ -259,7 +260,7 @@ RSpec.describe Maintenance::Tasks do
     end
 
     context 'Status Update' do
-      [0, 4, 8, 12, 16, 20].map do |i|
+      [4, 8, 12, 16, 20].map do |i|
         it "enqueues the job on the #{i} hour" do
           expect(Transfers::UpdaterJob).to receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
@@ -421,12 +422,22 @@ RSpec.describe Maintenance::Tasks do
     end
 
     it 'enqueues the new years job on Jan 1st' do
-      Timecop.freeze(Time.now.utc.beginning_of_year) do
+      Timecop.freeze(
+        Time
+          .current
+          .in_time_zone('Eastern Time (US & Canada)')
+          .beginning_of_year
+      ) do
         expect(Holidays::NewYearsJob).to receive(:perform_later)
         subject.run_daily
       end
 
-      Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
+      Timecop.freeze(
+        Time
+          .current
+          .in_time_zone('Eastern Time (US & Canada)')
+          .beginning_of_year + 1.day
+      ) do
         expect(Holidays::NewYearsJob).to_not receive(:perform_later)
         subject.run_daily
       end
@@ -444,32 +455,35 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
-    it 'enqueues the fee report job on the 1st' do
-      Timecop.freeze(Time.current.beginning_of_month) do
-        expect(Reports::MonthlyFeeJob).to receive(:perform_later)
-        subject.run_daily
-      end
-
-      Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
-        expect(Reports::MonthlyFeeJob).to_not receive(:perform_later)
-        subject.run_daily
-      end
-    end
-
     it 'enqueues the bank engagement calc job on the 1st' do
-      Timecop.freeze(Time.current.beginning_of_month) do
+      Timecop.freeze(
+        Time
+          .current
+          .in_time_zone('Eastern Time (US & Canada)')
+          .beginning_of_month
+      ) do
         expect(Engagement::BankProfileUpdaterJob).to receive(:perform_later)
         subject.run_daily
       end
 
-      Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
+      Timecop.freeze(
+        Time
+          .current
+          .in_time_zone('Eastern Time (US & Canada)')
+          .beginning_of_year + 1.day
+      ) do
         expect(Engagement::BankProfileUpdaterJob).to_not receive(:perform_later)
         subject.run_daily
       end
     end
 
     it 'enqueues the statements job on the 5th' do
-      Timecop.freeze(Time.current.beginning_of_month + 2.days + 12.hours) do
+      Timecop.freeze(
+        Time
+          .current
+          .in_time_zone('Eastern Time (US & Canada)')
+          .beginning_of_month + 2.days + 12.hours
+      ) do
         expect(Statements::GenerateJob).to receive(:perform_later)
         subject.run_daily
       end
@@ -481,26 +495,29 @@ RSpec.describe Maintenance::Tasks do
     end
 
     it 'enqueues the valentines day job on Feb 14th' do
-      Timecop.freeze(Time.now.utc.beginning_of_year + 1.months + 13.days) do
+      Timecop.freeze(
+        Time
+          .current
+          .in_time_zone('Eastern Time (US & Canada)')
+          .beginning_of_year + 1.months + 13.days
+      ) do
         expect(Time.now.utc.day).to eq (14)
         expect(Time.now.utc.month).to eq (2)
         expect(Holidays::ValentinesDayJob).to receive(:perform_later)
         subject.run_daily
       end
 
-      Timecop.freeze(Time.now.utc.beginning_of_year + 1.month + 14.days) do
+      Timecop.freeze(
+        Time
+          .current
+          .in_time_zone('Eastern Time (US & Canada)')
+          .beginning_of_year + 1.month + 14.days
+      ) do
         expect(Time.now.utc.day).to eq (15)
         expect(Time.now.utc.month).to eq (2)
         expect(Holidays::ValentinesDayJob).to_not receive(:perform_later)
         subject.run_daily
       end
-    end
-  end
-
-  describe '#run_account_updates' do
-    it 'enqueues the update jobs' do
-      expect(Accounts::UpdaterJob).to receive(:perform_later)
-      subject.run_account_updates
     end
   end
 end
