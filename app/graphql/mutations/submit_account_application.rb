@@ -124,7 +124,7 @@ module Mutations
       end
 
       submitter =
-        AccountApplications::Creator.new(
+        AccountApplications::Creators::Standard.new(
           person_applications: person_applications,
           team_id: team_id,
           account_type: account_type,

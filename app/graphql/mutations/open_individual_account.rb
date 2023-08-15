@@ -51,7 +51,7 @@ module Mutations
       end
 
       creator =
-        AccountApplications::Creator.new(
+        AccountApplications::Creators::Standard.new(
           person_applications: [person_application],
           account_type: Account::INDIVIDUAL_TYPE
         )

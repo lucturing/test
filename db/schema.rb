@@ -50,6 +50,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_10_184304) do
     t.date "send_manual_review_reminders_on"
     t.string "account_type", default: "joint", null: false
     t.string "kyc_model", default: "tp_alloy", null: false
+    t.string "application_type", default: "standard", null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -412,6 +413,64 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_10_184304) do
     t.index ["source_type", "source_id"], name: "index_automation_disbursements_on_source_type_and_source_id"
     t.index ["target_type", "target_id"], name: "index_automation_disbursements_on_target_type_and_target_id"
     t.index ["transfer_id"], name: "index_automation_disbursements_on_transfer_id"
+  end
+
+  create_table "automation_instances", force: :cascade do |t|
+    t.bigint "automation_id", null: false
+    t.bigint "automation_rule_id", null: false
+    t.date "process_on"
+    t.datetime "processed_at", precision: nil
+    t.string "status", default: "pending", null: false
+    t.jsonb "deprecated_disbursements", default: []
+    t.jsonb "deprecated_results", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "tran_id"
+    t.text "matched_nsf_tran_ids", default: [], null: false, array: true
+    t.integer "manual_processor_id"
+    t.string "manual_processor_type"
+    t.index ["automation_id"], name: "index_automation_instances_on_automation_id"
+    t.index ["automation_rule_id", "process_on"], name: "index_automation_instances_on_automation_rule_id_and_process_on", unique: true
+    t.index ["automation_rule_id"], name: "index_automation_instances_on_automation_rule_id"
+    t.index ["tran_id"], name: "index_automation_instances_on_tran_id"
+  end
+
+  create_table "automation_rules", force: :cascade do |t|
+    t.bigint "automation_id", null: false
+    t.string "automation_cycle", null: false
+    t.jsonb "deprecated_disbursements", default: []
+    t.datetime "deleted_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "deleter_id"
+    t.string "deleter_type"
+    t.index ["automation_id"], name: "index_automation_rules_on_automation_id"
+  end
+
+  create_table "automations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "owner_id"
+    t.bigint "creator_id", null: false
+    t.string "name"
+    t.date "starts_on"
+    t.string "frequency", null: false
+    t.integer "day_one", null: false
+    t.integer "day_two"
+    t.integer "amount_in_cents"
+    t.datetime "activated_at", precision: nil
+    t.datetime "deleted_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "deleter_id"
+    t.string "deleter_type"
+    t.integer "recurring_item_stream_id"
+    t.string "type", default: "Paycheck", null: false
+    t.index ["account_id"], name: "index_automations_on_account_id"
+    t.index ["creator_id"], name: "index_automations_on_creator_id"
+    t.index ["deleted_at"], name: "index_automations_on_deleted_at"
+    t.index ["owner_id"], name: "index_automations_on_owner_id"
+    t.index ["recurring_item_stream_id"], name: "index_automations_on_recurring_item_stream_id"
+    t.index ["type"], name: "index_automations_on_type"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
@@ -1796,62 +1855,6 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_10_184304) do
     t.index ["active", "position"], name: "index_partner_offers_on_active_and_position"
   end
 
-  create_table "paycheck_rules", force: :cascade do |t|
-    t.bigint "paycheck_id", null: false
-    t.string "paycheck_cycle", null: false
-    t.jsonb "deprecated_disbursements", default: []
-    t.datetime "deleted_at", precision: nil
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.integer "deleter_id"
-    t.string "deleter_type"
-    t.index ["paycheck_id"], name: "index_paycheck_rules_on_paycheck_id"
-  end
-
-  create_table "paychecks", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "owner_id"
-    t.bigint "creator_id", null: false
-    t.string "name"
-    t.date "starts_on"
-    t.string "frequency", null: false
-    t.integer "day_one", null: false
-    t.integer "day_two"
-    t.integer "amount_in_cents"
-    t.datetime "activated_at", precision: nil
-    t.datetime "deleted_at", precision: nil
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.integer "deleter_id"
-    t.string "deleter_type"
-    t.integer "recurring_item_stream_id"
-    t.index ["account_id"], name: "index_paychecks_on_account_id"
-    t.index ["creator_id"], name: "index_paychecks_on_creator_id"
-    t.index ["deleted_at"], name: "index_paychecks_on_deleted_at"
-    t.index ["owner_id"], name: "index_paychecks_on_owner_id"
-    t.index ["recurring_item_stream_id"], name: "index_paychecks_on_recurring_item_stream_id"
-  end
-
-  create_table "payday_instances", force: :cascade do |t|
-    t.bigint "paycheck_id", null: false
-    t.bigint "paycheck_rule_id", null: false
-    t.date "process_on"
-    t.datetime "processed_at", precision: nil
-    t.string "status", default: "pending", null: false
-    t.jsonb "deprecated_disbursements", default: []
-    t.jsonb "deprecated_results", default: [], null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.integer "tran_id"
-    t.text "matched_nsf_tran_ids", default: [], null: false, array: true
-    t.integer "manual_processor_id"
-    t.string "manual_processor_type"
-    t.index ["paycheck_id"], name: "index_payday_instances_on_paycheck_id"
-    t.index ["paycheck_rule_id", "process_on"], name: "index_payday_instances_on_paycheck_rule_id_and_process_on", unique: true
-    t.index ["paycheck_rule_id"], name: "index_payday_instances_on_paycheck_rule_id"
-    t.index ["tran_id"], name: "index_payday_instances_on_tran_id"
-  end
-
   create_table "payment_digest_objects", force: :cascade do |t|
     t.bigint "payment_digest_id", null: false
     t.string "payment_type", null: false
@@ -3044,14 +3047,14 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_10_184304) do
 
   add_foreign_key "account_teams", "accounts"
   add_foreign_key "account_teams", "teams"
+  add_foreign_key "automation_instances", "automation_rules"
+  add_foreign_key "automation_instances", "automations"
+  add_foreign_key "automation_rules", "automations"
+  add_foreign_key "automations", "accounts"
+  add_foreign_key "automations", "users", column: "creator_id"
+  add_foreign_key "automations", "users", column: "owner_id"
   add_foreign_key "feature_accesses", "features"
   add_foreign_key "monitoring_enrollments", "users"
-  add_foreign_key "paycheck_rules", "paychecks"
-  add_foreign_key "paychecks", "accounts"
-  add_foreign_key "paychecks", "users", column: "creator_id"
-  add_foreign_key "paychecks", "users", column: "owner_id"
-  add_foreign_key "payday_instances", "paycheck_rules"
-  add_foreign_key "payday_instances", "paychecks"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "tax_filings", "users"
   add_foreign_key "team_memberships", "teams"

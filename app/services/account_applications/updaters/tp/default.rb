@@ -28,10 +28,7 @@ module AccountApplications
         def response
           return @response if @response
           if account_application.tp_id
-            @response ||=
-              account_application.vault_client.apply_api.get(
-                id: account_application.tp_id
-              )
+            @response ||= account_application.tp_response
           elsif account_application.status.in?(
                 [
                   Treasury::Utils::REJECTED_STATUS,
@@ -45,19 +42,37 @@ module AccountApplications
           end
         end
 
+        def responder_class
+          case data.status
+          when Treasury::Utils::REJECTED_STATUS
+            if account_application.additional?
+              Responders::Additional::Rejected
+            else
+              Responders::Standard::Rejected
+            end
+          when Treasury::Utils::MANUAL_REVIEW
+            if account_application.additional?
+              Responders::Additional::ManualReview
+            else
+              Responders::Standard::ManualReview
+            end
+          else
+            if account_application.additional?
+              Responders::Additional::Approved
+            else
+              Responders::Standard::Approved
+            end
+          end
+        end
+
         def handle_response
-          if data.status == Treasury::Utils::REJECTED_STATUS
-            Responders::Rejected.new(
-              account_application: account_application,
-              data: data
-            ).process
-          elsif data.status == Treasury::Utils::MANUAL_REVIEW
-            Responders::ManualReview.new(
-              account_application: account_application,
-              data: data
-            ).process
-          elsif data.account_id
-            Responders::Approved.new(
+          action_now =
+            data.status.in?(
+              [Treasury::Utils::REJECTED_STATUS, Treasury::Utils::MANUAL_REVIEW]
+            ) || data.account_id
+
+          if action_now
+            responder_class.new(
               account_application: account_application,
               data: data
             ).process

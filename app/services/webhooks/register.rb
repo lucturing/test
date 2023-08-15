@@ -7,6 +7,7 @@ module Webhooks
       ach.update
       apply.account-application.create
       apply.account-application.update
+      apply.additional-person-application.update
       apply.account.create
       apply.account.update
       apply.deposit.create
@@ -34,6 +35,18 @@ module Webhooks
       wire.create
       wire.update
     ]
+
+    def enroll_one(event)
+      client.post(
+        resource: RESOURCE,
+        data: {
+          event: event,
+          url: ENV['TP_WEBHOOK_URL'],
+          basic_user: ENV['TP_BASIC_UN'],
+          basic_secret: ENV['TP_BASIC_PW']
+        }
+      )
+    end
 
     def enroll
       ALL_EVENTS.map do |evt|

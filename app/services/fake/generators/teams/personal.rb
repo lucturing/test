@@ -22,7 +22,7 @@ module Fake
             )
           creator.process
           submitter =
-            AccountApplications::Creator.new(
+            AccountApplications::Creators::Standard.new(
               person_applications: [creator.person_application],
               account_type: ::Account::INDIVIDUAL_TYPE,
               async_submit: false

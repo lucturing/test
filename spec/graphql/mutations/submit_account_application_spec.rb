@@ -44,7 +44,7 @@ describe Mutations::SubmitAccountApplication do
 
       context 'with an account_type of "joint"' do
         it 'uses the correct submitter' do
-          expect(AccountApplications::Creator).to receive(:new)
+          expect(AccountApplications::Creators::Standard).to receive(:new)
             .with(
               person_applications: [
                 user.last_person_application,
@@ -66,7 +66,7 @@ describe Mutations::SubmitAccountApplication do
 
       context 'with an account_type of "individual"' do
         it 'uses the correct submitter' do
-          expect(AccountApplications::Creator).to receive(:new)
+          expect(AccountApplications::Creators::Standard).to receive(:new)
             .with(
               person_applications: [user.last_person_application],
               team_id: nil,
@@ -87,7 +87,7 @@ describe Mutations::SubmitAccountApplication do
         context 'when the user does not have an onboarding partner' do
           it 'does not explode' do
             relationship.destroy!
-            expect(AccountApplications::Creator).to receive(:new)
+            expect(AccountApplications::Creators::Standard).to receive(:new)
               .with(
                 person_applications: [user.last_person_application],
                 team_id: nil,
@@ -128,7 +128,7 @@ describe Mutations::SubmitAccountApplication do
         let(:team) { create :team }
 
         it 'passes that ID along to the new account application' do
-          expect(AccountApplications::Creator).to receive(:new)
+          expect(AccountApplications::Creators::Standard).to receive(:new)
             .with(
               person_applications: [
                 user.last_person_application,
@@ -183,7 +183,7 @@ describe Mutations::SubmitAccountApplication do
     end
 
     it 'should return the expected response' do
-      expect(AccountApplications::Creator).to receive(:new)
+      expect(AccountApplications::Creators::Standard).to receive(:new)
         .with(
           person_applications: [
             user.last_person_application,

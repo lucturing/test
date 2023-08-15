@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe AccountApplications::Creator, :include_vault_client do
+RSpec.describe AccountApplications::Creators::Standard, :include_vault_client do
   let!(:user) { create :user }
   let!(:partner) { create :user }
   let!(:pa1) { create :person_application, bank_client: :fbo, user: user }

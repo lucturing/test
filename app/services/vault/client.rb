@@ -68,6 +68,11 @@ module Vault
       @apply_api ||= Interfaces::Treasury::Apply.new(client: treasury_adapter)
     end
 
+    def apply_additional_api
+      @apply_additional_api ||=
+        Interfaces::Treasury::ApplyAdditional.new(client: treasury_adapter)
+    end
+
     def april_data_model_api
       @april_data_model_api ||=
         Interfaces::April::DataModel.new(client: april_adapter)

@@ -32,7 +32,7 @@ module Mutations
         person_app = creator.person_application
 
         submitter =
-          AccountApplications::Creator.new(
+          AccountApplications::Creators::Standard.new(
             person_applications: [person_app],
             account_type: Account::INDIVIDUAL_TYPE
           )

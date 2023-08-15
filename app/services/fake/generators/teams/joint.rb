@@ -49,7 +49,7 @@ module Fake
         def submit_personal_account_applications
           users.map do |user|
             submitter =
-              AccountApplications::Creator.new(
+              AccountApplications::Creators::Standard.new(
                 person_applications: [user.reload.person_applications.last],
                 account_type: ::Account::INDIVIDUAL_TYPE,
                 async_submit: false
@@ -63,7 +63,7 @@ module Fake
 
         def submit_joint_account_application
           @aa_submitter =
-            AccountApplications::Creator.new(
+            AccountApplications::Creators::Standard.new(
               person_applications: person_applications,
               team_id: teams.first.id,
               skip_notifications: false,

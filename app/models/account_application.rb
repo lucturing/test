@@ -43,6 +43,8 @@
 #
 
 class AccountApplication < ApplicationRecord
+  STANDARD_KEY = 'standard'.freeze
+  ADDITIONAL_KEY = 'additional'.freeze
   COMPLETED_STATUSES = [
     Treasury::Utils::APPROVED_STATUS,
     Treasury::Utils::REJECTED_STATUS
@@ -69,12 +71,18 @@ class AccountApplication < ApplicationRecord
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+  scope :standard, -> { where(application_type: STANDARD_KEY) }
+  scope :additional, -> { where(application_type: ADDITIONAL_KEY) }
 
   scope :manual_review, -> { where(status: Treasury::Utils::MANUAL_REVIEW) }
 
   after_commit :update_user_trackers
 
   validates_presence_of :idempotency_key, :kyc_model
+
+  def additional?
+    application_type == ADDITIONAL_KEY
+  end
 
   def update_user_trackers
     segments = []
@@ -107,7 +115,12 @@ class AccountApplication < ApplicationRecord
   end
 
   def update_from_source
-    AccountApplications::Updater.new(account_application: self).process
+    updater.process
+  end
+
+  def updater
+    @updater ||=
+      AccountApplications::Updaters::Tp::Default.new(account_application: self)
   end
 
   def all_kyc_data_present?
@@ -115,7 +128,12 @@ class AccountApplication < ApplicationRecord
   end
 
   def tp_response
-    @tp_response ||= vault_client.apply_api.get(id: tp_id)
+    @tp_response ||=
+      if additional?
+        vault_client.apply_additional_api.get(id: tp_id)
+      else
+        vault_client.apply_api.get(id: tp_id)
+      end
   end
 
   def tp_data
@@ -146,12 +164,8 @@ class AccountApplication < ApplicationRecord
   end
 
   def submit
-    if kyc_model == Alloy::Utils::ZETA_MODEL
-      AccountApplications::Submitters::Tp::V2.new(account_application: self)
-        .process
-    else
-      AccountApplications::Submitters::Tp::V1.new(account_application: self)
-        .process
-    end
+    AccountApplications::Processor
+      .new(account_application: self)
+      .process(async: false)
   end
 end

@@ -80,7 +80,7 @@ module Mutations
         aa.archive(by: current_admin)
 
         app_submitter =
-          AccountApplications::Creator.new(
+          AccountApplications::Creators::Standard.new(
             person_applications: new_person_apps,
             skip_notifications: true,
             override_ikey: true,

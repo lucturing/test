@@ -13,12 +13,12 @@ module PersonApplications
       end
 
       person_application.update(kyc_status: Alloy::Utils.mapped_status(outcome))
-
       person_application
         .account_applications
         .manual_review
         .map do |aa|
-          AccountApplications::Decisioner.new(account_application: aa).process
+          AccountApplications::Tp::Waterfall.new(account_application: aa)
+            .process
         end
     end
   end

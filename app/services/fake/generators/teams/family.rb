@@ -42,7 +42,7 @@ module Fake
 
         def submit_account_application
           @submitter =
-            AccountApplications::Creator.new(
+            AccountApplications::Creators::Standard.new(
               person_applications: person_applications,
               team_id: teams.first.id,
               account_type: ::Account::JOINT_TYPE,

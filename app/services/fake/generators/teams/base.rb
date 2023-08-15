@@ -105,7 +105,7 @@ module Fake
 
           while count > 0 && account_application&.reload&.account.blank?
             sleep 6
-            AccountApplications::Updater.new(
+            AccountApplications::Updaters::Tp::Default.new(
               account_application: account_application
             ).process
 
