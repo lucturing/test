@@ -18,6 +18,7 @@ module RecurringItemStreams
           .not_hold
           .not_archived
           .credit
+          .not_microdeposit
           .where(
             transfer_id: nil,
             check_deposit_id: nil,
