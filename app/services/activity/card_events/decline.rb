@@ -44,7 +44,8 @@ module Activity
             meta:
               meta.merge(
                 grouping: grouping,
-                reason: decline_reason&.downcase || ''
+                reason: decline_reason&.downcase || '',
+                card_id: card_event.card_id
               ),
             team: team
           )

@@ -61,7 +61,11 @@ RSpec.describe Activity::CardEvents::Decline do
         end
         let(:source) { card }
         let(:meta) do
-          event.meta.merge(grouping: subject.grouping, reason: 'nsf')
+          event.meta.merge(
+            grouping: subject.grouping,
+            reason: 'nsf',
+            card_id: card.id
+          )
         end
         let(:team) { user_team }
       end
@@ -195,7 +199,7 @@ RSpec.describe Activity::CardEvents::Decline do
       )
       expect(
         subject.body
-      ).to eq 'Your purchase at Amazon will put you over your $10,000.00 daily debit card limit.'
+      ).to eq 'Your purchase at Amazon will put you over your $1,000,000.00 daily debit card limit.'
     end
     it 'returns the expected body for suspended' do
       card_event.update(decline_reason: 'Card Suspended')
