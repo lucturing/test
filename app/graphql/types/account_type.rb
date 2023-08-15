@@ -189,5 +189,12 @@ module Types
           null: true,
           method: :zeta_locked_at
     field :zeta_pay_eligible, Boolean, null: true
+    field :zeta_pay_limits, [Types::LimitRestrictionType], null: true
+    def zeta_pay_limits
+      @object
+        .limit_restrictions
+        .where(limit_type: LimitRestriction::ZETA_PAY_KEY)
+        .order(:id)
+    end
   end
 end

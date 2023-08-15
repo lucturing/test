@@ -153,37 +153,20 @@ FactoryBot.define do
       Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
         unless b.persisted?
           b.update(
-            name: 'Piermont Bank',
-            physical_cards: true,
-            virtual_cards: true,
-            mrdc: true,
-            wires: true,
-            billpay_ach: true,
-            billpay_auto: true,
-            check_issue: true,
-            standard_day_ach_debit_limit: 1_000_000,
-            standard_day_ach_credit_limit: 1_000_000,
-            standard_day_check_issue_limit: 1_000_000,
-            standard_day_mrdc_limit: 10_000_00,
-            standard_day_wire_limit: 1_000_000,
-            standard_day_physical_card_limit: 1_000_000,
-            standard_day_virtual_card_limit: 1_000_000,
-            standard_week_ach_debit_limit: 2_000_000,
-            standard_week_ach_credit_limit: 2_000_000,
-            standard_week_check_issue_limit: 1_000_000,
-            standard_week_mrdc_limit: 1_000_000,
-            standard_week_wire_limit: 1_000_000,
-            standard_month_ach_debit_limit: 5_000_000,
-            standard_month_ach_credit_limit: 5_000_000,
-            standard_month_check_issue_limit: 1_000_000,
-            standard_month_mrdc_limit: 1_000_000,
-            standard_month_wire_limit: 1_000_000,
-            min_day_automation_ach_credit_limit: 4_000_000,
-            min_week_automation_ach_credit_limit: 8_000_000,
-            min_month_automation_ach_credit_limit: 16_000_000,
-            standard_day_automation_ach_credit_limit: 1_000_000,
-            standard_week_automation_ach_credit_limit: 2_000_000,
-            standard_month_automation_ach_credit_limit: 4_000_000
+            build(:bank)
+              .attributes
+              .compact
+              .symbolize_keys
+              .merge(
+                name: 'Piermont Bank',
+                physical_cards: true,
+                virtual_cards: true,
+                mrdc: true,
+                wires: true,
+                billpay_ach: true,
+                billpay_auto: true,
+                check_issue: true
+              )
           )
         end
       end

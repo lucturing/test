@@ -72,6 +72,11 @@ describe Resolvers::Accounts do
             apy
             maxEarnableApy
             zetaPayEligible
+            zetaPayLimits {
+              id
+              amountInCents
+              period
+            }
           }
         }
       GRAPHQL
@@ -80,6 +85,7 @@ describe Resolvers::Accounts do
       before do
         allow_any_instance_of(Accounts::BalanceUpdater).to receive(:fetch)
           .and_return(OpenStruct.new(available_balance: 0))
+        Limits::Upserter.new(limited_object: account).process
       end
 
       let(:response) { query(query_string, variables: {}, context: context) }
@@ -123,7 +129,19 @@ describe Resolvers::Accounts do
               'teamId' => account.team.id.to_s,
               'apy' => '%.2f' % account.apy.to_s,
               'maxEarnableApy' => account.max_earnable_apy.round(2).to_s,
-              'zetaPayEligible' => false
+              'zetaPayEligible' => false,
+              'zetaPayLimits' =>
+                account
+                  .limit_restrictions
+                  .where(limit_type: 'zeta_pay')
+                  .order(:id)
+                  .map do |limit|
+                    {
+                      'id' => limit.id.to_s,
+                      'amountInCents' => limit.amount_in_cents,
+                      'period' => limit.period
+                    }
+                  end
             }
           ]
         )
