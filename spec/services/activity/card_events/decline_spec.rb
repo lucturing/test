@@ -287,7 +287,7 @@ RSpec.describe Activity::CardEvents::Decline do
       card_event.update(
         decline_reason: 'Denied by Card Controls: Blocked Merchant'
       )
-      expect(subject.grouping).to eq 'move_money'
+      expect(subject.grouping).to eq 'physical_cards'
     end
     it 'returns the expected grouping for NSF' do
       card_event.update(decline_reason: 'NSF')

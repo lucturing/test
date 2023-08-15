@@ -110,10 +110,10 @@ module Activity
 
       def grouping
         case decline_category
-        when :nsf, :blocked_merchant
+        when :nsf
           'move_money'
-        when :card_not_active, :card_suspended, :invalid_cvv, :incorrect_pin,
-             :avs_decline, :card_expiration_mismatch
+        when :blocked_merchant, :card_not_active, :card_suspended, :invalid_cvv,
+             :incorrect_pin, :avs_decline, :card_expiration_mismatch
           card.physical? ? 'physical_cards' : 'virtual_cards'
         else
           'messages'
