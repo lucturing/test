@@ -34,6 +34,15 @@ module Types
     field :modality, String, null: true
     field :name, String, null: true
     field :pin_is_set, Boolean, null: true
+    field :shipping_status, String, null: true
+    field :arrival_range_start, GraphQL::Types::ISO8601Date, null: true
+    def arrival_range_start
+      object.estimated_arrival_range.first
+    end
+    field :arrival_range_end, GraphQL::Types::ISO8601Date, null: true
+    def arrival_range_end
+      object.estimated_arrival_range.last
+    end
     field :status, String, null: true
     field :terminated_at, GraphQL::Types::ISO8601Date, null: true
     field :termination_reason, String, null: true

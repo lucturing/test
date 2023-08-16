@@ -35,6 +35,9 @@ describe Resolvers::Card do
           card(id: $id) {
             id
             pan
+            shippingStatus
+            arrivalRangeStart
+            arrivalRangeEnd
           }
         }
       GRAPHQL
@@ -49,9 +52,12 @@ describe Resolvers::Card do
       end
 
       it 'should return the expected response' do
-        expect(response.data['card']).to eq(
+        expect(response.data['card']).to match(
           'id' => card.id.to_s,
-          'pan' => '1234567890'
+          'pan' => '1234567890',
+          'shippingStatus' => 'ordered',
+          'arrivalRangeStart' => a_string_matching(/\d{4}-\d{2}-\d{2}/),
+          'arrivalRangeEnd' => a_string_matching(/\d{4}-\d{2}-\d{2}/)
         )
       end
     end

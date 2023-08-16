@@ -122,6 +122,56 @@ RSpec.describe Card, type: :model do
     end
   end
 
+  describe '#estimated_arrival_range' do
+    let(:christmas) { Date.new(2023, 12, 25) }
+
+    before { card.update(created_at: christmas) }
+
+    it 'returns the correct range' do
+      expect(card.estimated_arrival_range).to eq(
+        # 12/25: holiday
+        # 12/26-27: Day 0-1
+        # 12/28: Day 2 ⭐️ (range start)
+        # 12/29: Day 3
+        # 12/30-31: weekend
+        # 1/1: holiday
+        # 1/2-5: Day 4-7
+        # 1/6-7: weekend
+        # 1/8-11: Day 8-11
+        # 1/12-13: weekend
+        # 1/14: Day 12
+        # 1/15: holiday
+        # 1/16: Day 13
+        # 1/17: Day 14 ⭐️ (range end)
+
+        Date.new(2023, 12, 28)..Date.new(2024, 1, 17)
+      )
+    end
+  end
+
+  describe '#shipping_status' do
+    it 'returns the correct status if its already been activated' do
+      card.update(activated_at: Time.current)
+      expect(card.shipping_status).to eq 'delivered'
+    end
+
+    it 'returns the correct status if its 2 or fewer business days from creation date' do
+      card.update(
+        created_at:
+          BankingDaysFrom.new(from: Date.current, days_to_add: -1).calculate
+      )
+      expect(card.shipping_status).to eq 'ordered'
+    end
+
+    it 'returns the correct status if its 15 or more business days from creation date' do
+      card.update(
+        created_at:
+          BankingDaysFrom.new(from: Date.current, days_to_add: -16).calculate
+      )
+      expect(card.shipping_status).to eq 'delivered'
+    end
+  end
+
   describe '#instrument_account_update' do
     let!(:card) { create(:card, account: account) }
 

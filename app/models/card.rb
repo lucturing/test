@@ -64,6 +64,11 @@ class Card < ApplicationRecord
   OTHER = 'other'
   REPLACED = 'replaced'
 
+  # Shipping statuses
+  ORDERED = 'ordered'
+  SHIPPED = 'shipped'
+  DELIVERED = 'delivered'
+
   USER_EDITABLE_STATUS_CODES = [ACTIVE, SUSPENDED, TERMINATED]
   STATUS_CODES = [UNACTIVATED, ACTIVE, SUSPENDED, TERMINATED]
   DEACTIVATED_STATUS_CODES = [SUSPENDED, TERMINATED]
@@ -195,6 +200,29 @@ class Card < ApplicationRecord
 
   def estimated_arrives_on
     shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days
+  end
+
+  def shipping_status
+    return DELIVERED if activated_at?
+    return SHIPPED if estimated_arrival_range.include?(Date.current)
+    return ORDERED if Date.current < estimated_arrival_range.first
+    return DELIVERED
+  end
+
+  def estimated_arrival_range
+    (
+      BankingDaysFrom.new(
+        from: created_at.to_date,
+        days_to_add: 2,
+        historical: true
+      ).calculate
+    )..(
+      BankingDaysFrom.new(
+        from: created_at.to_date,
+        days_to_add: 14,
+        historical: true
+      ).calculate
+    )
   end
 
   def instrument_account_update
