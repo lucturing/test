@@ -44,10 +44,10 @@ module Transfers
 
         transfer.update(
           status: 'sent',
-          processed_at: Time.now.utc,
-          transaction_appeared_at: Time.now.utc
+          processed_at: Time.current,
+          transaction_appeared_at: Time.current
         )
-        unless transfer.source_type == PaydayInstance.name
+        unless transfer.source_type == AutomationInstance.name
           transfer
             .account
             .owners
@@ -72,7 +72,7 @@ module Transfers
 
       def from_balance_in_cents
         @from_balance_in_cents ||=
-          if transfer.source.is_a?(PaydayInstance) && from.is_a?(Account)
+          if transfer.source.is_a?(AutomationInstance) && from.is_a?(Account)
             from.available_balance
           elsif from.is_a?(Account)
             Accounts::BalancePresenter.new(account: from)

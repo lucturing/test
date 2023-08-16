@@ -1,0 +1,32 @@
+container
+  row
+    columns
+      p Hi #{@user.first_name},
+
+      p 
+        - if @insufficient_tx_detected
+          | We detected a #{@stream_name} transaction, but it wasn't enough to run your #{@automation.name} automation. 
+          strong Over the next 5 days, we'll keep listening for another deposit from the same provider.
+          |  If you'd like us to process it manually, contact your concierge.
+        - else
+          | Your #{@automation.name} automation for #{@automation_instance.process_on.to_fs(:month_and_day)} 
+          | didn't process because we didn't detect a #{@stream_name} paycheck. 
+          strong We'll keep trying to process your automation for five more days.
+          - if @automation.paycheck?
+            p Your paycheck may be delayed because
+            ul
+              li 
+                p Your original payday fell on a federal holiday.
+              li
+                p Your original payday fell on a weekend.
+              li 
+                p There was an issue processing your payroll through your payroll provider.
+
+      p Need help or have questions? Reply to this email or message your Concierge in-app.
+      
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Automation"}
+      spacer{size="16"}
+
+      p Cheers,
+      p Zeta Concierge

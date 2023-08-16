@@ -4,10 +4,12 @@ include GraphQL::TestHelpers
 describe Mutations::ProcessPaydayInstance do
   let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
-  let(:paycheck) { create(:paycheck, account: account) }
+  let(:automation) { create(:automation, account: account) }
   let(:goal) { create(:goal, account: account) }
-  let!(:paycheck_rule) { create(:paycheck_rule, paycheck: paycheck) }
-  let!(:payday_instance) { paycheck.payday_instances.first.tap(&:expired!) }
+  let!(:automation_rule) { create(:automation_rule, automation: automation) }
+  let!(:automation_instance) do
+    automation.automation_instances.first.tap(&:expired!)
+  end
   let(:ctx) { { current_user: user } }
 
   subject { described_class.new(object: nil, context: ctx, field: nil) }
@@ -17,9 +19,10 @@ describe Mutations::ProcessPaydayInstance do
       expect(
         described_class
           .new(object: nil, context: {}, field: nil)
-          .resolve(id: payday_instance.id)
+          .resolve(id: automation_instance.id)
       ).to eq OpenStruct.new(
            payday_instance: nil,
+           automation_instance: nil,
            errors: [{ path: %w[attributes user], message: 'must be signed in' }]
          )
     end
@@ -27,6 +30,7 @@ describe Mutations::ProcessPaydayInstance do
     it 'returns an error if the payday instance doesnt exist' do
       expect(subject.resolve(id: 123)).to eq OpenStruct.new(
            payday_instance: nil,
+           automation_instance: nil,
            errors: [
              {
                path: %w[attributes id],
@@ -38,8 +42,9 @@ describe Mutations::ProcessPaydayInstance do
 
     it 'returns an error if the payday instance isnt for your account' do
       user.account_ownerships.destroy_all
-      expect(subject.resolve(id: payday_instance.id)).to eq OpenStruct.new(
+      expect(subject.resolve(id: automation_instance.id)).to eq OpenStruct.new(
            payday_instance: nil,
+           automation_instance: nil,
            errors: [
              {
                path: %w[attributes id],
@@ -50,9 +55,10 @@ describe Mutations::ProcessPaydayInstance do
     end
 
     it 'returns an error if the payday instance is already processed' do
-      payday_instance.update(processed_at: Time.current)
-      expect(subject.resolve(id: payday_instance.id)).to eq OpenStruct.new(
-           payday_instance: payday_instance,
+      automation_instance.update(processed_at: Time.current)
+      expect(subject.resolve(id: automation_instance.id)).to eq OpenStruct.new(
+           payday_instance: automation_instance,
+           automation_instance: automation_instance,
            errors: [
              {
                path: %w[attributes processedAt],
@@ -64,19 +70,21 @@ describe Mutations::ProcessPaydayInstance do
     end
 
     it 'calls the processor while skipping notifications' do
-      expect_any_instance_of(PaydayInstances::Processor).to receive(:process)
-        .and_call_original
-      expect(PaydayInstances::Processor).to receive(:new)
+      expect_any_instance_of(AutomationInstances::Processor).to receive(
+        :process
+      ).and_call_original
+      expect(AutomationInstances::Processor).to receive(:new)
         .with(
-          payday_instance: payday_instance,
+          automation_instance: automation_instance,
           skip_notifications: true,
           manual_processor: user,
           idempotency_key:
-            "payday_reprocessing_#{payday_instance.id}_#{Time.current.strftime('%Y%m%d%H')}"
+            "automation_reprocessing_#{automation_instance.id}_#{Time.current.strftime('%Y%m%d%H')}"
         )
         .and_call_original
-      expect(subject.resolve(id: payday_instance.id)).to eq OpenStruct.new(
-           payday_instance: payday_instance.reload,
+      expect(subject.resolve(id: automation_instance.id)).to eq OpenStruct.new(
+           payday_instance: automation_instance.reload,
+           automation_instance: automation_instance,
            errors: []
          )
     end
@@ -101,7 +109,7 @@ describe Mutations::ProcessPaydayInstance do
         query_string,
         variables: {
           input: {
-            id: payday_instance.id
+            id: automation_instance.id
           }
         },
         context: ctx
@@ -111,7 +119,7 @@ describe Mutations::ProcessPaydayInstance do
       puts response.errors unless response.errors.blank?
       expect(
         response.data['processPaydayInstance']['paydayInstance']['id']
-      ).to eq payday_instance.id.to_s
+      ).to eq automation_instance.id.to_s
       expect(response.data['processPaydayInstance']['errors']).to be_empty
     end
   end

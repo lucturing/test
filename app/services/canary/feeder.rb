@@ -26,8 +26,8 @@ module Canary
             Domains::CardEvents
           when 'cards'
             Domains::Cards
-          when 'paycheck_rules'
-            Domains::PaycheckRules
+          when 'automation_rules'
+            Domains::AutomationRules
           end
 
         if servicer

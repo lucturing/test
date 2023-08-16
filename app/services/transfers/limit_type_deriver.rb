@@ -20,7 +20,7 @@ module Transfers
     def determination
       if provider == Transfer::ACH_KEY
         if transfer.respond_to?(:source) &&
-             transfer.source.is_a?(PaydayInstance)
+             transfer.source.is_a?(AutomationInstance)
           LimitRestriction::AUTOMATION_ACH_CREDIT_KEY
         elsif transfer.to_type == 'Counterparty'
           LimitRestriction::ACH_CREDIT_KEY

@@ -3,21 +3,21 @@ module AutomationValidations
     query =
       if d[:to_type] == 'Counterparty'
         # allowed to automate to counterparties owned by owners
-        # on the paycheck's account.
+        # on the automation's account.
         Counterparty
-          .where(creator: paycheck.account.owners)
+          .where(creator: automation.account.owners)
           .where.not(context: PaySomeone::Query::CONTEXT)
       elsif d[:to_type] == 'Account'
         # allowed to automate to any zeta accounts of your partners.
         # this supports zetaverse where the individual account owner may not
-        # even be on this paycheck's team.
+        # even be on this automation's team.
         Account
           .open
           .joins(:account_ownerships)
           .where(account_ownerships: { user: creator.me_and_partners })
       elsif d[:to_type].in? %w[Subaccount BillReserve Goal]
-        # allowed for any paychecks on the paycheck's account.
-        paycheck.account.subaccounts
+        # allowed for any automation on the automation's account.
+        automation.account.subaccounts
       else
         nil
       end
@@ -56,9 +56,9 @@ module AutomationValidations
 
   def validate_limits
     checker =
-      Paychecks::LimitChecker.new(
-        account: paycheck.account,
-        date: paycheck.next_predicted_date,
+      Automations::LimitChecker.new(
+        account: automation.account,
+        date: automation.next_predicted_date,
         disbursements: objectified_disbursements
       )
     if checker.errors.present?

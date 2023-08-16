@@ -21,7 +21,7 @@ module Transactions
         .where(
           id: base_query.pluck(:id), # some how this is escaping the date range filtering
           transfer: {
-            source_type: PaydayInstance.name,
+            source_type: AutomationInstance.name,
             account_id: rollup_for_account&.id
           }
         )
@@ -31,14 +31,14 @@ module Transactions
       rollup_transactions
         .map { |t| t.transfer.source }
         .uniq
-        .map do |payday_instance|
+        .map do |automation_instance|
           txes =
             Tran
               .not_archived
               .where(
-                account: payday_instance.paycheck.account,
+                account: automation_instance.automation.account,
                 transfer: {
-                  source: payday_instance
+                  source: automation_instance
                 }
               )
               .includes(
@@ -58,8 +58,8 @@ module Transactions
               )
           tx = Tran.new(txes.first.attributes)
           tx.rollup = true
-          tx.name = "#{payday_instance.paycheck.name} automation"
-          tx.amount_in_cents = payday_instance.processed_amount_in_cents
+          tx.name = "#{automation_instance.automation.name} automation"
+          tx.amount_in_cents = automation_instance.processed_amount_in_cents
           Serialized.new(tx: tx)
         end
     end

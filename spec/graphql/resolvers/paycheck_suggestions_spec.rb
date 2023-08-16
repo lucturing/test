@@ -26,9 +26,9 @@ describe Resolvers::PaycheckSuggestions do
       source: cp
     )
   end
-  let_it_be(:paycheck_item) do
+  let_it_be(:ris) do
     create :recurring_item_stream,
-           :paycheck,
+           :automation,
            merchant_name: 'Sewer Ratz Payroll',
            average_amount_in_cents: 1_000_00,
            last_amount_in_cents: 1_000_00,
@@ -58,7 +58,7 @@ describe Resolvers::PaycheckSuggestions do
         it 'returns expected paycheck suggestions' do
           response = subject.resolve(team_id: account.team.id)
 
-          expect(response).to match_array([paycheck_item])
+          expect(response).to match_array([ris])
         end
       end
     end
@@ -99,7 +99,7 @@ describe Resolvers::PaycheckSuggestions do
 
     let!(:other_paycheck_item) do
       create :recurring_item_stream,
-             :paycheck,
+             :automation,
              merchant_name: '2x Turtle Payroll',
              average_amount_in_cents: 1_000_00,
              last_amount_in_cents: 1_000_00,
@@ -109,9 +109,9 @@ describe Resolvers::PaycheckSuggestions do
              trans: other_txes,
              source: account
     end
-    let!(:paycheck_item_today) do
+    let!(:ris_today) do
       create :recurring_item_stream,
-             :paycheck,
+             :automation,
              merchant_name: 'I got paid TODAY',
              average_amount_in_cents: 1_000_00,
              last_amount_in_cents: 1_000_00,
@@ -129,12 +129,11 @@ describe Resolvers::PaycheckSuggestions do
             'averageAmountInCents' => 100_000,
             'firstDate' => nil,
             'frequency' => 'every_other_week',
-            'id' => paycheck_item.id.to_s,
+            'id' => ris.id.to_s,
             'lastAmountInCents' => 100_000,
             'lastDate' => last_payday.iso8601,
             'name' => 'Sewer Ratz Payroll',
-            'nextPredictedDate' =>
-              paycheck_item.next_predicted_date.to_date.iso8601
+            'nextPredictedDate' => ris.next_predicted_date.to_date.iso8601
           },
           {
             'averageAmountInCents' => 100_000,
@@ -144,18 +143,18 @@ describe Resolvers::PaycheckSuggestions do
             'lastAmountInCents' => 100_000,
             'lastDate' => last_payday.iso8601,
             'name' => '2x Turtle Payroll',
-            'nextPredictedDate' => semi_monthly_schema_next_date.iso8601
+            'nextPredictedDate' =>
+              other_paycheck_item.next_predicted_date.iso8601
           },
           {
             'averageAmountInCents' => 100_000,
             'firstDate' => nil,
             'frequency' => 'monthly',
-            'id' => paycheck_item_today.id.to_s,
+            'id' => ris_today.id.to_s,
             'lastAmountInCents' => 100_000,
             'lastDate' => Date.current.iso8601,
             'name' => 'I got paid TODAY',
-            'nextPredictedDate' =>
-              paycheck_item_today.next_predicted_date.to_date.iso8601
+            'nextPredictedDate' => ris_today.next_predicted_date.to_date.iso8601
           }
         ]
       )

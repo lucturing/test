@@ -49,7 +49,7 @@ module TransferrableValidations
                direction: :to,
                is_automation:
                  begin
-                   transfer ? transfer.source.is_a?(PaydayInstance) : false
+                   transfer ? transfer.source.is_a?(AutomationInstance) : false
                  rescue NameError
                    false
                  end

@@ -1,6 +1,6 @@
 module Mutations
   class CreatePaycheck < BaseMutation
-    description 'Creates a paycheck schema'
+    description 'Creates an automation schema'
 
     argument :account_id,
              ID,
@@ -9,19 +9,19 @@ module Mutations
     argument :active,
              Boolean,
              required: false,
-             description: 'If this paycheck should be active'
+             description: 'If this automation should be active'
     argument :amount_in_cents,
              Int,
              required: true,
-             description: 'The amount paid on each instance of a paycheck'
+             description: 'The amount paid on each instance of a automation'
     argument :name,
              String,
              required: true,
-             description: 'The name of your paycheck'
+             description: 'The name of your automation'
     argument :starts_on,
              GraphQL::Types::ISO8601Date,
              required: true,
-             description: 'The date your paycheck starts'
+             description: 'The date your automation starts'
     argument :frequency,
              Types::Enum::PaycheckFrequencyType,
              required: true,
@@ -29,7 +29,7 @@ module Mutations
     argument :owner_id,
              ID,
              required: false,
-             description: 'The ID of the user that owns this paycheck'
+             description: 'The ID of the user that owns this automation'
     argument :day_one,
              Integer,
              required: true,
@@ -44,33 +44,18 @@ module Mutations
              ID,
              required: false,
              description:
-               'The ID recurring item stream that spawned this paycheck'
+               'The ID recurring item stream that spawned this automation'
 
-    field :paycheck, Types::PaycheckType, null: true
+    field :paycheck,
+          Types::AutomationType,
+          null: true,
+          description: 'DEPRECATED'
     field :errors, [Types::ErrorType], null: true
 
     def resolve(**args)
-      unless current_user
-        return(
-          OpenStruct.new(
-            paycheck: nil,
-            errors: [error_response('user', 'must be signed in')]
-          )
-        )
-      end
-
-      creator = Paychecks::Creator.new(data: args, creator: current_user)
-
-      creator.process
-
-      if creator.errors.empty? && creator.paycheck.persisted?
-        return OpenStruct.new(paycheck: creator.paycheck, errors: [])
-      end
-
-      OpenStruct.new(
-        paycheck: creator.paycheck.persisted? ? creator.paycheck : nil,
-        errors: creator.errors.map { |e| error_response(e[:field], e[:error]) }
-      )
+      Mutations::CreateAutomation
+        .new(object: nil, field: nil, context: context)
+        .resolve(**args)
     end
   end
 end

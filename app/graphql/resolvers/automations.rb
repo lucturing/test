@@ -4,13 +4,13 @@ module Resolvers
 
     argument :account_ids, [ID], required: true
 
-    type Types::AutomationType, null: true
+    type Types::AutomationGroupsType, null: true
 
     def resolve(account_ids:)
       unless current_user.present?
         return(
           OpenStruct.new(
-            paychecks: Paycheck.none,
+            paychecks: Automation.none,
             smart_bills: Bill.none,
             errors: [error_response('user', 'must be signed in')]
           )
@@ -21,6 +21,7 @@ module Resolvers
         OpenStruct.new(
           paychecks:
             current_user
+              .automations
               .paychecks
               .not_deleted
               .where(account_id: account_ids)

@@ -27,13 +27,13 @@ describe Resolvers::OverviewComingUp do
       amount_in_cents: 5_000
     ).reload
   end
-  let(:paycheck) { create(:paycheck, account: account, creator: user) }
-  let!(:paycheck_rule) do
-    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+  let(:automation) { create(:automation, account: account, creator: user) }
+  let!(:automation_rule) do
+    create(:automation_rule, automation: automation).tap do |pr|
       pr.automation_disbursements.create(target: goal, amount_in_cents: 50_00)
     end
   end
-  let!(:payday) { paycheck_rule.payday_instances.last }
+  let!(:automation_instance) { automation_rule.automation_instances.last }
 
   let(:context) { { current_user: user } }
 
@@ -67,7 +67,7 @@ describe Resolvers::OverviewComingUp do
               possible_transactions: [
                 xfer.prediction_items.first.possible_trans.first,
                 book_xfer.prediction_items.first.possible_trans.first,
-                payday.possible_trans.first
+                automation_instance.possible_trans.first
               ],
               errors: []
             )
@@ -89,7 +89,7 @@ describe Resolvers::OverviewComingUp do
               possible_transactions: [
                 xfer.prediction_items.first.possible_trans.first,
                 book_xfer.prediction_items.first.possible_trans.first,
-                payday.possible_trans.first
+                automation_instance.possible_trans.first
               ],
               errors: []
             )
@@ -189,8 +189,8 @@ describe Resolvers::OverviewComingUp do
         'recurringTransferFrequency' => nil
       }
       expected_four = {
-        'id' => payday.possible_trans.first.id.to_s,
-        'recurringTransferFrequency' => paycheck.frequency
+        'id' => automation_instance.possible_trans.first.id.to_s,
+        'recurringTransferFrequency' => automation.frequency
       }
       expected = [expected_one, expected_three, expected_four]
       possible = response.data['overviewComingUp']['possibleTransactions']

@@ -94,7 +94,7 @@ module Transactions
       transactions
         .select(&:credit?)
         .map do |deposit|
-          PaydayInstances::ProcessingQualifier
+          AutomationInstances::ProcessingQualifier
             .new(tx: deposit.reload)
             .matching_instances
             .map do |payday|

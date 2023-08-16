@@ -76,12 +76,12 @@ RSpec.describe Limits::Velocities::AutomationAchCredit do
       context 'amount + existing utilization amount is higher than limit' do
         let(:user) { account.users.first }
         let(:personal_account) { create :account, owners: [user] }
-        let(:paycheck) { create(:paycheck, account: account) }
+        let(:automation) { create(:automation, account: account) }
         let(:cp) { create(:counterparty, :ach, creator: user) }
         let(:goal) { create(:goal, account: account) }
-        let!(:paycheck_rule) do
-          create(:paycheck_rule, paycheck: paycheck).tap do |pr|
-            pr.payday_instances.update_all(process_on: Date.today)
+        let!(:automation_rule) do
+          create(:automation_rule, automation: automation).tap do |pr|
+            pr.automation_instances.update_all(process_on: Date.today)
             pr.automation_disbursements.create(
               target: cp,
               amount_in_cents: 100_00

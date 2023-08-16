@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_08_10_184304) do
+ActiveRecord::Schema[7.0].define(version: 2023_08_11_145037) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -465,11 +465,14 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_10_184304) do
     t.string "deleter_type"
     t.integer "recurring_item_stream_id"
     t.string "type", default: "Paycheck", null: false
+    t.string "source_type"
+    t.bigint "source_id"
     t.index ["account_id"], name: "index_automations_on_account_id"
     t.index ["creator_id"], name: "index_automations_on_creator_id"
     t.index ["deleted_at"], name: "index_automations_on_deleted_at"
     t.index ["owner_id"], name: "index_automations_on_owner_id"
     t.index ["recurring_item_stream_id"], name: "index_automations_on_recurring_item_stream_id"
+    t.index ["source_type", "source_id"], name: "index_automations_on_source_type_and_source_id"
     t.index ["type"], name: "index_automations_on_type"
   end
 

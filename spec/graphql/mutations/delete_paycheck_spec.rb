@@ -4,9 +4,9 @@ include GraphQL::TestHelpers
 describe Mutations::DeletePaycheck do
   let(:user) { create(:user, :with_partner, :with_account) }
   let(:ctx) { { current_user: user } }
-  let(:paycheck) do
+  let(:automation) do
     create(
-      :paycheck,
+      :automation,
       account: user.accounts.first,
       creator: user,
       amount_in_cents: 1000_00,
@@ -17,10 +17,10 @@ describe Mutations::DeletePaycheck do
     )
   end
 
-  let!(:paycheck_rule) do
-    create(:paycheck_rule, paycheck: paycheck, paycheck_cycle: 'a')
+  let!(:automation_rule) do
+    create(:automation_rule, automation: automation, automation_cycle: 'a')
   end
-  let(:params) { { id: paycheck.id } }
+  let(:params) { { id: automation.id } }
 
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -47,7 +47,7 @@ describe Mutations::DeletePaycheck do
       it 'deletes the paycheck and its rules' do
         expect { subject.resolve(**params) }.to(
           change do
-            [paycheck.reload.deleted_at, paycheck_rule.reload.deleted_at]
+            [automation.reload.deleted_at, automation_rule.reload.deleted_at]
           end.from([nil, nil])
         )
       end

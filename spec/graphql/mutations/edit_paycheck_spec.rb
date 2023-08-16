@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Mutations::EditPaycheck do
   let(:user) { create :user }
   let!(:account) { create :account, owners: [user] }
-  let(:paycheck) { create(:paycheck, account: account) }
+  let(:automation) { create(:automation, account: account) }
 
   let(:ctx) { { current_user: user } }
 
@@ -23,24 +23,24 @@ describe Mutations::EditPaycheck do
 
   describe '#resolve' do
     it 'edits the paycheck' do
-      expect(paycheck.name).to_not eq data[:name]
-      expect(paycheck.amount_in_cents).to_not eq data[:amount_in_cents]
-      expect(paycheck.starts_on).to_not eq data[:starts_on]
-      expect(paycheck.frequency).to_not eq data[:frequency]
-      expect(paycheck.day_one).to_not eq data[:day_one]
+      expect(automation.name).to_not eq data[:name]
+      expect(automation.amount_in_cents).to_not eq data[:amount_in_cents]
+      expect(automation.starts_on).to_not eq data[:starts_on]
+      expect(automation.frequency).to_not eq data[:frequency]
+      expect(automation.day_one).to_not eq data[:day_one]
 
-      result = subject.resolve(id: paycheck.id, **data)
-      expect(result.paycheck.id).to eq paycheck.id
-      expect(paycheck.reload.name).to eq data[:name]
-      expect(paycheck.amount_in_cents).to eq data[:amount_in_cents]
-      expect(paycheck.starts_on).to eq Date.parse(data[:starts_on])
-      expect(paycheck.frequency).to eq data[:frequency]
-      expect(paycheck.day_one).to eq data[:day_one]
+      result = subject.resolve(id: automation.id, **data)
+      expect(result.paycheck.id).to eq automation.id
+      expect(automation.reload.name).to eq data[:name]
+      expect(automation.amount_in_cents).to eq data[:amount_in_cents]
+      expect(automation.starts_on).to eq Date.parse(data[:starts_on])
+      expect(automation.frequency).to eq data[:frequency]
+      expect(automation.day_one).to eq data[:day_one]
     end
 
     it 'returns errors if the creator has them' do
       result =
-        subject.resolve(id: paycheck.id, **data.merge(amount_in_cents: 0))
+        subject.resolve(id: automation.id, **data.merge(amount_in_cents: 0))
       expect(result.paycheck).to eq nil
       expect(result.errors).to eq(
         [
@@ -71,15 +71,15 @@ describe Mutations::EditPaycheck do
       mutation(
         query_string,
         variables: {
-          input: data.merge(id: paycheck.id)
+          input: data.merge(id: automation.id)
         },
         context: ctx
       )
     end
     it 'should return the expected response' do
       puts response.errors unless response.errors.blank?
-      expect(response.data['editPaycheck']['paycheck']['id']).to eq paycheck.id
-           .to_s
+      expect(response.data['editPaycheck']['paycheck']['id']).to eq automation
+           .id.to_s
       expect(response.data['editPaycheck']['errors']).to be_empty
     end
   end

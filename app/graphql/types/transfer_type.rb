@@ -110,7 +110,7 @@ module Types
     field :owner, Types::UserType, null: true, method: :owner
     field :source, Types::Union::TransferSource, null: true
     def source
-      return nil unless @object.source_type == 'PaydayInstance'
+      return nil unless @object.source_type == AutomationInstance.name
       @object.source
     end
     field :source_type, String, null: true

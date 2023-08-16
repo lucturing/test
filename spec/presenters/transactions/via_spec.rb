@@ -131,21 +131,27 @@ RSpec.describe Transactions::Via do
       end
 
       context 'paycheck automation transfer' do
-        let(:paycheck) { create(:paycheck) }
-        let(:rule) { create :paycheck_rule, paycheck: paycheck }
-        let(:payday_instance) do
-          create :payday_instance, paycheck: paycheck, paycheck_rule: rule
+        let(:automation) { create(:automation) }
+        let(:rule) { create :automation_rule, automation: automation }
+        let(:automation_instance) do
+          create :automation_instance,
+                 automation: automation,
+                 automation_rule: rule
         end
         let(:tran) do
           create :tran,
                  transfer:
-                   create(:transfer, account: account, source: payday_instance)
+                   create(
+                     :transfer,
+                     account: account,
+                     source: automation_instance
+                   )
         end
 
         it 'returns the expected result' do
           expect(subject.present).to eq(
             name: 'Paycheck Automation',
-            id: payday_instance.id,
+            id: automation_instance.id,
             type: Tran::PAYDAY_TYPE,
             user_has_access: true
           )

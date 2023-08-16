@@ -8,7 +8,6 @@ class Types::QueryType < Types::BaseObject
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
   field :async_client_events, resolver: Resolvers::AsyncClientEvents
-  field :automations, resolver: Resolvers::Automations
   field :batch_is_eligible, resolver: Resolvers::BatchIsEligible
   field :bill, resolver: Resolvers::Bill
   field :bills, resolver: Resolvers::Bills
@@ -51,19 +50,39 @@ class Types::QueryType < Types::BaseObject
   field :marqeta_token, resolver: Resolvers::MarqetaToken, null: true
   field :new_card_fee_code, resolver: Resolvers::NewCardFeeCode, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
-  field :paycheck_frequency_mapping,
-        resolver: Resolvers::PaycheckFrequencyMapping,
-        null: true
   field :paginated_bills, resolver: Resolvers::PaginatedBills
   field :paginated_goals, resolver: Resolvers::PaginatedGoals, null: true
   field :paginated_transfers, resolver: Resolvers::PaginatedTransfers
   field :partner_offers, resolver: Resolvers::PartnerOffers, null: true
-  field :paycheck, resolver: Resolvers::Paycheck, null: true
-  field :paychecks, resolver: Resolvers::Paychecks, null: true
-  field :paycheck_disbursement_suggestions,
-        resolver: Resolvers::PaycheckDisbursementSuggestions,
+
+  # Automation
+  field :automation, resolver: Resolvers::Automation, null: true
+  field :paycheck, resolver: Resolvers::Automation, null: true # DEPRECATED
+
+  field :automations, resolver: Resolvers::Automations, null: true
+  field :paychecks, resolver: Resolvers::Automations, null: true # DEPRECATED
+
+  field :automation_instance,
+        resolver: Resolvers::AutomationInstance,
         null: true
-  field :payday_instance, resolver: Resolvers::PaydayInstance, null: true
+  field :payday_instance, resolver: Resolvers::AutomationInstance, null: true # DEPRECATED
+
+  field :automation_disbursement_suggestions,
+        resolver: Resolvers::AutomationDisbursementSuggestions,
+        null: true
+  field :paycheck_disbursement_suggestions,
+        resolver: Resolvers::AutomationDisbursementSuggestions,
+        null: true # DEPRECATED
+
+  field :paycheck_frequency_mapping,
+        resolver: Resolvers::DepositFrequencyMapping,
+        null: true # DEPRECATED
+  field :deposit_frequency_mapping,
+        resolver: Resolvers::DepositFrequencyMapping,
+        null: true
+
+  # End Automation
+
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
   field :paycheck_suggestions,
         resolver: Resolvers::PaycheckSuggestions,
@@ -151,9 +170,18 @@ class Types::QueryType < Types::BaseObject
   field :admin_link_logs, resolver: Resolvers::Admin::LinkLogs
   field :admin_limit_restrictions, resolver: Resolvers::Admin::LimitRestrictions
   field :admin_notes, resolver: Resolvers::Admin::AdminNotes
-  field :admin_paychecks, resolver: Resolvers::Admin::Paychecks
-  field :admin_paycheck, resolver: Resolvers::Admin::Paycheck
-  field :admin_payday_instances, resolver: Resolvers::Admin::PaydayInstances
+
+  # Automations
+  field :admin_paychecks, resolver: Resolvers::Admin::Automations # deprecated
+  field :admin_automations, resolver: Resolvers::Admin::Automations
+
+  field :admin_paycheck, resolver: Resolvers::Admin::Automation # deprecated
+  field :admin_automation, resolver: Resolvers::Admin::Automation
+
+  field :admin_payday_instances, resolver: Resolvers::Admin::AutomationInstances # deprecated
+  field :admin_automation_instances,
+        resolver: Resolvers::Admin::AutomationInstances
+
   field :admin_payments, resolver: Resolvers::Admin::Payments
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
   field :admin_push_rollups, resolver: Resolvers::Admin::AdminPushRollups

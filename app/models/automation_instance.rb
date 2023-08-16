@@ -1,0 +1,197 @@
+# == Schema Information
+#
+# Table name: automation_instances
+#
+#  id                       :bigint           not null, primary key
+#  deprecated_disbursements :jsonb
+#  deprecated_results       :jsonb            not null
+#  manual_processor_type    :string
+#  matched_nsf_tran_ids     :text             default([]), not null, is an Array
+#  process_on               :date
+#  processed_at             :datetime
+#  status                   :string           default("pending"), not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  automation_id            :bigint           not null
+#  automation_rule_id       :bigint           not null
+#  manual_processor_id      :integer
+#  tran_id                  :integer
+#
+# Indexes
+#
+#  index_automation_instances_on_automation_id                      (automation_id)
+#  index_automation_instances_on_automation_rule_id                 (automation_rule_id)
+#  index_automation_instances_on_automation_rule_id_and_process_on  (automation_rule_id,process_on) UNIQUE
+#  index_automation_instances_on_tran_id                            (tran_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (automation_id => automations.id)
+#  fk_rails_...  (automation_rule_id => automation_rules.id)
+#
+class AutomationInstance < ApplicationRecord
+  PENDING = 'pending'
+  CANCELED = 'canceled'
+  EXPIRED = 'expired'
+  SENT = 'sent'
+
+  PROCESSED_STATUSES = [CANCELED, EXPIRED, SENT].freeze
+
+  belongs_to :automation
+  belongs_to :automation_rule
+  belongs_to :tran, optional: true # a Tran that triggered processing
+  belongs_to :manual_processor, optional: true, polymorphic: true
+  has_many :transfers, as: :source
+  has_many :trans, through: :transfers
+  has_one :prediction_item, as: :source, dependent: :destroy
+  has_many :possible_trans, through: :prediction_item
+  has_many :automation_disbursements, as: :source
+
+  before_validation :store_automation_ref
+  after_save :run_predictions, if: :should_run_predictions?
+
+  scope :unprocessed, -> { where(processed_at: nil) }
+  scope :upcoming,
+        -> { pending.unprocessed.where('process_on >= ?', Date.today) }
+  scope :not_canceled, -> { where.not(status: CANCELED) }
+  scope :not_expired, -> { where.not(status: EXPIRED) }
+
+  enum status: {
+         pending: PENDING,
+         canceled: CANCELED,
+         expired: EXPIRED,
+         sent: SENT
+       }
+
+  delegate :frequency, to: :automation
+
+  def store_automation_ref
+    self.automation = automation_rule.automation unless automation
+  end
+
+  def process(async: true, tx: nil)
+    if tx
+      update(tran: tx)
+      tx.update(recurring_item_stream_id: automation.recurring_item_stream_id)
+    end
+
+    if async
+      AutomationInstances::ProcessorJob.perform_later(id: id)
+    else
+      AutomationInstances::Processor.new(automation_instance: self).process
+    end
+  end
+
+  def matching_trans_with_low_amount
+    Tran.where(id: matched_nsf_tran_ids)
+  end
+
+  def amount_in_cents
+    processable_disbursements.sum(&:amount_in_cents)
+  end
+
+  def processable_disbursements
+    if automation_disbursements.present?
+      automation_disbursements
+    else
+      automation_rule.automation_disbursements
+    end
+  end
+
+  def processed_amount_in_cents
+    results.map { |d| d['amount_in_cents'] }.sum if results.is_a?(Array)
+  end
+
+  def manually_processed?
+    processed_at.present? && manual_processor.present?
+  end
+
+  def should_run_predictions?
+    saved_change_to_status? || saved_change_to_processed_at? ||
+      saved_change_to_process_on?
+  end
+
+  def results
+    automation_disbursements.map do |d|
+      OpenStruct.new(
+        amount_in_cents: d.amount_in_cents,
+        to_type: d.target_type,
+        to_id: d.target_id,
+        transfer_id: d.transfer_id,
+        error_message: d.error_message
+      )
+    end || []
+  end
+
+  def trigger_amount_in_cents
+    tran&.amount_in_cents
+  end
+
+  def disbursements
+    automation_disbursements.map do |d|
+      OpenStruct.new(
+        amount_in_cents: d.amount_in_cents,
+        to_type: d.target_type,
+        to_id: d.target_id
+      )
+    end || []
+  end
+
+  # Only used to display results in the automation_automation_succeeded summary email
+  def transaction_detection_range
+    (
+      process_on.to_date - AutomationInstances::ProcessingQualifier::BUFFER_DAYS
+    )..(
+      process_on.to_date + AutomationInstances::ProcessingQualifier::BUFFER_DAYS
+    )
+  end
+
+  # Used to display results in the automation_automation_succeeded summary email
+  def enriched_results_for(user: nil)
+    return [] unless results.is_a?(Array)
+
+    automation_disbursements.map do |d|
+      transfer = d.transfer_id ? Transfer.find_by(id: d.transfer_id) : nil
+      name =
+        case d.target
+        when Account
+          d.target.team&.name
+        when Counterparty
+          d.target.name
+        when Goal, BillReserve
+          d.target.nickname
+        end
+
+      icon_url =
+        if !transfer || transfer.status.in?(Transfer::FAILED_STATUSES)
+          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
+        elsif transfer.transaction_appeared_at?
+          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
+        else
+          # transfer is pending
+          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-yellow-circle.png'
+        end
+
+      OpenStruct.new(
+        amount_in_cents: d.amount_in_cents,
+        to: d.target,
+        to_type: d.target_type,
+        transfer: transfer,
+        name: name,
+        icon_url: icon_url
+      )
+    end
+  end
+
+  def run_predictions
+    Predictive::AutomationInstance.new(automation_instance: self).process
+  end
+
+  # only display transactions that are book to subaccounts, or real.
+  # dont show our internal book transaction debit or book credits across account
+  def display_trans(for_accounts: [])
+    trans
+      .where(account: for_accounts.present? ? for_accounts : automation.account)
+      .where('trans.tp_id is not null or trans.subaccount_id is not null')
+  end
+end

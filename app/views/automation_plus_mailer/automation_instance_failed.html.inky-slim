@@ -1,0 +1,26 @@
+container
+  row
+    columns
+
+      p Hey #{@user.first_name},
+
+      p 
+        ' Your #{@automation.name} automation expired because
+        - if @insufficient_tx_detected
+          ' your #{@stream_name} #{@automation.paycheck? ? 'paycheck' : 'deposit'} was not enough to process your automation.
+        - else
+          ' we didn't detect a #{@stream_name} #{@automation.paycheck? ? 'paycheck' : 'deposit'} for at least #{cents_to_dollars_string(@automation_instance.amount_in_cents)}
+          ' between #{@stream_range.first.to_fs(:month_and_day)} and #{@stream_range.last.to_fs(:month_and_day)}.
+        ' You can process it manually by clicking the link below.
+
+      - if @automation.paycheck?
+        p Did something change with your paycheck info? No worries, tap below to update your paycheck Automation, so we can smoothly process the automation on your next payday.
+
+      p Need a hand setting up your Automation? Message your Zeta Concierge in app.
+      
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Update Automation"}
+      spacer{size="16"}
+
+      p Cheers,
+      p Zeta Concierge

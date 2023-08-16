@@ -30,9 +30,9 @@ describe Resolvers::PaginatedTransfers do
     )
   end
 
-  let(:paycheck) do
+  let(:automation) do
     create(
-      :paycheck,
+      :automation,
       activated_at: Time.current,
       day_one: Date.current.day,
       frequency: 'monthly',
@@ -42,33 +42,33 @@ describe Resolvers::PaginatedTransfers do
     )
   end
 
-  let!(:paycheck_rule) do
-    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+  let!(:automation_rule) do
+    create(:automation_rule, automation: automation).tap do |pr|
       pr.automation_disbursements.create(target: cp, amount_in_cents: 10_00)
     end
   end
 
   let!(:historical_payday) do
     create(
-      :payday_instance,
+      :automation_instance,
       :historical,
       account: account,
-      paycheck: paycheck,
-      paycheck_rule: paycheck_rule
+      automation: automation,
+      automation_rule: automation_rule
     ).reload # attempt to get truncated DB timestamp loaded for CI to stop whining
   end
 
   let!(:historical_canceled_payday) do
     create(
-      :payday_instance,
+      :automation_instance,
       :canceled,
-      paycheck: paycheck,
-      paycheck_rule: paycheck_rule
+      automation: automation,
+      automation_rule: automation_rule
     ).reload
   end
 
   let(:expected_payday_rollup) do
-    PaydayAutomationTransfer.new(paycheck.payday_instances.first)
+    AutomationInstanceTransfer.new(automation.automation_instances.first)
   end
 
   let(:context) { { current_user: user } }
@@ -139,8 +139,8 @@ describe Resolvers::PaginatedTransfers do
           ).to contain_exactly(
             canceled_xfer,
             xfer,
-            PaydayAutomationTransfer.new(historical_payday),
-            PaydayAutomationTransfer.new(historical_canceled_payday)
+            AutomationInstanceTransfer.new(historical_payday),
+            AutomationInstanceTransfer.new(historical_canceled_payday)
           )
         end
       end
@@ -232,7 +232,7 @@ describe Resolvers::PaginatedTransfers do
                   'id' => account.id.to_s
                 },
                 'id' =>
-                  "payday_automation_#{paycheck.payday_instances.first.id}",
+                  "automation_instance_#{automation.automation_instances.first.id}",
                 'to' => {
                   'id' => account.id.to_s
                 }

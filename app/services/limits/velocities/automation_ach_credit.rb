@@ -11,12 +11,12 @@ module Limits
       end
 
       def records(range:)
-        PaydayInstance
+        AutomationInstance
           .not_canceled
-          .joins(paycheck_rule: :paycheck)
-          .where(process_on: range, paycheck: { account: account })
-          .map do |payday_instance|
-            payday_instance
+          .joins(automation_rule: :automation)
+          .where(process_on: range, automation: { account: account })
+          .map do |instance|
+            instance
               .processable_disbursements
               .select { |d| d.target_type == 'Counterparty' }
               .compact

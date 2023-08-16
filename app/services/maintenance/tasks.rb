@@ -87,8 +87,8 @@ module Maintenance
 
       if hour == TRANSFER_DIGEST_HOUR
         Mailers::TransferDigestMailerJob.perform_later
-        AutomationPlus::PaycheckReminderJob.perform_later
-        PaydayInstances::DelayNotificationJob.perform_later
+        AutomationPlus::AutomationReminderJob.perform_later
+        AutomationInstances::DelayNotificationJob.perform_later
       end
       if hour == PAYMENT_DIGEST_HOUR
         Mailers::PaymentDigestMailerJob.perform_later
@@ -163,6 +163,8 @@ module Maintenance
       Accounts::RiskUpdaterJob.perform_later
       Accounts::RecurringIdentifierJob.perform_later
       Alerter::ExpireJob.perform_later
+      AutomationInstances::ExpiryJob.perform_later
+      AutomationInstances::UpserterJob.perform_later
 
       Banks::FeatureGateUpdaterJob.perform_later
       Bills::EnsureUpcomingPaymentsJob.perform_later
@@ -187,8 +189,6 @@ module Maintenance
       Users::BirthdayJob.perform_later
       Users::AnniversaryJob.perform_later
 
-      PaydayInstances::ExpiryJob.perform_later
-      PaydayInstances::UpserterJob.perform_later
       PaySomeone::ReminderJob.perform_later
       PendingDisbursements::ApplyJob.perform_later
 
@@ -197,6 +197,8 @@ module Maintenance
 
       Transactions::HoldReleaserJob.perform_later
       Transfers::DepositNotifierJob.perform_later
+
+      true
     end
 
     def run_daily_canaries

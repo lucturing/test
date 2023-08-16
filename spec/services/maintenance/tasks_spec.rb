@@ -119,8 +119,10 @@ RSpec.describe Maintenance::Tasks do
       [Maintenance::Tasks::TRANSFER_DIGEST_HOUR].map do |i|
         it "enqueues the transfer digest mailer job on the #{i} hour" do
           expect(Mailers::TransferDigestMailerJob).to receive(:perform_later)
-          expect(AutomationPlus::PaycheckReminderJob).to receive(:perform_later)
-          expect(PaydayInstances::DelayNotificationJob).to receive(
+          expect(AutomationPlus::AutomationReminderJob).to receive(
+            :perform_later
+          )
+          expect(AutomationInstances::DelayNotificationJob).to receive(
             :perform_later
           )
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
@@ -132,10 +134,10 @@ RSpec.describe Maintenance::Tasks do
           expect(Mailers::TransferDigestMailerJob).to_not(
             receive(:perform_later)
           )
-          expect(AutomationPlus::PaycheckReminderJob).to_not(
+          expect(AutomationPlus::AutomationReminderJob).to_not(
             receive(:perform_later)
           )
-          expect(PaydayInstances::DelayNotificationJob).to_not(
+          expect(AutomationInstances::DelayNotificationJob).to_not(
             receive(:perform_later)
           )
 
@@ -367,8 +369,8 @@ RSpec.describe Maintenance::Tasks do
       expect(Limits::RevertOverrideJob).to receive(:perform_later)
       expect(Referrals::PayoutJob).to receive(:perform_later)
       expect(Referrals::ExpirationJob).to receive(:perform_later)
-      expect(PaydayInstances::ExpiryJob).to receive(:perform_later)
-      expect(PaydayInstances::UpserterJob).to receive(:perform_later)
+      expect(AutomationInstances::ExpiryJob).to receive(:perform_later)
+      expect(AutomationInstances::UpserterJob).to receive(:perform_later)
 
       %w[
         check_deposits.stalled_checker

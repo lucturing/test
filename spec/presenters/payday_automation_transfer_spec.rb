@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe PaydayAutomationTransfer do
+RSpec.describe AutomationInstanceTransfer do
   include GraphQL::TestHelpers
   let!(:user) { create :user, :with_partner, :with_account }
   let(:account) { user.accounts.first }
@@ -8,29 +8,29 @@ RSpec.describe PaydayAutomationTransfer do
   let(:goal) do
     create(:goal, account: account, user_ids: account.user_ids, creator: user)
   end
-  let(:paycheck) do
-    create :paycheck, creator: user, frequency: 'monthly', account: account
+  let(:automation) do
+    create :automation, creator: user, frequency: 'monthly', account: account
   end
 
-  let(:paycheck_rule) do
-    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+  let(:automation_rule) do
+    create(:automation_rule, automation: automation).tap do |pr|
       pr.automation_disbursements.create(target: cp, amount_in_cents: 10_00)
       pr.automation_disbursements.create(target: goal, amount_in_cents: 5_00)
     end
   end
 
-  let!(:payday_instance) do
-    paycheck_rule.payday_instances.destroy_all
+  let!(:automation_instance) do
+    automation_rule.automation_instances.destroy_all
     create(
-      :payday_instance,
+      :automation_instance,
       process_on: Date.current,
       status: 'pending',
-      paycheck_rule: paycheck_rule,
-      paycheck: paycheck
+      automation_rule: automation_rule,
+      automation: automation
     )
   end
 
-  subject { described_class.new(payday) }
+  subject { described_class.new(automation) }
 
   describe '#serialization' do
     let(:query_string) { <<-GRAPHQL }
@@ -100,7 +100,7 @@ RSpec.describe PaydayAutomationTransfer do
             retryableByUser
             service
             source {
-              ... on PaydayInstance { 
+              ... on AutomationInstance { 
                 id
                 paycheckName 
               }
@@ -139,7 +139,7 @@ RSpec.describe PaydayAutomationTransfer do
             'canceledAt' => nil,
             'canceledByUser' => false,
             'completionEstimate' => Date.current.iso8601,
-            'createdAt' => payday_instance.reload.created_at.iso8601,
+            'createdAt' => automation_instance.reload.created_at.iso8601,
             'creator' => {
               'id' => user.id.to_s
             },
@@ -179,11 +179,11 @@ RSpec.describe PaydayAutomationTransfer do
               'id' => account.id.to_s
             },
             'fromType' => 'Account',
-            'id' => "payday_automation_#{payday_instance.id}",
+            'id' => "automation_instance_#{automation_instance.id}",
             'includeFullAvailableAccountBalance' => true,
             'limitType' => 'automation_ach_credit',
             'memo' => nil,
-            'notes' => paycheck.name,
+            'notes' => automation.name,
             'objectType' => 'Transfer',
             'owner' => {
               'id' => user.id.to_s
@@ -197,10 +197,10 @@ RSpec.describe PaydayAutomationTransfer do
             'retryableByUser' => false,
             'service' => 'sameday_transfers',
             'source' => {
-              'id' => payday_instance.id.to_s,
-              'paycheckName' => paycheck.name
+              'id' => automation_instance.id.to_s,
+              'paycheckName' => automation.name
             },
-            'sourceType' => 'PaydayInstance',
+            'sourceType' => 'AutomationInstance',
             'status' => 'pending',
             'to' => {
               'id' => account.id.to_s

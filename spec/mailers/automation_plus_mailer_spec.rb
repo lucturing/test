@@ -13,20 +13,20 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
   let(:account) { create :account }
   let(:user) { account.primary_user }
   let(:date) { Date.parse('2021-05-24') }
-  let(:paycheck) do
+  let(:automation) do
     create(
-      :paycheck,
+      :automation,
       account: account,
       name: 'Margie Moo',
       recurring_item_stream:
         create(:recurring_item_stream, merchant_name: 'Gusto')
     )
   end
-  let(:payday_instance) do
+  let(:automation_instance) do
     create(
-      :payday_instance,
-      paycheck_rule: create(:paycheck_rule, paycheck: paycheck),
-      paycheck: paycheck,
+      :automation_instance,
+      automation_rule: create(:automation_rule, automation: automation),
+      automation: automation,
       process_on: date
     ).tap do |pi|
       target = create(:account)
@@ -37,11 +37,11 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
     end
   end
 
-  describe '#payday_automation_failed' do
+  describe '#automation_instance_failed' do
     subject do
-      described_class.payday_automation_failed(
+      described_class.automation_instance_failed(
         user: user,
-        payday_instance: payday_instance
+        automation_instance: automation_instance
       )
     end
 
@@ -58,7 +58,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
       Hey #{user.first_name},
       Your Margie Moo automation expired because we didn't detect a Gusto paycheck for at least $1,250.00 between May 19th and May 29th. You can process it manually by clicking the link below.
       Did something change with your paycheck info? No worries, tap below to update your paycheck Automation, so we can smoothly process the automation on your next payday.
-      Need a hand setting up your Paycheck Automation? Message your Zeta Concierge in app.
+      Need a hand setting up your Automation? Message your Zeta Concierge in app.
       Cheers,
       Zeta Concierge
       BODY
@@ -72,18 +72,20 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
           :tran,
           amount_in_cents: 200_00,
           occurred_at: date - 1.day,
-          recurring_item_stream: paycheck.recurring_item_stream
+          recurring_item_stream: automation.recurring_item_stream
         )
       end
 
-      before { payday_instance.update(matched_nsf_tran_ids: [tran.id.to_s]) }
+      before do
+        automation_instance.update(matched_nsf_tran_ids: [tran.id.to_s])
+      end
 
       it 'renders the copy' do
         expected = <<~BODY.chomp
           Hey #{user.first_name},
           Your Margie Moo automation expired because your Gusto paycheck was not enough to process your automation. You can process it manually by clicking the link below.
           Did something change with your paycheck info? No worries, tap below to update your paycheck Automation, so we can smoothly process the automation on your next payday.
-          Need a hand setting up your Paycheck Automation? Message your Zeta Concierge in app.
+          Need a hand setting up your Automation? Message your Zeta Concierge in app.
           Cheers,
           Zeta Concierge
         BODY
@@ -97,15 +99,15 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
         body.search('a').find { |a| a.inner_text.strip == 'Update Automation' }[
           'href'
         ]
-      ).to end_with("payday?id=#{payday_instance.id}")
+      ).to end_with("payday?id=#{automation_instance.id}")
     end
   end
 
-  describe '#payday_automation_delayed' do
+  describe '#automation_instance_delayed' do
     subject do
-      described_class.payday_automation_delayed(
+      described_class.automation_instance_delayed(
         user: user,
-        payday_instance: payday_instance
+        automation_instance: automation_instance
       )
     end
 
@@ -136,23 +138,23 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
         body.search('a').find { |a| a.inner_text.strip == 'View Automation' }[
           'href'
         ]
-      ).to end_with("payday?id=#{payday_instance.id}")
+      ).to end_with("payday?id=#{automation_instance.id}")
     end
   end
 
-  describe '#payday_automation_succeeded' do
+  describe '#automation_instance_succeeded' do
     let!(:tran) do
       create(
         :tran,
         amount_in_cents: 899_99,
         occurred_at: date - 1.day,
-        recurring_item_stream: paycheck.recurring_item_stream
-      ).tap { |tran| payday_instance.update(tran: tran) }
+        recurring_item_stream: automation.recurring_item_stream
+      ).tap { |tran| automation_instance.update(tran: tran) }
     end
     subject do
-      described_class.payday_automation_succeeded(
+      described_class.automation_instance_succeeded(
         user: user,
-        payday_instance: payday_instance,
+        automation_instance: automation_instance,
         disbursements: [
           OpenStruct.new(
             amount_in_cents: 10_00,
@@ -198,7 +200,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
         body.search('a').find { |a| a.inner_text.strip == 'View Automation' }[
           'href'
         ]
-      ).to end_with("payday?id=#{payday_instance.id}")
+      ).to end_with("payday?id=#{automation_instance.id}")
     end
   end
 

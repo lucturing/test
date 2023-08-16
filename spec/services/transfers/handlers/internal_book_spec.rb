@@ -137,7 +137,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
       context 'if transfer is from a payday instance' do
         before do
           a_to_g.update(
-            source: create(:payday_instance, :with_paycheck, account: account)
+            source:
+              create(:automation_instance, :with_paycheck, account: account)
           )
         end
 

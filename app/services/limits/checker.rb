@@ -183,12 +183,12 @@ module Limits
               &.amount_in_cents
           @errors << {
             amount_in_cents:
-              "Sorry, this is over your paycheck automation transfer limit of #{cents_to_dollars_string(limit)}."
+              "Sorry, this is over your automation transfer limit of #{cents_to_dollars_string(limit)}."
           }
         else
           @errors << {
             amount_in_cents:
-              "Sorry, this is over your paycheck automation transfer limit for #{nice_date}."
+              "Sorry, this is over your automation transfer limit for #{nice_date}."
           }
         end
       end

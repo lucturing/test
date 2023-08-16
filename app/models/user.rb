@@ -171,9 +171,9 @@ class User < ApplicationRecord
            source: :feature
   has_many :app_review_requests
   has_many :tax_filings
-  has_many :paychecks, through: :accounts
-  has_many :paycheck_rules, through: :paychecks
-  has_many :payday_instances, through: :paycheck_rules
+  has_many :automations, through: :accounts
+  has_many :automation_rules, through: :automations
+  has_many :automation_instances, through: :automation_rules
   has_many :subaccount_user_preferences
   has_many :zeta_tags do
     def active

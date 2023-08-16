@@ -43,7 +43,7 @@ module Activity
 
         # Do not send push notifications for book transfers from automations
         skip_push_notif =
-          transfer.external_book? && transfer.source&.is_a?(PaydayInstance)
+          transfer.external_book? && transfer.source&.is_a?(AutomationInstance)
 
         unless skip_push_notif
           PushNotifications::Creator.new(

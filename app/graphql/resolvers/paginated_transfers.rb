@@ -30,17 +30,19 @@ module Resolvers
           .order(process_on: :desc)
           .paginate(page: page, per_page: per_page)
 
-      # Substitute transfers that have a PaydayInstance as a source with a PaydayAutomationTransfer
+      # Substitute transfers that have a AutomationInstance as a source with a AutomationInstanceTransfer
       xfers =
         base
           .map do |xfer|
-            if xfer.source_type == 'PaydayInstance'
-              presentation = PaydayAutomationTransfer.new(xfer.source)
+            if xfer.source_type == 'AutomationInstance'
+              presentation = AutomationInstanceTransfer.new(xfer.source)
 
               # Guards against an edge case where a child transfer is
-              # unprocessed, but the parent PaydayInstance is processed
+              # unprocessed, but the parent AutomationInstance is processed
               if mapped_filter != 'history' &&
-                   presentation.status.in?(::PaydayInstance::PROCESSED_STATUSES)
+                   presentation.status.in?(
+                     ::AutomationInstance::PROCESSED_STATUSES
+                   )
                 nil
               else
                 presentation
@@ -52,31 +54,31 @@ module Resolvers
           .compact
           .uniq { |xfer| xfer.id }
 
-      paydays =
-        ::PaydayInstance
+      automations =
+        ::AutomationInstance
           .pending
           .where('process_on >= ?', Date.current)
-          .joins(:paycheck)
-          .where(paychecks: { account_id: account.id })
-          .merge(::Paycheck.active.not_deleted)
+          .joins(:automation)
+          .where(automations: { account_id: account.id })
+          .merge(::Automation.active.not_deleted)
           .distinct || []
 
-      unprocessed_paydays =
+      unprocessed_automations =
         if filter == 'scheduled'
-          paydays.upcoming
+          automations.upcoming
         elsif filter == 'historical'
-          ::PaydayInstance
+          ::AutomationInstance
             .canceled
-            .or(::PaydayInstance.expired)
-            .joins(:paycheck)
-            .where(paychecks: { account_id: account.id })
-            .merge(::Paycheck.active.not_deleted)
+            .or(::AutomationInstance.expired)
+            .joins(:automation)
+            .where(automations: { account_id: account.id })
+            .merge(::Automation.active.not_deleted)
             .distinct
         else
-          ::PaydayInstance.none
-        end.map { |payday| PaydayAutomationTransfer.new(payday) }
+          ::AutomationInstance.none
+        end.map { |ai| AutomationInstanceTransfer.new(ai) }
 
-      xfers + unprocessed_paydays
+      xfers + unprocessed_automations
     end
   end
 end

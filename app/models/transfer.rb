@@ -248,8 +248,8 @@ class Transfer < ApplicationRecord
     source&.is_a?(BillPayment)
   end
 
-  def from_payday_instance?
-    source&.is_a?(PaydayInstance)
+  def from_automation_instance?
+    source&.is_a?(AutomationInstance)
   end
 
   def fee_eligible?

@@ -58,7 +58,7 @@ module Subaccounts
 
     def remove_from_automations
       subaccount
-        .targeting_payday_instances
+        .targeting_automation_instances
         .unprocessed
         .not_canceled
         .not_expired
@@ -66,9 +66,11 @@ module Subaccounts
           pi.automation_disbursements.where(target: subaccount).map(&:destroy)
         end
 
-      subaccount.targeting_paycheck_rules.each do |rule|
+      subaccount.targeting_automation_rules.each do |rule|
         rule.automation_disbursements.where(target: subaccount).map(&:destroy)
-        rule.paycheck.deactivate! if rule.reload.automation_disbursements.empty?
+        if rule.reload.automation_disbursements.empty?
+          rule.automation.deactivate!
+        end
       end
     end
   end

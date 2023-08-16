@@ -1,0 +1,88 @@
+# == Schema Information
+#
+# Table name: automation_rules
+#
+#  id                       :bigint           not null, primary key
+#  automation_cycle         :string           not null
+#  deleted_at               :datetime
+#  deleter_type             :string
+#  deprecated_disbursements :jsonb
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  automation_id            :bigint           not null
+#  deleter_id               :integer
+#
+# Indexes
+#
+#  index_automation_rules_on_automation_id  (automation_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (automation_id => automations.id)
+#
+class AutomationRule < ApplicationRecord
+  DEFAULT_AUTOMATION_CYCLE = 'a'
+
+  belongs_to :automation
+  belongs_to :deleter, polymorphic: true, optional: true
+  has_many :automation_instances
+  has_many :automation_disbursements, as: :source
+
+  scope :not_deleted,
+        -> {
+          joins(:automation)
+            .where(deleted_at: nil)
+            .merge(Automation.not_deleted)
+        }
+  scope :active,
+        -> {
+          joins(:automation).where(deleted_at: nil).merge(Automation.active)
+        }
+
+  after_create :create_automation_instances
+  after_save :run_predictions, if: :should_run_predictions?
+
+  delegate :active?, to: :automation
+
+  def deleted?
+    deleted_at.present?
+  end
+
+  # this exists just to proxy to automation until we take on specific
+  # schedule management of a/b cycles
+  def next_schedule_date
+    automation.schedule_calc.next_date
+  end
+
+  def schedule
+    automation.schedule_calc.list
+  end
+
+  def create_automation_instances
+    if automation.active?
+      AutomationInstances::Upserter.new(automation_rule: self).process
+    end
+  end
+
+  def should_run_predictions?
+    saved_change_to_automation_cycle? || saved_change_to_deleted_at?
+  end
+
+  def run_predictions
+    automation_instances.pending.unprocessed.each { |pi| pi.run_predictions }
+  end
+
+  def amount_in_cents
+    disbursements.map { |d| d['amount_in_cents'] }.sum
+  end
+
+  def disbursements
+    automation_disbursements.map do |d|
+      OpenStruct.new(
+        amount_in_cents: d.amount_in_cents,
+        to_type: d.target_type,
+        to_id: d.target_id
+      )
+    end || []
+  end
+end

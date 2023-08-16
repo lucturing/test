@@ -1,0 +1,284 @@
+require 'rails_helper'
+
+RSpec.describe AutomationInstances::Processor do
+  let(:account) { create(:account, :with_limits) }
+  let(:user) { account.users.first }
+  let(:personal_account) { create :account, owners: [user] }
+  let(:automation) { create(:automation, account: account) }
+  let(:cp) { create(:counterparty, :ach, creator: user) }
+  let(:goal) { create(:goal, account: account) }
+  let!(:automation_rule) do
+    pr =
+      create(:automation_rule, automation: automation).tap do |pr|
+        pr.automation_instances.destroy_all
+      end
+    pr.automation_disbursements.create(target: cp, amount_in_cents: 100_00)
+    pr.automation_disbursements.create(target: goal, amount_in_cents: 12_00)
+    pr
+  end
+  let!(:automation_instance) do
+    create(
+      :automation_instance,
+      automation_rule: automation_rule,
+      process_on: automation.next_predicted_date
+    )
+  end
+
+  subject { described_class.new(automation_instance: automation_instance) }
+
+  describe '#capture_disbursements' do
+    it 'stores disbursements on the instance if not set' do
+      expect(automation_instance.automation_disbursements.empty?).to eq true
+      expect { subject.capture_disbursements }.to change(
+        AutomationDisbursement,
+        :count
+      ).by(2)
+      expect(
+        automation_instance.automation_disbursements.map { |d|
+          [d.target, d.amount_in_cents]
+        }
+      ).to match_array([[cp, 100_00], [goal, 12_00]])
+    end
+
+    it 'doesnt modify disbursements if already set' do
+      automation_instance.automation_disbursements.create(
+        target: cp,
+        amount_in_cents: 500_00
+      )
+      expect do
+        subject.capture_disbursements.to_not(
+          change(automation_instance, :automation_disbursements)
+        )
+      end
+    end
+  end
+
+  describe '#validate' do
+    it 'records an error if automation instance is sent' do
+      automation_instance.update(status: 'sent')
+      expect { subject.validate }.to change(subject, :errors).to(
+        [{ status: 'Automation is not pending processing' }]
+      )
+    end
+
+    it 'records an error if automation instance has a processed timestamp' do
+      automation_instance.update(processed_at: Time.current)
+      expect { subject.validate }.to change(subject, :errors).to(
+        [{ processed_at: 'Automation has already been processed' }]
+      )
+    end
+
+    it 'records an error if automation rule is deleted' do
+      automation_rule.update(deleted_at: Time.current)
+      expect { subject.validate }.to change(subject, :errors).to(
+        [{ automation_rule: 'Automation rule has been deleted' }]
+      )
+    end
+
+    it 'records an error if automation rule is deactivated' do
+      subject.automation.update(activated_at: nil)
+
+      expect { subject.validate }.to change(subject, :errors).to(
+        [{ automation: 'Automation is not active' }]
+      )
+    end
+  end
+
+  describe '#process' do
+    it 'doesnt process if there are errors' do
+      automation_instance.update(status: 'sent')
+      expect { subject.process }.to_not change(Transfer, :count)
+    end
+
+    context 'when the disbursement has internal subaccounts' do
+      let(:g2) { create(:goal, account: account) }
+
+      before do
+        account.update(available_balance: 200_00, current_balance: 200_00)
+        automation_rule.automation_disbursements.destroy_all
+        automation_rule.automation_disbursements.create(
+          target: goal,
+          amount_in_cents: 12_00
+        )
+        automation_rule.automation_disbursements.create(
+          target: g2,
+          amount_in_cents: 10_50
+        )
+      end
+
+      it 'notifies the user when processed' do
+        expect { subject.process }.to change {
+          ActivityEvent.where(
+            event: Activity::AutomationPlus::AutomationSucceeded::EVENT,
+            user: account.users
+          ).count
+        }.by(2)
+      end
+
+      it 'automates an internal book transfer' do
+        expect { subject.process }.to change(Transfer, :count).by(1)
+        xfer = subject.transfers.first
+        expect(xfer).to have_attributes(
+          from: account,
+          to: account,
+          amount_in_cents: 2250,
+          process_on: Date.today,
+          creator: user,
+          source: automation_instance,
+          service: 'on-demand',
+          limit_type: 'zeta_book'
+        )
+        expect(xfer.persisted?).to eq true
+        expect(xfer.processed_at).to_not eq nil
+        expect(xfer.status).to eq 'sent'
+        expect(xfer.trans).to_not be_empty
+        expect(subject.automation_instance.processed_at).to_not eq nil
+        expect(subject.automation_instance.status).to eq 'sent'
+        expect(subject.automation_instance.results).to_not eq({})
+      end
+
+      it 'stores results correctly' do
+        subject.process
+        expect(
+          automation_instance.reload.automation_disbursements.find_by(
+            target: goal
+          )
+        ).to have_attributes(
+          amount_in_cents: 12_00,
+          transfer_id: subject.transfers.first.id,
+          error_message: nil
+        )
+        expect(
+          automation_instance.automation_disbursements.find_by(target: g2)
+        ).to have_attributes(
+          amount_in_cents: 10_50,
+          transfer_id: subject.transfers.first.id,
+          error_message: nil
+        )
+      end
+    end
+
+    context 'when the disbursement has external accounts' do
+      before do
+        account.update(available_balance: 200_00, current_balance: 200_00)
+        automation_rule.automation_disbursements.destroy_all
+        automation_rule.automation_disbursements.create(
+          target: personal_account,
+          amount_in_cents: 12_00
+        )
+      end
+
+      it 'enqueues an external book transfer and stores results' do
+        expect(Transfers::SubmittalJob).to receive(:perform_later)
+        expect { subject.process }.to change(Transfer, :count).by(1)
+        xfer = subject.transfers.first
+        expect(xfer).to have_attributes(
+          from: account,
+          to: personal_account,
+          amount_in_cents: 12_00,
+          process_on: Date.today,
+          creator: user,
+          source: automation_instance,
+          service: 'on-demand',
+          limit_type: 'book'
+        )
+        expect(xfer.persisted?).to eq true
+        expect(subject.automation_instance.processed_at).to_not eq nil
+        expect(subject.automation_instance.status).to eq 'sent'
+        expect(
+          subject.automation_instance.automation_disbursements.find_by(
+            target: personal_account
+          )
+        ).to have_attributes(
+          transfer_id: xfer.id,
+          error_message: nil,
+          amount_in_cents: 12_00
+        )
+      end
+    end
+
+    context 'when the disbursement has ACH counterparties' do
+      before do
+        account.update(available_balance: 200_00, current_balance: 200_00)
+        automation_rule.automation_disbursements.destroy_all
+        automation_rule.automation_disbursements.create(
+          target: cp,
+          amount_in_cents: 12_00
+        )
+      end
+
+      it 'enqueues an automation ach transfer and stores results' do
+        expect(Transfers::SubmittalJob).to receive(:perform_later)
+        expect { subject.process }.to change(Transfer, :count).by(1)
+        xfer = subject.transfers.first
+        expect(xfer).to have_attributes(
+          from: account,
+          to: cp,
+          amount_in_cents: 12_00,
+          process_on: Date.today,
+          creator: user,
+          source: automation_instance,
+          service: 'on-demand',
+          limit_type: 'automation_ach_credit'
+        )
+        expect(xfer.persisted?).to eq true
+        expect(subject.automation_instance.processed_at).to_not eq nil
+        expect(subject.automation_instance.status).to eq 'sent'
+        expect(
+          subject.automation_instance.automation_disbursements.find_by(
+            target: cp
+          )
+        ).to have_attributes(
+          transfer_id: xfer.id,
+          error_message: nil,
+          amount_in_cents: 12_00
+        )
+      end
+    end
+  end
+
+  describe '#internal_book_disbursements' do
+    before { subject.capture_disbursements }
+
+    it 'returns the expected data set when all valid' do
+      expect(subject.internal_book_disbursements.map(&:target_type)).to eq(
+        ['Goal']
+      )
+    end
+  end
+
+  describe '#external_book_disbursements' do
+    before do
+      automation_rule.automation_disbursements.destroy_all
+      automation_rule.automation_disbursements.create(
+        target: cp,
+        amount_in_cents: 100_00
+      )
+      automation_rule.automation_disbursements.create(
+        target: personal_account,
+        amount_in_cents: 12_00
+      )
+      automation_rule.automation_disbursements.create(
+        target: goal,
+        amount_in_cents: 12_00
+      )
+      subject.capture_disbursements
+    end
+
+    it 'returns the expected data set when all valid' do
+      expect(subject.external_book_disbursements.map(&:target_type)).to eq(
+        ['Account']
+      )
+    end
+  end
+
+  describe '#ach_disbursements' do
+    before { subject.capture_disbursements }
+
+    it 'returns the expected data set when all valid' do
+      expect(subject.ach_disbursements.map(&:target_type)).to eq(
+        ['Counterparty']
+      )
+    end
+  end
+end

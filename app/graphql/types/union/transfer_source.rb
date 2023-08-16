@@ -3,6 +3,6 @@ class Types::Union::TransferSource < Types::Union::Base
   possible_types Types::PaydayInstanceType
 
   def self.resolve_type(object, context)
-    Types::PaydayInstanceType if object.is_a? PaydayInstance
+    Types::PaydayInstanceType if object.is_a? AutomationInstance
   end
 end

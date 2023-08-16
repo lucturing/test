@@ -35,14 +35,14 @@ module Features
     def disabler
       @disabler ||=
         if feature.name == TeamFeature::PAYCHECK_AUTOMATION
-          Disablers::PaycheckAutomation.new(owner: owner)
+          Disablers::AutomationPlus.new(owner: owner)
         end
     end
 
     def enabler
       @enabler ||=
         if feature.name == TeamFeature::PAYCHECK_AUTOMATION
-          Enablers::PaycheckAutomation.new(owner: owner)
+          Enablers::AutomationPlus.new(owner: owner)
         end
     end
   end

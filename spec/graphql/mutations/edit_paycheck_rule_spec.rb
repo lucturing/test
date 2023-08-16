@@ -4,10 +4,10 @@ include GraphQL::TestHelpers
 describe Mutations::EditPaycheckRule do
   let(:user) { create :user }
   let!(:account) { create :account, :with_limits, owners: [user] }
-  let(:paycheck) { create(:paycheck, account: account) }
+  let(:automation) { create(:automation, account: account) }
   let(:cp) { create(:counterparty, :ach, creator: user) }
-  let!(:paycheck_rule) do
-    create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+  let!(:automation_rule) do
+    create(:automation_rule, automation: automation).tap do |pr|
       pr.automation_disbursements.create(target: cp, amount_in_cents: 999_99)
     end
   end
@@ -23,8 +23,8 @@ describe Mutations::EditPaycheckRule do
   subject { described_class.new(object: nil, context: ctx, field: nil) }
 
   describe '#resolve' do
-    it 'edits the paycheck rule' do
-      expect(paycheck_rule.disbursements).to eq [
+    it 'edits the automation rule' do
+      expect(automation_rule.disbursements).to eq [
            OpenStruct.new(
              to_id: cp.id,
              to_type: 'Counterparty',
@@ -33,18 +33,18 @@ describe Mutations::EditPaycheckRule do
          ]
       result =
         subject.resolve(
-          id: paycheck_rule.id,
+          id: automation_rule.id,
           disbursements: updated_disbursements
         )
       expect(result.errors).to eq []
-      expect(result.paycheck_rule.disbursements).to eq updated_disbursements
+      expect(result.automation_rule.disbursements).to eq updated_disbursements
            .map { |d| OpenStruct.new(d) }
     end
 
     it 'returns errors if the creator has them' do
       result =
         subject.resolve(
-          id: paycheck_rule.id,
+          id: automation_rule.id,
           disbursements: [
             {
               to_id: cp.id,
@@ -58,11 +58,11 @@ describe Mutations::EditPaycheckRule do
           {
             path: %w[attributes amountInCents],
             message:
-              'Sorry, this is over your paycheck automation transfer limit of $10,000.00.'
+              'Sorry, this is over your automation transfer limit of $10,000.00.'
           }
         ]
       )
-      expect(result.paycheck_rule).to eq nil
+      expect(result.automation_rule).to eq nil
     end
   end
 
@@ -90,7 +90,7 @@ describe Mutations::EditPaycheckRule do
         query_string,
         variables: {
           input: {
-            id: paycheck_rule.id,
+            id: automation_rule.id,
             disbursements: updated_disbursements
           }
         },
@@ -102,7 +102,7 @@ describe Mutations::EditPaycheckRule do
       puts response.errors unless response.errors.blank?
       expect(
         response.data['editPaycheckRule']['paycheckRule']['id']
-      ).to eq paycheck_rule.id.to_s
+      ).to eq automation_rule.id.to_s
       expect(response.data['editPaycheckRule']['errors']).to be_empty
       expect(
         response.data['editPaycheckRule']['paycheckRule']['disbursements']

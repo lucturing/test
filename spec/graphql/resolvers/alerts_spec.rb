@@ -92,7 +92,9 @@ describe Resolvers::Alerts do
               targetDate
               transferrableType
             }
-
+            ... on PaydayInstance {
+              id
+            }
           }
         }
       }

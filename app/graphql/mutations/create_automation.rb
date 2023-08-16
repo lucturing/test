@@ -1,0 +1,83 @@
+module Mutations
+  class CreateAutomation < BaseMutation
+    description 'Creates an automation schema'
+
+    argument :account_id,
+             ID,
+             required: true,
+             description: 'The ID of the account'
+    argument :active,
+             Boolean,
+             required: false,
+             description: 'If this automation should be active'
+    argument :amount_in_cents,
+             Int,
+             required: true,
+             description: 'The amount paid on each instance of a automation'
+    argument :name,
+             String,
+             required: true,
+             description: 'The name of your automation'
+    argument :starts_on,
+             GraphQL::Types::ISO8601Date,
+             required: true,
+             description: 'The date your automation starts'
+    argument :frequency,
+             Types::Enum::PaycheckFrequencyType,
+             required: true,
+             description: 'How often you get paid'
+    argument :owner_id,
+             ID,
+             required: false,
+             description: 'The ID of the user that owns this automation'
+    argument :day_one,
+             Integer,
+             required: true,
+             description:
+               'The first day number relative to the frequency. Weekly should be between 1 and 7, every_other_week, semi_monthly and monthly between 1 and 31 (depending on day count)'
+    argument :day_two,
+             Integer,
+             required: false,
+             description:
+               'The second day number relative to the frequency. semi_monthly only. Should between 1 and 31 (depending on day count)'
+    argument :recurring_stream_id,
+             ID,
+             required: false,
+             description:
+               'The ID recurring item stream that spawned this automation'
+
+    field :automation, Types::AutomationType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(**args)
+      unless current_user
+        return(
+          OpenStruct.new(
+            paycheck: nil,
+            errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      creator = Automations::Creator.new(data: args, creator: current_user)
+
+      creator.process
+
+      if creator.errors.empty? && creator.automation.persisted?
+        return(
+          OpenStruct.new(
+            paycheck: creator.automation,
+            automation: creator.automation,
+            errors: []
+          )
+        )
+      end
+
+      OpenStruct.new(
+        paycheck: creator.automation.persisted? ? creator.automation : nil,
+        automation: creator.automation.persisted? ? creator.automation : nil,
+        errors: creator.errors.map { |e| error_response(e[:field], e[:error]) }
+      )
+    end
+  end
+end

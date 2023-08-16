@@ -51,7 +51,7 @@ FactoryBot.define do
       source { create(:counterparty, creator: create(:user)) }
     end
 
-    trait :paycheck do
+    trait :automation do
       flow { 'paycheck' }
       trans do
         create_list(

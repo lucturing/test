@@ -1,0 +1,41 @@
+# == Schema Information
+#
+# Table name: automations
+#
+#  id                       :bigint           not null, primary key
+#  activated_at             :datetime
+#  amount_in_cents          :integer
+#  day_one                  :integer          not null
+#  day_two                  :integer
+#  deleted_at               :datetime
+#  deleter_type             :string
+#  frequency                :string           not null
+#  name                     :string
+#  source_type              :string
+#  starts_on                :date
+#  type                     :string           default("Paycheck"), not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  account_id               :bigint           not null
+#  creator_id               :bigint           not null
+#  deleter_id               :integer
+#  owner_id                 :bigint
+#  recurring_item_stream_id :integer
+#  source_id                :bigint
+#
+# Indexes
+#
+#  index_automations_on_account_id                 (account_id)
+#  index_automations_on_creator_id                 (creator_id)
+#  index_automations_on_deleted_at                 (deleted_at)
+#  index_automations_on_owner_id                   (owner_id)
+#  index_automations_on_recurring_item_stream_id   (recurring_item_stream_id)
+#  index_automations_on_source_type_and_source_id  (source_type,source_id)
+#  index_automations_on_type                       (type)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (account_id => accounts.id)
+#  fk_rails_...  (creator_id => users.id)
+#  fk_rails_...  (owner_id => users.id)
+#

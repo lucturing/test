@@ -140,8 +140,8 @@ class PossibleTran < ApplicationRecord
       transfer&.recurring_transfer&.frequency
     elsif prediction_item.code == 'paycheck'
       prediction_item.source.frequency
-    elsif prediction_item.source.is_a?(PaydayInstance)
-      prediction_item.source.paycheck&.frequency
+    elsif prediction_item.source.is_a?(AutomationInstance)
+      prediction_item.source.automation&.frequency
     else
       nil
     end
@@ -190,8 +190,8 @@ class PossibleTran < ApplicationRecord
       'Goal'
     elsif subaccount.present?
       subaccount.type
-    elsif prediction_item.source.is_a?(PaydayInstance)
-      'PaydayInstance'
+    elsif prediction_item.source.is_a?(AutomationInstance)
+      'AutomationInstance'
     else
       prediction_item.code == 'paycheck' ? 'DirectDeposit' : 'Transaction'
     end

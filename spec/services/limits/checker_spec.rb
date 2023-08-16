@@ -146,7 +146,7 @@ RSpec.describe Limits::Checker do
             [
               {
                 amount_in_cents:
-                  'Sorry, this is over your paycheck automation transfer limit of $20.00.'
+                  'Sorry, this is over your automation transfer limit of $20.00.'
               }
             ]
           )

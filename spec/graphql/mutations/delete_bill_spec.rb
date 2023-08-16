@@ -40,9 +40,9 @@ describe Mutations::DeleteBill do
         create(:bill, reserve_mode: 'manual', account: account, creator: user)
       end
       let(:reserve) { flex_bill.bill_reserve }
-      let(:paycheck) do
+      let(:automation) do
         create(
-          :paycheck,
+          :automation,
           account: user.accounts.first,
           amount_in_cents: 1000,
           creator: user
@@ -50,35 +50,35 @@ describe Mutations::DeleteBill do
       end
       let(:rule) do
         create(
-          :paycheck_rule,
+          :automation_rule,
           :skip_payday_generation,
-          paycheck: paycheck,
+          automation: automation,
           disbursements: [{ target: reserve, amount_in_cents: 1000 }]
         )
       end
 
-      let!(:payday_instance) do
+      let!(:automation_instance) do
         create(
-          :payday_instance,
+          :automation_instance,
           process_on: 2.days.from_now,
           disbursements: [{ target: reserve, amount_in_cents: 1000 }],
-          paycheck: paycheck,
-          paycheck_rule: rule
+          automation: automation,
+          automation_rule: rule
         )
       end
 
       let!(:historical_payday_instance) do
         create(
-          :payday_instance,
+          :automation_instance,
           :historical,
           process_on: 2.days.ago,
           disbursements: [{ target: reserve, amount_in_cents: 1000 }],
-          paycheck: paycheck,
-          paycheck_rule: rule
+          automation: automation,
+          automation_rule: rule
         )
       end
 
-      it 'removes the reserve from the paycheck rule' do
+      it 'removes the reserve from the automation rule' do
         expect { subject.resolve(id: flex_bill.id) }.to change {
             rule.reload.disbursements.count
           }
@@ -87,9 +87,9 @@ describe Mutations::DeleteBill do
       end
 
       context 'if that was the only disbursement for the rule' do
-        it 'deactivates the paycheck' do
+        it 'deactivates the automation' do
           expect { subject.resolve(id: flex_bill.id) }.to change {
-              paycheck.reload.active?
+              automation.reload.active?
             }
             .from(true)
             .to(false)
@@ -99,9 +99,9 @@ describe Mutations::DeleteBill do
       context 'if that was not the only disbursement for the rule' do
         let(:rule) do
           create(
-            :paycheck_rule,
+            :automation_rule,
             :skip_payday_generation,
-            paycheck: paycheck,
+            automation: automation,
             disbursements: [
               { target: reserve, amount_in_cents: 1000 },
               {
@@ -111,16 +111,16 @@ describe Mutations::DeleteBill do
             ]
           )
         end
-        it 'does not deactivate the paycheck' do
+        it 'does not deactivate the automation' do
           expect { subject.resolve(id: flex_bill.id) }.to_not(
-            change { paycheck.reload.active? }.from(true)
+            change { automation.reload.active? }.from(true)
           )
         end
       end
 
       it 'removes the reserve from the payday instance' do
         expect { subject.resolve(id: flex_bill.id) }.to change {
-            payday_instance.reload.disbursements.count
+            automation_instance.reload.disbursements.count
           }
           .from(1)
           .to(0)

@@ -39,8 +39,8 @@ class Types::Union::AlertSource < Types::Union::Base
       Types::BillReserveType
     elsif object.is_a? Card
       Types::CardType
-    elsif object.is_a? PaydayInstance
-      Types::PaydayInstanceType
+    elsif object.is_a? AutomationInstance
+      Types::PaydayInstanceType # has to be this or it breaks mobile apps
     end
   end
 end

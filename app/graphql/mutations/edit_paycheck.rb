@@ -1,23 +1,23 @@
 module Mutations
   class EditPaycheck < BaseMutation
-    description 'Edits a paycheck schema'
+    description 'Edits an automation schema'
 
     argument :id,
              ID,
              required: true,
-             description: 'The ID of the paycheck youre editing'
+             description: 'The ID of the automation youre editing'
     argument :amount_in_cents,
              Int,
              required: true,
-             description: 'The amount paid on each instance of a paycheck'
+             description: 'The amount paid on each instance of a automation'
     argument :name,
              String,
              required: true,
-             description: 'The name of your paycheck'
+             description: 'The name of your automation'
     argument :starts_on,
              GraphQL::Types::ISO8601Date,
              required: true,
-             description: 'The date your paycheck starts'
+             description: 'The date your automation starts'
     argument :frequency,
              Types::Enum::PaycheckFrequencyType,
              required: true,
@@ -35,49 +35,23 @@ module Mutations
     argument :active,
              Boolean,
              required: false,
-             description: 'If this paycheck should be active'
+             description: 'If this automation should be active'
     argument :owner_id,
              ID,
              required: false,
-             description: 'The ID of the user that owns this paycheck'
+             description: 'The ID of the user that owns this automation'
 
-    field :paycheck, Types::PaycheckType, null: true
+    field :paycheck,
+          Types::AutomationType,
+          null: true,
+          description: 'DEPRECATED'
+    field :automation, Types::AutomationType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(id:, **args)
-      unless current_user
-        return(
-          OpenStruct.new(
-            paycheck: nil,
-            errors: [error_response('user', 'must be signed in')]
-          )
-        )
-      end
-
-      paycheck = current_user.paychecks.find_by(id: id)
-
-      unless paycheck
-        return(
-          OpenStruct.new(
-            paycheck: nil,
-            errors: [error_response('id', 'could not be found')]
-          )
-        )
-      end
-
-      editor = Paychecks::Editor.new(paycheck: paycheck, data: args)
-      editor.process
-
-      if editor.errors.empty? && editor.paycheck.persisted?
-        return OpenStruct.new(paycheck: editor.paycheck, errors: [])
-      end
-
-      return(
-        OpenStruct.new(
-          paycheck: nil,
-          errors: editor.errors.map { |e| error_response(e[:field], e[:error]) }
-        )
-      )
+      Mutations::EditAutomation
+        .new(object: nil, field: nil, context: context)
+        .resolve(id: id, **args)
     end
   end
 end

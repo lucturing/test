@@ -41,7 +41,7 @@ describe Resolvers::Admin::RecurringItemStreams do
           sourceType
           sourceId
           result {
-            ... on Paycheck {
+            ... on Automation {
               id
             }
             ... on Bill {

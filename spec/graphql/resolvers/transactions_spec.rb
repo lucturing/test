@@ -223,7 +223,7 @@ describe Resolvers::Transactions do
       context 'with a payday instance rollup' do
         let_it_be(:account) { create(:account, :with_limits) }
         let_it_be(:user) { account.users.first }
-        let_it_be(:paycheck) { create(:paycheck, account: account) }
+        let_it_be(:automation) { create(:automation, account: account) }
         let_it_be(:goal) { create(:goal, account: account) }
         let_it_be(:goal2) { create(:goal, account: account) }
         let_it_be(:disbursements) do
@@ -232,8 +232,8 @@ describe Resolvers::Transactions do
             { to_id: goal2.id, to_type: 'Goal', amount_in_cents: 8_00 }
           ]
         end
-        let_it_be(:paycheck_rule) do
-          create(:paycheck_rule, paycheck: paycheck).tap do |pr|
+        let_it_be(:automation_rule) do
+          create(:automation_rule, automation: automation).tap do |pr|
             pr.automation_disbursements.create(
               target: goal,
               amount_in_cents: 12_00
@@ -245,7 +245,9 @@ describe Resolvers::Transactions do
           end
         end
 
-        let_it_be(:payday_instance) { paycheck_rule.payday_instances.last }
+        let_it_be(:automation_instance) do
+          automation_rule.automation_instances.last
+        end
         let_it_be(:posted) do
           create(
             :posted_tran,
@@ -256,8 +258,8 @@ describe Resolvers::Transactions do
         end
         before do
           account.update!(current_balance: 200_00, available_balance: 200_00)
-          payday_instance.process(async: false)
-          expect(payday_instance.trans.count).to eq 3
+          automation_instance.process(async: false)
+          expect(automation_instance.trans.count).to eq 3
         end
 
         it 'returns the rollup with expected values' do

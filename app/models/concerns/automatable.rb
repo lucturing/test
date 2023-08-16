@@ -3,13 +3,13 @@ module Automatable
 
   included do
     has_many :automation_disbursements, as: :target
-    has_many :targeting_payday_instances,
+    has_many :targeting_automation_instances,
              through: :automation_disbursements,
              source: :source,
-             source_type: 'PaydayInstance'
-    has_many :targeting_paycheck_rules,
+             source_type: 'AutomationInstance'
+    has_many :targeting_automation_rules,
              through: :automation_disbursements,
              source: :source,
-             source_type: 'PaycheckRule'
+             source_type: 'AutomationRule'
   end
 end

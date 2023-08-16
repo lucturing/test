@@ -2,18 +2,18 @@ class AutomationPlusMailer < ApplicationMailer
   include ApplicationHelper
   include RouteHelper
 
-  def payday_automation_failed(user:, payday_instance:)
+  def automation_instance_failed(user:, automation_instance:)
     @user = user
-    @payday_instance = payday_instance
-    @paycheck = payday_instance.paycheck
-    @cta_url = show_paycheck_automation_url(payday_instance)
+    @automation_instance = automation_instance
+    @automation = automation_instance.automation
+    @cta_url = show_automation_instance_url(automation_instance)
     @stream_name =
-      @paycheck.recurring_item_stream&.merchant_name || @paycheck.name
-    @stream_range = payday_instance.transaction_detection_range
+      @automation.recurring_item_stream&.merchant_name || @automation.name
+    @stream_range = automation_instance.transaction_detection_range
     @insufficient_tx_detected =
-      payday_instance.matching_trans_with_low_amount.exists?
+      automation_instance.matching_trans_with_low_amount.exists?
 
-    headers['X-MC-Tags'] = 'payday-automation-failed'
+    headers['X-MC-Tags'] = 'automation-instance-failed'
 
     if user&.persisted?
       EmailLog.create(
@@ -31,40 +31,45 @@ class AutomationPlusMailer < ApplicationMailer
     )
   end
 
-  def payday_automation_delayed(user:, payday_instance:)
+  def automation_instance_delayed(user:, automation_instance:)
     @user = user
-    @payday_instance = payday_instance
-    @paycheck = payday_instance.paycheck
-    @cta_url = show_paycheck_automation_url(payday_instance)
+    @automation_instance = automation_instance
+    @automation = automation_instance.automation
+    @cta_url = show_automation_instance_url(automation_instance)
     @stream_name =
-      @paycheck.recurring_item_stream&.merchant_name || @paycheck.name
+      @automation.recurring_item_stream&.merchant_name || @automation.name
     @insufficient_tx_detected =
-      payday_instance.matching_trans_with_low_amount.exists?
+      automation_instance.matching_trans_with_low_amount.exists?
 
-    headers['X-MC-Tags'] = 'payday-automation-delayed'
+    headers['X-MC-Tags'] = 'automation-instance-delayed'
 
     if user&.persisted?
       EmailLog.create(
         user: user,
         email: user.email,
         mailer_class: self.class.name,
-        mailer: 'payday_automation_delayed'
+        mailer: 'automation_instance_delayed'
       )
     end
 
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: "Update about your #{@paycheck.name} automation"
+      subject: "Update about your #{@automation.name} automation"
     )
   end
 
-  def payday_automation_succeeded(user:, payday_instance:, disbursements: [])
+  def automation_instance_succeeded(
+    user:,
+    automation_instance:,
+    disbursements: []
+  )
     @user = user
-    @payday_instance = payday_instance
-    @paycheck = payday_instance.paycheck
+    @automation_instance = automation_instance
+    @automation = automation_instance.automation
     results =
-      disbursements.presence || payday_instance.enriched_results_for(user: user)
+      disbursements.presence ||
+        automation_instance.enriched_results_for(user: user)
     @bill_disbursements =
       results.filter { |result| result.to_type == 'BillReserve' }
     @goal_disbursements = results.filter { |result| result.to_type == 'Goal' }
@@ -72,9 +77,9 @@ class AutomationPlusMailer < ApplicationMailer
       results.filter do |result|
         result.to_type == 'Account' || result.to_type == 'Counterparty'
       end
-    @cta_url = show_paycheck_automation_url(payday_instance)
+    @cta_url = show_automation_instance_url(automation_instance)
 
-    headers['X-MC-Tags'] = 'payday-automation-succeeded'
+    headers['X-MC-Tags'] = 'automation-instance-succeeded'
 
     if user&.persisted?
       EmailLog.create(
@@ -88,7 +93,8 @@ class AutomationPlusMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: "Your #{payday_instance.paycheck.name} automation is on its way"
+      subject:
+        "Your #{automation_instance.automation.name} automation is on its way"
     )
   end
 
@@ -116,7 +122,7 @@ class AutomationPlusMailer < ApplicationMailer
     @plan = plan
     @pricing = pricing
 
-    # For now: 30 days from paycheck feature enabled. Update this once we implement subscriptions for real
+    # For now: 30 days from automation feature enabled. Update this once we implement subscriptions for real
     @trial_end_date = feature_access.activated_at + 30.days
     @cta_url = zetaplus_url
 

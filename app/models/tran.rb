@@ -341,7 +341,7 @@ class Tran < ApplicationRecord
       'unknown'
     elsif transfer&.from_bill_payment?
       BILLPAY_TYPE
-    elsif transfer&.from_payday_instance?
+    elsif transfer&.from_automation_instance?
       PAYDAY_TYPE
     elsif transfer_id
       TRANSFER_TYPE
@@ -381,7 +381,7 @@ class Tran < ApplicationRecord
   end
 
   def is_zeta_ownership?
-    interest || zeta_ownership || transfer&.from_payday_instance? ||
+    interest || zeta_ownership || transfer&.from_automation_instance? ||
       transfer&.source&.is_a?(BillPayment) || false
   end
 

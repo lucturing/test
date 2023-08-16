@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Mutations::CreatePaycheckRule do
   let(:user) { create :user }
   let!(:account) { create :account, :with_limits, owners: [user] }
-  let(:paycheck) { create(:paycheck, account: account) }
+  let(:automation) { create(:automation, account: account) }
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let(:goal) { create(:goal, account: account) }
   let(:disbursements) do
@@ -20,7 +20,10 @@ describe Mutations::CreatePaycheckRule do
   describe '#resolve' do
     it 'creates the paycheck rule' do
       result =
-        subject.resolve(paycheck_id: paycheck.id, disbursements: disbursements)
+        subject.resolve(
+          paycheck_id: automation.id,
+          disbursements: disbursements
+        )
       expect(result.errors).to eq []
       expect(
         result
@@ -39,7 +42,7 @@ describe Mutations::CreatePaycheckRule do
     it 'returns errors if the creator has them' do
       result =
         subject.resolve(
-          paycheck_id: paycheck.id,
+          paycheck_id: automation.id,
           disbursements: [
             {
               to_id: cp.id,
@@ -53,7 +56,7 @@ describe Mutations::CreatePaycheckRule do
           {
             path: %w[attributes amountInCents],
             message:
-              'Sorry, this is over your paycheck automation transfer limit of $10,000.00.'
+              'Sorry, this is over your automation transfer limit of $10,000.00.'
           }
         ]
       )
@@ -85,7 +88,7 @@ describe Mutations::CreatePaycheckRule do
         query_string,
         variables: {
           input: {
-            paycheck_id: paycheck.id,
+            paycheck_id: automation.id,
             disbursements: disbursements
           }
         },

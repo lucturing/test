@@ -45,7 +45,7 @@ class RecurringItemStream < ApplicationRecord
   has_one :prediction_item, as: :source
   has_many :possible_trans, through: :prediction_item
   has_many :trans
-  has_many :paychecks
+  has_many :automations
   validates_presence_of :source_id, :source_type, :merchant_name, :description
 
   scope :not_archived, -> { where(archived_at: nil) }

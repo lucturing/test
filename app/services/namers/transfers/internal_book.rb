@@ -4,7 +4,7 @@ module Namers
       include ApplicationHelper
 
       def name
-        if transfer.source.is_a?(PaydayInstance) &&
+        if transfer.source.is_a?(AutomationInstance) &&
              transfer.source.automation_disbursements.count > 1
           "moved #{cents_to_dollars_string amount_in_cents} to multiple locations"
         else

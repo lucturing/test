@@ -42,7 +42,7 @@ describe Mutations::CreatePaycheckWithRule do
 
     context 'replacing an existing paycheck' do
       let!(:existing_paycheck) do
-        create(:paycheck, account: account, name: 'Old Paycheck')
+        create(:automation, account: account, name: 'Old Paycheck')
       end
 
       it 'creates a new paycheck and deletes the old one' do
@@ -105,8 +105,8 @@ describe Mutations::CreatePaycheckWithRule do
           'dayTwo' => nil,
           'paycheckRules' => [
             {
-              'id' => PaycheckRule.last.id.to_s,
-              'paycheckCycle' => PaycheckRule::DEFAULT_PAYCHECK_CYCLE,
+              'id' => AutomationRule.last.id.to_s,
+              'paycheckCycle' => AutomationRule::DEFAULT_AUTOMATION_CYCLE,
               'disbursements' => [
                 {
                   'toId' => goal.id.to_s,

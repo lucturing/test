@@ -87,15 +87,15 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'payday_failed'
-        AutomationPlusMailer.payday_automation_failed(
+        AutomationPlusMailer.automation_instance_failed(
           user:
             OpenStruct.new(first_name: 'Noodle', email: 'noodle@askzeta.com'),
-          payday_instance:
+          automation_instance:
             OpenStruct.new(
               id: 1,
               process_on: Date.current,
               amount_in_cents: 1250_00,
-              paycheck:
+              automation:
                 OpenStruct.new(
                   recurring_item_stream:
                     OpenStruct.new(merchant_name: 'WALM PPD'),
@@ -108,20 +108,20 @@ class Admin::MailController < AdminController
                   Tran.none
                 end,
               transaction_detection_range:
-                PaydayInstance.new(process_on: Date.today)
+                AutomationInstance.new(process_on: Date.today)
                   .transaction_detection_range
             )
         )
       elsif params[:t] == 'payday_delayed'
-        AutomationPlusMailer.payday_automation_delayed(
+        AutomationPlusMailer.automation_instance_delayed(
           user:
             OpenStruct.new(first_name: 'Noodle', email: 'noodle@askzeta.com'),
-          payday_instance:
+          automation_instance:
             OpenStruct.new(
               id: 1,
               process_on: Date.current,
               amount_in_cents: 1250_00,
-              paycheck:
+              automation:
                 OpenStruct.new(
                   recurring_item_stream:
                     OpenStruct.new(merchant_name: 'WALM PPD'),
@@ -134,7 +134,7 @@ class Admin::MailController < AdminController
                   Tran.none
                 end,
               transaction_detection_range:
-                PaydayInstance.new(process_on: Date.today)
+                AutomationInstance.new(process_on: Date.today)
                   .transaction_detection_range
             )
         )
@@ -150,19 +150,19 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'payday_succeeded'
-        AutomationPlusMailer.payday_automation_succeeded(
+        AutomationPlusMailer.automation_instance_succeeded(
           user:
             OpenStruct.new(first_name: 'Noodle', email: 'noodle@askzeta.com'),
-          payday_instance:
+          automation_instance:
             OpenStruct.new(
               id: 1,
               process_on: Date.current,
               amount_in_cents: 1250_00,
-              paycheck:
+              automation:
                 OpenStruct.new(
                   recurring_item_stream:
                     OpenStruct.new(merchant_name: 'WALM PPD'),
-                  name: "Marcia's Paycheck",
+                  name: "Marcia's automation",
                   amount_in_cents: 1250_00
                 )
             ),

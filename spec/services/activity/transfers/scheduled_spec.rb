@@ -98,11 +98,11 @@ RSpec.describe Activity::Transfers::Scheduled do
       end
       let!(:payday) do
         create(
-          :payday_instance,
-          paycheck_rule:
+          :automation_instance,
+          automation_rule:
             create(
-              :paycheck_rule,
-              paycheck: create(:paycheck, creator: partner)
+              :automation_rule,
+              automation: create(:automation, creator: partner)
             )
         )
       end
