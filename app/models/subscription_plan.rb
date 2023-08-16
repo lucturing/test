@@ -25,8 +25,12 @@
 #  index_subscription_plans_on_ui_exposed           (ui_exposed)
 #
 class SubscriptionPlan < ApplicationRecord
+  TIER_TWO_MONTHLY_KEY = 'tier_2_monthly'
+  TIER_TWO_YEARLY_KEY = 'tier_2_monthly'
+  scope :active, -> { where(active: true) }
+
   def self.default_plan
-    find_by(code: 'tier_2_monthly')
+    find_by(code: TIER_TWO_MONTHLY_KEY)
   end
 
   def calc_billing_start_date(base)
