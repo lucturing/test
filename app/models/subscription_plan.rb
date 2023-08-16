@@ -26,7 +26,7 @@
 #
 class SubscriptionPlan < ApplicationRecord
   TIER_TWO_MONTHLY_KEY = 'tier_2_monthly'
-  TIER_TWO_YEARLY_KEY = 'tier_2_monthly'
+  TIER_TWO_YEARLY_KEY = 'tier_2_yearly'
   scope :active, -> { where(active: true) }
 
   def self.default_plan
