@@ -818,6 +818,20 @@ class Account < ApplicationRecord
       trans.real.credit.not_microdeposit.order(:bank_timestamp).first
   end
 
+  def default_virtual_card_product
+    CardProduct.default_virtual(
+      bank_client: bank_client,
+      account_type: account_type
+    )
+  end
+
+  def default_physical_card_product
+    CardProduct.default_physical(
+      bank_client: bank_client,
+      account_type: account_type
+    )
+  end
+
   def update_virtual_card_initial_limits
     eligible_cards =
       cards.virtual.where(

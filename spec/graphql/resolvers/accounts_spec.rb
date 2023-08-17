@@ -4,6 +4,10 @@ include GraphQL::TestHelpers
 describe Resolvers::Accounts do
   let!(:account) { create(:account, mask: 123) }
   let!(:user) { account.users.first }
+  let!(:default_card_product) { create(:card_product, primary_color: 'FFFFFF') }
+  let!(:default_virtual_card_product) do
+    create(:card_product, modality: 'virtual', primary_color: '000000')
+  end
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -77,6 +81,12 @@ describe Resolvers::Accounts do
               amountInCents
               period
             }
+            defaultPhysicalCardProduct {
+              primaryColor
+            }
+            defaultVirtualCardProduct {
+              primaryColor
+            }
           }
         }
       GRAPHQL
@@ -141,7 +151,13 @@ describe Resolvers::Accounts do
                       'amountInCents' => limit.amount_in_cents,
                       'period' => limit.period
                     }
-                  end
+                  end,
+              'defaultPhysicalCardProduct' => {
+                'primaryColor' => default_card_product.primary_color
+              },
+              'defaultVirtualCardProduct' => {
+                'primaryColor' => default_virtual_card_product.primary_color
+              }
             }
           ]
         )
