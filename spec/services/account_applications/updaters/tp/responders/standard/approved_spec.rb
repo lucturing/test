@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe AccountApplications::Updaters::Tp::Responders::Approved,
+RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved,
                :include_vault_client do
   let!(:bank) { create(:bank) }
   let(:aa) do

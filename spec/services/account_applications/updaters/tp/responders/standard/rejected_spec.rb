@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe AccountApplications::Updaters::Tp::Responders::Rejected do
+RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Rejected do
   let(:aa) { create(:account_application, :individual, tp_id: 'tp123') }
   let(:pa) { aa.person_applications.last }
   let(:data) { OpenStruct.new(account_id: 'acc_123', status: 'rejected') }

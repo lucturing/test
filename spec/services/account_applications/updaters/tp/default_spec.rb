@@ -38,13 +38,13 @@ RSpec.describe AccountApplications::Updaters::Tp::Default do
           .at_least(1)
           .times.and_return OpenStruct.new('success?' => true, :data => data)
         responder =
-          AccountApplications::Updaters::Tp::Responders::Approved.new(
+          AccountApplications::Updaters::Tp::Responders::Standard::Approved.new(
             account_application: aa,
             data: data
           )
         expect(responder).to receive(:process).and_return true
         expect(
-          AccountApplications::Updaters::Tp::Responders::Approved
+          AccountApplications::Updaters::Tp::Responders::Standard::Approved
         ).to receive(:new).with(
           account_application: aa,
           data: data
@@ -58,13 +58,13 @@ RSpec.describe AccountApplications::Updaters::Tp::Default do
           .at_least(1)
           .times.and_return OpenStruct.new('success?' => true, :data => data)
         responder =
-          AccountApplications::Updaters::Tp::Responders::Rejected.new(
+          AccountApplications::Updaters::Tp::Responders::Standard::Rejected.new(
             account_application: aa,
             data: data
           )
         expect(responder).to receive(:process).and_return true
         expect(
-          AccountApplications::Updaters::Tp::Responders::Rejected
+          AccountApplications::Updaters::Tp::Responders::Standard::Rejected
         ).to receive(:new).with(
           account_application: aa,
           data: data
@@ -78,13 +78,11 @@ RSpec.describe AccountApplications::Updaters::Tp::Default do
           .at_least(1)
           .times.and_return OpenStruct.new('success?' => true, :data => data)
         responder =
-          AccountApplications::Updaters::Tp::Responders::ManualReview.new(
-            account_application: aa,
-            data: data
-          )
+          AccountApplications::Updaters::Tp::Responders::Standard::ManualReview
+            .new(account_application: aa, data: data)
         expect(responder).to receive(:process).and_return true
         expect(
-          AccountApplications::Updaters::Tp::Responders::ManualReview
+          AccountApplications::Updaters::Tp::Responders::Standard::ManualReview
         ).to receive(:new).with(
           account_application: aa,
           data: data

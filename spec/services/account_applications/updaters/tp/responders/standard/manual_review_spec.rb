@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe AccountApplications::Updaters::Tp::Responders::ManualReview,
+RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::ManualReview,
                :include_vault_client do
   let(:aa) { create(:account_application, :individual, tp_id: 'tp123') }
   let(:pa) { aa.person_applications.last }
