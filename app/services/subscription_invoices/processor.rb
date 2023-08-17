@@ -9,13 +9,13 @@ module SubscriptionInvoices
     def process
       return if invoice.completed? || invoice.canceled?
 
-      if invoice.account.last_available_balance < invoice.amount_in_cents
-        mark_billing_failed
+      if invoice.amount_in_cents.zero?
+        mark_billing_complete
         return
       end
 
-      if invoice.amount_in_cents.zero?
-        mark_billing_complete
+      if invoice.account.last_available_balance < invoice.amount_in_cents
+        mark_billing_failed(error: 'insufficient funds')
         return
       end
 
@@ -50,7 +50,7 @@ module SubscriptionInvoices
       )
     end
 
-    def mark_billing_failed
+    def mark_billing_failed(error: nil)
       ErrorLog.create(
         location: "#{self.class.name}#process",
         message: 'Subscription failed to charge fee',
@@ -58,7 +58,10 @@ module SubscriptionInvoices
         source: invoice,
         escalation: ErrorLog::SRE_ESCALATION
       )
-      invoice.update(status: SubscriptionInvoice::BILLING_ERROR_KEY)
+      invoice.update(
+        status: SubscriptionInvoice::BILLING_ERROR_KEY,
+        error_message: error
+      )
     end
   end
 end

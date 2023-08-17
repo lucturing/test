@@ -8,6 +8,7 @@
 #  billing_canceled_at        :datetime
 #  billing_completed_at       :datetime
 #  date_of_billing            :date
+#  error_message              :string
 #  refund_reason              :string
 #  refunded_at                :datetime
 #  status                     :string

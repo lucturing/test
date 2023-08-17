@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_08_11_145037) do
+ActiveRecord::Schema[7.0].define(version: 2023_08_17_135659) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2490,6 +2490,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_11_145037) do
     t.string "refund_reason"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "error_message"
     t.index ["account_id"], name: "index_subscription_invoices_on_account_id"
     t.index ["date_of_billing"], name: "index_subscription_invoices_on_date_of_billing"
     t.index ["status"], name: "index_subscription_invoices_on_status"
