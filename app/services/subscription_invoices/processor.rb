@@ -58,7 +58,7 @@ module SubscriptionInvoices
         source: invoice,
         escalation: ErrorLog::SRE_ESCALATION
       )
-      invoice.update(billing_status: SubscriptionInvoice::BILLING_ERROR_KEY)
+      invoice.update(status: SubscriptionInvoice::BILLING_ERROR_KEY)
     end
   end
 end
