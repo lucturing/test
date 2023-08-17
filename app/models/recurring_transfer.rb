@@ -41,6 +41,7 @@ class RecurringTransfer < ApplicationRecord
   belongs_to :creator, class_name: 'User', optional: true
 
   has_many :transfers
+  has_many :trans, through: :transfers
 
   validates_presence_of :frequency, :creator_id
 

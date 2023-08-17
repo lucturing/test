@@ -121,6 +121,16 @@ FactoryBot.define do
       pending { true }
     end
 
+    trait :mrdc do
+      check_deposit do
+        create(
+          :check_deposit,
+          account: account,
+          creator: account.users.first || create(:user)
+        )
+      end
+    end
+
     trait :pending_card do
       pending { true }
       hold_released_at { nil }
