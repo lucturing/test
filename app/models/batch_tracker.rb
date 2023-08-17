@@ -22,7 +22,7 @@
 class BatchTracker < ApplicationRecord
   SAMEDAY_TRANSFER_KEY = 'sameday_transfers'
   STANDARD_TRANSFER_KEY = 'standard_transfers'
-  BATCH_TYPES = [STANDARD_TRANSFER_KEY, STANDARD_TRANSFER_KEY]
+  BATCH_TYPES = [SAMEDAY_TRANSFER_KEY, STANDARD_TRANSFER_KEY]
   GLOBAL_BATCH_KEY = 'global'
 
   belongs_to :account, optional: true
