@@ -85,10 +85,13 @@ class Types::QueryType < Types::BaseObject
 
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
   field :paycheck_suggestions,
-        resolver: Resolvers::PaycheckSuggestions,
+        resolver: Resolvers::RecurringDepositSuggestions,
         null: true
   field :payment_completion_estimate,
         resolver: Resolvers::PaymentCompletionEstimate,
+        null: true
+  field :recurring_deposit_suggestions,
+        resolver: Resolvers::RecurringDepositSuggestions,
         null: true
   field :recurring_schedule, resolver: Resolvers::RecurringSchedule, null: true
   field :recommendations, resolver: Resolvers::Recommendations, null: true

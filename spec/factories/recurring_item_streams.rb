@@ -65,5 +65,21 @@ FactoryBot.define do
       end
       transaction_ids { trans.pluck(:id) }
     end
+
+    trait :automation do
+      # TODO: Recurring deposit??
+      flow { 'paycheck' }
+      trans do
+        create_list(
+          :tran,
+          2,
+          account: source,
+          direct_deposit: true,
+          amount_in_cents: 50_000,
+          name: 'Gusto Payroll'
+        )
+      end
+      transaction_ids { trans.pluck(:id) }
+    end
   end
 end

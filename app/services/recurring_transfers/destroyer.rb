@@ -12,7 +12,17 @@ module RecurringTransfers
     def process
       rt.update(deleted_at: Time.current, deleted_by_id: user&.id)
       rt.transfers.unprocessed.map(&:destroy)
+      deactivate_automations
       true
+    end
+
+    def deactivate_automations
+      Automation
+        .where(source: rt)
+        .find_each do |automation|
+          Automations::Destroyer.new(automation: automation, editor: user)
+            .process
+        end
     end
 
     def should_cancel_from_failures?

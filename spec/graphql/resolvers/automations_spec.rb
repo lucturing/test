@@ -21,6 +21,25 @@ describe Resolvers::Automations do
     let(:query_string) { <<-GRAPHQL }
       query automations($accountIds: [ID!]!) {
         automations(accountIds: $accountIds) {
+          automations {
+            id
+            amountInCents
+            dayOne
+            dayTwo
+            frequency
+            active
+            name
+            startsOn
+            accountId
+            creatorId
+            ownerId
+            recurringItemStreamId
+            nextPredictedDate
+            automationRules {
+              id
+            }
+          }
+            
           paychecks {
             id
             amountInCents
@@ -54,9 +73,9 @@ describe Resolvers::Automations do
     end
     it 'should return the expected response' do
       puts response.errors unless response.errors.blank?
-      expect(response.data['automations']['paychecks']).to(
+      expect(response.data['automations']).to(
         eq(
-          [
+          'paychecks' => [
             {
               'id' => automation.id.to_s,
               'amountInCents' => automation.amount_in_cents,
@@ -75,7 +94,29 @@ describe Resolvers::Automations do
               'automationRules' =>
                 automation.automation_rules.map { |pr| { 'id' => pr.id.to_s } }
             }
-          ]
+          ],
+          'automations' => [
+            {
+              'id' => automation.id.to_s,
+              'amountInCents' => automation.amount_in_cents,
+              'dayOne' => automation.day_one,
+              'dayTwo' => automation.day_two,
+              'frequency' => automation.frequency,
+              'active' => automation.active?,
+              'name' => automation.name,
+              'startsOn' => automation.starts_on.iso8601,
+              'accountId' => automation.account_id.to_s.presence,
+              'creatorId' => automation.creator_id.to_s.presence,
+              'ownerId' => automation.owner_id.to_s.presence,
+              'recurringItemStreamId' =>
+                automation.recurring_item_stream_id.to_s.presence,
+              'nextPredictedDate' => automation.next_predicted_date.iso8601,
+              'automationRules' =>
+                automation.automation_rules.map { |pr| { 'id' => pr.id.to_s } }
+            }
+          ],
+          'smartBills' => [],
+          'errors' => []
         )
       )
     end

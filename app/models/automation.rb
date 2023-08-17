@@ -46,6 +46,7 @@ class Automation < ApplicationRecord
   belongs_to :owner, class_name: 'User', optional: true
   belongs_to :deleter, polymorphic: true, optional: true
   belongs_to :recurring_item_stream, optional: true
+  belongs_to :source, polymorphic: true, optional: true
 
   has_many :automation_rules, dependent: :destroy
   has_many :automation_instances, dependent: :destroy
@@ -54,6 +55,7 @@ class Automation < ApplicationRecord
   scope :deleted, -> { where.not(deleted_at: nil) }
   scope :active, -> { where.not(activated_at: nil) }
   scope :paychecks, -> { where(type: Paycheck.name) }
+  scope :recurring_deposits, -> { where(type: RecurringDeposit.name) }
 
   after_save :handle_automation_instances,
              if: :should_update_automation_instances?

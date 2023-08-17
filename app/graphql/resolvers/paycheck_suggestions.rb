@@ -2,7 +2,7 @@ module Resolvers
   class PaycheckSuggestions < BaseResolver
     argument :team_id, ID, required: false
 
-    type [Types::PaycheckSuggestionType], null: true
+    type [Types::RecurringDepositSuggestionType], null: true
 
     def resolve(team_id: nil)
       return [] unless current_user

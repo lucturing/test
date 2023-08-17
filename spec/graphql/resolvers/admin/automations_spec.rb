@@ -36,8 +36,8 @@ describe Resolvers::Admin::Automations do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-      query adminPaychecks($accountId: ID!) {
-        adminPaychecks(accountId: $accountId) {
+      query adminAutomations($accountId: ID!) {
+        adminAutomations(accountId: $accountId) {
           id
           amountInCents
           dayOne
@@ -49,7 +49,10 @@ describe Resolvers::Admin::Automations do
           creatorId
           ownerId
           recurringItemStreamId
-          paycheckRules {
+          automationType
+          sourceId
+          sourceType
+          automationRules {
             id
             paycheckCycle
             disbursements {
@@ -68,7 +71,7 @@ describe Resolvers::Admin::Automations do
     it 'should return the expected response' do
       puts response.errors unless response.errors.blank?
 
-      expect(response.data['adminPaychecks']).to(
+      expect(response.data['adminAutomations']).to(
         eq(
           [
             {
@@ -83,7 +86,10 @@ describe Resolvers::Admin::Automations do
               'creatorId' => account.users.first.id.to_s,
               'ownerId' => nil,
               'recurringItemStreamId' => nil,
-              'paycheckRules' => [
+              'automationType' => 'Paycheck',
+              'sourceId' => nil,
+              'sourceType' => nil,
+              'automationRules' => [
                 {
                   'disbursements' => [
                     {

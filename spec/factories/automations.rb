@@ -51,6 +51,7 @@ FactoryBot.define do
     type { 'Paycheck' }
     starts_on { Date.today }
     account { create(:account) }
+    creator { account.users.first }
 
     after(:build) { |a, e| a.creator = a.creator || a.account.users.first }
     trait :with_rules do
@@ -63,6 +64,24 @@ FactoryBot.define do
 
     trait :with_stream do
       recurring_item_stream { create(:recurring_item_stream) }
+    end
+
+    trait :with_tran do
+      type { 'RecurringDeposit' }
+      name { 'Some random TX' }
+      source do
+        create(
+          :tran,
+          account: account,
+          amount_in_cents: amount_in_cents,
+          name: name
+        )
+      end
+    end
+
+    trait :with_recurring_transfer do
+      type { 'RecurringDeposit' }
+      source { create(:recurring_transfer, account: account, creator: creator) }
     end
   end
 end
