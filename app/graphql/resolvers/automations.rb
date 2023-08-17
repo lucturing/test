@@ -26,6 +26,12 @@ module Resolvers
               .not_deleted
               .where(account_id: account_ids)
               .to_a,
+          automations:
+            current_user
+              .automations
+              .not_deleted
+              .where(account_id: account_ids)
+              .to_a,
           smart_bills:
             ::Bills::FindByAccountIds.new(
               user: current_user,

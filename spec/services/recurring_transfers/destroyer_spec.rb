@@ -34,6 +34,15 @@ RSpec.describe RecurringTransfers::Destroyer do
       subject.process
       expect(Transfer.find_by(id: xfer.id)).to eq nil
     end
+
+    context 'when used as the source for an automation' do
+      let!(:automation) { create(:automation, source: rt) }
+
+      it 'deletes the automation' do
+        expect { subject.process }.to change { automation.reload.deleted_at }
+          .from(nil)
+      end
+    end
   end
 
   describe '#should_cancel_from_failures?' do

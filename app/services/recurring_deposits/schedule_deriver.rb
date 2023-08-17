@@ -18,8 +18,8 @@ module RecurringDeposits
     end
 
     def frequency
-      return ONETIME if dates.count < 2
-      return IRREGULAR if date_distances.count < 2
+      return ONETIME if dates.count < 1
+
       return DAILY if daily?
       return WEEKLY if weekly?
       return SEMI_MONTHLY if twice_a_month?
@@ -41,7 +41,7 @@ module RecurringDeposits
             month_one: months.first,
             month_two: months.second,
             frequency: frequency,
-            starts_on: Date.current
+            starts_on: starts_on.to_date
           )
       )
     end
@@ -82,7 +82,7 @@ module RecurringDeposits
     end
 
     def daily?
-      date_distances.count > 4 &&
+      date_distances.count >= 4 &&
         date_distances.all? { |distance| distance.between?(0, 4) }
     end
 
@@ -95,7 +95,7 @@ module RecurringDeposits
     end
 
     def biweekly?
-      date_distances.all? { |distance| distance.between?(13, 15) }
+      date_distances.all? { |distance| distance.between?(13, 17) }
     end
 
     def quarterly?

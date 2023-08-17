@@ -42,6 +42,7 @@ module AutomationInstances
     private
 
     def matching_item_streams
+      # If the tx has a recurring item stream, we can just use that.
       if tx.recurring_item_stream
         RecurringItemStream.where(id: tx.recurring_item_stream.id)
       else
@@ -55,9 +56,45 @@ module AutomationInstances
       end
     end
 
+    def matching_tran_automations
+      # For automations that were created from a transaction, we need
+      # to check for TXes that have the same name as the automation.
+      @matching_tran_automations ||=
+        ::RecurringDeposit
+          .from_transaction
+          .joins(:tran)
+          .where(
+            'lower(trans.name) = ? OR lower(trans.processed_name) = ?',
+            tx.name.downcase,
+            tx.processed_name&.downcase
+          )
+    end
+
+    def matching_recurring_transfers
+      # For automations that were created from a recurring transfer, we need
+      # to check for TXes that have a transfer that belongs to the RT.
+      @matching_recurring_transfers ||=
+        if tx.transfer&.recurring_transfer
+          ::RecurringDeposit
+            .from_recurring_transfer
+            .joins(recurring_transfer: :transfers)
+            .where(recurring_transfer: { transfers: tx.transfer })
+        else
+          ::RecurringDeposit.none
+        end
+    end
+
     def matching_automations
+      # For recurring deposit automation instances, we need to check for
+      # transactions without a transfer that match up with the name
+      # of the transaction that was used to create the automation.
       @matching_automations ||=
-        Automation.where(recurring_item_stream: matching_item_streams).active
+        Automation
+          .where(recurring_item_stream: matching_item_streams)
+          .or(Automation.where(id: matching_tran_automations.select(:id)))
+          .or(Automation.where(id: matching_recurring_transfers.select(:id)))
+          .active
+          .not_deleted
     end
   end
 end

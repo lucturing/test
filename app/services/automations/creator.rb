@@ -61,7 +61,7 @@ module Automations
           )
         end
       end
-      recurring_item_stream.promote!(result: automation, promoter: creator)
+      recurring_item_stream&.promote!(result: automation, promoter: creator)
 
       automation.persisted?
     end
@@ -78,9 +78,11 @@ module Automations
     def automation
       @automation ||=
         Automation.new(
+          type: type,
           creator: creator,
           account: account,
           activated_at: data.active ? Time.current : nil,
+          source: source,
           recurring_item_stream: recurring_item_stream,
           name: data.name,
           amount_in_cents: data.amount_in_cents,
@@ -97,7 +99,37 @@ module Automations
       @account ||= creator.accounts.open.find_by(id: data.account_id)
     end
 
+    def type
+      return data.automation_type if data.automation_type.present?
+
+      case data.source_type
+      when 'RecurringTransfer', 'Tran'
+        RecurringDeposit.name
+      else
+        Paycheck.name
+      end
+    end
+
+    def source
+      @source ||=
+        case data.source_type
+        when 'RecurringTransfer'
+          RecurringTransfer.find_by(id: data.source_id)
+        when 'Tran'
+          Tran.find_by(id: data.source_id)
+        when 'RecurringItemStream'
+          RecurringItemStream.find_by(id: data.source_id)
+        else
+          if data.recurring_stream_id
+            RecurringItemStream.find_by(id: data.recurring_stream_id)
+          end
+        end
+    end
+
     def recurring_item_stream
+      # Only retain this for backwards compatibility
+      return if data.source_type.in? %w[RecurringTransfer Tran]
+
       return @recurring_item_stream if @recurring_item_stream
       if data.recurring_stream_id
         @recurring_item_stream =

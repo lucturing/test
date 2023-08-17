@@ -59,6 +59,18 @@ module Mutations
              [Types::Input::DisbursementInputType],
              required: false,
              description: 'A collection of any disbursements for the rule'
+    argument :automation_type,
+             Types::Enum::AutomationTypeType,
+             required: false,
+             description: 'The type of automation'
+    argument :source_type,
+             Types::Enum::AutomationSourceType,
+             required: false,
+             description: 'The type of source for this automation'
+    argument :source_id,
+             ID,
+             required: false,
+             description: 'The ID of the source for this automation'
 
     field :paycheck,
           Types::AutomationType,
@@ -77,6 +89,7 @@ module Mutations
           )
         )
       end
+
       # only use automation_id_to_replace now.
       creator_args = args.dup
       if creator_args[:paycheck_id_to_replace].present? &&

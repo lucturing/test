@@ -23,6 +23,7 @@ module Types
     field :name, String, null: true
     field :next_predicted_date, GraphQL::Types::ISO8601Date, null: true
     field :starts_on, GraphQL::Types::ISO8601Date, null: true
+    field :automation_type, String, null: true, method: :type
     field :owner_id, ID, null: true
     field :owner_name, String, null: true
     def owner_name
@@ -44,5 +45,7 @@ module Types
           description: 'DEPRECATED'
 
     field :recurring_item_stream_id, ID, null: true
+    field :source_id, ID, null: true
+    field :source_type, String, null: true
   end
 end

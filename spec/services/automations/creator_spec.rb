@@ -24,84 +24,73 @@ RSpec.describe Automations::Creator do
   subject { described_class.new(data: data, creator: user) }
 
   describe 'process' do
-    let(:data) do
-      {
-        name: 'My Paycheck',
-        amount_in_cents: 1000_00,
-        frequency: 'semi_monthly',
-        starts_on: Date.today,
-        owner_id: user.id,
-        day_one: 1,
-        day_two: 15,
-        account_id: account.id,
-        recurring_stream_id: stream.id
-      }
-    end
-
-    context 'for valid params' do
-      it 'creates an automation' do
-        expect { subject.process }.to change(Paycheck, :count).by(1)
-        expect(subject.automation).to have_attributes(
-          data.except(:recurring_stream_id)
-        )
-        expect(subject.automation.recurring_item_stream).to eq(stream)
-      end
-
-      it 'promotes the recurring stream' do
-        expect(stream.prediction_item.possible_trans.not_expired.count).to eq(1)
-        expect { subject.process }.to change { stream.reload.promoted_at? }
-          .from(false)
-          .to(true)
-        expect(stream.prediction_item.possible_trans.not_expired.count).to eq(0)
-      end
-    end
-
-    context 'with an already-promoted stream' do
-      before do
-        stream.promote!(
-          result: create(:automation, creator: user),
-          promoter: user
+    context 'from a transaction source' do
+      let(:source) do
+        create(
+          :tran,
+          account: account,
+          name: 'Cats r Cool',
+          amount_in_cents: 50_00,
+          occurred_at: Date.today
         )
       end
-
-      it 'does not promote the stream' do
-        expect { subject.process }.not_to change { stream.reload.promoted_at? }
-        expect(subject.errors).to include(
-          field: 'recurring_stream_id',
-          error:
-            "#{user.first_name} already automated this vendor. Select a different vendor to continue."
-        )
-      end
-    end
-
-    context 'with no recurring stream provided' do
       let(:data) do
         {
-          name: 'My Paycheck',
-          amount_in_cents: 1000_00,
-          frequency: 'semi_monthly',
+          name: 'Cats r Cool',
+          amount_in_cents: 50_00,
+          frequency: 'weekly',
           starts_on: Date.today,
+          day_one: Date.today.wday,
           owner_id: user.id,
-          day_one: 1,
-          day_two: 15,
-          account_id: account.id
+          account_id: account.id,
+          source_type: 'Tran',
+          source_id: source.id
         }
       end
-      it 'creates a paycheck with a new stream' do
-        expect { subject.process }.to change(RecurringItemStream, :count).by(1)
-        expect(subject.automation.recurring_item_stream).to be_present
+
+      it 'creates an automation' do
+        expect { subject.process }.to change(Automation, :count).by(1)
+        expect(subject.automation).to have_attributes(data)
+        expect(subject.automation.type).to eq(RecurringDeposit.name)
       end
     end
 
-    context 'replacing an existing paycheck' do
-      let!(:existing_paycheck) do
+    context 'from a recurring transfer source' do
+      let(:source) do
         create(
-          :automation,
+          :recurring_transfer,
           account: account,
-          name: 'Old Paycheck',
-          recurring_item_stream: stream
+          to: account,
+          from: create(:counterparty, :ach, name: 'Babbages Cabbages'),
+          frequency: 'monthly',
+          day_one: 1,
+          month_one: 1,
+          amount_in_cents: 54_00,
+          creator: user
         )
       end
+      let(:data) do
+        {
+          name: 'Babbages Cabbages',
+          amount_in_cents: 54_00,
+          frequency: 'monthly',
+          starts_on: Date.today,
+          day_one: 1,
+          owner_id: user.id,
+          account_id: account.id,
+          source_type: 'RecurringTransfer',
+          source_id: source.id
+        }
+      end
+
+      it 'creates an automation' do
+        expect { subject.process }.to change(Automation, :count).by(1)
+        expect(subject.automation).to have_attributes(data)
+        expect(subject.automation.type).to eq(RecurringDeposit.name)
+      end
+    end
+
+    context 'for a paycheck (backwards compatibility)' do
       let(:data) do
         {
           name: 'My Paycheck',
@@ -112,18 +101,105 @@ RSpec.describe Automations::Creator do
           day_one: 1,
           day_two: 15,
           account_id: account.id,
-          automation_id_to_replace: existing_paycheck.id
+          recurring_stream_id: stream.id
         }
       end
 
-      it 'creates a new paycheck and deletes the old one' do
-        expect { subject.process }.to change(Paycheck, :count).by(1)
-        new_paycheck = subject.automation
-        expect(new_paycheck.name).to eq('My Paycheck')
-        expect(new_paycheck.deleted_at).to be_nil
-        expect(existing_paycheck.recurring_item_stream).to eq stream
+      context 'for valid params' do
+        it 'creates an automation' do
+          expect { subject.process }.to change(Paycheck, :count).by(1)
+          expect(subject.automation).to have_attributes(
+            data.except(:recurring_stream_id)
+          )
+          expect(subject.automation.recurring_item_stream).to eq(stream)
+        end
 
-        expect(existing_paycheck.reload.deleted_at).not_to be_nil
+        it 'promotes the recurring stream' do
+          expect(stream.prediction_item.possible_trans.not_expired.count).to eq(
+            1
+          )
+          expect { subject.process }.to change { stream.reload.promoted_at? }
+            .from(false)
+            .to(true)
+          expect(stream.prediction_item.possible_trans.not_expired.count).to eq(
+            0
+          )
+        end
+      end
+
+      context 'with an already-promoted stream' do
+        before do
+          stream.promote!(
+            result: create(:automation, creator: user),
+            promoter: user
+          )
+        end
+
+        it 'does not promote the stream' do
+          expect { subject.process }.not_to change {
+            stream.reload.promoted_at?
+          }
+          expect(subject.errors).to include(
+            field: 'recurring_stream_id',
+            error:
+              "#{user.first_name} already automated this vendor. Select a different vendor to continue."
+          )
+        end
+      end
+
+      context 'with no recurring stream provided' do
+        let(:data) do
+          {
+            name: 'My Paycheck',
+            amount_in_cents: 1000_00,
+            frequency: 'semi_monthly',
+            starts_on: Date.today,
+            owner_id: user.id,
+            day_one: 1,
+            day_two: 15,
+            account_id: account.id
+          }
+        end
+        it 'creates a paycheck with a new stream' do
+          expect { subject.process }.to change(RecurringItemStream, :count).by(
+            1
+          )
+          expect(subject.automation.recurring_item_stream).to be_present
+        end
+      end
+
+      context 'replacing an existing paycheck' do
+        let!(:existing_paycheck) do
+          create(
+            :automation,
+            account: account,
+            name: 'Old Paycheck',
+            recurring_item_stream: stream
+          )
+        end
+        let(:data) do
+          {
+            name: 'My Paycheck',
+            amount_in_cents: 1000_00,
+            frequency: 'semi_monthly',
+            starts_on: Date.today,
+            owner_id: user.id,
+            day_one: 1,
+            day_two: 15,
+            account_id: account.id,
+            automation_id_to_replace: existing_paycheck.id
+          }
+        end
+
+        it 'creates a new paycheck and deletes the old one' do
+          expect { subject.process }.to change(Paycheck, :count).by(1)
+          new_paycheck = subject.automation
+          expect(new_paycheck.name).to eq('My Paycheck')
+          expect(new_paycheck.deleted_at).to be_nil
+          expect(existing_paycheck.recurring_item_stream).to eq stream
+
+          expect(existing_paycheck.reload.deleted_at).not_to be_nil
+        end
       end
     end
   end

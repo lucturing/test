@@ -18,16 +18,26 @@ module RecurringDeposits
     def recurring_transfer_items
       account
         .recurring_transfers_to
-        .joins(transfers: :trans)
+        .where(provider: [Transfer::ACH_KEY, Transfer::BOOK_KEY])
         .active
+        .left_joins(transfers: :trans)
         .distinct
         .map do |recurring_transfer|
+          # Do not suggest if recurring transfer is already used for a recurring deposit
+          if RecurringDeposit
+               .active
+               .not_deleted
+               .from_recurring_transfer
+               .exists?(recurring_transfer: recurring_transfer)
+            next
+          end
           latest_tran =
             recurring_transfer.trans.where(account: account) # handle case where transfer is cross-team
-              .order(:bank_timestamp).last
+              .order(:occurred_at).last
 
           Presenters::Suggestion.new(
             latest_tran: latest_tran,
+            recurring_transfer: recurring_transfer,
             average_amount_in_cents: recurring_transfer.amount_in_cents,
             frequency: recurring_transfer.frequency,
             first_date:
@@ -36,12 +46,23 @@ module RecurringDeposits
             date_editable: false
           )
         end
+        .compact
     end
 
     def non_odfi_recurring_items
       base_trans
         .group_by(&:name)
         .map do |name, trans|
+          # Do not suggest if tx name is already used for a recurring tx deposit
+          if RecurringDeposit
+               .from_transaction
+               .not_deleted
+               .active
+               .joins(:tran)
+               .exists?(tran: { name: name })
+            next
+          end
+
           filtered =
             trans.filter do |tran|
               # If the transaction is not push-to-card, then it is not eligible (Likely a refund)
@@ -54,7 +75,7 @@ module RecurringDeposits
 
           deriver =
             RecurringDeposits::ScheduleDeriver.new(
-              dates: filtered.map(&:bank_timestamp)
+              dates: filtered.map(&:occurred_at)
             )
 
           # Exclude daily suggestions as they're bad automation targets
@@ -68,13 +89,16 @@ module RecurringDeposits
             next
           end
 
+          latest = filtered.sort_by(&:occurred_at).last
+
           Presenters::Suggestion.new(
-            latest_tran: filtered.sort_by(&:bank_timestamp).last,
+            latest_tran: latest,
             average_amount_in_cents:
               filtered.sum(&:amount_in_cents) / filtered.length,
             frequency: deriver.frequency,
-            first_date: filtered.sort_by(&:bank_timestamp).first.bank_timestamp,
-            next_predicted_date: deriver.schedule.date_after,
+            first_date: filtered.sort_by(&:occurred_at).first.occurred_at,
+            next_predicted_date:
+              deriver.schedule.date_after(date: latest.occurred_at),
             date_editable: true,
             tx_count: filtered.length
           )

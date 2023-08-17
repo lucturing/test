@@ -44,7 +44,19 @@ module Mutations
              ID,
              required: false,
              description:
-               'The ID recurring item stream that spawned this automation'
+               '[DEPRECATED] Use source_type & source_id. The ID of the recurring item stream that spawned this automation'
+    argument :automation_type,
+             Types::Enum::AutomationTypeType,
+             required: false,
+             description: 'The type of automation'
+    argument :source_type,
+             Types::Enum::AutomationSourceType,
+             required: false,
+             description: 'The type of source for this automation'
+    argument :source_id,
+             ID,
+             required: false,
+             description: 'The ID of the source for this automation'
 
     field :automation, Types::AutomationType, null: true
     field :errors, [Types::ErrorType], null: true
