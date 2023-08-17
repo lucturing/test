@@ -38,7 +38,8 @@ class SubscriptionInvoice < ApplicationRecord
     COMPLETED_KEY,
     CANCELED_KEY,
     REFUNDED_KEY,
-    PAST_DUE_KEY
+    PAST_DUE_KEY,
+    BILLING_ERROR_KEY
   ].freeze
 
   belongs_to :subscription
