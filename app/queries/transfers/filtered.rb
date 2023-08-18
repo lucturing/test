@@ -25,11 +25,13 @@ module Transfers
     end
 
     def unprocessed_future_xfers
-      Transfer.where(
-        account: account,
-        creator_id: user_ids,
-        status: %w[hold pending processing]
-      )
+      Transfer
+        .where(
+          account: account,
+          creator_id: user_ids,
+          status: %w[hold pending processing]
+        )
+        .where.not(limit_type: LimitRestriction::ZETA_PAY_KEY)
     end
 
     def completed_transfers
@@ -48,15 +50,24 @@ module Transfers
             )
             .where.not(transaction_appeared_at: nil)
         )
+        .or(
+          ::Transfer.where(
+            creator_id: user_ids,
+            account: account,
+            limit_type: LimitRestriction::ZETA_PAY_KEY
+          )
+        )
     end
 
     def pending_transfers
-      ::Transfer.where(
-        creator_id: user_ids,
-        account: account,
-        status: %w[sent],
-        transaction_appeared_at: nil
-      )
+      ::Transfer
+        .where(
+          creator_id: user_ids,
+          account: account,
+          status: %w[sent],
+          transaction_appeared_at: nil
+        )
+        .where.not(limit_type: LimitRestriction::ZETA_PAY_KEY)
     end
   end
 end

@@ -18,7 +18,15 @@ module RecurringDeposits
     def recurring_transfer_items
       account
         .recurring_transfers_to
-        .where(provider: [Transfer::ACH_KEY, Transfer::BOOK_KEY])
+        .where(
+          provider: [Transfer::ACH_KEY, Transfer::BOOK_KEY],
+          frequency: [
+            RecurringDeposits::ScheduleDeriver::WEEKLY,
+            RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
+            RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
+            RecurringDeposits::ScheduleDeriver::MONTHLY
+          ]
+        )
         .active
         .left_joins(transfers: :trans)
         .distinct

@@ -560,6 +560,92 @@ RSpec.describe Account, type: :model do
     end
   end
 
+  describe 'default card products' do
+    let!(:joint_virtual_card_product) do
+      create(
+        :card_product,
+        default: true,
+        modality: 'virtual',
+        eligible_joint: true,
+        eligible_individual: false
+      )
+    end
+
+    let!(:individual_virtual_card_product) do
+      create(
+        :card_product,
+        default: true,
+        modality: 'virtual',
+        eligible_individual: true,
+        eligible_joint: false
+      )
+    end
+
+    let!(:joint_physical_card_product) do
+      create(
+        :card_product,
+        default: true,
+        modality: 'physical',
+        eligible_joint: true,
+        eligible_individual: false
+      )
+    end
+
+    let!(:individual_physical_card_product) do
+      create(
+        :card_product,
+        default: true,
+        modality: 'physical',
+        eligible_individual: true,
+        eligible_joint: false
+      )
+    end
+
+    describe '#default_virtual_card_product' do
+      context 'for a joint account' do
+        let(:account) { create :account, :joint }
+
+        it 'returns the joint virtual card product' do
+          expect(account.default_virtual_card_product).to eq(
+            joint_virtual_card_product
+          )
+        end
+      end
+
+      context 'for a individual account' do
+        let(:account) { create :account, :individual }
+
+        it 'returns the individual virtual card product' do
+          expect(account.default_virtual_card_product.id).to eq(
+            individual_virtual_card_product.id
+          )
+        end
+      end
+    end
+
+    describe '#default_physical_card_product' do
+      context 'for a joint account' do
+        let(:account) { create :account, :joint }
+
+        it 'returns the joint physical card product' do
+          expect(account.default_physical_card_product.id).to eq(
+            joint_physical_card_product.id
+          )
+        end
+      end
+
+      context 'for a individual account' do
+        let(:account) { create :account, :individual }
+
+        it 'returns the individual physical card product' do
+          expect(account.default_physical_card_product.id).to eq(
+            individual_physical_card_product.id
+          )
+        end
+      end
+    end
+  end
+
   describe '#update_virtual_card_initial_limits' do
     it 'does nothing if the account has no virtual cards' do
       expect(account.update_virtual_card_initial_limits).to eq nil

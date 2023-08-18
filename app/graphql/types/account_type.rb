@@ -196,5 +196,15 @@ module Types
         .where(limit_type: LimitRestriction::ZETA_PAY_KEY)
         .order(:id)
     end
+
+    field :default_physical_card_product,
+          Types::CardProductType,
+          null: true,
+          description: 'The default physical card product for this account'
+
+    field :default_virtual_card_product,
+          Types::CardProductType,
+          null: true,
+          description: 'The default virtual card product for this account'
   end
 end
