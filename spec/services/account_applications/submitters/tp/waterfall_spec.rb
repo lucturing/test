@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe AccountApplications::Submitters::Tp::V2, :include_vault_client do
+RSpec.describe AccountApplications::Tp::Waterfall, :include_vault_client do
   let!(:user) { create :user }
   let!(:partner) { create :user }
   let!(:pa1) do
@@ -33,9 +33,6 @@ RSpec.describe AccountApplications::Submitters::Tp::V2, :include_vault_client do
           expect(PersonApplications::KycRunner).to receive(:new).with(
             person_application: pa1
           ).and_return r
-          expect_any_instance_of(AccountApplications::Decisioner).to receive(
-            :process
-          )
           subject.process
         end
 
@@ -47,9 +44,6 @@ RSpec.describe AccountApplications::Submitters::Tp::V2, :include_vault_client do
             .exactly(2)
             .times
             .and_call_original
-          expect_any_instance_of(AccountApplications::Decisioner).to receive(
-            :process
-          )
           subject.process
         end
       end
