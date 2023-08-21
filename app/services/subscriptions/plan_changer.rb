@@ -10,20 +10,29 @@ module Subscriptions
     end
 
     def process
+      old_plan = subscription.subscription_plan
       subscription.update(
         subscription_plan: new_plan,
         amount_in_cents: new_plan.amount_in_cents
       )
 
-      # TODO: Might need to delete existing invoices & recreate
-      # but this works for people who haven't paid yet
-      subscription
-        .subscription_invoices
-        .unprocessed
-        .where(status: SubscriptionInvoice::PENDING_KEY)
-        .each do |invoice|
-          invoice.update(amount_in_cents: new_plan.amount_in_cents)
-        end
+      if old_plan.frequency != new_plan.frequency
+        subscription.subscription_invoices.unprocessed.update_all(
+          billing_cancelation_reason: Subscription::SCHEDULE_CHANGE_CANCEL_CODE,
+          billing_canceled_at: Time.current,
+          status: Subscription::CANCELED_KEY
+        )
+      else
+        subscription
+          .subscription_invoices
+          .unprocessed
+          .where(status: SubscriptionInvoice::PENDING_KEY)
+          .each do |invoice|
+            invoice.update(amount_in_cents: new_plan.amount_in_cents)
+          end
+      end
+
+      subscription.create_subscription_invoices
     end
   end
 end

@@ -32,6 +32,7 @@ class Subscription < ApplicationRecord
   STATUSES = [ACTIVE_KEY, CANCELED_KEY].freeze
 
   GENERAL_CANCEL_CODE = 'general'
+  SCHEDULE_CHANGE_CANCEL_CODE = 'billing_schedule_change'
 
   belongs_to :canceler, polymorphic: true, optional: true
   belongs_to :billing_account, class_name: Account.name
