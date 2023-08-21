@@ -22,6 +22,19 @@ module ExternalAccounts
 
       return false unless data.present?
 
+      if account_data.balances.current.nil?
+        ErrorLog.create(
+          location: "#{self.class}#update",
+          message: 'Received nil current balance for external account',
+          data: {
+            external_account_id: obj.id,
+            plaid_response: data
+          },
+          source: obj
+        )
+
+        return false
+      end
       updated_balance_in_cents = account_data.balances.current * 100
       updated_last_statement_balance_in_cents =
         data.last_statement_balance.to_f * 100
