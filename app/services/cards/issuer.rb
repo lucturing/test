@@ -1,7 +1,11 @@
 module Cards
   class Issuer
     include ApplicationHelper
-    attr_reader :card_issue_record, :card, :response, :override_active_check
+    attr_reader :card_issue_record,
+                :card,
+                :response,
+                :override_active_check,
+                :errors
 
     delegate :user, :account, :card_product, to: :card_issue_record
     alias cir card_issue_record
@@ -9,6 +13,7 @@ module Cards
     def initialize(card_issue_record:, override_active_check: false)
       @card_issue_record = card_issue_record
       @override_active_check = override_active_check
+      @errors = []
     end
 
     def owner_id
@@ -90,6 +95,16 @@ module Cards
       elsif response.status == 202
         # issued, but idempotence triggered
         sync_cards
+      elsif response.status == 400
+        if response&.data&.error.to_s.downcase.include?(
+             'exceeds active card limit'
+           )
+          @errors << {
+            error:
+              'You have reached the maximum number of active cards for this account. Please contact Concierge.'
+          }
+        end
+        return false
       else
         unless ENV['SERVER_ENV'] == 'preprod'
           raise Treasury::Errors::CardIssueError.new(

@@ -35,20 +35,6 @@ describe Mutations::EditCard do
     end
 
     context 'with an authenticated user' do
-      it 'returns an error if the card is from miser' do
-        card.update(bank_client: 'miser')
-        expect(subject.resolve(id: card.id, pin: 1234)).to eq OpenStruct.new(
-             card: nil,
-             errors: [
-               {
-                 path: %w[attributes id],
-                 message:
-                   'That card cannot be edited this way. Please call the number on the back of the card.'
-               }
-             ]
-           )
-      end
-
       it 'updates the name' do
         expect(card.name).to eq nil
         subject.resolve(id: card.id, name: 'Test')
@@ -80,6 +66,53 @@ describe Mutations::EditCard do
                  }
                ]
              )
+        end
+      end
+
+      context 'when editing limits' do
+        context 'for a user without permission' do
+          it 'returns an error' do
+            expect(card.user.team_member?).to eq false
+            expect(
+              subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+            ).to eq OpenStruct.new(
+                 card: nil,
+                 errors: [
+                   {
+                     path: %w[attributes limitAmountInCents],
+                     message:
+                       "Sorry, you can't edit your card limits at this time."
+                   }
+                 ]
+               )
+          end
+        end
+
+        context 'for a user with permission' do
+          before do
+            user.update(email: user.email.split('@').first + '@askzeta.com')
+          end
+
+          it 'updates the limit amount' do
+            r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+            expect(r.card.id).to eq card.id
+            expect(r.errors).to eq []
+            expect(r.card.limit_restrictions.first.amount_in_cents).to eq 123_12
+          end
+
+          it 'returns an error if the limit is above the threshold' do
+            card.account.bank.update(standard_day_physical_card_limit: 100_00)
+            r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+            expect(r.card.id).to eq card.id
+            expect(r.errors).to eq(
+              [
+                {
+                  path: %w[attributes limitAmountInCents],
+                  message: '$123.12 is over the max limit of $100.00'
+                }
+              ]
+            )
+          end
         end
       end
 

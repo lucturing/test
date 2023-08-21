@@ -70,7 +70,11 @@ module AccountApplications
             end
 
             def issue_cards
-              account.issue_virtual_cards
+              account.owners.map do |owner|
+                Cards::VirtualIssuer.new(user: owner, account: account).process
+              end
+              account.update(virtual_cards_issued_at: Time.current)
+
               if account_application.automatically_issue_cards?
                 account.issue_physical_cards
               end

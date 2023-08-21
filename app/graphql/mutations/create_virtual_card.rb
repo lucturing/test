@@ -34,16 +34,16 @@ module Mutations
         )
       end
 
-      unless account.enabled_feature?(:virtual_cards)
+      issuer = Cards::VirtualIssuer.new(account: account, user: current_user)
+      unless issuer.validator.allowed?
         return(
           OpenStruct.new(
             card: nil,
-            errors: [
-              error_response(
-                'account_id',
-                'This account is not eligible for virtual cards'
-              )
-            ]
+            errors:
+              issuer
+                .validator
+                .errors
+                .map { |e| error_response(e.keys.first, e.values.first) }
           )
         )
       end
@@ -63,24 +63,14 @@ module Mutations
         end
       end
 
-      iiv =
-        Cards::InstantIssueVirtual.new(
-          account: account,
-          user: current_user,
-          auto_activate: true
-        )
-      card = iiv.process
+      issuer.process
 
-      if card
-        OpenStruct.new(card: card, errors: [])
+      if issuer.card
+        OpenStruct.new(card: issuer.card, errors: [])
       else
         OpenStruct.new(
           card: nil,
-          errors:
-            error_response(
-              'account_id',
-              'Could not issue a virtual card. Please contact your concierge.'
-            )
+          errors: issuer.errors.map { |k, v| error_response(k, v) }
         )
       end
     end

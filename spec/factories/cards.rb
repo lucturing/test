@@ -49,6 +49,7 @@ FactoryBot.define do
     sequence :last_four do |n|
       "#{n}#{n}#{n}#{n}"
     end
+    skip_auto_activate { true }
 
     account { create(:account) }
     sequence :tp_id

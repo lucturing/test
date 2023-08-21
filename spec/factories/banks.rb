@@ -96,8 +96,8 @@ FactoryBot.define do
     standard_day_ach_debit_limit { 500_000 }
     standard_day_automation_ach_credit_limit { 1_000_000 }
     standard_day_mrdc_limit { 100_000_000 }
-    standard_day_physical_card_limit { 100_000_000 }
-    standard_day_virtual_card_limit { 100_000_000 }
+    standard_day_physical_card_limit { 2500_00 }
+    standard_day_virtual_card_limit { 2500_00 }
     standard_day_wire_limit { 500_000 }
     standard_day_check_issue_limit { 50000_00 }
     standard_week_ach_credit_limit { 100_000_000 }
@@ -133,8 +133,8 @@ FactoryBot.define do
     min_month_wire_limit { 10_000_000 }
     min_month_mrdc_limit { 100_000_000 }
     min_month_check_issue_limit { 50000_00 }
-    min_day_physical_card_limit { 100_000_000 }
-    min_day_virtual_card_limit { 100_000_000 }
+    min_day_physical_card_limit { 5000_00 }
+    min_day_virtual_card_limit { 5000_00 }
     min_day_zeta_pay_limit { 1_000_00 }
     min_week_zeta_pay_limit { 2_000_00 }
     min_month_zeta_pay_limit { 4_000_00 }

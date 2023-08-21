@@ -113,8 +113,20 @@ class Card < ApplicationRecord
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
 
   after_commit :instrument_update
+  after_create :activate, if: :virtual?
 
   delegate :is_vip?, :bank, :risk_score, to: :account
+  attr_accessor :skip_auto_activate
+
+  def activate
+    return unless tp_id.present?
+    return if skip_auto_activate
+    Cards::Updater
+      .new(card: self, user: user)
+      .update_status(new_status: 'active', skip_notification: true)
+    reload
+    instrument_update
+  end
 
   def cardholder_name
     user.legal_name
@@ -235,6 +247,22 @@ class Card < ApplicationRecord
 
   def utilization_calc
     @utilization_calc ||= Cards::UtilizationQuery.new(card: self)
+  end
+
+  def max_limit_in_cents
+    Limits::BankLimitFinder.amount_for(
+      obj: self,
+      limit_type: limit_type,
+      period: LimitRestriction::PERIOD_DAY
+    )
+  end
+
+  def limit_type
+    if physical?
+      LimitRestriction::PHYSICAL_CARD_KEY
+    else
+      LimitRestriction::VIRTUAL_CARD_KEY
+    end
   end
 
   def sync_limit_restrictions

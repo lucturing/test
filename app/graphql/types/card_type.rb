@@ -54,6 +54,7 @@ module Types
           null: true,
           description:
             'Utilization details of the cards spend velocity vs its limiits'
+    field :max_limit_in_cents, Integer, null: true
 
     field :cardholder_name,
           String,

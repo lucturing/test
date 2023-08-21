@@ -5,7 +5,7 @@ module Accounts
     RECENT_RANGE_DAYS = 30
     RECENT_BALANCE_THRESHOLD_IN_CENTS = 500_000
 
-    MIN_FUNDING_DEPOSITS = 2_000_000
+    MIN_FUNDING_DEPOSITS = 20_000_00
 
     attr_reader :account, :assessments
 

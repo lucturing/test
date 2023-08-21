@@ -65,11 +65,7 @@ module AccountApplications
             end
 
             def issue_cards
-              Cards::InstantIssueVirtual.new(
-                account: account,
-                user: user,
-                auto_activate: true
-              )
+              Cards::VirtualIssuer.new(account: account, user: user)
 
               # physical cards
               if account_application.automatically_issue_cards?

@@ -30,8 +30,8 @@ describe Mutations::CreateVirtualCard do
              card: nil,
              errors: [
                {
-                 path: %w[attributes accountId],
-                 message: 'This account is not eligible for virtual cards'
+                 path: %w[attributes account],
+                 message: 'Virtual cards are not allowed for this account.'
                }
              ]
            )
@@ -52,12 +52,12 @@ describe Mutations::CreateVirtualCard do
 
       it 'returns the expected response when the issuer can issue well' do
         card = build(:card, user: user, account: account)
-        iss = Cards::InstantIssueVirtual.new(account: account, user: user)
-        expect(iss).to receive(:process).and_return card
-        expect(Cards::InstantIssueVirtual).to receive(:new).with(
+        iss = Cards::VirtualIssuer.new(account: account, user: user)
+        expect(iss).to receive(:card).at_least(1).times.and_return card
+        expect(iss).to receive(:process).and_return true
+        expect(Cards::VirtualIssuer).to receive(:new).with(
           account: account,
-          user: user,
-          auto_activate: true
+          user: user
         ).and_return iss
         r = subject.resolve(account_id: account.id)
         expect(r.errors).to eq []
@@ -99,9 +99,12 @@ describe Mutations::CreateVirtualCard do
 
     before do
       user.account_ownerships.first.update(tp_owner_id: 'abc123')
-      expect_any_instance_of(Cards::InstantIssueVirtual).to receive(
-        :process
+      allow_any_instance_of(Cards::VirtualIssuer).to receive(
+        :card
       ).and_return card
+      allow_any_instance_of(Cards::VirtualIssuer).to receive(
+        :process
+      ).and_return true
     end
 
     it 'should return the expected response' do

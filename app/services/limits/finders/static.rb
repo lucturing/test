@@ -10,13 +10,10 @@ module Limits
       end
 
       def amount_in_cents
-        if override&.applicable?
-          return override.amount_in_cents
-        else
-          risk = obj.is_a?(Card) && obj.is_vip? ? 'vip' : obj.risk_score
+        risk = obj.is_a?(Card) && obj.is_vip? ? 'vip' : obj.risk_score
 
-          field = "#{risk}_#{period}_#{limit_type}_limit"
-
+        field = "#{risk}_#{period}_#{limit_type}_limit"
+        bank_amount =
           if obj.bank.respond_to?(field.to_sym)
             obj.bank.send(field)
           else
@@ -24,6 +21,16 @@ module Limits
                     "Bank ##{obj.bank.id} does not define #{field}"
                   )
           end
+        if override&.applicable?
+          return(
+            if override.amount_in_cents > bank_amount
+              bank_amount
+            else
+              override.amount_in_cents
+            end
+          )
+        else
+          bank_amount
         end
       end
 

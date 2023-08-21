@@ -91,6 +91,22 @@ module Tiers
         account.bank_features.find_by(name: feature).disable!
       end
 
+      # Any user set limits on cards that are over the risk score shift max need reset
+      physical_card_limit_max = account.bank.standard_day_physical_card_limit
+      virtual_card_limit_max = account.bank.standard_day_virtual_card_limit
+      LimitRestriction
+        .where(limited_object: account.cards)
+        .where.not(user_set_limit_at: nil)
+        .map do |lr|
+          max =
+            if lr.limited_object.physical?
+              physical_card_limit_max
+            else
+              virtual_card_limit_max
+            end
+          lr.update(user_set_limit_at: nil) if lr.amount_in_cents > max
+        end
+
       account.update_card_limits
 
       account.owners.each do |owner|

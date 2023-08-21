@@ -1,5 +1,6 @@
 module Limits
   class RestrictionUpdater
+    include ApplicationHelper
     attr_reader :limit_restriction,
                 :amount_in_cents,
                 :notes,
@@ -73,6 +74,19 @@ module Limits
         @errors << {
           field: 'amount_in_cents',
           error: 'must be a positive integer'
+        }
+      end
+      max_limit =
+        Limits::BankLimitFinder.amount_for(
+          obj: limit_restriction.limited_object,
+          limit_type: limit_restriction.limit_type,
+          period: limit_restriction.period
+        )
+      if max_limit && max_limit < amount_in_cents
+        @errors << {
+          field: 'amount_in_cents',
+          error:
+            "#{cents_to_dollars_string(amount_in_cents)} is over the max limit of #{cents_to_dollars_string(max_limit)}"
         }
       end
     end

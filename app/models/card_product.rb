@@ -83,6 +83,29 @@ class CardProduct < ApplicationRecord
         bank_client: bank_client
       )
     end
+
+    def default_rotating_virtual_for_account(account:, user:)
+      if account.individual?
+        return(
+          default_virtual(
+            bank_client: account.bank_client,
+            account_type: account.account_type
+          )
+        )
+      end
+
+      products =
+        where(
+            eligible_joint: true,
+            modality: VIRTUAL_KEY,
+            bank_client: account.bank_client
+          )
+          .active
+          .order(:id)
+          .to_a
+      existing_card_count = user.cards.where(account: account).virtual.count
+      products[existing_card_count % products.count]
+    end
   end
 
   def virtual?

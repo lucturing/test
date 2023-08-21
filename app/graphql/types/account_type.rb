@@ -188,6 +188,13 @@ module Types
           GraphQL::Types::ISO8601DateTime,
           null: true,
           method: :zeta_locked_at
+
+    field :virtual_card_issuances_left, Integer, null: true
+    def virtual_card_issuances_left
+      Cards::IssuanceChecker::CARD_MAX -
+        @object.cards.where(user: current_user).virtual.count
+    end
+
     field :zeta_pay_eligible, Boolean, null: true
     field :zeta_pay_limits, [Types::LimitRestrictionType], null: true
     def zeta_pay_limits

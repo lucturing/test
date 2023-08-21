@@ -625,21 +625,6 @@ class Account < ApplicationRecord
       .process
   end
 
-  def issue_virtual_cards
-    return unless enabled_feature?(:virtual_cards)
-    return if virtual_cards_issued_at.present?
-
-    users.map do |user|
-      Cards::InstantIssueVirtual.new(
-        account: self,
-        user: user,
-        auto_activate: true
-      ).process
-    end
-
-    update(virtual_cards_issued_at: Time.current)
-  end
-
   def mark_first_ach_deposit_processed(transfer:)
     return unless first_ach_deposit_processed_at.blank?
     update(first_ach_deposit_processed_at: Time.current)
@@ -670,12 +655,7 @@ class Account < ApplicationRecord
         saved_change_to_bill_reserve_window_days? ||
         saved_change_to_last_balance_updates_at?
 
-    if balance_changed
-      PusherClient.new.trigger(
-        channel: "private-accountUpdate-#{id}",
-        message: 'account instrumented update'
-      )
-    end
+    trigger_client_update if balance_changed
     users.each do |user|
       Notifications::Event.instrument(
         Notifications::Event::ACCOUNT_UPDATED,
@@ -693,6 +673,13 @@ class Account < ApplicationRecord
         )
       end
     end
+  end
+
+  def trigger_client_update
+    PusherClient.new.trigger(
+      channel: "private-accountUpdate-#{id}",
+      message: 'account instrumented update'
+    )
   end
 
   def notify_team

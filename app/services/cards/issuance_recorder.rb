@@ -1,7 +1,5 @@
 module Cards
   class IssuanceRecorder
-    REPLACEMENT_THROTTLE_MINUTES = 1
-
     attr_reader :user,
                 :account,
                 :errors,
@@ -35,6 +33,15 @@ module Cards
       @fee_code = fee_code
       @fee_override_reason = fee_override_reason
       @errors = []
+    end
+
+    def validator
+      @validator ||=
+        Cards::IssuanceChecker.new(
+          account: account,
+          user: user,
+          card_product: card_product
+        )
     end
 
     def issuance_idempotency_key(count:)
@@ -75,41 +82,27 @@ module Cards
     end
 
     def issue_new_card
-      return true if user.fake_partner?
-      if card_product&.modality != 'virtual'
+      unless owner_id
+        @errors << { user: 'Does not have a valid owner ID to issue a card to' }
+        sre_escalate
+        return false
+      end
+
+      if card_product.physical?
         unless override_active_check
-          active_card =
-            Card.where(account: account, user: user, card_product: card_product)
-              .not_canceled
-          if active_card.exists?
+          unless validator.allowed?
             @errors << { user: 'Already has an active card for this account' }
             return false
           end
         end
 
-        throttle_gate =
-          CardIssueRecord.where(
-            account_id: account.id,
-            user: user,
-            created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current,
-            card_product: card_product
-          ).exists?
-
-        if throttle_gate
+        if validator.should_throttle?
           @errors << {
             user:
-              "Too many cards issued for this user in the last #{
-                REPLACEMENT_THROTTLE_MINUTES
-              } minutes."
+              "You've requested too many cards too quickly. Please try again later."
           }
           return false
         end
-      end
-
-      unless owner_id
-        @errors << { user: 'Does not have a valid owner ID to issue a card to' }
-        sre_escalate
-        return false
       end
 
       create_card_issue_record(
@@ -145,9 +138,16 @@ module Cards
     end
 
     def sre_escalate
-      Canary::Escalations::Sre.notify(
-        'Card Issuing Failed - missing owner_id',
-        { user_id: user.id, account_id: account.id }
+      ErrorLog.create(
+        location: "#{self.class}#process",
+        source: user,
+        message: 'Card Issuing Failed - missing owner_id',
+        data: {
+          account_id: account.id,
+          user_id: user.id,
+          card_product_id: card_product.id
+        },
+        escalation: ErrorLog::SRE_ESCALATION
       )
     end
   end

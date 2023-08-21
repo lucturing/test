@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_08_17_135659) do
+ActiveRecord::Schema[7.0].define(version: 2023_08_17_150649) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1706,6 +1706,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_17_135659) do
     t.text "restricted_mccs", default: [], array: true
     t.integer "admin_overrider_id"
     t.date "revert_on"
+    t.datetime "user_set_limit_at"
+    t.datetime "user_set_restricted_mccs_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"

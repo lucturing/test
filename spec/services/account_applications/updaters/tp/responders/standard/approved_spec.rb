@@ -11,6 +11,7 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
       bank_client: bank.bank_client
     )
   end
+  let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
   let(:pa) { aa.person_applications.last }
   let(:data) { OpenStruct.new(account_id: 'acc_123', status: 'approved') }
   let(:subject) { described_class.new(account_application: aa, data: data) }
@@ -114,7 +115,13 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
         end
 
         it 'issues virtual cards' do
-          expect(account).to receive(:issue_virtual_cards)
+          issuer = Cards::VirtualIssuer.new(user: pa.user, account: account)
+          expect(issuer).to receive(:process)
+            .at_least(account.users.count)
+            .times
+          expect(Cards::VirtualIssuer).to receive(:new)
+            .at_least(account.users.count)
+            .times.and_return issuer
           subject.process
         end
 

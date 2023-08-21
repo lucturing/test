@@ -74,7 +74,15 @@ RSpec.describe Card, type: :model do
   end
 
   describe '#generate_limit_restriction' do
-    let(:card) { build(:card, :physical, account: account, bank_client: 'fbo') }
+    let(:card) do
+      build(
+        :card,
+        :physical,
+        account: account,
+        bank_client: 'fbo',
+        skip_auto_activate: true
+      )
+    end
 
     it 'is called on create' do
       expect(card).to receive(:generate_limit_restriction)
@@ -92,7 +100,13 @@ RSpec.describe Card, type: :model do
 
     context 'virtual' do
       let(:card) do
-        build(:card, :virtual, account: account, bank_client: 'fbo')
+        build(
+          :card,
+          :virtual,
+          account: account,
+          bank_client: 'fbo',
+          skip_auto_activate: true
+        )
       end
 
       it 'defaults to $0 limit' do
@@ -225,6 +239,36 @@ RSpec.describe Card, type: :model do
       card.update(updated_initial_limit_at: t)
       card.update_risk_limits
       expect(card.reload.updated_initial_limit_at).to eq t
+    end
+  end
+
+  describe '#max_limit_in_cents' do
+    before do
+      card.account.bank.update(
+        standard_day_physical_card_limit: 999_12,
+        standard_day_virtual_card_limit: 129_99
+      )
+    end
+    it 'returns the correct amount for a physical card' do
+      card.update(modality: 'physical')
+      expect(card.max_limit_in_cents).to eq 999_12
+    end
+
+    it 'returns the correct amount for a virtual card' do
+      card.update(modality: 'virtual')
+      expect(card.max_limit_in_cents).to eq 129_99
+    end
+  end
+
+  describe '#limit_type' do
+    it 'returns the correct type for a physical card' do
+      card.modality = 'physical'
+      expect(card.limit_type).to eq 'physical_card'
+    end
+
+    it 'returns the correct type for a virtual card' do
+      card.modality = 'virtual'
+      expect(card.limit_type).to eq 'virtual_card'
     end
   end
 end

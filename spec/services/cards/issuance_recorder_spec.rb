@@ -148,11 +148,8 @@ RSpec.describe Cards::IssuanceRecorder do
           account: account,
           user: user
         ).and_return sync
-        expect(Canary::Escalations::Sre).to receive(:notify).with(
-          'Card Issuing Failed - missing owner_id',
-          { user_id: user.id, account_id: account.id }
-        )
-        subject.issue_first_card
+        expect { subject.issue_first_card }.to change(ErrorLog, :count).by(1)
+        expect(ErrorLog.last.escalation).to eq 'sre'
       end
     end
   end
@@ -163,11 +160,8 @@ RSpec.describe Cards::IssuanceRecorder do
 
       it 'records an error if the user doesnt have an owner id and notifies slack' do
         account.account_ownerships.update_all(tp_owner_id: nil)
-        expect(Canary::Escalations::Sre).to receive(:notify).with(
-          'Card Issuing Failed - missing owner_id',
-          { user_id: user.id, account_id: account.id }
-        )
-        expect(subject.issue_new_card).to eq false
+        expect { subject.issue_new_card }.to change(ErrorLog, :count).by(1)
+        expect(ErrorLog.last.escalation).to eq 'sre'
         expect(subject.errors).to eq [
              { user: 'Does not have a valid owner ID to issue a card to' }
            ]
@@ -227,7 +221,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(subject.errors).to eq [
              {
                user:
-                 'Too many cards issued for this user in the last 1 minutes.'
+                 "You've requested too many cards too quickly. Please try again later."
              }
            ]
       end
@@ -279,11 +273,8 @@ RSpec.describe Cards::IssuanceRecorder do
 
       it 'records an error if the user doesnt have an owner id and notifies slack' do
         account.account_ownerships.update_all(tp_owner_id: nil)
-        expect(Canary::Escalations::Sre).to receive(:notify).with(
-          'Card Issuing Failed - missing owner_id',
-          { user_id: user.id, account_id: account.id }
-        )
-        expect(subject.issue_new_card).to eq false
+        expect { subject.issue_new_card }.to change(ErrorLog, :count).by(1)
+        expect(ErrorLog.last.escalation).to eq 'sre'
         expect(subject.errors).to eq [
              { user: 'Does not have a valid owner ID to issue a card to' }
            ]

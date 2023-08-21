@@ -152,6 +152,7 @@ RSpec.describe Tiers::Vip do
 
     context 'disable' do
       before do
+        account.update(first_direct_deposit_at: Time.current)
         subject.enable_if_qualifies(skip_qualifiers: true)
         expect(subject.affected_snapshot.is_vip?).to eq true
       end
@@ -178,6 +179,26 @@ RSpec.describe Tiers::Vip do
         expect(user.activity_events.last.meta).to eq(
           { 'team_id' => account.team.id, 'account_id' => account.id }
         )
+      end
+
+      context 'and cards exist with user limit overrides' do
+        let!(:card) do
+          create(:card, user: user, account: account, modality: 'virtual')
+        end
+
+        let(:bank_max) { account.bank.min_day_virtual_card_limit }
+
+        it 'unsets user overrides for cards where the limit is above the minimum limit' do
+          card.limit_restrictions.first.update(
+            amount_in_cents: bank_max + 20_00,
+            user_set_limit_at: Time.current
+          )
+          subject.disable
+          expect(
+            card.reload.limit_restrictions.first.user_set_limit_at
+          ).to eq nil
+          expect(card.limit_restrictions.first.amount_in_cents).to eq bank_max
+        end
       end
     end
   end

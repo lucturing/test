@@ -22,6 +22,10 @@ module Mutations
              required: false,
              description:
                'Whether a new card should be issued to replace the terminated one. Defaults to true'
+    argument :limit_amount_in_cents,
+             Integer,
+             required: false,
+             description: 'The user-provided amount limit to apply to the card'
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -32,7 +36,8 @@ module Mutations
       status: nil,
       reason: nil,
       pin: nil,
-      issue_new_card: true
+      issue_new_card: true,
+      limit_amount_in_cents: nil
     )
       unless current_user
         return(
@@ -54,14 +59,28 @@ module Mutations
         )
       end
 
-      if card.bank_client == Vault::Client::TP_MISER_KEY
+      if limit_amount_in_cents && limit_amount_in_cents < 0
         return(
           OpenStruct.new(
             card: nil,
             errors: [
               error_response(
-                'id',
-                'That card cannot be edited this way. Please call the number on the back of the card.'
+                'limit_amount_in_cents',
+                'Must be a positive number'
+              )
+            ]
+          )
+        )
+      end
+
+      if limit_amount_in_cents && !current_user.team_member?
+        return(
+          OpenStruct.new(
+            card: nil,
+            errors: [
+              error_response(
+                'limit_amount_in_cents',
+                "Sorry, you can't edit your card limits at this time."
               )
             ]
           )
@@ -98,10 +117,45 @@ module Mutations
       end
 
       card.update(name: name) if name.present?
+
+      # Limit Handling
+      if limit_amount_in_cents
+        updater =
+          Limits::RestrictionUpdater.new(
+            limit_restriction: card.limit_restrictions.first,
+            amount_in_cents: limit_amount_in_cents,
+            notes:
+              "User #{current_user.id} modified card limit to #{limit_amount_in_cents}",
+            creator: current_user,
+            process_on: Date.current
+          )
+        updater.process
+        if updater.errors.present?
+          return(
+            OpenStruct.new(
+              card: card.reload,
+              errors:
+                updater.errors.map do |e|
+                  error_response(
+                    if e[:field] == 'amount_in_cents'
+                      'limitAmountInCents'
+                    else
+                      e[:field]
+                    end,
+                    e[:error]
+                  )
+                end
+            )
+          )
+        end
+      end
+
       updater = ::Cards::Updater.new(card: card, user: current_user)
 
+      # Pin Handling
       updater.set_pin(pin: pin) if pin
 
+      # Status Handling
       if status && card.status != status
         if status == ::Card::TERMINATED
           updater =
@@ -126,9 +180,9 @@ module Mutations
               end
           )
         )
-      else
-        OpenStruct.new(card: card.reload, errors: [])
       end
+
+      OpenStruct.new(card: card.reload, errors: [])
     end
   end
 end

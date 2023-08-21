@@ -2,19 +2,21 @@
 #
 # Table name: limit_restrictions
 #
-#  id                  :bigint           not null, primary key
-#  amount_in_cents     :integer          not null
-#  amount_updated_at   :datetime
-#  last_synced_at      :datetime
-#  limit_type          :string           not null
-#  limited_object_type :string           not null
-#  period              :string           not null
-#  restricted_mccs     :text             default([]), is an Array
-#  revert_on           :date
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  admin_overrider_id  :integer
-#  limited_object_id   :integer          not null
+#  id                          :bigint           not null, primary key
+#  amount_in_cents             :integer          not null
+#  amount_updated_at           :datetime
+#  last_synced_at              :datetime
+#  limit_type                  :string           not null
+#  limited_object_type         :string           not null
+#  period                      :string           not null
+#  restricted_mccs             :text             default([]), is an Array
+#  revert_on                   :date
+#  user_set_limit_at           :datetime
+#  user_set_restricted_mccs_at :datetime
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  admin_overrider_id          :integer
+#  limited_object_id           :integer          not null
 #
 # Indexes
 #
@@ -24,7 +26,7 @@
 #  unique_limit_restriction_lockout        (limited_object_type,limited_object_id,limit_type,period) UNIQUE
 #
 class LimitRestriction < ApplicationRecord
-  CARD_MAX_LIMIT = 500_000
+  CARD_MAX_LIMIT = 5_000_00 # $5,000
 
   AUTOMATION_ACH_CREDIT_KEY = 'automation_ach_credit'
   ACH_CREDIT_KEY = 'ach_credit'
@@ -65,6 +67,7 @@ class LimitRestriction < ApplicationRecord
   before_save :set_amount_updated_at, if: :will_save_change_to_amount_in_cents?
   after_save :enqueue_tp_sync, if: :needs_synced?
   after_save :enqueue_backup_tp_sync, if: :needs_synced?
+  after_save :update_clients, if: :needs_synced?
 
   validates_presence_of :amount_in_cents,
                         :limited_object_type,
@@ -77,6 +80,9 @@ class LimitRestriction < ApplicationRecord
               only_integer: true,
               greater_than_or_equal_to: 0
             }
+
+  scope :mcc_set_by_system, -> { where(user_set_restricted_mccs_at: nil) }
+  scope :mcc_set_by_user, -> { where.not(user_set_restricted_mccs_at: nil) }
 
   class << self
     def due_for_reverting
@@ -135,11 +141,20 @@ class LimitRestriction < ApplicationRecord
   end
 
   def overridden?
-    admin_overrider_id.present?
+    admin_overrider_id.present? || user_set_limit_at.present?
+  end
+
+  def mcc_overridden?
+    user_set_restricted_mccs_at.present?
   end
 
   def should_revert?
     revert_on && revert_on <= Date.today
+  end
+
+  def update_clients
+    return unless limited_object_type == Card.name
+    limited_object.account.trigger_client_update
   end
 
   private

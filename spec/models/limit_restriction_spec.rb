@@ -2,19 +2,21 @@
 #
 # Table name: limit_restrictions
 #
-#  id                  :bigint           not null, primary key
-#  amount_in_cents     :integer          not null
-#  amount_updated_at   :datetime
-#  last_synced_at      :datetime
-#  limit_type          :string           not null
-#  limited_object_type :string           not null
-#  period              :string           not null
-#  restricted_mccs     :text             default([]), is an Array
-#  revert_on           :date
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  admin_overrider_id  :integer
-#  limited_object_id   :integer          not null
+#  id                          :bigint           not null, primary key
+#  amount_in_cents             :integer          not null
+#  amount_updated_at           :datetime
+#  last_synced_at              :datetime
+#  limit_type                  :string           not null
+#  limited_object_type         :string           not null
+#  period                      :string           not null
+#  restricted_mccs             :text             default([]), is an Array
+#  revert_on                   :date
+#  user_set_limit_at           :datetime
+#  user_set_restricted_mccs_at :datetime
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  admin_overrider_id          :integer
+#  limited_object_id           :integer          not null
 #
 # Indexes
 #
