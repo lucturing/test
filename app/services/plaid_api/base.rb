@@ -16,6 +16,7 @@ module PlaidApi
         INVALID_ACCESS_TOKEN
         ITEM_NOT_SUPPORTED
         MFA_NOT_SUPPORTED
+        PASSWORD_RESET_REQUIRED
       ]
     end
 
