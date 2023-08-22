@@ -35,6 +35,7 @@ RSpec.describe Activity::AutomationPlus::AutomationRuleCreated do
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
+      let(:event_name) { 'automation_plus_index' }
       let(:title) { 'New Paycheck Automation' }
       let(:body) { "#{user.first_name} created a new automation. Tap to view." }
       let(:meta) do

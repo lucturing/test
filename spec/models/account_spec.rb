@@ -278,6 +278,7 @@ RSpec.describe Account, type: :model do
   describe '#issue_physical_cards' do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
+    let!(:card_product) { create(:card_product, default: true) }
 
     before do
       partner.destroy

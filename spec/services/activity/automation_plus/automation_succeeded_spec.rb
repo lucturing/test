@@ -40,7 +40,7 @@ RSpec.describe Activity::AutomationPlus::AutomationSucceeded do
       let(:body) do
         "You're all set. We processed your Fancy paycheck automation."
       end
-      let(:source) { automation }
+      let(:source) { automation_instance }
       let(:meta) do
         {
           :grouping => 'automationplus',

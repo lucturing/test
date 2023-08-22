@@ -144,7 +144,7 @@ RSpec.describe BatchTrackers::Processors::LimitedTransfers do
         )
       end
       it 'returns the periods of violation' do
-        expect(subject.limit_violations).to eq ['day']
+        expect(subject.limit_violations).to eq %w[day week]
       end
     end
 

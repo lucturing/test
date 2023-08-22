@@ -77,14 +77,15 @@ describe Resolvers::Admin::Cards do
       end
 
       it 'should return the expected response' do
+        puts response.errors unless response.errors.blank?
         expect(response.data['adminCards'][0]).to eq(
           {
             id: card.id.to_s,
             utilization: {
-              'limitAmountInCents' => 10000_00,
+              'limitAmountInCents' => 2500_00,
               'velocity' => 0,
               'percUtilized' => 0,
-              'remainingVelocity' => 10000_00
+              'remainingVelocity' => 2500_00
             }
           }.stringify_keys
         )

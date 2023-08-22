@@ -43,6 +43,7 @@ RSpec.describe Activity::AutomationPlus::AutomationReminder do
           :grouping => 'automationplus',
           :payday_id => automation_instance.id,
           'automation_instance_id' => automation_instance.id,
+          :automation_instance_id => automation_instance.id,
           'team_id' => account.team.id
         }
       end

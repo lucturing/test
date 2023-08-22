@@ -42,11 +42,11 @@ RSpec.describe Activity::AutomationPlus::AutomationFailed do
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { '⚠️ Action Required: Update Your Paycheck Automation' }
+      let(:title) { '⚠️ Action Required: Update Your Automation' }
       let(:body) do
         "We didn't detect a $9,999.99 Fancy paycheck paycheck, so your automation expired. Tap to edit."
       end
-      let(:source) { automation }
+      let(:source) { automation_instance }
       let(:meta) do
         {
           :grouping => 'automationplus',

@@ -100,7 +100,7 @@ RSpec.describe AutomationInstanceTransfer do
             retryableByUser
             service
             source {
-              ... on AutomationInstance { 
+              ... on PaydayInstance { 
                 id
                 paycheckName 
               }

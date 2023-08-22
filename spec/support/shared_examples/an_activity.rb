@@ -9,6 +9,7 @@ RSpec.shared_examples 'an activity that creates an alert' do
   let(:meta) { nil }
   let(:source) { nil }
   let(:team) { nil }
+  let(:event_name) { described_class::EVENT }
 
   it 'creates an alert for the user' do
     Timecop.freeze(Time.current.beginning_of_minute) do
@@ -17,7 +18,7 @@ RSpec.shared_examples 'an activity that creates an alert' do
           user: user,
           title: title,
           subtitle: body,
-          event: described_class::EVENT,
+          event: event_name,
           expires_at: expires_at,
           meta: meta,
           source: source,
@@ -43,6 +44,7 @@ RSpec.shared_examples 'an activity that creates a push notification' do
   let(:no_rollup) { nil }
   let(:priority) { nil }
   let(:meta) { nil }
+  let(:event_name) { described_class::EVENT }
 
   it 'creates a push notification to the user' do
     allow(Alert).to receive(:create).and_return alert
@@ -52,7 +54,7 @@ RSpec.shared_examples 'an activity that creates a push notification' do
         user: user,
         title: title,
         body: body,
-        event: described_class::EVENT,
+        event: event_name,
         meta: meta,
         no_rollup: no_rollup,
         priority: priority

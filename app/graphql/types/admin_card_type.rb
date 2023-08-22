@@ -1,5 +1,78 @@
 module Types
-  class AdminCardType < CardType
+  class AdminCardType < BaseObject
+    description 'A debit card record'
+
+    field :id, ID, null: true
+    field :account, Types::AccountType, null: true
+    field :account_id, ID, null: true
+    field :activated_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :bank_client, String, null: true
+    field :card_product_id, ID, null: true
+    field :color,
+          String,
+          null: true,
+          description:
+            'The background color of the card to display. Hexcode without the prefixed #',
+          method: :primary_color
+    field :secondary_color,
+          String,
+          null: true,
+          description:
+            'The secondary matching color of the card. Hexcode without the prefixed #'
+    field :icon_top_color,
+          String,
+          null: true,
+          description: 'The Heart icon top color. Hex without the #'
+    field :icon_bottom_color,
+          String,
+          null: true,
+          description: 'The Heart icon bottom color. Hex without the #'
+    field :created_at, GraphQL::Types::ISO8601Date, null: true
+    field :estimated_arrives_on, GraphQL::Types::ISO8601Date, null: true
+    field :last_four, String, null: true
+    field :last_transaction_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :modality, String, null: true
+    field :name, String, null: true
+    field :pin_is_set, Boolean, null: true
+    field :shipping_status, String, null: true
+    field :arrival_range_start, GraphQL::Types::ISO8601Date, null: true
+    def arrival_range_start
+      object.estimated_arrival_range.first
+    end
+    field :arrival_range_end, GraphQL::Types::ISO8601Date, null: true
+    def arrival_range_end
+      object.estimated_arrival_range.last
+    end
+    field :status, String, null: true
+    field :terminated_at, GraphQL::Types::ISO8601Date, null: true
+    field :termination_reason, String, null: true
+    field :tp_id, String, null: true
+    field :user, Types::UserType, null: true
+    field :replacement_requested_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :utilization,
+          Types::CardUtilizationType,
+          null: true,
+          description:
+            'Utilization details of the cards spend velocity vs its limiits'
+    field :max_limit_in_cents, Integer, null: true
+
+    field :cardholder_name,
+          String,
+          null: true,
+          description: 'The name of the card holder'
+    field :pan, String, null: true, description: 'The PAN of the card (number)'
+    field :cvv, String, null: true, description: 'The card verification code'
+    field :expiration,
+          String,
+          null: true,
+          description: 'The card expiration date in MMYY format'
+
+    field :add_to_wallet_enabled, Boolean, null: true
+    def add_to_wallet_enabled
+      true
+    end
+
+    # Admin-only fields:
     field :fee_code,
           String,
           null: true,
@@ -7,7 +80,7 @@ module Types
     field :fee_override_reason,
           String,
           null: true,
-          description: 'The reason we overrode any fees applicable '
+          description: 'The reason we overrode any fees applicable'
     field :replaces_card_id,
           ID,
           null: true,
