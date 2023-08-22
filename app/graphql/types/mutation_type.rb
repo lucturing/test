@@ -58,6 +58,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::CreatePredictionFeedback
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
   field :create_rule, mutation: Mutations::CreateRule
+  field :create_subscription, mutation: Mutations::CreateSubscription
   field :create_tax_filing, mutation: Mutations::CreateTaxFiling
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_tx_report, mutation: Mutations::CreateTxReport

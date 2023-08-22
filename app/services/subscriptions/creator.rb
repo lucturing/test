@@ -1,15 +1,20 @@
 module Subscriptions
   class Creator
-    attr_reader :household, :subscription_plan, :subscription
+    attr_reader :household, :subscription_plan, :subscription, :errors
 
     def initialize(household:, subscription_plan:, billing_account: nil)
       @household = household
       @subscription_plan = subscription_plan
       @billing_account = billing_account
+      @errors = []
     end
 
     def process
-      enable_features if subscription.save
+      if subscription.save
+        enable_features
+      else
+        @errors = subscriptions.errors
+      end
     end
 
     def enable_features
@@ -26,18 +31,6 @@ module Subscriptions
         end
     end
 
-    private
-
-    def billing_account
-      @billing_account ||=
-        household.accounts.open.joint.first || household.accounts.open.last
-    end
-
-    def first_billing_date
-      @first_billing_date ||=
-        subscription_plan.calc_billing_start_date(Time.current)
-    end
-
     def subscription
       @subscription ||=
         Subscription.new(
@@ -49,6 +42,18 @@ module Subscriptions
           status: 'active',
           subscriber: household
         )
+    end
+
+    private
+
+    def billing_account
+      @billing_account ||=
+        household.accounts.open.joint.first || household.accounts.open.last
+    end
+
+    def first_billing_date
+      @first_billing_date ||=
+        subscription_plan.calc_billing_start_date(Time.current)
     end
   end
 end
