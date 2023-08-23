@@ -1,6 +1,8 @@
 module TransferrableValidations
   include ApplicationHelper
 
+  PIERMONT_ROUTING_NUMBER = '026015053'.freeze
+
   OBJ_TYPE_ERRORS = {
     from_id: {
       field: 'from_id',
@@ -70,6 +72,18 @@ module TransferrableValidations
   end
 
   def validate_counterparty_risk_limitations
+    # Piermont's ACH processing issues between their own fintechs have caused significant loss for
+    # Zeta, so we're blocking all ACH pulls from Piermont accounts for now regardless of risk score
+    if from.is_a?(Counterparty) &&
+         from.cached_routing_number == PIERMONT_ROUTING_NUMBER
+      @errors << {
+        field: 'amount_in_cents',
+        error:
+          'Incoming transfers from this linked account are not supported. To transfer into Zeta, log in to the other institution to create the transfer.'
+      }
+      return
+    end
+
     return unless requires_high_risk_limitations?
 
     # stop microdeposit counterparty ach_pulls

@@ -862,6 +862,23 @@ RSpec.describe Transfers::Creator do
                  ]
             end
 
+            context 'when its from a Piermont account' do
+              it 'returns an error' do
+                counterparty.update(
+                  cached_routing_number:
+                    TransferrableValidations::PIERMONT_ROUTING_NUMBER
+                )
+                expect { subject.create }.to_not change(Transfer, :count)
+                expect(subject.errors).to eq [
+                     {
+                       field: 'amount_in_cents',
+                       error:
+                         'Incoming transfers from this linked account are not supported. To transfer into Zeta, log in to the other institution to create the transfer.'
+                     }
+                   ]
+              end
+            end
+
             context 'when its from a microdeposit counterparty' do
               it 'returns an error' do
                 counterparty.update(plaid_institution_id: nil)
