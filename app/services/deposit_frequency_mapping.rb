@@ -20,16 +20,16 @@ class DepositFrequencyMapping
           every_other_week: {
             weekly: 0.5,
             every_other_week: 1,
-            semi_monthly: 1.0833,
-            monthly: 2.1666,
-            every_other_month: 4.3333,
-            quarterly: 6.5,
-            semi_yearly: 13,
-            yearly: 26
+            semi_monthly: 1, # was 1.0833
+            monthly: 2, # was 2.1666
+            every_other_month: 4, # was 4.3333
+            quarterly: 6, # was 6.5
+            semi_yearly: 12, # was 13
+            yearly: 24 # was 26
           }.stringify_keys,
           semi_monthly: {
-            weekly: 0.4615,
-            every_other_week: 0.9230,
+            weekly: 0.5, # was 0.4615
+            every_other_week: 1, # was 0.9230
             semi_monthly: 1,
             monthly: 2,
             every_other_month: 4,
@@ -39,7 +39,7 @@ class DepositFrequencyMapping
           }.stringify_keys,
           monthly: {
             weekly: 0.2307,
-            every_other_week: 0.4615,
+            every_other_week: 0.5, # was 0.4615
             semi_monthly: 0.5,
             monthly: 1,
             every_other_month: 2,
@@ -49,7 +49,7 @@ class DepositFrequencyMapping
           }.stringify_keys,
           every_other_month: {
             weekly: 0.1153,
-            every_other_week: 0.2307,
+            every_other_week: 0.25, # was 0.2307
             semi_monthly: 0.25,
             monthly: 0.5,
             every_other_month: 1,
@@ -59,7 +59,7 @@ class DepositFrequencyMapping
           }.stringify_keys,
           quarterly: {
             weekly: 0.0769,
-            every_other_week: 0.1538,
+            every_other_week: 0.1666, # was 0.1538
             semi_monthly: 0.1666,
             monthly: 0.3333,
             every_other_month: 0.6666,
@@ -69,7 +69,7 @@ class DepositFrequencyMapping
           }.stringify_keys,
           semi_yearly: {
             weekly: 0.0384,
-            every_other_week: 0.0769,
+            every_other_week: 0.0833, # was 0.0769
             semi_monthly: 0.0833,
             monthly: 0.1666,
             every_other_month: 0.3333,
@@ -79,7 +79,7 @@ class DepositFrequencyMapping
           }.stringify_keys,
           yearly: {
             weekly: 0.0192,
-            every_other_week: 0.0384,
+            every_other_week: 0.0416, # was 0.0384
             semi_monthly: 0.0416,
             monthly: 0.0833,
             every_other_month: 0.1666,
