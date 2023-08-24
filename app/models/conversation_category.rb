@@ -19,6 +19,7 @@ class ConversationCategory < ApplicationRecord
   LIST = [
     '3rd party money movement',
     'AI Case Study',
+    'ATM',
     'Automation+',
     'Balances',
     'Bill reserve',
@@ -32,6 +33,7 @@ class ConversationCategory < ApplicationRecord
     'Digital Wallets',
     'Direct deposit',
     'Dispute',
+    'FAQ Needed',
     'Feature request',
     'Fraud lock',
     'Gentle Nudge',
@@ -60,8 +62,10 @@ class ConversationCategory < ApplicationRecord
     'Transfers are slow',
     'Transfer in/out',
     'Travel Notification',
+    'VIP',
     'Virtual Card',
     'Wires',
-    "Where's my card"
+    "Where's my card",
+    'Zeta Pay'
   ]
 end
