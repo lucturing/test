@@ -1,5 +1,6 @@
 class Types::AdminCounterpartyType < Types::BaseObject
   field :account_type, String, null: true
+  field :created_at, GraphQL::Types::ISO8601DateTime, null: true
   field :creator, Types::UserType, null: true
   field :zeta_context, String, null: true, method: :context
   field :id, ID, null: true
