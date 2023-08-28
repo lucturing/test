@@ -65,7 +65,7 @@ module AutomationInstances
           .joins(:tran)
           .where(tran: { account_id: tx.account.id })
           .where(
-            'lower(trans.name) = ? OR lower(trans.processed_name) = ?',
+            'lower(tran.name) = ? OR lower(tran.processed_name) = ?',
             tx.name.downcase,
             tx.processed_name&.downcase
           )
