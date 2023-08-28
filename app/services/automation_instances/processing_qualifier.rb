@@ -61,11 +61,11 @@ module AutomationInstances
       # to check for TXes that have the same name as the automation.
       @matching_tran_automations ||=
         ::RecurringDeposit
+          .where(account: tx.account)
           .from_transaction
           .joins(:tran)
-          .where(tran: { account_id: tx.account.id })
           .where(
-            'lower(tran.name) = ? OR lower(tran.processed_name) = ?',
+            'lower(trans.name) = ? OR lower(trans.processed_name) = ?',
             tx.name.downcase,
             tx.processed_name&.downcase
           )
