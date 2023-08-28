@@ -63,6 +63,7 @@ module RecurringDeposits
         .map do |name, trans|
           # Do not suggest if tx name is already used for a recurring tx deposit
           if RecurringDeposit
+               .where(account: account)
                .from_transaction
                .not_deleted
                .active
