@@ -76,8 +76,8 @@ RSpec.describe Automations::Suggestor do
             [
               OpenStruct.new(
                 to: bill.bill_reserve,
-                total_needed_in_cents: 4620,
-                amount_in_cents: 4620, # multiplier is 0.4
+                total_needed_in_cents: 50_00,
+                amount_in_cents: 50_00, # multiplier is 0.5
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
                 paycheck_instance_count: 2.167,
@@ -160,12 +160,12 @@ RSpec.describe Automations::Suggestor do
             [
               OpenStruct.new(
                 to: bill.bill_reserve,
-                total_needed_in_cents: 9230,
-                amount_in_cents: 9230,
+                total_needed_in_cents: 100_00,
+                amount_in_cents: 100_00,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 1.084,
-                automation_instance_count: 1.084
+                paycheck_instance_count: 1,
+                automation_instance_count: 1
               )
             ]
           )
@@ -180,12 +180,12 @@ RSpec.describe Automations::Suggestor do
             [
               OpenStruct.new(
                 to: bill.bill_reserve,
-                total_needed_in_cents: 4620,
-                amount_in_cents: 4620,
+                total_needed_in_cents: 50_00,
+                amount_in_cents: 50_00,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 2.167,
-                automation_instance_count: 2.167
+                paycheck_instance_count: 2,
+                automation_instance_count: 2
               )
             ]
           )
@@ -204,12 +204,12 @@ RSpec.describe Automations::Suggestor do
             [
               OpenStruct.new(
                 to: bill.bill_reserve,
-                total_needed_in_cents: 21_670,
-                amount_in_cents: 21_670,
+                total_needed_in_cents: 216_70,
+                amount_in_cents: 216_70,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 0.462,
-                automation_instance_count: 0.462
+                paycheck_instance_count: 0.5,
+                automation_instance_count: 0.5
               )
             ]
           )
@@ -224,12 +224,12 @@ RSpec.describe Automations::Suggestor do
             [
               OpenStruct.new(
                 to: bill.bill_reserve,
-                total_needed_in_cents: 10_840,
-                amount_in_cents: 10_840,
+                total_needed_in_cents: 100_00,
+                amount_in_cents: 100_00,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 0.923,
-                automation_instance_count: 0.923
+                paycheck_instance_count: 1,
+                automation_instance_count: 1
               )
             ]
           )
@@ -497,9 +497,9 @@ RSpec.describe Automations::Suggestor do
                 OpenStruct.new(
                   to: bill.bill_reserve,
                   total_needed_in_cents: 433_40,
-                  amount_in_cents: 390_06,
-                  other_contribution_amount_in_cents: 43_34,
-                  total_other_contribution_over_time: 996.82,
+                  amount_in_cents: 393_40,
+                  other_contribution_amount_in_cents: 40_00,
+                  total_other_contribution_over_time: 920.00,
                   paycheck_instance_count: 0.231,
                   automation_instance_count: 0.231
                 )
@@ -536,12 +536,12 @@ RSpec.describe Automations::Suggestor do
             [
               OpenStruct.new(
                 to: bill.bill_reserve,
-                total_needed_in_cents: 216_70,
-                amount_in_cents: 216_70,
+                total_needed_in_cents: 200_00,
+                amount_in_cents: 200_00,
                 other_contribution_amount_in_cents: 0,
                 total_other_contribution_over_time: 0,
-                paycheck_instance_count: 0.462,
-                automation_instance_count: 0.462
+                paycheck_instance_count: 0.5,
+                automation_instance_count: 0.5
               )
             ]
           )

@@ -42,9 +42,10 @@ module Transactions
       transactions
         .where.not(card_id: nil)
         .map do |tx|
+          timestamp = tx.bank_timestamp.presence || tx.occurred_at
           if tx.card.last_transaction_at.nil? ||
-               tx.card.last_transaction_at < tx.occurred_at
-            tx.card.update(last_transaction_at: tx.occurred_at)
+               tx.card.last_transaction_at < timestamp
+            tx.card.update(last_transaction_at: timestamp)
           end
         end
 
