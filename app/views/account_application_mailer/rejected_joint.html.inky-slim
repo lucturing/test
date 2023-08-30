@@ -1,6 +1,4 @@
 container
-  
-
   row
     columns
       img{style="height: 160px !important;"  height="160" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex2v2.png"}
@@ -13,12 +11,6 @@ container
         ' After careful review, we are unable to open a new Zeta account with Piermont Bank. 
         ' All banks are required to periodically evaluate their products, services and customers and 
         ' the decision to decline your application is based on our partner bank’s overall evaluated risk.
-        br
-        br
-        ' While this may not be the news you were hoping for, we are committed to helping you find the right 
-        ' financial partner. We are happy to recommend alternative options that might be a good fit for your 
-        ' family including One Financial or Sofi.
-        
         br
         br
         ' We appreciate your interest in Zeta
