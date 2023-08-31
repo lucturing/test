@@ -79,11 +79,11 @@ RSpec.describe RecurringDeposits::Suggestions do
               id: recurring_transfer.id,
               average_amount_in_cents: 100_00,
               frequency: 'monthly',
-              first_date: recurring_tx.occurred_at,
+              first_date: recurring_tx.reload.occurred_at,
               next_predicted_date: recurring_transfer.schedule_calc.next_date,
               last_amount_in_cents: 100_00,
               merchant_name: recurring_transfer.from.name,
-              last_date: recurring_tx.occurred_at,
+              last_date: recurring_tx.reload.occurred_at,
               date_editable: false,
               source_type: 'RecurringTransfer',
               tx_count: nil,
@@ -119,41 +119,47 @@ RSpec.describe RecurringDeposits::Suggestions do
 
     context 'with non-ODFI recurring items' do
       let!(:non_odfi_recurring_items) do
-        [
-          { amount_in_cents: 100_00, name: 'Cash App', occurred_at: 1.day.ago },
-          {
-            amount_in_cents: 90_00,
-            name: 'Cash App',
-            occurred_at: 1.month.ago
-          },
-          {
-            amount_in_cents: 50_00,
-            name: 'Square Cash',
-            occurred_at: Date.current
-          },
-          {
-            amount_in_cents: 50_00,
-            name: 'Square Cash',
-            occurred_at: 1.week.ago
-          },
-          {
-            amount_in_cents: 50_00,
-            name: 'Square Cash',
-            occurred_at: 2.weeks.ago
-          },
-          {
-            amount_in_cents: 50_00,
-            name: 'Square Cash',
-            occurred_at: 3.weeks.ago
-          }
-        ].map do |data|
-          create(
-            :tran,
-            account: account,
-            amount_in_cents: data[:amount_in_cents],
-            name: data[:name],
-            occurred_at: data[:occurred_at]
-          )
+        Timecop.freeze(Time.current.beginning_of_minute) do
+          [
+            {
+              amount_in_cents: 100_00,
+              name: 'Cash App',
+              occurred_at: 1.day.ago
+            },
+            {
+              amount_in_cents: 90_00,
+              name: 'Cash App',
+              occurred_at: 1.month.ago
+            },
+            {
+              amount_in_cents: 50_00,
+              name: 'Square Cash',
+              occurred_at: Date.current
+            },
+            {
+              amount_in_cents: 50_00,
+              name: 'Square Cash',
+              occurred_at: 1.week.ago
+            },
+            {
+              amount_in_cents: 50_00,
+              name: 'Square Cash',
+              occurred_at: 2.weeks.ago
+            },
+            {
+              amount_in_cents: 50_00,
+              name: 'Square Cash',
+              occurred_at: 3.weeks.ago
+            }
+          ].map do |data|
+            create(
+              :tran,
+              account: account,
+              amount_in_cents: data[:amount_in_cents],
+              name: data[:name],
+              occurred_at: data[:occurred_at]
+            )
+          end
         end
       end
 
@@ -221,11 +227,11 @@ RSpec.describe RecurringDeposits::Suggestions do
                 id: non_odfi_recurring_items.first.id,
                 average_amount_in_cents: 95_00,
                 frequency: 'monthly',
-                first_date: non_odfi_recurring_items.second.occurred_at,
+                first_date: non_odfi_recurring_items.second.reload.occurred_at,
                 next_predicted_date: 1.day.ago.to_date + 1.month,
                 last_amount_in_cents: 100_00,
                 merchant_name: non_odfi_recurring_items.first.name,
-                last_date: non_odfi_recurring_items.first.occurred_at,
+                last_date: non_odfi_recurring_items.first.reload.occurred_at,
                 date_editable: true,
                 source_type: 'Tran',
                 tx_count: 2,
