@@ -15,15 +15,19 @@ class MessageMailer < ApplicationMailer
     )
     headers['X-MC-Tags'] = 'message-digest'
     @senders =
-      digest
-        .comments
-        .where.not(creator: @user)
-        .map(&:creator)
-        .sort { |c| c.is_a?(Admin) ? 0 : 1 }
-        .map { |c| c.is_a?(Admin) ? 'Zeta Concierge' : c.first_name }
-        .uniq
-        .to_sentence(last_word_connector: ' & ')
-        .presence || 'your partner'
+      if digest.persisted?
+        digest
+          .comments
+          .where.not(creator: @user)
+          .map(&:creator)
+          .sort { |c| c.is_a?(Admin) ? 0 : 1 }
+          .map { |c| c.is_a?(Admin) ? 'Zeta Concierge' : c.first_name }
+          .uniq
+          .to_sentence(last_word_connector: ' & ')
+          .presence || 'your partner'
+      else
+        'your partner'
+      end
 
     mail(
       to: digest.user.email,

@@ -469,7 +469,11 @@ class Admin::MailController < AdminController
         account = Account.new
         TransferMailer.digest(
           digest:
-            OpenStruct.new(user: user, transfers: Transfer.processed.sample(4))
+            OpenStruct.new(
+              user: user,
+              transfers:
+                Transfer.where.not(provider: 'book').processed.sample(4)
+            )
         )
       elsif params[:t] == 'transfer_error'
         user = User.new(first_name: 'Person', email: 'test@test.com')
