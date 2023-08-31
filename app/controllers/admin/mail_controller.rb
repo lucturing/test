@@ -1,5 +1,5 @@
 class Admin::MailController < AdminController
-  before_action :require_admin, except: %i[index preview]
+  before_action :require_admin
   layout 'mailer', except: :index
 
   def index; end
@@ -624,7 +624,7 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'scheduled_maintenance'
         MaintenanceMailer.scheduled_maintenance(
-          user: OpenStruct.new(first_name: current_admin.first_name)
+          user: OpenStruct.new(first_name: 'Sam')
         )
       else
         OpenStruct.new(body: '')
