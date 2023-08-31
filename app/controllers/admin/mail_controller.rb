@@ -380,7 +380,7 @@ class Admin::MailController < AdminController
           user:
             User.new(
               email: 'test@test.com',
-              reset_password_token: rand(100_000..999_999)
+              reset_password_code: rand(100_000..999_999)
             )
         )
       elsif params[:t] == 'july_tos_update'
