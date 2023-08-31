@@ -69,10 +69,6 @@
     br    
     = link_to "Charge Off", "/admin/mail-preview?t=charge_off", class: 'btn btn-primary mb-2', target: "_blank"
     br  
-    = link_to "Interest Rate Change", "/admin/mail-preview?t=interest_rate_change", class: 'btn btn-primary mb-2', target: "_blank"
-    br  
-    = link_to "June 2022 Attestation (MANUAL SEND)", "/admin/mail-preview?t=june_2022_attestation", class: 'btn btn-primary mb-2', target: "_blank"
-    br  
     h3 Automation+
     = link_to "Aug 2023 Plan Changes (no transition copy)", "/admin/mail-preview?t=automation_plan_changes", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -142,7 +138,7 @@
     br
     br
     h3 Pay Someone
-    = link_to "Check Counterparty Email", '/admin/mail-preview?t=bill_payment_recipient', class: 'btn btn-primary mb-2', target: '_blank'
+    = link_to "Check Counterparty Email", '/admin/mail-preview?t=check_issue_recipient', class: 'btn btn-primary mb-2', target: '_blank'
     br
     = link_to "ACH Counterparty Email", '/admin/mail-preview?t=ach_recipient', class: 'btn btn-primary mb-2', target: '_blank'
     br
@@ -166,3 +162,10 @@
     br
     br
     = link_to "July 2023 TOS Update", '/admin/mail-preview?t=july_tos_update', class: 'btn btn-primary mb-2', target: '_blank'
+    br  
+    br
+    = link_to "Interest Rate Change", "/admin/mail-preview?t=interest_rate_change", class: 'btn btn-primary mb-2', target: "_blank"
+    br  
+    br
+    = link_to "June 2022 Attestation (MANUAL SEND)", "/admin/mail-preview?t=june_2022_attestation", class: 'btn btn-primary mb-2', target: "_blank"
+
