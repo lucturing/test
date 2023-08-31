@@ -542,8 +542,7 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'bill_payment_recipient'
         BillPaymentMailer.counterparty_notification(
-          bill_payment:
-            BillPayment.where.not(deliver_by_date: nil).sample(1).first,
+          bill_payment: BillPayment.where.not(due_date: nil).sample(1).first,
           admin_preview: true
         )
       elsif params[:t] == 'ach_recipient'
