@@ -3,7 +3,7 @@ container
 
   row
     columns
-      img{style="height: 160px !important;"  height="160" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/mike.png"}
+      img{style="height: 160px !important;"  height="160" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/mikev2.png"}
       spacer{size="16"}
 
       h1.bold #{@user.onboarding_partner&.first_name || "Your partner"} is onboard!
