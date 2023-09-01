@@ -102,7 +102,7 @@ class Account < ApplicationRecord
   include FeatureAdoptionLevelable
   include Automatable
 
-  DEFAULT_INTEREST_RATE = 0.0060 # 0.60%
+  DEFAULT_INTEREST_RATE = 0.00 # 0%
   DD_TIER_INTEREST_RATE = 0.0243 # 2.43%
   VIP_AVG_BALANCE_THRESHOLD = Tiers::Vip::AVG_BALANCE_MINIMUM_IN_CENTS
 
