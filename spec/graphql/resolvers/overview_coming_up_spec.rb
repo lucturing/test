@@ -2,6 +2,10 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::OverviewComingUp do
+  # Choosing a date that is not the first or last of the month/near a weekend/holiday/etc. to avoid schedule flapping
+  before { Timecop.freeze(Date.parse('2023-08-28')) }
+  after { Timecop.return }
+
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:cp) { create(:counterparty, creator_id: user.id) }

@@ -100,6 +100,10 @@
 #
 
 class Tran < ApplicationRecord
+  include Traceable
+  trace_id_field :external_trace_id
+  traceable_on :external_trace_id, :amount_in_cents, :clearance_processed_at
+
   MICRODEPOSIT_THRESHOLD = 100
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
@@ -114,6 +118,7 @@ class Tran < ApplicationRecord
 
   attr_accessor :editor
 
+  alias_attribute :trace_id, :external_trace_id
   alias_attribute :goal_id, :subaccount_id
 
   attribute :rollup, :boolean, default: false

@@ -87,6 +87,15 @@ RSpec.describe TranEvents::Upserter do
         expect(goal.reload.balance_in_cents).to eq 880
       end
 
+      it 'creates a Trace with the correct data and associations' do
+        expect { subject.process }.to change(Trace, :count).by(1)
+        expect(subject.tx.trace).to have_attributes(
+          trace_id: data['trace_id'],
+          tran: subject.tx,
+          tran_events: [subject.tran_event]
+        )
+      end
+
       it 'reverts a transaction and unassociates the subaccount if the amount on the tx changes to more than the balance' do
         expect(goal.reload.balance_in_cents).to eq 1000
         hold_data =

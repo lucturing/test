@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_08_24_202746) do
+ActiveRecord::Schema[7.0].define(version: 2023_08_30_181016) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2649,6 +2649,31 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_24_202746) do
     t.index ["archived_at"], name: "index_teams_on_archived_at"
     t.index ["creator_id"], name: "index_teams_on_creator_id"
     t.index ["household_id"], name: "index_teams_on_household_id"
+  end
+
+  create_table "traces", force: :cascade do |t|
+    t.string "trace_id", null: false
+    t.boolean "atm_transaction", default: false, null: false
+    t.boolean "card_present", default: false, null: false
+    t.datetime "clearance_processed_at"
+    t.boolean "decline", default: false, null: false
+    t.boolean "fee_applies", default: false, null: false
+    t.datetime "fee_processed_at"
+    t.boolean "foreign_transaction", default: false, null: false
+    t.boolean "out_of_network_atm", default: false, null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
+    t.index ["card_present"], name: "index_traces_on_card_present"
+    t.index ["decline"], name: "index_traces_on_decline"
+    t.index ["fee_applies"], name: "index_traces_on_fee_applies"
+    t.index ["fee_processed_at"], name: "index_traces_on_fee_processed_at"
+    t.index ["foreign_transaction"], name: "index_traces_on_foreign_transaction"
+    t.index ["out_of_network_atm"], name: "index_traces_on_out_of_network_atm"
+    t.index ["source_type", "source_id"], name: "index_traces_on_source"
+    t.index ["trace_id"], name: "index_traces_on_trace_id", unique: true
   end
 
   create_table "tran_events", force: :cascade do |t|

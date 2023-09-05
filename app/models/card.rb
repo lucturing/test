@@ -79,6 +79,7 @@ class Card < ApplicationRecord
   belongs_to :user
   belongs_to :card_product, optional: true
   has_many :card_events
+  has_many :traces, as: :source
   has_many :limit_restrictions, as: :limited_object
   has_many :trans
   has_one :card_issue_record

@@ -88,6 +88,17 @@ FactoryBot.define do
       message_type { CardEvent::REFUND_AUTH_REVERSAL }
     end
 
+    trait :foreign_tx do
+      after(:create) do |card_event|
+        create(
+          :raw_card_event,
+          :foreign_merchant_auth,
+          card_present: true,
+          card_event: card_event
+        )
+      end
+    end
+
     trait :decline do
       status { CardEvent::STATUS_CODES[:denied] }
     end

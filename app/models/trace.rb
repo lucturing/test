@@ -1,0 +1,155 @@
+# == Schema Information
+#
+# Table name: traces
+#
+#  id                     :bigint           not null, primary key
+#  atm_transaction        :boolean          default(FALSE), not null
+#  card_present           :boolean          default(FALSE), not null
+#  clearance_processed_at :datetime
+#  decline                :boolean          default(FALSE), not null
+#  fee_applies            :boolean          default(FALSE), not null
+#  fee_processed_at       :datetime
+#  foreign_transaction    :boolean          default(FALSE), not null
+#  out_of_network_atm     :boolean          default(FALSE), not null
+#  source_type            :string
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  source_id              :bigint
+#  trace_id               :string           not null
+#
+# Indexes
+#
+#  index_traces_on_atm_transaction      (atm_transaction)
+#  index_traces_on_card_present         (card_present)
+#  index_traces_on_decline              (decline)
+#  index_traces_on_fee_applies          (fee_applies)
+#  index_traces_on_fee_processed_at     (fee_processed_at)
+#  index_traces_on_foreign_transaction  (foreign_transaction)
+#  index_traces_on_out_of_network_atm   (out_of_network_atm)
+#  index_traces_on_source               (source_type,source_id)
+#  index_traces_on_trace_id             (trace_id) UNIQUE
+#
+class Trace < ApplicationRecord
+  MINS_TILL_FEE_CAPTURE = 10
+
+  # Could be a card, check deposit, etc.
+  belongs_to :source, polymorphic: true, optional: true
+
+  has_many :card_events, foreign_key: :trace_id, primary_key: :trace_id
+  has_many :raw_card_events, through: :card_events
+  has_one :tran, foreign_key: :external_trace_id, primary_key: :trace_id
+  has_one :account, through: :tran
+  has_many :tran_events, foreign_key: :trace_id, primary_key: :trace_id
+
+  validates :trace_id, presence: true, uniqueness: true
+
+  after_save :update_from_sources, if: :should_update_from_sources?
+  after_save :assess_fee, if: :should_assess_fee?
+
+  delegate :amount_in_cents, to: :tran, allow_nil: true
+
+  def should_update_from_sources?
+    saved_change_to_atm_transaction? || saved_change_to_card_present? ||
+      saved_change_to_foreign_transaction? ||
+      saved_change_to_clearance_processed_at?
+  end
+
+  def should_assess_fee?
+    fee_applies? && !fee_processed_at?
+  end
+
+  def chargeable?
+    @chargeable ||= !skip_fees? && eligible_fee_type != Fee::NONE_KEY
+  end
+
+  # We'll charge a fee for a foreign transaction (where a card was
+  # present) once the transaction has cleared (not on auths).
+  def chargeable_foreign_transaction?
+    return false if skip_fees?
+
+    foreign_transaction? && card_present? && clearance_exists?
+  end
+
+  def chargeable_foreign_atm_transaction?
+    return false if skip_fees?
+
+    !decline && foreign_transaction? && out_of_network_atm?
+  end
+
+  def skip_fees?
+    @skip_fees ||= card_events.where(skip_fees: true).exists?
+  end
+
+  def eligible_fee_type
+    # TODO: Other transaction-related fees should be moved here from CardEvent.
+    return Fee::NONE_KEY if decline? || skip_fees?
+    return Fee::NONE_KEY unless chargeable_foreign_transaction?
+
+    if atm_transaction?
+      Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
+    else
+      Fee::FOREIGN_TRANSACTION_KEY
+    end
+  end
+
+  # Each source (CardEvent, TranEvent, or Tran) touches the trace
+  # after_save, so this code will run when any Traceable record is saved.
+  def update_from_sources
+    update!(
+      atm_transaction: atm_transaction? || card_events.atm.exists?,
+      card_present: card_present? || raw_card_events.any?(&:card_present?),
+      decline: decline? || card_events.declined.exists?,
+      foreign_transaction:
+        foreign_transaction? || raw_card_events.any?(&:foreign_merchant?),
+      clearance_processed_at:
+        clearance_processed_at || tran&.clearance_processed_at,
+      out_of_network_atm: card_events.out_of_network_atm.exists?,
+      fee_applies: chargeable?
+    )
+  end
+
+  def assess_fee
+    RedisMutex.with_lock("Trace.charge_fee.#{trace_id}") do
+      return unless chargeable? && !fee_processed_at?
+
+      # use the first capture event, or the first event if there are no
+      # captures with the expected message type
+      clearance_event = card_events.capture.first || card_events.approved.first
+
+      if clearance_event.nil?
+        ErrorLog.create(
+          message: 'No capture event found for trace; unable to assess fee',
+          source: self,
+          location: "#{self.class.name}#assess_fee",
+          data: {
+            trace_id: trace_id,
+            clearance_processed_at: clearance_processed_at,
+            eligible_fee_type: eligible_fee_type
+          }
+        )
+        return
+      end
+
+      fee =
+        InternalAdjustments::ChargeCreator.new(source: clearance_event).process
+      if fee
+        fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
+        update!(fee_processed_at: Time.current)
+      end
+    rescue RedisMutex::LockError
+      # Another process is already charging the fee, so do nothing.
+    end
+  end
+
+  def clearance_exists?
+    return true if clearance_processed_at?
+    (
+      tran&.clearance_processed_at? ||
+        tran_events
+          .where.not(
+            external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
+          )
+          .exists?
+    )
+  end
+end

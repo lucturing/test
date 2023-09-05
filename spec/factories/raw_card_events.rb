@@ -14,6 +14,84 @@
 #
 FactoryBot.define do
   factory :raw_card_event do
-    
+    transient { card_present { false } }
+
+    trait :foreign_merchant_auth do
+      raw_response do
+        {
+          'message_type' => 'auth-request',
+          'merchant' => {
+            'address' => {
+              'country' => 'PAK'
+            }
+          },
+          'networkdata' => {
+            'pos' => {
+              'card_presence' => card_present ? 'present' : nil
+            },
+            'card_acceptor' => {
+              'country_code' => 'PAK'
+            }
+          }
+        }
+      end
+    end
+
+    trait :foreign_merchant_capture do
+      raw_response do
+        {
+          'message_type' => 'auth-clear',
+          'merchant' => {
+            'address' => {
+              'country' => 'PAK'
+            }
+          },
+          'networkdata' => {
+            'card_acceptor' => {
+              'country_code' => 'PAK'
+            }
+          }
+        }
+      end
+    end
+
+    trait :domestic_merchant_auth do
+      raw_response do
+        {
+          'message_type' => 'auth-request',
+          'merchant' => {
+            'address' => {
+              'country' => 'USA'
+            }
+          },
+          'networkdata' => {
+            'pos' => {
+              'card_presence' => card_present ? 'present' : nil
+            },
+            'card_acceptor' => {
+              'country_code' => 'USA'
+            }
+          }
+        }
+      end
+    end
+
+    trait :domestic_merchant_capture do
+      raw_response do
+        {
+          'message_type' => 'auth-clear',
+          'merchant' => {
+            'address' => {
+              'country' => 'USA'
+            }
+          },
+          'networkdata' => {
+            'card_acceptor' => {
+              'country_code' => 'USA'
+            }
+          }
+        }
+      end
+    end
   end
 end

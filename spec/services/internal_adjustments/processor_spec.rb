@@ -83,10 +83,10 @@ RSpec.describe InternalAdjustments::Processor do
     end
 
     context 'foreign transaction fee getting adjusted' do
-      let(:tran) do
+      let!(:tran) do
         create(:tran, external_trace_id: 'abc123', amount_in_cents: -200_00)
       end
-      let(:card_event) { create(:card_event, trace_id: 'abc123', tran: tran) }
+      let!(:card_event) { create(:card_event, trace_id: 'abc123', tran: tran) }
       let(:ia) do
         create(
           :internal_adjustment,
