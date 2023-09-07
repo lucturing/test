@@ -53,6 +53,86 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
   end
 
   describe '#matching_instances' do
+    context 'for an automation disbursement' do
+      let(:name) { 'Bobs ur uncle' }
+
+      let(:automation) do
+        create(
+          :automation,
+          :with_automation_disbursement,
+          amount_in_cents: 100_00,
+          name: name,
+          account: account,
+          source: source_automation_disbursement
+        )
+      end
+
+      let(:source_automation) do
+        create(:automation, name: 'Mama Bear', account: create(:account))
+      end
+      let(:source_automation_rule) do
+        create(:automation_rule, automation: source_automation)
+      end
+      let!(:source_automation_disbursement) do
+        create(
+          :automation_disbursement,
+          source: source_automation_rule,
+          target: account,
+          amount_in_cents: 100_00
+        )
+      end
+      let(:source_automation_instance) do
+        create(
+          :automation_instance,
+          automation_rule: source_automation_rule,
+          process_on: 1.day.ago
+        )
+      end
+      let!(:source_automation_disbursement_instance) do
+        create(
+          :automation_disbursement,
+          source: source_automation_instance,
+          target: account,
+          amount_in_cents: 100_00
+        )
+      end
+      let!(:xfer) do
+        create(
+          :transfer,
+          creator: user,
+          account: account,
+          source: source_automation_instance,
+          to: account,
+          amount_in_cents: 1000_00
+        )
+      end
+
+      let(:tx) do
+        create(
+          :tran,
+          occurred_at: Date.today,
+          amount_in_cents: 1000_00,
+          transfer: xfer,
+          account: account,
+          name: name
+        )
+      end
+
+      context 'when one instance matches' do
+        it 'returns the singular matching automation instance if found' do
+          expect(subject.matching_instances).to eq [automation_instance]
+        end
+
+        it 'doesnt return the instance unless the tx is for enough money' do
+          tx.update(amount_in_cents: 500_00)
+          expect(subject.matching_instances).to eq []
+          expect(
+            automation_instance.reload.matched_nsf_tran_ids
+          ).to contain_exactly(tx.id.to_s)
+        end
+      end
+    end
+
     context 'for a recurring item stream' do
       context 'when one instance matches' do
         it 'returns the singular matching automation instance if found' do

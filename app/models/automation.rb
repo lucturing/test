@@ -49,8 +49,16 @@ class Automation < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
 
   has_many :automation_rules, dependent: :destroy
+  has_many :automation_rule_disbursements,
+           through: :automation_rules,
+           class_name: 'AutomationDisbursement',
+           source: :automation_disbursements
 
   has_many :automation_instances, dependent: :destroy
+  has_many :automation_instance_disbursements,
+           through: :automation_instances,
+           class_name: 'AutomationDisbursement',
+           source: :automation_disbursements
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :deleted, -> { where.not(deleted_at: nil) }

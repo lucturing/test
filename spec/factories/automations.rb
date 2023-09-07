@@ -83,5 +83,12 @@ FactoryBot.define do
       type { 'RecurringDeposit' }
       source { create(:recurring_transfer, account: account, creator: creator) }
     end
+
+    trait :with_automation_disbursement do
+      type { 'RecurringDeposit' }
+      source do
+        create(:automation_disbursement, account: account, creator: creator)
+      end
+    end
   end
 end
