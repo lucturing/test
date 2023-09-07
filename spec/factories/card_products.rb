@@ -11,6 +11,7 @@
 #  icon_top_color           :string           default("3EB579"), not null
 #  internal_name            :string
 #  modality                 :string           default("physical"), not null
+#  position                 :integer          default(0), not null
 #  primary_color            :string
 #  secondary_color          :string
 #  status                   :string           not null
@@ -23,6 +24,7 @@
 # Indexes
 #
 #  index_card_products_on_default_and_modality_and_bank_client  (default,modality,bank_client)
+#  index_card_products_on_position                              (position)
 #  index_card_products_on_status                                (status)
 #
 FactoryBot.define do

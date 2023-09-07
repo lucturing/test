@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_08_24_202746) do
+ActiveRecord::Schema[7.0].define(version: 2023_09_07_205920) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -821,7 +821,9 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_24_202746) do
     t.string "internal_name"
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
+    t.integer "position", default: 0, null: false
     t.index ["default", "modality", "bank_client"], name: "index_card_products_on_default_and_modality_and_bank_client"
+    t.index ["position"], name: "index_card_products_on_position"
     t.index ["status"], name: "index_card_products_on_status"
   end
 
@@ -961,6 +963,11 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_24_202746) do
     t.datetime "asset_deleted_at", precision: nil
     t.string "comment_type"
     t.integer "asset_id"
+    t.boolean "flagged_for_sam", default: false, null: false
+    t.datetime "sam_processed_at"
+    t.integer "user_rating"
+    t.datetime "user_rated_at"
+    t.integer "external_api_log_id"
     t.index ["asset_id"], name: "index_comments_on_asset_id"
     t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
@@ -1919,10 +1926,13 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_24_202746) do
     t.boolean "kyc_required", default: true
     t.integer "kyced_parent_id"
     t.string "kyc_entity_token"
+    t.string "kyc_journey_token"
+    t.string "kyc_journey_status"
     t.index ["awaiting_documentation"], name: "index_person_applications_on_awaiting_documentation"
     t.index ["external_id"], name: "index_person_applications_on_external_id"
     t.index ["kyc_entity_token"], name: "index_person_applications_on_kyc_entity_token"
     t.index ["kyc_evaluation_token"], name: "index_person_applications_on_kyc_evaluation_token", unique: true
+    t.index ["kyc_journey_token"], name: "index_person_applications_on_kyc_journey_token"
     t.index ["kyc_status"], name: "index_person_applications_on_kyc_status"
     t.index ["user_id"], name: "index_person_applications_on_user_id"
   end
@@ -2649,6 +2659,31 @@ ActiveRecord::Schema[7.0].define(version: 2023_08_24_202746) do
     t.index ["archived_at"], name: "index_teams_on_archived_at"
     t.index ["creator_id"], name: "index_teams_on_creator_id"
     t.index ["household_id"], name: "index_teams_on_household_id"
+  end
+
+  create_table "traces", force: :cascade do |t|
+    t.string "trace_id", null: false
+    t.boolean "atm_transaction", default: false, null: false
+    t.boolean "card_present", default: false, null: false
+    t.datetime "clearance_processed_at"
+    t.boolean "decline", default: false, null: false
+    t.boolean "fee_applies", default: false, null: false
+    t.datetime "fee_processed_at"
+    t.boolean "foreign_transaction", default: false, null: false
+    t.boolean "out_of_network_atm", default: false, null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
+    t.index ["card_present"], name: "index_traces_on_card_present"
+    t.index ["decline"], name: "index_traces_on_decline"
+    t.index ["fee_applies"], name: "index_traces_on_fee_applies"
+    t.index ["fee_processed_at"], name: "index_traces_on_fee_processed_at"
+    t.index ["foreign_transaction"], name: "index_traces_on_foreign_transaction"
+    t.index ["out_of_network_atm"], name: "index_traces_on_out_of_network_atm"
+    t.index ["source_type", "source_id"], name: "index_traces_on_source"
+    t.index ["trace_id"], name: "index_traces_on_trace_id", unique: true
   end
 
   create_table "tran_events", force: :cascade do |t|
