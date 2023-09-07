@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_09_07_205920) do
+ActiveRecord::Schema[7.0].define(version: 2023_09_07_214255) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1321,6 +1321,12 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_07_205920) do
     t.index ["user_id"], name: "index_email_logs_on_user_id"
   end
 
+  create_table "embedding_versions", force: :cascade do |t|
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "engagement_profiles", force: :cascade do |t|
     t.string "source_type"
     t.bigint "source_id"
@@ -2102,6 +2108,13 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_07_205920) do
     t.datetime "june_2022_attested_at", precision: nil
     t.index ["june_2022_attested_at"], name: "index_profiles_on_june_2022_attested_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
+  end
+
+  create_table "prompt_template_versions", force: :cascade do |t|
+    t.text "prompt"
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "push_events", force: :cascade do |t|
