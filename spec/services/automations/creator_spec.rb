@@ -24,6 +24,40 @@ RSpec.describe Automations::Creator do
   subject { described_class.new(data: data, creator: user) }
 
   describe 'process' do
+    context 'for an automation disbursement source' do
+      let!(:source) do
+        create(
+          :automation_disbursement,
+          amount_in_cents: 50_00,
+          source:
+            create(
+              :automation_rule,
+              automation: create(:automation, creator: user)
+            )
+        )
+      end
+      let(:data) do
+        {
+          name: 'Cats r Cool',
+          amount_in_cents: 50_00,
+          frequency: 'weekly',
+          starts_on: Date.today,
+          day_one: Date.today.wday,
+          owner_id: user.id,
+          account_id: account.id,
+          source_type: 'AutomationDisbursement',
+          source_id: source.id
+        }
+      end
+
+      it 'creates an automation', :aggregate_failures do
+        expect { subject.process }.to change(Automation, :count).by(1)
+        expect(subject.errors).to be_empty
+        expect(subject.automation).to have_attributes(data)
+        expect(subject.automation.type).to eq(RecurringDeposit.name)
+      end
+    end
+
     context 'from a transaction source' do
       let(:source) do
         create(
