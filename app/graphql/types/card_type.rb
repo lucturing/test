@@ -61,11 +61,20 @@ module Types
           null: true,
           description: 'The name of the card holder'
     field :pan, String, null: true, description: 'The PAN of the card (number)'
+    def pan
+      current_user&.id == @object.user_id ? @object.pan : nil
+    end
     field :cvv, String, null: true, description: 'The card verification code'
+    def cvv
+      current_user&.id == @object.user_id ? @object.cvv : nil
+    end
     field :expiration,
           String,
           null: true,
           description: 'The card expiration date in MMYY format'
+    def expiration
+      current_user&.id == @object.user_id ? @object.expiration : nil
+    end
 
     field :add_to_wallet_enabled, Boolean, null: true
     def add_to_wallet_enabled
