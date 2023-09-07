@@ -92,5 +92,19 @@ RSpec.describe Accounts::IssueCards do
       expect(subject.cards).to eq [card]
       expect(account.reload.cards_issued?).to eq true
     end
+
+    context 'both users hit the service at the same time' do
+      it 'only issues one card per user' do
+        expect_any_instance_of(Cards::IssuanceRecorder).to receive(
+          :issue_new_card
+        ).once { create :card_issue_record, account: account, user: user }
+        expect_any_instance_of(Cards::Issuer).to receive(:process).once
+
+        RedisMutex.with_lock("account-#{account.id}-issue_cards") do
+          expect { subject.process }.to_not change(CardIssueRecord, :count)
+        end
+        expect { subject.process }.to change(CardIssueRecord, :count).by(1)
+      end
+    end
   end
 end

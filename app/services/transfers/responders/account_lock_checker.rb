@@ -81,13 +81,16 @@ module Transfers
       def is_first_incoming_xfer_and_failed?
         return false unless tp_error.in?(FIRST_LOCK_CODES)
 
-        first_xfer =
+        first_incoming_ach =
           Transfer
             .where(from_type: 'Counterparty', account: account)
             .not_canceled
             .order(:processed_at)
             .first
-        first_xfer.id == xfer.id
+
+        # If the xfer is an outgoing ACH and fails due to R03 (account not found) or
+        # similar, first_incoming_ach will be nil. Ex: Account -> Counterparty fails.
+        first_incoming_ach&.id == xfer.id
       end
 
       def negative_balance_failed?

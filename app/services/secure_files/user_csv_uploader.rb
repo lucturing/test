@@ -22,9 +22,11 @@ module SecureFiles
     end
 
     def self.get_url_for(key, expires_in: EXPIRY_LIMIT)
+      limit = expires_in.presence || EXPIRY_LIMIT
+
       get_object_for(key)&.presigned_url(
         :get,
-        expires_in: expires_in,
+        expires_in: limit,
         response_content_type: 'text/csv'
       )
     end

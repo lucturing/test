@@ -20,29 +20,34 @@ module Accounts
           return false
         end
       end
+      RedisMutex.with_lock("account-#{account.id}-issue_cards") do
+        return if account.reload.cards_issued_at?
 
-      account.owners.map do |owner|
-        recorder =
-          Cards::IssuanceRecorder.new(
-            user: owner,
-            account: account,
-            skip_auto_enqueue: true,
-            card_product: card_product
-          )
-        cir = recorder.issue_new_card
-        next if recorder.errors.present? || !cir.persisted?
+        account.owners.map do |owner|
+          recorder =
+            Cards::IssuanceRecorder.new(
+              user: owner,
+              account: account,
+              skip_auto_enqueue: true,
+              card_product: card_product
+            )
+          cir = recorder.issue_new_card
+          next if recorder.errors.present? || !cir.persisted?
 
-        issuer = Cards::Issuer.new(card_issue_record: cir)
-        result = issuer.process
-        if issuer.card.blank?
-          @errors << default_message
-          next
+          issuer = Cards::Issuer.new(card_issue_record: cir)
+          result = issuer.process
+          if issuer.card.blank?
+            @errors << default_message
+            next
+          end
+          @cards << issuer.card
         end
-        @cards << issuer.card
+        unless account.cards_issued_at
+          account.update(cards_issued_at: Time.current)
+        end
       end
-      unless account.cards_issued_at
-        account.update(cards_issued_at: Time.current)
-      end
+    rescue RedisMutex::LockError
+      nil
     end
 
     def card_product

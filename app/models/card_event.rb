@@ -46,6 +46,15 @@
 #  index_card_events_on_tran_id            (tran_id)
 #
 class CardEvent < ApplicationRecord
+  include Traceable
+  traceable_on :atm_network,
+               :atm_network_fee_in_cents,
+               :message_type,
+               :status,
+               :trace_id,
+               :decline_reason,
+               :foreign_transaction
+
   # Message types: https://developers.treasuryprime.com/docs/card-event#message-types
   AUTH_REQUEST = 'auth-request'
   INCREMENTAL_AUTH = 'incremental-auth-request'
@@ -84,6 +93,7 @@ class CardEvent < ApplicationRecord
   STANDALONE_EVENTS = [ACCOUNT_VERIFICATION, BALANCE_INQUIRY]
 
   belongs_to :tran, optional: true
+
   belongs_to :tran_event, optional: true
   belongs_to :merchant, optional: true
   belongs_to :card, optional: true
@@ -97,6 +107,9 @@ class CardEvent < ApplicationRecord
   scope :out_of_network_atm, -> { where('atm_network_fee_in_cents > 0') }
   scope :in_network_atm, -> { where(atm_network_fee_in_cents: 0) }
   scope :declined, -> { where.not(decline_reason: nil) }
+  scope :approved, -> { where(status: STATUS_CODES[:approved]) }
+  scope :capture,
+        -> { approved.where(message_type: [AUTH_CAPTURE, AUTH_CLEAR]) }
 
   before_create :set_fee_type
   after_create :assess_fee
@@ -117,11 +130,9 @@ class CardEvent < ApplicationRecord
   def set_fee_type
     self.eligible_fee_type =
       if is_foreign_out_of_network_atm?
-        Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
+        Fee::NONE_KEY # handled by the Trace
       elsif is_out_of_network_atm?
         Fee::OUT_OF_NETWORK_ATM_KEY
-      elsif foreign_transaction?
-        Fee::FOREIGN_TRANSACTION_KEY
       else
         Fee::NONE_KEY
       end

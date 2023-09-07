@@ -26,7 +26,7 @@ module InternalAdjustments
       saved =
         begin
           ia.save
-        rescue ActiveRecord::RecordNotUnique
+        rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
           @errors << {
             field: 'idempotency_key',
             error: 'Has already been used before'
@@ -62,11 +62,15 @@ module InternalAdjustments
           Fee::WIRE_KEY
         elsif source.is_a?(Transfer) && source.check?
           Fee::CHECK_ISSUE_KEY
-        elsif source.is_a?(CardEvent) && source.is_foreign_out_of_network_atm?
+        elsif source.is_a?(CardEvent) &&
+              source.trace.chargeable_foreign_atm_transaction?
           Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
-        elsif source.is_a?(CardEvent) && source.is_out_of_network_atm?
+        elsif source.is_a?(CardEvent) &&
+              !source.trace.chargeable_foreign_atm_transaction? &&
+              source.is_out_of_network_atm?
           Fee::OUT_OF_NETWORK_ATM_KEY
-        elsif source.is_a?(CardEvent) && source.foreign_transaction?
+        elsif source.is_a?(CardEvent) &&
+              source.trace.chargeable_foreign_transaction?
           Fee::FOREIGN_TRANSACTION_KEY
         elsif source.is_a?(TaxFiling) && source.successful?
           Fee::PREMIUM_TAXES_FEE

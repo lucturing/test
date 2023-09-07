@@ -92,46 +92,40 @@ RSpec.describe CardEvent, type: :model do
     end
   end
 
-  describe '#assess_fee' do
+  describe '#set_fee_type' do
+    subject { build :card_event }
+
     it 'is called on create' do
-      ce = build(:card_event)
-      expect(ce).to receive(:assess_fee)
-      ce.save
+      expect(subject).to receive(:set_fee_type)
+      subject.save
     end
 
-    it 'generates a charge and enqueues the charging when a fee is needed' do
-      subject.atm_network_fee_in_cents = 500
-      subject.set_fee_type
-      fee = build(:internal_adjustment)
-      expect(fee).to receive(:process)
-      charger = InternalAdjustments::ChargeCreator.new(source: subject)
-      expect(charger).to receive(:process).and_return fee
-      expect(InternalAdjustments::ChargeCreator).to receive(:new).with(
-        source: subject
-      ).and_return charger
-      subject.assess_fee
+    # Now handled by Trace
+    # it 'sets foreign out-of-network atm fee code when necessary' do
+    #   subject.atm_network_fee_in_cents = 200
+    #   subject.foreign_transaction = true
+    #   subject.save
+    #   expect(
+    #     subject.eligible_fee_type
+    #   ).to eq Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
+    # end
+
+    it 'sets out-of-network atm fee code when necessary' do
+      subject.atm_network_fee_in_cents = 200
+      subject.save
+      expect(subject.eligible_fee_type).to eq Fee::OUT_OF_NETWORK_ATM_KEY
     end
 
-    it 'skips charging the fee when instructed to skip' do
-      subject.atm_network_fee_in_cents = 500
-      subject.skip_fees = true
-      subject.set_fee_type
-      expect(subject.eligible_fee_type).to_not eq 'none'
-      expect(InternalAdjustments::ChargeCreator).to_not receive(:new)
-      subject.assess_fee
-    end
+    # Now handled by Trace
+    # it 'sets foreign transaction fee code when necessary' do
+    #   subject.foreign_transaction = true
+    #   subject.save
+    #   expect(subject.eligible_fee_type).to eq Fee::FOREIGN_TRANSACTION_KEY
+    # end
 
-    it 'doesnt do any charging if not eligible' do
-      subject.eligible_fee_type = 'none'
-      expect(InternalAdjustments::ChargeCreator).to_not receive(:new)
-      subject.assess_fee
-    end
-
-    it 'doesnt do any charging if status is denied' do
-      subject.status = 'denied'
-      subject.foreign_transaction = true
-      expect(InternalAdjustments::ChargeCreator).to_not receive(:new)
-      subject.assess_fee
+    it 'sets none fee code by default' do
+      subject.save
+      expect(subject.eligible_fee_type).to eq Fee::NONE_KEY
     end
   end
 

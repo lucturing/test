@@ -17,12 +17,19 @@ class RawCardEvent < ApplicationRecord
   after_save :update_card_event, if: :saved_change_to_raw_response?
 
   def update_card_event
+    # this is likely going to be meaningless in the future as
+    # it's a very narrow definition - it's "fee-chargeable foreign transaction"
+    # rather than just "foreign transaction." Considering updating this to
+    # be a more general "foreign transaction" flag.
     card_event.update(foreign_transaction: foreign_transaction?)
+    card_event.touch_trace(force: true)
   end
 
   def card_present?
-    raw_response&.dig('networkdata', 'pos', 'card_presence').presence ||
-      raw_response&.dig('pos', 'card_presence')
+    (
+      raw_response&.dig('networkdata', 'pos', 'card_presence').presence ||
+        raw_response&.dig('pos', 'card_presence')
+    ).present?
   end
 
   def merchant_country_code
@@ -42,6 +49,10 @@ class RawCardEvent < ApplicationRecord
     ::CountryCode.find_by_code(card_acceptor_country_code)
   end
 
+  def foreign_merchant?
+    (merchant_country&.non_usa? && card_acceptor_country&.non_usa?) == true
+  end
+
   def foreign_transaction?
     return false unless card_present?
     unless raw_response['message_type'].in?(
@@ -51,6 +62,6 @@ class RawCardEvent < ApplicationRecord
     end
     return false unless raw_response['status'] == 'approved'
 
-    (merchant_country&.non_usa? && card_acceptor_country&.non_usa?) == true
+    foreign_merchant?
   end
 end

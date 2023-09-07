@@ -24,7 +24,7 @@ RSpec.describe Activity::Vip::Disabled do
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  describe 'contants' do
+  describe 'constants' do
     it 'has the correct value for EVENT' do
       expect(Activity::Vip::Disabled::EVENT).to eq 'vip_disabled'
     end

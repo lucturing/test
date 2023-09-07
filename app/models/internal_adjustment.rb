@@ -88,6 +88,7 @@ class InternalAdjustment < ApplicationRecord
 
   validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
   validates :code, inclusion: LIST
+  validates :idempotency_key, uniqueness: true
 
   scope :processable, -> { where(processing_initiated_at: nil) }
   before_commit :ensure_reason

@@ -31,43 +31,10 @@ module TranEvents
       @data = OpenStruct.new(data)
     end
 
-    def tran_event
-      @tran_event ||= TranEvent.find_or_initialize_by(external_id: data.id)
-    end
-
-    def update_tran_event
-      # Record the data against the initialized TranEvent object
-      begin
-        tran_event.update(
-          account: account,
-          trace_id: data.trace_id,
-          account_balance_in_cents: (BigDecimal(data.balance) * 100).to_i,
-          amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
-          check_number: data.check_number,
-          date: data.date,
-          desc: data.desc,
-          extended_timestamp: data.extended_timestamp,
-          external_type: data.type,
-          fingerprint: data.fingerprint,
-          summary: data.summary,
-          ach_id: data.ach_id,
-          billpay_payment_id: data.billpay_payment_id,
-          book_id: data.book_id,
-          check_id: data.check_id,
-          wire_id: data.wire_id,
-          type_source: data.type_source,
-          related_transfer_ids: data.related_transfer_ids || []
-        )
-      rescue ActiveRecord::RecordNotUnique
-        # if race condition, stop - dont continue, the other thread is working on it
-        return nil
-      end
-    end
-
     def process
       # no need to do an update on it, data should be immutable on tran events
       return tran_event.tran if tran_event.persisted? && tran_event.tran
-
+      upsert_trace_id
       update_tran_event
       return nil unless tran_event.persisted?
 
@@ -118,9 +85,13 @@ module TranEvents
             external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
           )
           .last || events_for_trace_id.order(:extended_timestamp).last
-      tx.tp_id = clearance_or_recent.external_id
-      tx.tp_type = clearance_or_recent.external_type
-      tx.account_balance_in_cents = clearance_or_recent.account_balance_in_cents
+
+      if clearance_or_recent.present?
+        tx.tp_id = clearance_or_recent.external_id
+        tx.tp_type = clearance_or_recent.external_type
+        tx.account_balance_in_cents =
+          clearance_or_recent.account_balance_in_cents
+      end
 
       # handle name and description for updates
       unless is_new_tx
@@ -135,8 +106,10 @@ module TranEvents
       end
 
       # record clearance time
-      tx.clearance_processed_at = Time.current if this_event_clears? &&
-        !tx.clearance_processed_at
+      if this_event_clears? && !tx.clearance_processed_at
+        tx.clearance_processed_at = Time.current
+        trace.update(clearance_processed_at: Time.current) if trace
+      end
 
       # save it! raise errors if it cant save
       tran_event.save!
@@ -168,11 +141,6 @@ module TranEvents
                  )
             tx.update(subaccount_id: nil)
           end
-        elsif tx.bill_payment
-          # the tx has been applied to a bill payment
-          # Right now this doesnt need to do anything, but in future
-          # states where reserve is a subaccount, this will need to
-          # do a subaccount adjustment like we do for goals
         end
       end
 
@@ -183,10 +151,57 @@ module TranEvents
       tx # always return the transaction object
     end
 
+    def tran_event
+      @tran_event ||= TranEvent.find_or_initialize_by(external_id: data.id)
+    end
+
+    def update_tran_event
+      # Record the data against the initialized TranEvent object
+      begin
+        tran_event.update(
+          account: account,
+          trace_id: data.trace_id,
+          account_balance_in_cents: (BigDecimal(data.balance) * 100).to_i,
+          amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
+          check_number: data.check_number,
+          date: data.date,
+          desc: data.desc,
+          extended_timestamp: data.extended_timestamp,
+          external_type: data.type,
+          fingerprint: data.fingerprint,
+          summary: data.summary,
+          ach_id: data.ach_id,
+          billpay_payment_id: data.billpay_payment_id,
+          book_id: data.book_id,
+          check_id: data.check_id,
+          wire_id: data.wire_id,
+          type_source: data.type_source,
+          related_transfer_ids: data.related_transfer_ids || []
+        )
+      rescue ActiveRecord::RecordNotUnique
+        # if race condition, stop - dont continue, the other thread is working on it
+        return nil
+      end
+    end
+
     private
 
+    def trace
+      @trace ||=
+        begin
+          Trace.find_or_create_by(trace_id: tran_event.trace_id)
+        rescue ActiveRecord::RecordNotUnique
+          Trace.find_by(trace_id: tran_event.trace_id)
+        end
+    end
+
+    def upsert_trace_id
+      return nil if tran_event.trace_id.blank?
+      trace.valid? ? nil : trace
+    end
+
     def events_for_trace_id
-      @events_for_trace_id ||= TranEvent.where(trace_id: tran_event.trace_id)
+      @events_for_trace_id ||= trace&.tran_events || TranEvent.none
     end
 
     def sum_of_amounts_for_trace_id_in_cents
@@ -195,12 +210,7 @@ module TranEvents
     end
 
     def a_clearance_exists?
-      tx.clearance_processed_at ||
-        events_for_trace_id
-          .where.not(
-            external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
-          )
-          .present?
+      trace&.clearance_exists?
     end
 
     def only_holds_exist?

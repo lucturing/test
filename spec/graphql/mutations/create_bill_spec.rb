@@ -2,6 +2,10 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateBill do
+  # Choosing a date that is not the first or last of the month/near a weekend/holiday/etc. to avoid schedule flapping
+  before { Timecop.freeze(Date.parse('2023-08-28')) }
+  after { Timecop.return }
+
   let(:account) { create(:account, bill_reserve_window_days: 30) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }

@@ -45,7 +45,7 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
       end
 
       context 'bill is not set to autopay' do
-        let(:bill) { create(:bill, creator: user) }
+        let(:bill) { create(:bill, :skip_payment_creation, creator: user) }
 
         it 'sets the bill payment status to error' do
           expect { subject.process }.to change { bill_payment.status }
@@ -106,7 +106,7 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
 
     context 'tracked bill' do
       let(:payable) { false }
-      let(:bill) { create(:bill) }
+      let(:bill) { create(:bill, :skip_payment_creation) }
 
       it 'doesnt update the payments status' do
         expect { subject.process }.to_not change { bill_payment.status }

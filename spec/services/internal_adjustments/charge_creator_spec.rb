@@ -140,7 +140,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
     it 'returns oon ATM when appropriate' do
       charger =
         described_class.new(
-          source: build(:card_event, atm_network_fee_in_cents: 500)
+          source: create(:card_event, atm_network_fee_in_cents: 500)
         )
       expect(charger.type_code).to eq 'out_of_network_atm_fee'
     end
@@ -153,11 +153,14 @@ RSpec.describe InternalAdjustments::ChargeCreator do
     end
 
     it 'returns foreign oon ATM when appropriate' do
+      clearance_event =
+        create(:card_event, :auth_capture, :foreign_tx, trace_id: '123abc')
       charger =
         described_class.new(
           source:
-            build(
+            create(
               :card_event,
+              trace_id: '123abc',
               atm_network_fee_in_cents: 500,
               foreign_transaction: true
             )
@@ -166,11 +169,65 @@ RSpec.describe InternalAdjustments::ChargeCreator do
     end
 
     it 'returns foreign transaction percent when appropriate' do
+      tx =
+        create(
+          :tran,
+          clearance_processed_at: Time.current,
+          external_trace_id: '123abc'
+        )
+      clearance_event =
+        create(:card_event, :auth_capture, :foreign_tx, trace_id: '123abc')
       charger =
         described_class.new(
-          source: build(:card_event, foreign_transaction: true)
+          source:
+            create(:card_event, foreign_transaction: true, trace_id: '123abc')
         )
       expect(charger.type_code).to eq 'foreign_transaction_fee_percent'
+    end
+
+    context 'with a clearance card event' do
+      let!(:initial_event) do
+        create(
+          :card_event,
+          :auth_request,
+          :foreign_tx,
+          atm_network_fee_in_cents: 500,
+          trace_id: '123abc',
+          message_type: CardEvent::AUTH_REQUEST
+        )
+      end
+      let!(:clearance_event) do
+        create(:card_event, :foreign_tx, :auth_capture, trace_id: '123abc')
+      end
+      let!(:clearance_tx) do
+        create(
+          :tran,
+          external_trace_id: '123abc',
+          clearance_processed_at: Time.current
+        )
+      end
+
+      it 'returns foreign oon ATM when appropriate' do
+        charger = described_class.new(source: clearance_event)
+        expect(charger.type_code).to eq 'foreign_out_of_network_atm_fee'
+      end
+
+      context 'without atm fee' do
+        let!(:initial_event) do
+          create(
+            :card_event,
+            :auth_request,
+            :foreign_tx,
+            trace_id: '123abc',
+            message_type: CardEvent::AUTH_REQUEST
+          )
+        end
+
+        it 'returns foreign transaction percent when appropriate' do
+          charger = described_class.new(source: clearance_event)
+          expect(charger.type_code).to eq 'foreign_transaction_fee_percent'
+        end
+      end
     end
   end
 end

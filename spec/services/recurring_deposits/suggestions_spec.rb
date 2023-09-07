@@ -5,6 +5,10 @@ RSpec.describe RecurringDeposits::Suggestions do
   let(:account) { user.accounts.first }
   subject { described_class.new(account: account) }
 
+  # Choosing a date that is not the first or last of the month/near a weekend/holiday/etc. to avoid schedule flapping
+  before { Timecop.freeze(Date.parse('2023-08-28')) }
+  after { Timecop.return }
+
   describe '#list' do
     it 'returns nothing with no qualifying transactions' do
       expect(subject.list).to eq []

@@ -37,6 +37,9 @@
 #  index_tran_events_on_tran_id      (tran_id)
 #
 class TranEvent < ApplicationRecord
+  include Traceable
+  traceable_on :trace_id, :amount_in_cents, :tran_id
+
   HOLD_KEY = 'hold'
   RELEASE_KEY = 'hold_release'
   WITHDRAWAL_KEY = 'withdrawal'

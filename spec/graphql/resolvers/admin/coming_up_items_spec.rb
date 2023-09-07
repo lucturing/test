@@ -2,6 +2,10 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Admin::ComingUpItems do
+  # Choosing a date that is not the first or last of the month/near a weekend/holiday/etc. to avoid schedule flapping
+  before { Timecop.freeze(Date.parse('2023-08-28')) }
+  after { Timecop.return }
+
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
   let(:user) { account.users.first }
@@ -28,10 +32,19 @@ describe Resolvers::Admin::ComingUpItems do
       amount_in_cents: 5_000
     ).reload
   end
-  let(:automation) { create(:automation, account: account, creator: user) }
+  let(:automation) do
+    create(
+      :automation,
+      starts_on: Date.current,
+      frequency: 'monthly',
+      day_one: 3.days.from_now.day,
+      account: account,
+      creator: user
+    )
+  end
   let!(:automation_rule) do
-    create(:automation_rule, automation: automation).tap do |pr|
-      pr.automation_disbursements.create(target: goal, amount_in_cents: 50_00)
+    create(:automation_rule, automation: automation).tap do |ar|
+      ar.automation_disbursements.create(target: goal, amount_in_cents: 50_00)
     end
   end
   let!(:automation_instance) { automation_rule.automation_instances.last }

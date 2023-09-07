@@ -1,0 +1,171 @@
+# == Schema Information
+#
+# Table name: traces
+#
+#  id                     :bigint           not null, primary key
+#  atm_transaction        :boolean          default(FALSE), not null
+#  card_present           :boolean          default(FALSE), not null
+#  clearance_processed_at :datetime
+#  decline                :boolean          default(FALSE), not null
+#  fee_applies            :boolean          default(FALSE), not null
+#  fee_processed_at       :datetime
+#  foreign_transaction    :boolean          default(FALSE), not null
+#  out_of_network_atm     :boolean          default(FALSE), not null
+#  source_type            :string
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  source_id              :bigint
+#  trace_id               :string           not null
+#
+# Indexes
+#
+#  index_traces_on_atm_transaction      (atm_transaction)
+#  index_traces_on_card_present         (card_present)
+#  index_traces_on_decline              (decline)
+#  index_traces_on_fee_applies          (fee_applies)
+#  index_traces_on_fee_processed_at     (fee_processed_at)
+#  index_traces_on_foreign_transaction  (foreign_transaction)
+#  index_traces_on_out_of_network_atm   (out_of_network_atm)
+#  index_traces_on_source               (source_type,source_id)
+#  index_traces_on_trace_id             (trace_id) UNIQUE
+#
+require 'rails_helper'
+
+RSpec.describe Trace, type: :model do
+  describe '#update_from_sources' do
+    context 'with a foreign transaction' do
+      let(:trace) { create(:trace, :with_foreign_tx) }
+
+      it 'should store the correct data' do
+        trace.update_from_sources
+        expect(trace).to have_attributes(
+          atm_transaction: false,
+          card_present: false,
+          clearance_processed_at: nil,
+          decline: false,
+          fee_applies: false,
+          foreign_transaction: true,
+          out_of_network_atm: false
+        )
+      end
+    end
+
+    context 'with a domestic transaction' do
+      let(:trace) { create(:trace, :with_domestic_tx) }
+
+      it 'should store the correct data' do
+        trace.update_from_sources
+        expect(trace).to have_attributes(
+          atm_transaction: false,
+          card_present: false,
+          clearance_processed_at: nil,
+          decline: false,
+          fee_applies: false,
+          foreign_transaction: false,
+          out_of_network_atm: false
+        )
+      end
+    end
+
+    context 'a declined transaction' do
+      let(:trace) { create(:trace, :with_domestic_tx, declined: true) }
+
+      it 'should store the correct data' do
+        trace.update_from_sources
+        expect(trace).to have_attributes(
+          atm_transaction: false,
+          card_present: false,
+          clearance_processed_at: nil,
+          decline: true,
+          fee_applies: false,
+          foreign_transaction: false
+        )
+      end
+    end
+
+    context 'an ATM transaction' do
+      let(:trace) { create(:trace, :with_domestic_tx, atm_transaction: true) }
+
+      it 'should store the correct data' do
+        trace.update_from_sources
+        expect(trace).to have_attributes(
+          atm_transaction: true,
+          card_present: false,
+          clearance_processed_at: nil,
+          decline: false,
+          fee_applies: false,
+          foreign_transaction: false,
+          out_of_network_atm: true
+        )
+      end
+    end
+  end
+
+  describe '#chargeable?' do
+    let(:trace) do
+      create(:trace, :with_foreign_tx, cleared: cleared, presented_card: true)
+    end
+
+    before { trace.reload }
+
+    context 'with a foreign auth-request' do
+      let(:cleared) { false }
+
+      it 'should be false' do
+        expect(trace.chargeable?).to be false
+      end
+    end
+
+    context 'with a foreign auth-capture' do
+      let(:cleared) { true }
+
+      it 'should be true' do
+        expect(trace.chargeable?).to be true
+      end
+    end
+
+    context 'with a domestic auth-capture' do
+      let(:trace) do
+        create(:trace, :with_domestic_tx, cleared: true, presented_card: true)
+      end
+
+      it 'should be false' do
+        expect(trace.chargeable?).to be false
+      end
+    end
+  end
+
+  describe '#chargeable_foreign_transaction?' do
+    let(:trace) do
+      create(:trace, :with_foreign_tx, cleared: cleared, presented_card: true)
+    end
+
+    before { trace.reload }
+
+    context 'with a foreign auth-request' do
+      let(:cleared) { false }
+
+      it 'should be false' do
+        expect(trace.chargeable_foreign_transaction?).to be false
+      end
+    end
+
+    context 'with a foreign auth-capture' do
+      let(:cleared) { true }
+
+      it 'should be true' do
+        expect(trace.chargeable_foreign_transaction?).to be true
+      end
+    end
+
+    context 'with a domestic auth-capture' do
+      let(:trace) do
+        create(:trace, :with_domestic_tx, cleared: true, presented_card: true)
+      end
+
+      it 'should be false' do
+        expect(trace.chargeable_foreign_transaction?).to be false
+      end
+    end
+  end
+end

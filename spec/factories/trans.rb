@@ -136,9 +136,18 @@ FactoryBot.define do
       hold_released_at { nil }
       external_trace_id { SecureRandom.hex }
       card { create(:card, account: account) }
-      card_events { create_list(:card_event, 1, card: card) }
-      tran_events do
-        create_list(:tran_event, 1, :hold, trace_id: external_trace_id)
+      after(:create) do |tran|
+        create_list(:card_event, 1, tran: tran, card: tran.card)
+
+        create_list(
+          :tran_event,
+          1,
+          :hold,
+          tran: tran,
+          trace_id: tran.external_trace_id
+        )
+
+        tran.reload
       end
     end
 
