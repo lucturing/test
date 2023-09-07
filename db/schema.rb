@@ -799,6 +799,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_07_205920) do
     t.integer "replaces_card_id"
     t.string "fee_code"
     t.string "fee_override_reason"
+    t.datetime "notifications_sent_at"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["card_id"], name: "index_card_issue_records_on_card_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true

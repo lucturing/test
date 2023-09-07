@@ -16,26 +16,36 @@ module Subscriptions
 
     def process
       return nil unless active?
-      existing =
-        SubscriptionInvoice.find_by(
-          subscription: subscription,
-          date_of_billing: billing_dates.first
-        )
-      return existing if existing
+      next_invoice = nil
+      billing_dates.map do |date|
+        next if next_invoice
+        i =
+          SubscriptionInvoice.find_by(
+            subscription: subscription,
+            date_of_billing: date
+          )
 
-      begin
-        subscription.subscription_invoices.create(
-          amount_in_cents: amount_in_cents,
-          date_of_billing: billing_dates.first,
-          status: SubscriptionInvoice::PENDING_KEY,
-          account: billing_account
-        )
-      rescue ActiveRecord::RecordNotUnique
-        SubscriptionInvoice.find_by(
-          subscription: subscription,
-          date_of_billing: billing_dates.first
-        )
+        if !i
+          i =
+            begin
+              subscription.subscription_invoices.create(
+                amount_in_cents: amount_in_cents,
+                date_of_billing: date,
+                status: SubscriptionInvoice::PENDING_KEY,
+                account: billing_account
+              )
+            rescue ActiveRecord::RecordNotUnique
+              SubscriptionInvoice.find_by(
+                subscription: subscription,
+                date_of_billing: date
+              )
+            end
+        end
+
+        next_invoice = i if i && !i.completed?
       end
+
+      return next_invoice
     end
 
     def billing_dates
@@ -50,7 +60,7 @@ module Subscriptions
             )
         )
         .list
-        .select { |d| d > Date.current }
+        .select { |d| d >= Date.current }
     end
   end
 end

@@ -7,6 +7,7 @@
 #  fee_code                  :string
 #  fee_override_reason       :string
 #  idempotency_key           :string
+#  notifications_sent_at     :datetime
 #  processed_at              :datetime
 #  skip_notifications        :boolean          default(FALSE)
 #  created_at                :datetime         not null

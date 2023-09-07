@@ -27,7 +27,7 @@ module SubscriptionInvoices
         mark_billing_complete
       end
 
-      Subscription.find(invoice.subscription_id).create_subscription_invoices
+      invoice.subscription.create_subscription_invoices
     end
 
     def charger

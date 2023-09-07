@@ -27,13 +27,16 @@
 class SubscriptionPlan < ApplicationRecord
   TIER_TWO_MONTHLY_KEY = 'tier_2_monthly'
   TIER_TWO_YEARLY_KEY = 'tier_2_yearly'
+  TIER_TWO_MONTHLY_RESUB_KEY = 'tier_2_monthly_resub'
+  TIER_TWO_YEARLY_RESUB_KEY = 'tier_2_yearly_resub'
+
   scope :active, -> { where(active: true) }
 
   def self.default_plan
     find_by(code: TIER_TWO_MONTHLY_KEY)
   end
 
-  def calc_billing_start_date(base)
+  def calc_billing_start_date(base = Date.today)
     if free_trial_type == 'months'
       base + free_trial_quantity.months
     elsif free_trial_type == 'days'
@@ -57,5 +60,9 @@ class SubscriptionPlan < ApplicationRecord
 
   def feature_set
     [TeamFeature::PAYCHECK_AUTOMATION]
+  end
+
+  def bill_immediately?
+    free_trial_quantity == 0
   end
 end

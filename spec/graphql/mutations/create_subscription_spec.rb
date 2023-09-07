@@ -45,6 +45,94 @@ describe Mutations::CreateSubscription do
         expect(household.subscriptions.last.subscriber).to eq household
         expect(household.subscriptions.last.billing_account).to eq account
       end
+
+      it 'wont double subscribe' do
+        subject.resolve(**args)
+        expect(household.subscriptions).to_not be_empty
+        expect { subject.resolve(**args) }.to change { Subscription.count }.by(
+          0
+        )
+      end
+
+      context 'for a household who is resubscribing' do
+        let!(:internal_account) { create(:internal_account) }
+        let!(:plan) do
+          create(
+            :subscription_plan,
+            free_trial_quantity: 0,
+            frequency: 'monthly'
+          )
+        end
+
+        context 'and the billing account has enough funds' do
+          it 'attempts to subscribe the household and bill the first payment' do
+            account.update(last_available_balance: 10_000)
+            expect_any_instance_of(InternalAdjustment).to receive(
+              :process
+            ).and_return true
+            expect { subject.resolve(**args) }.to change { Subscription.count }
+              .by(1)
+            expect(household.reload.subscriptions).to_not be_empty
+            expect(household.subscriptions.last.subscription_plan).to eq plan
+            expect(household.subscriptions.last.subscriber).to eq household
+            expect(household.subscriptions.last.billing_account).to eq account
+            expect(
+              household.subscriptions.last.subscription_invoices.first.status
+            ).to eq 'completed'
+            expect(
+              household
+                .subscriptions
+                .last
+                .subscription_invoices
+                .first
+                .billing_completed_at
+            ).to_not eq nil
+            expect(
+              household.subscriptions.last.subscription_invoices.last.status
+            ).to eq 'pending'
+            expect(
+              household
+                .subscriptions
+                .last
+                .subscription_invoices
+                .last
+                .date_of_billing
+            ).to eq 1.month.from_now.to_date
+          end
+        end
+        context 'and the billing account does not have enough funds' do
+          it 'attempts to subscribe the household and bill the first payment' do
+            account.update(last_available_balance: 0)
+            expect_any_instance_of(InternalAdjustment).to_not receive(:process)
+            expect { subject.resolve(**args) }.to change { Subscription.count }
+              .by(1)
+            expect(household.reload.subscriptions).to_not be_empty
+            expect(household.subscriptions.last.subscription_plan).to eq plan
+            expect(household.subscriptions.last.subscriber).to eq household
+            expect(household.subscriptions.last.billing_account).to eq account
+            expect(
+              household
+                .subscriptions
+                .last
+                .subscription_invoices
+                .first
+                .date_of_billing
+            ).to eq Date.today
+            expect(
+              household.subscriptions.last.subscription_invoices.first.status
+            ).to eq 'billing_error'
+
+            expect(
+              household
+                .subscriptions
+                .last
+                .subscription_invoices
+                .first
+                .billing_completed_at
+            ).to eq nil
+          end
+        end
+      end
     end
   end
 

@@ -10,10 +10,39 @@ module Subscriptions
     end
 
     def process
+      if household
+           .subscriptions
+           .active
+           .where(subscription_plan: subscription_plan)
+           .exists?
+        @errors << {
+          field: 'billing_account',
+          error: 'You already have an active subscription to this plan.'
+        }
+        return
+      end
       if subscription.save
-        enable_features
+        if subscription_plan.bill_immediately?
+          charger =
+            SubscriptionInvoices::Processor.new(
+              invoice: subscription.subscription_invoices.first
+            )
+          charger.process
+          if charger.invoice.completed?
+            enable_features
+          else
+            @errors << {
+              field: 'billing_account',
+              error:
+                'We were unable to process your subscription payment at this time. Please ensure you have enough funds and try again.'
+            }
+            return
+          end
+        else
+          enable_features
+        end
       else
-        @errors = subscriptions.errors
+        @errors = subscription.errors
       end
     end
 
@@ -52,8 +81,7 @@ module Subscriptions
     end
 
     def first_billing_date
-      @first_billing_date ||=
-        subscription_plan.calc_billing_start_date(Time.current)
+      @first_billing_date ||= subscription_plan.calc_billing_start_date
     end
   end
 end

@@ -12,11 +12,20 @@ class Household < ApplicationRecord
   has_many :subscriptions, as: :subscriber
 
   def eligible_subscription_plans
-    SubscriptionPlan.active.where(
-      code: [
-        SubscriptionPlan::TIER_TWO_MONTHLY_KEY,
-        SubscriptionPlan::TIER_TWO_YEARLY_KEY
-      ]
-    )
+    if subscriptions.present?
+      SubscriptionPlan.active.where(
+        code: [
+          SubscriptionPlan::TIER_TWO_MONTHLY_RESUB_KEY,
+          SubscriptionPlan::TIER_TWO_YEARLY_RESUB_KEY
+        ]
+      )
+    else
+      SubscriptionPlan.active.where(
+        code: [
+          SubscriptionPlan::TIER_TWO_MONTHLY_KEY,
+          SubscriptionPlan::TIER_TWO_YEARLY_KEY
+        ]
+      )
+    end
   end
 end
