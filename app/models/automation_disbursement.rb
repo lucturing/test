@@ -23,6 +23,7 @@
 class AutomationDisbursement < ApplicationRecord
   belongs_to :source, polymorphic: true
   belongs_to :target, polymorphic: true
+  belongs_to :transfer, optional: true
 
   validates_presence_of :source_id,
                         :source_type,

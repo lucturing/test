@@ -2,10 +2,56 @@ require 'rails_helper'
 
 RSpec.describe RecurringDeposits::Presenters::Suggestion do
   let!(:user) { create :user, :with_partner, :with_account }
+  let(:partner) { user.partners.first }
   let(:account) { user.accounts.first }
   let(:last_month) { 1.month.ago }
 
   describe '#to_h' do
+    context 'when the suggestion is from an automation disbursement' do
+      let(:automation_disbursement) do
+        create(
+          :automation_disbursement,
+          source:
+            create(
+              :automation_rule,
+              automation: create(:automation, creator: partner)
+            ),
+          target: account,
+          amount_in_cents: 100_00
+        )
+      end
+
+      subject do
+        described_class.new(
+          latest_tran: nil,
+          source: automation_disbursement,
+          average_amount_in_cents: 100_00,
+          frequency: 'monthly',
+          first_date: nil,
+          next_predicted_date: Date.today + 1.month,
+          date_editable: false
+        )
+      end
+
+      it 'returns the right data' do
+        expect(subject.to_h).to eq(
+          id: automation_disbursement.id,
+          average_amount_in_cents: 100_00,
+          frequency: 'monthly',
+          first_date: nil,
+          next_predicted_date: Date.today + 1.month,
+          last_amount_in_cents: automation_disbursement.amount_in_cents,
+          merchant_name:
+            "#{partner.first_name.possessive} automation to Team #{account.team.name}",
+          last_date: nil,
+          date_editable: false,
+          source_type: 'AutomationDisbursement',
+          tx_count: nil,
+          category: 'transfer'
+        )
+      end
+    end
+
     context 'when the suggestion is from a recurring transfer' do
       let(:recurring_transfer) do
         create(
@@ -21,7 +67,7 @@ RSpec.describe RecurringDeposits::Presenters::Suggestion do
       subject do
         described_class.new(
           latest_tran: nil,
-          recurring_transfer: recurring_transfer,
+          source: recurring_transfer,
           average_amount_in_cents: 100_00,
           frequency: 'monthly',
           first_date: nil,
