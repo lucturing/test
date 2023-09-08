@@ -54,7 +54,9 @@ module RecurringDeposits
             next_predicted_date:
               recurring_transfer.schedule_calc.date_after(
                 date:
-                  recurring_transfer.transfers.maximum(:transaction_appeared_at)
+                  recurring_transfer.transfers.maximum(
+                    :transaction_appeared_at
+                  ) || Date.current
               ),
             date_editable: false
           )
