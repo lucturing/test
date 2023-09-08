@@ -22,7 +22,7 @@ module Subscriptions
       # Create new subscription
       creator =
         Subscriptions::Creator.new(
-          household: original_sub.household,
+          household: original_sub.subscriber,
           subscription_plan: new_plan,
           billing_account: original_sub.billing_account
         )
