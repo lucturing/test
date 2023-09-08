@@ -44,6 +44,9 @@ module RecurringDeposits
             recurring_transfer.trans.where(account: account) # handle case where transfer is cross-team
               .order(:occurred_at).last
 
+          latest_transfer_at =
+            recurring_transfer.transfers.maximum(:processed_at)
+
           Presenters::Suggestion.new(
             latest_tran: latest_tran,
             source: recurring_transfer,
@@ -52,12 +55,15 @@ module RecurringDeposits
             first_date:
               recurring_transfer.transfers.minimum(:transaction_appeared_at),
             next_predicted_date:
-              recurring_transfer.schedule_calc.date_after(
-                date:
-                  recurring_transfer.transfers.maximum(
-                    :transaction_appeared_at
-                  ) || Date.current
-              ),
+              # If a transfer in the series has already been processed, then do not suggest
+              # that date as the next predicted date. Fall back to the next date
+              if latest_transfer_at
+                recurring_transfer.schedule_calc.date_after(
+                  date: latest_transfer_at.to_date
+                )
+              else
+                recurring_transfer.schedule_calc.next_date
+              end,
             date_editable: false
           )
         end
@@ -99,6 +105,7 @@ module RecurringDeposits
               .order(:occurred_at)
 
           latest_tran = automation_txes.last
+          latest_tran_at = automation_txes.maximum(:occurred_at)
 
           Presenters::Suggestion.new(
             latest_tran: latest_tran,
@@ -107,9 +114,13 @@ module RecurringDeposits
             frequency: rule.automation.frequency,
             first_date: automation_txes.minimum(:occurred_at),
             next_predicted_date:
-              rule.automation.schedule_calc.date_after(
-                date: automation_txes.maximum(:occurred_at) || Date.current
-              ),
+              # If there is already a latest transaction, then do not suggest
+              # that date as the next predicted date. Fall back to the next date
+              if latest_tran_at
+                rule.automation.schedule_calc.date_after(date: latest_tran_at)
+              else
+                rule.automation.schedule_calc.next_date
+              end,
             date_editable: false
           )
         end
