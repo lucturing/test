@@ -2,37 +2,33 @@
 #  Currently, it's only used ad-hoc by engineers.
 module Subscriptions
   class PlanChanger
-    attr_reader :subscription, :new_plan
+    attr_reader :original_sub, :new_plan, :errors
 
-    def initialize(subscription:, new_plan:)
-      @subscription = subscription
+    def initialize(subscription:, new_plan:, admin: nil)
+      @original_sub = subscription
       @new_plan = new_plan
+      @admin = admin || Admin.system_account
+      @errors = []
     end
 
     def process
-      old_plan = subscription.subscription_plan
-      subscription.update(
-        subscription_plan: new_plan,
-        amount_in_cents: new_plan.amount_in_cents
-      )
+      # Cancel current subscription
+      Subscriptions::Canceler.new(
+        subscription: original_sub,
+        code: Subscription::SCHEDULE_CHANGE_CANCEL_CODE,
+        canceler: @admin
+      ).process
 
-      if old_plan.frequency != new_plan.frequency
-        subscription.subscription_invoices.unprocessed.update_all(
-          billing_cancelation_reason: Subscription::SCHEDULE_CHANGE_CANCEL_CODE,
-          billing_canceled_at: Time.current,
-          status: Subscription::CANCELED_KEY
+      # Create new subscription
+      creator =
+        Subscriptions::Creator.new(
+          household: original_sub.household,
+          subscription_plan: new_plan,
+          billing_account: original_sub.billing_account
         )
-      else
-        subscription
-          .subscription_invoices
-          .unprocessed
-          .where(status: SubscriptionInvoice::PENDING_KEY)
-          .each do |invoice|
-            invoice.update(amount_in_cents: new_plan.amount_in_cents)
-          end
-      end
 
-      subscription.create_subscription_invoices
+      creator.process
+      @errors = creator.errors
     end
   end
 end
