@@ -51,7 +51,11 @@ module RecurringDeposits
             frequency: recurring_transfer.frequency,
             first_date:
               recurring_transfer.transfers.minimum(:transaction_appeared_at),
-            next_predicted_date: recurring_transfer.schedule_calc.next_date,
+            next_predicted_date:
+              recurring_transfer.schedule_calc.date_after(
+                date:
+                  recurring_transfer.transfers.maximum(:transaction_appeared_at)
+              ),
             date_editable: false
           )
         end
@@ -100,7 +104,10 @@ module RecurringDeposits
             average_amount_in_cents: disbursement.amount_in_cents,
             frequency: rule.automation.frequency,
             first_date: automation_txes.minimum(:occurred_at),
-            next_predicted_date: rule.automation.schedule_calc.next_date,
+            next_predicted_date:
+              rule.automation.schedule_calc.date_after(
+                date: automation_txes.maximum(:occurred_at) || Date.current
+              ),
             date_editable: false
           )
         end

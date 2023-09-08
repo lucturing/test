@@ -137,8 +137,8 @@ class Automation < ApplicationRecord
           day_two: day_two,
           starts_on: starts_on
         ),
-      exclude_today: runs_on_business_days_only?,
-      use_prior_business_day: runs_on_business_days_only?
+      exclude_today: schedule_editable?,
+      use_prior_business_day: schedule_editable?
     )
   end
 
