@@ -143,6 +143,10 @@ class Automation < ApplicationRecord
   end
 
   def schedule_editable?
+    runs_on_business_days_only?
+  end
+
+  def runs_on_business_days_only?
     type == Paycheck.name
   end
 
