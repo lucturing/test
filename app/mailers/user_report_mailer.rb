@@ -1,4 +1,5 @@
 class UserReportMailer < ApplicationMailer
+  # @todo - move to AccountMailer
   def user_tx_download(report:, account:)
     @report = report
     @account = account

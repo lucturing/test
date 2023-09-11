@@ -1,4 +1,5 @@
 class PaysomeoneMailer < ApplicationMailer
+  # @todo - move to transfers
   def digest(digest:)
     @digest = digest
     @user = digest.user

@@ -1,6 +1,7 @@
 class BankHolidayMailer < ApplicationMailer
   include RouteHelper
 
+  # @todo - migrate to AccountMailer
   def bank_holiday(user, date:)
     @user = user
     @holidate = date

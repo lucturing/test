@@ -22,7 +22,7 @@ module Cards
 
       return true if user.team_member?
 
-      if cards.count >= CARD_MAX
+      if cards.active.count >= CARD_MAX
         @errors << {
           account:
             'You have reacted the maximum number of cards for this account.'

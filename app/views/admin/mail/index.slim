@@ -1,171 +1,463 @@
+<style>
+  ' .box { background-color: #ddd; border-radius: 12px; padding: 1rem 0 0 0; margin-bottom: 1rem; };
+</style>
+
 .row
   .col.sm
     h1 Email Previews
-    p click the links below to see the preview of the email in a new tab
+
 .row
   .col
-    h3 Announcements & Notifications
-    = link_to "Bank Holiday", "/admin/mail-preview?t=bank_holiday", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    h3 Users & Invitations Mailers
-    = link_to "Invited", "/admin/mail-preview?t=invited", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Invite Reminder", "/admin/mail-preview?t=invite_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Reset Password", "/admin/mail-preview?t=reset_password", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Profile Changed", "/admin/mail-preview?t=profile_changed", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Two Factor Code", "/admin/mail-preview?t=two_factor_code", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Address change request submitted", "/admin/mail-preview?t=change_req_submitted", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Address change request approved", "/admin/mail-preview?t=change_req_approved", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Address change request docs reminder", "/admin/mail-preview?t=change_req_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Personal account allow-list enabled", "/admin/mail-preview?t=personal-allow-list", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Personal account claim reminder", "/admin/mail-preview?t=personal-claim-reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    br
-    h3 Welcome Series
-    = link_to "Welcome pt. 1 UNFUNDED (Primary)", "/admin/mail-preview?t=approved&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Welcome pt. 1 FUNDED (Primary)", "/admin/mail-preview?t=approved&funded=true", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Welcome pt. 1 UNFUNDED (Partner)", "/admin/mail-preview?t=approved&userType=partner&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Welcome pt. 1 FUNDED (Partner)", "/admin/mail-preview?t=approved&userType=partner&funded=true", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    h3 Accounts & Approvals
-    = link_to "Account Approved (Individual)", "/admin/mail-preview?t=individual_account_approved", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Application Rejected (Joint)", "/admin/mail-preview?t=rejected_joint", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Application Rejected (Individual)", "/admin/mail-preview?t=rejected_individual", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Monthly Statement", "/admin/mail-preview?t=monthly_statement", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "VIP Enabled", "/admin/mail-preview?t=vip_enabled", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Account Close Warning", "/admin/mail-preview?t=account_close_warning", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Close Account", "/admin/mail-preview?t=close_account", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Account Locked", "/admin/mail-preview?t=account_locked", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Account Unlocked", "/admin/mail-preview?t=account_unlocked", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Documentation Request", "/admin/mail-preview?t=doc_request", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Documentation Request Reminder (MANUAL SEND)", "/admin/mail-preview?t=doc_request_manual", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Partner Documentation Request Reminder (MANUAL SEND)", "/admin/mail-preview?t=manually_sent_partner_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br    
-    = link_to "Partner Manual Review", "/admin/mail-preview?t=partner_manual_review", class: 'btn btn-primary mb-2', target: "_blank"
-    br   
-    = link_to "Overdrawn Reminder", "/admin/mail-preview?t=overdrawn_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br    
-    = link_to "Charge Off", "/admin/mail-preview?t=charge_off", class: 'btn btn-primary mb-2', target: "_blank"
-    br  
-    h3 Automation+
-    = link_to "Aug 2023 Plan Changes (no transition copy)", "/admin/mail-preview?t=automation_plan_changes", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Aug 2023 Plan Changes (with transition copy)", "/admin/mail-preview?t=automation_plan_changes&transition_copy=true", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Payday Automation Delayed", "/admin/mail-preview?t=payday_delayed", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Payday Automation Delayed (with NSF)", "/admin/mail-preview?t=payday_delayed&nsf=true", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Payday Automation Expired", "/admin/mail-preview?t=payday_failed", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Payday Automation Expired (with NSF)", "/admin/mail-preview?t=payday_failed&nsf=true", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Payday Automation Success", "/admin/mail-preview?t=payday_succeeded", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Trial End Reminder", "/admin/mail-preview?t=trial_end_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    h3 Cards
-    = link_to "Card Sent", "/admin/mail-preview?t=card_sent", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card Sent Reminder", "/admin/mail-preview?t=card_sent_reminder", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    h3 Referrals 
-    br
-    = link_to "Referral Converted", "/admin/mail-preview?t=converted", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Deactivated Referral Link", "/admin/mail-preview?t=deactivated_referral_link", class: 'btn btn-primary mb-2', target: "_blank"
-    h3 Features
-    = link_to "New Message Digest", "/admin/mail-preview?t=new_message_digest", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Direct Deposit", "/admin/mail-preview?t=direct_deposit", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "New Admin Digest", "/admin/mail-preview?t=new_admin_digest", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    h3 Transfers
-    = link_to 'Digest', '/admin/mail-preview?t=transfer_digest', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Transfer Error', '/admin/mail-preview?t=transfer_error', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Transfer Canceled (Plaid AutoMicro Failed)', '/admin/mail-preview?t=transfer_error&code=plaid_auto_verif_canceled', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Transfer Canceled (Plaid ManualMicro Failed)', '/admin/mail-preview?t=transfer_error&code=plaid_manual_verif_canceled', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Transfer Canceled (Plaid Verif unknown)', '/admin/mail-preview?t=transfer_error&code=plaid_unknown_canceled', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Transfer Canceled (NSF Failed)', '/admin/mail-preview?t=transfer_error&code=nsf_canceled', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Transfer Returned', '/admin/mail-preview?t=transfer_returned', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Check Transfer Dishonored/Expired', '/admin/mail-preview?t=transfer_refunded', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Check Transfer Cleared', '/admin/mail-preview?t=transfer_cashed', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to 'Zeta Pay Received', '/admin/mail-preview?t=zeta_pay_received', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    br
-    h3 PDFs
-    = link_to "Piermont DD Form", "/admin/pdf-preview?piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Piermont DD Form", "/admin/pdf-preview?raw=true&piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
-    = " as raw html"
-    br
-    = link_to "Account Monthly Statement", "/admin/account-statement-preview", class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Account Monthly Statement", "/admin/account-statement-preview?raw=true", class: 'btn btn-primary mb-2', target: '_blank'
-    = ' as raw html'
-    br
-    br
-    h3 Pay Someone
-    = link_to "Check Counterparty Email", '/admin/mail-preview?t=check_issue_recipient', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "ACH Counterparty Email", '/admin/mail-preview?t=ach_recipient', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Payment Digest", '/admin/mail-preview?t=payment_digest', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    br
-    h3 RDC
-    = link_to "RDC Submitted", '/admin/mail-preview?t=check_deposit_submitted', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "RDC Error", '/admin/mail-preview?t=check_deposit_returned', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "RDC Returned", '/admin/mail-preview?t=check_deposit_error', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    br
-    h3 Reports
-    = link_to "Transaction History Report", '/admin/mail-preview?t=user_tx_download', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    br
-    h3 Maintenance
-    = link_to "Scheduled Maintenance", '/admin/mail-preview?t=scheduled_maintenance', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    br
-    = link_to "July 2023 TOS Update", '/admin/mail-preview?t=july_tos_update', class: 'btn btn-primary mb-2', target: '_blank'
-    br  
-    br
-    = link_to "Interest Rate Change", "/admin/mail-preview?t=interest_rate_change", class: 'btn btn-primary mb-2', target: "_blank"
-    br  
-    br
-    = link_to "June 2022 Attestation (MANUAL SEND)", "/admin/mail-preview?t=june_2022_attestation", class: 'btn btn-primary mb-2', target: "_blank"
+    h2 Account Application Mailer
+    h5 Emails pertaining to account applications and their status.
+.row.mt-5
+  .col
+    h5 Approved Joint
+    p This mailer set is enqueued to send 30 minutes AFTER an application goes to approved from the waterfall. In the case the application was in MR, it is sent immediately upon change to approved.
+.row.box
+  .col
+    = link_to "(Primary) Not Funded ", "/admin/mail-preview?t=approved&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The email sent to the primary user on a joint account where funding the account has not occurred or been initiated.
+.row.box
+  .col
+    = link_to "(Partner) Not Funded", "/admin/mail-preview?t=approved&userType=partner&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The email sent to the secondary user on a joint account where funding the account has not occurred or been initiated.
+.row.box
+  .col
+    = link_to "(Primary) Funded", "/admin/mail-preview?t=approved&funded=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The email sent to the primary user on a joint account where funding has occurred or a transfer from a counterparty has been setup.
+.row.box
+  .col
+    = link_to "(Partner) Funded", "/admin/mail-preview?t=approved&userType=partner&funded=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The email sent to the secondary user on a joint account where funding has occurred or a transfer from a counterparty has been setup.
+.row.box
+  .col
+    p TBD User referral approved
+.row.box
+  .col
+    p TBD affiliate referral approved
+.row.mt-5
+  .col
+    h5 Approved Individual (Solo Pass & standard)
+    p This mailer set is enqueued to send 30 minutes AFTER an application goes to approved from the waterfall. In the case the application was in MR, it is sent immediately upon change to approved.
+.row.box
+  .col
+    = link_to "Approved", "/admin/mail-preview?t=individual_account_approved", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to new individual account holders (1 person) immediately on open
+.row.mt-5
+  .col
+    h5 Rejected applications
+.row.box
+  .col
+    = link_to "Rejected (Joint)", "/admin/mail-preview?t=rejected_joint", class: 'btn btn-primary mb-2', target: "_blank"
+.row.box
+  .col
+    = link_to "Rejected (Individual)", "/admin/mail-preview?t=rejected_individual", class: 'btn btn-primary mb-2', target: "_blank"
+    
 
+.row.mt-5
+  .col
+    h2 Account Mailer
+.row
+  .col
+    h5 Direct Deposit Form
+.row.box
+  .col
+    = link_to "Direct Deposit", "/admin/mail-preview?t=direct_deposit", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The email sent when the user requests the DD form
+.row.box
+  .col
+    = link_to "Piermont DD Form", "/admin/pdf-preview?piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
+.row.box
+  .col
+    = link_to "Piermont DD Form (raw)", "/admin/pdf-preview?raw=true&piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
+.row.mt-5
+  .col
+    h5 Statements & Filings
+.row.box
+  .col
+    p TBD - 1099 Email
+.row.box
+  .col
+    = link_to "Monthly Statement", "/admin/mail-preview?t=monthly_statement", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The email sent to users notifying them their statement is available.
+.row.box
+  .col
+    = link_to "Account Monthly Statement", "/admin/account-statement-preview", class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p The PDF rendering of the monthly statement
+.row.box
+  .col
+    = link_to "Account Monthly Statement", "/admin/account-statement-preview?raw=true", class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p The HTML rendering of the monthly statement (dev)
+.row.mt-5
+  .col
+    h5 Account Status
+.row.box
+  .col
+    = link_to "Account Close Warning", "/admin/mail-preview?t=account_close_warning", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is not currently sent to FBO accounts
+.row.box
+  .col
+    = link_to "Close Account", "/admin/mail-preview?t=close_account", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when the account is requested for closure (not when actually closed by BaaS)
+.row.box
+  .col
+    = link_to "Account Locked", "/admin/mail-preview?t=account_locked", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when the account locks automatically or by CX
+.row.box
+  .col
+    = link_to "Account Unlocked", "/admin/mail-preview?t=account_unlocked", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when the account is unlocked by CX
+.row.box
+  .col
+    = link_to "Overdrawn Reminder", "/admin/mail-preview?t=overdrawn_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Triggered at 1a ET daily sending to accounts that have been consecutively in overdraft for 3 days or 14 days.
+.row.box
+  .col
+    = link_to "Charge Off", "/admin/mail-preview?t=charge_off", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent when closure has been requested (by CX) in a state where the account will be charged off as a loss.
+.row.box
+  .col
+    = link_to "VIP Enabled", "/admin/mail-preview?t=vip_enabled", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is immediately sent when VIP is enabled on an account
+.row.box
+  .col
+    = link_to "Interest Rate Change", "/admin/mail-preview?t=interest_rate_change", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent manually when we change interest rates and need to notify account holders.
+.row.box
+  .col
+    = link_to "June 2022 Attestation Update", "/admin/mail-preview?t=june_2022_attestation", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Was a manual send to all account holders in June 2022 about our legal agreement updates.
+
+
+.row.mt-5
+  .col
+    h2 Automation+ Mailer
+.row.box
+  .col
+    = link_to "Automation Delayed", "/admin/mail-preview?t=payday_delayed", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when we didnt detect a trigger by the expected date
+.row.box
+  .col
+    = link_to "Automation Delayed (with NSF)", "/admin/mail-preview?t=payday_delayed&nsf=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when we detected a trigger by the expected date, but it wasnt for enough funds.
+.row.box
+  .col
+    = link_to "Automation Expired", "/admin/mail-preview?t=payday_failed", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when the trigger window for automation instances has lapsed without triggering
+.row.box
+  .col
+    = link_to "Automation Expired (with NSF)", "/admin/mail-preview?t=payday_failed&nsf=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when the trigger window for automation instances has lapsed without triggering but there was a transaction that matches but not for enough funds.
+.row.box
+  .col
+    = link_to "Payday Automation Success", "/admin/mail-preview?t=payday_succeeded", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when an automation was triggered and processed.
+.row.box
+  .col 
+    p TBD Automation+ Enabled (free trial)
+  .col
+    p Is sent to users when the automation+ feature is enabled on their account. This needs deprecated and rethought for Zeta+ subscriptions.
+.row.box
+  .col
+    = link_to "Aug 2023 Plan Changes (no plan transition copy)", "/admin/mail-preview?t=automation_plan_changes", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Was a one-off mailer sent to accounts about the plan changes. This email is for users who wouldnt see an amount change.
+.row.box
+  .col
+    = link_to "Aug 2023 Plan Changes (with transition copy)", "/admin/mail-preview?t=automation_plan_changes&transition_copy=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Was a one-off mailer sent to accounts about the plan changes in amounts. This email is for users who would see an amount change.
+  
+.row.mt-5
+  .col
+    h2 Bank Holiday Mailer
+.row.box
+  .col
+    = link_to "Bank Holiday", "/admin/mail-preview?t=bank_holiday", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when 4 days from now is a banking holiday (excluding weekends)
+
+.row.mt-5
+  .col
+    h2 Card Mailer
+.row.box
+  .col
+    = link_to "Card Sent", "/admin/mail-preview?t=card_sent", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when a card is issued to a user.
+.row.box
+  .col
+    = link_to "Card Sent Reminder", "/admin/mail-preview?t=card_sent_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the card holder 7 days after the card was issued.
+
+.row.mt-5 
+  .col
+    h2 Information Change Request
+.row.box
+  .col
+    = link_to "Address change request submitted", "/admin/mail-preview?t=change_req_submitted", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when the user has submitted an information change request.
+.row.box
+  .col
+    = link_to "Address change request approved", "/admin/mail-preview?t=change_req_approved", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when CX has approved a user's change request.
+.row.box
+  .col
+    = link_to "Address change request docs reminder", "/admin/mail-preview?t=change_req_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent daily (1 time per person) to requesters who have not submitted their documents after 1 day.
+
+.row.mt-5
+  .col
+    h2 Check Deposit Mailer
+.row.box
+  .col
+    p TBD - add Pending
+  .col
+    p Pending is sent when an RDC has made it through our systems and into TP
+.row.box
+  .col
+    = link_to "Submitted", '/admin/mail-preview?t=check_deposit_submitted', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p Sent when an RDC has been submitted by TP to the bank.
+.row.box
+  .col
+    = link_to "RDC Error", '/admin/mail-preview?t=check_deposit_returned', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p Sent when an RDC has an error from TP/CheckAlt
+.row.box
+  .col
+    = link_to "RDC Returned", '/admin/mail-preview?t=check_deposit_error', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p Sent when the RDC has been flagged as a return.
+
+.row.mt-5
+  .col
+    h2 Documentation Request Mailer (Manual Review)
+.row.box
+  .col
+    = link_to "Documentation Request", "/admin/mail-preview?t=doc_request", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when a person application has hit manual review.
+.row.box
+  .col
+    = link_to "Partner Manual Review", "/admin/mail-preview?t=partner_manual_review", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The message sent to a partner on the joint application that does not need manual review to have them remind their partner.
+.row.box
+  .col
+    = link_to "Documentation Request Reminder (MANUAL SEND)", "/admin/mail-preview?t=doc_request_manual", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Was a manual send meant to drive account opens by marketing previously.
+.row.box
+  .col
+    = link_to "Partner Documentation Request Reminder (MANUAL SEND)", "/admin/mail-preview?t=manually_sent_partner_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Was a manual send meant to drive account opens by marketing previously.
+    
+.row.mt-5
+  .col
+    h2 Invitation Mailer
+.row.box
+  .col
+    = link_to "Invited", "/admin/mail-preview?t=invited", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the invited email address when the Invitation was created.
+.row.box
+  .col
+    p TBD - add early reminder
+  .col
+    p Is sent to the invited email address when the invitation is unclaimed for 2 days
+.row.box
+  .col
+    = link_to "Invite Reminder", "/admin/mail-preview?t=invite_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the invited email address when the invitation is unclaimed for 5 days
+
+.row.mt-5
+  .col
+    h2 Maintenance
+.row.box
+  .col
+    = link_to "Scheduled Maintenance", '/admin/mail-preview?t=scheduled_maintenance', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p Is manually sent when the system needs to undergo maintenance
+
+.row.mt-5
+  .col 
+    h2 Message Mailer
+.row.box
+  .col
+    = link_to "New Message Digest", "/admin/mail-preview?t=new_message_digest", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent in an hourly job to users @mentioned in comments on conversations theyre involved in.
+.row.box
+  .col
+    = link_to "New Admin Digest", "/admin/mail-preview?t=new_admin_digest", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent in an hourly job to users in a helpdesk conversation when an admin has left them a message.
+
+.row.mt-5
+  .col
+    h2 Referral Mailer
+.row.box
+  .col
+    = link_to "Referral Converted", "/admin/mail-preview?t=converted", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the Referrer when the referee has hit the first referral conversion stage (e.g. approved account).
+.row.box
+  .col
+     p TBD - add referer full conversion
+  .col
+    p Is sent to the referrer when the referee has hit the final stage of conversion (e.g. direct deposit within 60 days) of the referral offer.
+.row.box
+  .col
+    p TBD - add referred full conversion
+  .col
+    p Is sent to the referred party when they hit the final conversion stage of the offer.
+.row.box
+  .col
+    = link_to "Deactivated Referral Link", "/admin/mail-preview?t=deactivated_referral_link", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the referral link owner when their referral link has been deactivated.
+
+.row.mt-5
+  .col
+    h2 Transfers, Paysomeone & ZetaPay Mailer
+.row.box
+  .col
+    p TBD - payment reminder
+  .col
+    p Is sent to the transfer creator 1 day before a paysomeone transfer is set to process.
+.row.box
+  .col
+    = link_to 'Transfer Returned', '/admin/mail-preview?t=transfer_returned', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent when a transfer is marked returned by the bank.
+.row.box
+  .col
+    = link_to 'Check Transfer Dishonored/Expired', '/admin/mail-preview?t=transfer_refunded', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent when a transfer is marked refunded by the bank
+    br
+.row.box
+  .col
+    = link_to 'Check Cashed', '/admin/mail-preview?t=transfer_cashed', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent when the Check has been marked as cashed.    
+.row.box
+  .col
+    = link_to 'Transfer Error', '/admin/mail-preview?t=transfer_error', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p 
+      ' Is sent when a transfer has been canceled or has moved to an error status on the BaaS side. 
+      br
+      = link_to 'Plaid Automated Micro Failed', '/admin/mail-preview?t=transfer_error&code=plaid_auto_verif_canceled', class: 'btn btn-primary mb-2', target: "_blank"
+      br
+      = link_to 'Plaid Manual Micro Failed', '/admin/mail-preview?t=transfer_error&code=plaid_manual_verif_canceled', class: 'btn btn-primary mb-2', target: "_blank"
+      br
+      = link_to 'Plaid Verif unknown', '/admin/mail-preview?t=transfer_error&code=plaid_unknown_canceled', class: 'btn btn-primary mb-2', target: "_blank"
+      br
+      = link_to 'NSF Failed', '/admin/mail-preview?t=transfer_error&code=nsf_canceled', class: 'btn btn-primary mb-2', target: "_blank"
+.row.box
+  .col
+    = link_to 'Digest', '/admin/mail-preview?t=transfer_digest', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent at 3p ET daily to transfer creators itemizing their transfers for the day.
+.row.box
+  .col
+    = link_to "Check Counterparty Email", '/admin/mail-preview?t=check_issue_recipient', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p Is sent to recipients of a paysomeone Check from Zeta
+.row.box
+  .col
+    = link_to "ACH Counterparty Email", '/admin/mail-preview?t=ach_recipient', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p Is sent to recipients of a paysomeone ACH from Zeta
+.row.box
+  .col
+    = link_to "Paysomeone Digest", '/admin/mail-preview?t=payment_digest', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p Is sent to the person paying (account holder) who had paysomeone transfers process at 3p ET daily.
+.row.box
+  .col
+    = link_to 'Zeta Pay Received', '/admin/mail-preview?t=zeta_pay_received', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the receiver of a ZetaPay book letting them know theyve received funds from someone.
+.row.box
+  .col
+    p TBD - add Wire Created
+  .col
+    p When a user submits a wire and it goes into internal review.
+.row.box
+  .col
+    p TBD - add Wire Processed
+  .col
+    p When CX has verified the wire and submitted it to the network.
+
+.row
+  .col
+    h2 User Mailer
+    h5 Emails pertaining to user activity
+.row.box
+  .col
+    = link_to "Two Factor Code", "/admin/mail-preview?t=two_factor_code", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p When a two factor code is sent to the user (new device registration)
+.row.box
+  .col
+    = link_to "Profile Changed", "/admin/mail-preview?t=profile_changed", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p When a change has been made on a user's profile by another user (not admin)
+.row.box
+  .col
+    = link_to "Reset Password", "/admin/mail-preview?t=reset_password", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The link sent during the forgot password flow.
+.row.box
+  .col
+    = link_to "July 2023 TOS Update", '/admin/mail-preview?t=july_tos_update', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p The one-time mailer sent July 2023 for Terms of Use changes
+.row.box
+  .col
+    = link_to "Transaction History Report", '/admin/mail-preview?t=user_tx_download', class: 'btn btn-primary mb-2', target: '_blank'
+  .col
+    p Sent when the user requests a download of their transactions
+
+.row.mt-5
+  .col
+    h2 Zeta+
+.row.box
+  .col
+    = link_to "Trial End Reminder", "/admin/mail-preview?t=trial_end_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent (daily job) to users whos trial ends in 5 days and bill be billed.
+    
