@@ -4,14 +4,15 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Accounts::CardOnItsWay do
   let(:user_team) { account.team }
   let(:account) { create(:account) }
-
+  let(:card) { create(:card, account: account, user: user) }
   let!(:user) { create(:user) }
   let(:event) do
     ActivityEvent.new(
       user: user,
       event: 'account_card_on_its_way',
       meta: {
-        id: account.id
+        id: account.id,
+        card_id: card.id
       }
     )
   end
@@ -32,21 +33,23 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:body) do
-        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–10 business days."
+        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–14 business days."
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
+      let(:meta) { { 'card_id' => card.id, 'id' => account.id } }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) do
-        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–10 business days."
+        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–14 business days."
       end
       let(:meta) do
         {
           :alert_id => alert.id,
-          :grouping => 'overview',
+          :grouping => 'physical_cards',
           'id' => account.id,
+          'card_id' => card.id,
           :team_id => user_team.id
         }
       end
@@ -62,7 +65,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it 'returns the correct push body' do
       expect(subject.body).to eq(
-        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–10 business days."
+        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–14 business days."
       )
     end
   end
@@ -75,7 +78,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it 'returns the correct push body' do
       expect(subject.body).to eq(
-        "Your personal account's debit card should arrive within the next 7–10 business days. Keep an eye out for that white envelope."
+        "Your personal account's debit card should arrive within the next 7–14 business days. Keep an eye out for that white envelope."
       )
     end
   end
@@ -95,21 +98,23 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
 
     it_behaves_like 'an activity that creates an alert' do
       let(:body) do
-        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–10 business days."
+        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–14 business days."
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
+      let(:meta) { { 'card_id' => card.id, 'id' => account.id } }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) do
-        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–10 business days."
+        "Get excited! We're preparing your team #{user_team.name} Zeta card now. Look out for a white envelope over the next 7–14 business days."
       end
       let(:meta) do
         {
           :alert_id => alert.id,
-          :grouping => 'overview',
+          :grouping => 'physical_cards',
           'id' => account.id,
+          'card_id' => card.id,
           :team_id => user_team.id
         }
       end

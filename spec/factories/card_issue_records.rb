@@ -28,7 +28,13 @@ FactoryBot.define do
   factory :card_issue_record do
     account_id { 1 }
     user_id { 1 }
-    idempotency_key { "MyString" }
-    processed_at { "2020-11-30 10:19:36" }
+    idempotency_key { SecureRandom.hex }
+    processed_at { '2020-11-30 10:19:36' }
+
+    trait :with_card do
+      account { create(:account) }
+      user { create(:user) }
+      card { create(:card, account: account, user: user) }
+    end
   end
 end

@@ -15,7 +15,8 @@ module Activity
             subtitle: body,
             event: EVENT,
             expires_at: 5.days.from_now,
-            team: account&.team
+            team: account&.team,
+            meta: meta
           )
 
         if user.device_tokens.active.present?
@@ -27,7 +28,7 @@ module Activity
             no_rollup: true,
             meta:
               meta.merge(
-                grouping: 'overview',
+                grouping: 'physical_cards',
                 alert_id: alert.id,
                 team_id: account&.team&.id
               )
@@ -47,9 +48,9 @@ module Activity
 
       def body
         if account.joint?
-          "Get excited! We're preparing your team #{account&.team&.name} Zeta card now. Look out for a white envelope over the next 7–10 business days."
+          "Get excited! We're preparing your team #{account&.team&.name} Zeta card now. Look out for a white envelope over the next 7–14 business days."
         elsif account.individual?
-          "Your personal account's debit card should arrive within the next 7–10 business days. Keep an eye out for that white envelope."
+          "Your personal account's debit card should arrive within the next 7–14 business days. Keep an eye out for that white envelope."
         end
       end
 

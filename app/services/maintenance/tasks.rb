@@ -15,6 +15,7 @@ module Maintenance
     RISK_ASSESSMENT_STANDARD_HOUR = TRANSFER_STANDARD_HOUR - 1
     RISK_ASSESSMENT_SAMEDAY_HOUR = TRANSFER_SAMEDAY_HOUR - 1
 
+    CARD_SHIPPED_NOTIF_HOUR = 9
     PAY_SOMEONE_NOTIF_HOUR = 8
     DOC_REQ_REMINDER_HOUR = 11
 
@@ -104,6 +105,8 @@ module Maintenance
         Accounts::BalanceNotificationJob.perform_later
         Accounts::OverdrawnReminderJob.perform_later
       end
+
+      Cards::CardOnItsWayJob.perform_later if hour == CARD_SHIPPED_NOTIF_HOUR
 
       Counterparties::AchUpdaterJob.perform_later if hour % 2 == 0
 

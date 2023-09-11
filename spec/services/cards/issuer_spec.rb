@@ -26,30 +26,8 @@ RSpec.describe Cards::Issuer, :include_vault_client do
           ao.update!(tp_owner_id: SecureRandom.hex)
         end
       end
-
-      it 'creates a notification on success' do
-        expect { subject.process }.to change {
-          ActivityEvent.where(event: Activity::Accounts::CardOnItsWay::EVENT)
-            .count
-        }.by(1)
-      end
-
-      context 'notifications are skipped' do
-        let(:cir) do
-          create :card_issue_record,
-                 account: account,
-                 user: user,
-                 card_product: virtual_card_product,
-                 skip_notifications: true
-        end
-
-        it 'does not create a notification on success' do
-          expect { subject.process }.to_not change { ActivityEvent.count }
-        end
-      end
+      pending
     end
-
-    pending
   end
 
   describe '#create_card' do

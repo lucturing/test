@@ -72,16 +72,6 @@ module Cards
       if response && response.data&.id.present?
         @card = create_card(response.data)
         if @card && @card.persisted?
-          unless cir.skip_notifications?
-            ActivityEvent.create(
-              user: user,
-              event: Activity::Accounts::CardOnItsWay::EVENT,
-              meta: {
-                id: cir.account_id,
-                card_id: @card.id
-              }
-            )
-          end
           cir.update(processed_at: Time.now.utc)
         else
           unless ENV['SERVER_ENV'] == 'preprod'

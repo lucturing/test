@@ -145,11 +145,12 @@ RSpec.describe Card, type: :model do
       expect(card.estimated_arrival_range).to eq(
         # 12/25: holiday
         # 12/26-27: Day 0-1
-        # 12/28: Day 2 ⭐️ (range start)
+        # 12/28: Day 2
         # 12/29: Day 3
         # 12/30-31: weekend
         # 1/1: holiday
-        # 1/2-5: Day 4-7
+        # 1/2-4: Day 4-6
+        # 1/5: Day 7 ⭐️ (range start)
         # 1/6-7: weekend
         # 1/8-11: Day 8-11
         # 1/12-13: weekend
@@ -158,7 +159,7 @@ RSpec.describe Card, type: :model do
         # 1/16: Day 13
         # 1/17: Day 14 ⭐️ (range end)
 
-        Date.new(2023, 12, 28)..Date.new(2024, 1, 17)
+        Date.new(2024, 1, 5)..Date.new(2024, 1, 17)
       )
     end
   end
