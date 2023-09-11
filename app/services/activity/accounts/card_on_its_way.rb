@@ -15,7 +15,8 @@ module Activity
             subtitle: body,
             event: EVENT,
             expires_at: 5.days.from_now,
-            team: account&.team
+            team: account&.team,
+            meta: meta
           )
 
         if user.device_tokens.active.present?
@@ -27,7 +28,7 @@ module Activity
             no_rollup: true,
             meta:
               meta.merge(
-                grouping: 'overview',
+                grouping: 'physical_cards',
                 alert_id: alert.id,
                 team_id: account&.team&.id
               )

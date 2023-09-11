@@ -4,14 +4,15 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Accounts::CardOnItsWay do
   let(:user_team) { account.team }
   let(:account) { create(:account) }
-
+  let(:card) { create(:card, account: account, user: user) }
   let!(:user) { create(:user) }
   let(:event) do
     ActivityEvent.new(
       user: user,
       event: 'account_card_on_its_way',
       meta: {
-        id: account.id
+        id: account.id,
+        card_id: card.id
       }
     )
   end
@@ -36,6 +37,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
+      let(:meta) { { 'card_id' => card.id, 'id' => account.id } }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
@@ -45,8 +47,9 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
       let(:meta) do
         {
           :alert_id => alert.id,
-          :grouping => 'overview',
+          :grouping => 'physical_cards',
           'id' => account.id,
+          'card_id' => card.id,
           :team_id => user_team.id
         }
       end
@@ -99,6 +102,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
       end
       let(:expires_at) { 5.days.from_now }
       let(:team) { user_team }
+      let(:meta) { { 'card_id' => card.id, 'id' => account.id } }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
@@ -108,8 +112,9 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
       let(:meta) do
         {
           :alert_id => alert.id,
-          :grouping => 'overview',
+          :grouping => 'physical_cards',
           'id' => account.id,
+          'card_id' => card.id,
           :team_id => user_team.id
         }
       end
