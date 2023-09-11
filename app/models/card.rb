@@ -217,16 +217,32 @@ class Card < ApplicationRecord
 
   def shipping_status
     return DELIVERED if activated_at?
-    return SHIPPED if estimated_arrival_range.include?(Date.current)
+    return SHIPPED if estimated_shipped_range.include?(Date.current)
     return ORDERED if Date.current < estimated_arrival_range.first
     return DELIVERED
+  end
+
+  def estimated_shipped_range
+    (
+      BankingDaysFrom.new(
+        from: created_at.to_date,
+        days_to_add: 2,
+        historical: true
+      ).calculate
+    )..(
+      BankingDaysFrom.new(
+        from: created_at.to_date,
+        days_to_add: 14,
+        historical: true
+      ).calculate
+    )
   end
 
   def estimated_arrival_range
     (
       BankingDaysFrom.new(
         from: created_at.to_date,
-        days_to_add: 2,
+        days_to_add: 7,
         historical: true
       ).calculate
     )..(

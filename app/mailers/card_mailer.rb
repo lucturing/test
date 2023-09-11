@@ -2,6 +2,7 @@ class CardMailer < ApplicationMailer
   def sent(user:, account:)
     @user = user
     @account = account
+    @cta_url = update_address_url
     subject =
       if @account.joint?
         'Your Zeta Joint Card is on its way!'

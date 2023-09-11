@@ -36,6 +36,10 @@ class CardIssueRecord < ApplicationRecord
     ::Cards::IssueCardJob.perform_later(id: id)
   end
 
+  def notifications_sent?
+    notifications_sent_at.present?
+  end
+
   def disable_processing?
     disable_processing_set_at.present?
   end

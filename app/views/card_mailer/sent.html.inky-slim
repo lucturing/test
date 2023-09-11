@@ -1,7 +1,7 @@
 container
   row
     columns
-      img{style="height: 100px !important;" height="100" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/cardv2.png"}
+      img{style="height: 112px !important;"  height="112px" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/cardv2.png"}
       spacer{size="16"}
 
       h1.bold Your #{@account.joint? ? "Team #{@account.team.name}" : "personal"} card is en route.
@@ -9,7 +9,7 @@ container
       spacer{size="16"}
 
       p
-        | Your #{@account.joint? ? "Zeta Joint" : "personal"} Card has been shipped to the address below. Expect it to arrive within the next 7-10 business days.
+        | Your #{@account.joint? ? "Zeta Joint" : "personal"} Card has been shipped to the address below. Expect it to arrive within the next 7-14 business days.
         br
         br
         | #{@user.cards_delivery_address_obj.street_address_1}, #{@user.cards_delivery_address_obj.street_address_2}
@@ -17,8 +17,11 @@ container
         | #{@user.cards_delivery_address_obj.city}, #{@user.cards_delivery_address_obj.state} #{@user.cards_delivery_address_obj.zipcode}
         br
         br
-      p
-        | If this isn't the right address, message us via the Zeta app.
+      p If this isn't the right address, change your mailing address using the Zeta app.
       spacer{size="32"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: "mailto:support@askzeta.com", text: 'Contact Zeta'}
-      
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Change address"}
+      spacer{size="16"}
+      p
+       | Cheers,
+       br
+       | Your Zeta Concierge

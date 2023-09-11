@@ -45,6 +45,22 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    context 'card shipment notification' do
+      ((0..24).to_a).map do |i|
+        if i == Maintenance::Tasks::CARD_SHIPPED_NOTIF_HOUR
+          it "enqueues the card on its way job on the #{i} hour" do
+            expect(Cards::CardOnItsWayJob).to receive(:perform_later)
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        else
+          it "doesnt enqueue the card on its way job on the #{i} hour" do
+            expect(Cards::CardOnItsWayJob).to_not receive(:perform_later)
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        end
+      end
+    end
+
     context 'interest pay day' do
       it 'enqueues the payment job at the appropriate hour on the 14th' do
         expect(Accounts::InterestProcessorJob).to receive(:perform_later)
