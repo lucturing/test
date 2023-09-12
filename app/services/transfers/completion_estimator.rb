@@ -1,7 +1,7 @@
 module Transfers
   class CompletionEstimator
     PROCESSING_DAYS = 3 # 3.2 business days; rounding down
-    SAMEDAY_PROCESSING_DAYS = 3 # 2.2 business days; rounding up
+    SAMEDAY_PROCESSING_DAYS = 2 # 2.2 business days; rounding up
 
     attr_accessor :transfer
 
