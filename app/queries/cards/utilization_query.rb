@@ -32,7 +32,7 @@ module Cards
     end
 
     def velocity_range
-      24.hours.ago..Time.current
+      Banks::Zeta.todays_start_of_business..Banks::Zeta.todays_start_of_business
     end
 
     # sum of posted card transactions + sum of pendings (things currently under hold)
