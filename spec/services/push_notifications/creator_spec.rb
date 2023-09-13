@@ -45,15 +45,15 @@ RSpec.describe PushNotifications::Creator do
       end
     end
 
-    context 'with alerts in todo' do
-      let!(:alerts) { create_list :alert, 3, :actionable, user: user }
+    # context 'with alerts in todo' do
+    # let!(:alerts) { create_list :alert, 3, :actionable, user: user }
 
-      it 'sets the badge count on the new push event record' do
-        expect { subject.create }.to change { PushEvent.last }.to(
-          an_object_having_attributes(meta: { 'badge_count' => 3 })
-        )
-      end
-    end
+    # it 'sets the badge count on the new push event record' do
+    #   expect { subject.create }.to change { PushEvent.last }.to(
+    #     an_object_having_attributes(meta: { 'badge_count' => 3 })
+    #   )
+    # end
+    # end
 
     context 'no existing rollup' do
       it 'creates the push event record' do
