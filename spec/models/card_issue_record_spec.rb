@@ -10,6 +10,7 @@
 #  notifications_sent_at     :datetime
 #  processed_at              :datetime
 #  skip_notifications        :boolean          default(FALSE)
+#  template                  :string           default("standard"), not null
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
 #  account_id                :integer

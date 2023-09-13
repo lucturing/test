@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_09_07_214255) do
+ActiveRecord::Schema[7.0].define(version: 2023_09_13_170732) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -800,6 +800,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_07_214255) do
     t.string "fee_code"
     t.string "fee_override_reason"
     t.datetime "notifications_sent_at"
+    t.string "template", default: "standard", null: false
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["card_id"], name: "index_card_issue_records_on_card_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
@@ -854,6 +855,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_07_214255) do
     t.datetime "update_initial_limit_at", precision: nil
     t.datetime "updated_initial_limit_at", precision: nil
     t.string "expiration"
+    t.string "template", default: "standard", null: false
+    t.boolean "terminate_after_first_use", default: false, null: false
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
