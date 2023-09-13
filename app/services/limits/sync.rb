@@ -56,9 +56,8 @@ module Limits
           type: 'spend_limit',
           version: 1,
           amount: amount_in_dollars,
-          interval: period,
-          timezone: Banks::Zeta::DB_TZ,
-          rollover_time: Banks::Zeta.todays_start_of_business.strftime('%H:%M')
+          interval: 'rolling',
+          window: window_in_hours
         }
       ]
 
@@ -93,11 +92,10 @@ module Limits
       '%.2f' % (limit_restriction.amount_in_cents / 100.0)
     end
 
-    def period
-      if limit_restriction.period == LimitRestriction::PERIOD_DAY
-        'daily'
-      elsif limit_restriction.period == LimitRestriction::PERIOD_MONTH
-        'monthly'
+    def window_in_hours
+      case limit_restriction.period
+      when LimitRestriction::PERIOD_DAY
+        24
       end
     end
   end
