@@ -1,8 +1,15 @@
 module PersonApplications
   module Kyc
-    module ZetaAlloy
+    module Journeys
       module Responders
-        class Error < Base
+        class Error
+          attr_reader :person_application, :response
+
+          def initialize(person_application:, response:)
+            @person_application = person_application
+            @response = response
+          end
+
           def process
             ErrorLog.create(
               location: "#{self.class}#process",
@@ -10,7 +17,7 @@ module PersonApplications
               message: 'Alloy Error',
               data: {
                 status: response.status,
-                data: response.data
+                data: response&.data
               },
               escalation: ErrorLog::SRE_ESCALATION
             )

@@ -188,14 +188,14 @@ module Mutations
         name: 'account-app-submission-failed',
         source: 'Mutations::SubmitAccountApplication',
         data: {
-          errors: [error_response('response', account_app.response)]
+          errors: [error_response('response', submitter.response)]
         }
       )
       return(
         OpenStruct.new(
           account_application: nil,
           onboarding_status: 'error',
-          errors: [error_response('response', account_app.response)]
+          errors: [error_response('response', submitter.response)]
         )
       )
     end

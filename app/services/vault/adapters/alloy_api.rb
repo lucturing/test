@@ -14,7 +14,7 @@ module Vault
       POST_TOTAL_TIMEOUT = 30
 
       # Sometimes it takes the proxy up to 10 seconds to warm up;
-      # adding this buffer to help prevent timeouts posting to TP
+      # adding this buffer to help prevent timeouts posting to Alloy
       PROXY_OPEN_TIMEOUT = OPEN_TIMEOUT + 10
       PROXY_POST_READ_TIMEOUT = POST_READ_TIMEOUT + 10
       PROXY_POST_TOTAL_TIMEOUT = POST_TOTAL_TIMEOUT + 15

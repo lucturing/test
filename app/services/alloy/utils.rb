@@ -6,14 +6,15 @@ module Alloy
 
     TP_MODEL = 'tp_alloy'
     ZETA_MODEL = 'zeta_alloy'
+    ZETA_JOURNEY_V1 = 'zeta_journey_v1'
 
     class << self
       def mapped_status(st)
-        if st == APPROVED
+        if st.downcase == APPROVED.downcase
           PersonApplication::APPROVED_STATUS
-        elsif st == DENIED
+        elsif st.downcase == DENIED.downcase
           PersonApplication::DENIED_STATUS
-        elsif st == MANUAL_REVIEW
+        elsif st.downcase == MANUAL_REVIEW.downcase
           PersonApplication::MANUAL_REVIEW_STATUS
         end
       end

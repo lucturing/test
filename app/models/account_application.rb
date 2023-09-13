@@ -142,7 +142,7 @@ class AccountApplication < ApplicationRecord
 
   def in_progress?
     return false if status.in?(COMPLETED_STATUSES)
-    if kyc_model == Alloy::Utils::ZETA_MODEL
+    if kyc_model.in?([Alloy::Utils::ZETA_JOURNEY_V1, Alloy::Utils::ZETA_MODEL])
       # zeta_alloy model has no TP id until KYC passes
       !tp_id.present?
     else

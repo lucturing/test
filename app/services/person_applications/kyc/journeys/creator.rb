@@ -1,0 +1,47 @@
+module PersonApplications
+  module Kyc
+    module Journeys
+      class Creator
+        attr_reader :person_application
+
+        alias app person_application
+        delegate :user, to: :app
+
+        def initialize(person_application:)
+          @person_application = person_application
+        end
+
+        def process
+          if response.data.journey_application_token.present?
+            app.update(
+              kyced_at: Time.current,
+              kyc_journey_token: response.data.journey_application_token,
+              kyc_journey_status: response.data.status,
+              kyc_entity_token:
+                response.data._embedded['child_entities'][0]['token']
+            )
+
+            Responders::Success.new(person_application: app, response: response)
+              .process
+          else
+            Responders::Error.new(person_application: app, response: response)
+              .process
+          end
+        end
+
+        def response
+          @response ||=
+            client.create(data: { entities: [person_app_data] }, proxy: true)
+        end
+
+        def client
+          @client ||= person_application.vault_client.alloy_journey_api
+        end
+
+        def person_app_data
+          Models::EntityProfile.new(person_application: person_application).to_h
+        end
+      end
+    end
+  end
+end

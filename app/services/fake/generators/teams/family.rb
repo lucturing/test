@@ -8,14 +8,17 @@ module Fake
                     :person_applications,
                     :account_application,
                     :submitter,
-                    :teams
+                    :teams,
+                    :status_to_force
 
         def initialize(
           name: Faker::Games::DnD.monster.pluralize,
-          bank_client: Vault::Client::TP_FBO_KEY
+          bank_client: Vault::Client::TP_FBO_KEY,
+          status_to_force: nil
         )
           @bank_client = bank_client
           @name = name
+          @status_to_force = status_to_force
           @teams = []
         end
 
@@ -59,7 +62,8 @@ module Fake
               PersonApplications::Creator.new(
                 user: user,
                 bank_client: bank_client,
-                kyc_model: Alloy::Utils::ZETA_MODEL
+                kyc_model:
+                  ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
               )
             creator.process
             @person_applications << creator.person_application

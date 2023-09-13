@@ -38,7 +38,7 @@ RSpec.describe AccountApplications::Tp::Waterfall, :include_vault_client do
 
         it 'continues KYC when one doesnt deny' do
           allow_any_instance_of(
-            PersonApplications::Kyc::ZetaAlloy::Creator
+            PersonApplications::Kyc::Evaluations::Creator
           ).to receive(:process)
           expect(PersonApplications::KycRunner).to receive(:new)
             .exactly(2)

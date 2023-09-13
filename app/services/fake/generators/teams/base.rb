@@ -77,7 +77,18 @@ module Fake
 
         def get_fake_user_info
           first_name = Faker::Name.first_name
-          last_name = Faker::Name.last_name
+          last_name =
+            if respond_to?(:status_to_force)
+              if status_to_force == PersonApplication::MANUAL_REVIEW_STATUS
+                'Review'
+              elsif status_to_force == PersonApplication::DENIED_STATUS
+                'Denied'
+              else
+                Faker::Name.last_name
+              end
+            else
+              Faker::Name.last_name
+            end
           address =
             OpenStruct.new(
               street_address_1: Faker::Address.street_address,

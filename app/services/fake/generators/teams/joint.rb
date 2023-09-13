@@ -11,16 +11,19 @@ module Fake
                     :person_applications,
                     :account_application,
                     :aa_submitter,
-                    :include_individual_accounts
+                    :include_individual_accounts,
+                    :status_to_force
 
         def initialize(
           name: "#{Faker::Games::Minecraft.block} #{Faker::Games::Minecraft.mob.pluralize}",
           bank_client: Vault::Client::TP_FBO_KEY,
-          include_individual_accounts: false
+          include_individual_accounts: false,
+          status_to_force: nil
         )
           @bank_client = bank_client
           @name = name
           @include_individual_accounts = include_individual_accounts
+          @status_to_force = status_to_force
           @teams = []
         end
 
@@ -81,7 +84,8 @@ module Fake
               PersonApplications::Creator.new(
                 user: user,
                 bank_client: bank_client,
-                kyc_model: Alloy::Utils::ZETA_MODEL
+                kyc_model:
+                  ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
               )
             creator.process
             @person_applications << creator.person_application

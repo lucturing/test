@@ -2,10 +2,18 @@ module Fake
   module Generators
     module Teams
       class Personal < Base
-        attr_reader :bank_client, :teams, :users, :account_application
+        attr_reader :bank_client,
+                    :teams,
+                    :users,
+                    :account_application,
+                    :status_to_force
 
-        def initialize(bank_client: Vault::Client::TP_FBO_KEY)
+        def initialize(
+          bank_client: Vault::Client::TP_FBO_KEY,
+          status_to_force: nil
+        )
           @bank_client = bank_client
+          @status_to_force = status_to_force
           @teams = []
         end
 
@@ -18,7 +26,7 @@ module Fake
           creator =
             PersonApplications::Creator.new(
               user: users.first,
-              kyc_model: Alloy::Utils::ZETA_MODEL
+              kyc_model: ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
             )
           creator.process
           submitter =

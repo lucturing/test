@@ -20,6 +20,11 @@ module AccountApplications
         hit_rejection = false
         while !hit_rejection && i < person_applications.length
           if person_applications[i].kyc_required
+            if person_applications[i].kyc_model != account_application.kyc_model
+              person_applications[i].update(
+                kyc_model: account_application.kyc_model
+              )
+            end
             pa =
               PersonApplications::KycRunner.new(
                 person_application: person_applications[i]
