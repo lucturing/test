@@ -18,6 +18,12 @@ module Conversations
         .comments
         .where(creator_type: Admin.name)
         .where.not(comment_type: 'sam')
+        .or(
+          conversation
+            .comments
+            .where(creator_type: Admin.name)
+            .where(comment_type: nil)
+        )
         .order(:id)
         .last
     end
