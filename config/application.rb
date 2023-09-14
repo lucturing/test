@@ -26,7 +26,7 @@ module Wasabi
     config.middleware.insert_before 0, Rack::Cors do
       allow do
         if ENV['SERVER_ENV'] == 'production'
-          origins /.askzeta.com/
+          origins /.askzeta.com/, /cx-gpt-production-c01377732340.herokuapp.com/
         elsif ENV['SERVER_ENV'] == 'preprod'
           origins /.askzeta.com/, /.netlify.app/, /localhost:\d/
         else
