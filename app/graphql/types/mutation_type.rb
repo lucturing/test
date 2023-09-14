@@ -120,6 +120,7 @@ class Types::MutationType < Types::BaseObject
   field :open_individual_account, mutation: Mutations::OpenIndividualAccount
   field :opt_in_to_data_share, mutation: Mutations::OptInToDataShare
 
+  field :rate_comment, mutation: Mutations::RateComment
   field :record_apple_pay_token, mutation: Mutations::RecordApplePayToken
   field :record_google_pay_token, mutation: Mutations::RecordGooglePayToken
   field :retry_transfer, mutation: Mutations::RetryTransfer

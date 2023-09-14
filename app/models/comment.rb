@@ -43,6 +43,7 @@ class Comment < ApplicationRecord
   belongs_to :creator, polymorphic: true, optional: true
   belongs_to :conversation
   belongs_to :asset, optional: true
+  belongs_to :external_api_log, optional: true
   has_many :comment_read_receipts
 
   enum format: { link: 'link', text: 'text', asset: 'asset' }

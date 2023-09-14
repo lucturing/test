@@ -33,4 +33,9 @@ class WebhooksController < ApplicationController
     record = WebhookRecord.create(source: 'alloy', params: params)
     # Webhooks::AlloyJob.perform_later(id: record.id)
   end
+
+  def sam
+    record = WebhookRecord.create(source: 'sam', params: params)
+    Webhooks::SamJob.perform_later(id: record.id)
+  end
 end

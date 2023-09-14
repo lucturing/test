@@ -31,7 +31,9 @@ describe Mutations::CreateComment do
     it 'returns an empty response' do
       expect(subject.resolve(**args)).to eq OpenStruct.new(
            comments: [],
-           errors: [{ path: %w[attributes user], message: 'must be signed in' }]
+           errors: [
+             { path: %w[attributes currentUser], message: 'must be signed in' }
+           ]
          )
     end
   end
@@ -50,7 +52,7 @@ describe Mutations::CreateComment do
              errors: [
                {
                  path: %w[attributes sourceId],
-                 message: 'could not be found for Tran'
+                 message: 'That source reference could not be found.'
                }
              ]
            )
@@ -69,8 +71,8 @@ describe Mutations::CreateComment do
              comments: [],
              errors: [
                {
-                 path: %w[attributes sourceType],
-                 message: 'is not eligible for comments'
+                 path: %w[attributes sourceId],
+                 message: 'This user cannot comment on this object.'
                }
              ]
            )
@@ -161,7 +163,7 @@ describe Mutations::CreateComment do
               )
             expect(response.errors).to eq [
                  {
-                   message: 'cannot be blank when creating a link',
+                   message: 'A link target must have a link message.',
                    path: %w[attributes linkMessage]
                  }
                ]
@@ -183,7 +185,7 @@ describe Mutations::CreateComment do
                 )
               expect(response.errors).to eq [
                    {
-                     message: 'cannot be blank when creating a link',
+                     message: 'A link message must have a link target.',
                      path: %w[attributes linkTarget]
                    }
                  ]
@@ -418,8 +420,8 @@ describe Mutations::CreateComment do
         expect(response.errors).to eq(
           [
             {
-              path: %w[attributes user],
-              message: 'cannot participate in the conversation'
+              path: %w[attributes conversationId],
+              message: 'This user cannot participate in this conversation.'
             }
           ]
         )
