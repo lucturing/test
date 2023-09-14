@@ -49,12 +49,67 @@ describe Mutations::IssueCard, :include_vault_client do
           )
         end
 
-        it 'does not issue a card to them' do
+        it 'does not issue a new card to them' do
+          expect(user.cards.where(account: account).count).to eq(1)
+          expect(subject.resolve(**params.merge)).to have_attributes(
+            card: existing_card,
+            errors: []
+          )
+          expect(user.cards.where(account: account).count).to eq(1)
+        end
+
+        context 'account has has the cards_issued_at timestamp set' do
+          before { account.update(cards_issued_at: Time.current) }
+
+          it 'does not issue a card to them and returns an error' do
+            expect(subject.resolve(**params)).to have_attributes(
+              card: nil,
+              errors: [
+                {
+                  message: 'This account has already issued cards.',
+                  path: %w[attributes accountId]
+                }
+              ]
+            )
+          end
+
+          context 'skip issuable check is true' do
+            let(:params) do
+              { account_id: account.id, skip_issuable_check: true }
+            end
+
+            it 'does not issue a new card to them' do
+              expect(user.cards.where(account: account).count).to eq(1)
+              expect(subject.resolve(**params.merge)).to have_attributes(
+                card: user.cards.where(account: account).last,
+                errors: []
+              )
+              expect(user.cards.where(account: account).count).to eq(1)
+            end
+          end
+        end
+      end
+      context 'no users on the account are eligible for a free physical card' do
+        let!(:cards) do
+          account.users.each do |user|
+            create(
+              :card,
+              :physical,
+              status: 'terminated',
+              account: account,
+              user: user,
+              card_product: card_product
+            )
+          end
+        end
+
+        it 'does not issue a new card and returns an error' do
           expect(subject.resolve(**params)).to have_attributes(
             card: nil,
             errors: [
               {
-                message: 'This account has already issued cards.',
+                message:
+                  'Could not issue a card at this time. Please contact your Concierge for assistance.',
                 path: %w[attributes accountId]
               }
             ]

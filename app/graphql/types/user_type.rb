@@ -154,9 +154,6 @@ module Types
     field :incomplete_info_change_request,
           Types::InfoChangeRequestType,
           null: true
-    def incomplete_info_change_request
-      @object.info_change_requests.most_recent_incomplete
-    end
 
     field :can_apply_for_account,
           Boolean,

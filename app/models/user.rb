@@ -446,6 +446,10 @@ class User < ApplicationRecord
       .pluck('users.id')
   end
 
+  def incomplete_info_change_request
+    info_change_requests.most_recent_incomplete
+  end
+
   # To be used in onboarding APIs to reference the 'partner' a user is onboarding with
   def onboarding_partner
     return @onboarding_partner if @onboarding_partner

@@ -73,10 +73,12 @@ module Types
         .last
     end
 
-    field :cards, [Types::CardType], null: true
-    def cards
+    field :cards, [Types::CardType], null: true do
+      argument :include_canceled, Boolean, required: false
+    end
+    def cards(include_canceled: false)
       if @object.user_ids.include?(current_user.id)
-        @object.cards.not_canceled
+        include_canceled ? @object.cards : @object.cards.not_canceled
       else
         Card.none
       end

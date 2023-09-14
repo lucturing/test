@@ -1,10 +1,22 @@
 module Accounts
   class IssueCards
-    attr_reader :account, :modality, :errors, :cards
+    attr_reader :account,
+                :modality,
+                :errors,
+                :cards,
+                :user,
+                :skip_issuable_check
 
-    def initialize(account:, modality:)
+    def initialize(
+      account:,
+      modality:,
+      initiating_user: nil,
+      skip_issuable_check: false
+    )
       @account = account
       @modality = modality
+      @user = initiating_user
+      @skip_issuable_check = skip_issuable_check
       @cards = []
       @errors = []
     end
@@ -20,10 +32,26 @@ module Accounts
           return false
         end
       end
+
+      if user&.incomplete_info_change_request.present?
+        @errors <<
+          'Please complete your pending address change request before issuing a card.'
+        return false
+      end
+
       RedisMutex.with_lock("account-#{account.id}-issue_cards") do
-        return if account.reload.cards_issued_at?
+        if account.reload.cards_issued_at? && !skip_issuable_check
+          @errors << 'This account has already issued cards.'
+          return false
+        end
 
         account.owners.map do |owner|
+          # Don't issue cards for users with cards already issued
+          next if owner.cards.physical.where(account: account).reload.exists?
+
+          # Don't issue cards for users with incomplete info change requests
+          next if owner.incomplete_info_change_request.present?
+
           recorder =
             Cards::IssuanceRecorder.new(
               user: owner,
@@ -42,8 +70,9 @@ module Accounts
           end
           @cards << issuer.card
         end
-        unless account.cards_issued_at
-          account.update(cards_issued_at: Time.current)
+        unless account.cards_issued_at?
+          # No need to set timestamp if already set or if no cards were issued
+          account.update(cards_issued_at: Time.current) if @cards.present?
         end
       end
     rescue RedisMutex::LockError

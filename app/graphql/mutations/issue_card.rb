@@ -6,6 +6,14 @@ module Mutations
 
     argument :account_id, ID, required: true
     argument :modality, Types::Enum::CardModalityType, required: false
+    argument :skip_issuable_check,
+             Boolean,
+             required: false,
+             description: <<~DESC.squish
+               Skip the check to see if the account has had cards issued already. 
+               Will not issue additional cards if this is set to true, but will not 
+               raise an error (instead, will return the existing card)
+            DESC
     argument :idempotency_key, String, required: false
 
     field :card, Types::CardType, null: true
@@ -16,7 +24,8 @@ module Mutations
     def resolve(
       account_id:,
       modality: CardProduct::PHYSICAL_KEY,
-      idempotency_key: nil
+      idempotency_key: nil,
+      skip_issuable_check: false
     )
       unless current_user.present?
         return(
@@ -57,39 +66,54 @@ module Mutations
         end
       end
 
-      if account.cards.send(modality.to_sym).not_canceled.present?
+      account_issuer =
+        Accounts::IssueCards.new(
+          account: account,
+          modality: modality,
+          initiating_user: current_user,
+          skip_issuable_check: skip_issuable_check
+        )
+      account_issuer.process
+
+      if account_issuer.errors.present?
+        return(
+          OpenStruct.new(
+            card: nil,
+            errors: [error_response('account_id', account_issuer.errors.first)]
+          )
+        )
+      end
+
+      unless current_user.reload.cards.not_canceled.exists?(
+               account: account,
+               modality: modality
+             )
         return(
           OpenStruct.new(
             card: nil,
             errors: [
               error_response(
                 'account_id',
-                'This account has already issued cards.'
+                'Could not issue a card at this time. Please contact your Concierge for assistance.'
               )
             ]
           )
         )
       end
 
-      account_issuer =
-        Accounts::IssueCards.new(account: account, modality: modality)
-      account_issuer.process
-
-      if account_issuer.errors.present?
-        OpenStruct.new(
-          card: nil,
-          errors: [error_response('account_id', account_issuer.errors.first)]
-        )
-      else
-        OpenStruct.new(
-          card:
-            account_issuer
+      OpenStruct.new(
+        card:
+          account_issuer
+            .cards
+            .select { |c| c.user_id == current_user.id }
+            .first ||
+            current_user
               .cards
-              .select { |c| c.user_id == current_user.id }
-              .first,
-          errors: []
-        )
-      end
+              .not_canceled
+              .where(account: account, modality: modality)
+              .last,
+        errors: []
+      )
     end
   end
 end

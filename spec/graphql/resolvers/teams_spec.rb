@@ -71,6 +71,13 @@ describe Resolvers::Teams do
     let!(:replacement_card) do
       create :card, account: fbo_account, user: user, created_at: 1.day.ago
     end
+    let!(:terminated_card) do
+      create :card,
+             account: fbo_account,
+             user: user,
+             status: 'terminated',
+             created_at: 1.day.ago
+    end
     let(:ctx) { { current_user: user } }
 
     let(:query_string) { <<-GRAPHQL }
@@ -91,6 +98,9 @@ describe Resolvers::Teams do
             physicalCards {
               status
             }
+            cards {
+              status
+            }
           }
           features
           waitlists
@@ -107,7 +117,7 @@ describe Resolvers::Teams do
       create :account, :zeta_pay_eligible, :individual, owners: [user]
     end
 
-    it 'should return the expected response for a scheduled payment' do
+    it 'should return the expected response' do
       teams = response.data['teams']
       team1 = {
         'id' => team.id.to_s,
@@ -134,7 +144,11 @@ describe Resolvers::Teams do
             'physicalCards' => [
               { 'status' => 'unactivated' },
               { 'status' => 'active' }
-            ]
+            ],
+            'cards' =>
+              match_array(
+                [{ 'status' => 'unactivated' }, { 'status' => 'active' }]
+              )
           }
         ],
         'features' => ['smart_bills'],
@@ -155,7 +169,11 @@ describe Resolvers::Teams do
           }
         ],
         'accounts' => [
-          { 'id' => limited_team.accounts.first.id.to_s, 'physicalCards' => [] }
+          {
+            'id' => limited_team.accounts.first.id.to_s,
+            'cards' => [],
+            'physicalCards' => []
+          }
         ],
         'features' => [],
         'waitlists' => []
@@ -176,13 +194,68 @@ describe Resolvers::Teams do
           }
         ],
         'accounts' => [
-          { 'id' => zetapay_account.id.to_s, 'physicalCards' => [] }
+          {
+            'id' => zetapay_account.id.to_s,
+            'cards' => [],
+            'physicalCards' => []
+          }
         ],
         'features' => [],
         'waitlists' => []
       }
 
       expect(teams).to match_array([team1, team2, team3])
+    end
+
+    context 'includes terminated cards' do
+      let(:query_string) { <<-GRAPHQL }
+        query teams {
+          teams {
+            id
+            accounts {
+              id
+              cards(includeCanceled: true) {
+                status
+              }
+            }
+          }
+        }
+        GRAPHQL
+
+      it 'should return the expected response' do
+        puts response.errors unless response.errors.blank?
+        teams = response.data['teams']
+        team1_data = {
+          'id' => team.id.to_s,
+          'accounts' => [
+            {
+              'id' => fbo_account.id.to_s,
+              'cards' =>
+                match_array(
+                  [
+                    { 'status' => 'unactivated' },
+                    { 'status' => 'active' },
+                    { 'status' => 'terminated' }
+                  ]
+                )
+            }
+          ]
+        }
+
+        team2_data = {
+          'id' => limited_team.id.to_s,
+          'accounts' => [
+            { 'id' => limited_team.accounts.first.id.to_s, 'cards' => [] }
+          ]
+        }
+
+        team3_data = {
+          'id' => zetapay_account.team.id.to_s,
+          'accounts' => [{ 'id' => zetapay_account.id.to_s, 'cards' => [] }]
+        }
+
+        expect(teams).to match_array([team1_data, team2_data, team3_data])
+      end
     end
   end
 end

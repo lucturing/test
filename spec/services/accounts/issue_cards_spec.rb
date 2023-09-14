@@ -1,14 +1,17 @@
 require 'rails_helper'
 
-RSpec.describe Accounts::IssueCards do
-  let(:account) { create(:account) }
+RSpec.describe Accounts::IssueCards, :include_vault_client do
+  let(:account) { create(:account, include_tp_owner_ids: true) }
   let(:user) { account.users.first }
+  let(:partner) { account.users.last }
 
-  let(:subject) do
-    described_class.new(account: account, modality: CardProduct::PHYSICAL_KEY)
+  subject do
+    described_class.new(
+      account: account,
+      modality: CardProduct::PHYSICAL_KEY,
+      initiating_user: user
+    )
   end
-
-  before { account.account_ownerships.where.not(user_id: user.id).destroy_all }
 
   describe '#card_product' do
     context 'joint account' do
@@ -45,55 +48,124 @@ RSpec.describe Accounts::IssueCards do
   end
 
   describe '#process' do
+    let!(:card_product) do
+      create(
+        :card_product,
+        modality: 'physical',
+        external_id: 'abc123',
+        bank_client: 'fbo',
+        eligible_joint: true,
+        default: true
+      )
+    end
+
     it 'returns an error and does nothing if the account is not eligible for physical cards' do
       account.bank_features.find_by(name: 'physical_cards').destroy
       expect { subject.process }.to_not change(CardIssueRecord, :count)
       expect(subject.errors).to eq [subject.default_message]
     end
 
-    it 'handles issuing cards for account owners' do
-      card =
-        create(
-          :card,
-          user: user,
-          account: account,
-          card_product: subject.card_product,
-          tp_id: 'abc123'
+    it 'handles issuing cards for account owners when no address changes are in flight',
+       :aggregate_failures do
+      # Need cards to have different TP IDs
+      allow(vault_client.card_api).to receive(:create).and_return(
+        Vault::Responses::Generic.new(
+          OpenStruct.new(
+            status: 200,
+            body: {
+              id: SecureRandom.hex,
+              status: 'issued',
+              last4: '1234',
+              pin_is_set: false
+            }.to_json
+          )
+        ),
+        Vault::Responses::Generic.new(
+          OpenStruct.new(
+            status: 200,
+            body: {
+              id: SecureRandom.hex,
+              status: 'issued',
+              last4: '1234',
+              pin_is_set: false
+            }.to_json
+          )
         )
-      cir =
-        create(
-          :card_issue_record,
-          user: user,
-          account: account,
-          card_product: subject.card_product
-        )
-      ir =
-        Cards::IssuanceRecorder.new(
-          user: user,
-          account: account,
-          card_product: subject.card_product
-        )
-      expect(ir).to receive(:issue_new_card).and_return cir
-      expect(Cards::IssuanceRecorder).to receive(:new).with(
-        user: user,
-        account: account,
-        card_product: subject.card_product,
-        skip_auto_enqueue: true
-      ).and_return ir
-      iss = Cards::Issuer.new(card_issue_record: cir)
-      expect(iss).to receive(:process).and_return true
-      expect(iss).to receive(:card).at_least(1).times.and_return card
-      expect(Cards::Issuer).to receive(:new).with(
-        card_issue_record: cir
-      ).and_return iss
-      expect(account.cards_issued?).to eq false
-      subject.process
+      )
+
+      expect(user.cards.physical.count).to eq 0
+      expect(partner.cards.physical.count).to eq 0
+      expect { subject.process }.to(
+        change { account.reload.cards_issued? }.from(false).to(true)
+      )
       expect(subject.errors).to eq []
-      expect(subject.cards).to eq [card]
-      expect(account.reload.cards_issued?).to eq true
+      expect(user.reload.cards.physical.count).to eq 1
+      expect(partner.reload.cards.physical.count).to eq 1
+    end
+
+    context 'when the current user has an address change in flight' do
+      let!(:card_product) do
+        create(
+          :card_product,
+          modality: 'physical',
+          external_id: 'abc123',
+          bank_client: 'fbo',
+          eligible_joint: true,
+          default: true
+        )
+      end
+
+      let!(:address_change) do
+        create(
+          :info_change_request,
+          :pending,
+          user: user,
+          apply_to: [InfoChangeRequest::LEGAL]
+        )
+      end
+
+      it 'returns an error and does nothing' do
+        expect { subject.process }.to_not change(CardIssueRecord, :count)
+        expect(subject.errors).to eq [
+             'Please complete your pending address change request before issuing a card.'
+           ]
+      end
+    end
+
+    context 'when other users have address changes in flight' do
+      let!(:card_product) do
+        create(
+          :card_product,
+          modality: 'physical',
+          external_id: 'abc123',
+          bank_client: 'fbo',
+          eligible_joint: true,
+          default: true
+        )
+      end
+
+      let!(:address_change) do
+        create(
+          :info_change_request,
+          :pending,
+          user: account.users.last,
+          apply_to: [InfoChangeRequest::LEGAL]
+        )
+      end
+
+      it 'only issues cards for users without address changes in flight',
+         :aggregate_failures do
+        expect { subject.process }.to change(CardIssueRecord, :count).by(1)
+        expect(user.reload.cards.physical.count).to eq 1
+        expect(account.users.last.reload.cards.physical.count).to eq 0
+        expect(subject.errors).to eq []
+      end
     end
 
     context 'both users hit the service at the same time' do
+      before do
+        account.account_ownerships.where.not(user_id: user.id).destroy_all
+      end
       it 'only issues one card per user' do
         expect_any_instance_of(Cards::IssuanceRecorder).to receive(
           :issue_new_card
@@ -104,6 +176,41 @@ RSpec.describe Accounts::IssueCards do
           expect { subject.process }.to_not change(CardIssueRecord, :count)
         end
         expect { subject.process }.to change(CardIssueRecord, :count).by(1)
+      end
+    end
+
+    context 'when the account has already issued cards' do
+      before { account.update(cards_issued_at: Time.current) }
+
+      it 'does nothing' do
+        expect { subject.process }.to_not change(CardIssueRecord, :count)
+      end
+
+      context 'when the account has issued cards but issuance check is skipped' do
+        subject do
+          described_class.new(
+            account: account,
+            modality: CardProduct::PHYSICAL_KEY,
+            initiating_user: user,
+            skip_issuable_check: true
+          )
+        end
+
+        let!(:existing_card) do
+          create(
+            :card,
+            account: account,
+            user: partner,
+            card_product: card_product,
+            modality: 'physical'
+          )
+        end
+
+        it 'issues cards to users that do not yet have cards' do
+          expect { subject.process }.to change(CardIssueRecord, :count).by(1)
+          expect(partner.reload.cards.physical.count).to eq 1
+          expect(user.reload.cards.physical.count).to eq 1
+        end
       end
     end
   end
