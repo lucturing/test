@@ -28,6 +28,7 @@ module Activity
       card_declined: Activity::CardEvents::Decline,
       card_frozen: Activity::Cards::Frozen,
       card_lost: Activity::Cards::Lost,
+      card_single_use: Activity::Cards::SingleUse,
       card_unfrozen: Activity::Cards::Unfrozen,
       card_stolen: Activity::Cards::Stolen,
       card_attrition: Activity::Cards::Attrition,

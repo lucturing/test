@@ -129,7 +129,7 @@ module Cards
           },
           source: card,
           location: self.class,
-          message: 'Card could not be terminated.'
+          message: "#{card.template.titleize} Card could not be terminated."
         )
         Updater.new(card: card).process # force a status update
         errors << {

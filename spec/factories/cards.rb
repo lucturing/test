@@ -86,5 +86,10 @@ FactoryBot.define do
       activated_at { Time.current }
       status { 'active' }
     end
+
+    trait :single_use do
+      template { 'single_use' }
+      terminate_after_first_use { true }
+    end
   end
 end

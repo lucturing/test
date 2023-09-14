@@ -53,6 +53,39 @@ RSpec.describe Cards::Terminator, :include_vault_client do
         expect(subject.errors).to eq []
       end
 
+      context 'with a TP error on cancellation' do
+        let(:error_response) do
+          Vault::Responses::Generic.new(
+            OpenStruct.new(
+              status: 400,
+              body: {
+                error: {
+                  code: 'invalid_request',
+                  message: 'You smell'
+                }
+              }.to_json
+            )
+          )
+        end
+        before do
+          allow(vault_client.card_api).to receive(:update) { error_response }
+        end
+
+        it 'returns false with an error' do
+          expect(subject.process).to eq false
+          expect(subject.errors).to eq [
+               { status: 'Card could not be canceled. Please try again later.' }
+             ]
+          expect(ErrorLog.last).to have_attributes(
+            message: 'Standard Card could not be terminated.',
+            source: card,
+            data: {
+              'response' => error_response.as_json
+            }
+          )
+        end
+      end
+
       context 'for a damaged card' do
         let(:termination_reason) { Card::DAMAGED }
 

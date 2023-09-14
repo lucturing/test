@@ -17,7 +17,7 @@ RSpec.describe Activity::Cards::UseCardReminder do
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  describe 'contants' do
+  describe 'constants' do
     it 'has the correct value for EVENT' do
       expect(Activity::Cards::UseCardReminder::EVENT).to eq 'use_card_reminder'
     end

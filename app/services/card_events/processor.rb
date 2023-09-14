@@ -31,7 +31,7 @@ module CardEvents
       return false unless eligible?
 
       update
-
+      terminate_single_use_card
       return unless retry_async
       return if matched_tx || denied?
 
@@ -45,7 +45,14 @@ module CardEvents
     private
 
     def eligible?
-      !card_event.message_type.in?(CardEvent::STANDALONE_EVENTS)
+      !card_event.message_type.in?(CardEvent::NON_TRANSACTION_EVENTS)
+    end
+
+    def terminate_single_use_card
+      return unless card_event.card&.terminate_after_first_use?
+
+      Cards::Terminator.new(card: card_event.card, reason: Card::SINGLE_USE)
+        .process
     end
 
     def update

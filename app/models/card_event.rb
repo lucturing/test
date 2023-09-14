@@ -55,19 +55,22 @@ class CardEvent < ApplicationRecord
                :decline_reason,
                :foreign_transaction
 
+  MINS_TILL_FEE_CAPTURE = 10
+
   # Message types: https://developers.treasuryprime.com/docs/card-event#message-types
-  AUTH_REQUEST = 'auth-request'
-  INCREMENTAL_AUTH = 'incremental-auth-request'
-  AUTH_CAPTURE = 'auth-capture'
-  AUTH_REVERSAL = 'auth-reversal'
   ACCOUNT_VERIFICATION = 'account-verification-request'
+  AUTH_CAPTURE = 'auth-capture'
   AUTH_CLEAR = 'auth-clear-request'
   AUTH_CLEAR_REVERSAL = 'auth-clear-reversal'
+  AUTH_REQUEST = 'auth-request'
+  AUTH_REVERSAL = 'auth-reversal'
   BALANCE_INQUIRY = 'balance-inquiry-request'
+  FORCE_CAPTURE = 'force-capture' # undocumented; refers to a withdrawal
+  INCREMENTAL_AUTH = 'incremental-auth-request'
   REFUND_AUTH = 'refund-auth-request'
   REFUND_AUTH_REVERSAL = 'refund-auth-reversal'
-  FORCE_CAPTURE = 'force-capture' # undocumented; refers to a withdrawal
-  MINS_TILL_FEE_CAPTURE = 10
+  TOKEN_ACTIVATION_REQUEST = 'token-activation-request'
+  TOKEN_ADVICE = 'token-advice'
 
   STATUS_CODES = {
     denied: 'denied',
@@ -90,7 +93,12 @@ class CardEvent < ApplicationRecord
   }
 
   # Events we don't expect to see a corresponding tran for
-  STANDALONE_EVENTS = [ACCOUNT_VERIFICATION, BALANCE_INQUIRY]
+  NON_TRANSACTION_EVENTS = [
+    ACCOUNT_VERIFICATION,
+    BALANCE_INQUIRY,
+    TOKEN_ACTIVATION_REQUEST,
+    TOKEN_ADVICE
+  ]
 
   belongs_to :tran, optional: true
 

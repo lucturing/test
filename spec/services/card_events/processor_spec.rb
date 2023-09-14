@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe CardEvents::Processor do
+RSpec.describe CardEvents::Processor, :include_vault_client do
   include ActiveJob::TestHelper
 
   let(:account) { create :account }
@@ -93,6 +93,41 @@ RSpec.describe CardEvents::Processor do
           )
           .and_call_original
         expect { subject.process }.to change(ActivityEvent, :count).by(1)
+      end
+    end
+
+    context 'for a single-use card' do
+      let(:card) do
+        create :card, :single_use, account: account, user: account.users.last
+      end
+
+      context 'for an approved auth request' do
+        let(:card_event) do
+          create(
+            :card_event,
+            :auth_request,
+            card: card,
+            amount_in_cents: -30_00,
+            trace_id: '123abc',
+            merchant: create(:merchant)
+          )
+        end
+
+        it 'terminates the card' do
+          expect { subject.process }.to change { card.reload.status }.to(
+            Card::TERMINATED
+          )
+        end
+      end
+
+      context 'for an ignored event' do
+        let(:card_event) do
+          create(:card_event, :balance_inquiry, card: card, trace_id: '123abc')
+        end
+
+        it 'doesnt terminate the card' do
+          expect { subject.process }.to_not(change { card.reload.status })
+        end
       end
     end
   end

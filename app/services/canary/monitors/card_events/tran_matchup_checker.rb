@@ -25,7 +25,7 @@ module Canary
               from.beginning_of_day,
               THRESHOLD.hours.ago
             )
-            .where.not(message_type: CardEvent::STANDALONE_EVENTS)
+            .where.not(message_type: CardEvent::NON_TRANSACTION_EVENTS)
             .where.not(status: 'denied')
             .where(tran_id: nil)
         end

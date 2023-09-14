@@ -65,6 +65,7 @@ class Card < ApplicationRecord
   STOLEN = 'stolen'
   OTHER = 'other'
   REPLACED = 'replaced'
+  SINGLE_USE = 'single_use'
 
   # Shipping statuses
   ORDERED = 'ordered'
@@ -74,8 +75,10 @@ class Card < ApplicationRecord
   USER_EDITABLE_STATUS_CODES = [ACTIVE, SUSPENDED, TERMINATED]
   STATUS_CODES = [UNACTIVATED, ACTIVE, SUSPENDED, TERMINATED]
   DEACTIVATED_STATUS_CODES = [SUSPENDED, TERMINATED]
-  TERMINATION_REASONS = [DAMAGED, LOST, STOLEN, OTHER, REPLACED]
+  TERMINATION_REASONS = [DAMAGED, LOST, STOLEN, OTHER, REPLACED, SINGLE_USE]
   DEFAULT_MODALITY = 'physical'
+
+  enum template: { single_use: 'single_use', standard: 'standard' }
 
   belongs_to :account
   belongs_to :user

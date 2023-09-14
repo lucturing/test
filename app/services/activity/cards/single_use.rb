@@ -1,0 +1,48 @@
+module Activity
+  module Cards
+    class SingleUse < Activity::Base
+      # Emitted when a single-use card is terminated after a qualifying card event.
+      EVENT = 'card_single_use'.freeze
+
+      def process
+        return unless card.present?
+
+        body = <<~MSG.chomp
+        Your single use card #{card.name.presence || "ending in #{card.last_four}"} was terminated.
+        (Team #{team.name})
+        MSG
+
+        PushNotifications::Creator.new(
+          user: user,
+          title: vendor_name,
+          body: body,
+          meta: meta.merge(grouping: 'virtual_cards', team_id: team&.id),
+          event: EVENT
+        ).create
+      end
+
+      def process_async
+        process
+      end
+
+      private
+
+      def card
+        @card ||= user.cards.find_by(id: meta['id'])
+      end
+
+      def team
+        card.account&.team
+      end
+
+      def vendor_name
+        card
+          .card_events
+          .order(created_at: :asc)
+          .map { |ce| ce.merchant.name }
+          .compact
+          .first
+      end
+    end
+  end
+end
