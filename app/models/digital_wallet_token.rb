@@ -25,7 +25,7 @@ class DigitalWalletToken < ApplicationRecord
   def tp_data
     Vault::Client
       .new(context: card.bank_client)
-      .digital_wallet
+      .digital_wallet_api
       .get_token(id: external_id)
   end
 end
