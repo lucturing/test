@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
+ActiveRecord::Schema[7.0].define(version: 2023_09_15_191326) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1294,6 +1294,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.datetime "updated_at", null: false
     t.index ["card_id", "status"], name: "index_digital_wallet_tokens_on_card_id_and_status"
     t.index ["card_id"], name: "index_digital_wallet_tokens_on_card_id"
+    t.index ["external_id"], name: "index_digital_wallet_tokens_on_external_id", unique: true
     t.index ["token_requestor_name"], name: "index_digital_wallet_tokens_on_token_requestor_name"
   end
 
