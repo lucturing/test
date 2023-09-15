@@ -45,6 +45,7 @@ module Types
           description: 'DEPRECATED'
 
     field :recurring_item_stream_id, ID, null: true
+    field :schedule_editable, Boolean, null: true, method: :schedule_editable?
     field :source_id, ID, null: true
     field :source_type, String, null: true
   end

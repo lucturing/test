@@ -35,6 +35,7 @@ describe Resolvers::Automations do
             ownerId
             recurringItemStreamId
             nextPredictedDate
+            scheduleEditable
             automationRules {
               id
             }
@@ -111,6 +112,7 @@ describe Resolvers::Automations do
               'recurringItemStreamId' =>
                 automation.recurring_item_stream_id.to_s.presence,
               'nextPredictedDate' => automation.next_predicted_date.iso8601,
+              'scheduleEditable' => automation.is_a?(Paycheck),
               'automationRules' =>
                 automation.automation_rules.map { |pr| { 'id' => pr.id.to_s } }
             }

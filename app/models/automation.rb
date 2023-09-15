@@ -49,6 +49,7 @@ class Automation < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
 
   has_many :automation_rules, dependent: :destroy
+
   has_many :automation_instances, dependent: :destroy
 
   scope :not_deleted, -> { where(deleted_at: nil) }
@@ -128,9 +129,13 @@ class Automation < ApplicationRecord
           day_two: day_two,
           starts_on: starts_on
         ),
-      exclude_today: true,
-      use_prior_business_day: true
+      exclude_today: schedule_editable?,
+      use_prior_business_day: schedule_editable?
     )
+  end
+
+  def schedule_editable?
+    type == Paycheck.name
   end
 
   def should_update_automation_instances?
