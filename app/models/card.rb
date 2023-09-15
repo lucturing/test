@@ -296,7 +296,7 @@ class Card < ApplicationRecord
   end
 
   def tp_digital_wallet_token_data
-    vault_client.digital_wallet_api.get_tokens(card_id: tp_id)&.data
+    vault_client.digital_wallet_api.get_tokens(card_id: tp_id)&.data&.data
   end
 
   def update_risk_limits
