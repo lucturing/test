@@ -129,6 +129,7 @@ module Mutations
         return(
           OpenStruct.new(
             paycheck: nil,
+            automation: nil,
             errors:
               rule_creator.errors.map do |e|
                 error_response(e[:field], e[:error])
