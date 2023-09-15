@@ -295,6 +295,10 @@ class Card < ApplicationRecord
     vault_client.card_api.get(id: tp_id)&.data
   end
 
+  def tp_digital_wallet_token_data
+    vault_client.digital_wallet.get_tokens(card_id: tp_id)&.data
+  end
+
   def update_risk_limits
     Limits::Upserter.new(
       limited_object: self,

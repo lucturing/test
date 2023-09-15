@@ -2,6 +2,14 @@ module Vault
   module Interfaces
     module Treasury
       class DigitalWallet < Base
+        def get_tokens(card_id:)
+          client.get(resource: "/digital_wallet_token?card_id=#{card_id}")
+        end
+
+        def get_token(id:)
+          client.get(resource: "/digital_wallet_token/#{id}")
+        end
+
         def provision_apple(
           id:,
           device_type:,

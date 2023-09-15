@@ -43,7 +43,7 @@ module PersonApplications
               person_application
                 .vault_client
                 .alloy_journey_api
-                .get(id: person_application.journey_application_token)
+                .get(id: person_application.kyc_journey_token)
                 .data
           end
 
@@ -71,7 +71,8 @@ module PersonApplications
                 external_id: data.evaluation_token,
                 outcome: outcome,
                 outcome_reasons:
-                  entity_application.dig('output', 'outcome_reasons'),
+                  (entity_application.dig('output', 'outcome_reasons') || [])
+                    .map { |r| r['name'] },
                 alloy_full: Alloy::Utils.deep_redact(data),
                 alloy: {
                   status: 'ok',

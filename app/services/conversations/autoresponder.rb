@@ -108,7 +108,7 @@ module Conversations
 
     def respond_as_sam
       msg =
-        "I'll have your Concierge get back to you within a business day or less. Meanwhile you might find a quick answer in our frequently ask questions."
+        "I'll have your Concierge get back to you within a business day or less. Meanwhile you might find a quick answer in our frequently asked questions."
       @comments <<
         conversation.comments.create(
           body: msg,

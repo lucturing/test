@@ -28,6 +28,12 @@ module CardEvents
         return false
       end
 
+      if card_event.message_type == CardEvent::TOKEN_ACTIVATION_REQUEST
+        Cards::SyncDigitalWalletTokensJob
+          .set(wait: 15.seconds)
+          .perform_later(card_id: card_event.card.id)
+      end
+
       return false unless eligible?
 
       update

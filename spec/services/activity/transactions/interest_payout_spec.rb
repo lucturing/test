@@ -12,7 +12,7 @@ RSpec.describe Activity::Transactions::InterestPayout do
       :tran,
       account: account,
       amount_in_cents: 123,
-      name: 'Zeta VIP Savings Boost',
+      name: 'Zeta VIP Interest Payment',
       interest: true
     )
   end
