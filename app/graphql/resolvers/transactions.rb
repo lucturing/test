@@ -43,6 +43,10 @@ module Resolvers
              required: false,
              description: 'Should this include all pendings as priority?'
     argument :bill_id, ID, required: false, description: 'deprecated'
+    argument :card_id,
+             ID,
+             required: false,
+             description: 'Card ID to filter transactions by'
 
     type [Types::TransactionType], null: true
 
@@ -99,7 +103,8 @@ module Resolvers
           status: (args[:status] || :all),
           ownership: (args[:ownership] || :all),
           search: args[:search],
-          context: filter == 'checking' ? filter : nil
+          context: filter == 'checking' ? filter : nil,
+          card_id: args[:card_id]
         ).transactions
 
       trans = trans.where(account: account) if account.present?

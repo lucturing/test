@@ -9,6 +9,7 @@ module Transactions
                 :search,
                 :context,
                 :account,
+                :card_id,
                 :include_archived
 
     STATUSES = %i[posted pending all]
@@ -22,7 +23,8 @@ module Transactions
       search: nil,
       context: nil,
       include_archived: false,
-      account: nil
+      account: nil,
+      card_id: nil
     )
       @user = user
       @account = account
@@ -33,6 +35,7 @@ module Transactions
       @search = search
       @context = context
       @include_archived = include_archived
+      @card_id = card_id
 
       unless @status.in? STATUSES
         raise Exception.new(
@@ -53,6 +56,8 @@ module Transactions
 
       query = query.not_archived unless include_archived
 
+      query = query.where(card_id: card_id) if card_id.present?
+
       if search.present?
         possible_amount = search.include?('.') || search.include?('$')
         query =
@@ -72,11 +77,18 @@ module Transactions
                   .where(name: Hashtag.from_hashtag(search))
             )
           else
-            query.where(
-              'name ILIKE ? OR description ILIKE ?',
-              "%#{search}%",
-              "%#{search}%"
-            )
+            query
+              .left_joins(:card)
+              .where(
+                'trans.name ILIKE ? OR trans.description ILIKE ?',
+                "%#{search}%",
+                "%#{search}%"
+              )
+              .or(
+                query
+                  .left_joins(:card)
+                  .where('cards.name ILIKE ?', "%#{search}%")
+              )
           end
       end
 
