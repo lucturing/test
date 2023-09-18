@@ -1,0 +1,107 @@
+module Cards
+  class PhysicalIssuer
+    attr_reader :account, :user, :cir, :card, :issuer, :errors
+
+    def initialize(account:, user:)
+      @account = account
+      @user = user
+      @errors = []
+    end
+
+    def process
+      unless validator.allowed?
+        @errors = validator.errors
+        return false
+      end
+
+      @cir = recorder.issue_new_card
+      unless cir
+        @errors << {
+          account:
+            'Your physical card could not be issued. Please contact your concierge'
+        }
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          source: user,
+          message: 'Physical card issuing failed',
+          data: {
+            account_id: account.id,
+            user_id: user.id,
+            card_product_id: card_product.id
+          },
+          escalation: ErrorLog::SRE_ESCALATION
+        )
+        return false
+      end
+
+      if fee_code_deriver.fee_code.present? &&
+           fee_code_deriver.requires_charging?
+        unless fee_code_deriver.meets_required_balance?
+          @errors << {
+            account:
+              'There are not enough funds to replace your card. Please add funds to your account and try again.'
+          }
+          return false
+        end
+      end
+
+      @issuer = Cards::Issuer.new(card_issue_record: cir)
+      issuer.process
+
+      unless issuer.cir.processed_at.present?
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          source: cir,
+          message: 'Card Issue Record failed to process',
+          data: {
+            account_id: account.id,
+            user_id: user.id,
+            card_product_id: card_product.id
+          }
+        )
+        Cards::IssueCardJob.perform_later(id: cir.id)
+        @errors += issuer.errors
+      end
+
+      @card = cir.reload.card
+    end
+
+    def card_product
+      @card_product ||=
+        CardProduct.default_physical(
+          bank_client: account.bank_client,
+          account_type: account.account_type
+        )
+    end
+
+    def validator
+      @validator ||=
+        Cards::IssuanceChecker.new(
+          user: user,
+          account: account,
+          card_product: card_product
+        )
+    end
+
+    def recorder
+      @record ||=
+        Cards::IssuanceRecorder.new(
+          user: user,
+          account: account,
+          skip_notifications: true,
+          card_product: card_product,
+          skip_auto_enqueue: true,
+          fee_code: fee_code_deriver.fee_code
+        )
+    end
+
+    def fee_code_deriver
+      @fee_code_deriver ||=
+        Cards::FeeCodeDeriver.new(
+          account: account,
+          user: user,
+          override_fees: false
+        )
+    end
+  end
+end

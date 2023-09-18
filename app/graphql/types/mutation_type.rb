@@ -54,6 +54,7 @@ class Types::MutationType < Types::BaseObject
 
   # End Automation
 
+  field :create_physical_card, mutation: Mutations::CreatePhysicalCard
   field :create_prediction_feedback,
         mutation: Mutations::CreatePredictionFeedback
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
