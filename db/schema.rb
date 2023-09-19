@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_09_15_191326) do
+ActiveRecord::Schema[7.0].define(version: 2023_09_19_152455) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1292,6 +1292,17 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_15_191326) do
     t.string "token_requestor_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "api_response", default: {}, null: false
+    t.string "device_name"
+    t.string "device_type"
+    t.string "device_location"
+    t.string "device_id"
+    t.string "pan_reference_id"
+    t.string "token_reference_id"
+    t.string "token_pan_last4"
+    t.string "network"
+    t.datetime "external_created_at"
+    t.datetime "external_updated_at"
     t.index ["card_id", "status"], name: "index_digital_wallet_tokens_on_card_id_and_status"
     t.index ["card_id"], name: "index_digital_wallet_tokens_on_card_id"
     t.index ["external_id"], name: "index_digital_wallet_tokens_on_external_id", unique: true
