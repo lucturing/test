@@ -87,6 +87,7 @@ class Card < ApplicationRecord
   has_many :traces, as: :source
   has_many :limit_restrictions, as: :limited_object
   has_many :trans
+  has_many :digital_wallet_tokens
   has_one :card_issue_record
 
   delegate :vault_client, to: :account

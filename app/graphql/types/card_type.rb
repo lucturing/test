@@ -80,5 +80,10 @@ module Types
     def add_to_wallet_enabled
       true
     end
+
+    field :digital_wallet_tokens, [Types::DigitalWalletTokenType], null: true
+    def digital_wallet_tokens
+      @object.digital_wallet_tokens.active.ui_visible
+    end
   end
 end

@@ -30,6 +30,29 @@ describe Resolvers::Card do
   end
 
   describe 'integration' do
+    let!(:token) do
+      create(
+        :digital_wallet_token,
+        card: card,
+        device_name: 'iPhone',
+        token_requestor_name: 'apple_pay',
+        status: 'active',
+        device_type: 'mobile',
+        device_location: 'home',
+        api_response: {
+          'id' => '123',
+          'device' => {
+            'device_id' => '123',
+            'location' => 'home',
+            'name' => 'iPhone',
+            'type' => 'mobile'
+          },
+          'created_at' => '2021-01-01',
+          'updated_at' => '2021-01-01'
+        }
+      )
+    end
+
     let(:query_string) { <<-GRAPHQL }
         query card($id: ID!) {
           card(id: $id) {
@@ -38,6 +61,23 @@ describe Resolvers::Card do
             shippingStatus
             arrivalRangeStart
             arrivalRangeEnd
+            digitalWalletTokens {
+              apiResponse
+              deviceId
+              deviceLocation
+              deviceName
+              deviceType
+              fulfillment
+              id
+              network
+              panReferenceId
+              service
+              status
+              tokenPanLast4
+              tokenReferenceId
+              tokenRequestorId
+              tokenRequestorName
+            }
           }
         }
       GRAPHQL
@@ -57,7 +97,26 @@ describe Resolvers::Card do
           'pan' => '1234567890',
           'shippingStatus' => 'ordered',
           'arrivalRangeStart' => a_string_matching(/\d{4}-\d{2}-\d{2}/),
-          'arrivalRangeEnd' => a_string_matching(/\d{4}-\d{2}-\d{2}/)
+          'arrivalRangeEnd' => a_string_matching(/\d{4}-\d{2}-\d{2}/),
+          'digitalWalletTokens' => [
+            {
+              'apiResponse' => token.api_response,
+              'deviceId' => token.device_id,
+              'deviceLocation' => token.device_location,
+              'deviceName' => token.device_name,
+              'deviceType' => token.device_type,
+              'fulfillment' => token.fulfillment,
+              'id' => token.id.to_s,
+              'network' => token.network,
+              'panReferenceId' => token.pan_reference_id,
+              'service' => 'Apple Pay',
+              'status' => token.status,
+              'tokenPanLast4' => token.token_pan_last4,
+              'tokenReferenceId' => token.token_reference_id,
+              'tokenRequestorId' => token.token_requestor_id,
+              'tokenRequestorName' => token.token_requestor_name
+            }
+          ]
         )
       end
     end
