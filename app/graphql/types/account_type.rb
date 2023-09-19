@@ -78,7 +78,11 @@ module Types
     end
     def cards(include_canceled: false)
       if @object.user_ids.include?(current_user.id)
-        include_canceled ? @object.cards : @object.cards.not_canceled
+        if include_canceled
+          @object.cards.where(user: current_user)
+        else
+          @object.cards.not_canceled.where(user: current_user)
+        end
       else
         Card.none
       end
