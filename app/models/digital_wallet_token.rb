@@ -23,10 +23,28 @@ class DigitalWalletToken < ApplicationRecord
   belongs_to :card
   has_one :user, through: :card
 
+  scope :active, -> { where(status: 'active') }
+  scope :ui_visible,
+        -> { where(token_requestor_name: %w[android_pay apple_pay]) }
+
   def tp_data
     Vault::Client
       .new(context: card.bank_client)
       .digital_wallet_api
       .get_token(id: external_id)
+  end
+
+  def device_name
+    'COMING SOON'
+  end
+
+  def service
+    if token_requestor_name == 'android_pay'
+      'Google Pay'
+    elsif token_requestor_name == 'apple_pay'
+      'Apple Pay'
+    else
+      'Unknown'
+    end
   end
 end
