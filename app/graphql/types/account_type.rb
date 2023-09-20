@@ -219,5 +219,8 @@ module Types
           Types::CardProductType,
           null: true,
           description: 'The default virtual card product for this account'
+    def default_virtual_card_product
+      @object.default_virtual_card_product(user: current_user)
+    end
   end
 end

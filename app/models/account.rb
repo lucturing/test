@@ -805,11 +805,25 @@ class Account < ApplicationRecord
       trans.real.credit.not_microdeposit.order(:bank_timestamp).first
   end
 
-  def default_virtual_card_product
-    CardProduct.default_virtual(
-      bank_client: bank_client,
-      account_type: account_type
-    )
+  def default_virtual_card_product(user: nil)
+    rotation_enabled =
+      ENV.fetch('ENABLE_VIRTUAL_CARD_PRODUCT_ROTATION', 'false') == 'true'
+
+    rotate_card_product =
+      (rotation_enabled && team&.subscriptions&.active&.exists?) ||
+        (!rotation_enabled && users.all?(:team_member?))
+
+    if rotate_card_product
+      CardProduct.default_rotating_virtual_for_account(
+        account: self,
+        user: user || primary_user
+      )
+    else
+      CardProduct.default_virtual(
+        bank_client: bank_client,
+        account_type: account_type
+      )
+    end
   end
 
   def default_physical_card_product
