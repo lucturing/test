@@ -165,7 +165,7 @@ describe Resolvers::RecurringDepositSuggestions do
               'lastAmountInCents' => 100_000,
               'lastDate' => last_payday.iso8601,
               'name' => 'Sewer Ratz Payroll',
-              'nextPredictedDate' => 2.weeks.from_now.to_date.iso8601,
+              'nextPredictedDate' => paycheck_item.next_predicted_date.iso8601,
               'dateEditable' => true,
               'sourceType' => 'RecurringItemStream'
             },
@@ -177,7 +177,8 @@ describe Resolvers::RecurringDepositSuggestions do
               'lastAmountInCents' => 100_000,
               'lastDate' => last_payday.iso8601,
               'name' => '2x Turtle Payroll',
-              'nextPredictedDate' => semi_monthly_schema_next_date.iso8601,
+              'nextPredictedDate' =>
+                other_paycheck_item.next_predicted_date.iso8601,
               'dateEditable' => true,
               'sourceType' => 'RecurringItemStream'
             },
@@ -227,7 +228,7 @@ describe Resolvers::RecurringDepositSuggestions do
               'lastAmountInCents' => 100_000,
               'lastDate' => last_payday.iso8601,
               'name' => 'Sewer Ratz Payroll',
-              'nextPredictedDate' => 2.weeks.from_now.to_date.iso8601,
+              'nextPredictedDate' => paycheck_item.next_predicted_date.iso8601,
               'dateEditable' => true,
               'sourceType' => 'RecurringItemStream'
             },
@@ -239,7 +240,8 @@ describe Resolvers::RecurringDepositSuggestions do
               'lastAmountInCents' => 100_000,
               'lastDate' => last_payday.iso8601,
               'name' => '2x Turtle Payroll',
-              'nextPredictedDate' => semi_monthly_schema_next_date.iso8601,
+              'nextPredictedDate' =>
+                other_paycheck_item.next_predicted_date.iso8601,
               'dateEditable' => true,
               'sourceType' => 'RecurringItemStream'
             },

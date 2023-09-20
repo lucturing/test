@@ -15,6 +15,8 @@ module AutomationInstances
     end
 
     def matching_instances
+      return [] if AutomationInstance.exists?(tran_id: tx.id)
+
       return @matching_instances if @matching_instances
       return [] unless matching_automations.any?
 

@@ -75,6 +75,27 @@ module Automations
         account.automations.find_by(id: data.automation_id_to_replace)
     end
 
+    def old_automation_buffer_date
+      return nil unless old_automation.present?
+
+      processed_on =
+        old_automation.automation_instances.sent.maximum(:process_on)
+      if processed_on.present?
+        processed_on +
+          AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+      else
+        nil
+      end
+    end
+
+    def new_starts_on
+      if replacing_automation?
+        [old_automation_buffer_date, data.starts_on].compact.max
+      else
+        data.starts_on
+      end
+    end
+
     def automation
       @automation ||=
         Automation.new(
@@ -87,7 +108,7 @@ module Automations
           name: data.name,
           amount_in_cents: data.amount_in_cents,
           frequency: data.frequency,
-          starts_on: data.starts_on,
+          starts_on: new_starts_on,
           owner_id: data.owner_id,
           day_one: data.day_one,
           day_two: data.day_two

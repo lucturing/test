@@ -28,8 +28,9 @@ RSpec.describe Limits::Sync do
                 type: 'spend_limit',
                 version: 1,
                 amount: limit_in_dollars,
-                interval: 'rolling',
-                window: 24
+                interval: 'daily',
+                rollover_time: '00:00',
+                timezone: 'America/New_York'
               },
               {
                 mccs: ['5542'],
@@ -119,8 +120,9 @@ RSpec.describe Limits::Sync do
             type: 'spend_limit',
             version: 1,
             amount: limit_in_dollars,
-            interval: 'rolling',
-            window: 24
+            interval: 'daily',
+            rollover_time: '00:00',
+            timezone: 'America/New_York'
           }
         ]
       )
@@ -134,8 +136,9 @@ RSpec.describe Limits::Sync do
             type: 'spend_limit',
             version: 1,
             amount: limit_in_dollars,
-            interval: 'rolling',
-            window: 24
+            interval: 'daily',
+            rollover_time: '00:00',
+            timezone: 'America/New_York'
           },
           {
             type: 'merchant_restriction',

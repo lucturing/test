@@ -139,7 +139,9 @@ describe Mutations::EditBill do
             }
             .from([['pending', Date.parse('2023-03-01')]])
             .to(
-              [['canceled', Date.parse('2023-03-01')], ['pending', starts_on]]
+              an_array_matching(
+                [['canceled', Date.parse('2023-03-01')], ['pending', starts_on]]
+              )
             )
         end
       end

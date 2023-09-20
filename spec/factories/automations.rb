@@ -59,6 +59,7 @@ FactoryBot.define do
         create(:automation_rule, automation: a).tap do |pr|
           pr.automation_disbursements.create(e.disbursements)
         end
+        a.reload
       end
     end
 

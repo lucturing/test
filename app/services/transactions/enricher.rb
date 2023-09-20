@@ -94,6 +94,8 @@ module Transactions
       transactions
         .select(&:credit?)
         .map do |deposit|
+          next if AutomationInstance.exists?(tran_id: deposit.id)
+
           AutomationInstances::ProcessingQualifier
             .new(tx: deposit.reload)
             .matching_instances
