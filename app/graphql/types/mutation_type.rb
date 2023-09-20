@@ -88,6 +88,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_bill_counterparty, mutation: Mutations::EditBillCounterparty
   field :edit_bill_info, mutation: Mutations::EditBillInfo
   field :edit_card, mutation: Mutations::EditCard
+  field :edit_card_positions, mutation: Mutations::EditCardPositions
   field :edit_category, mutation: Mutations::EditCategory
   field :edit_category_tracking, mutation: Mutations::EditCategoryTracking
   field :edit_counterparty, mutation: Mutations::EditCounterparty
