@@ -46,5 +46,17 @@ module Types
         nil
       end
     end
+
+    field :owner, Types::UserType, null: true
+    def owner
+      case @object.item_type
+      when 'bill_payment'
+        @object.bill_payment&.skipped_by
+      when 'transaction'
+        @object.tran&.owner
+      else
+        nil
+      end
+    end
   end
 end
