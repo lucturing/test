@@ -39,7 +39,7 @@ module Activity
         card
           .card_events
           .order(created_at: :asc)
-          .map { |ce| ce.merchant.name }
+          .map { |ce| ce.merchant&.name }
           .compact
           .first
       end
