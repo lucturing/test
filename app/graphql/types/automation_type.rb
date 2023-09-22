@@ -25,7 +25,7 @@ module Types
     field :starts_on, GraphQL::Types::ISO8601Date, null: true
     def starts_on
       # Starts on is used by the front-end to calculate when changes going forward should be made from
-      next_predicted_date || object.starts_on
+      object.next_predicted_date || object.starts_on
     end
     field :automation_type, String, null: true, method: :type
     field :owner_id, ID, null: true
