@@ -73,7 +73,8 @@ module Conversations
     def eligible_for_sam?
       sam_online? && last_admin_comment.nil? && last_user_comment &&
         (
-          last_user_comment.creator.is_cab? ||
+          ENV.fetch('SAM_AUTO_RESPONDER_ENABLED', 'false') == 'true' ||
+            last_user_comment.creator.is_cab? ||
             last_user_comment.creator.team_member?
         )
     end
