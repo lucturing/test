@@ -197,8 +197,10 @@ module Types
 
     field :virtual_card_issuances_left, Integer, null: true
     def virtual_card_issuances_left
-      Cards::IssuanceChecker::CARD_MAX -
-        @object.cards.where(user: current_user).virtual.count
+      return nil if current_user.blank?
+
+      # Card limits are per user and not restricted by account or modality
+      current_user.total_card_issuances_remaining
     end
 
     field :zeta_pay_eligible, Boolean, null: true

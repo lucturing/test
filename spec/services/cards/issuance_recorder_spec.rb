@@ -177,7 +177,30 @@ RSpec.describe Cards::IssuanceRecorder do
         )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
-             { user: 'Already has an active card for this account' }
+             {
+               account:
+                 'You already have an active physical card for this account.'
+             }
+           ]
+      end
+
+      it 'records errors if a new card will exceed user max active card limit' do
+        create(
+          :card,
+          :virtual,
+          user: user,
+          account: account,
+          status: 'active',
+          card_product: virtual_card_product
+        )
+
+        user.update(active_card_limit_override: 1)
+        expect(subject.issue_new_card).to eq false
+        expect(subject.errors).to eq [
+             {
+               account:
+                 'You have reached the maximum number of cards for this account.'
+             }
            ]
       end
 
@@ -191,7 +214,10 @@ RSpec.describe Cards::IssuanceRecorder do
         )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
-             { user: 'Already has an active card for this account' }
+             {
+               account:
+                 'You already have an active physical card for this account.'
+             }
            ]
       end
 
@@ -205,7 +231,10 @@ RSpec.describe Cards::IssuanceRecorder do
         )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
-             { user: 'Already has an active card for this account' }
+             {
+               account:
+                 'You already have an active physical card for this account.'
+             }
            ]
       end
 

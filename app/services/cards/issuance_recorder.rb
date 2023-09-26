@@ -94,7 +94,7 @@ module Cards
       if card_product.physical?
         unless override_active_check
           unless validator.allowed?
-            @errors << { user: 'Already has an active card for this account' }
+            @errors << validator.errors.first
             return false
           end
         end

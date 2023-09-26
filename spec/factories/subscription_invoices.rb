@@ -28,16 +28,13 @@
 #
 FactoryBot.define do
   factory :subscription_invoice do
-    subscription_id { 1 }
     amount_in_cents { 1 }
-    date_of_billing { "2023-06-26" }
-    billing_completed_at { "2023-06-26 14:30:30" }
-    status { "MyString" }
-    account_id { 1 }
-    billing_canceled_at { "2023-06-26 14:30:30" }
-    billing_cancelation_reason { "MyString" }
-    refunded_at { "2023-06-26 14:30:30" }
-    refunder_id { 1 }
-    refund_reason { "MyString" }
+    date_of_billing { Date.current }
+    status { SubscriptionInvoice::PENDING_KEY }
+
+    trait :paid do
+      status { SubscriptionInvoice::COMPLETED_KEY }
+      billing_completed_at { Time.current }
+    end
   end
 end

@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                            :bigint           not null, primary key
+#  active_card_limit_override    :integer
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  deprecated_features           :text             default([]), is an Array
@@ -77,6 +78,7 @@ class User < ApplicationRecord
   include ProductTestable
   include ReferralOwnerable
 
+  CARD_MAX = 75
   ADMINS = { kevin: 'kevin@askzeta.com', anna: 'anna@askzeta.com' }
   PFM_ROLE_FLAG = 'joint_cards'
   DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
@@ -251,6 +253,20 @@ class User < ApplicationRecord
     households
       .joins(:subscriptions)
       .exists?(subscriptions: { status: 'active' })
+  end
+
+  # for checking if the user has a subscription that has been paid at least once
+  def paying_zeta_plus_subscriber?
+    households
+      .joins(subscriptions: :subscription_invoices)
+      .exists?(
+        subscriptions: {
+          status: 'active',
+          subscription_invoices: {
+            status: SubscriptionInvoice::COMPLETED_KEY
+          }
+        }
+      )
   end
 
   def zeta_pay_eligible?
@@ -556,6 +572,33 @@ class User < ApplicationRecord
     else
       'incomplete'
     end
+  end
+
+  def reached_virtual_card_issuance_velocity_limit?
+    return true if total_card_issuances_remaining <= 0
+
+    cards.virtual.issued_in_last_week.count >=
+      virtual_card_issuance_velocity_limit
+  end
+
+  def virtual_card_issuance_velocity_limit
+    # Limits apply to all users, but are higher for non-free-trial Zeta Plus subscribers
+    if paying_zeta_plus_subscriber?
+      Card::VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT
+    else
+      Card::VIRTUAL_ISSUANCE_LIMIT
+    end
+  end
+
+  # Card issuance limits are calculated per user
+  def total_active_card_limit
+    active_card_limit_override || CARD_MAX
+  end
+
+  # How many cards a user could potentially issue before hitting their limit
+  # (can't be negative; account for limit override to < user's current active cards)
+  def total_card_issuances_remaining
+    [total_active_card_limit - cards.not_canceled.count, 0].max
   end
 
   # @todo - this should be refactored out. makes some bad assumptions

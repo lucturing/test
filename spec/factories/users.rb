@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                            :bigint           not null, primary key
+#  active_card_limit_override    :integer
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  deprecated_features           :text             default([]), is an Array

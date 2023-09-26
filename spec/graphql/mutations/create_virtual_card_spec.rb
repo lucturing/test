@@ -50,6 +50,58 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
            )
       end
 
+      context 'when the user is not a zeta+ subscriber and has already met the issuance limit' do
+        let!(:existing_card) do
+          create(
+            :card,
+            :virtual,
+            user: user,
+            account: account,
+            created_at: 1.day.ago
+          )
+        end
+
+        it 'returns an error' do
+          expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
+               card: nil,
+               errors: [
+                 {
+                   path: %w[attributes user],
+                   message: 'You have exceeded the card creation limit.'
+                 }
+               ]
+             )
+        end
+      end
+
+      context 'when the user is a paying zeta+ subscriber and has not already met the issuance limit' do
+        let!(:existing_card) do
+          create(
+            :card,
+            :virtual,
+            user: user,
+            account: account,
+            created_at: 1.day.ago
+          )
+        end
+
+        let!(:subscription) do
+          create(
+            :subscription,
+            :paid,
+            :active,
+            subscriber: create(:household, teams: [account.team])
+          )
+        end
+
+        it 'returns the expected response' do
+          expect do
+            expect(subject.resolve(account_id: account.id)).to eq OpenStruct
+                 .new(card: user.reload.cards.virtual.last, errors: [])
+          end.to change { user.cards.virtual.count }.by(1)
+        end
+      end
+
       it 'returns the expected response when the issuer can issue well' do
         card = build(:card, user: user, account: account)
         iss = Cards::VirtualIssuer.new(account: account, user: user)

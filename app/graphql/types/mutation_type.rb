@@ -223,6 +223,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer
+  field :admin_edit_user_card_maximum,
+        mutation: Mutations::Admin::EditUserCardMaximum
   field :admin_edit_user_profile, mutation: Mutations::Admin::EditUserProfile
   field :admin_edit_team, mutation: Mutations::Admin::AdminEditTeam
   field :admin_edit_referral_log, mutation: Mutations::Admin::EditReferralLog

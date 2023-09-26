@@ -3060,6 +3060,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_21_194514) do
     t.string "identity_id"
     t.string "phone_number"
     t.string "legal_first_name"
+    t.integer "active_card_limit_override"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cached_global_id"], name: "index_users_on_cached_global_id"

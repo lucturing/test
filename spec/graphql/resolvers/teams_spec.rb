@@ -98,6 +98,7 @@ describe Resolvers::Teams do
             physicalCards {
               status
             }
+            virtualCardIssuancesLeft
             cards {
               status
             }
@@ -145,6 +146,7 @@ describe Resolvers::Teams do
               { 'status' => 'unactivated' },
               { 'status' => 'active' }
             ],
+            'virtualCardIssuancesLeft' => 73,
             'cards' =>
               match_array(
                 [{ 'status' => 'unactivated' }, { 'status' => 'active' }]
@@ -171,6 +173,7 @@ describe Resolvers::Teams do
         'accounts' => [
           {
             'id' => limited_team.accounts.first.id.to_s,
+            'virtualCardIssuancesLeft' => 73,
             'cards' => [],
             'physicalCards' => []
           }
@@ -196,6 +199,7 @@ describe Resolvers::Teams do
         'accounts' => [
           {
             'id' => zetapay_account.id.to_s,
+            'virtualCardIssuancesLeft' => 73,
             'cards' => [],
             'physicalCards' => []
           }

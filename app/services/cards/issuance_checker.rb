@@ -1,7 +1,6 @@
 module Cards
   class IssuanceChecker
     REPLACEMENT_THROTTLE_MINUTES = 1
-    CARD_MAX = 75
 
     attr_reader :user,
                 :account,
@@ -35,10 +34,10 @@ module Cards
 
       return true if user.team_member?
 
-      if cards.active.count >= CARD_MAX
+      if user.total_card_issuances_remaining < 1
         @errors << {
           account:
-            'You have reacted the maximum number of cards for this account.'
+            'You have reached the maximum number of cards for this account.'
         }
         return
       end
@@ -65,16 +64,9 @@ module Cards
           }
           return false
         end
-      else
-        if cards.not_canceled.virtual.empty?
-          return true
-        else
-          @errors << {
-            account: 'You already have an active virtual card for this account.'
-          }
-          return false
-        end
       end
+
+      true
     end
 
     def should_throttle?
