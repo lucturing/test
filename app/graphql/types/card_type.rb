@@ -32,6 +32,7 @@ module Types
     field :last_four, String, null: true
     field :last_transaction_at, GraphQL::Types::ISO8601DateTime, null: true
     field :modality, String, null: true
+    field :template, Types::Enum::CardTemplateType, null: true
     field :name, String, null: true
     field :pin_is_set, Boolean, null: true
     field :position, Integer, null: true

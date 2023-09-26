@@ -73,7 +73,7 @@ module Mutations
         )
       end
 
-      if limit_amount_in_cents && !current_user.team_member?
+      if limit_amount_in_cents && !can_edit_limits?
         return(
           OpenStruct.new(
             card: nil,
@@ -183,6 +183,16 @@ module Mutations
       end
 
       OpenStruct.new(card: card.reload, errors: [])
+    end
+
+    def can_edit_limits?
+      # Flag to enable/disable card limit editing for Zeta+ subscribers (otherwise only
+      # internal team members can edit limits)
+      if ENV.fetch('ENABLE_CARD_LIMIT_EDIT', 'false') == 'true'
+        current_user.zeta_plus_subscriber?
+      else
+        current_user.team_member?
+      end
     end
   end
 end

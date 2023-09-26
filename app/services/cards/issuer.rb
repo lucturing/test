@@ -7,7 +7,7 @@ module Cards
                 :override_active_check,
                 :errors
 
-    delegate :user, :account, :card_product, to: :card_issue_record
+    delegate :user, :account, :card_product, :template, to: :card_issue_record
     alias cir card_issue_record
 
     def initialize(card_issue_record:, override_active_check: false)
@@ -149,6 +149,8 @@ module Cards
           status: data.status || 'unactivated',
           card_product: card_product,
           modality: modality,
+          template: template,
+          terminate_after_first_use: template == Card.templates[:single_use],
           expiration: data.expiration,
           name: "#{modality.capitalize} card #{existing_card_count + 1}"
         )

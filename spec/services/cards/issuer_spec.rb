@@ -64,7 +64,7 @@ RSpec.describe Cards::Issuer, :include_vault_client do
       expect(card.status).to eq 'unactivated'
       expect(card.card_product).to eq cir.card_product
       expect(card.modality).to eq 'physical'
-      expect(card.name).to eq "Dave's physical card 1"
+      expect(card.name).to eq 'Physical card 1'
     end
 
     context 'for a virtual card' do
@@ -88,7 +88,7 @@ RSpec.describe Cards::Issuer, :include_vault_client do
         expect(card.status).to eq 'active'
         expect(card.card_product).to eq cir.card_product
         expect(card.modality).to eq 'virtual'
-        expect(card.name).to eq "Dave's virtual card 1"
+        expect(card.name).to eq 'Virtual card 1'
       end
     end
 

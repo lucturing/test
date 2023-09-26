@@ -70,48 +70,96 @@ describe Mutations::EditCard do
       end
 
       context 'when editing limits' do
-        context 'for a user without permission' do
-          it 'returns an error' do
-            expect(card.user.team_member?).to eq false
-            expect(
-              subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-            ).to eq OpenStruct.new(
-                 card: nil,
-                 errors: [
-                   {
-                     path: %w[attributes limitAmountInCents],
-                     message:
-                       "Sorry, you can't edit your card limits at this time."
-                   }
-                 ]
-               )
+        context 'feature flag is off' do
+          context 'for a user without permission' do
+            it 'returns an error' do
+              expect(card.user.team_member?).to eq false
+              expect(
+                subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+              ).to eq OpenStruct.new(
+                   card: nil,
+                   errors: [
+                     {
+                       path: %w[attributes limitAmountInCents],
+                       message:
+                         "Sorry, you can't edit your card limits at this time."
+                     }
+                   ]
+                 )
+            end
+          end
+
+          context 'for a user with permission' do
+            before do
+              user.update(email: user.email.split('@').first + '@askzeta.com')
+            end
+
+            it 'updates the limit amount' do
+              r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+              expect(r.card.id).to eq card.id
+              expect(r.errors).to eq []
+              expect(
+                r.card.limit_restrictions.first.amount_in_cents
+              ).to eq 123_12
+            end
+
+            it 'returns an error if the limit is above the threshold' do
+              card.account.bank.update(standard_day_physical_card_limit: 100_00)
+              r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+              expect(r.card.id).to eq card.id
+              expect(r.errors).to eq(
+                [
+                  {
+                    path: %w[attributes limitAmountInCents],
+                    message: '$123.12 is over the max limit of $100.00'
+                  }
+                ]
+              )
+            end
           end
         end
 
-        context 'for a user with permission' do
+        context 'feature flag is on' do
           before do
-            user.update(email: user.email.split('@').first + '@askzeta.com')
+            allow(ENV).to receive(:fetch) do |key, default|
+              key == 'ENABLE_CARD_LIMIT_EDIT' ? 'true' : default
+            end
           end
 
-          it 'updates the limit amount' do
-            r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-            expect(r.card.id).to eq card.id
-            expect(r.errors).to eq []
-            expect(r.card.limit_restrictions.first.amount_in_cents).to eq 123_12
+          context 'for a user without permission' do
+            it 'returns an error' do
+              expect(
+                subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+              ).to eq OpenStruct.new(
+                   card: nil,
+                   errors: [
+                     {
+                       path: %w[attributes limitAmountInCents],
+                       message:
+                         "Sorry, you can't edit your card limits at this time."
+                     }
+                   ]
+                 )
+            end
           end
 
-          it 'returns an error if the limit is above the threshold' do
-            card.account.bank.update(standard_day_physical_card_limit: 100_00)
-            r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-            expect(r.card.id).to eq card.id
-            expect(r.errors).to eq(
-              [
-                {
-                  path: %w[attributes limitAmountInCents],
-                  message: '$123.12 is over the max limit of $100.00'
-                }
-              ]
-            )
+          context 'for a user with permission' do
+            let!(:subscription) do
+              create(
+                :subscription,
+                :active,
+                subscriber: create(:household, teams: [account.team])
+              )
+            end
+
+            it 'updates the limit amount' do
+              r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+              expect(r.card.id).to eq card.id
+              expect(r.errors).to eq []
+              expect(
+                r.card.limit_restrictions.first.amount_in_cents
+              ).to eq 123_12
+            end
           end
         end
       end

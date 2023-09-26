@@ -246,6 +246,13 @@ class User < ApplicationRecord
     !kyc_application_denied_at?
   end
 
+  # For just checking if the user has an active subscription
+  def zeta_plus_subscriber?
+    households
+      .joins(:subscriptions)
+      .exists?(subscriptions: { status: 'active' })
+  end
+
   def zeta_pay_eligible?
     accounts.open.zeta_pay_eligible.exists?
   end

@@ -1,10 +1,24 @@
 module Cards
   class VirtualIssuer
-    attr_reader :account, :user, :cir, :card, :issuer, :errors
+    attr_reader :account,
+                :user,
+                :admin,
+                :template,
+                :cir,
+                :card,
+                :issuer,
+                :errors
 
-    def initialize(account:, user:)
+    def initialize(
+      account:,
+      user:,
+      admin: nil,
+      template: Card.templates[:standard]
+    )
       @account = account
       @user = user
+      @admin = admin
+      @template = template
       @errors = []
     end
 
@@ -75,7 +89,9 @@ module Cards
         Cards::IssuanceChecker.new(
           user: user,
           account: account,
-          card_product: card_product
+          card_product: card_product,
+          skip_subscriber_check: admin.present?,
+          template: template
         )
     end
 
@@ -86,7 +102,8 @@ module Cards
           account: account,
           skip_notifications: true,
           card_product: card_product,
-          skip_auto_enqueue: true
+          skip_auto_enqueue: true,
+          template: template
         )
     end
   end
