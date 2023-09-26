@@ -2,16 +2,18 @@
 #
 # Table name: automation_disbursements
 #
-#  id              :bigint           not null, primary key
-#  amount_in_cents :integer
-#  error_message   :string
-#  source_type     :string
-#  target_type     :string
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  source_id       :integer
-#  target_id       :integer
-#  transfer_id     :integer
+#  id               :bigint           not null, primary key
+#  amount_in_cents  :integer
+#  error_message    :string
+#  source_type      :string
+#  target_type      :string
+#  transfer_context :string           default("transfer"), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  source_id        :integer
+#  target_id        :integer
+#  transfer_id      :integer
+#  zeta_payee_id    :integer
 #
 # Indexes
 #
@@ -23,6 +25,8 @@
 class AutomationDisbursement < ApplicationRecord
   belongs_to :source, polymorphic: true
   belongs_to :target, polymorphic: true
+  belongs_to :zeta_payee, optional: true, class_name: 'User'
+  belongs_to :transfer, optional: true
 
   validates_presence_of :source_id,
                         :source_type,

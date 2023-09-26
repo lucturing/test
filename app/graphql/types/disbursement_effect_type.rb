@@ -16,7 +16,11 @@ module Types
 
       case to
       when ::Account
-        if to.users.include?(current_user)
+        if @object.transfer_context == PaySomeone::Query::ZETA_PAY_CONTEXT &&
+             to.zeta_pay_eligible? &&
+             @object.zeta_payee&.zeta_tags&.active.present?
+          "$#{@object.zeta_payee.zeta_tags.active.name}"
+        elsif to.users.include?(current_user)
           "#{to.owner_first_names.possessive} Zeta account"
         else
           "an external account (***#{to.mask})"
@@ -77,6 +81,16 @@ module Types
     field :error_message, String, null: true
     def error_message
       @object['error_message']
+    end
+
+    field :transfer_context, Types::Enum::TransferContext, null: true
+    def transfer_context
+      @object['transfer_context']
+    end
+
+    field :zeta_payee_id, ID, null: true
+    def zeta_payee_id
+      @object['zeta_payee_id']
     end
   end
 end

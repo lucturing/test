@@ -59,6 +59,60 @@ describe Mutations::CreateAutomationWithRule do
           expect(subject.resolve(**params)).to have_attributes(errors: [])
         end
       end
+
+      context 'sending a disbursement via Zeta Pay' do
+        let(:payee_account) { create(:account, :zeta_pay_eligible) }
+        let(:params) do
+          {
+            account_id: account.id,
+            name: 'Cache Money',
+            amount_in_cents: 1000_00,
+            starts_on: Date.current.iso8601,
+            frequency: 'every_other_week',
+            day_one: 1,
+            source_id: tx.id,
+            source_type: tx.class.name,
+            automation_type: RecurringDeposit.name,
+            disbursements: [
+              { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 },
+              {
+                to_id: payee_account.id,
+                to_type: 'Account',
+                amount_in_cents: 10_00,
+                transfer_context: 'zeta_pay'
+              }
+            ]
+          }
+        end
+
+        it 'returns the expected response if successful' do
+          expect(subject.resolve(**params)).to have_attributes(
+            automation:
+              an_object_having_attributes(
+                automation_rules: [
+                  an_object_having_attributes(
+                    disbursements:
+                      a_collection_containing_exactly(
+                        an_object_having_attributes(
+                          to_id: goal.id,
+                          to_type: 'Goal',
+                          amount_in_cents: 10_00,
+                          transfer_context: 'transfer'
+                        ),
+                        an_object_having_attributes(
+                          to_id: payee_account.id,
+                          to_type: 'Account',
+                          amount_in_cents: 10_00,
+                          transfer_context: 'zeta_pay'
+                        )
+                      )
+                  )
+                ]
+              ),
+            errors: []
+          )
+        end
+      end
     end
 
     context 'for a paycheck' do
@@ -123,6 +177,7 @@ describe Mutations::CreateAutomationWithRule do
                 toId
                 toType
                 amountInCents
+                transferContext
               }
             }
           }
@@ -143,7 +198,7 @@ describe Mutations::CreateAutomationWithRule do
         'automation' => {
           'id' => Automation.last.id.to_s,
           'name' => 'Cache Money',
-          'startsOn' => Date.current.iso8601,
+          'startsOn' => Automation.last.next_predicted_date.iso8601,
           'amountInCents' => 1000_00,
           'frequency' => 'every_other_week',
           'dayOne' => 1,
@@ -157,7 +212,8 @@ describe Mutations::CreateAutomationWithRule do
                 {
                   'toId' => goal.id.to_s,
                   'toType' => 'Goal',
-                  'amountInCents' => 10_00
+                  'amountInCents' => 10_00,
+                  'transferContext' => Transfer::DEFAULT_CONTEXT
                 }
               ]
             }

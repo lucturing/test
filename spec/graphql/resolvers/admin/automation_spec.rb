@@ -59,6 +59,8 @@ describe Resolvers::Admin::Automation do
               toId
               toType
               amountInCents
+              transferContext
+              zetaPayeeId
             }
           }
           paydayInstances {
@@ -84,7 +86,7 @@ describe Resolvers::Admin::Automation do
             'dayTwo' => 15,
             'frequency' => 'monthly',
             'name' => 'lol',
-            'startsOn' => automation.starts_on.iso8601,
+            'startsOn' => automation.next_predicted_date.iso8601,
             'accountId' => account.id.to_s,
             'creatorId' => account.users.first.id.to_s,
             'ownerId' => nil,
@@ -97,7 +99,9 @@ describe Resolvers::Admin::Automation do
                   {
                     'amountInCents' => 10_000,
                     'toId' => account.id.to_s,
-                    'toType' => 'Account'
+                    'toType' => 'Account',
+                    'transferContext' => 'transfer',
+                    'zetaPayeeId' => nil
                   }
                 ],
                 'id' => automation_rule.id.to_s,

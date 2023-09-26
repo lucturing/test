@@ -101,7 +101,7 @@ class Transfer < ApplicationRecord
     RETURNED_STATUS,
     ERRORED_STATUS
   ]
-
+  DEFAULT_CONTEXT = 'transfer'
   DEFAULT_SERVICE = 'standard'
   SAMEDAY_SERVICE = 'sameday'
   ON_DEMAND_SERVICE = 'on-demand'

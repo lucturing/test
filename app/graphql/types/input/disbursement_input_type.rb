@@ -12,7 +12,19 @@ module Types
                  'The class of the object to receive the disbursement'
       argument :amount_in_cents,
                Integer,
-               required: true, description: 'The amount to be disbursed'
+               required: true,
+               description: 'The amount to be disbursed'
+      argument :transfer_context,
+               Types::Enum::TransferContext,
+               required: false,
+               description:
+                 'The context of the transfer (zeta_pay vs. standard transfer)',
+               default_value: Transfer::DEFAULT_CONTEXT
+      argument :zeta_payee_id,
+               ID,
+               required: false,
+               description:
+                 'The ID of the Zeta payee to receive the disbursement'
     end
   end
 end

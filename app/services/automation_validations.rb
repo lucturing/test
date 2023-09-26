@@ -11,10 +11,16 @@ module AutomationValidations
         # allowed to automate to any zeta accounts of your partners.
         # this supports zetaverse where the individual account owner may not
         # even be on this automation's team.
+        # Also allow any account that is open and Zeta Pay eligible.
+
+        # TODO: Do we need to check for a relationship between the creator and
+        # the destination account owner when the destination account is Zeta Pay
+        # eligible?
         Account
           .open
           .joins(:account_ownerships)
           .where(account_ownerships: { user: creator.me_and_partners })
+          .or(Account.open.joins(:account_ownerships).zeta_pay_eligible)
       elsif d[:to_type].in? %w[Subaccount BillReserve Goal]
         # allowed for any automation on the automation's account.
         automation.account.subaccounts

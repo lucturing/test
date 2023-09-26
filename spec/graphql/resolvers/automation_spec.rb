@@ -4,6 +4,15 @@ include GraphQL::TestHelpers
 describe Resolvers::Automation do
   let(:user) { create :user }
   let!(:account) { create :account, owners: [user] }
+  let(:zeta_pay_account) do
+    create :account, :individual, zeta_pay_eligible: true
+  end
+  let!(:zeta_payee) do
+    zeta_pay_account
+      .users
+      .first
+      .tap { |u| create :zeta_tag, user: u, name: 'meeple-morps' }
+  end
   let(:counterparty) { create :counterparty, creator: user }
   let(:goal) { create :goal, creator: user, account: account }
   let!(:automation) do
@@ -22,8 +31,14 @@ describe Resolvers::Automation do
       pr.automation_disbursements.create(
         [
           { target: account, amount_in_cents: 100_00 },
-          { target: counterparty, amount_in_cents: 100 },
-          { target: goal, amount_in_cents: 1000 }
+          {
+            target: zeta_pay_account,
+            amount_in_cents: 2_00,
+            transfer_context: 'zeta_pay',
+            zeta_payee_id: zeta_payee.id
+          },
+          { target: counterparty, amount_in_cents: 1_00 },
+          { target: goal, amount_in_cents: 10_00 }
         ]
       )
     end
@@ -62,6 +77,8 @@ describe Resolvers::Automation do
               toType
               amountInCents
               name
+              transferContext
+              zetaPayeeId
             }
           }
         }
@@ -83,7 +100,7 @@ describe Resolvers::Automation do
             'dayTwo' => 15,
             'frequency' => 'monthly',
             'name' => 'lol',
-            'startsOn' => automation.starts_on.iso8601,
+            'startsOn' => automation.next_predicted_date.iso8601,
             'accountId' => account.id.to_s,
             'creatorId' => user.id.to_s,
             'ownerId' => nil,
@@ -95,19 +112,33 @@ describe Resolvers::Automation do
                     'amountInCents' => 10_000,
                     'toId' => account.id.to_s,
                     'toType' => 'Account',
-                    'name' => "#{user.first_name.possessive} Zeta account"
+                    'name' => "#{user.first_name.possessive} Zeta account",
+                    'transferContext' => 'transfer',
+                    'zetaPayeeId' => nil
+                  },
+                  {
+                    'amountInCents' => 200,
+                    'toId' => zeta_pay_account.id.to_s,
+                    'toType' => 'Account',
+                    'name' => '$meeple-morps',
+                    'transferContext' => 'zeta_pay',
+                    'zetaPayeeId' => zeta_payee.id.to_s
                   },
                   {
                     'amountInCents' => 100,
                     'toId' => counterparty.id.to_s,
                     'toType' => 'Counterparty',
-                    'name' => counterparty.name
+                    'name' => counterparty.name,
+                    'transferContext' => 'transfer',
+                    'zetaPayeeId' => nil
                   },
                   {
                     'amountInCents' => 1000,
                     'toId' => goal.id.to_s,
                     'toType' => 'Goal',
-                    'name' => goal.nickname
+                    'name' => goal.nickname,
+                    'transferContext' => 'transfer',
+                    'zetaPayeeId' => nil
                   }
                 ],
                 'id' => automation_rule.id.to_s,

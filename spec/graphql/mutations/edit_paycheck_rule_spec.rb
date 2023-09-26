@@ -28,7 +28,10 @@ describe Mutations::EditPaycheckRule do
            OpenStruct.new(
              to_id: cp.id,
              to_type: 'Counterparty',
-             amount_in_cents: 999_99
+             amount_in_cents: 999_99,
+             transfer_context: 'transfer',
+             zeta_payee_id: nil,
+             zeta_payee: nil
            )
          ]
       result =
@@ -38,7 +41,15 @@ describe Mutations::EditPaycheckRule do
         )
       expect(result.errors).to eq []
       expect(result.automation_rule.disbursements).to eq updated_disbursements
-           .map { |d| OpenStruct.new(d) }
+           .map { |d|
+           OpenStruct.new(
+             d.merge(
+               transfer_context: 'transfer',
+               zeta_payee_id: nil,
+               zeta_payee: nil
+             )
+           )
+         }
     end
 
     it 'returns errors if the creator has them' do
