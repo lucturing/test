@@ -33,7 +33,10 @@ module Accounts
         end
       end
 
-      if user&.incomplete_info_change_request.present?
+      if user&.incomplete_info_change_request.present? &&
+           user.incomplete_info_change_request.apply_to.include?(
+             ::InfoChangeRequest::MAILING
+           )
         @errors <<
           'Please complete your pending address change request before issuing a card.'
         return false
@@ -50,7 +53,12 @@ module Accounts
           next if owner.cards.physical.where(account: account).reload.exists?
 
           # Don't issue cards for users with incomplete info change requests
-          next if owner.incomplete_info_change_request.present?
+          if owner.incomplete_info_change_request.present? &&
+               owner.incomplete_info_change_request.apply_to.include?(
+                 ::InfoChangeRequest::MAILING
+               )
+            next
+          end
 
           recorder =
             Cards::IssuanceRecorder.new(
