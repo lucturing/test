@@ -48,6 +48,7 @@ module Automations
             automation: old_automation,
             editor: creator
           ).process
+          automation.update(source: old_automation.source)
         else
           ErrorLog.create(
             message: 'Could not find automation to replace',

@@ -192,7 +192,8 @@ RSpec.describe Automations::Creator do
             :with_rules,
             account: account,
             name: 'Old Paycheck',
-            recurring_item_stream: stream
+            recurring_item_stream: stream,
+            source: stream
           )
         end
 
@@ -201,8 +202,9 @@ RSpec.describe Automations::Creator do
           new_paycheck = subject.automation
           expect(new_paycheck.name).to eq('My Paycheck')
           expect(new_paycheck.deleted_at).to be_nil
+          expect(new_paycheck.recurring_item_stream).to eq stream
+          expect(new_paycheck.source).to eq stream
           expect(existing_paycheck.recurring_item_stream).to eq stream
-
           expect(existing_paycheck.reload.deleted_at).not_to be_nil
         end
 
