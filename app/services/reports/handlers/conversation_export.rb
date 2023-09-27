@@ -12,7 +12,7 @@ module Reports
   module Handlers
     class ConversationExport
       REPORT_NAME = 'conversation_export'.freeze
-      HEADERS = %w[Participant Timestamp Message].freeze
+      HEADERS = %w[Timestamp Participant Message].freeze
 
       attr_reader :report, :convo
       delegate :generation_date, to: :report
@@ -64,7 +64,7 @@ module Reports
                     comment.body
                   end
 
-                csv << [creator_name, comment.created_at, body]
+                csv << [comment.created_at, creator_name, body]
               end
           end
       end

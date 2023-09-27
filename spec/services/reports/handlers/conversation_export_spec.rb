@@ -7,8 +7,8 @@ RSpec.describe Reports::Handlers::ConversationExport do
       :comment,
       conversation: conversation,
       creator: user1,
-      asset: create(:asset, creator: user1),
-      format: 'image'
+      asset_key: SecureRandom.hex,
+      asset_type: 'image'
     )
   end
   let(:admin) { conversation.assigned_admin }
@@ -30,12 +30,12 @@ RSpec.describe Reports::Handlers::ConversationExport do
   describe '#csv' do
     it 'exports the right info from a conversation' do
       expect(subject.csv.to_s).to eq <<~CSV
-        Participant,Timestamp,Message
-        #{user1.name},#{conversation.comments.first.created_at},#{conversation.comments.first.body}
-        #{admin.name} (CX),#{conversation.comments.second.created_at},#{conversation.comments.second.body}
-        #{user2.name},#{conversation.comments.third.created_at},#{conversation.comments.third.body}
-        #{admin.name} (CX),#{conversation.comments.fourth.created_at},#{conversation.comments.fourth.body}
-        #{user1.name},#{conversation.comments.fifth.created_at},#{user1.name} uploaded an image.
+        Timestamp,Participant,Message
+        #{conversation.comments.first.created_at},#{user1.name},#{conversation.comments.first.body}
+        #{conversation.comments.second.created_at},#{admin.name} (CX),#{conversation.comments.second.body}
+        #{conversation.comments.third.created_at},#{user2.name},#{conversation.comments.third.body}
+        #{conversation.comments.fourth.created_at},#{admin.name} (CX),#{conversation.comments.fourth.body}
+        #{conversation.comments.fifth.created_at},#{user1.name},#{user1.name} uploaded an image.
       CSV
     end
   end
