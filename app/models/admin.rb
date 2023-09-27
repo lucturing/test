@@ -80,6 +80,7 @@ class Admin < ApplicationRecord
   def full_name
     [first_name, last_name].join(' ')
   end
+  alias_method :name, :full_name
 
   # JWT used for authentication
   def auth_token(expires_on: nil)

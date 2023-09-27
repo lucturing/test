@@ -69,11 +69,15 @@ class Report < ApplicationRecord
         Reports::Handlers::FraudResearch.new(report: self)
       when 'user_tx_download'
         Reports::Handlers::UserTxDownload.new(report: self)
+      when Reports::Handlers::ConversationExport::REPORT_NAME
+        Reports::Handlers::ConversationExport.new(report: self)
       end
   end
 
   def notifier
     case name
+    when Reports::Handlers::ConversationExport::REPORT_NAME
+      AdminReportMailer.report_ready(report: self)
     when 'user_tx_download'
       UserReportMailer.user_tx_download(report: self, account: handler.account)
     end
