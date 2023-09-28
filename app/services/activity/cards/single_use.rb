@@ -17,7 +17,9 @@ module Activity
           title: vendor_name,
           body: body,
           meta: meta.merge(grouping: 'virtual_cards', team_id: team&.id),
-          event: EVENT
+          event: EVENT,
+          priority: 'high',
+          no_rollup: true
         ).create
       end
 
