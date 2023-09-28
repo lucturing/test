@@ -35,6 +35,7 @@ module PushNotifications
     def create
       return nil unless user.push_tokens.present?
       todo_count = user.alerts.todo.count
+
       # ENG-4866
       # meta.merge!(badge_count: todo_count) if todo_count > 0
 

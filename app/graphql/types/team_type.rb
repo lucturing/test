@@ -29,6 +29,10 @@ module Types
     field :feature_limited, Boolean, null: true
     field :group_type, String, null: true
     field :household, Types::HouseholdType, null: true
+    field :balance_preference, String, null: true
+    def balance_preference
+      @object.team_memberships.find_by(user: current_user)&.balance_preference
+    end
 
     field :is_vip, Boolean, null: true
     def is_vip

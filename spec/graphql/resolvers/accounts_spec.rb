@@ -118,7 +118,7 @@ describe Resolvers::Accounts do
               },
               'fees' => [
                 { 'amountInCents' => 500, 'id' => 'card_replacement_fee' },
-                { 'amountInCents' => 300, 'id' => 'check_issue_fee' },
+                { 'amountInCents' => 200, 'id' => 'check_issue_fee' },
                 { 'amountInCents' => 2000, 'id' => 'premium_taxes_fee' },
                 { 'amountInCents' => 2000, 'id' => 'wire_fee' },
                 {

@@ -3,6 +3,7 @@
 # Table name: team_memberships
 #
 #  id                   :bigint           not null, primary key
+#  balance_preference   :string           default("balance"), not null
 #  push_balance_updates :boolean          default(TRUE), not null
 #  push_new_charges     :boolean          default(TRUE), not null
 #  push_partner_alerts  :boolean          default(TRUE), not null

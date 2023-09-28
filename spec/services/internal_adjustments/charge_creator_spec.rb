@@ -28,7 +28,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
     end
 
     it 'has the proper amount for check issuance' do
-      expect(Fee::FEES[:check_issue_fee]).to eq 3_00
+      expect(Fee::FEES[:check_issue_fee]).to eq 2_00
     end
   end
 
@@ -119,7 +119,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
 
     it 'returns the correct amount for a check issue fee' do
       allow(subject).to receive(:type_code).and_return Fee::CHECK_ISSUE_KEY
-      expect(subject.chargable_amount).to eq 300
+      expect(subject.chargable_amount).to eq 200
     end
   end
 

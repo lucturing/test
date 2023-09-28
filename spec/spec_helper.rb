@@ -92,3 +92,12 @@ RSpec::Matchers.define :contain_link do |expected|
 end
 
 RSpec::Matchers.alias_matcher :a_valid_uuid, :be_a_valid_uuid
+
+# helper methods
+def mock_basic_auth(username, password)
+  request.env['HTTP_AUTHORIZATION'] =
+    ActionController::HttpAuthentication::Basic.encode_credentials(
+      username,
+      password
+    )
+end
