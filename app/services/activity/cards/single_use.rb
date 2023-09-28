@@ -38,12 +38,15 @@ module Activity
       end
 
       def vendor_name
+        # Grab the first merchant name from the card events, or the first
+        # tx name if the card event doesn't have a matched merchant yet
         card
           .card_events
           .order(created_at: :asc)
           .map { |ce| ce.merchant&.name }
           .compact
-          .first
+          .first ||
+          card.trans.order(created_at: :asc).pluck(:name).compact.first
       end
     end
   end
