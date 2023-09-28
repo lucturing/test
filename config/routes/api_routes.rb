@@ -20,6 +20,8 @@ module ApiRoutes
         get '/has_miser_account', to: 'users#has_miser_account'
         get '/team_name', to: 'users#team_name'
         get '/freeze_card', to: 'cards#freeze'
+        get '/voicemail_received', to: 'users#voicemail_received'
+        post '/voicemail_received', to: 'users#voicemail_received'
       end
 
       namespace :api do
