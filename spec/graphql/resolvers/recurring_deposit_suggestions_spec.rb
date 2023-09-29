@@ -80,14 +80,7 @@ describe Resolvers::RecurringDepositSuggestions do
       Date.current.change(day: Date.current.day > 15 ? last_day : 15)
     end
     let(:other_txes) { create_list(:tran, 2) }
-    let(:today_tx) do
-      create_list(
-        :tran,
-        1,
-        occurred_at: Date.current,
-        occurred_at: Date.current
-      )
-    end
+    let(:today_tx) { create_list(:tran, 1, occurred_at: Date.current) }
 
     let!(:other_paycheck_item) do
       create :recurring_item_stream,
