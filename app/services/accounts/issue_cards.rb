@@ -43,6 +43,23 @@ module Accounts
       end
 
       RedisMutex.with_lock("account-#{account.id}-issue_cards") do
+        if user.present? &&
+             user
+               .card_issue_records
+               .joins(:card_product)
+               .reload
+               .where(
+                 account: account,
+                 card_products: {
+                   modality: CardProduct::PHYSICAL_KEY
+                 }
+               )
+               .exists?
+          @errors <<
+            'You have already been issued a card for this account. Please contact your Zeta Concierge for assistance.'
+          return false
+        end
+
         if account.reload.cards_issued_at? && !skip_issuable_check
           @errors << 'This account has already issued cards.'
           return false
