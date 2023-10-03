@@ -131,6 +131,8 @@ class User < ApplicationRecord
   has_many :counterparties, through: :accessible_counterparties
   has_many :recurring_transfers, foreign_key: :creator_id
   has_many :cards
+  has_many :digital_wallet_tokens, through: :cards
+  has_many :card_events, through: :cards
   has_many :email_logs
   has_many :check_deposits, as: :creator
   has_many :card_issue_records
