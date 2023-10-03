@@ -75,7 +75,7 @@ module DigitalWallet
       if new_activation?
         ActivityEvent.create(
           user: card.user,
-          event: Activity::CardEvents::Token::EVENT,
+          event: Activity::CardEvents::Tokenized::EVENT,
           meta: {
             id: token_record.id
           }
