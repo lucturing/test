@@ -17,12 +17,18 @@ class RawCardEvent < ApplicationRecord
   after_save :update_card_event, if: :saved_change_to_raw_response?
 
   def update_card_event
-    # this is likely going to be meaningless in the future as
-    # it's a very narrow definition - it's "fee-chargeable foreign transaction"
-    # rather than just "foreign transaction." Considering updating this to
-    # be a more general "foreign transaction" flag.
-    card_event.update(foreign_transaction: foreign_transaction?)
     card_event.touch_trace(force: true)
+    card_event.update(
+      token_reference_id: card_event.token_reference_id || token_reference_id,
+      token_requestor_name:
+        card_event.token_requestor_name || token_requestor_name,
+      token_requestor_id: card_event.token_requestor_id || token_requestor_id,
+      # this is likely going to be meaningless in the future as
+      # it's a very narrow definition - it's "fee-chargeable foreign transaction"
+      # rather than just "foreign transaction." Considering updating this to
+      # be a more general "foreign transaction" flag.
+      foreign_transaction: foreign_transaction?
+    )
   end
 
   def card_present?
@@ -51,6 +57,33 @@ class RawCardEvent < ApplicationRecord
 
   def foreign_merchant?
     (merchant_country&.non_usa? && card_acceptor_country&.non_usa?) == true
+  end
+
+  def token_requestor_name
+    raw_response.dig(
+      'networkdata',
+      'digital_wallet_token',
+      'token_service_provider',
+      'token_requestor_name'
+    )
+  end
+
+  def token_requestor_id
+    raw_response.dig(
+      'networkdata',
+      'digital_wallet_token',
+      'token_service_provider',
+      'token_requestor_id'
+    )
+  end
+
+  def token_reference_id
+    raw_response.dig(
+      'networkdata',
+      'digital_wallet_token',
+      'token_service_provider',
+      'token_reference_id'
+    )
   end
 
   def foreign_transaction?

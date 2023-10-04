@@ -199,8 +199,7 @@ module Types
     def virtual_card_issuances_left
       return nil if current_user.blank?
 
-      # Card limits are per user and not restricted by account or modality
-      current_user.total_card_issuances_remaining
+      current_user.virtual_card_issuances_remaining(account: @object)
     end
 
     field :zeta_pay_eligible, Boolean, null: true

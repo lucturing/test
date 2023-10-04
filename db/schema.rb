@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_09_28_184526) do
+ActiveRecord::Schema[7.0].define(version: 2023_10_02_141446) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -778,10 +778,14 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_28_184526) do
     t.boolean "pin_present"
     t.string "pan_entry_mode"
     t.boolean "foreign_transaction", default: false, null: false
+    t.string "token_reference_id"
+    t.string "token_requestor_name"
+    t.string "token_requestor_id"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["eligible_fee_type"], name: "index_card_events_on_eligible_fee_type"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
+    t.index ["token_reference_id"], name: "index_card_events_on_token_reference_id"
     t.index ["trace_id"], name: "index_card_events_on_trace_id"
     t.index ["tran_event_id"], name: "index_card_events_on_tran_event_id"
     t.index ["tran_id"], name: "index_card_events_on_tran_id"
@@ -1307,6 +1311,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_28_184526) do
     t.string "network"
     t.datetime "external_created_at"
     t.datetime "external_updated_at"
+    t.datetime "card_owner_notified_at"
     t.index ["card_id", "status"], name: "index_digital_wallet_tokens_on_card_id_and_status"
     t.index ["card_id"], name: "index_digital_wallet_tokens_on_card_id"
     t.index ["external_id"], name: "index_digital_wallet_tokens_on_external_id", unique: true

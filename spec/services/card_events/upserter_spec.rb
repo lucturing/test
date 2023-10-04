@@ -172,5 +172,76 @@ RSpec.describe CardEvents::Upserter do
         expect(subject.process).to have_attributes(foreign_transaction: true)
       end
     end
+
+    context 'a tokenization event' do
+      let(:data) do
+        {
+          'id' => card_event_id,
+          'amount' => '0.00',
+          :'status' => 'approved',
+          'bank_id' => 'bank_treasuryprime',
+          'card_id' => card.tp_id,
+          'network' => 'mastercard',
+          'currency' => 'USD',
+          'merchant' => {
+            'mcc': '5969',
+            'mid': 'CARD ACCPT IDC',
+            'name': 'MasterCard',
+            'address': {
+              'city': 'St. Louis',
+              'state': 'MO',
+              'country': 'USA',
+              'postal_code': nil
+            }
+          },
+          'trace_id' => trace_id,
+          'processor' => 'marqeta',
+          'created_at' => (nowish - 1.day).iso8601,
+          'updated_at' => (nowish - 1.day).iso8601,
+          'networkdata' => {
+            'currency_code': 'USD',
+            'available_balance': 0.0,
+            'digital_wallet_token': {
+              'state': 'REQUESTED',
+              'token': SecureRandom.uuid,
+              'device': {
+                'name': 'iPhone',
+                'type': 'MOBILE_PHONE',
+                'device_id': SecureRandom.hex(16),
+                'phone_number': '1234'
+              },
+              'card_token': card.tp_id,
+              'created_time': (nowish - 1.day).iso8601,
+              'fulfillment_status': 'DECISION_GREEN',
+              'last_modified_time': (nowish - 1.day).iso8601,
+              'address_verification': {
+                'zip': '90210',
+                'street_address': '1000 Palm Blvd'
+              },
+              'token_service_provider': {
+                'token_type': 'DEVICE_SECURE_ELEMENT',
+                'correlation_id': SecureRandom.uuid,
+                'pan_reference_id': SecureRandom.uuid,
+                'token_reference_id': SecureRandom.uuid,
+                'token_requestor_id': SecureRandom.hex(6),
+                'token_requestor_name': 'APPLE_PAY'
+              }
+            }
+          },
+          'message_type' => CardEvent::TOKEN_ACTIVATION_REQUEST,
+          'decline_reason' => nil,
+          'approved_amount' => nil,
+          'network_created_at' => (nowish - 1.day).iso8601
+        }
+      end
+
+      it 'sets the tokenization fields' do
+        expect(subject.process).to have_attributes(
+          token_requestor_name: 'APPLE_PAY',
+          token_requestor_id: a_kind_of(String),
+          token_reference_id: a_kind_of(String)
+        )
+      end
+    end
   end
 end

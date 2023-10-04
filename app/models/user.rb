@@ -78,7 +78,7 @@ class User < ApplicationRecord
   include ProductTestable
   include ReferralOwnerable
 
-  CARD_MAX = 75
+  CARD_MAX = 10
   ADMINS = { kevin: 'kevin@askzeta.com', anna: 'anna@askzeta.com' }
   PFM_ROLE_FLAG = 'joint_cards'
   DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
@@ -131,6 +131,8 @@ class User < ApplicationRecord
   has_many :counterparties, through: :accessible_counterparties
   has_many :recurring_transfers, foreign_key: :creator_id
   has_many :cards
+  has_many :digital_wallet_tokens, through: :cards
+  has_many :card_events, through: :cards
   has_many :email_logs
   has_many :check_deposits, as: :creator
   has_many :card_issue_records
@@ -574,13 +576,16 @@ class User < ApplicationRecord
     end
   end
 
-  def reached_virtual_card_issuance_velocity_limit?
-    return true if total_card_issuances_remaining <= 0
+  ################################
+  # VIRTUAL CARD ISSUANCE LIMITS #
+  ################################
 
-    cards.virtual.issued_in_last_week.count >=
-      virtual_card_issuance_velocity_limit
+  # Maximum number of active cards a user can have concurrently across all their accounts
+  def total_active_card_limit
+    active_card_limit_override || CARD_MAX
   end
 
+  # How many new virtual cards a user can issue in a given week; aka "cycling limit"
   def virtual_card_issuance_velocity_limit
     # Limits apply to all users, but are higher for non-free-trial Zeta Plus subscribers
     if paying_zeta_plus_subscriber?
@@ -590,16 +595,50 @@ class User < ApplicationRecord
     end
   end
 
-  # Card issuance limits are calculated per user
-  def total_active_card_limit
-    active_card_limit_override || CARD_MAX
-  end
-
-  # How many cards a user could potentially issue before hitting their limit
+  # How many virtual cards a user could potentially issue before hitting their max active card limit
   # (can't be negative; account for limit override to < user's current active cards)
   def total_card_issuances_remaining
     [total_active_card_limit - cards.not_canceled.count, 0].max
   end
+
+  # How many virtual cards a user could potentially issue before hitting their weekly velocity limit
+  def remaining_virtual_card_issuance_velocity_limit
+    [
+      virtual_card_issuance_velocity_limit -
+        cards.virtual.issued_in_last_week.count,
+      0
+    ].max
+  end
+
+  # Whether the user has reached their weekly velocity limit. Also true if they've hit their
+  # max active card limit.
+  def reached_virtual_card_issuance_velocity_limit?
+    return true if total_card_issuances_remaining <= 0
+
+    cards.virtual.issued_in_last_week.count >=
+      virtual_card_issuance_velocity_limit
+  end
+
+  # How many virtual cards a user can issue before hitting their weekly velocity or max active card limit,
+  # taking into account their max active card limit, subscriber status, and current active card count
+  def virtual_card_issuances_remaining(account:)
+    # If user has exceeded VC velocity limit, they can't issue any more
+    return 0 if reached_virtual_card_issuance_velocity_limit?
+
+    # If a user has no active subscription, they can't issue any more VCs if they already have one for this account
+    if !zeta_plus_subscriber? &&
+         cards.virtual.active.where(account: account).count > 0
+      0
+    else
+      # Return the lesser of the user's remaining velocity limit or remaining total active card limit
+      [
+        remaining_virtual_card_issuance_velocity_limit,
+        total_card_issuances_remaining
+      ].min
+    end
+  end
+
+  ################################
 
   # @todo - this should be refactored out. makes some bad assumptions
   # in the zetaverse
