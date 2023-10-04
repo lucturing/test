@@ -106,6 +106,10 @@ class Comment < ApplicationRecord
 
   def instrument_create
     return if skip_subscription_update
+    PusherClient.new.trigger(
+      channel: "private-conversation-#{convo_id}",
+      message: 'comment created'
+    )
     conversation.user_ids.map do |user_id|
       PusherClient.new.trigger(
         channel: "private-conversations-#{user_id}",
@@ -135,7 +139,10 @@ class Comment < ApplicationRecord
            ).present?
       return
     end
-
+    PusherClient.new.trigger(
+      channel: "private-conversation-#{convo_id}",
+      message: 'comment created'
+    )
     conversation.user_ids.map do |user_id|
       PusherClient.new.trigger(
         channel: "private-conversations-#{user_id}",
