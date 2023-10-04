@@ -9,11 +9,16 @@ container
       spacer{size="16"}
 
       p
-        | Your #{@card.modality} #{@account.joint? ? "Joint" : "Personal"} Zeta card ending in #{@card.last_four} 
-        | was successfully added to #{@digital_wallet_token.humanized_wallet_name}.
+        | Your #{@card.modality} #{@account.joint? ? "Joint" : "Personal"} Zeta card 
+        | has been successfully added to #{@digital_wallet_token.humanized_wallet_name}.
 
-      p If you don't recognize this wallet, please contact your Concierge as soon as possible via secure chat in the Zeta app. In this case, we recommend suspending your card immediately to avoid any unauthorized usage.
-      
+      p 
+        | If you don't recognize this wallet, please contact your Concierge as soon as possible 
+        | via secure chat in the Zeta app. In this case, we recommend suspending your card 
+        | immediately to avoid any unauthorized usage.
+
+      p If you recognize this activity, no action is needed on your part – enjoy using your Zeta card!
+
       spacer{size="16"}
       p
        | Cheers,
