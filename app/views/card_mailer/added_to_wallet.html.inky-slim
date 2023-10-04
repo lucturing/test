@@ -4,21 +4,35 @@ container
       img{style="height: 112px !important;"  height="112px" src="https://d142whjg6dsdg2.cloudfront.net/email/Wallet.png"}
       spacer{size="16"}
 
-      h1.bold You can start using your card with #{@digital_wallet_token.humanized_wallet_name}.
-
-      spacer{size="16"}
+      p Hi #{@user.first_name},
 
       p
         | Your #{@card.modality} #{@account.joint? ? "Joint" : "Personal"} Zeta card 
-        | has been successfully added to your #{@digital_wallet_token.humanized_wallet_name} wallet.
+        | has been successfully added to a digital wallet: 
+
+        your #{@digital_wallet_token.humanized_wallet_name} wallet.
+
+      row
+        columns
+          p
+            b Wallet provider: 
+            | #{@digital_wallet_token.humanized_wallet_name}
+          p
+            b Last 4 digits of card:
+            | #{@card.last_four}
+          p 
+            b Added at:
+            | #{@digital_wallet_token.external_updated_at.in_time_zone(@user.formatted_timezone || 'America/New_York').strftime('%b %d %Y at %H:%M %Z')}
 
       p 
-        | If you don't recognize this wallet, please contact your Concierge as soon as possible 
+        | If you don't recognize this activity, please contact your Concierge as soon as possible 
         | via secure chat in the Zeta app. In this case, we recommend suspending your card 
         | immediately to avoid any unauthorized usage.
 
       p If you recognize this activity, no action is needed on your part – enjoy using your Zeta card!
 
+      spacer{size="32"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Manage cards in Zeta"}
       spacer{size="16"}
       p
        | Cheers,

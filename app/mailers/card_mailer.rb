@@ -43,9 +43,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       subject:
-        "Your #{@account.joint? ? 'Joint' : 'Personal'} Zeta card was successfully added to #{
-          @digital_wallet_token.humanized_wallet_name
-        }.",
+        "Your #{@account.joint? ? 'Joint' : 'Personal'} Zeta card has been added to a new digital wallet",
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>'
     )
