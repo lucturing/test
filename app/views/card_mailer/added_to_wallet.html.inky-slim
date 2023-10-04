@@ -12,8 +12,6 @@ container
         | Your #{@card.modality} #{@account.joint? ? "Joint" : "Personal"} Zeta card ending in #{@card.last_four} 
         | was successfully added to #{@digital_wallet_token.humanized_wallet_name}.
 
-      spacer{size="32"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Manage cards in Zeta"}
       spacer{size="16"}
       p
        | Cheers,
