@@ -140,7 +140,7 @@ class Comment < ApplicationRecord
       return
     end
     PusherClient.new.trigger(
-      channel: "private-conversation-#{convo_id}",
+      channel: "private-conversation-#{conversation_id}",
       message: 'comment created'
     )
     conversation.user_ids.map do |user_id|
