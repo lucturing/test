@@ -12,6 +12,8 @@ container
         | Your #{@card.modality} #{@account.joint? ? "Joint" : "Personal"} Zeta card ending in #{@card.last_four} 
         | was successfully added to #{@digital_wallet_token.humanized_wallet_name}.
 
+      p If you don't recognize this wallet, please contact your Concierge as soon as possible via secure chat in the Zeta app. In this case, we recommend suspending your card immediately to avoid any unauthorized usage.
+      
       spacer{size="16"}
       p
        | Cheers,
