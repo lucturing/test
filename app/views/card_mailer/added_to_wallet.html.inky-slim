@@ -10,7 +10,7 @@ container
 
       p
         | Your #{@card.modality} #{@account.joint? ? "Joint" : "Personal"} Zeta card 
-        | has been successfully added to #{@digital_wallet_token.humanized_wallet_name}.
+        | has been successfully added to your #{@digital_wallet_token.humanized_wallet_name} wallet.
 
       p 
         | If you don't recognize this wallet, please contact your Concierge as soon as possible 
