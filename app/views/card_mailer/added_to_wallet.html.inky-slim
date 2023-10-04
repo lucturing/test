@@ -10,18 +10,16 @@ container
         | Your #{@card.modality} #{@account.joint? ? "Joint" : "Personal"} Zeta card 
         | has been successfully added to a digital wallet: 
 
-        your #{@digital_wallet_token.humanized_wallet_name} wallet.
-
       row
         columns
           p
             b Wallet provider: 
             | #{@digital_wallet_token.humanized_wallet_name}
           p
-            b Last 4 digits of card:
+            b Last 4 digits of card: 
             | #{@card.last_four}
           p 
-            b Added at:
+            b Added at: 
             | #{@digital_wallet_token.external_updated_at.in_time_zone(@user.timezone || 'America/New_York').strftime('%b %d %Y at %H:%M %Z')}
 
       p 
