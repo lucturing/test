@@ -39,16 +39,19 @@ module Mutations
         )
       end
 
-      if current_user.reached_virtual_card_issuance_velocity_limit?
+      cards_plus_issuance_checker =
+        Cards::CardsPlusIssuanceChecker.new(
+          user: current_user,
+          account: account
+        )
+      unless cards_plus_issuance_checker.allowed?
         return(
           OpenStruct.new(
             card: nil,
-            errors: [
-              error_response(
-                'user',
-                'You have exceeded the card creation limit.'
-              )
-            ]
+            errors:
+              cards_plus_issuance_checker.errors.map do |e|
+                error_response(e.keys.first, e.values.first)
+              end
           )
         )
       end

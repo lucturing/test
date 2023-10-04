@@ -50,11 +50,38 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
            )
       end
 
+      context 'when the user is not a zeta+ subscriber and has already met the total limit' do
+        let!(:existing_card) do
+          create(
+            :card,
+            :virtual,
+            status: :active,
+            user: user,
+            account: account,
+            created_at: 1.month.ago
+          )
+        end
+
+        it 'returns an error' do
+          expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
+               card: nil,
+               errors: [
+                 {
+                   path: %w[attributes user],
+                   message:
+                     'You have exceeded the card creation limit for this account.'
+                 }
+               ]
+             )
+        end
+      end
+
       context 'when the user is not a zeta+ subscriber and has already met the issuance limit' do
         let!(:existing_card) do
           create(
             :card,
             :virtual,
+            status: :terminated,
             user: user,
             account: account,
             created_at: 1.day.ago
@@ -67,7 +94,8 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
                errors: [
                  {
                    path: %w[attributes user],
-                   message: 'You have exceeded the card creation limit.'
+                   message:
+                     'You have exceeded your weekly card creation limit across all your accounts.'
                  }
                ]
              )
