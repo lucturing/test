@@ -39,29 +39,18 @@ module Activity
         convo.user_conversations.create(user_id: user.id)
 
         welcome_message = <<~MSG_ONE
-          **MEET YOUR ZETA CONCIERGE**
-          Hi #{user.first_name}, so excited to be a part of your financial journey! It's my goal to answer any questions you may have and help you get the most out of Zeta.
-          
-          You can message me if you get stuck or are curious about how something works. Feel free to say hi back. 👋🏽
+          Hi there! I'm Sam, the Zeta Concierge assigned to help with anything that you may need. I wanted to reach out and introduce myself. If you have questions, need help with your account, or just want budgeting advice, I'm here for you!
+
+          Some of our new users have questions about funding the account, getting their debit cards, setting up a direct deposit, or creating a budget. If any of that applies to you, I'm happy to help. I can even set aside time to work with you 1:1.
+
+          Feel free to say hi back. 👋🏽
         MSG_ONE
 
         Comment.create!(
-          [
-            {
-              body: welcome_message,
-              creator: Admin.system_account,
-              conversation: convo,
-              created_at: 1.second.ago, # ensure ordering
-              skip_notifications: true
-            },
-            {
-              body: 'Take the tour',
-              creator: Admin.system_account,
-              conversation: convo,
-              skip_notifications: true,
-              link_target: onboarding_link
-            }
-          ]
+          body: welcome_message,
+          creator: Admin.system_account,
+          conversation: convo,
+          skip_notifications: true
         )
       end
 
@@ -87,13 +76,6 @@ module Activity
         elsif account.individual?
           "Your very own personal Zeta Account. We can't wait to make your life a whole lot easier."
         end
-      end
-
-      def onboarding_link
-        ENV.fetch(
-          'ONBOARDING_LINK',
-          'https://www.youtube.com/watch?v=yxcf3QBvde8&list=PL-cJUdB-RrxuiRIFe9YENkoGscVmM5JJ9'
-        )
       end
     end
   end

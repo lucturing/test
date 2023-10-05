@@ -66,10 +66,11 @@ RSpec.describe Activity::Accounts::Approved do
       )
 
       expected_body = <<~BODY
-        **MEET YOUR ZETA CONCIERGE**
-        Hi #{user.first_name}, so excited to be a part of your financial journey! It's my goal to answer any questions you may have and help you get the most out of Zeta.
-        
-        You can message me if you get stuck or are curious about how something works. Feel free to say hi back. 👋🏽
+        Hi there! I'm Sam, the Zeta Concierge assigned to help with anything that you may need. I wanted to reach out and introduce myself. If you have questions, need help with your account, or just want budgeting advice, I'm here for you!
+
+        Some of our new users have questions about funding the account, getting their debit cards, setting up a direct deposit, or creating a budget. If any of that applies to you, I'm happy to help. I can even set aside time to work with you 1:1.
+
+        Feel free to say hi back. 👋🏽
       BODY
 
       expect(convo.comments.first.body).to eq expected_body
