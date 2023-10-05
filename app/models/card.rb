@@ -34,17 +34,16 @@
 #
 # Indexes
 #
-#  index_cards_on_account_id                           (account_id)
-#  index_cards_on_activated_at                         (activated_at)
-#  index_cards_on_card_product_id                      (card_product_id)
-#  index_cards_on_demo                                 (demo)
-#  index_cards_on_last_transaction_at                  (last_transaction_at)
-#  index_cards_on_modality                             (modality)
-#  index_cards_on_position_and_user_id_and_account_id  (position,user_id,account_id) UNIQUE
-#  index_cards_on_status                               (status)
-#  index_cards_on_tp_id                                (tp_id) UNIQUE
-#  index_cards_on_user_id                              (user_id)
-#  limit_timestamps                                    (update_initial_limit_at,updated_initial_limit_at)
+#  index_cards_on_account_id           (account_id)
+#  index_cards_on_activated_at         (activated_at)
+#  index_cards_on_card_product_id      (card_product_id)
+#  index_cards_on_demo                 (demo)
+#  index_cards_on_last_transaction_at  (last_transaction_at)
+#  index_cards_on_modality             (modality)
+#  index_cards_on_status               (status)
+#  index_cards_on_tp_id                (tp_id) UNIQUE
+#  index_cards_on_user_id              (user_id)
+#  limit_timestamps                    (update_initial_limit_at,updated_initial_limit_at)
 #
 
 class Card < ApplicationRecord

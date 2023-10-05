@@ -870,7 +870,6 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_02_141446) do
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
     t.index ["modality"], name: "index_cards_on_modality"
-    t.index ["position", "user_id", "account_id"], name: "index_cards_on_position_and_user_id_and_account_id", unique: true
     t.index ["status"], name: "index_cards_on_status"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["update_initial_limit_at", "updated_initial_limit_at"], name: "limit_timestamps"
