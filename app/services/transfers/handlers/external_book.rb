@@ -94,7 +94,11 @@ module Transfers
         end
 
         unless from_has_funds
-          cancel!(msg: 'insufficient funds', nsf: true)
+          cancel!(
+            msg: 'insufficient funds',
+            nsf: true,
+            cancelation_code: Transfer::NSF_FAILED_CODE
+          )
           raise Transfers::ProcessingError.new(
                   "#{from.nickname} balance is #{
                     cents_to_dollars_string(from_balance_in_cents)
