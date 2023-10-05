@@ -2,6 +2,7 @@ module Transfers
   module Handlers
     class ExternalBook < Base
       include TransferrableLookup
+      include ApplicationHelper
 
       def user
         # Needed for TransferrableLookup to check access permissions
@@ -22,6 +23,24 @@ module Transfers
         else
           to.account.external_id
         end
+      end
+
+      def from_has_funds
+        from_balance_in_cents >= transfer.amount_in_cents
+      end
+
+      def from_balance_in_cents
+        @from_balance_in_cents ||=
+          if transfer.source.is_a?(AutomationInstance) && from.is_a?(Account)
+            from.available_balance
+          elsif from.is_a?(Account)
+            Accounts::BalancePresenter.new(account: from)
+              .available_checking_balance
+          elsif from.is_a?(Subaccount)
+            from.balance_in_cents
+          else
+            0
+          end
       end
 
       def validate_transfer
@@ -67,6 +86,15 @@ module Transfers
           cancel!(msg: 'demo accounts cannot transfer funds')
           raise Transfers::ProcessingError.new(
                   'Demo accounts cannot transfer funds'
+                )
+        end
+
+        unless from_has_funds
+          cancel!(msg: 'insufficient funds', nsf: true)
+          raise Transfers::ProcessingError.new(
+                  "#{from.nickname} balance is #{
+                    cents_to_dollars_string(from_balance_in_cents)
+                  }, and is not enough for this transfer."
                 )
         end
       end
