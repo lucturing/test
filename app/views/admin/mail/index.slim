@@ -214,6 +214,11 @@
     = link_to "Card Sent Reminder", "/admin/mail-preview?t=card_sent_reminder", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Is sent to the card holder 7 days after the card was issued.
+.row.box 
+  .col
+    = link_to "Card Added to Wallet", "/admin/mail-preview?t=card_added_to_wallet", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when a card is successfully added to a digital wallet.
 
 .row.mt-5 
   .col

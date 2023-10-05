@@ -4,7 +4,9 @@ container
       img{style="height: 112px !important;"  height="112px" src="https://d142whjg6dsdg2.cloudfront.net/email/Wallet.png"}
       spacer{size="16"}
 
-      p Hi #{@user.first_name},
+      h1 Card added to your digital wallet
+
+      spacer{size="16"}
 
       p
         | Your #{@card.modality} #{@account.joint? ? "Joint" : "Personal"} Zeta card 
@@ -19,20 +21,26 @@ container
             b Last 4 digits of card: 
             | #{@card.last_four}
           p 
-            b Added at: 
-            | #{@digital_wallet_token.external_updated_at.in_time_zone(@user.timezone || 'America/New_York').strftime('%b %d %Y at %H:%M %Z')}
+            b Added on: 
+            | #{@digital_wallet_token.external_updated_at.in_time_zone(@user.timezone || 'America/New_York').strftime('%b %-d, %Y at %l:%M %p %Z')}
 
       p 
-        | If you don't recognize this activity, please contact your Concierge as soon as possible 
-        | via secure chat in the Zeta app. In this case, we recommend suspending your card 
-        | immediately to avoid any unauthorized usage.
+        | If you don't recognize this activity, please contact your Concierge as soon as possible so 
+        | we can suspend your card immediately to avoid any unauthorized usage.
 
-      p If you recognize this activity, no action is needed on your part – enjoy using your Zeta card!
+      p If you recognize this activity, no action is needed on your part. You can manage wallet access in the Zeta app as needed.
 
       spacer{size="32"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Manage cards in Zeta"}
+
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Manage card"}
+
       spacer{size="16"}
+
       p
        | Cheers,
        br
        | Your Zeta Concierge
+      
+      spacer{size="16"}
+      
+      p P.S. Want additional virtual cards and controls? Sign up for Zeta+ #{link_to 'here', zetaplus_url}.

@@ -7,11 +7,7 @@ class Admin::MailController < AdminController
   def preview
     user =
       User.find_by_email('demo@askzeta.com') || User.first ||
-        User.new(
-          first_name: 'Kevin',
-          email: 'test@test.com',
-          referral_share_link: 'https://askzeta.com'
-        )
+        User.new(first_name: 'Kevin', email: 'test@test.com')
     obj =
       if params[:t] == 'trial_end_reminder'
         ZetaPlusMailer.trial_end_reminder(
@@ -375,6 +371,28 @@ class Admin::MailController < AdminController
         CardMailer.sent(user: user, account: Account.first)
       elsif params[:t] == 'card_sent_reminder'
         CardMailer.sent_reminder(user: user)
+      elsif params[:t] == 'card_added_to_wallet'
+        CardMailer.added_to_wallet(
+          user:
+            OpenStruct.new(
+              email: 'bork@pork.spork',
+              first_name: 'Bork',
+              timezone: 'America/Los_Angeles'
+            ),
+          digital_wallet_token:
+            DigitalWalletToken.new(
+              card:
+                Card.new(
+                  id: 123,
+                  last_four: '0123',
+                  account: Account.new(account_type: Account::JOINT_TYPE),
+                  modality: 'virtual'
+                ),
+              token_requestor_name: 'android_pay',
+              status: 'active',
+              external_updated_at: 20.minutes.ago
+            )
+        )
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           user:
