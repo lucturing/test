@@ -70,30 +70,28 @@ describe Mutations::EditCard do
       end
 
       context 'when editing limits' do
-        context 'feature flag is off' do
-          context 'for a user without permission' do
-            it 'returns an error' do
-              expect(card.user.team_member?).to eq false
-              expect(
-                subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-              ).to eq OpenStruct.new(
-                   card: nil,
-                   errors: [
-                     {
-                       path: %w[attributes limitAmountInCents],
-                       message:
-                         "Sorry, you can't edit your card limits at this time."
-                     }
-                   ]
-                 )
-            end
+        context 'for a user without permission' do
+          it 'returns an error' do
+            expect(
+              subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+            ).to eq OpenStruct.new(
+                 card: nil,
+                 errors: [
+                   {
+                     path: %w[attributes card],
+                     message:
+                       'Only Zeta+ subscribers are allowed to edit their card limits.'
+                   }
+                 ]
+               )
           end
+        end
 
-          context 'for a user with permission' do
-            before do
-              user.update(email: user.email.split('@').first + '@askzeta.com')
-            end
-
+        context 'for a user with permission' do
+          let!(:subscription) do
+            create(:subscription, :active, subscriber: card.account.household)
+          end
+          context 'daily limits' do
             it 'updates the limit amount' do
               r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
               expect(r.card.id).to eq card.id
@@ -116,49 +114,89 @@ describe Mutations::EditCard do
                 ]
               )
             end
-          end
-        end
 
-        context 'feature flag is on' do
-          before do
-            allow(ENV).to receive(:fetch) do |key, default|
-              key == 'ENABLE_CARD_LIMIT_EDIT' ? 'true' : default
-            end
-          end
-
-          context 'for a user without permission' do
-            it 'returns an error' do
-              expect(
-                subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-              ).to eq OpenStruct.new(
-                   card: nil,
-                   errors: [
-                     {
-                       path: %w[attributes limitAmountInCents],
-                       message:
-                         "Sorry, you can't edit your card limits at this time."
-                     }
-                   ]
-                 )
-            end
-          end
-
-          context 'for a user with permission' do
-            let!(:subscription) do
-              create(
-                :subscription,
-                :active,
-                subscriber: create(:household, teams: [account.team])
-              )
-            end
-
-            it 'updates the limit amount' do
+            it 'resets the limit when provided' do
               r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-              expect(r.card.id).to eq card.id
-              expect(r.errors).to eq []
               expect(
                 r.card.limit_restrictions.first.amount_in_cents
               ).to eq 123_12
+              expect(
+                r.card.limit_restrictions.first.user_set_limit_at
+              ).to_not eq nil
+
+              r = subject.resolve(id: card.id, reset_daily_limit: true)
+              expect(r.card.id).to eq card.id
+              expect(r.errors).to eq []
+              month_limit =
+                card.reload.limit_restrictions.find_by(
+                  period: LimitRestriction::PERIOD_DAY
+                )
+              expect(month_limit.amount_in_cents).to eq 2500_00
+              expect(month_limit.user_set_limit_at).to eq nil
+            end
+          end
+
+          context 'monthly limits' do
+            context 'and the card has never had a monthly limit' do
+              it 'creates a limit restriction' do
+                expect(
+                  card.limit_restrictions.find_by(
+                    period: LimitRestriction::PERIOD_MONTH
+                  )
+                ).to eq nil
+                r =
+                  subject.resolve(
+                    id: card.id,
+                    monthly_limit_amount_in_cents: 123_12
+                  )
+                expect(r.card.id).to eq card.id
+                expect(r.errors).to eq []
+                month_limit =
+                  card.reload.limit_restrictions.find_by(
+                    period: LimitRestriction::PERIOD_MONTH
+                  )
+                expect(month_limit.amount_in_cents).to eq 123_12
+                expect(month_limit.user_set_limit_at).to_not eq nil
+              end
+            end
+
+            context 'and the card has had a previous monthly limit' do
+              before do
+                card.limit_restrictions.create(
+                  period: LimitRestriction::PERIOD_MONTH,
+                  limit_type: card.limit_type,
+                  amount_in_cents: 42_322,
+                  user_set_limit_at: Time.current
+                )
+              end
+
+              it 'updates the limit restriction' do
+                r =
+                  subject.resolve(
+                    id: card.id,
+                    monthly_limit_amount_in_cents: 123_12
+                  )
+                expect(r.card.id).to eq card.id
+                expect(r.errors).to eq []
+                month_limit =
+                  card.reload.limit_restrictions.find_by(
+                    period: LimitRestriction::PERIOD_MONTH
+                  )
+                expect(month_limit.amount_in_cents).to eq 123_12
+                expect(month_limit.user_set_limit_at).to_not eq nil
+              end
+
+              it 'resets the limit when provided' do
+                r = subject.resolve(id: card.id, reset_monthly_limit: true)
+                expect(r.card.id).to eq card.id
+                expect(r.errors).to eq []
+                month_limit =
+                  card.reload.limit_restrictions.find_by(
+                    period: LimitRestriction::PERIOD_MONTH
+                  )
+                expect(month_limit.amount_in_cents).to eq 2500_00 * 31
+                expect(month_limit.user_set_limit_at).to eq nil
+              end
             end
           end
         end

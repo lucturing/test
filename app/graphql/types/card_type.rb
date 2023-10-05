@@ -83,6 +83,7 @@ module Types
       true
     end
 
+    field :limit_restrictions, [Types::LimitRestrictionType], null: true
     field :digital_wallet_tokens, [Types::DigitalWalletTokenType], null: true
     def digital_wallet_tokens
       @object.digital_wallet_tokens.active.ui_visible

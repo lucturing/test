@@ -1,0 +1,116 @@
+module Cards
+  class UserLimitEditor
+    attr_reader :card, :errors
+
+    def initialize(card:)
+      @card = card
+      @errors = []
+    end
+
+    def max_daily_limit
+      Limits::BankLimitFinder.amount_for(
+        obj: card,
+        limit_type: LimitRestriction::VIRTUAL_CARD_KEY,
+        period: LimitRestriction::PERIOD_DAY
+      )
+    end
+
+    def default_monthly_limit
+      # not all months have 31 days, so that makes it an effective max
+      max_daily_limit * 31
+    end
+
+    def reset(period:)
+      limit_restriction = card.limit_restrictions.find_by(period: period)
+      return unless limit_restriction
+      if period == LimitRestriction::PERIOD_MONTH
+        limit_restriction.update(
+          user_set_limit_at: nil,
+          amount_in_cents: default_monthly_limit
+        )
+        SystemLog.create(
+          context: 'info',
+          event: 'user_limit_restriction_override',
+          message: 'User reset monthly limit restriction',
+          source: limit_restriction,
+          data: {
+            amount_in_cents: default_monthly_limit,
+            period: period
+          }
+        )
+      else
+        limit_restriction.update(user_set_limit_at: nil)
+        Limits::Upserter.new(
+          limited_object: card,
+          context: LimitRestriction::RISK_UPDATED_CONTEXT
+        ).process
+      end
+    end
+
+    def update(period:, amount_in_cents:)
+      if amount_in_cents < 0
+        @errors << { amount_in_cents: 'A limit cannot be negative.' }
+        return
+      end
+
+      unless card.account.household.zeta_plus_subscribed?
+        @errors << {
+          card: 'Only Zeta+ subscribers are allowed to edit their card limits.'
+        }
+        return false
+      end
+
+      if period == LimitRestriction::PERIOD_DAY
+        if amount_in_cents > max_daily_limit
+          @errors << {
+            amount_in_cents:
+              "This would exceed your maximum daily limit of #{max_daily_limit}."
+          }
+          return false
+        end
+      end
+
+      limit_restriction = card.limit_restrictions.find_by(period: period)
+
+      if !limit_restriction && period == LimitRestriction::PERIOD_MONTH
+        limit_restriction =
+          card.limit_restrictions.create(
+            period: period,
+            limit_type: card.limit_type,
+            amount_in_cents: amount_in_cents,
+            user_set_limit_at: Time.current
+          )
+        SystemLog.create(
+          context: 'info',
+          event: 'user_limit_restriction_override',
+          message: 'User override of a limit restriction',
+          source: limit_restriction,
+          data: {
+            amount_in_cents: amount_in_cents,
+            period: period
+          }
+        )
+        return true
+      end
+
+      if limit_restriction.update(
+           amount_in_cents: amount_in_cents,
+           user_set_limit_at: Time.current
+         )
+        SystemLog.create(
+          context: 'info',
+          event: 'user_limit_restriction_override',
+          message: 'User override of a limit restriction',
+          source: limit_restriction,
+          data: {
+            amount_in_cents: amount_in_cents,
+            period: period
+          }
+        )
+        return true
+      else
+        return false
+      end
+    end
+  end
+end
