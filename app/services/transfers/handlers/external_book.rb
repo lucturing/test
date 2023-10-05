@@ -34,8 +34,12 @@ module Transfers
           if transfer.source.is_a?(AutomationInstance) && from.is_a?(Account)
             from.available_balance
           elsif from.is_a?(Account)
-            Accounts::BalancePresenter.new(account: from)
-              .available_checking_balance
+            bp = Accounts::BalancePresenter.new(account: from)
+            if transfer.include_full_available_account_balance
+              bp.balance
+            else
+              bp.available_checking_balance
+            end
           elsif from.is_a?(Subaccount)
             from.balance_in_cents
           else
