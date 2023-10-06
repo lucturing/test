@@ -80,15 +80,19 @@ module Activity
         end
       end
 
+      def append_team_name?
+        user.teams.active.count > 1
+      end
+
       def body
         if transaction.refund?
-          "#{user_name} got refunded #{cents_to_dollars_string(transaction.amount_in_cents)} to #{team_name}"
+          "#{user_name} got refunded #{cents_to_dollars_string(transaction.amount_in_cents)}#{append_team_name? ? " to #{team_name}" : ''}"
         elsif transaction.is_push_to_card?
-          "#{user_name} deposited #{cents_to_dollars_string(transaction.amount_in_cents)} to #{team_name}"
+          "#{user_name} deposited #{cents_to_dollars_string(transaction.amount_in_cents)}#{append_team_name? ? " to #{team_name}" : ''}"
         elsif transaction.amount_in_cents.negative? && transaction.card.present?
-          "#{user_name} spent #{cents_to_dollars_string(transaction.amount_in_cents.abs)} from #{team_name}"
+          "#{user_name} spent #{cents_to_dollars_string(transaction.amount_in_cents.abs)}#{append_team_name? ? " from #{team_name}" : ''}"
         else
-          "#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}#{user.teams.active.count > 1 ? "\n(#{team_name})" : nil}"
+          "#{cents_to_dollars_string(transaction.amount_in_cents, include_plus: true)}#{append_team_name? ? "\n(#{team_name})" : nil}"
         end
       end
     end
