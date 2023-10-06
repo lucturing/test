@@ -31,6 +31,13 @@ module Activity
             deliver_now: true
           ).create
         end
+
+        if transaction.refund?
+          account.owners.each do |owner|
+            TransactionMailer.refund(user: owner, transaction: transaction)
+              .deliver_later
+          end
+        end
       end
 
       def process_async
@@ -52,7 +59,11 @@ module Activity
       end
 
       def team
-        @team ||= transaction.account.team
+        @team ||= account.team
+      end
+
+      def account
+        @account ||= transaction.account
       end
 
       def team_name

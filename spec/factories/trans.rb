@@ -174,6 +174,12 @@ FactoryBot.define do
       end
     end
 
+    trait :refund do
+      name { "#{Faker::Company.name} REFUND" }
+      amount_in_cents { rand(150..100_000) * -1 }
+      refund { true }
+    end
+
     trait :push_to_card do
       amount_in_cents { rand(150..100_000) }
       card { create(:card, account: account) }
