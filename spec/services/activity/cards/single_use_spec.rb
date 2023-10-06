@@ -42,6 +42,8 @@ RSpec.describe Activity::Cards::SingleUse do
       let(:meta) do
         event.meta.merge(grouping: 'virtual_cards', team_id: user_team.id)
       end
+      let(:no_rollup) { true }
+      let(:priority) { 'high' }
     end
   end
 

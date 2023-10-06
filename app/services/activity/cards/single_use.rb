@@ -6,6 +6,7 @@ module Activity
 
       def process
         return unless card.present?
+        return if already_notified?
 
         body = <<~MSG.chomp
         Your single use card #{card.name.presence || "ending in #{card.last_four}"} was terminated.
@@ -47,6 +48,15 @@ module Activity
           .compact
           .first ||
           card.trans.order(created_at: :asc).pluck(:name).compact.first
+      end
+
+      def already_notified?
+        user
+          .activity_events
+          .where.not(id: id)
+          .where("meta->>'id' = ?", meta['id'].to_s)
+          .where(event: EVENT)
+          .exists?
       end
     end
   end
