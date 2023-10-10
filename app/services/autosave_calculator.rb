@@ -8,7 +8,12 @@ class AutosaveCalculator
   end
 
   def amount_in_cents_per_instance
-    (amount_in_cents.to_f / instance_count).ceil # always round up
+    # always round up
+    begin
+      (amount_in_cents.to_f / instance_count).ceil
+    rescue FloatDomainError
+      amount_in_cents
+    end
   end
 
   def instance_count
