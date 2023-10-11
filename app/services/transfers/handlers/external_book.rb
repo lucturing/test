@@ -26,6 +26,7 @@ module Transfers
       end
 
       def from_has_funds
+        return true if from.is_a?(InternalAccount)
         from_balance_in_cents >= transfer.amount_in_cents
       end
 

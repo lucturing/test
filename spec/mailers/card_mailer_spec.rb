@@ -56,7 +56,7 @@ RSpec.describe CardMailer, type: :mailer do
       end
       it 'renders the headers' do
         expect(mail.subject).to eq(
-          'Your Joint Zeta card was successfully added to Apple Pay.'
+          'Your Joint Zeta card has been added to a new digital wallet'
         )
         expect(mail.to).to eq([user.email])
         expect(mail.from).to eq(['concierge@askzeta.com'])
@@ -64,18 +64,24 @@ RSpec.describe CardMailer, type: :mailer do
 
       it 'renders the body' do
         expected = <<~BODY.chomp
-        Your physical Joint Zeta card ending in 1234 was successfully added to Apple Pay.
+        Your physical Joint Zeta card has been successfully added to a digital wallet:
+        Wallet provider: Apple Pay
+        Last 4 digits of card: 1234
+        Added on: #{digital_wallet_token.external_updated_at.in_time_zone('America/New_York').strftime('%b %-d, %Y at %l:%M %p %Z')}
+        If you don't recognize this activity, please contact your Concierge as soon as possible so we can suspend your card immediately to avoid any unauthorized usage.
+        If you recognize this activity, no action is needed on your part. You can manage wallet access in the Zeta app as needed.
         Cheers,Your Zeta Concierge
+        P.S. Want additional virtual cards and controls? Sign up for Zeta+ here.
         BODY
 
-        expect(title).to match('You can start using your card with Apple Pay.')
+        expect(title).to match('Card added to your digital wallet')
         expect(paragraphs).to match(expected)
       end
 
       it 'renders the CTA' do
         expect(body).to contain_link(
           path: "/cards?id=#{card.id}",
-          title: 'Manage cards in Zeta'
+          title: 'Manage card'
         )
       end
     end
@@ -96,7 +102,7 @@ RSpec.describe CardMailer, type: :mailer do
 
       it 'renders the headers' do
         expect(mail.subject).to eq(
-          'Your Personal Zeta card was successfully added to Google Pay.'
+          'Your Personal Zeta card has been added to a new digital wallet'
         )
         expect(mail.to).to eq([user.email])
         expect(mail.from).to eq(['concierge@askzeta.com'])
@@ -104,18 +110,24 @@ RSpec.describe CardMailer, type: :mailer do
 
       it 'renders the body' do
         expected = <<~BODY.chomp
-        Your virtual Personal Zeta card ending in 5678 was successfully added to Google Pay.
+        Your virtual Personal Zeta card has been successfully added to a digital wallet:
+        Wallet provider: Google Pay
+        Last 4 digits of card: 5678
+        Added on: #{digital_wallet_token.external_updated_at.in_time_zone('America/New_York').strftime('%b %-d, %Y at %l:%M %p %Z')}
+        If you don't recognize this activity, please contact your Concierge as soon as possible so we can suspend your card immediately to avoid any unauthorized usage.
+        If you recognize this activity, no action is needed on your part. You can manage wallet access in the Zeta app as needed.
         Cheers,Your Zeta Concierge
+        P.S. Want additional virtual cards and controls? Sign up for Zeta+ here.
         BODY
 
-        expect(title).to match('You can start using your card with Google Pay.')
+        expect(title).to match('Card added to your digital wallet')
         expect(paragraphs).to match(expected)
       end
 
       it 'renders the CTA' do
         expect(body).to contain_link(
           path: "/cards?id=#{card.id}",
-          title: 'Manage cards in Zeta'
+          title: 'Manage card'
         )
       end
     end

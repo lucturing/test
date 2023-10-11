@@ -37,6 +37,7 @@ FactoryBot.define do
     card_id { nil }
     fulfillment { {} }
     status { 'active' }
+    external_updated_at { Time.current }
 
     trait :apple_pay do
       token_requestor_name { 'apple_pay' }

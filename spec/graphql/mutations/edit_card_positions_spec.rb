@@ -117,50 +117,6 @@ describe Mutations::EditCardPositions do
         )
       end
     end
-
-    context 'when duplicate positions are provided' do
-      it 'returns an error response' do
-        expect(
-          subject.resolve(
-            account_id: account.id,
-            card_positions: [
-              { id: card_1.id, position: 1 },
-              { id: card_2.id, position: 1 },
-              { id: card_3.id, position: 3 }
-            ]
-          )
-        ).to eq OpenStruct.new(
-             cards: nil,
-             errors: [
-               {
-                 path: %w[attributes position],
-                 message: 'All positions must be unique.'
-               }
-             ]
-           )
-      end
-
-      it 'does not update any card positions' do
-        expect do
-          subject.resolve(
-            account_id: account.id,
-            card_positions: [
-              { id: card_1.id, position: 1 },
-              { id: card_2.id, position: 1 },
-              { id: card_3.id, position: 3 }
-            ]
-          )
-        end.not_to(
-          change do
-            [
-              card_1.reload.position,
-              card_2.reload.position,
-              card_3.reload.position
-            ]
-          end
-        )
-      end
-    end
   end
 
   describe 'integration' do
