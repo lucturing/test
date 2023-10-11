@@ -587,8 +587,8 @@ class User < ApplicationRecord
 
   # How many new virtual cards a user can issue in a given week; aka "cycling limit"
   def virtual_card_issuance_velocity_limit
-    # Limits apply to all users, but are higher for non-free-trial Zeta Plus subscribers
-    if paying_zeta_plus_subscriber?
+    # Limits apply to all users, but are higher for Zeta Plus subscribers
+    if zeta_plus_subscriber?
       Card::VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT
     else
       Card::VIRTUAL_ISSUANCE_LIMIT
