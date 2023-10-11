@@ -178,11 +178,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
       it 'sends an email to all account owners' do
         expect(TransactionMailer).to receive(:refund)
-          .with(user: account.owners.first, transaction: transaction)
-          .and_return(double(deliver_later: true))
-
-        expect(TransactionMailer).to receive(:refund)
-          .with(user: account.owners.last, transaction: transaction)
+          .with(user: user, transaction: transaction)
           .and_return(double(deliver_later: true))
 
         subject.process

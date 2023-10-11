@@ -33,10 +33,8 @@ module Activity
         end
 
         if transaction.refund?
-          account.owners.each do |owner|
-            TransactionMailer.refund(user: owner, transaction: transaction)
-              .deliver_later
-          end
+          TransactionMailer.refund(user: user, transaction: transaction)
+            .deliver_later
         end
       end
 

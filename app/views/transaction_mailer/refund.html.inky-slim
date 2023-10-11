@@ -16,6 +16,9 @@ container
             b Merchant: 
             | #{@vendor_name}
           p 
+            b Amount: 
+            | #{@amount}
+          p 
             b Date: 
             | #{@refund_date}
           p 
