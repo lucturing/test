@@ -11,6 +11,7 @@
 #  extended_timestamp       :datetime
 #  external_type            :string           not null
 #  fingerprint              :string
+#  is_chargeback            :boolean          default(FALSE)
 #  processed_at             :datetime
 #  related_transfer_ids     :text             default([]), not null, is an Array
 #  sardine_synced_at        :datetime

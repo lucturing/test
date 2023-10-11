@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_10_02_141446) do
+ActiveRecord::Schema[7.0].define(version: 2023_10_11_151021) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2763,6 +2763,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_02_141446) do
     t.datetime "updated_at", null: false
     t.datetime "processed_at", precision: nil
     t.datetime "sardine_synced_at", precision: nil
+    t.boolean "is_chargeback", default: false
     t.index ["account_id"], name: "index_tran_events_on_account_id"
     t.index ["check_id"], name: "index_tran_events_on_check_id"
     t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
@@ -2834,6 +2835,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_02_141446) do
     t.integer "recurring_item_stream_id"
     t.boolean "refund", default: false, null: false
     t.string "processed_name"
+    t.boolean "is_chargeback", default: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
