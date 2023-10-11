@@ -355,6 +355,15 @@
 
 .row.mt-5
   .col
+    h2 Transactions Mailer
+.row.box
+  .col
+    = link_to 'Transaction Refunded', '/admin/mail-preview?t=transaction_refunded', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to each user on the account that receives a refund.
+
+.row.mt-5
+  .col
     h2 Transfers, Paysomeone & ZetaPay Mailer
 .row.box
   .col

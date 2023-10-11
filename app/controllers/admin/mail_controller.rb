@@ -482,6 +482,21 @@ class Admin::MailController < AdminController
             ),
           user: User.new(first_name: 'Admin', email: 'test@askzeta.com')
         )
+      elsif params[:t] == 'transaction_refunded'
+        TransactionMailer.refund(
+          user: user,
+          transaction:
+            OpenStruct.new(
+              amount_in_cents: 123_45,
+              card:
+                OpenStruct.new(
+                  user: OpenStruct.new(first_name: 'Bob'),
+                  modality: 'virtual'
+                ),
+              occurred_at: Time.current,
+              name: Faker::Company.name
+            )
+        )
       elsif params[:t] == 'transfer_digest'
         user = User.kevin
         account = Account.new

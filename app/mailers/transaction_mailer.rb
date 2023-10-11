@@ -4,6 +4,7 @@ class TransactionMailer < ApplicationMailer
     @transaction = transaction
     @cta_url = messages_url
     @vendor_name = transaction.name
+    @amount = cents_to_dollars_string(transaction.amount_in_cents.abs)
     @refund_date = transaction.occurred_at.strftime('%B %d, %Y')
     @card_name =
       "#{transaction.card.user.first_name.possessive} #{transaction.card.modality.capitalize} Card"
