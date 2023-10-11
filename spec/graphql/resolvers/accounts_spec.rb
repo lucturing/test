@@ -140,7 +140,7 @@ describe Resolvers::Accounts do
               'teamId' => account.team.id.to_s,
               'apy' => '%.2f' % account.apy.to_s,
               'maxEarnableApy' => account.max_earnable_apy.round(2).to_s,
-              'virtualCardIssuancesLeft' => 75,
+              'virtualCardIssuancesLeft' => 1,
               'zetaPayEligible' => false,
               'zetaPayLimits' =>
                 account
