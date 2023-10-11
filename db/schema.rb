@@ -2763,7 +2763,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_11_151021) do
     t.datetime "updated_at", null: false
     t.datetime "processed_at", precision: nil
     t.datetime "sardine_synced_at", precision: nil
-    t.boolean "is_chargeback", default: false
+    t.string "chargeback_type"
     t.index ["account_id"], name: "index_tran_events_on_account_id"
     t.index ["check_id"], name: "index_tran_events_on_check_id"
     t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
@@ -2835,7 +2835,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_11_151021) do
     t.integer "recurring_item_stream_id"
     t.boolean "refund", default: false, null: false
     t.string "processed_name"
-    t.boolean "is_chargeback", default: false
+    t.string "chargeback_type"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"

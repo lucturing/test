@@ -5,13 +5,13 @@
 #  id                       :bigint           not null, primary key
 #  account_balance_in_cents :integer
 #  amount_in_cents          :integer          not null
+#  chargeback_type          :string
 #  check_number             :string
 #  date                     :date             not null
 #  desc                     :string
 #  extended_timestamp       :datetime
 #  external_type            :string           not null
 #  fingerprint              :string
-#  is_chargeback            :boolean          default(FALSE)
 #  processed_at             :datetime
 #  related_transfer_ids     :text             default([]), not null, is an Array
 #  sardine_synced_at        :datetime

@@ -8,6 +8,7 @@
 #  archived_at                  :datetime
 #  archived_reason              :string
 #  bank_timestamp               :datetime
+#  chargeback_type              :string
 #  check_number                 :string
 #  clearance_processed_at       :datetime
 #  code                         :string           default("other")
@@ -18,7 +19,6 @@
 #  fingerprint                  :string
 #  hold_released_at             :datetime
 #  interest                     :boolean          default(FALSE), not null
-#  is_chargeback                :boolean          default(FALSE)
 #  merchant_hold_expires_at     :datetime
 #  merchant_location            :string
 #  name                         :string           not null
