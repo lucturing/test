@@ -37,6 +37,14 @@ RSpec.describe Limits::Syncers::Card do
                 restriction: 'disallow',
                 type: 'merchant_restriction',
                 version: 1
+              },
+              {
+                type: 'withdrawal_limit',
+                version: 1,
+                interval: 'daily',
+                amount: '500.00',
+                timezone: 'America/New_York',
+                rollover_time: '00:00'
               }
             ]
           }
@@ -86,7 +94,10 @@ RSpec.describe Limits::Syncers::Card do
       expect(lr.limited_object).to receive(:tp_data).and_return(
         OpenStruct.new(
           'card_controls' => {
-            'controls' => [{ 'type' => 'merchant_restriction' }]
+            'controls' => [
+              { 'type' => 'merchant_restriction' },
+              { 'type' => 'withdrawal_limit' }
+            ]
           }
         )
       )
@@ -99,7 +110,10 @@ RSpec.describe Limits::Syncers::Card do
       expect(lr.limited_object).to receive(:tp_data).and_return(
         OpenStruct.new(
           'card_controls' => {
-            'controls' => [{ 'type' => 'spend_limit' }]
+            'controls' => [
+              { 'type' => 'spend_limit' },
+              { 'type' => 'withdrawal_limit' }
+            ]
           }
         )
       )
@@ -118,6 +132,14 @@ RSpec.describe Limits::Syncers::Card do
             version: 1,
             amount: limit_in_dollars,
             interval: 'daily',
+            timezone: 'America/New_York',
+            rollover_time: '00:00'
+          },
+          {
+            type: 'withdrawal_limit',
+            version: 1,
+            interval: 'daily',
+            amount: '500.00',
             timezone: 'America/New_York',
             rollover_time: '00:00'
           }
@@ -149,6 +171,14 @@ RSpec.describe Limits::Syncers::Card do
             interval: 'monthly',
             timezone: 'America/New_York',
             rollover_time: '00:00'
+          },
+          {
+            type: 'withdrawal_limit',
+            version: 1,
+            interval: 'daily',
+            amount: '500.00',
+            timezone: 'America/New_York',
+            rollover_time: '00:00'
           }
         ]
       )
@@ -171,6 +201,14 @@ RSpec.describe Limits::Syncers::Card do
             version: 1,
             restriction: 'disallow',
             mccs: ['5542']
+          },
+          {
+            type: 'withdrawal_limit',
+            version: 1,
+            interval: 'daily',
+            amount: '500.00',
+            timezone: 'America/New_York',
+            rollover_time: '00:00'
           }
         ]
       )

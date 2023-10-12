@@ -56,8 +56,20 @@ module Limits
         @controls = [
           daily_spend_control,
           monthly_spend_control,
-          mcc_controls
+          mcc_controls,
+          atm_withdrawal_control
         ].compact
+      end
+
+      def atm_withdrawal_control
+        {
+          type: 'withdrawal_limit',
+          version: 1,
+          interval: 'daily',
+          amount: '500.00',
+          timezone: Banks::Zeta::DB_TZ,
+          rollover_time: Banks::Zeta.todays_start_of_business.strftime('%H:%M')
+        }
       end
 
       def daily_spend_control
