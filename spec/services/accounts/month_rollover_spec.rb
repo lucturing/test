@@ -163,9 +163,7 @@ RSpec.describe Accounts::MonthRollover do
           mgr = Tiers::Vip.new(account: account)
           expect(mgr).to receive(:disable).and_call_original
           expect(Tiers::Vip).to receive(:new).with(
-            account: account,
-            affected_month: Time.current.month,
-            affected_year: Time.current.year
+            account: account
           ).and_return mgr
           subject.handle_dd_tier
         end
@@ -180,9 +178,7 @@ RSpec.describe Accounts::MonthRollover do
           mgr = Tiers::Vip.new(account: account)
           expect(mgr).to receive(:enable_if_qualifies).and_call_original
           expect(Tiers::Vip).to receive(:new).with(
-            account: account,
-            affected_month: Time.current.month,
-            affected_year: Time.current.year
+            account: account
           ).and_return mgr
           subject.handle_dd_tier
           expect(mas.reload.is_vip?).to eq true

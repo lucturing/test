@@ -72,18 +72,11 @@ module Transactions
         end
       end
 
-      # must look at next month so it can assess the current month's dirdeps
       # map in case theres more than one account in the set
       matchers
         .map(&:account)
         .uniq
-        .map do |a|
-          Tiers::Vip.new(
-            account: a,
-            affected_month: 1.month.from_now.month,
-            affected_year: 1.month.from_now.year
-          ).enable_if_qualifies
-        end
+        .map { |a| Tiers::Vip.new(account: a).enable_if_qualifies }
 
       account.sync_recurring_item_streams(
         flow: RecurringItemStreams::Paychecks::FLOW

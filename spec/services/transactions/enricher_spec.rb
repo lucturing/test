@@ -79,9 +79,7 @@ RSpec.describe Transactions::Enricher do
         dd = Tiers::Vip.new(account: t1.account)
         expect(dd).to receive(:enable_if_qualifies).and_call_original
         expect(Tiers::Vip).to receive(:new).with(
-          account: t1.account,
-          affected_month: 1.month.from_now.month,
-          affected_year: 1.month.from_now.year
+          account: t1.account
         ).and_return dd
         subject.process
       end

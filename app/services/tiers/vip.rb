@@ -5,11 +5,7 @@ module Tiers
     DD_TIER_MINIMUM_IN_CENTS = 1000_00
     AVG_BALANCE_MINIMUM_IN_CENTS = 5_000_00
 
-    attr_reader :account,
-                :affected_month,
-                :affected_year,
-                :base_date,
-                :date_for_eval
+    attr_reader :account, :affected_month, :affected_year, :base_date
 
     def initialize(
       account:,
@@ -20,28 +16,105 @@ module Tiers
       @affected_month = affected_month
       @affected_year = affected_year
       @base_date = Date.parse("#{affected_year}-#{affected_month}-01")
-      @date_for_eval = base_date - 1.month
     end
 
-    def enable_if_qualifies(skip_qualifiers: false)
-      return if account.closed?
-      already_vip = affected_snapshot.is_vip?
+    def current_snapshot
+      @affected_snapshot ||=
+        begin
+          MonthlyAccountSnapshot.find_or_create_by(
+            account: account,
+            month: base_date.month,
+            year: base_date.year
+          )
+        rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+          MonthlyAccountSnapshot.find_or_create_by(
+            account: account,
+            month: base_date.month,
+            year: base_date.year
+          )
+        end
+    end
 
-      # record dd_payroll data points
-      if qualifies_for_direct_deposit &&
-           affected_snapshot.dd_payroll_set_at.nil?
-        affected_snapshot.update(
-          dd_payroll: true,
-          dd_payroll_set_at: Time.current
+    def next_snapshot
+      @next_snapshot ||=
+        begin
+          MonthlyAccountSnapshot.find_or_create_by(
+            account: account,
+            month: (base_date + 1.month).month,
+            year: (base_date + 1.month).year
+          )
+        rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+          MonthlyAccountSnapshot.find_or_create_by(
+            account: account,
+            month: (base_date + 1.month).month,
+            year: (base_date + 1.month).year
+          )
+        end
+    end
+
+    def previous_snapshot
+      @previous_snapshot ||=
+        begin
+          MonthlyAccountSnapshot.find_or_create_by(
+            account: account,
+            month: (base_date - 1.month).month,
+            year: (base_date - 1.month).year
+          )
+        rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+          MonthlyAccountSnapshot.find_or_create_by(
+            account: account,
+            month: (base_date - 1.month).month,
+            year: (base_date - 1.month).year
+          )
+        end
+    end
+
+    # As of right now, is there sufficient DD in this month?
+    def qualifies_for_direct_deposit
+      @qualifies_for_direct_deposit ||=
+        Tran
+          .direct_deposit
+          .credit
+          .where(account: account, occurred_at: base_date.all_month)
+          .sum(:amount_in_cents) >= DD_TIER_MINIMUM_IN_CENTS
+    end
+
+    # as of right now, did last month meet AVG Balance requirements?
+    def qualifies_for_avg_balance
+      return false unless previous_snapshot
+      @qualifies_for_avg_balance ||=
+        previous_snapshot.avg_daily_balance_in_cents.to_i >=
+          AVG_BALANCE_MINIMUM_IN_CENTS
+    end
+
+    def enable_if_qualifies
+      return if account.closed?
+      already_vip = false
+
+      # DD Payroll is checked within the month of base_date, this month gets flagged vip
+      # and next month gets the interest rate applied.
+      if qualifies_for_direct_deposit
+        already_vip = current_snapshot.is_vip?
+        current_snapshot.update(is_vip: true)
+        next_snapshot.update(
+          is_vip: true,
+          dd_payroll: next_snapshot.dd_payroll || true,
+          dd_payroll_set_at: next_snapshot.dd_payroll_set_at || Time.current,
+          interest_rate:
+            account.interest_eligible ? Account::DD_TIER_INTEREST_RATE : 0
         )
       end
 
-      # record avg_balance data points
-      if qualifies_for_avg_balance &&
-           affected_snapshot.avg_daily_balance_enabled_at.nil?
-        affected_snapshot.update(
+      # AVG Bal is set at the start of the month, so it applies to this month only, not next.
+      # this month gets flagged vip and gets updated interest.
+      if qualifies_for_avg_balance
+        already_vip = current_snapshot.is_vip?
+        current_snapshot.update(
+          is_vip: true,
           avg_daily_balance_enabled: true,
-          avg_daily_balance_enabled_at: Time.current
+          avg_daily_balance_enabled_at: Time.current,
+          interest_rate:
+            account.interest_eligible ? Account::DD_TIER_INTEREST_RATE : 0
         )
       end
 
@@ -49,21 +122,14 @@ module Tiers
       return true if already_vip
 
       # exit if the user doenst qualify for VIP
-      unless skip_qualifiers
-        unless qualifies_for_direct_deposit || qualifies_for_avg_balance
-          return false
-        end
+      unless qualifies_for_direct_deposit || qualifies_for_avg_balance
+        return false
       end
-
-      affected_snapshot.update(
-        is_vip: true,
-        interest_rate:
-          account.interest_eligible ? Account::DD_TIER_INTEREST_RATE : 0
-      )
 
       account.owners.each do |owner|
         Referrals::Vip.new(user: owner, team: account.team).enable
       end
+
       account.update_card_limits
 
       FEATURES.map do |feature|
@@ -121,63 +187,6 @@ module Tiers
           }
         )
       end
-    end
-
-    def qualifies_for_direct_deposit
-      @qualifies_for_direct_deposit ||=
-        Tran
-          .direct_deposit
-          .credit
-          .where(account: account, occurred_at: date_for_eval.all_month)
-          .sum(:amount_in_cents) >= DD_TIER_MINIMUM_IN_CENTS
-    end
-
-    def qualifies_for_avg_balance
-      return @qualifies_for_avg_balance if @qualifies_for_avg_balance
-
-      snap =
-        MonthlyAccountSnapshot.find_by(
-          month: date_for_eval.month,
-          year: date_for_eval.year,
-          account: account
-        )
-      return false unless snap
-      @qualifies_for_avg_balance =
-        snap.avg_daily_balance_in_cents.to_i >= AVG_BALANCE_MINIMUM_IN_CENTS
-    end
-
-    def affected_snapshot
-      @affected_snapshot ||=
-        begin
-          MonthlyAccountSnapshot.find_or_create_by(
-            account: account,
-            month: base_date.month,
-            year: base_date.year
-          )
-        rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
-          MonthlyAccountSnapshot.find_or_create_by(
-            account: account,
-            month: base_date.month,
-            year: base_date.year
-          )
-        end
-    end
-
-    def previous_snapshot
-      @previous_snapshot ||=
-        begin
-          MonthlyAccountSnapshot.find_or_create_by(
-            account: account,
-            month: (base_date - 1.month).month,
-            year: (base_date - 1.month).year
-          )
-        rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
-          MonthlyAccountSnapshot.find_or_create_by(
-            account: account,
-            month: (base_date - 1.month).month,
-            year: (base_date - 1.month).year
-          )
-        end
     end
   end
 end
