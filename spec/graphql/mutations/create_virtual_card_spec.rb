@@ -95,7 +95,7 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
                  {
                    path: %w[attributes user],
                    message:
-                     'You have exceeded your weekly card creation limit across all your accounts.'
+                     'You have exceeded your weekly card creation limit for this account.'
                  }
                ]
              )
@@ -146,7 +146,6 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
       end
 
       context 'if an unsubscribed user tries to issue a single-use card' do
-        # TODO: This will fail until fixed in a separate PR (#1227; https://github.com/AskZeta/wasabi-platform/pull/1227/files#diff-cc88adea946e29a94623db5f7aadfe3f0a3a79704671c92cca53931bae45d744R94)
         it 'returns an error' do
           r = subject.resolve(account_id: account.id, template: 'single_use')
 

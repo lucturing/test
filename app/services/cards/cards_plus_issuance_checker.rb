@@ -28,10 +28,12 @@ module Cards
         return false
       end
 
-      if user.reached_virtual_card_issuance_velocity_limit?
+      if user.reached_virtual_card_issuance_velocity_limit?(
+           account_id: account.id
+         )
         @errors << {
           user:
-            'You have exceeded your weekly card creation limit across all your accounts.'
+            'You have exceeded your weekly card creation limit for this account.'
         }
         return false
       end

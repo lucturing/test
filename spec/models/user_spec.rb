@@ -170,6 +170,7 @@ RSpec.describe User, type: :model do
         create_list :card,
                     Card::VIRTUAL_ISSUANCE_LIMIT,
                     :virtual,
+                    account: account,
                     user: user,
                     status: Card::TERMINATED
         expect(user.virtual_card_issuances_remaining(account: account)).to eq 0

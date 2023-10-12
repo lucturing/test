@@ -601,21 +601,21 @@ class User < ApplicationRecord
     [total_active_card_limit - cards.not_canceled.count, 0].max
   end
 
-  # How many virtual cards a user could potentially issue before hitting their weekly velocity limit
-  def remaining_virtual_card_issuance_velocity_limit
+  # How many virtual cards a user could potentially issue against an account before hitting their weekly velocity limit
+  def remaining_virtual_card_issuance_velocity_limit(account_id:)
     [
       virtual_card_issuance_velocity_limit -
-        cards.virtual.issued_in_last_week.count,
+        cards.virtual.where(account_id: account_id).issued_in_last_week.count,
       0
     ].max
   end
 
   # Whether the user has reached their weekly velocity limit. Also true if they've hit their
   # max active card limit.
-  def reached_virtual_card_issuance_velocity_limit?
+  def reached_virtual_card_issuance_velocity_limit?(account_id: nil)
     return true if total_card_issuances_remaining <= 0
 
-    cards.virtual.issued_in_last_week.count >=
+    cards.virtual.where(account_id: account_id).issued_in_last_week.count >=
       virtual_card_issuance_velocity_limit
   end
 
@@ -623,7 +623,9 @@ class User < ApplicationRecord
   # taking into account their max active card limit, subscriber status, and current active card count
   def virtual_card_issuances_remaining(account:)
     # If user has exceeded VC velocity limit, they can't issue any more
-    return 0 if reached_virtual_card_issuance_velocity_limit?
+    if reached_virtual_card_issuance_velocity_limit?(account_id: account.id)
+      return 0
+    end
 
     # If a user has no active subscription, they can't issue any more VCs if they already have one for this account
     if !zeta_plus_subscriber? &&
@@ -632,7 +634,7 @@ class User < ApplicationRecord
     else
       # Return the lesser of the user's remaining velocity limit or remaining total active card limit
       [
-        remaining_virtual_card_issuance_velocity_limit,
+        remaining_virtual_card_issuance_velocity_limit(account_id: account.id),
         total_card_issuances_remaining
       ].min
     end
