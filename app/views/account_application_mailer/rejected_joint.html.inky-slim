@@ -1,7 +1,7 @@
 container
   row
     columns
-      img{style="height: 100px !important;" height="100" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex2v2.png"}
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex2v2.png"}
       spacer{size="16"}
 
       p

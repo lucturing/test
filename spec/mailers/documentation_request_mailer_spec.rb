@@ -28,7 +28,7 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(mail.subject).to eq(
-        'Zeta Joint Account Application Review - Documentation Needed'
+        'Zeta Application Review - Documentation Needed'
       )
       expect(mail.to).to eq([doc_req.user.email])
       expect(mail.from).to eq(['vip@askzeta.com'])
@@ -45,11 +45,12 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
         { text: 'Upload documentation', href: 'www.cats.com' }
       )
       expect(paragraphs).to eq <<~BODY.chomp
-        Hi #{doc_req.user.first_name},
-        Looks like we need a little more documentation from you before we can open your Zeta Joint Account. Can you please send us the documents below for us to review? To protect your information, please DO NOT email us these documents! Instead, use  this secure link  to upload your documents. That way, we can all rest assured that your information is safe and sound.
+        #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Joint Account. Please send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
+        Please include all of the documents below:
         A picture of your dog
         Feel free to reply to this message if you need any help.
-        Thank you, Zeta Concierge 
+        Cheers,Your Zeta Concierge
+        Please do not reply to this email with your personal information
       BODY
     end
 
@@ -63,7 +64,7 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
 
       it 'renders the headers' do
         expect(mail.subject).to eq(
-          'Zeta Personal Account Application Review - Documentation Needed'
+          'Zeta Application Review - Documentation Needed'
         )
         expect(mail.to).to eq([doc_req.user.email])
         expect(mail.from).to eq(['vip@askzeta.com'])
@@ -80,11 +81,12 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
           { text: 'Upload documentation', href: 'www.cats.com' }
         )
         expect(paragraphs).to eq <<~BODY.chomp
-          Hi #{doc_req.user.first_name},
-          Looks like we need a little more documentation from you before we can open your Zeta Personal Account. Can you please send us the documents below for us to review? To protect your information, please DO NOT email us these documents! Instead, use  this secure link  to upload your documents. That way, we can all rest assured that your information is safe and sound.
+          #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Personal Account. Please send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
+          Please include all of the documents below:
           A picture of your dog
           Feel free to reply to this message if you need any help.
-          Thank you, Zeta Concierge 
+          Cheers,Your Zeta Concierge
+          Please do not reply to this email with your personal information
         BODY
       end
     end

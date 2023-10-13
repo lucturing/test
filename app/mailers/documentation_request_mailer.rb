@@ -4,9 +4,9 @@ class DocumentationRequestMailer < ApplicationMailer
     @doc_req = doc_req
     @account_type =
       if doc_req.source&.account_applications&.last&.joint?
-        ' Joint'
+        'Joint'
       elsif doc_req.source&.account_applications&.last&.individual?
-        ' Personal'
+        'Personal'
       else
         ''
       end
@@ -24,47 +24,35 @@ class DocumentationRequestMailer < ApplicationMailer
       )
     end
 
-    subject =
-      "Zeta#{@account_type} Account Application Review - Documentation Needed"
+    subject = 'Zeta Application Review - Documentation Needed'
 
     mail(
       to: user.email,
-      from: 'Team Zeta <vip@askzeta.com>',
+      from: 'Zeta Team <vip@askzeta.com>',
       bcc: bcc,
       subject: subject
     )
   end
 
-  def partner_manual_review(user:)
+  def partner_manual_review(user:, account_application:, partner: nil)
     @user = user
+    @partner_name =
+      partner&.first_name || user.onboarding_partner&.first_name ||
+        'your partner'
+    @account_type = account_application.joint? ? 'Joint' : ''
+
     headers['X-MC-Tags'] = 'partner-manual-review'
 
-    if user.is_a?(User) && user.persisted?
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: self.class.name,
-        mailer: __callee__
-      )
-    end
-
-    subject = 'Zeta Account Application Review - Documentation Needed'
-
-    mail(to: user.email, from: 'Team Zeta <vip@askzeta.com>', subject: subject)
+    log_email(__callee__.to_s)
+    subject = 'Zeta Application Review - Documentation Needed'
+    mail(to: user.email, from: 'Zeta Team <vip@askzeta.com>', subject: subject)
   end
 
   def manually_sent_reminder(user:, doc_req:)
     @user = user
     @doc_req = doc_req
     @partner_name = user.onboarding_partner&.first_name || 'your partner'
-    if user.is_a?(User) && user.persisted?
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: self.class.name,
-        mailer: __callee__
-      )
-    end
+    log_email(__callee__.to_s)
     headers['X-MC-Tags'] = 'MANUAL-documentation-request-reminder'
     subject = '🚨 Action Required: Account Status Pending'
 

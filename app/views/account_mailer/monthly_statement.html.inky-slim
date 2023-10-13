@@ -3,7 +3,7 @@ container
 
   row
     columns
-      img{style="height: 100px !important;" height="100" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/statementv2.png"}
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/statementv2.png"}
       spacer{size="16"}
 
       h1 Hi #{@user.first_name},
@@ -27,8 +27,3 @@ container
         | Cheers,
         br
         | Zeta Concierge
-
-      spacer{size="16"}
-
-      - if @referral_url
-        = render partial: 'mailer_shared/referral_footer', locals: { referral_url: @referral_url }

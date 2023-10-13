@@ -163,6 +163,10 @@ class AccountApplication < ApplicationRecord
     status == Treasury::Utils::REJECTED_STATUS
   end
 
+  def joint?
+    account_type == Account::JOINT_TYPE
+  end
+
   def submit
     AccountApplications::Processor
       .new(account_application: self)

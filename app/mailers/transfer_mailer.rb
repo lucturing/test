@@ -5,17 +5,8 @@ class TransferMailer < ApplicationMailer
   def reminder(transfers:, user:)
     @transfers = transfers.map { |t| Payment.new(payment: t) }
     @user = user
-    @cta_url = move_money_url
-
-    if @user.is_a?(User) && @user.persisted?
-      EmailLog.create(
-        user: @user,
-        email: @user.email,
-        mailer_class: self.class.name,
-        mailer: __callee__
-      )
-    end
-
+    @referral_url = user.referral_share_link
+    log_email(__callee__.to_s)
     headers['X-MC-Tags'] = 'recurring-payment-reminder'
     mail(
       to: @user.email,

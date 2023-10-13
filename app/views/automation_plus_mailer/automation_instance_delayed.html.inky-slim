@@ -1,7 +1,7 @@
 container
   row
     columns
-      p Hi #{@user.first_name},
+      p #{@user.first_name},
 
       p 
         - if @insufficient_tx_detected
@@ -10,7 +10,7 @@ container
           |  If you'd like us to process it manually, contact your concierge.
         - else
           | Your #{@automation.name} automation for #{@automation_instance.process_on.to_fs(:month_and_day)} 
-          | didn't process because we didn't detect a #{@stream_name} paycheck. 
+          | didn't process because we didn't detect a #{@stream_name} transaction. 
           strong We'll keep trying to process your automation for five more days.
           - if @automation.paycheck?
             p Your paycheck may be delayed because
@@ -22,11 +22,7 @@ container
               li 
                 p There was an issue processing your payroll through your payroll provider.
 
-      p Need help or have questions? Reply to this email or message your Concierge in-app.
+      p If you have any questions, feel free to message your Concierge in-app.
       
-      spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Automation"}
-      spacer{size="16"}
-
-      p Cheers,
-      p Zeta Concierge
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "View Automation"}
+      = render partial: 'mailer_shared/concierge_signoff'

@@ -1,17 +1,18 @@
-p
-  ' Hi #{@user.first_name},
-  br
-spacer{size="16"}
-p
-  strong Weʼll be performing system maintenance on April 27th, 2023 from 3am to 5am ET.
-p
-  ' There won't be any impact to your cards, direct deposits, incoming deposits, existing transfers or scheduled payments, however you might not be able to log in to the app.
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/bluecrane.png', title: 'Scheduled maintenance' }
 
-spacer{size="16"}
-p
-  ' Thank you for your patience during this process.
-p
-  br
-  ' Signed,
-  br
-  ' Zeta Concierge
+      p
+        | On #{@date} Zeta will be performing scheduled maintenance from 
+        = @start_time
+        |  to 
+        = @end_time
+        | . During this maintenance window, your account balance and transaction 
+        | details may be delayed, and your debit cards will have a temporary $125 
+        | limit.
+      
+      p Please let us know if you have questions.
+
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Message Concierge"}
+      = render partial: 'mailer_shared/concierge_signoff'
