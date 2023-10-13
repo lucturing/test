@@ -46,6 +46,7 @@ module Transactions
     def apply_rules
       rules = account.rules.active.order(:updated_at)
       transactions.map do |tx|
+        next if tx.chargeback_type.present?
         rules.map do |rule|
           if Rules::Matcher.new(tx: tx, rule: rule).matches?
             Rules::Applier.new(tx: tx, rule: rule).process

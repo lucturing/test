@@ -31,9 +31,34 @@ module TranEvents
       @data = OpenStruct.new(data)
     end
 
+    # In cases of disputes on a trace id, we will receive the same trace id for a transaction series
+    # that includes chargeback transactions. These MUST be pulled out into their own separate rollup
+    # for each of the chargeback 'types'. For these, we use a modified trace id so that theyre treated
+    # as distinct Tran rollups.
+    def chargeback_type
+      @chargeback_type ||=
+        if data.desc&.downcase&.include?('- chargeback provisional')
+          'chargeback-provisional'
+        elsif data.desc&.downcase&.include?('- chargeback reversal provisional')
+          'chargeback-reversal-provisional'
+        elsif data.desc&.downcase&.include?('- chargeback')
+          'chargeback'
+        else
+          nil
+        end
+    end
+
+    def modified_trace_id
+      chargeback_type ? "#{data.trace_id}-#{chargeback_type}" : data.trace_id
+    end
+
     def process
+      # must use the modified trace id depending on chargeback vs non
+      data.trace_id = modified_trace_id
+
       # no need to do an update on it, data should be immutable on tran events
       return tran_event.tran if tran_event.persisted? && tran_event.tran
+
       upsert_trace_id
       update_tran_event
       return nil unless tran_event.persisted?
@@ -41,13 +66,14 @@ module TranEvents
       @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
       is_new_tx = false
 
+      handler =
+        Transactions::Handlers::Creator.new(
+          data: data,
+          account: tran_event.account
+        )
       unless tx
         begin
-          @tx =
-            Transactions::Handlers::Creator.new(
-              data: data,
-              account: tran_event.account
-            ).process
+          @tx = handler.process
           is_new_tx = true
         rescue ActiveRecord::RecordNotUnique
           @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
@@ -59,6 +85,8 @@ module TranEvents
       # updates for ALL tran event types
       tran_event.tran = tx
       tran_event.processed_at = Time.current unless tran_event.processed_at
+
+      tx.chargeback_type = chargeback_type
 
       # Record the updated amount and track if theres a change.
       amount_is_changing =
@@ -145,7 +173,8 @@ module TranEvents
       end
 
       if tx.external_trace_id.present?
-        Fraud::SubmitCardTransactionJob.perform_later(tx_id: tx.id)
+        # disabled 10/11/2023 - all the rest of sardine is disabled.
+        # Fraud::SubmitCardTransactionJob.perform_later(tx_id: tx.id)
       end
 
       tx # always return the transaction object
@@ -160,7 +189,7 @@ module TranEvents
       begin
         tran_event.update(
           account: account,
-          trace_id: data.trace_id,
+          trace_id: modified_trace_id,
           account_balance_in_cents: (BigDecimal(data.balance) * 100).to_i,
           amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
           check_number: data.check_number,
@@ -176,7 +205,8 @@ module TranEvents
           check_id: data.check_id,
           wire_id: data.wire_id,
           type_source: data.type_source,
-          related_transfer_ids: data.related_transfer_ids || []
+          related_transfer_ids: data.related_transfer_ids || [],
+          chargeback_type: chargeback_type
         )
       rescue ActiveRecord::RecordNotUnique
         # if race condition, stop - dont continue, the other thread is working on it
@@ -231,6 +261,8 @@ module TranEvents
     end
 
     def in_archived_state?
+      return false if chargeback_type.present?
+
       # if theres oustanding funds, it cant be archived.
       # if the net sum is zeroed, its in neutral state, so archive
       # there are situations where there is

@@ -85,6 +85,21 @@ RSpec.describe TranEvents::Upserter do
 
         expect(tx.reload.subaccount_id).to eq goal.id
         expect(goal.reload.balance_in_cents).to eq 880
+
+        dispute_data =
+          data.merge(
+            'amount' => '1.20',
+            'type' => 'deposit',
+            'id' => 'ttx_11gjz4x2d4gcj5',
+            'desc' => 'SPRI NG 000445264804995 - CHARGEBACK PROVISIONAL'
+          )
+        up = described_class.new(data: dispute_data, account: account)
+        tx4 = up.process
+        expect(tx4.id).to_not eq tx.id
+        expect(tx4.chargeback_type).to eq 'chargeback-provisional'
+        expect(tx4.trace_id).to eq (
+             data['trace_id'] + '-chargeback-provisional'
+           )
       end
 
       it 'creates a Trace with the correct data and associations' do
@@ -176,44 +191,6 @@ RSpec.describe TranEvents::Upserter do
       expect(subject.process).to eq tx
     end
 
-    it 'schedules a Fraud::SubmitCardTransactionJob' do
-      expect(Fraud::SubmitCardTransactionJob).to receive(:perform_later).with(
-        tx_id: a_kind_of(Integer)
-      )
-      subject.process
-    end
-
-    context 'no trace ID' do
-      let(:data) do
-        {
-          'check_id' => nil,
-          'type_source' => nil,
-          'amount' => '-28.21',
-          'date' => '2021-09-01',
-          'wire_id' => nil,
-          'desc' => 'SPRI NG 000445264804995 - AUTHORIZATION REQUEST',
-          'wire' => nil,
-          'book_id' => nil,
-          'type' => TranEvent::HOLD_KEY,
-          'incoming_wire' => nil,
-          'summary' => nil,
-          'balance' => '250.00',
-          'billpay_payment_id' => nil,
-          'id' => 'ttx_11gjz4x2d4gcj2',
-          'extended_timestamp' => '2021-09-01T14:52:18Z',
-          'ach_id' => nil,
-          'fingerprint' => 'ttx_11gjz4x2d4gcj2',
-          'check_number' => nil,
-          'related_transfer_ids' => []
-        }
-      end
-
-      it 'does not schedule a Fraud::SubmitCardTransactionJob' do
-        expect(Fraud::SubmitCardTransactionJob).to_not receive(:perform_later)
-        subject.process
-      end
-    end
-
     context 'hold' do
       let(:te) { build(:tran_event, :hold) }
 
@@ -265,12 +242,6 @@ RSpec.describe TranEvents::Upserter do
           }
         end
 
-        it 'schedules a Fraud::SubmitCardTransactionJob' do
-          expect(Fraud::SubmitCardTransactionJob).to receive(:perform_later)
-            .with(tx_id: @existing_tran.id)
-          subject.process
-        end
-
         it 'sets Tran timestamps as expected' do
           expect(subject.process).to have_attributes(
             class: Tran
@@ -304,12 +275,6 @@ RSpec.describe TranEvents::Upserter do
             'check_number' => nil,
             'related_transfer_ids' => []
           }
-        end
-
-        it 'schedules a Fraud::SubmitCardTransactionJob' do
-          expect(Fraud::SubmitCardTransactionJob).to receive(:perform_later)
-            .with(tx_id: @existing_tran.id)
-          subject.process
         end
       end
     end

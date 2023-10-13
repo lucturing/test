@@ -44,6 +44,13 @@ module Transactions
           end
         end
 
+        if tx.chargeback_type.present?
+          @errors << {
+            tx: 'Transactions in dispute cannot be associated to subaccounts.'
+          }
+          return false
+        end
+
         unless tx.archived? || tx.amount_in_cents == 0
           if tx.debit?
             if tx.amount_in_cents.abs > subaccount.balance_in_cents
