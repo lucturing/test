@@ -14,8 +14,6 @@ module Activity
       automation_rule_created: Activity::AutomationPlus::AutomationRuleCreated,
       automation_delayed: Activity::AutomationPlus::AutomationDelayed,
       automation_failed: Activity::AutomationPlus::AutomationFailed,
-      automation_partially_succeeded:
-        Activity::AutomationPlus::AutomationPartiallySucceeded,
       automation_reminder: Activity::AutomationPlus::AutomationReminder,
       automation_succeeded: Activity::AutomationPlus::AutomationSucceeded,
       balance_update: Activity::Accounts::BalanceUpdate,

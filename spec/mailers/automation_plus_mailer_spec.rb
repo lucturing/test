@@ -185,11 +185,10 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
       No bills selected
       Goals
       No goals selected
-      Linked accounts
+      Linked Accounts
       Another Account
       $10.00
-      Cheers,
-      Zeta Concierge
+      Cheers,Your Zeta Concierge
       BODY
 
       expect(paragraphs).to eq expected
