@@ -1,0 +1,24 @@
+container
+  row
+    columns
+      p Hi #{@user.first_name},
+
+      p 
+        | We detected your #{@automation.paycheck? ? 'paycheck' : 'deposit'} and are processing your #{@automation.name} automation. Here 
+        | are the details below:
+      
+      div{style="border: 1px solid #CACACA; padding: 24px;"}
+        p 
+          b Paycheck
+        row width="100%"
+          th width="66%"
+            p #{@automation.name}
+          th width="33%"
+            p{style="width: 100%;text-align: right"} +#{cents_to_dollars_string(@automation_instance.trigger_amount_in_cents || @automation.amount_in_cents)}
+
+        = render partial: 'automation_plus_mailer/disbursement_section', locals: { type: 'bill', disbursements: @bill_disbursements }
+        = render partial: 'automation_plus_mailer/disbursement_section', locals: { type: 'goal', disbursements: @goal_disbursements }
+        = render partial: 'automation_plus_mailer/disbursement_section', locals: { type: 'linked account', disbursements: @account_disbursements }
+
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "View Automation"}
+      = render partial: 'mailer_shared/concierge_signoff'

@@ -11,6 +11,12 @@ RSpec.shared_examples 'an activity that creates an alert' do
   let(:team) { nil }
   let(:event_name) { described_class::EVENT }
 
+  it 'can be processed by the Activity Manager' do
+    expect(
+      Activity::Manager::PROCESSORS[event_name.to_sym]
+    ).to eq described_class
+  end
+
   it 'creates an alert for the user' do
     Timecop.freeze(Time.current.beginning_of_minute) do
       expect(Alert).to receive(:create).with(
@@ -46,6 +52,12 @@ RSpec.shared_examples 'an activity that creates a push notification' do
   let(:meta) { nil }
   let(:event_name) { described_class::EVENT }
   let(:deliver_now) { nil }
+
+  it 'can be processed by the Activity Manager' do
+    expect(
+      Activity::Manager::PROCESSORS[event_name.to_sym]
+    ).to eq described_class
+  end
 
   it 'creates a push notification to the user' do
     allow(Alert).to receive(:create).and_return alert

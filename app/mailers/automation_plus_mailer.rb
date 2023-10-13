@@ -98,6 +98,8 @@ class AutomationPlusMailer < ApplicationMailer
     )
   end
 
+  def automation_instance_partially_succeeded(user:, automation_instance:); end
+
   def enabled(user:, feature_access:, group_type:, plan:, pricing:)
     unless feature_access&.enabled?
       ErrorLog.create(

@@ -1,0 +1,15 @@
+p
+  b #{type.titleize.pluralize}
+  - if disbursements.present?
+    - disbursements.each do |disbursement|
+      row width="100%"
+        td.center[style="width: 20px;"]
+          center
+            img[class="center" src="#{disbursement.icon_url}"]
+        td.center[style="padding-left: 8px; width: 60%;"]
+          p #{disbursement.name}
+        td.center
+          p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(disbursement.amount_in_cents)}
+  - else 
+      p 
+        i No #{type.pluralize} selected
