@@ -54,7 +54,7 @@ module Sam
       @response_comment ||=
         Comment.new(
           body: data.llm_response,
-          comment_type: 'sam',
+          comment_type: comment_type,
           creator: Admin.system_account,
           conversation: conversation,
           external_api_log:
