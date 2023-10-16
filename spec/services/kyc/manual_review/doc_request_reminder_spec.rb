@@ -24,6 +24,7 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
       :documentation_request,
       user: user,
       folder_id: 'folder_ID',
+      file_request_link: 'file.request.link',
       sent_at: sent_at,
       source: user_app
     )
@@ -70,8 +71,9 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
       it 'resends the partner mailer' do
         partner_mailer_double =
           double('hi im mail for the partner', deliver: :true)
+
         expect(DocumentationRequestMailer).to receive(:partner_manual_review)
-          .with(user: partner_app.user)
+          .with(user: partner_app.user, account_application: account_app)
           .and_return(partner_mailer_double)
         expect(partner_mailer_double).to receive(:deliver)
         process

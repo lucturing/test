@@ -108,9 +108,13 @@
     p Is not currently sent to FBO accounts
 .row.box
   .col
-    = link_to "Close Account", "/admin/mail-preview?t=close_account", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Close Personal Account ($0 balance)", "/admin/mail-preview?t=close_account", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Sent when the account is requested for closure (not when actually closed by BaaS)
+    br
+    = link_to "Close Personal Account ($1.00 balance)", "/admin/mail-preview?t=close_account&zero_bal=false", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Close Joint Account ($0 balance)", "/admin/mail-preview?t=close_account&team=joint", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Close Joint Account ($1.00 balance)", "/admin/mail-preview?t=close_account&zero_bal=false&team=joint", class: 'btn btn-primary mb-2', target: "_blank"
 .row.box
   .col
     = link_to "Account Locked", "/admin/mail-preview?t=account_locked", class: 'btn btn-primary mb-2', target: "_blank"
@@ -227,17 +231,17 @@
   .col
     = link_to "Address change request submitted", "/admin/mail-preview?t=change_req_submitted", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p Sent when the user has submitted an information change request.
+    p Sent when the user has submitted an information change request. #{link_to 'Reqs', 'https://docs.google.com/document/d/1mJZ_PlAVYlXkr0lSS12_KgQHIBWCVMSvzQdTm2iArcU/edit'}
 .row.box
   .col
     = link_to "Address change request approved", "/admin/mail-preview?t=change_req_approved", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p Sent when CX has approved a user's change request.
+    p Sent when CX has approved a user's change request. #{link_to 'Reqs', 'https://docs.google.com/document/d/1MqnxY1muebqsOmKlJUjYqm5jwfB9ttrMRzeP20IGPFM/edit#heading=h.wxif40e3bgbt'}
 .row.box
   .col
     = link_to "Address change request docs reminder", "/admin/mail-preview?t=change_req_reminder", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p Sent daily (1 time per person) to requesters who have not submitted their documents after 1 day.
+    p Sent daily (1 time per person) to requesters who have not submitted their documents after 1 day. #{link_to 'Reqs', 'https://docs.google.com/document/d/1FW2PwT6wJLq7TJ3mp3JjOXFQOjZILqtL4m-43mK30Ps/edit'}
 
 .row.mt-5
   .col
@@ -254,12 +258,12 @@
     p Sent when an RDC has been submitted by TP to the bank.
 .row.box
   .col
-    = link_to "RDC Error", '/admin/mail-preview?t=check_deposit_returned', class: 'btn btn-primary mb-2', target: '_blank'
+    = link_to "RDC Error", '/admin/mail-preview?t=check_deposit_error', class: 'btn btn-primary mb-2', target: '_blank'
   .col
     p Sent when an RDC has an error from TP/CheckAlt
 .row.box
   .col
-    = link_to "RDC Returned", '/admin/mail-preview?t=check_deposit_error', class: 'btn btn-primary mb-2', target: '_blank'
+    = link_to "RDC Returned", '/admin/mail-preview?t=check_deposit_returned', class: 'btn btn-primary mb-2', target: '_blank'
   .col
     p Sent when the RDC has been flagged as a return.
 
@@ -270,7 +274,7 @@
   .col
     = link_to "Documentation Request", "/admin/mail-preview?t=doc_request", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p Sent when a person application has hit manual review.
+    p Sent when a person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1iYJHZNJGwe5FFA-jjMnwzielrHDFpCTrI6wrSR4s1ew/edit'}
 .row.box
   .col
     = link_to "Partner Manual Review", "/admin/mail-preview?t=partner_manual_review", class: 'btn btn-primary mb-2', target: "_blank"
@@ -313,7 +317,7 @@
   .col
     = link_to "Scheduled Maintenance", '/admin/mail-preview?t=scheduled_maintenance', class: 'btn btn-primary mb-2', target: '_blank'
   .col
-    p Is manually sent when the system needs to undergo maintenance
+    p Is manually sent when the system needs to undergo maintenance #{link_to 'Reqs', 'https://docs.google.com/document/d/1ZZR8Y92_7jsY0yGiwdLZiDnC0gEY8y_oNMVFfvBnKJc/edit'}
 
 .row.mt-5
   .col 
@@ -367,9 +371,9 @@
     h2 Transfers, Paysomeone & ZetaPay Mailer
 .row.box
   .col
-    p TBD - payment reminder
+    = link_to "Payment Digest/Reminder", "/admin/mail-preview?t=payment_reminder", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p Is sent to the transfer creator 1 day before a paysomeone transfer is set to process.
+    p Is sent to the Pay Someone transfer creator 1 day before their transfer is scheduled to process.
 .row.box
   .col
     = link_to 'Transfer Returned', '/admin/mail-preview?t=transfer_returned', class: 'btn btn-primary mb-2', target: "_blank"
@@ -444,7 +448,7 @@
   .col
     = link_to "Two Factor Code", "/admin/mail-preview?t=two_factor_code", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p When a two factor code is sent to the user (new device registration)
+    p When a two factor code is sent to the user (new device registration) #{link_to 'Reqs', 'https://docs.google.com/document/d/1hxKTkYgh-pJEZNLWgLWKIkrJAJWvfSvBOmc7l4Tc1DA/edit'}
 .row.box
   .col
     = link_to "Profile Changed", "/admin/mail-preview?t=profile_changed", class: 'btn btn-primary mb-2', target: "_blank"
@@ -464,7 +468,7 @@
   .col
     = link_to "Transaction History Report", '/admin/mail-preview?t=user_tx_download', class: 'btn btn-primary mb-2', target: '_blank'
   .col
-    p Sent when the user requests a download of their transactions
+    p Sent when the user requests a download of their transactions #{link_to 'Reqs', 'https://docs.google.com/document/d/128ilUacP6Sm1wbhfLYC5IVdWRzQb0E_6icBGUUyGDZM/edit'}
 
 .row.mt-5
   .col

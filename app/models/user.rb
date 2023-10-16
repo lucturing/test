@@ -78,6 +78,11 @@ class User < ApplicationRecord
   include ProductTestable
   include ReferralOwnerable
 
+  BALANCE_PREFERENCES =
+    Struct
+      .new(:BALANCE, :AVAILABLE_TO_SPEND)
+      .new('balance', 'available_to_spend')
+
   CARD_MAX = 10
   ADMINS = { kevin: 'kevin@askzeta.com', anna: 'anna@askzeta.com' }
   PFM_ROLE_FLAG = 'joint_cards'
@@ -804,6 +809,11 @@ class User < ApplicationRecord
 
   def current_tax_eligibility
     April::EligibilityChecker.new(user: self).status
+  end
+
+  def balance_preference_for(team)
+    return nil unless team.present?
+    team_memberships.find_by(team: team)&.balance_preference
   end
 
   # Used in 'magic links'

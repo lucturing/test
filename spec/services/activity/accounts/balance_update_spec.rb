@@ -63,7 +63,13 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
   end
 
   describe '#process' do
-    context 'user with a single team and account' do
+    context 'user with a single team and account with available_to_spend balance preference' do
+      before do
+        user.team_memberships.update_all(
+          balance_preference: User::BALANCE_PREFERENCES.AVAILABLE_TO_SPEND
+        )
+        user.reload
+      end
       context 'and the account is healthy' do
         it 'creates the proper notification' do
           expect { subject.process }.to change(PushEvent, :count).by(1)
@@ -122,6 +128,11 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
     end
 
     context 'user with an ind. account and a joint account' do
+      before do
+        user.team_memberships.update_all(
+          balance_preference: User::BALANCE_PREFERENCES.AVAILABLE_TO_SPEND
+        )
+      end
       let(:solo_team) { create(:team, name: "It's a-me!") }
       let!(:individual) do
         create(
@@ -134,6 +145,12 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
           last_current_balance: 200_00
         )
       end
+      before do
+        individual.team.team_memberships.update_all(
+          balance_preference: User::BALANCE_PREFERENCES.AVAILABLE_TO_SPEND
+        )
+      end
+
       context 'and the joint is healthy and the individual is healthy' do
         it 'creates the proper notification' do
           expect { subject.process }.to change(PushEvent, :count).by(1)
@@ -143,9 +160,36 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
             user: user,
             event: 'balance_update',
             title: "#{subject.send(:todays_greeting)} Simon",
-            body:
-              "Your available to spend balances are\nHoneybadgers: $100.00\nIt's a-me!: $200.00"
+            body: <<~BODY.chomp
+              Here are your balance updates:
+              Honeybadgers available to spend: $100.00
+              It's a-me! available to spend: $200.00
+            BODY
           )
+        end
+
+        context 'and one account has the default balance preference' do
+          before do
+            individual.team.team_memberships.update_all(
+              balance_preference: User::BALANCE_PREFERENCES.BALANCE
+            )
+          end
+
+          it 'creates the proper notification' do
+            expect { subject.process }.to change(PushEvent, :count).by(1)
+            expect(subject.push_events.count).to eq 1
+
+            expect(subject.push_events.last).to have_attributes(
+              user: user,
+              event: 'balance_update',
+              title: "#{subject.send(:todays_greeting)} Simon",
+              body: <<~BODY.chomp
+                Here are your balance updates:
+                Honeybadgers available to spend: $100.00
+                It's a-me! balance: $200.00
+              BODY
+            )
+          end
         end
       end
 

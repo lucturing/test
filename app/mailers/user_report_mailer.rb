@@ -4,11 +4,11 @@ class UserReportMailer < ApplicationMailer
     @report = report
     @account = account
     headers['X-MC-Tags'] = 'user-tx-download'
+    @referral_url = @report.requester.referral_share_link
     mail(
       to: @report.requester.email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject:
-        "#{report.start_date.strftime('%b %d, %Y')} to #{report.end_date.strftime('%b %d, %Y')} Transaction History"
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: "Here's a list of your transactions"
     )
   end
 end

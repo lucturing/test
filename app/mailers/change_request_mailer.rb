@@ -18,7 +18,7 @@ class ChangeRequestMailer < ApplicationMailer
       "#{request.apply_to.to_sentence} #{'address'.pluralize(request.apply_to.count)}"
     @change_summary = request.change_summary
     @cta_url = messages_url
-
+    @referral_url = @user.referral_share_link
     mail(
       to: request.user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
@@ -39,6 +39,7 @@ class ChangeRequestMailer < ApplicationMailer
 
     @user = request.user
     @cta_url = messages_url
+    @referral_url = @user.referral_share_link
 
     mail(
       to: request.user.email,
@@ -60,6 +61,8 @@ class ChangeRequestMailer < ApplicationMailer
 
     @user = request.user
     @cta_url = update_address_url
+
+    @referral_url = @user.referral_share_link
 
     mail(
       to: request.user.email,

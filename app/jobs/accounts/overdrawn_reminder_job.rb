@@ -3,27 +3,25 @@ module Accounts
     queue_as :low
 
     def perform
-      Account
-        .not_demo
-        .not_closed
-        .not_pending_closure
-        .where(consecutive_overdraft_days: [3, 14])
-        .map do |account|
-          if account.consecutive_overdraft_days == 14
-            account.users.map do |user|
-              AccountMailer.overdrawn_reminder(user: user, account: account)
-                .deliver
-            end
-            next
-          end
+      overdrawn_ids =
+        Account
+          .not_demo
+          .not_closed
+          .not_pending_closure
+          .where(consecutive_overdraft_days: [1, 3, 7, 10, 14])
+          .pluck(:id)
 
-          if account.consecutive_overdraft_days == 3
-            account.users.map do |user|
-              AccountMailer.overdrawn_reminder(user: user, account: account)
-                .deliver
-            end
+      overdrawn_ids.map do |id|
+        account = Account.find_by(id: id)
+        next if account.blank?
+
+        if account.consecutive_overdraft_days.in?([1, 3, 7, 10, 14])
+          account.users.each do |user|
+            AccountMailer.overdrawn_reminder(user: user, account: account)
+              .deliver
           end
         end
+      end
     end
   end
 end

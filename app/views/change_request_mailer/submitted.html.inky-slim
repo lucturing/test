@@ -1,12 +1,12 @@
 container
   row
     columns
-      img{style="height: 100px !important;" height="100" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex2v2.png"}
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex1v2.png"}
       spacer{size="16"}
-      p Hi #{@user.first_name},
-      br
+      h1 Your address change has been submitted
+      spacer{size="16"}
       p 
-        | You have successfully submitted a request to update your
+        | #{@user.first_name}, you have successfully submitted a request to update your
         |  #{@fields_that_will_change}. Here's additional information on 
         | the request:
       br
@@ -26,5 +26,3 @@ container
        | Cheers,
        br
        | Your Zeta Concierge
-      
-

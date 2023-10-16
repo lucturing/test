@@ -67,7 +67,7 @@ RSpec.describe Kyc::ManualReview::Notifier do
       partner_mail_double = double('its a mail for the partner', deliver: :true)
 
       expect(DocumentationRequestMailer).to receive(:partner_manual_review)
-        .with(user: partner_app.user)
+        .with(user: partner_app.user, account_application: account_app)
         .and_return(partner_mail_double)
 
       expect(partner_mail_double).to receive(:deliver)

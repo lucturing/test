@@ -41,6 +41,7 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
   let!(:sent) do
     create :documentation_request,
            :with_folder_id,
+           file_request_link: 'http://www.cats.com',
            sent_at: three_days_ago,
            source: create(:person_application, awaiting_documentation: true)
   end

@@ -25,6 +25,7 @@ RSpec.describe TransactionMailer, type: :mailer do
       expected = <<~BODY.chomp
       Here are the details of your refund:
       Merchant: #{tx.name}
+      Amount: $#{format('%.2f', tx.amount_in_cents.abs / 100.0)}
       Date: #{tx.occurred_at.strftime('%B %d, %Y')}
       Card: #{user.first_name.possessive} Physical Card
       Have questions? Reach out to your Concierge in-app.

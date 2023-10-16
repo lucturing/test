@@ -1,22 +1,13 @@
 container
-  
-
   row
     columns
-      img{style="height: 100px !important;" height="100" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/coinsv2.png"}
-      spacer{size="16"}
+      = render partial: 'mailer_shared/transactional_header', locals: {image_path: 'transactionalv2/coinsv2.png', title: 'Here’s your direct deposit form'}
+      p 
+        | #{@user.first_name}, here's your pre-filled Direct Deposit form. Fill 
+        | out the remaining details and share this form with your employer or 
+        | payroll provider and we'll take it from there!
 
-      h1.bold Your Direct Deposit Form for your #{@account.joint? ? "Team #{@account.team.name}" : "personal"} account is here.
+      p Have questions? Reach out to your Concierge in-app.
 
-      spacer{size="16"}
-
-      p
-        | Hi #{@user.first_name}, your pre-filled Direct Deposit form is attached.
-        br
-        br
-        | Fill out the remaining details and share this form with your employer or payroll provider. We'll take it from there!
-        br
-        br
-        | Cheering you on from the sidelines!
-
-      
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: messages_url, text: "Message Concierge"}
+      = render partial: 'mailer_shared/concierge_signoff'

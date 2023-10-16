@@ -33,6 +33,10 @@ After updating and deploying these changes, you can send the mailer. IMPORTANT: 
 AccountOwnership.joins(:account).where(
   account: { status: 'open', close_requested_at: nil, closed_at: nil, interest_eligible: true }
 ).distinct(:user_id).pluck(:user_id).map do |id|
-  Users::InterestChangeNotifierJob.perform_later(id: id)  
+  Users::InterestChangeNotifierJob.perform_later(
+    id: id,
+    new_rate: 1.2345, # will be truncated to 2 decimal places
+    effective_date: Date.today
+  )  
 end
 ```
