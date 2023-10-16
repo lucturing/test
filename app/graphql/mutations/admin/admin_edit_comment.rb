@@ -5,6 +5,11 @@ module Mutations
 
       argument :id, ID, required: true
       argument :asset_type, String, required: false
+      argument :cx_rating,
+               Integer,
+               required: false,
+               description:
+                 "To flag comments as 'good' or 'bad'. 0 is bad, 1 is good."
 
       argument :asset,
                Types::Input::AssetInputType,
@@ -14,7 +19,7 @@ module Mutations
       field :comment, Types::AdminCommentType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, asset_type: nil, asset: nil)
+      def resolve(id:, asset_type: nil, asset: nil, cx_rating: nil)
         return OpenStruct.new(comment: nil, errors: []) unless current_admin
 
         comment = Comment.find_by(id: id)
@@ -28,9 +33,17 @@ module Mutations
           )
         end
 
+        if comment.external_api_log
+          comment.external_api_log.update(
+            response_data:
+              comment.external_api_log.response_data.merge(cx_rating: cx_rating)
+          )
+        end
+
+        comment.update(cx_rating: cx_rating)
+
         if asset.present? && asset_type == nil
           comment.update(asset_key: asset.key, asset_type: asset.type)
-
           return OpenStruct.new(comment: comment.reload, errors: [])
         end
 

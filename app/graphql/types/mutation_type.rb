@@ -197,7 +197,6 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_account_lock_status,
         mutation: Mutations::Admin::EditAccountLockStatus
   field :admin_edit_bank_lock, mutation: Mutations::Admin::EditBankLock
-  field :admin_edit_comment, mutation: Mutations::Admin::EditComment
   field :admin_edit_conversation_reminder,
         mutation: Mutations::Admin::EditConversationReminder
   field :admin_edit_counterparty,
