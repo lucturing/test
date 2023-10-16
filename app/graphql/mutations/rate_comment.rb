@@ -44,6 +44,7 @@ module Mutations
         )
       end
       comment.update(user_rating: rating, user_rated_at: Time.current)
+      comment.conversation.update(sam_disabled_at: Time.current)
 
       comments = []
       if body.to_s.present?
