@@ -11,6 +11,11 @@ module Mutations
       argument :product_raised, Boolean, required: false
       argument :status, String, required: false
       argument :subject, String, required: false
+      argument :sam_status,
+               String,
+               required: false,
+               description:
+                 "Pass lock to lock out SAM, pass unlock to unlock SAM. Nil will not change SAM's status"
 
       field :conversation, Types::AdminConversationType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -23,7 +28,8 @@ module Mutations
         sublabel: nil,
         product_raised: nil,
         status: nil,
-        subject: nil
+        subject: nil,
+        sam_status: nil
       )
         unless current_admin
           return(
@@ -61,13 +67,19 @@ module Mutations
             conversation.helpdesk_status = 'assigned'
           end
         end
+        if sam_status == 'lock'
+          conversation.sam_disabled_at = Time.current
+        elsif sam_status == 'unlock'
+          conversation.sam_disabled_at = nil
+        end
 
         conversation.subject = subject if subject.present?
 
         if resolved != nil
           if resolved && !conversation.resolved_at
-            conversation.resolved_at = Time.now.utc
+            conversation.resolved_at = Time.current
             conversation.resolved_by_id = current_admin.id
+            conversation.sam_disabled_at = Time.current
             conversation.helpdesk_status = 'resolved'
           elsif !resolved
             conversation.resolved_at = nil

@@ -40,6 +40,13 @@ module Conversations
         return false
       end
 
+      # allow it to conversationally happen for teammembers.
+      if sam_online? && last_user_comment.creator.team_member? &&
+           conversation.sam_disabled_at.nil?
+        send_to_sam
+        return true
+      end
+
       return false if conversation.received_helpdesk_autoresponse
 
       # If Any admin (system or real zeta employee) has comment within the last N hours,

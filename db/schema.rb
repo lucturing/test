@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_10_11_151021) do
+ActiveRecord::Schema[7.0].define(version: 2023_10_16_155723) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -979,6 +979,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_11_151021) do
     t.integer "user_rating"
     t.datetime "user_rated_at"
     t.integer "external_api_log_id"
+    t.integer "cx_rating"
     t.index ["asset_id"], name: "index_comments_on_asset_id"
     t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
@@ -1045,6 +1046,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_11_151021) do
     t.boolean "is_welcome", default: false
     t.date "reminder_date"
     t.bigint "team_id"
+    t.datetime "sam_disabled_at"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"

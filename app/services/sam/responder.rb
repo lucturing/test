@@ -13,16 +13,26 @@ module Sam
       @comment ||= Comment.find_by(id: record.params['comment_id'])
     end
 
+    def respond_with_default
+      Conversations::Autoresponder.new(conversation: comment.conversation)
+        .respond_with_default
+    end
+
     def process
       return unless comment&.flagged_for_sam?
       if data.llm_response.to_s.empty?
-        Conversations::Autoresponder.new(conversation: comment.conversation)
-          .respond_with_default
+        respond_with_default
         ExternalApiLog.create(
           code: 'sam-feedback',
           response_data: data.to_h,
           source: comment
         )
+        return false
+      end
+
+      if data.llm_response == 'human'
+        respond_with_default
+        conversation.update(sam_disabled_at: Time.current)
         return false
       end
 
@@ -32,6 +42,10 @@ module Sam
 
     def response
       @response ||= Client.new.ask(comment.body)
+    end
+
+    def comment_type
+      conversation.users.any?(&:team_member?) ? 'sam-no-feedback' : 'sam'
     end
 
     def response_comment
