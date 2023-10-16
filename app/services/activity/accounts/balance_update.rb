@@ -190,16 +190,43 @@ module Activity
         title = "#{todays_greeting} #{user.first_name}"
         body =
           if normal_presenters.one?
-            "Your available to spend balance is #{
-              cents_to_dollars_string(
-                normal_presenters.first.available_checking_balance
-              )
-            }."
+            pref =
+              user.balance_preference_for(normal_presenters.first.account.team)
+            case pref
+            when User::BALANCE_PREFERENCES.AVAILABLE_TO_SPEND
+              "Your available to spend balance is #{
+                cents_to_dollars_string(
+                  normal_presenters.first.available_checking_balance
+                )
+              }."
+            when User::BALANCE_PREFERENCES.BALANCE
+              "Your balance is #{
+                cents_to_dollars_string(normal_presenters.first.balance)
+              }."
+            else
+              "Your available to spend balance is #{
+                cents_to_dollars_string(
+                  normal_presenters.first.available_checking_balance
+                )
+              }."
+            end
           else
-            lines = ['Your available to spend balances are']
+            lines = ['Here are your balance updates:']
             normal_presenters.map do |bp|
+              pref = user.balance_preference_for(bp.account.team)
+              show_account_balance = pref == User::BALANCE_PREFERENCES.BALANCE
               lines <<
-                "#{bp.account.team.name}: #{cents_to_dollars_string(bp.available_checking_balance)}"
+                "#{bp.account.team.name} #{
+                  show_account_balance ? 'balance' : 'available to spend'
+                }: #{
+                  cents_to_dollars_string(
+                    if show_account_balance
+                      bp.balance
+                    else
+                      bp.available_checking_balance
+                    end
+                  )
+                }"
             end
             lines.join("\n")
           end
