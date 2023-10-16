@@ -20,6 +20,8 @@ module Sam
 
     def process
       return unless comment&.flagged_for_sam?
+      return if conversation.sam_disabled_at.present?
+
       if data.llm_response.to_s.empty?
         respond_with_default
         ExternalApiLog.create(
