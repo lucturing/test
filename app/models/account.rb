@@ -99,7 +99,6 @@ class Account < ApplicationRecord
   include Migratable
   include FraudLimitable
   include ProductTestable
-  include FeatureAdoptionLevelable
   include Automatable
 
   DEFAULT_INTEREST_RATE = 0.00 # 0%
@@ -191,6 +190,7 @@ class Account < ApplicationRecord
 
   after_save :convert_referrals,
              if: :saved_change_to_qualified_for_referral_full_conversion_at?
+  after_save :update_feature_adoption_level, if: :update_feature_adoption_level?
   after_commit :update_user_trackers
   after_save :trigger_card_sync, if: :locked_or_closed_status_changed?
   before_create :set_default_interest_rate
@@ -697,6 +697,10 @@ class Account < ApplicationRecord
 
     return unless msg.present?
     Canary::Escalations::Slack.notify(msg, channel: :cx)
+  end
+
+  def update_feature_adoption_level
+    Teams::FeatureAdoptionLevel.update(team: team) if team
   end
 
   def update_feature_adoption_level?

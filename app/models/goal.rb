@@ -38,21 +38,20 @@
 #
 
 class Goal < Subaccount
-  include FeatureAdoptionLevelable
-
   alias_attribute :goal_type, :purpose
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
   has_many :notes, as: :source
 
   after_create :dismiss_better_together_alert
+  after_create :update_feature_adoption_level
 
   FILTER_TYPES = %w[all active hard soft]
 
   after_create :update_autosave_after_completed
 
-  def update_feature_adoption_level?
-    saved_change_to_id?
+  def update_feature_adoption_level
+    Teams::FeatureAdoptionLevel.update(team: team) if team
   end
 
   def dismiss_better_together_alert
