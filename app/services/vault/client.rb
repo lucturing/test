@@ -43,6 +43,10 @@ module Vault
       @april_adapter ||= Adapters::AprilApi.adapter
     end
 
+    def april_partner_adapter
+      @april_adapter ||= Adapters::AprilPartner.adapter
+    end
+
     #################
     #     APIs      #
     #################
