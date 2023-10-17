@@ -97,7 +97,11 @@ class CardProduct < ApplicationRecord
         end.order(:position).to_a
 
       existing_card_count = user.cards.where(account: account).virtual.count
-      products[existing_card_count % products.count]
+      if existing_card_count
+        products[existing_card_count % products.count]
+      else
+        products.first
+      end
     end
   end
 
