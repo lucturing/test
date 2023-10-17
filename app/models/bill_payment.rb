@@ -294,6 +294,15 @@ class BillPayment < ApplicationRecord
     true
   end
 
+  def outstanding?
+    !canceled_at? && !user_skipped_at? && !transaction_appeared_at? &&
+      status.in?([PENDING_STATUS, PROCESSED_STATUS])
+  end
+
+  def completed?
+    !outstanding?
+  end
+
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
       saved_change_to_transaction_appeared_at? || saved_change_to_payable? ||

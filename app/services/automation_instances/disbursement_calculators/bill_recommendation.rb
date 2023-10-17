@@ -107,7 +107,16 @@ module AutomationInstances
             bill_payments_per_automation =
               bill
                 .schedule
-                .filter { |date| Date.parse(date) <= next_automation_date }
+                .filter_map do |date|
+                  if bill
+                       .bill_payments
+                       .not_canceled
+                       .find_by(due_date: date)
+                       &.completed?
+                    next
+                  end
+                  next unless Date.parse(date) <= next_due_date
+                end
                 .count
 
             (bill.amount_in_cents * bill_payments_per_automation)
