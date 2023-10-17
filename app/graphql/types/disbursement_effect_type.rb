@@ -43,6 +43,11 @@ module Types
       end
     end
 
+    field :priority, Integer, null: true
+    def priority
+      @object.respond_to?(:priority) ? @object.priority : @object['priority']
+    end
+
     field :to, Types::Union::TransferrableSource, null: true
     def to
       if @object.respond_to?(:target)

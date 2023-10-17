@@ -121,7 +121,8 @@ class AutomationInstance < ApplicationRecord
         zeta_payee_id: d.zeta_payee_id,
         zeta_payee: d.zeta_payee,
         transfer_id: d.transfer_id,
-        error_message: d.error_message
+        error_message: d.error_message,
+        priority: d.priority
       )
     end || []
   end
@@ -138,7 +139,8 @@ class AutomationInstance < ApplicationRecord
         to_id: d.target_id,
         transfer_context: d.transfer_context,
         zeta_payee_id: d.zeta_payee_id,
-        zeta_payee: d.zeta_payee
+        zeta_payee: d.zeta_payee,
+        priority: d.priority
       )
     end || []
   end

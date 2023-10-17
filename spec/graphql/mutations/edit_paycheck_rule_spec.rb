@@ -31,7 +31,8 @@ describe Mutations::EditPaycheckRule do
              amount_in_cents: 999_99,
              transfer_context: 'transfer',
              zeta_payee_id: nil,
-             zeta_payee: nil
+             zeta_payee: nil,
+             priority: 0
            )
          ]
       result =
@@ -46,7 +47,8 @@ describe Mutations::EditPaycheckRule do
              d.merge(
                transfer_context: 'transfer',
                zeta_payee_id: nil,
-               zeta_payee: nil
+               zeta_payee: nil,
+               priority: 0
              )
            )
          }

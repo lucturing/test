@@ -5,6 +5,7 @@
 #  id               :bigint           not null, primary key
 #  amount_in_cents  :integer
 #  error_message    :string
+#  priority         :integer          default(0)
 #  source_type      :string
 #  target_type      :string
 #  transfer_context :string           default("transfer"), not null
@@ -17,6 +18,7 @@
 #
 # Indexes
 #
+#  index_automation_disbursements_on_priority                   (priority)
 #  index_automation_disbursements_on_source_type_and_source_id  (source_type,source_id)
 #  index_automation_disbursements_on_target_type_and_target_id  (target_type,target_id)
 #  index_automation_disbursements_on_transfer_id                (transfer_id)

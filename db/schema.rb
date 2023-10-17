@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_10_11_151021) do
+ActiveRecord::Schema[7.0].define(version: 2023_10_11_205741) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -411,6 +411,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_11_151021) do
     t.string "error_message"
     t.string "transfer_context", default: "transfer", null: false
     t.integer "zeta_payee_id"
+    t.integer "priority", default: 0
+    t.index ["priority"], name: "index_automation_disbursements_on_priority"
     t.index ["source_type", "source_id", "target_type", "target_id"], name: "unique_automation_disbursements", unique: true
     t.index ["source_type", "source_id"], name: "index_automation_disbursements_on_source_type_and_source_id"
     t.index ["target_type", "target_id"], name: "index_automation_disbursements_on_target_type_and_target_id"

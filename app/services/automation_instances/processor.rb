@@ -41,7 +41,8 @@ module AutomationInstances
           target: ad.target,
           amount_in_cents: ad.amount_in_cents,
           transfer_context: ad.transfer_context,
-          zeta_payee_id: ad.zeta_payee_id
+          zeta_payee_id: ad.zeta_payee_id,
+          priority: ad.priority
         )
       end
     end

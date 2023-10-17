@@ -51,6 +51,9 @@ module AutomationValidations
               "Object with id #{d[:to_id]} for type #{d[:to_type]} must have an amount > 0"
           }
         end
+
+        d[:priority] = 0 if d[:priority].blank?
+
         if d.is_a?(OpenStruct)
           OpenStruct.new(d.to_h.merge(to: obj))
         else
