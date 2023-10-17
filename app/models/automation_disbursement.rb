@@ -25,6 +25,15 @@
 #  unique_automation_disbursements                              (source_type,source_id,target_type,target_id) UNIQUE
 #
 class AutomationDisbursement < ApplicationRecord
+  PARTIALLY_FULFILLED = 'partially_fulfilled'.freeze
+  FULFILLED = 'fulfilled'.freeze
+  ERROR = 'error'.freeze
+  PENDING = 'pending'.freeze
+
+  BILL = 'bill'.freeze
+  GOAL = 'goal'.freeze
+  OTHER_ACCOUNT = 'other_account'.freeze
+
   belongs_to :source, polymorphic: true
   belongs_to :target, polymorphic: true
   belongs_to :zeta_payee, optional: true, class_name: 'User'
@@ -39,6 +48,17 @@ class AutomationDisbursement < ApplicationRecord
 
   after_save :update_predictions
   after_destroy :update_predictions
+
+  def disbursement_category
+    case target_type
+    when 'BillReserve'
+      BILL
+    when 'Goal'
+      GOAL
+    when 'Account', 'Counterparty'
+      OTHER_ACCOUNT
+    end
+  end
 
   def update_predictions
     source.reload.run_predictions if source.respond_to?(:run_predictions)

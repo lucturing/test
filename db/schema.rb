@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_10_11_205741) do
+ActiveRecord::Schema[7.0].define(version: 2023_10_16_150810) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -471,6 +471,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_11_205741) do
     t.string "type", default: "Paycheck", null: false
     t.string "source_type"
     t.bigint "source_id"
+    t.string "disbursement_strategy", default: "user_defined", null: false
     t.index ["account_id"], name: "index_automations_on_account_id"
     t.index ["creator_id"], name: "index_automations_on_creator_id"
     t.index ["deleted_at"], name: "index_automations_on_deleted_at"

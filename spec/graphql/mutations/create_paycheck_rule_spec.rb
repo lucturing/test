@@ -33,7 +33,8 @@ describe Mutations::CreatePaycheckRule do
             {
               to_id: d.target_id,
               to_type: d.target_type,
-              amount_in_cents: d.amount_in_cents
+              amount_in_cents: d.amount_in_cents,
+              priority: d.priority
             }
           }
       ).to eq disbursements

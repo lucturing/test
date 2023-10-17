@@ -2,7 +2,7 @@ module Types
   class DisbursementEffectType < BaseObject
     field :id, ID, null: true
     def id
-      SecureRandom.hex
+      @object.respond_to?(:id) ? @object.id : SecureRandom.hex
     end
 
     field :name, String, null: true

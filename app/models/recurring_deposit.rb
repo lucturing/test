@@ -9,6 +9,7 @@
 #  day_two                  :integer
 #  deleted_at               :datetime
 #  deleter_type             :string
+#  disbursement_strategy    :string           default("user_defined"), not null
 #  frequency                :string           not null
 #  name                     :string
 #  source_type              :string

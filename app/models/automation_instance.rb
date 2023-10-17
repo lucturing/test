@@ -44,6 +44,7 @@ class AutomationInstance < ApplicationRecord
   has_many :transfers, as: :source
   has_many :trans, through: :transfers
   has_one :prediction_item, as: :source, dependent: :destroy
+  has_one :account, through: :automation
   has_many :possible_trans, through: :prediction_item
   has_many :automation_disbursements, as: :source
 
