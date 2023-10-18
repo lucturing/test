@@ -32,8 +32,11 @@ module April
       return tax_filing.april_model_id if tax_filing.april_model_id
 
       data_model_id = ''
+
       response =
-        Vault::Client.new.april_list_api.get(email: tax_filing.user.email)
+        Vault::Client.new.april_partner_adapter.post(
+          resource: '/v2/outgoing/list'
+        )
       return nil unless response.data && response.data.apis
       response
         .data

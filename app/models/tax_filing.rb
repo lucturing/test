@@ -71,7 +71,7 @@ class TaxFiling < ApplicationRecord
   after_save :handle_associated_filings, if: :saved_change_to_filing_type
   after_save :handle_billing, if: :should_now_bill?
   after_save :notify_subscriptions
-  after_create :enqueue_updates
+  after_create :update_from_create
 
   class << self
     def current_filing_year
@@ -83,17 +83,16 @@ class TaxFiling < ApplicationRecord
     filing_type === JOINT_FILING_KEY
   end
 
-  def enqueue_updates(no_wait: false)
-    # if no_wait
-    April::UpdaterJob.perform_later(id: id)
-    # else
-    # batch will pick it up
-    # update(next_update_at: 1.minute.from_now)
-    # end
+  def update_from_create
+    update_from_source(async: true)
   end
 
-  def update_from_source
-    April::Updater.new(tax_filing: self).process
+  def update_from_source(async: false)
+    if async
+      April::UpdaterJob.perform_later(id: id)
+    else
+      April::Updater.new(tax_filing: self).process
+    end
   end
 
   def should_now_bill?
