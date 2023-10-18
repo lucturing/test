@@ -32,7 +32,7 @@ module Sam
         return false
       end
 
-      if data.llm_response == 'human'
+      if data.llm_response&.downcase == 'human'
         respond_with_default
         conversation.update(sam_disabled_at: Time.current)
         return false
