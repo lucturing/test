@@ -28,67 +28,69 @@ RSpec.describe AutomationInstances::DisbursementStrategies::Lunchlady do
   let(:tx) { create :tran, amount_in_cents: 100_00, account: account }
   subject { described_class.new(automation_instance: instance, trigger_tx: tx) }
 
+  before do
+    allow_any_instance_of(
+      AutomationInstances::DisbursementCalculators::BillRecommendation
+    ).to receive(:amount_in_cents).and_return(5_00)
+  end
+
   describe '#disbursement_amounts' do
     context 'tx is sufficient' do
       it 'disburses the correct amounts' do
-        Timecop.freeze(Date.parse('2023-10-16')) do
-          expect(subject.disbursement_amounts).to eq(
-            [
-              {
-                disbursement: instance.automation_disbursements[0],
-                requested_amount: 10_00,
-                recommended_amount: 5_00 # determined by BillRecommendation
-              },
-              {
-                disbursement: instance.automation_disbursements[1],
-                requested_amount: 20_00,
-                recommended_amount: 20_00
-              },
-              {
-                disbursement: instance.automation_disbursements[2],
-                requested_amount: 30_00,
-                recommended_amount: 30_00
-              },
-              {
-                disbursement: instance.automation_disbursements[3],
-                requested_amount: 40_00,
-                recommended_amount: 40_00
-              }
-            ]
-          )
-        end
+        expect(subject.disbursement_amounts).to eq(
+          [
+            {
+              disbursement: instance.automation_disbursements[0],
+              requested_amount: 10_00,
+              recommended_amount: 5_00
+            },
+            {
+              disbursement: instance.automation_disbursements[1],
+              requested_amount: 20_00,
+              recommended_amount: 20_00
+            },
+            {
+              disbursement: instance.automation_disbursements[2],
+              requested_amount: 30_00,
+              recommended_amount: 30_00
+            },
+            {
+              disbursement: instance.automation_disbursements[3],
+              requested_amount: 40_00,
+              recommended_amount: 40_00
+            }
+          ]
+        )
       end
     end
     context 'tx is insufficient' do
       let(:tx) { create :tran, amount_in_cents: 50_00, account: account }
 
       it 'disburses the correct amounts' do
-        Timecop.freeze(Date.parse('2023-10-16')) do
-          expect(subject.disbursement_amounts).to eq(
-            [
-              {
-                disbursement: instance.automation_disbursements[0],
-                requested_amount: 10_00,
-                recommended_amount: 5_00 # determined by BillRecommendation
-              },
-              {
-                disbursement: instance.automation_disbursements[1],
-                requested_amount: 20_00,
-                recommended_amount: 20_00
-              },
-              {
-                disbursement: instance.automation_disbursements[2],
-                requested_amount: 30_00,
-                recommended_amount: 25_00
-              },
-              {
-                disbursement: instance.automation_disbursements[3],
-                requested_amount: 40_00,
-                recommended_amount: 0
-              }
-            ]
-          )
-        end
+        expect(subject.disbursement_amounts).to eq(
+          [
+            {
+              disbursement: instance.automation_disbursements[0],
+              requested_amount: 10_00,
+              recommended_amount: 5_00 # determined by BillRecommendation
+            },
+            {
+              disbursement: instance.automation_disbursements[1],
+              requested_amount: 20_00,
+              recommended_amount: 20_00
+            },
+            {
+              disbursement: instance.automation_disbursements[2],
+              requested_amount: 30_00,
+              recommended_amount: 25_00
+            },
+            {
+              disbursement: instance.automation_disbursements[3],
+              requested_amount: 40_00,
+              recommended_amount: 0
+            }
+          ]
+        )
       end
     end
   end

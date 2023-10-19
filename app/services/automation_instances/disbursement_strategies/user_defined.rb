@@ -15,15 +15,17 @@ module AutomationInstances
             available_amount =
               trigger_tx&.amount_in_cents ||
                 instance.account.last_available_balance
-            disbursements.map do |disbursement|
-              amount = recommended_amount(disbursement, available_amount)
-              available_amount -= amount
-              {
-                disbursement: disbursement,
-                requested_amount: disbursement.amount_in_cents,
-                recommended_amount: amount
-              }
-            end
+            disbursements
+              .sort_by(&:priority)
+              .map do |disbursement|
+                amount = recommended_amount(disbursement, available_amount)
+                available_amount -= amount
+                {
+                  disbursement: disbursement,
+                  requested_amount: disbursement.amount_in_cents,
+                  recommended_amount: amount
+                }
+              end
           end
       end
 
