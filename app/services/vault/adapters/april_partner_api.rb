@@ -78,11 +78,9 @@ module Vault
 
       def get_token
         # token is good for 2 hours
-        Rails
-          .cache
-          .fetch('april-partner-jwt', expires_in: 20.minutes) do
-            token_response&.data&.partnerAccessToken
-          end
+        Caching::SimpleValue
+          .new('april-partner-jwt', expire_in: 20.minutes)
+          .fetch_no_nil { token_response&.data&.partnerAccessToken }
       end
 
       def token_response
