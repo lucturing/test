@@ -89,7 +89,7 @@ module Vault
         Rails
           .cache
           .fetch("april-jwt-#{user.id}", expires_in: 20.minutes) do
-            token_response(user: user)&.data&.token
+            token_response(user: user)&.data&.userAccessToken
           end
       end
 
@@ -104,7 +104,8 @@ module Vault
               user_id: user.email,
               application_name: APPLICATION_TYPE,
               tax_year: '2023',
-              partner_user_id: user.id.to_s
+              partner_user_id: user.id.to_s,
+              create_user_if_missing: true
             }.to_json
           end
         )
