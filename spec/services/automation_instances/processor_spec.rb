@@ -1,22 +1,27 @@
 require 'rails_helper'
 
 RSpec.describe AutomationInstances::Processor do
-  let(:account) { create(:account, :with_limits) }
-  let(:user) { account.users.first }
-  let(:personal_account) { create :account, owners: [user] }
-  let(:automation) { create(:automation, account: account) }
-  let(:cp) { create(:counterparty, :ach, creator: user) }
-  let(:goal) { create(:goal, account: account) }
-  let!(:automation_rule) do
+  let_it_be(:account, reload: true) { create(:account, :with_limits) }
+  let_it_be(:user) { account.users.first }
+  let_it_be(:personal_account) { create :account, owners: [user] }
+  let_it_be(:automation, reload: true) { create(:automation, account: account) }
+  let_it_be(:cp) { create(:counterparty, :ach, creator: user) }
+  let_it_be(:goal) { create(:goal, account: account) }
+  let_it_be(:automation_rule) do
     pr =
       create(:automation_rule, automation: automation).tap do |pr|
         pr.automation_instances.destroy_all
       end
     pr.automation_disbursements.create(target: cp, amount_in_cents: 100_00)
     pr.automation_disbursements.create(target: goal, amount_in_cents: 12_00)
+    pr.automation_disbursements.create(
+      target: personal_account,
+      amount_in_cents: 12_00,
+      transfer_context: 'zeta_pay'
+    )
     pr
   end
-  let!(:automation_instance) do
+  let_it_be(:automation_instance) do
     create(
       :automation_instance,
       automation_rule: automation_rule,
@@ -32,12 +37,12 @@ RSpec.describe AutomationInstances::Processor do
       expect { subject.capture_disbursements }.to change(
         AutomationDisbursement,
         :count
-      ).by(2)
+      ).by(3)
       expect(
         automation_instance.automation_disbursements.map { |d|
           [d.target, d.amount_in_cents]
         }
-      ).to match_array([[cp, 100_00], [goal, 12_00]])
+      ).to match_array([[cp, 100_00], [goal, 12_00], [personal_account, 12_00]])
     end
 
     it 'doesnt modify disbursements if already set' do
@@ -91,19 +96,20 @@ RSpec.describe AutomationInstances::Processor do
     end
 
     context 'when the disbursement has internal subaccounts' do
-      let(:g2) { create(:goal, account: account) }
-
-      before do
-        account.update(available_balance: 200_00, current_balance: 200_00)
-        automation_rule.automation_disbursements.destroy_all
-        automation_rule.automation_disbursements.create(
-          target: goal,
-          amount_in_cents: 12_00
-        )
+      let_it_be(:g2) { create(:goal, account: account) }
+      let_it_be(:disbursement) do
         automation_rule.automation_disbursements.create(
           target: g2,
           amount_in_cents: 10_50
         )
+      end
+
+      before do
+        account.update(available_balance: 200_00, current_balance: 200_00)
+        automation_rule
+          .automation_disbursements
+          .where.not(target_type: Goal.name)
+          .destroy_all
       end
 
       it 'notifies the user when processed' do
@@ -161,11 +167,10 @@ RSpec.describe AutomationInstances::Processor do
     context 'when the disbursement has external accounts' do
       before do
         account.update(available_balance: 200_00, current_balance: 200_00)
-        automation_rule.automation_disbursements.destroy_all
-        automation_rule.automation_disbursements.create(
-          target: personal_account,
-          amount_in_cents: 12_00
-        )
+        automation_rule
+          .automation_disbursements
+          .where.not(target_type: 'Account')
+          .destroy_all
       end
 
       it 'enqueues an external book transfer and stores results' do
@@ -180,7 +185,8 @@ RSpec.describe AutomationInstances::Processor do
           creator: user,
           source: automation_instance,
           service: 'on-demand',
-          limit_type: 'book'
+          limit_type: 'book',
+          context: 'zeta_pay'
         )
         expect(xfer.persisted?).to eq true
         expect(subject.automation_instance.processed_at).to_not eq nil
@@ -195,16 +201,53 @@ RSpec.describe AutomationInstances::Processor do
           amount_in_cents: 12_00
         )
       end
+
+      context 'disbursement is not zeta_pay' do
+        before do
+          automation_rule
+            .automation_disbursements
+            .where(target: personal_account)
+            .update_all(transfer_context: 'transfer')
+        end
+
+        it 'enqueues an external book transfer and stores results' do
+          expect(Transfers::SubmittalJob).to receive(:perform_later)
+          expect { subject.process }.to change(Transfer, :count).by(1)
+          xfer = subject.transfers.first
+          expect(xfer).to have_attributes(
+            from: account,
+            to: personal_account,
+            amount_in_cents: 12_00,
+            process_on: Date.today,
+            creator: user,
+            source: automation_instance,
+            service: 'on-demand',
+            limit_type: 'book',
+            context: 'transfer'
+          )
+          expect(xfer.persisted?).to eq true
+          expect(subject.automation_instance.processed_at).to_not eq nil
+          expect(subject.automation_instance.status).to eq 'sent'
+          expect(
+            subject.automation_instance.automation_disbursements.find_by(
+              target: personal_account
+            )
+          ).to have_attributes(
+            transfer_id: xfer.id,
+            error_message: nil,
+            amount_in_cents: 12_00
+          )
+        end
+      end
     end
 
     context 'when the disbursement has ACH counterparties' do
       before do
         account.update(available_balance: 200_00, current_balance: 200_00)
-        automation_rule.automation_disbursements.destroy_all
-        automation_rule.automation_disbursements.create(
-          target: cp,
-          amount_in_cents: 12_00
-        )
+        automation_rule
+          .automation_disbursements
+          .where.not(target_type: Counterparty.name)
+          .destroy_all
       end
 
       it 'enqueues an automation ach transfer and stores results' do
@@ -214,7 +257,7 @@ RSpec.describe AutomationInstances::Processor do
         expect(xfer).to have_attributes(
           from: account,
           to: cp,
-          amount_in_cents: 12_00,
+          amount_in_cents: 100_00,
           process_on: Date.today,
           creator: user,
           source: automation_instance,
@@ -231,7 +274,7 @@ RSpec.describe AutomationInstances::Processor do
         ).to have_attributes(
           transfer_id: xfer.id,
           error_message: nil,
-          amount_in_cents: 12_00
+          amount_in_cents: 100_00
         )
       end
     end

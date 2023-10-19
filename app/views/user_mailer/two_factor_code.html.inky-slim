@@ -1,20 +1,16 @@
 container
-  
-
   row
     columns
-      h1.bold Your secret code.
+      = render partial: 'mailer_shared/transactional_header',
+      locals: { image_path: 'transactionalv2/keyv2.png',
+      title: "Your secret code."}
 
+      p  Here is your secret two-factor code to log into your account:
       spacer{size="16"}
-
       p
-        | Here is your secret two-factor code to log into your account:
-        br
-        br
         span{style="font-weight: 500; font-size: 22px;letter-spacing: 4px;"}#{@user.two_factor_code}
-        br
-        br
-        | If you didn't make this request, get in touch with us to get this sorted out ASAP.
-        = render partial: 'mailer_shared/no_track_button', locals: { cta_url: "mailto:support@askzeta.com", text: 'Contact Zeta'}
-      
+      spacer{size="16"}
+      p If you didn't make this request, reply to this email or contact your Concierge in-app.
 
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Message Concierge"}
+      = render partial: 'mailer_shared/concierge_signoff'

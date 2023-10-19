@@ -5,13 +5,9 @@ class AccountMailer < ApplicationMailer
   def direct_deposit(user:, account:, no_attachment: false, admin: nil)
     @user = user
     @account = account
+    @referral_url = user.referral_share_link
     headers['X-MC-Tags'] = 'direct-deposit-form'
-    EmailLog.create(
-      user: user,
-      email: (admin ? admin.email : user.email),
-      mailer_class: 'AccountMailer',
-      mailer: 'direct_deposit'
-    )
+    log_email(__callee__.to_s)
 
     unless no_attachment
       pdf_data =
@@ -81,13 +77,16 @@ class AccountMailer < ApplicationMailer
           "#{@account.close_requester&.first_name}'s"
         end
       end
+    @cta_url = messages_url
     headers['X-MC-Tags'] = 'close-account'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'close_account'
-    )
+    if user&.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'AccountMailer',
+        mailer: 'close_account'
+      )
+    end
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
@@ -114,48 +113,42 @@ class AccountMailer < ApplicationMailer
 
   def locked(user:)
     headers['X-MC-Tags'] = 'account-locked'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'account_locked'
-    )
+    @user = user
+    @cta_url = overview_url
+
+    log_email(__callee__.to_s)
     mail(
       to: user.email,
-      from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: 'Your Zeta Account Requires Attention'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your account has been locked'
     )
   end
 
   def unlocked(user:)
     headers['X-MC-Tags'] = 'account-unlocked'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'account_unlocked'
-    )
+    @user = user
+    @cta_url = overview_url
+
+    log_email(__callee__.to_s)
     mail(
       to: user.email,
-      from: 'Zeta Concierge  <vip@askzeta.com>',
-      subject: 'Your Zeta Account Requires Attention'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your account has been unlocked'
     )
   end
 
   def overdrawn_reminder(user:, account:)
     @user = user
     @account = account
+    @team_name = account.team.name
+    @cta_url = transfers_url
+
     headers['X-MC-Tags'] = 'overdrawn-reminder'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'overdrawn_reminder'
-    )
+    log_email(__callee__.to_s)
     mail(
       to: user.email,
       from: 'Zeta Concierge  <concierge@askzeta.com>',
-      subject: 'Your account balance is below $0'
+      subject: 'Important: Your Zeta Account needs attention'
     )
   end
 
@@ -181,23 +174,18 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def interest_rate_change(user:)
+  def interest_rate_change(user:, new_rate:, effective_date:)
     @user = user
-    @cta_url = overview_url
+    @new_rate = format('%.2f', new_rate.to_f.floor(2))
+    @effective_date = effective_date
+    @referral_url = user.referral_share_link
 
     headers['X-MC-Tags'] = 'interest-rate-change'
-    if user.is_a?(User) && user&.persisted?
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: 'AccountMailer',
-        mailer: 'interest_rate_change'
-      )
-    end
+    log_email(__callee__.to_s)
     mail(
       to: user.email,
-      from: 'Team Zeta <support@askzeta.com>',
-      subject: 'You can now earn up to 2.43% on your Zeta Account!'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: "You can now earn up to #{new_rate}% on your Zeta Account!"
     )
   end
 

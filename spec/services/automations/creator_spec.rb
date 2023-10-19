@@ -203,26 +203,32 @@ RSpec.describe Automations::Creator do
       end
 
       context 'replacing an existing paycheck' do
-        let!(:existing_paycheck) do
-          create(
-            :automation,
-            account: account,
-            name: 'Old Paycheck',
-            recurring_item_stream: stream
-          )
-        end
+        # tuesday
+        before { Timecop.freeze('2023-09-19') }
+        after { Timecop.return }
+        let(:today) { Date.parse('2023-09-19') }
         let(:data) do
           {
             name: 'My Paycheck',
             amount_in_cents: 1000_00,
-            frequency: 'semi_monthly',
-            starts_on: Date.today,
+            frequency: 'weekly',
+            starts_on: today,
             owner_id: user.id,
-            day_one: 1,
-            day_two: 15,
+            day_one: 4, # tomorrow
             account_id: account.id,
             automation_id_to_replace: existing_paycheck.id
           }
+        end
+
+        let!(:existing_paycheck) do
+          create(
+            :automation,
+            :with_rules,
+            account: account,
+            name: 'Old Paycheck',
+            recurring_item_stream: stream,
+            source: stream
+          )
         end
 
         it 'creates a new paycheck and deletes the old one' do
@@ -230,9 +236,48 @@ RSpec.describe Automations::Creator do
           new_paycheck = subject.automation
           expect(new_paycheck.name).to eq('My Paycheck')
           expect(new_paycheck.deleted_at).to be_nil
+          expect(new_paycheck.recurring_item_stream).to eq stream
+          expect(new_paycheck.source).to eq stream
           expect(existing_paycheck.recurring_item_stream).to eq stream
-
           expect(existing_paycheck.reload.deleted_at).not_to be_nil
+        end
+
+        it 'schedules the next date on the requested day' do
+          subject.process
+          expect(subject.automation.starts_on).to eq(today)
+          expect(subject.automation.next_predicted_date).to eq(today + 1.day)
+        end
+
+        context 'old paycheck was recently processed' do
+          let!(:existing) do
+            create(
+              :automation_instance,
+              :sent,
+              automation: existing_paycheck,
+              automation_rule: existing_paycheck.automation_rules.first,
+              process_on: 1.day.ago
+            )
+          end
+
+          it 'creates a new paycheck and deletes the old one' do
+            expect { subject.process }.to change(Paycheck, :count).by(1)
+            new_paycheck = subject.automation
+            expect(new_paycheck.name).to eq('My Paycheck')
+            expect(new_paycheck.deleted_at).to be_nil
+            expect(existing_paycheck.recurring_item_stream).to eq stream
+
+            expect(existing_paycheck.reload.deleted_at).not_to be_nil
+          end
+
+          it 'schedules the next date a safe distance away from the last processed date' do
+            subject.process
+            expect(subject.automation.starts_on).to eq(
+              existing.process_on + 5.days
+            )
+            expect(subject.automation.next_predicted_date).to eq(
+              1.week.from_now.to_date + 1.day
+            )
+          end
         end
       end
     end

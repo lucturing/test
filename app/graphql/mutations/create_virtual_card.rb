@@ -7,11 +7,16 @@ module Mutations
              required: true,
              description: 'The ID of the account to issue the card to'
     argument :idempotency_key, String, required: false
+    argument :template, Types::Enum::CardTemplateType, required: false
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(account_id:, idempotency_key: nil)
+    def resolve(
+      account_id:,
+      idempotency_key: nil,
+      template: Card.templates[:standard]
+    )
       unless current_user
         return(
           OpenStruct.new(
@@ -34,7 +39,29 @@ module Mutations
         )
       end
 
-      issuer = Cards::VirtualIssuer.new(account: account, user: current_user)
+      cards_plus_issuance_checker =
+        Cards::CardsPlusIssuanceChecker.new(
+          user: current_user,
+          account: account
+        )
+      unless cards_plus_issuance_checker.allowed?
+        return(
+          OpenStruct.new(
+            card: nil,
+            errors:
+              cards_plus_issuance_checker.errors.map do |e|
+                error_response(e.keys.first, e.values.first)
+              end
+          )
+        )
+      end
+
+      issuer =
+        Cards::VirtualIssuer.new(
+          account: account,
+          user: current_user,
+          template: template
+        )
       unless issuer.validator.allowed?
         return(
           OpenStruct.new(

@@ -1,11 +1,12 @@
 container
   row
     columns
-      img{style="height: 100px !important;" height="100" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex2v2.png"}
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex1v2.png"}
       spacer{size="16"}
-      p Hi #{@user.first_name},
+      h1 Your address change has been approved
+      spacer{size="16"}
       p 
-        | We just wanted to let you know that your new address has 
+        | #{@user.first_name}, we just wanted to let you know that your new address has 
         | officially been updated. If you have any questions, feel 
         | free to message your Concierge in the Zeta app.
 
@@ -16,4 +17,5 @@ container
        | Cheers,
        br
        | Your Zeta Concierge
+      
       

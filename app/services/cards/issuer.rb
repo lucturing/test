@@ -7,7 +7,7 @@ module Cards
                 :override_active_check,
                 :errors
 
-    delegate :user, :account, :card_product, to: :card_issue_record
+    delegate :user, :account, :card_product, :template, to: :card_issue_record
     alias cir card_issue_record
 
     def initialize(card_issue_record:, override_active_check: false)
@@ -132,9 +132,9 @@ module Cards
       modality = card_product&.modality || Card::DEFAULT_MODALITY
       existing_card_count =
         if modality == 'physical'
-          user.cards.physical
+          user.cards.physical.active
         else
-          user.cards.virtual
+          user.cards.virtual.active
         end.not_canceled.count
 
       card =
@@ -149,9 +149,10 @@ module Cards
           status: data.status || 'unactivated',
           card_product: card_product,
           modality: modality,
+          template: template,
+          terminate_after_first_use: template == Card.templates[:single_use],
           expiration: data.expiration,
-          name:
-            "#{possessive(user.first_name)} #{modality} card #{existing_card_count + 1}"
+          name: "#{modality.capitalize} card #{existing_card_count + 1}"
         )
       if card.persisted?
         card_issue_record.update(card_id: card.id)

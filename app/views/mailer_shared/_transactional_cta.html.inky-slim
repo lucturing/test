@@ -1,0 +1,2 @@
+spacer{size="16"}
+= render partial: 'mailer_shared/no_track_button', locals: { cta_url: url, text: text}

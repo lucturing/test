@@ -120,7 +120,7 @@ RSpec.describe Accounts::IssueCards, :include_vault_client do
           :info_change_request,
           :pending,
           user: user,
-          apply_to: [InfoChangeRequest::LEGAL]
+          apply_to: [InfoChangeRequest::MAILING]
         )
       end
 
@@ -149,7 +149,7 @@ RSpec.describe Accounts::IssueCards, :include_vault_client do
           :info_change_request,
           :pending,
           user: account.users.last,
-          apply_to: [InfoChangeRequest::LEGAL]
+          apply_to: [InfoChangeRequest::MAILING]
         )
       end
 

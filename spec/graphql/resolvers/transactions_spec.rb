@@ -104,6 +104,14 @@ describe Resolvers::Transactions do
           ).to contain_exactly(bill_reserve_assigned_tx.id)
         end
       end
+
+      describe 'filtered by card ID' do
+        it 'returns only TXes associated with that card' do
+          expect(
+            subject.resolve(account_id: account.id, card_id: card.id).map(&:id)
+          ).to contain_exactly(posted.id)
+        end
+      end
     end
 
     describe 'pagination' do

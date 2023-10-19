@@ -131,6 +131,21 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           ).to contain_exactly(tx.id.to_s)
         end
       end
+
+      context 'when the tx is already associated to an automation instance' do
+        let!(:older_automation_instance) do
+          create(
+            :automation_instance,
+            automation_rule: automation_rule,
+            process_on: 1.week.ago,
+            tran: tx
+          )
+        end
+
+        it 'returns nothing' do
+          expect(subject.matching_instances).to eq []
+        end
+      end
     end
 
     context 'for a recurring item stream' do

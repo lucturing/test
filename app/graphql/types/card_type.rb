@@ -32,8 +32,10 @@ module Types
     field :last_four, String, null: true
     field :last_transaction_at, GraphQL::Types::ISO8601DateTime, null: true
     field :modality, String, null: true
+    field :template, Types::Enum::CardTemplateType, null: true
     field :name, String, null: true
     field :pin_is_set, Boolean, null: true
+    field :position, Integer, null: true
     field :shipping_status, String, null: true
     field :arrival_range_start, GraphQL::Types::ISO8601Date, null: true
     def arrival_range_start
@@ -79,6 +81,12 @@ module Types
     field :add_to_wallet_enabled, Boolean, null: true
     def add_to_wallet_enabled
       true
+    end
+
+    field :limit_restrictions, [Types::LimitRestrictionType], null: true
+    field :digital_wallet_tokens, [Types::DigitalWalletTokenType], null: true
+    def digital_wallet_tokens
+      @object.digital_wallet_tokens.active.ui_visible
     end
   end
 end

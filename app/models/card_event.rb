@@ -23,6 +23,7 @@
 #  processor                :string
 #  skip_fees                :boolean          default(FALSE), not null
 #  status                   :string           not null
+#  token_requestor_name     :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  card_id                  :bigint           not null
@@ -31,19 +32,22 @@
 #  external_id              :string           not null
 #  external_org_id          :string
 #  merchant_id              :integer
+#  token_reference_id       :string
+#  token_requestor_id       :string
 #  trace_id                 :string
 #  tran_event_id            :bigint
 #  tran_id                  :bigint
 #
 # Indexes
 #
-#  index_card_events_on_card_id            (card_id)
-#  index_card_events_on_eligible_fee_type  (eligible_fee_type)
-#  index_card_events_on_external_id        (external_id) UNIQUE
-#  index_card_events_on_merchant_id        (merchant_id)
-#  index_card_events_on_trace_id           (trace_id)
-#  index_card_events_on_tran_event_id      (tran_event_id)
-#  index_card_events_on_tran_id            (tran_id)
+#  index_card_events_on_card_id             (card_id)
+#  index_card_events_on_eligible_fee_type   (eligible_fee_type)
+#  index_card_events_on_external_id         (external_id) UNIQUE
+#  index_card_events_on_merchant_id         (merchant_id)
+#  index_card_events_on_token_reference_id  (token_reference_id)
+#  index_card_events_on_trace_id            (trace_id)
+#  index_card_events_on_tran_event_id       (tran_event_id)
+#  index_card_events_on_tran_id             (tran_id)
 #
 class CardEvent < ApplicationRecord
   include Traceable

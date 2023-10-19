@@ -1,20 +1,19 @@
 container
   row
     columns
-      img{style="height: 100px !important;" height="100" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex2v2.png"}
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/rolodex1v2.png"}
       spacer{size="16"}
-      p Hi #{@user.first_name},
+      h1 Your address change is pending
       p 
-        | For us to update your address, we will need to verify it. 
-        | You can upload the documentation needed from your profile 
-        | settings in the Zeta app. If you have any questions, feel 
+        | #{@user.first_name}, for us to update your address, we will need to verify it. 
+        | You can upload the documentation needed from Profile 
+        | Settings in the Zeta app. If you have any questions, feel 
         | free to message your Concierge in the app.
 
       spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Profile settings"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Upload Documentation"}
       spacer{size="16"}
       p
        | Cheers,
        br
        | Your Zeta Concierge
-      

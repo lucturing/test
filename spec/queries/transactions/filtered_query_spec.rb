@@ -74,6 +74,20 @@ RSpec.describe Transactions::FilteredQuery do
       end
     end
 
+    context 'card_id filter' do
+      let(:card) { create(:card, account: account) }
+
+      it 'returns the expected results' do
+        posted.update(card: card)
+        expect(
+          described_class
+            .new(user: user, card_id: card.id)
+            .transactions
+            .pluck(:id)
+        ).to eq [posted.id]
+      end
+    end
+
     context 'category search' do
       let(:category) do
         create(
@@ -88,6 +102,20 @@ RSpec.describe Transactions::FilteredQuery do
         expect(
           described_class
             .new(user: user, search: '#Booyah')
+            .transactions
+            .pluck(:id)
+        ).to eq [posted.id]
+      end
+    end
+
+    context 'search' do
+      let!(:card) { create(:card, account: account, name: 'Groceries') }
+      before { posted.update(card: card) }
+
+      it 'returns the expected results' do
+        expect(
+          described_class
+            .new(user: user, search: 'groceries')
             .transactions
             .pluck(:id)
         ).to eq [posted.id]

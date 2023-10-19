@@ -38,6 +38,7 @@ describe Resolvers::Admin::User do
             accountApplications {
               id
             }
+            activeCardLimitOverride
             personApplications {
               id
             }
@@ -134,6 +135,7 @@ describe Resolvers::Admin::User do
         expect(response.data['adminUser']).to eq(
           'accountApplications' => [],
           'accounts' => [],
+          'activeCardLimitOverride' => User::CARD_MAX,
           'activeProductTests' => [],
           'addressUpdatedAt' => nil,
           'anniversary' => nil,

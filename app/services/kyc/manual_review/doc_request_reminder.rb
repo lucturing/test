@@ -56,8 +56,10 @@ module Kyc
               journey_name: PARTNER_NEEDS_DOCS_JOURNEY
             ).process
           else
-            DocumentationRequestMailer.partner_manual_review(user: pa.user)
-              .deliver
+            DocumentationRequestMailer.partner_manual_review(
+              user: pa.user,
+              account_application: account_application
+            ).deliver
           end
         end
       end

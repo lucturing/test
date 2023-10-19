@@ -16,12 +16,22 @@ RSpec.describe Tiers::Vip do
             account.bank_features.find_by(name: feature).active?
           ).to eq false
         end
-        expect(subject.affected_snapshot).to have_attributes(
+        expect(subject.current_snapshot).to have_attributes(
           {
             dd_payroll: nil,
             dd_payroll_set_at: nil,
             is_vip: false,
-            interest_rate: MonthlyAccountSnapshot.new.interest_rate,
+            interest_rate: 0.0,
+            avg_daily_balance_enabled: false,
+            avg_daily_balance_enabled_at: nil
+          }
+        )
+        expect(subject.next_snapshot).to have_attributes(
+          {
+            dd_payroll: nil,
+            dd_payroll_set_at: nil,
+            is_vip: false,
+            interest_rate: 0.0,
             avg_daily_balance_enabled: false,
             avg_daily_balance_enabled_at: nil
           }
@@ -50,7 +60,28 @@ RSpec.describe Tiers::Vip do
               account.bank_features.find_by(name: feature).active?
             ).to eq true
           end
-          expect(subject.affected_snapshot).to have_attributes(
+
+          expect(subject.previous_snapshot).to have_attributes(
+            {
+              dd_payroll: nil,
+              dd_payroll_set_at: nil,
+              is_vip: false,
+              interest_rate: 0.0,
+              avg_daily_balance_enabled: false,
+              avg_daily_balance_enabled_at: nil
+            }
+          )
+          expect(subject.current_snapshot).to have_attributes(
+            {
+              dd_payroll: nil,
+              dd_payroll_set_at: nil,
+              is_vip: true,
+              interest_rate: 0.0,
+              avg_daily_balance_enabled: false,
+              avg_daily_balance_enabled_at: nil
+            }
+          )
+          expect(subject.next_snapshot).to have_attributes(
             {
               dd_payroll: true,
               dd_payroll_set_at: Time.current,
@@ -96,7 +127,7 @@ RSpec.describe Tiers::Vip do
               account.bank_features.find_by(name: feature).active?
             ).to eq true
           end
-          expect(subject.affected_snapshot).to have_attributes(
+          expect(subject.current_snapshot).to have_attributes(
             {
               dd_payroll: nil,
               dd_payroll_set_at: nil,
@@ -106,9 +137,18 @@ RSpec.describe Tiers::Vip do
             }
           )
           expect(
-            subject.affected_snapshot.avg_daily_balance_enabled_at
+            subject.current_snapshot.avg_daily_balance_enabled_at
           ).to_not eq nil
-
+          expect(subject.next_snapshot).to have_attributes(
+            {
+              dd_payroll: nil,
+              dd_payroll_set_at: nil,
+              is_vip: false,
+              interest_rate: 0.0,
+              avg_daily_balance_enabled: false,
+              avg_daily_balance_enabled_at: nil
+            }
+          )
           expect(
             user.activity_events.last.event
           ).to eq Activity::Vip::Enabled::EVENT
@@ -124,38 +164,8 @@ RSpec.describe Tiers::Vip do
       end
     end
 
-    context 'for both qualifications' do
-      it 'enables if it qualifies' do
-        Timecop.freeze do
-          expect(subject).to receive(:qualifies_for_avg_balance)
-            .at_least(1)
-            .times.and_return true
-          expect(subject).to receive(:qualifies_for_direct_deposit)
-            .at_least(1)
-            .times.and_return true
-          subject.enable_if_qualifies
-          expect(subject.affected_snapshot).to have_attributes(
-            {
-              dd_payroll: true,
-              is_vip: true,
-              interest_rate: Account::DD_TIER_INTEREST_RATE,
-              avg_daily_balance_enabled: true
-            }
-          )
-          expect(subject.affected_snapshot.dd_payroll_set_at).to_not eq nil
-          expect(
-            subject.affected_snapshot.avg_daily_balance_enabled_at
-          ).to_not eq nil
-        end
-      end
-    end
-
     context 'disable' do
-      before do
-        account.update(first_direct_deposit_at: Time.current)
-        subject.enable_if_qualifies(skip_qualifiers: true)
-        expect(subject.affected_snapshot.is_vip?).to eq true
-      end
+      before { account.update(first_direct_deposit_at: Time.current) }
 
       it 'disables vip things' do
         refer = Referrals::Vip.new(user: user, team: account.team)
@@ -186,7 +196,7 @@ RSpec.describe Tiers::Vip do
           create(:card, user: user, account: account, modality: 'virtual')
         end
 
-        let(:bank_max) { account.bank.min_day_virtual_card_limit }
+        let(:bank_max) { account.bank.standard_day_virtual_card_limit }
 
         it 'unsets user overrides for cards where the limit is above the minimum limit' do
           card.limit_restrictions.first.update(

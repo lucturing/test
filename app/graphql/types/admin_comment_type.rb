@@ -23,4 +23,12 @@ class Types::AdminCommentType < Types::BaseObject
       type: @object&.asset_type
     )
   end
+  field :user_rating,
+        Integer,
+        null: true,
+        description: 'How the user rated this comment'
+  field :user_rated_at,
+        GraphQL::Types::ISO8601DateTime,
+        null: true,
+        description: 'When the user rated this comment'
 end

@@ -28,4 +28,8 @@ class Household < ApplicationRecord
       )
     end
   end
+
+  def zeta_plus_subscribed?
+    subscriptions.active.present?
+  end
 end

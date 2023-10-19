@@ -60,12 +60,12 @@ module Vault
     end
 
     def alloy_evaluation_api
-      @allow_evaluation_api ||=
+      @alloy_evaluation_api ||=
         Interfaces::Alloy::Evaluation.new(client: alloy_adapter)
     end
 
     def alloy_journey_api
-      @allow_evaluation_api ||=
+      @alloy_journey_api ||=
         Interfaces::Alloy::Journey.new(client: alloy_adapter)
     end
 

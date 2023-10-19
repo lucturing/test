@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                            :bigint           not null, primary key
+#  active_card_limit_override    :integer
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  deprecated_features           :text             default([]), is an Array
@@ -77,6 +78,12 @@ class User < ApplicationRecord
   include ProductTestable
   include ReferralOwnerable
 
+  BALANCE_PREFERENCES =
+    Struct
+      .new(:BALANCE, :AVAILABLE_TO_SPEND)
+      .new('balance', 'available_to_spend')
+
+  CARD_MAX = 10
   ADMINS = { kevin: 'kevin@askzeta.com', anna: 'anna@askzeta.com' }
   PFM_ROLE_FLAG = 'joint_cards'
   DEFAULT_TIMEZONE = 'Central Time (US & Canada)'.freeze
@@ -129,6 +136,8 @@ class User < ApplicationRecord
   has_many :counterparties, through: :accessible_counterparties
   has_many :recurring_transfers, foreign_key: :creator_id
   has_many :cards
+  has_many :digital_wallet_tokens, through: :cards
+  has_many :card_events, through: :cards
   has_many :email_logs
   has_many :check_deposits, as: :creator
   has_many :card_issue_records
@@ -244,6 +253,27 @@ class User < ApplicationRecord
 
   def can_apply_for_account?
     !kyc_application_denied_at?
+  end
+
+  # For just checking if the user has an active subscription
+  def zeta_plus_subscriber?
+    households
+      .joins(:subscriptions)
+      .exists?(subscriptions: { status: 'active' })
+  end
+
+  # for checking if the user has a subscription that has been paid at least once
+  def paying_zeta_plus_subscriber?
+    households
+      .joins(subscriptions: :subscription_invoices)
+      .exists?(
+        subscriptions: {
+          status: 'active',
+          subscription_invoices: {
+            status: SubscriptionInvoice::COMPLETED_KEY
+          }
+        }
+      )
   end
 
   def zeta_pay_eligible?
@@ -551,6 +581,72 @@ class User < ApplicationRecord
     end
   end
 
+  ################################
+  # VIRTUAL CARD ISSUANCE LIMITS #
+  ################################
+
+  # Maximum number of active cards a user can have concurrently across all their accounts
+  def total_active_card_limit
+    active_card_limit_override || CARD_MAX
+  end
+
+  # How many new virtual cards a user can issue in a given week; aka "cycling limit"
+  def virtual_card_issuance_velocity_limit
+    # Limits apply to all users, but are higher for Zeta Plus subscribers
+    if zeta_plus_subscriber?
+      Card::VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT
+    else
+      Card::VIRTUAL_ISSUANCE_LIMIT
+    end
+  end
+
+  # How many virtual cards a user could potentially issue before hitting their max active card limit
+  # (can't be negative; account for limit override to < user's current active cards)
+  def total_card_issuances_remaining
+    [total_active_card_limit - cards.not_canceled.count, 0].max
+  end
+
+  # How many virtual cards a user could potentially issue against an account before hitting their weekly velocity limit
+  def remaining_virtual_card_issuance_velocity_limit(account_id:)
+    [
+      virtual_card_issuance_velocity_limit -
+        cards.virtual.where(account_id: account_id).issued_in_last_week.count,
+      0
+    ].max
+  end
+
+  # Whether the user has reached their weekly velocity limit. Also true if they've hit their
+  # max active card limit.
+  def reached_virtual_card_issuance_velocity_limit?(account_id: nil)
+    return true if total_card_issuances_remaining <= 0
+
+    cards.virtual.where(account_id: account_id).issued_in_last_week.count >=
+      virtual_card_issuance_velocity_limit
+  end
+
+  # How many virtual cards a user can issue before hitting their weekly velocity or max active card limit,
+  # taking into account their max active card limit, subscriber status, and current active card count
+  def virtual_card_issuances_remaining(account:)
+    # If user has exceeded VC velocity limit, they can't issue any more
+    if reached_virtual_card_issuance_velocity_limit?(account_id: account.id)
+      return 0
+    end
+
+    # If a user has no active subscription, they can't issue any more VCs if they already have one for this account
+    if !zeta_plus_subscriber? &&
+         cards.virtual.active.where(account: account).count > 0
+      0
+    else
+      # Return the lesser of the user's remaining velocity limit or remaining total active card limit
+      [
+        remaining_virtual_card_issuance_velocity_limit(account_id: account.id),
+        total_card_issuances_remaining
+      ].min
+    end
+  end
+
+  ################################
+
   # @todo - this should be refactored out. makes some bad assumptions
   # in the zetaverse
   def cards_delivery_address_obj
@@ -713,6 +809,11 @@ class User < ApplicationRecord
 
   def current_tax_eligibility
     April::EligibilityChecker.new(user: self).status
+  end
+
+  def balance_preference_for(team)
+    return nil unless team.present?
+    team_memberships.find_by(team: team)&.balance_preference
   end
 
   # Used in 'magic links'

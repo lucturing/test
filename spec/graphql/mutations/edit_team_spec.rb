@@ -35,6 +35,14 @@ describe Mutations::EditTeam do
         subject.resolve(id: team.id, name: 'Test')
         expect(team.reload.name).to eq 'Test'
       end
+
+      it 'updates the balance preference' do
+        expect {
+          subject.resolve(id: team.id, balance_preference: 'available_to_spend')
+        }.to change { team.reload.team_memberships.first.balance_preference }
+          .from('balance')
+          .to('available_to_spend')
+      end
     end
   end
 end

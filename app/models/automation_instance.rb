@@ -44,6 +44,7 @@ class AutomationInstance < ApplicationRecord
   has_many :transfers, as: :source
   has_many :trans, through: :transfers
   has_one :prediction_item, as: :source, dependent: :destroy
+  has_one :account, through: :automation
   has_many :possible_trans, through: :prediction_item
   has_many :automation_disbursements, as: :source
 
@@ -118,8 +119,12 @@ class AutomationInstance < ApplicationRecord
         amount_in_cents: d.amount_in_cents,
         to_type: d.target_type,
         to_id: d.target_id,
+        transfer_context: d.transfer_context,
+        zeta_payee_id: d.zeta_payee_id,
+        zeta_payee: d.zeta_payee,
         transfer_id: d.transfer_id,
-        error_message: d.error_message
+        error_message: d.error_message,
+        priority: d.priority
       )
     end || []
   end
@@ -133,7 +138,11 @@ class AutomationInstance < ApplicationRecord
       OpenStruct.new(
         amount_in_cents: d.amount_in_cents,
         to_type: d.target_type,
-        to_id: d.target_id
+        to_id: d.target_id,
+        transfer_context: d.transfer_context,
+        zeta_payee_id: d.zeta_payee_id,
+        zeta_payee: d.zeta_payee,
+        priority: d.priority
       )
     end || []
   end

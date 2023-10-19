@@ -33,13 +33,33 @@ module Accounts
         end
       end
 
-      if user&.incomplete_info_change_request.present?
+      if user&.incomplete_info_change_request.present? &&
+           user.incomplete_info_change_request.apply_to.include?(
+             ::InfoChangeRequest::MAILING
+           )
         @errors <<
           'Please complete your pending address change request before issuing a card.'
         return false
       end
 
       RedisMutex.with_lock("account-#{account.id}-issue_cards") do
+        if user.present? &&
+             user
+               .card_issue_records
+               .joins(:card_product)
+               .reload
+               .where(
+                 account: account,
+                 card_products: {
+                   modality: CardProduct::PHYSICAL_KEY
+                 }
+               )
+               .exists?
+          @errors <<
+            'You have already been issued a card for this account. Please contact your Zeta Concierge for assistance.'
+          return false
+        end
+
         if account.reload.cards_issued_at? && !skip_issuable_check
           @errors << 'This account has already issued cards.'
           return false
@@ -50,7 +70,12 @@ module Accounts
           next if owner.cards.physical.where(account: account).reload.exists?
 
           # Don't issue cards for users with incomplete info change requests
-          next if owner.incomplete_info_change_request.present?
+          if owner.incomplete_info_change_request.present? &&
+               owner.incomplete_info_change_request.apply_to.include?(
+                 ::InfoChangeRequest::MAILING
+               )
+            next
+          end
 
           recorder =
             Cards::IssuanceRecorder.new(

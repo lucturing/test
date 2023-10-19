@@ -1,0 +1,35 @@
+container
+  row
+    columns
+      img{style="height: 112px !important;width: 'auto';" src="https://d142whjg6dsdg2.cloudfront.net/email/Bills.png"}
+      spacer{size="32"}
+
+      h1.bold You received a refund
+
+      spacer{size="16"}
+
+      p Here are the details of your refund:
+        
+      row width="100%"
+        columns width="50%"
+          p 
+            b Merchant: 
+            | #{@vendor_name}
+          p 
+            b Amount: 
+            | #{@amount}
+          p 
+            b Date: 
+            | #{@refund_date}
+          p 
+            b Card: 
+            | #{@card_name}
+
+      p Have questions? Reach out to your Concierge in-app.
+      
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Message Concierge"}
+      spacer{size="16"}
+
+      p Cheers,
+      p Your Zeta Concierge

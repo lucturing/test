@@ -5,6 +5,7 @@
 #  id                       :bigint           not null, primary key
 #  account_balance_in_cents :integer
 #  amount_in_cents          :integer          not null
+#  chargeback_type          :string
 #  check_number             :string
 #  date                     :date             not null
 #  desc                     :string

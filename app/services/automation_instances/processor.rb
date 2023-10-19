@@ -39,7 +39,10 @@ module AutomationInstances
       automation_rule.automation_disbursements.map do |ad|
         automation_instance.automation_disbursements.create(
           target: ad.target,
-          amount_in_cents: ad.amount_in_cents
+          amount_in_cents: ad.amount_in_cents,
+          transfer_context: ad.transfer_context,
+          zeta_payee_id: ad.zeta_payee_id,
+          priority: ad.priority
         )
       end
     end
@@ -255,7 +258,9 @@ module AutomationInstances
             process_on: Date.today,
             creator: automation.creator,
             source: automation_instance,
-            service: Transfer::ON_DEMAND_SERVICE
+            service: Transfer::ON_DEMAND_SERVICE,
+            context: d.transfer_context,
+            zeta_payee_id: d.zeta_payee_id
           )
         unless xfer.persisted?
           d.update(error_message: xfer.errors.full_messages.join(', '))

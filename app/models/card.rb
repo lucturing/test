@@ -15,6 +15,7 @@
 #  modality                  :string           default("physical"), not null
 #  name                      :string
 #  pin_is_set                :boolean          default(FALSE), not null
+#  position                  :integer
 #  replacement_requested_at  :datetime
 #  shipped_on                :date
 #  status                    :string           default("unactivated"), not null
@@ -46,6 +47,10 @@
 #
 
 class Card < ApplicationRecord
+  # Weekly virtual card creation limits for non-paying & paying users
+  VIRTUAL_ISSUANCE_LIMIT = ENV.fetch('VIRTUAL_ISSUANCE_LIMIT', 1).to_i
+  VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT =
+    ENV.fetch('VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT', 10).to_i
   VIRTUAL_COLORS = [
     { primary: 'B0E6F2', secondary: '6EDAF2' },
     { primary: 'F1E08A', secondary: 'F2D022' },
@@ -87,6 +92,7 @@ class Card < ApplicationRecord
   has_many :traces, as: :source
   has_many :limit_restrictions, as: :limited_object
   has_many :trans
+  has_many :digital_wallet_tokens
   has_one :card_issue_record
 
   delegate :vault_client, to: :account
@@ -117,6 +123,8 @@ class Card < ApplicationRecord
 
   scope :virtual, -> { where(modality: CardProduct::VIRTUAL_KEY) }
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
+
+  scope :issued_in_last_week, -> { where(created_at: 1.week.ago..Time.current) }
 
   after_commit :instrument_update
   after_create :activate, if: :virtual?

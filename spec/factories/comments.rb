@@ -37,7 +37,7 @@
 
 FactoryBot.define do
   factory :comment do
-    body { 'MyString' }
+    body { '' }
     creator { create(:user) }
     conversation { create(:conversation) }
   end

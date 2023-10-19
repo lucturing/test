@@ -78,7 +78,11 @@ module Types
     end
     def cards(include_canceled: false)
       if @object.user_ids.include?(current_user.id)
-        include_canceled ? @object.cards : @object.cards.not_canceled
+        if include_canceled
+          @object.cards.where(user: current_user)
+        else
+          @object.cards.not_canceled.where(user: current_user)
+        end
       else
         Card.none
       end
@@ -193,8 +197,9 @@ module Types
 
     field :virtual_card_issuances_left, Integer, null: true
     def virtual_card_issuances_left
-      Cards::IssuanceChecker::CARD_MAX -
-        @object.cards.where(user: current_user).virtual.count
+      return nil if current_user.blank?
+
+      current_user.virtual_card_issuances_remaining(account: @object)
     end
 
     field :zeta_pay_eligible, Boolean, null: true
@@ -215,5 +220,8 @@ module Types
           Types::CardProductType,
           null: true,
           description: 'The default virtual card product for this account'
+    def default_virtual_card_product
+      @object.default_virtual_card_product(user: current_user)
+    end
   end
 end

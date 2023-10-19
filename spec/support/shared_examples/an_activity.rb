@@ -45,6 +45,7 @@ RSpec.shared_examples 'an activity that creates a push notification' do
   let(:priority) { nil }
   let(:meta) { nil }
   let(:event_name) { described_class::EVENT }
+  let(:deliver_now) { nil }
 
   it 'creates a push notification to the user' do
     allow(Alert).to receive(:create).and_return alert
@@ -57,7 +58,8 @@ RSpec.shared_examples 'an activity that creates a push notification' do
         event: event_name,
         meta: meta,
         no_rollup: no_rollup,
-        priority: priority
+        priority: priority,
+        deliver_now: deliver_now
       }.compact
     ).and_return creator
     subject.process

@@ -280,10 +280,7 @@ RSpec.describe Account, type: :model do
     let(:partner) { account.users.last }
     let!(:card_product) { create(:card_product, default: true) }
 
-    before do
-      partner.destroy
-      account.bank.update(physical_cards: true, virtual_cards: true)
-    end
+    before { account.bank.update(physical_cards: true, virtual_cards: true) }
 
     it 'issues the cards' do
       expect(Accounts::IssueCards).to receive(:new)

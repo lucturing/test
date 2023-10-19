@@ -6,7 +6,7 @@ module RecurringDeposits
     end
 
     def list
-      transactions
+      transactions.compact.presence || []
     end
 
     private

@@ -9,6 +9,7 @@
 #  day_two                  :integer
 #  deleted_at               :datetime
 #  deleter_type             :string
+#  disbursement_strategy    :string           default("user_defined"), not null
 #  frequency                :string           not null
 #  name                     :string
 #  source_type              :string
@@ -40,6 +41,14 @@
 #  fk_rails_...  (owner_id => users.id)
 #
 class Automation < ApplicationRecord
+  USER_DEFINED = 'user_defined'.freeze
+  LUNCH_LADY = 'lunchlady'.freeze
+
+  enum disbursement_strategy: {
+         user_defined: USER_DEFINED,
+         lunchlady: LUNCH_LADY
+       }
+
   belongs_to :account
   has_one :team, through: :account
   belongs_to :creator, class_name: 'User'
@@ -79,6 +88,12 @@ class Automation < ApplicationRecord
             numericality: {
               greater_than_or_equal_to: 0
             }
+
+  def self.targeting(target)
+    joins(:automation_rule_disbursements)
+      .where(automation_rule_disbursements: { target: target })
+      .distinct
+  end
 
   def active?
     activated_at? && !deleted?

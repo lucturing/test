@@ -3,11 +3,12 @@ module Mutations
     class AdminCreateReport < BaseMutation
       argument :name, Types::Enum::AdminReportsType, required: true
       argument :date, String, required: true
+      argument :report_params, GraphQL::Types::JSON, required: false
 
       field :ok, Boolean, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(name:, date:)
+      def resolve(name:, date:, report_params: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -22,7 +23,8 @@ module Mutations
           Report.create(
             name: name,
             requester: current_admin,
-            generation_date: Date.parse(date)
+            generation_date: Date.parse(date),
+            params: report_params.presence || {}
           )
 
         if report.persisted?

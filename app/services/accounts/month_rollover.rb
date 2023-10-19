@@ -119,18 +119,12 @@ module Accounts
     def handle_dd_tier
       # this is run in the new month, so assess this month based on last month's
       # data and qualifications
-      vip_manager =
-        Tiers::Vip.new(
-          account: account,
-          affected_month: Time.current.month,
-          affected_year: Time.current.year
-        )
-
+      vip_manager = Tiers::Vip.new(account: account)
       vip_manager.enable_if_qualifies
 
       # was VIP last month but isnt this month, so run disablement
       if vip_manager.previous_snapshot.is_vip? &&
-           !vip_manager.affected_snapshot.is_vip?
+           !vip_manager.current_snapshot.is_vip?
         vip_manager.disable
       end
     end

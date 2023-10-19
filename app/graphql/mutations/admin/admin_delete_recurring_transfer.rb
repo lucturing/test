@@ -21,7 +21,9 @@ module Mutations
         xfer = RecurringTransfer.find_by(id: id)
         AdminLog.create(
           action: 'Mutations::Admin::AdminDeleteRecurringTransfer',
-          params: { id: id },
+          params: {
+            id: id
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
@@ -30,12 +32,14 @@ module Mutations
         unless xfer
           return(
             OpenStruct.new(
-              ok: false, errors: [error_response('id', 'could not be found')]
+              ok: false,
+              errors: [error_response('id', 'could not be found')]
             )
           )
         end
         RecurringTransfers::Destroyer.new(
-          recurring_transfer: xfer, user: xfer.creator
+          recurring_transfer: xfer,
+          user: xfer.creator
         ).process
 
         OpenStruct.new(recurring_transfer: xfer, errors: [])

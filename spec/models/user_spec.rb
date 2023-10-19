@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                            :bigint           not null, primary key
+#  active_card_limit_override    :integer
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  deprecated_features           :text             default([]), is an Array
@@ -122,6 +123,112 @@ RSpec.describe User, type: :model do
 
       it 'is true' do
         expect(user.login_locked?).to be true
+      end
+    end
+  end
+
+  describe '#virtual_card_issuances_remaining' do
+    let!(:account) { create :account, owners: [user] }
+
+    context 'for a non-zeta-plus subscriber' do
+      it 'returns 1 for a user with no virtual cards' do
+        expect(user.virtual_card_issuances_remaining(account: account)).to eq 1
+      end
+
+      it 'returns 0 for a user with an active virtual card on a given account' do
+        create :card,
+               :virtual,
+               status: Card::ACTIVE,
+               account: account,
+               user: user,
+               created_at: 2.weeks.ago
+        expect(user.virtual_card_issuances_remaining(account: account)).to eq 0
+      end
+
+      it 'returns 1 for a user with an active virtual card on a different account' do
+        create :card,
+               :virtual,
+               status: Card::ACTIVE,
+               user: user,
+               created_at: 2.weeks.ago
+        expect(user.virtual_card_issuances_remaining(account: account)).to eq 1
+      end
+
+      it 'returns the right number for a user with a terminated virtual card' do
+        create :card,
+               :virtual,
+               status: Card::TERMINATED,
+               account: account,
+               user: user,
+               created_at: 2.weeks.ago
+        expect(
+          user.virtual_card_issuances_remaining(account: account)
+        ).to eq Card::VIRTUAL_ISSUANCE_LIMIT
+      end
+
+      it 'returns 0 that has reached or exceeded their VC issuance limit' do
+        create_list :card,
+                    Card::VIRTUAL_ISSUANCE_LIMIT,
+                    :virtual,
+                    account: account,
+                    user: user,
+                    status: Card::TERMINATED
+        expect(user.virtual_card_issuances_remaining(account: account)).to eq 0
+      end
+
+      it 'returns 0 for a user that has reached the CARD_MAX' do
+        create_list :card,
+                    User::CARD_MAX,
+                    :virtual,
+                    status: Card::ACTIVE,
+                    user: user,
+                    created_at: 2.weeks.ago
+
+        expect(user.virtual_card_issuances_remaining(account: account)).to eq 0
+      end
+    end
+
+    context 'for a zeta-plus subscriber' do
+      let!(:subscription) do
+        create :subscription,
+               :active,
+               :paid,
+               subscriber: create(:household, teams: [account.team])
+      end
+
+      it 'returns the correct amount for a user with no virtual cards' do
+        expect(user.virtual_card_issuances_remaining(account: account)).to eq(
+          Card::VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT
+        )
+      end
+
+      it 'returns the correct amount for a user with an active virtual card' do
+        create :card, :virtual, status: Card::ACTIVE, user: user
+        expect(user.virtual_card_issuances_remaining(account: account)).to eq(
+          Card::VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT - 1
+        )
+      end
+
+      it 'returns the right number for a user with a terminated virtual card' do
+        create :card,
+               :virtual,
+               status: Card::TERMINATED,
+               user: user,
+               created_at: 2.weeks.ago
+        expect(
+          user.virtual_card_issuances_remaining(account: account)
+        ).to eq Card::VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT
+      end
+
+      it 'returns the right number for a user at the CARD_MAX' do
+        create_list :card,
+                    User::CARD_MAX,
+                    :virtual,
+                    status: Card::ACTIVE,
+                    user: user,
+                    created_at: 2.weeks.ago
+
+        expect(user.virtual_card_issuances_remaining(account: account)).to eq 0
       end
     end
   end

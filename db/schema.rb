@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
+ActiveRecord::Schema[7.0].define(version: 2023_10_16_150810) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -409,6 +409,10 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.datetime "updated_at", null: false
     t.integer "transfer_id"
     t.string "error_message"
+    t.string "transfer_context", default: "transfer", null: false
+    t.integer "zeta_payee_id"
+    t.integer "priority", default: 0
+    t.index ["priority"], name: "index_automation_disbursements_on_priority"
     t.index ["source_type", "source_id", "target_type", "target_id"], name: "unique_automation_disbursements", unique: true
     t.index ["source_type", "source_id"], name: "index_automation_disbursements_on_source_type_and_source_id"
     t.index ["target_type", "target_id"], name: "index_automation_disbursements_on_target_type_and_target_id"
@@ -467,6 +471,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.string "type", default: "Paycheck", null: false
     t.string "source_type"
     t.bigint "source_id"
+    t.string "disbursement_strategy", default: "user_defined", null: false
     t.index ["account_id"], name: "index_automations_on_account_id"
     t.index ["creator_id"], name: "index_automations_on_creator_id"
     t.index ["deleted_at"], name: "index_automations_on_deleted_at"
@@ -776,10 +781,14 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.boolean "pin_present"
     t.string "pan_entry_mode"
     t.boolean "foreign_transaction", default: false, null: false
+    t.string "token_reference_id"
+    t.string "token_requestor_name"
+    t.string "token_requestor_id"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["eligible_fee_type"], name: "index_card_events_on_eligible_fee_type"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
+    t.index ["token_reference_id"], name: "index_card_events_on_token_reference_id"
     t.index ["trace_id"], name: "index_card_events_on_trace_id"
     t.index ["tran_event_id"], name: "index_card_events_on_tran_event_id"
     t.index ["tran_id"], name: "index_card_events_on_tran_id"
@@ -857,6 +866,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.string "expiration"
     t.string "template", default: "standard", null: false
     t.boolean "terminate_after_first_use", default: false, null: false
+    t.integer "position"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
@@ -1292,8 +1302,21 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.string "token_requestor_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "api_response", default: {}, null: false
+    t.string "device_name"
+    t.string "device_type"
+    t.string "device_location"
+    t.string "device_id"
+    t.string "pan_reference_id"
+    t.string "token_reference_id"
+    t.string "token_pan_last4"
+    t.string "network"
+    t.datetime "external_created_at"
+    t.datetime "external_updated_at"
+    t.datetime "card_owner_notified_at"
     t.index ["card_id", "status"], name: "index_digital_wallet_tokens_on_card_id_and_status"
     t.index ["card_id"], name: "index_digital_wallet_tokens_on_card_id"
+    t.index ["external_id"], name: "index_digital_wallet_tokens_on_external_id", unique: true
     t.index ["token_requestor_name"], name: "index_digital_wallet_tokens_on_token_requestor_name"
   end
 
@@ -2671,6 +2694,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.boolean "push_partner_alerts", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "balance_preference", default: "balance", null: false
     t.index ["team_id"], name: "index_team_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_team_memberships_on_user_id"
@@ -2742,6 +2766,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.datetime "updated_at", null: false
     t.datetime "processed_at", precision: nil
     t.datetime "sardine_synced_at", precision: nil
+    t.string "chargeback_type"
     t.index ["account_id"], name: "index_tran_events_on_account_id"
     t.index ["check_id"], name: "index_tran_events_on_check_id"
     t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
@@ -2813,6 +2838,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.integer "recurring_item_stream_id"
     t.boolean "refund", default: false, null: false
     t.string "processed_name"
+    t.string "chargeback_type"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -3044,6 +3070,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_09_14_201355) do
     t.string "identity_id"
     t.string "phone_number"
     t.string "legal_first_name"
+    t.integer "active_card_limit_override"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cached_global_id"], name: "index_users_on_cached_global_id"

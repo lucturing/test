@@ -1,8 +1,8 @@
 class AdminReportMailer < ApplicationMailer
-  def user_csv_report(report:)
+  def report_ready(report:)
     @requester = report.requester
     @url = report.secure_url
-    headers['X-MC-Tags'] = 'user-csv-report'
+    headers['X-MC-Tags'] = 'admin-report-ready'
     mail(
       to: @requester.email,
       cc: report.notify_eng? ? 'engineering@askzeta.com' : nil,

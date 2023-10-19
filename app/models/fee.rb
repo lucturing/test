@@ -27,7 +27,7 @@ class Fee
   FEES = {
     # Service Fees
     card_replacement_fee: 500,
-    check_issue_fee: 300,
+    check_issue_fee: 200,
     premium_taxes_fee: 2000,
     wire_fee: 2000,
     # ATM Fees

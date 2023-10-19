@@ -47,13 +47,25 @@ RSpec.describe AutomationRules::Creator do
           subject
             .automation_rule
             .automation_disbursements
-            .map { |d| [d.target.class.name, d.target.id, d.amount_in_cents] }
+            .map { |d|
+              [
+                d.target.class.name,
+                d.target.id,
+                d.amount_in_cents,
+                d.transfer_context
+              ]
+            }
         ).to match_array(
           [
-            [Goal.name, goal.id, 80_00],
-            [Counterparty.name, cp.id, 40_00],
-            [Account.name, other_account.id, 20_00],
-            [BillReserve.name, bill_reserve.id, 60_00]
+            [Goal.name, goal.id, 80_00, Transfer::DEFAULT_CONTEXT],
+            [Counterparty.name, cp.id, 40_00, Transfer::DEFAULT_CONTEXT],
+            [Account.name, other_account.id, 20_00, Transfer::DEFAULT_CONTEXT],
+            [
+              BillReserve.name,
+              bill_reserve.id,
+              60_00,
+              Transfer::DEFAULT_CONTEXT
+            ]
           ]
         )
       end

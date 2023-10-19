@@ -28,7 +28,7 @@ module Kyc
         COPY
       ADDRESS_COPY = <<~COPY
         1. #{GOVT_ID_COPY}\n
-        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**\n
+        If the address on your ID is not what you applied with, please also include one address verification document from the following list:\n
         1. Bank or credit card statement
         2. Utility bill
         3. Tax return showing your name and current address

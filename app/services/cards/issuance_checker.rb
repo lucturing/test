@@ -1,14 +1,26 @@
 module Cards
   class IssuanceChecker
     REPLACEMENT_THROTTLE_MINUTES = 1
-    CARD_MAX = 75
 
-    attr_reader :user, :account, :card_product, :errors
+    attr_reader :user,
+                :account,
+                :card_product,
+                :template,
+                :skip_subscriber_check,
+                :errors
 
-    def initialize(user:, account:, card_product:)
+    def initialize(
+      user:,
+      account:,
+      card_product:,
+      template: Card.templates[:standard],
+      skip_subscriber_check: false
+    )
       @user = user
       @account = account
       @card_product = card_product
+      @template = template
+      @skip_subscriber_check = skip_subscriber_check
       @errors = []
     end
 
@@ -22,12 +34,24 @@ module Cards
 
       return true if user.team_member?
 
-      if cards.active.count >= CARD_MAX
+      if user.total_card_issuances_remaining < 1
         @errors << {
           account:
-            'You have reacted the maximum number of cards for this account.'
+            'You have reached the maximum number of cards for this account.'
         }
         return
+      end
+
+      # If the user is not a Zeta Plus subscriber, they can only issue standard
+      # cards (unless this check is overridden by Eng or Admin)
+      unless skip_subscriber_check
+        if template != Card.templates[:standard] && !user.zeta_plus_subscriber?
+          @errors << {
+            account:
+              'You must be a Zeta Plus subscriber to issue a non-standard card.'
+          }
+          return false
+        end
       end
 
       if card_product.physical?
@@ -40,16 +64,9 @@ module Cards
           }
           return false
         end
-      else
-        if cards.not_canceled.virtual.empty?
-          return true
-        else
-          @errors << {
-            account: 'You already have an active virtual card for this account.'
-          }
-          return false
-        end
       end
+
+      true
     end
 
     def should_throttle?

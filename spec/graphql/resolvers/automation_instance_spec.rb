@@ -5,6 +5,10 @@ describe Resolvers::AutomationInstance do
   let(:user) { create :user }
   let!(:account) { create :account, owners: [user] }
   let(:other_account) { create :account, owners: [user, create(:user)] }
+  let!(:zeta_pay_account) do
+    create :account, :zeta_pay_eligible, owners: [user]
+  end
+  let!(:tag) { create :zeta_tag, user: user, name: 'lol' }
   let!(:automation) do
     create :automation,
            account: account,
@@ -25,6 +29,12 @@ describe Resolvers::AutomationInstance do
       pr.automation_disbursements.create(
         target: other_account,
         amount_in_cents: 100_00
+      )
+      pr.automation_disbursements.create(
+        target: zeta_pay_account,
+        amount_in_cents: 100_00,
+        transfer_context: 'zeta_pay',
+        zeta_payee_id: user.id
       )
     end
   end
@@ -71,6 +81,7 @@ describe Resolvers::AutomationInstance do
           }
           results {
             amountInCents
+            name
             toId
             toType
             transfer {
@@ -105,7 +116,7 @@ describe Resolvers::AutomationInstance do
         eq(
           {
             'id' => automation_instance.id.to_s,
-            'amountInCents' => 100_00,
+            'amountInCents' => 200_00,
             'manuallyProcessed' => false,
             'paycheckId' => automation.id.to_s,
             'paycheckRuleId' => automation_rule.id.to_s,
@@ -117,6 +128,12 @@ describe Resolvers::AutomationInstance do
               {
                 'amountInCents' => 100_00,
                 'toId' => other_account.id.to_s,
+                'toType' => 'Account',
+                'transfer' => nil
+              },
+              {
+                'amountInCents' => 100_00,
+                'toId' => zeta_pay_account.id.to_s,
                 'toType' => 'Account',
                 'transfer' => nil
               }
@@ -146,7 +163,7 @@ describe Resolvers::AutomationInstance do
           eq(
             {
               'id' => automation_instance.id.to_s,
-              'amountInCents' => 100_00,
+              'amountInCents' => 200_00,
               'manuallyProcessed' => false,
               'paycheckId' => automation.id.to_s,
               'paycheckRuleId' => automation_rule.id.to_s,
@@ -160,15 +177,33 @@ describe Resolvers::AutomationInstance do
                   'toId' => other_account.id.to_s,
                   'toType' => 'Account',
                   'transfer' => nil
+                },
+                {
+                  'amountInCents' => 100_00,
+                  'toId' => zeta_pay_account.id.to_s,
+                  'toType' => 'Account',
+                  'transfer' => nil
                 }
               ],
               'results' => [
                 {
                   'amountInCents' => 10_000,
+                  'name' =>
+                    "#{other_account.owner_first_names.possessive} Zeta account",
                   'toId' => other_account.id.to_s,
                   'toType' => 'Account',
                   'transfer' => {
-                    'id' => Transfer.last.id.to_s,
+                    'id' => Transfer.where(to: other_account).last.id.to_s,
+                    'status' => 'hold'
+                  }
+                },
+                {
+                  'amountInCents' => 10_000,
+                  'name' => "$#{tag.name}",
+                  'toId' => zeta_pay_account.id.to_s,
+                  'toType' => 'Account',
+                  'transfer' => {
+                    'id' => Transfer.where(to: zeta_pay_account).last.id.to_s,
                     'status' => 'hold'
                   }
                 }

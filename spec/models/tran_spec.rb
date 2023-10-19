@@ -8,6 +8,7 @@
 #  archived_at                  :datetime
 #  archived_reason              :string
 #  bank_timestamp               :datetime
+#  chargeback_type              :string
 #  check_number                 :string
 #  clearance_processed_at       :datetime
 #  code                         :string           default("other")

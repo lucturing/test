@@ -8,6 +8,7 @@
 #  archived_at                  :datetime
 #  archived_reason              :string
 #  bank_timestamp               :datetime
+#  chargeback_type              :string
 #  check_number                 :string
 #  clearance_processed_at       :datetime
 #  code                         :string           default("other")
@@ -172,6 +173,12 @@ FactoryBot.define do
           )
         ]
       end
+    end
+
+    trait :refund do
+      name { "#{Faker::Company.name} REFUND" }
+      amount_in_cents { rand(150..100_000) * -1 }
+      refund { true }
     end
 
     trait :push_to_card do

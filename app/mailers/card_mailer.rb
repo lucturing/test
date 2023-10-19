@@ -10,12 +10,7 @@ class CardMailer < ApplicationMailer
         'Your Zeta Card is on its way!'
       end
     headers['X-MC-Tags'] = 'card-use-reminder'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'CardMailer',
-      mailer: 'card_sent'
-    )
+    log_email(__callee__)
 
     mail(
       to: user.email,
@@ -27,17 +22,30 @@ class CardMailer < ApplicationMailer
   def sent_reminder(user:)
     @user = user
     headers['X-MC-Tags'] = 'card-sent-reminder'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'CardMailer',
-      mailer: 'sent_reminder'
-    )
+    log_email(__callee__)
 
     mail(
       to: user.email,
-      from: 'Zeta Concierge <vip@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your Zeta card should be there soon'
+    )
+  end
+
+  def added_to_wallet(user:, digital_wallet_token:)
+    @user = user
+    @digital_wallet_token = digital_wallet_token
+    @card = digital_wallet_token.card
+    @account = @card.account
+    @cta_url = cards_url(@card)
+
+    headers['X-MC-Tags'] = 'card-added-to-wallet'
+    log_email(__callee__)
+
+    mail(
+      subject:
+        "Your #{@account.joint? ? 'Joint' : 'Personal'} Zeta card has been added to a new digital wallet",
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>'
     )
   end
 end

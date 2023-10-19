@@ -25,7 +25,24 @@ module Mutations
     argument :limit_amount_in_cents,
              Integer,
              required: false,
-             description: 'The user-provided amount limit to apply to the card'
+             description:
+               'The user-provided daily amount limit to apply to the card'
+    argument :reset_daily_limit,
+             Boolean,
+             required: false,
+             description:
+               'If we should reset the daily card 
+    limit back to system settings'
+    argument :reset_monthly_limit,
+             Boolean,
+             required: false,
+             description:
+               'If we should reset the monthly card limit back to system settings'
+    argument :monthly_limit_amount_in_cents,
+             Integer,
+             required: false,
+             description:
+               'The user-provided monthly amount limit to apply to the card'
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -37,7 +54,10 @@ module Mutations
       reason: nil,
       pin: nil,
       issue_new_card: true,
-      limit_amount_in_cents: nil
+      limit_amount_in_cents: nil,
+      monthly_limit_amount_in_cents: nil,
+      reset_daily_limit: false,
+      reset_monthly_limit: false
     )
       unless current_user
         return(
@@ -59,32 +79,50 @@ module Mutations
         )
       end
 
-      if limit_amount_in_cents && limit_amount_in_cents < 0
-        return(
-          OpenStruct.new(
-            card: nil,
-            errors: [
-              error_response(
-                'limit_amount_in_cents',
-                'Must be a positive number'
-              )
-            ]
-          )
+      if reset_daily_limit
+        editor = Cards::UserLimitEditor.new(card: card)
+        editor.reset(period: LimitRestriction::PERIOD_DAY)
+      elsif limit_amount_in_cents != nil
+        limit_editor = Cards::UserLimitEditor.new(card: card)
+        limit_editor.update(
+          period: LimitRestriction::PERIOD_DAY,
+          amount_in_cents: limit_amount_in_cents
         )
+
+        if limit_editor.errors.present?
+          return(
+            OpenStruct.new(
+              card: nil,
+              errors:
+                limit_editor.errors.map do |e|
+                  error_response(e.keys.first, e.values.first)
+                end
+            )
+          )
+        end
       end
 
-      if limit_amount_in_cents && !current_user.team_member?
-        return(
-          OpenStruct.new(
-            card: nil,
-            errors: [
-              error_response(
-                'limit_amount_in_cents',
-                "Sorry, you can't edit your card limits at this time."
-              )
-            ]
-          )
+      if reset_monthly_limit
+        editor = Cards::UserLimitEditor.new(card: card)
+        editor.reset(period: LimitRestriction::PERIOD_MONTH)
+      elsif monthly_limit_amount_in_cents != nil
+        limit_editor = Cards::UserLimitEditor.new(card: card)
+        limit_editor.update(
+          period: LimitRestriction::PERIOD_MONTH,
+          amount_in_cents: monthly_limit_amount_in_cents
         )
+
+        if limit_editor.errors.present?
+          return(
+            OpenStruct.new(
+              card: nil,
+              errors:
+                limit_editor.errors.map do |e|
+                  error_response(e.keys.first, e.values.first)
+                end
+            )
+          )
+        end
       end
 
       if status && !status.in?(::Card::USER_EDITABLE_STATUS_CODES)
@@ -183,6 +221,16 @@ module Mutations
       end
 
       OpenStruct.new(card: card.reload, errors: [])
+    end
+
+    def can_edit_limits?
+      # Flag to enable/disable card limit editing for Zeta+ subscribers (otherwise only
+      # internal team members can edit limits)
+      if ENV.fetch('ENABLE_CARD_LIMIT_EDIT', 'false') == 'true'
+        current_user.zeta_plus_subscriber?
+      else
+        current_user.team_member?
+      end
     end
   end
 end

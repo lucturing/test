@@ -38,6 +38,21 @@ FactoryBot.define do
       status { 'active' }
     end
 
+    trait :paid do
+      free_trial_ends_on { 1.day.ago }
+      first_billing_date { 1.day.ago }
+      after(:create) do |s|
+        [
+          create(
+            :subscription_invoice,
+            :paid,
+            account: s.billing_account,
+            subscription: s
+          )
+        ]
+      end
+    end
+
     after(:build) do |s|
       s.subscriber = s.billing_account.team&.household unless s.subscriber
     end

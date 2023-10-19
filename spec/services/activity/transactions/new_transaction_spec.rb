@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transactions::NewTransaction do
   let!(:team) do
@@ -44,32 +45,13 @@ RSpec.describe Activity::Transactions::NewTransaction do
   end
 
   describe '#process' do
-    it 'creates a push notification to the user' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user,
-          title: '',
-          body: '',
-          event: ''
-        )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
-        title: subject.title,
-        body: subject.body,
-        event: Activity::Transactions::NewTransaction::EVENT,
-        no_rollup: true,
-        priority: 'high',
-        deliver_now: true,
-        meta: {
-          'id' => transaction.id,
-          'account_id' => account.id,
-          'owner' => 'me',
-          :grouping => 'transaction',
-          :team_id => account.team.id
-        }
-      ).and_return creator
-      subject.process
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { 'Bojangles' }
+      let(:body) { '- $1.23' }
+      let(:meta) { event.meta.merge(grouping: 'transaction', team_id: team.id) }
+      let(:deliver_now) { true }
+      let(:no_rollup) { true }
+      let(:priority) { 'high' }
     end
   end
 
@@ -145,8 +127,23 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
       it 'returns the correct body' do
         expect(subject.body).to eq <<~EOF.chomp
-          #{card.user.first_name} got refunded $1.00 to Team booyah
+          #{card.user.first_name} got refunded $1.00
         EOF
+      end
+
+      context 'the user has multiple teams' do
+        let(:team2) do
+          create(:team).tap do |t|
+            t.team_memberships.update_all(push_new_charges: true)
+          end
+        end
+        let!(:team_membership) { team2.team_memberships.create(user: user) }
+
+        it 'returns the correct body' do
+          expect(subject.body).to eq <<~EOF.chomp
+            #{card.user.first_name} got refunded $1.00 to Team booyah
+          EOF
+        end
       end
 
       context 'for a personal account' do
@@ -159,9 +156,32 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
         it 'returns the correct body' do
           expect(subject.body).to eq <<~EOF.chomp
-            You got refunded $1.00 to your personal account
+            You got refunded $1.00
           EOF
         end
+
+        context 'the user has multiple teams' do
+          let(:team2) do
+            create(:team).tap do |t|
+              t.team_memberships.update_all(push_new_charges: true)
+            end
+          end
+          let!(:team_membership) { team2.team_memberships.create(user: user) }
+
+          it 'returns the correct body' do
+            expect(subject.body).to eq <<~EOF.chomp
+              You got refunded $1.00 to your personal account
+            EOF
+          end
+        end
+      end
+
+      it 'sends an email to all account owners' do
+        expect(TransactionMailer).to receive(:refund)
+          .with(user: user, transaction: transaction)
+          .and_return(double(deliver_later: true))
+
+        subject.process
       end
     end
 
@@ -179,8 +199,23 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
       it 'returns the correct body' do
         expect(subject.body).to eq <<~EOF.chomp
-          #{card.user.first_name} deposited $1.00 to Team booyah
+          #{card.user.first_name} deposited $1.00
         EOF
+      end
+
+      context 'the user has multiple teams' do
+        let(:team2) do
+          create(:team).tap do |t|
+            t.team_memberships.update_all(push_new_charges: true)
+          end
+        end
+        let!(:team_membership) { team2.team_memberships.create(user: user) }
+
+        it 'returns the correct body' do
+          expect(subject.body).to eq <<~EOF.chomp
+            #{card.user.first_name} deposited $1.00 to Team booyah
+          EOF
+        end
       end
 
       context 'for a personal account' do
@@ -193,8 +228,23 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
         it 'returns the correct body' do
           expect(subject.body).to eq <<~EOF.chomp
-            You deposited $1.00 to your personal account
+            You deposited $1.00
           EOF
+        end
+
+        context 'the user has multiple teams' do
+          let(:team2) do
+            create(:team).tap do |t|
+              t.team_memberships.update_all(push_new_charges: true)
+            end
+          end
+          let!(:team_membership) { team2.team_memberships.create(user: user) }
+
+          it 'returns the correct body' do
+            expect(subject.body).to eq <<~EOF.chomp
+              You deposited $1.00 to your personal account
+            EOF
+          end
         end
       end
     end
@@ -213,8 +263,23 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
       it 'returns the correct body' do
         expect(subject.body).to eq <<~EOF.chomp
-          #{card.user.first_name} spent $1.00 from Team booyah
+          #{card.user.first_name} spent $1.00
         EOF
+      end
+
+      context 'the user has multiple teams' do
+        let(:team2) do
+          create(:team).tap do |t|
+            t.team_memberships.update_all(push_new_charges: true)
+          end
+        end
+        let!(:team_membership) { team2.team_memberships.create(user: user) }
+
+        it 'returns the correct body' do
+          expect(subject.body).to eq <<~EOF.chomp
+            #{card.user.first_name} spent $1.00 from Team booyah
+          EOF
+        end
       end
 
       context 'for a personal account' do
@@ -227,8 +292,23 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
         it 'returns the correct body' do
           expect(subject.body).to eq <<~EOF.chomp
-            You spent $1.00 from your personal account
+            You spent $1.00
           EOF
+        end
+
+        context 'the user has multiple teams' do
+          let(:team2) do
+            create(:team).tap do |t|
+              t.team_memberships.update_all(push_new_charges: true)
+            end
+          end
+          let!(:team_membership) { team2.team_memberships.create(user: user) }
+
+          it 'returns the correct body' do
+            expect(subject.body).to eq <<~EOF.chomp
+              You spent $1.00 from your personal account
+            EOF
+          end
         end
       end
     end

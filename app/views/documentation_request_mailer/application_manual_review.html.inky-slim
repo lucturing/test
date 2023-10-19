@@ -1,31 +1,27 @@
 container
   row
     columns
-      p Hi #{@user.first_name},
-      br
-      br
+      = render partial: 'mailer_shared/transactional_header',
+        locals: { image_path: 'transactionalv2/statementv2.png',
+        title: 'We need more information' }
       p 
-        | Looks like we need a little more documentation from 
-        | you before we can open your Zeta#{@account_type} Account. 
-        | Can you please send us the documents below for us to 
-        | review? To protect your information, please DO NOT 
-        | email us these documents! Instead, use 
-        a<>[href="#{@doc_req.file_request_link}"] this secure link 
-        | to upload your documents. That way, we can all rest 
-        | assured that your information is safe and sound.
-      br
-      b Please send all of the below documents:
- 
-      == @doc_req.rendered_docs
-
+        | #{@user.first_name}, looks like we need a little more documentation 
+        | from you before we can open your Zeta #{@account_type} Account. 
+        | Please send us the documents below for us to review so we can complete 
+        | your application. To protect your information, please DO NOT email us 
+        | these documents. Instead, use 
+        = link_to 'this secure link', @doc_req.file_request_link
+        |  to upload your documents so that your information is safe.
+      p
+        b Please include all of the documents below:
+        == @doc_req.rendered_docs
       p Feel free to reply to this message if you need any help.
 
-      spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @doc_req.file_request_link, text: "Upload documentation"}
-      spacer{size="16"}
-      p
-       ' Thank you,
-       br
-       ' Zeta Concierge
-      
+      = render partial: 'mailer_shared/transactional_cta', 
+        locals: { url: @doc_req.file_request_link, 
+        text: "Upload documentation" }
+      = render partial: 'mailer_shared/concierge_signoff'
 
+      p 
+        b Please do not reply to this email with your personal information
+      

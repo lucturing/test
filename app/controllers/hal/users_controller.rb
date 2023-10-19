@@ -1,6 +1,8 @@
 class Hal::UsersController < Hal::BaseController
-  before_action :require_phone_number, except: :validate_ssn
-  before_action :require_current_user, except: :validate_ssn
+  before_action :require_phone_number,
+                except: %i[validate_ssn voicemail_received]
+  before_action :require_current_user,
+                except: %i[validate_ssn voicemail_received]
 
   def first_name
     render status: 200, json: { first_name: current_user.first_name }
@@ -75,5 +77,49 @@ class Hal::UsersController < Hal::BaseController
     has_miser = current_user.accounts.miser.not_closed.present?
 
     render status: 200, json: { has_miser: has_miser }
+  end
+
+  def voicemail_received
+    server_env = ENV.fetch('SERVER_ENV', 'development')
+    title = 'New voicemail received'
+    data = params.to_unsafe_h
+    recording_url = data['RecordingUrl']
+    recorded_at =
+      data['RecordingStartTime'] ? Time.parse(data['RecordingStartTime']) : nil
+    duration = data['RecordingDuration']
+
+    WebhookRecord.create(source: 'twilio.voicemail_received', params: data)
+
+    SlackNotifier.send(
+      title,
+      blocks: [
+        { type: 'header', text: { type: 'plain_text', text: title } },
+        {
+          type: 'section',
+          text: {
+            type: 'mrkdwn',
+            text: "<#{recording_url}|🎧: Recording (#{duration}s)>"
+          }
+        },
+        {
+          type: 'context',
+          elements: [
+            {
+              type: 'plain_text',
+              text:
+                "Recorded at: #{recorded_at.in_time_zone('America/New_York').strftime('%b %d %Y at %H:%M %Z')}"
+            }
+          ]
+        }
+      ],
+      eng: server_env != 'production'
+    )
+
+    if server_env == 'production'
+      Canary::Escalations::Cx.notify(summary: title, data: data)
+    else
+      Canary::Escalations::Sre.notify(title, data: data)
+    end
+    render status: 200, json: { ok: true }
   end
 end

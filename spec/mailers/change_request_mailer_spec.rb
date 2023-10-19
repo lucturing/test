@@ -17,12 +17,11 @@ RSpec.describe ChangeRequestMailer, type: :mailer do
       paragraphs = body.search('#body-content p').to_a.join("\n")
 
       expect(body).to contain_link(
-        { path: '/update_address', title: 'Profile settings' }
+        { path: '/update_address', title: 'Upload Documentation' }
       )
 
       expect(paragraphs).to eq <<~BODY.chomp
-        Hi #{user.first_name},
-        For us to update your address, we will need to verify it. You can upload the documentation needed from your profile settings in the Zeta app. If you have any questions, feel free to message your Concierge in the app.
+        #{user.first_name}, for us to update your address, we will need to verify it. You can upload the documentation needed from Profile Settings in the Zeta app. If you have any questions, feel free to message your Concierge in the app.
         Cheers,Your Zeta Concierge
       BODY
     end
@@ -80,24 +79,11 @@ RSpec.describe ChangeRequestMailer, type: :mailer do
       paragraphs = body.search('#body-content p').to_a.join("\n")
 
       expect(paragraphs).to eq <<~BODY.chomp
-        Hi #{user.first_name},
-        You have successfully submitted a request to update your legal and mailing addresses. Here's additional information on the request:
-        Previous legal address:
-        New legal address:
-        #{legal_address.street_line_1}#{legal_address.street_line_2}
-        #{legal_address.city} #{legal_address.state}
-        #{legal_address.postal_code}
-        #{new_address.street_line_1}#{new_address.street_line_2}
-        #{new_address.city} #{new_address.state}
-        #{new_address.postal_code}
-        Previous mailing address:
-        New mailing address:
-        #{mailing_address.street_line_1}#{mailing_address.street_line_2}
-        #{mailing_address.city} #{mailing_address.state}
-        #{mailing_address.postal_code}
-        #{new_address.street_line_1}#{new_address.street_line_2}
-        #{new_address.city} #{new_address.state}
-        #{new_address.postal_code}
+        #{user.first_name}, you have successfully submitted a request to update your legal and mailing addresses. Here's additional information on the request:
+        Previous legal address:#{legal_address.street_line_1}#{legal_address.street_line_2}#{legal_address.city} #{legal_address.state}#{legal_address.postal_code}
+        New legal address:#{new_address.street_line_1}#{new_address.street_line_2}#{new_address.city} #{new_address.state}#{new_address.postal_code}
+        Previous mailing address:#{mailing_address.street_line_1}#{mailing_address.street_line_2}#{mailing_address.city} #{mailing_address.state}#{mailing_address.postal_code}
+        New mailing address:#{new_address.street_line_1}#{new_address.street_line_2}#{new_address.city} #{new_address.state}#{new_address.postal_code}
         We'll review your documentation and process the update within 1 business day. If you have any questions, or did not request this change, please contact your Concierge within the Zeta app immediately.
         Cheers,Your Zeta Concierge
       BODY

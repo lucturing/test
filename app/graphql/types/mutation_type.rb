@@ -54,6 +54,7 @@ class Types::MutationType < Types::BaseObject
 
   # End Automation
 
+  field :create_physical_card, mutation: Mutations::CreatePhysicalCard
   field :create_prediction_feedback,
         mutation: Mutations::CreatePredictionFeedback
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
@@ -87,6 +88,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_bill_counterparty, mutation: Mutations::EditBillCounterparty
   field :edit_bill_info, mutation: Mutations::EditBillInfo
   field :edit_card, mutation: Mutations::EditCard
+  field :edit_card_positions, mutation: Mutations::EditCardPositions
   field :edit_category, mutation: Mutations::EditCategory
   field :edit_category_tracking, mutation: Mutations::EditCategoryTracking
   field :edit_counterparty, mutation: Mutations::EditCounterparty
@@ -221,6 +223,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer
+  field :admin_edit_user_card_maximum,
+        mutation: Mutations::Admin::EditUserCardMaximum
   field :admin_edit_user_profile, mutation: Mutations::Admin::EditUserProfile
   field :admin_edit_team, mutation: Mutations::Admin::AdminEditTeam
   field :admin_edit_referral_log, mutation: Mutations::Admin::EditReferralLog

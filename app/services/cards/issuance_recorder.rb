@@ -10,7 +10,8 @@ module Cards
                 :override_active_check,
                 :replaces_card_id,
                 :fee_code,
-                :fee_override_reason
+                :fee_override_reason,
+                :template
 
     def initialize(
       user:,
@@ -21,7 +22,8 @@ module Cards
       override_active_check: false,
       replaces_card_id: nil,
       fee_code: nil,
-      fee_override_reason: nil
+      fee_override_reason: nil,
+      template: Card.templates[:standard]
     )
       @user = user
       @account = account
@@ -32,6 +34,7 @@ module Cards
       @replaces_card_id = replaces_card_id
       @fee_code = fee_code
       @fee_override_reason = fee_override_reason
+      @template = template
       @errors = []
     end
 
@@ -91,7 +94,7 @@ module Cards
       if card_product.physical?
         unless override_active_check
           unless validator.allowed?
-            @errors << { user: 'Already has an active card for this account' }
+            @errors << validator.errors.first
             return false
           end
         end
@@ -131,7 +134,8 @@ module Cards
           card_product: card_product,
           replaces_card_id: replaces_card_id,
           fee_code: fee_code,
-          fee_override_reason: fee_override_reason
+          fee_override_reason: fee_override_reason,
+          template: template
         )
       @card_issue_record.enqueue_issuing unless skip_auto_enqueue
       @card_issue_record

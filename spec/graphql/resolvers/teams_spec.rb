@@ -78,6 +78,15 @@ describe Resolvers::Teams do
              status: 'terminated',
              created_at: 1.day.ago
     end
+    let!(:virtual_card) do
+      create :card,
+             account: fbo_account,
+             user: user,
+             modality: 'virtual',
+             status: 'active',
+             created_at: 6.months.ago
+    end
+
     let(:ctx) { { current_user: user } }
 
     let(:query_string) { <<-GRAPHQL }
@@ -98,8 +107,10 @@ describe Resolvers::Teams do
             physicalCards {
               status
             }
+            virtualCardIssuancesLeft
             cards {
               status
+              modality
             }
           }
           features
@@ -145,9 +156,14 @@ describe Resolvers::Teams do
               { 'status' => 'unactivated' },
               { 'status' => 'active' }
             ],
+            'virtualCardIssuancesLeft' => 0,
             'cards' =>
               match_array(
-                [{ 'status' => 'unactivated' }, { 'status' => 'active' }]
+                [
+                  { 'status' => 'unactivated', 'modality' => 'physical' },
+                  { 'status' => 'active', 'modality' => 'physical' },
+                  { 'status' => 'active', 'modality' => 'virtual' }
+                ]
               )
           }
         ],
@@ -171,6 +187,7 @@ describe Resolvers::Teams do
         'accounts' => [
           {
             'id' => limited_team.accounts.first.id.to_s,
+            'virtualCardIssuancesLeft' => 1,
             'cards' => [],
             'physicalCards' => []
           }
@@ -196,6 +213,7 @@ describe Resolvers::Teams do
         'accounts' => [
           {
             'id' => zetapay_account.id.to_s,
+            'virtualCardIssuancesLeft' => 1,
             'cards' => [],
             'physicalCards' => []
           }
@@ -204,7 +222,9 @@ describe Resolvers::Teams do
         'waitlists' => []
       }
 
-      expect(teams).to match_array([team1, team2, team3])
+      expect(teams.sort_by { |t| t[:id] }).to match(
+        [team1, team2, team3].sort_by { |t| t[:id] }
+      )
     end
 
     context 'includes terminated cards' do
@@ -216,6 +236,7 @@ describe Resolvers::Teams do
               id
               cards(includeCanceled: true) {
                 status
+                modality
               }
             }
           }
@@ -233,9 +254,10 @@ describe Resolvers::Teams do
               'cards' =>
                 match_array(
                   [
-                    { 'status' => 'unactivated' },
-                    { 'status' => 'active' },
-                    { 'status' => 'terminated' }
+                    { 'status' => 'unactivated', 'modality' => 'physical' },
+                    { 'status' => 'active', 'modality' => 'physical' },
+                    { 'status' => 'terminated', 'modality' => 'physical' },
+                    { 'status' => 'active', 'modality' => 'virtual' }
                   ]
                 )
             }

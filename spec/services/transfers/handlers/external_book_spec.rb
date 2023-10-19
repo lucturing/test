@@ -216,7 +216,10 @@ RSpec.describe Transfers::Handlers::ExternalBook do
     end
 
     context 'for a good transfer' do
-      before { update_ownership }
+      before do
+        update_ownership
+        account.update(last_available_balance: 50_000)
+      end
 
       it 'validates the transfer' do
         expect(subject).to receive(:validate_transfer)

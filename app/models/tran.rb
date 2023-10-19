@@ -8,6 +8,7 @@
 #  archived_at                  :datetime
 #  archived_reason              :string
 #  bank_timestamp               :datetime
+#  chargeback_type              :string
 #  check_number                 :string
 #  clearance_processed_at       :datetime
 #  code                         :string           default("other")
@@ -316,7 +317,7 @@ class Tran < ApplicationRecord
 
   def eligible_for_enrichment
     tp_id.present? && transfer_id.nil? && check_deposit_id.nil? &&
-      tp_wire_id.nil? && category_editor_id.nil?
+      tp_wire_id.nil? && category_editor_id.nil? && chargeback_type.nil?
   end
 
   def source_type

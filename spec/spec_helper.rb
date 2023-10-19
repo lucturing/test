@@ -82,8 +82,14 @@ RSpec::Matchers.define :contain_link do |expected|
       end
   end
 
-  failure_message do
-    "expected Nokogiri.HTML instance to contain a link with href ending in '#{expected[:path]}' and title '#{expected[:title]}'."
+  failure_message do |nokogiri_structure|
+    links =
+      nokogiri_structure
+        .search('a')
+        .map do |link|
+          "href: #{link.attributes['href']&.value || 'N/A'}, title: #{link.attributes['title']&.value || 'N/A'}"
+        end
+    "expected Nokogiri.HTML instance to contain a link with href ending in '#{expected[:path]}' and title '#{expected[:title]}'. Found: \n#{links.join("\n")}"
   end
 
   description do
@@ -92,3 +98,12 @@ RSpec::Matchers.define :contain_link do |expected|
 end
 
 RSpec::Matchers.alias_matcher :a_valid_uuid, :be_a_valid_uuid
+
+# helper methods
+def mock_basic_auth(username, password)
+  request.env['HTTP_AUTHORIZATION'] =
+    ActionController::HttpAuthentication::Basic.encode_credentials(
+      username,
+      password
+    )
+end

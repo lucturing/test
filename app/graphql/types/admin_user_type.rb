@@ -6,6 +6,11 @@ module Types
     field :account_applications,
           [Types::AdminAccountApplicationType],
           null: true
+
+    field :active_card_limit_override, Integer, null: true
+    def active_card_limit_override
+      @object.active_card_limit_override || User::CARD_MAX
+    end
     field :person_applications, [Types::AdminPersonApplicationType], null: true
     field :accounts, [Types::AdminAccountType], null: true
     field :active_product_tests, [Types::ProductTestAssignmentType], null: true

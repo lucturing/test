@@ -98,7 +98,7 @@ describe Mutations::CreatePaycheckWithRule do
         'paycheck' => {
           'id' => Paycheck.last.id.to_s,
           'name' => 'Cache Money',
-          'startsOn' => Date.current.iso8601,
+          'startsOn' => Paycheck.last.next_predicted_date.iso8601,
           'amountInCents' => 1000_00,
           'frequency' => 'every_other_week',
           'dayOne' => 1,

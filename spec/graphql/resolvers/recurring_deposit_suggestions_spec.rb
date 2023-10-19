@@ -80,14 +80,7 @@ describe Resolvers::RecurringDepositSuggestions do
       Date.current.change(day: Date.current.day > 15 ? last_day : 15)
     end
     let(:other_txes) { create_list(:tran, 2) }
-    let(:today_tx) do
-      create_list(
-        :tran,
-        1,
-        occurred_at: Date.current,
-        occurred_at: Date.current
-      )
-    end
+    let(:today_tx) { create_list(:tran, 1, occurred_at: Date.current) }
 
     let!(:other_paycheck_item) do
       create :recurring_item_stream,
@@ -165,7 +158,7 @@ describe Resolvers::RecurringDepositSuggestions do
               'lastAmountInCents' => 100_000,
               'lastDate' => last_payday.iso8601,
               'name' => 'Sewer Ratz Payroll',
-              'nextPredictedDate' => 2.weeks.from_now.to_date.iso8601,
+              'nextPredictedDate' => paycheck_item.next_predicted_date.iso8601,
               'dateEditable' => true,
               'sourceType' => 'RecurringItemStream'
             },
@@ -177,7 +170,8 @@ describe Resolvers::RecurringDepositSuggestions do
               'lastAmountInCents' => 100_000,
               'lastDate' => last_payday.iso8601,
               'name' => '2x Turtle Payroll',
-              'nextPredictedDate' => semi_monthly_schema_next_date.iso8601,
+              'nextPredictedDate' =>
+                other_paycheck_item.next_predicted_date.iso8601,
               'dateEditable' => true,
               'sourceType' => 'RecurringItemStream'
             },
@@ -227,7 +221,7 @@ describe Resolvers::RecurringDepositSuggestions do
               'lastAmountInCents' => 100_000,
               'lastDate' => last_payday.iso8601,
               'name' => 'Sewer Ratz Payroll',
-              'nextPredictedDate' => 2.weeks.from_now.to_date.iso8601,
+              'nextPredictedDate' => paycheck_item.next_predicted_date.iso8601,
               'dateEditable' => true,
               'sourceType' => 'RecurringItemStream'
             },
@@ -239,7 +233,8 @@ describe Resolvers::RecurringDepositSuggestions do
               'lastAmountInCents' => 100_000,
               'lastDate' => last_payday.iso8601,
               'name' => '2x Turtle Payroll',
-              'nextPredictedDate' => semi_monthly_schema_next_date.iso8601,
+              'nextPredictedDate' =>
+                other_paycheck_item.next_predicted_date.iso8601,
               'dateEditable' => true,
               'sourceType' => 'RecurringItemStream'
             },

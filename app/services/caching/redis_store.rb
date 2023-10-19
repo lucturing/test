@@ -13,7 +13,8 @@ module Caching
     end
 
     def read
-      get.presence
+      result = get
+      result.is_a?(Redis::Future) ? result.value.presence : result.presence
     end
 
     def delete

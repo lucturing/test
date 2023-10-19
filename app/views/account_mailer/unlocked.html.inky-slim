@@ -1,21 +1,24 @@
 container
-  
-
   row
     columns
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/keyv2.png"}
+      
+      spacer{size="16"}
+      h1 Your account has been unlocked
       spacer{size="16"}
 
       p
-        | Hello,
-
-        spacer{size="16"}
-      p
-        | Thanks so much for helping us gather the information we needed to unlock your account. 
-        | You are now able to access all of Zeta's features once again. Please reach out to your Concierge if you have any questions!
-        br
-        br
-        | Thanks,
-      p
-        | Zeta Concierge
-
+        | #{@user.first_name}, thanks for helping us gather the information 
+        | we needed to unlock your account. You are now able to access all 
+        | of Zeta's features once again.
       
+      p Please reach out to your Concierge if you have any questions.
+
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Open Zeta"}
+      spacer{size="16"}
+
+      p 
+        | Cheers,
+        br
+        | Your Zeta Concierge

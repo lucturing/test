@@ -46,6 +46,7 @@ module Transactions
     def apply_rules
       rules = account.rules.active.order(:updated_at)
       transactions.map do |tx|
+        next if tx.chargeback_type.present?
         rules.map do |rule|
           if Rules::Matcher.new(tx: tx, rule: rule).matches?
             Rules::Applier.new(tx: tx, rule: rule).process
@@ -72,18 +73,11 @@ module Transactions
         end
       end
 
-      # must look at next month so it can assess the current month's dirdeps
       # map in case theres more than one account in the set
       matchers
         .map(&:account)
         .uniq
-        .map do |a|
-          Tiers::Vip.new(
-            account: a,
-            affected_month: 1.month.from_now.month,
-            affected_year: 1.month.from_now.year
-          ).enable_if_qualifies
-        end
+        .map { |a| Tiers::Vip.new(account: a).enable_if_qualifies }
 
       account.sync_recurring_item_streams(
         flow: RecurringItemStreams::Paychecks::FLOW
@@ -94,6 +88,8 @@ module Transactions
       transactions
         .select(&:credit?)
         .map do |deposit|
+          next if AutomationInstance.exists?(tran_id: deposit.id)
+
           AutomationInstances::ProcessingQualifier
             .new(tx: deposit.reload)
             .matching_instances

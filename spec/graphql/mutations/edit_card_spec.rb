@@ -72,16 +72,15 @@ describe Mutations::EditCard do
       context 'when editing limits' do
         context 'for a user without permission' do
           it 'returns an error' do
-            expect(card.user.team_member?).to eq false
             expect(
               subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
             ).to eq OpenStruct.new(
                  card: nil,
                  errors: [
                    {
-                     path: %w[attributes limitAmountInCents],
+                     path: %w[attributes card],
                      message:
-                       "Sorry, you can't edit your card limits at this time."
+                       'Only Zeta+ subscribers are allowed to edit their card limits.'
                    }
                  ]
                )
@@ -89,29 +88,116 @@ describe Mutations::EditCard do
         end
 
         context 'for a user with permission' do
-          before do
-            user.update(email: user.email.split('@').first + '@askzeta.com')
+          let!(:subscription) do
+            create(:subscription, :active, subscriber: card.account.household)
+          end
+          context 'daily limits' do
+            it 'updates the limit amount' do
+              r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+              expect(r.card.id).to eq card.id
+              expect(r.errors).to eq []
+              expect(
+                r.card.limit_restrictions.first.amount_in_cents
+              ).to eq 123_12
+            end
+
+            it 'returns an error if the limit is above the threshold' do
+              card.account.bank.update(standard_day_physical_card_limit: 100_00)
+              r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+              expect(r.card.id).to eq card.id
+              expect(r.errors).to eq(
+                [
+                  {
+                    path: %w[attributes limitAmountInCents],
+                    message: '$123.12 is over the max limit of $100.00'
+                  }
+                ]
+              )
+            end
+
+            it 'resets the limit when provided' do
+              r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
+              expect(
+                r.card.limit_restrictions.first.amount_in_cents
+              ).to eq 123_12
+              expect(
+                r.card.limit_restrictions.first.user_set_limit_at
+              ).to_not eq nil
+
+              r = subject.resolve(id: card.id, reset_daily_limit: true)
+              expect(r.card.id).to eq card.id
+              expect(r.errors).to eq []
+              month_limit =
+                card.reload.limit_restrictions.find_by(
+                  period: LimitRestriction::PERIOD_DAY
+                )
+              expect(month_limit.amount_in_cents).to eq 2500_00
+              expect(month_limit.user_set_limit_at).to eq nil
+            end
           end
 
-          it 'updates the limit amount' do
-            r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-            expect(r.card.id).to eq card.id
-            expect(r.errors).to eq []
-            expect(r.card.limit_restrictions.first.amount_in_cents).to eq 123_12
-          end
+          context 'monthly limits' do
+            context 'and the card has never had a monthly limit' do
+              it 'creates a limit restriction' do
+                expect(
+                  card.limit_restrictions.find_by(
+                    period: LimitRestriction::PERIOD_MONTH
+                  )
+                ).to eq nil
+                r =
+                  subject.resolve(
+                    id: card.id,
+                    monthly_limit_amount_in_cents: 123_12
+                  )
+                expect(r.card.id).to eq card.id
+                expect(r.errors).to eq []
+                month_limit =
+                  card.reload.limit_restrictions.find_by(
+                    period: LimitRestriction::PERIOD_MONTH
+                  )
+                expect(month_limit.amount_in_cents).to eq 123_12
+                expect(month_limit.user_set_limit_at).to_not eq nil
+              end
+            end
 
-          it 'returns an error if the limit is above the threshold' do
-            card.account.bank.update(standard_day_physical_card_limit: 100_00)
-            r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-            expect(r.card.id).to eq card.id
-            expect(r.errors).to eq(
-              [
-                {
-                  path: %w[attributes limitAmountInCents],
-                  message: '$123.12 is over the max limit of $100.00'
-                }
-              ]
-            )
+            context 'and the card has had a previous monthly limit' do
+              before do
+                card.limit_restrictions.create(
+                  period: LimitRestriction::PERIOD_MONTH,
+                  limit_type: card.limit_type,
+                  amount_in_cents: 42_322,
+                  user_set_limit_at: Time.current
+                )
+              end
+
+              it 'updates the limit restriction' do
+                r =
+                  subject.resolve(
+                    id: card.id,
+                    monthly_limit_amount_in_cents: 123_12
+                  )
+                expect(r.card.id).to eq card.id
+                expect(r.errors).to eq []
+                month_limit =
+                  card.reload.limit_restrictions.find_by(
+                    period: LimitRestriction::PERIOD_MONTH
+                  )
+                expect(month_limit.amount_in_cents).to eq 123_12
+                expect(month_limit.user_set_limit_at).to_not eq nil
+              end
+
+              it 'resets the limit when provided' do
+                r = subject.resolve(id: card.id, reset_monthly_limit: true)
+                expect(r.card.id).to eq card.id
+                expect(r.errors).to eq []
+                month_limit =
+                  card.reload.limit_restrictions.find_by(
+                    period: LimitRestriction::PERIOD_MONTH
+                  )
+                expect(month_limit.amount_in_cents).to eq 2500_00 * 31
+                expect(month_limit.user_set_limit_at).to eq nil
+              end
+            end
           end
         end
       end

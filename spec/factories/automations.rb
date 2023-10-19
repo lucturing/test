@@ -9,6 +9,7 @@
 #  day_two                  :integer
 #  deleted_at               :datetime
 #  deleter_type             :string
+#  disbursement_strategy    :string           default("user_defined"), not null
 #  frequency                :string           not null
 #  name                     :string
 #  source_type              :string
@@ -57,8 +58,9 @@ FactoryBot.define do
     trait :with_rules do
       after(:create) do |a, e|
         create(:automation_rule, automation: a).tap do |pr|
-          pr.automation_disbursements.create(e.disbursements)
+          pr.automation_disbursements.create!(e.disbursements)
         end
+        a.reload
       end
     end
 

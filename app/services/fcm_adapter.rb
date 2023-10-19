@@ -169,7 +169,7 @@ class FcmAdapter
         push_rollup_id: rollup&.id
       )
       DeviceToken.find_by(token: token)&.deactivate!
-    elsif response[:status_code] == 503
+    elsif response[:status_code] == 503 || response[:status_code] == 502
       # sometimes FCM raises this with service unavailable. cant do much then.
       return
     elsif response[:status_code] == 500

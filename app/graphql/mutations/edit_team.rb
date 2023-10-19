@@ -4,11 +4,12 @@ module Mutations
 
     argument :id, ID, required: true
     argument :name, String, required: false
+    argument :balance_preference, String, required: false
 
     field :team, Types::TeamType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, name: nil)
+    def resolve(id:, name: nil, balance_preference: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -30,6 +31,12 @@ module Mutations
       end
 
       team.update(name: name) if name.present?
+      if balance_preference.present?
+        team
+          .team_memberships
+          .find_by(user: current_user)
+          .update(balance_preference: balance_preference)
+      end
 
       OpenStruct.new(team: team, errors: [])
     end

@@ -35,6 +35,7 @@ module Types
     field :name, String, null: true
     field :pin_is_set, Boolean, null: true
     field :shipping_status, String, null: true
+    field :template, Types::Enum::CardTemplateType, null: true
     field :arrival_range_start, GraphQL::Types::ISO8601Date, null: true
     def arrival_range_start
       object.estimated_arrival_range.first

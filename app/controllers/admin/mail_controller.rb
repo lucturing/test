@@ -6,12 +6,15 @@ class Admin::MailController < AdminController
 
   def preview
     user =
-      User.find_by_email('demo@askzeta.com') || User.first ||
-        User.new(
-          first_name: 'Kevin',
-          email: 'test@test.com',
-          referral_share_link: 'https://askzeta.com'
-        )
+      OpenStruct.new(
+        User
+          .new(first_name: 'Kevin', email: 'test@test.com')
+          .attributes
+          .merge(
+            referral_share_link:
+              'https://askzeta.com/a/user-referral-link-thats-fake'
+          )
+      )
     obj =
       if params[:t] == 'trial_end_reminder'
         ZetaPlusMailer.trial_end_reminder(
@@ -51,14 +54,10 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'user_tx_download'
         UserReportMailer.user_tx_download(
-          account: OpenStruct.new(team: OpenStruct.new(name: 'bobs')),
+          account: OpenStruct.new(team: OpenStruct.new(name: 'Manimals')),
           report:
             OpenStruct.new(
-              requester:
-                OpenStruct.new(
-                  first_name: 'Bocephus',
-                  email: 'bocephus@askzeta.com'
-                ),
+              requester: user,
               start_date: Time.current.beginning_of_month,
               end_date: Time.current.end_of_month,
               secure_url: 'https://askzeta.com'
@@ -214,30 +213,14 @@ class Admin::MailController < AdminController
           ]
         )
       elsif params[:t] == 'change_req_reminder'
-        ChangeRequestMailer.reminder(
-          request:
-            OpenStruct.new(
-              user:
-                OpenStruct.new(email: 'lol@email.com', first_name: 'Freddecino')
-            )
-        )
+        ChangeRequestMailer.reminder(request: OpenStruct.new(user: user))
       elsif params[:t] == 'change_req_approved'
-        ChangeRequestMailer.approved(
-          request:
-            OpenStruct.new(
-              user:
-                OpenStruct.new(email: 'lol@email.com', first_name: 'Freddecino')
-            )
-        )
+        ChangeRequestMailer.approved(request: OpenStruct.new(user: user))
       elsif params[:t] == 'change_req_submitted'
         ChangeRequestMailer.submitted(
           request:
             OpenStruct.new(
-              user:
-                OpenStruct.new(
-                  email: 'lol@email.com',
-                  first_name: 'Freddecino'
-                ),
+              user: user,
               apply_to: %w[legal mailing],
               change_summary: {
                 'legal' => {
@@ -268,14 +251,14 @@ class Admin::MailController < AdminController
         account = Account.all.sample(1).first
         if params[:userType] == 'partner'
           AccountApplicationMailer.approved(
-            account.users.find_by(user_type: 'partner'),
-            account: account,
+            user,
+            account: Account.new,
             needs_funding: params[:funded] == 'false'
           )
         else
           AccountApplicationMailer.approved(
-            account.users.find_by(user_type: 'primary'),
-            account: account,
+            user,
+            account: Account.new,
             needs_funding: params[:funded] == 'false'
           )
         end
@@ -286,7 +269,21 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'
-        AccountMailer.close_account(user: user, account: Account.first)
+        AccountMailer.close_account(
+          user: user,
+          account:
+            OpenStruct.new(
+              Account
+                .new(
+                  last_available_balance: params[:zero_bal] == 'false' ? 100 : 0
+                )
+                .attributes
+                .merge(
+                  :team => Team.new(name: 'Fakers'),
+                  'joint?' => params[:team] == 'joint'
+                )
+            )
+        )
       elsif params[:t] == 'direct-deposit-form'
         AccountMailer.direct_deposit(
           user: user,
@@ -297,7 +294,10 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'account_unlocked'
         AccountMailer.unlocked(user: user)
       elsif params[:t] == 'overdrawn_reminder'
-        AccountMailer.overdrawn_reminder(user: user, account: Account.first)
+        AccountMailer.overdrawn_reminder(
+          user: user,
+          account: Account.new(team: Team.new(name: 'Boopskis'))
+        )
       elsif params[:t] == 'doc_request'
         DocumentationRequestMailer.application_manual_review(
           user: OpenStruct.new(email: 'test@askzeta.com', first_name: 'boop'),
@@ -335,16 +335,21 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'charge_off'
-        AccountMailer.charge_off(
-          user: User.first,
-          possible_close_date: Date.current
-        )
+        AccountMailer.charge_off(user: user, possible_close_date: Date.current)
       elsif params[:t] == 'interest_rate_change'
-        AccountMailer.interest_rate_change(user: User.first)
+        AccountMailer.interest_rate_change(
+          user: user,
+          new_rate: 1.234,
+          effective_date: Date.current
+        )
       elsif params[:t] == 'june_2022_attestation'
-        AccountMailer.june_2022_attestation(user: User.first)
+        AccountMailer.june_2022_attestation(user: user)
       elsif params[:t] == 'partner_manual_review'
-        DocumentationRequestMailer.partner_manual_review(user: User.first)
+        DocumentationRequestMailer.partner_manual_review(
+          user: user,
+          partner: OpenStruct.new(first_name: 'Courtney'),
+          account_application: AccountApplication.new(account_type: 'joint')
+        )
       elsif params[:t] == 'converted'
         ReferralMailer.converted(
           recipient:
@@ -375,6 +380,28 @@ class Admin::MailController < AdminController
         CardMailer.sent(user: user, account: Account.first)
       elsif params[:t] == 'card_sent_reminder'
         CardMailer.sent_reminder(user: user)
+      elsif params[:t] == 'card_added_to_wallet'
+        CardMailer.added_to_wallet(
+          user:
+            OpenStruct.new(
+              email: 'bork@pork.spork',
+              first_name: 'Bork',
+              timezone: 'America/Los_Angeles'
+            ),
+          digital_wallet_token:
+            DigitalWalletToken.new(
+              card:
+                Card.new(
+                  id: 123,
+                  last_four: '0123',
+                  account: Account.new(account_type: Account::JOINT_TYPE),
+                  modality: 'virtual'
+                ),
+              token_requestor_name: 'android_pay',
+              status: 'active',
+              external_updated_at: 20.minutes.ago
+            )
+        )
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           user:
@@ -391,6 +418,7 @@ class Admin::MailController < AdminController
           fields: %w[password email address phone_number]
         )
       elsif params[:t] == 'two_factor_code'
+        user.two_factor_code = '666999'
         UserMailer.two_factor_code(user: user)
       elsif params[:t] == 'new_admin_digest'
         digest =
@@ -463,6 +491,21 @@ class Admin::MailController < AdminController
               submitted_at: 1.day.ago
             ),
           user: User.new(first_name: 'Admin', email: 'test@askzeta.com')
+        )
+      elsif params[:t] == 'transaction_refunded'
+        TransactionMailer.refund(
+          user: user,
+          transaction:
+            OpenStruct.new(
+              amount_in_cents: 123_45,
+              card:
+                OpenStruct.new(
+                  user: OpenStruct.new(first_name: 'Bob'),
+                  modality: 'virtual'
+                ),
+              occurred_at: Time.current,
+              name: Faker::Company.name
+            )
         )
       elsif params[:t] == 'transfer_digest'
         user = User.kevin
@@ -569,8 +612,31 @@ class Admin::MailController < AdminController
             ),
           admin_preview: true
         )
+      elsif params[:t] == 'payment_reminder'
+        TransferMailer.reminder(
+          user: user,
+          transfers: [
+            Transfer.new(
+              id: 1,
+              amount_in_cents: 12_345,
+              to: Counterparty.new(name: 'Bob the Builder'),
+              from: Account.new(account_type: Account::JOINT_TYPE),
+              memo: 'For the thing',
+              process_on: 1.day.from_now,
+              provider: 'ach'
+            ),
+            Transfer.new(
+              id: 1,
+              amount_in_cents: 12_345,
+              to: Counterparty.new(name: 'Chaos Incarnate'),
+              from: Account.new(account_type: Account::JOINT_TYPE),
+              memo: 'You know what you did',
+              process_on: 1.day.from_now,
+              provider: 'check'
+            )
+          ]
+        )
       elsif params[:t] == 'payment_digest'
-        user = User.kevin
         PaysomeoneMailer.digest(
           digest:
             OpenStruct.new(
@@ -618,8 +684,13 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'scheduled_maintenance'
+        now_est = Time.current.in_time_zone('America/New_York')
+
         MaintenanceMailer.scheduled_maintenance(
-          user: OpenStruct.new(first_name: 'Sam')
+          user: OpenStruct.new(first_name: 'Sam'),
+          date: Date.current,
+          start_time: '8pm',
+          end_time: '10pm EDT'
         )
       else
         OpenStruct.new(body: '')

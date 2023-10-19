@@ -34,7 +34,11 @@ module AutomationRules
       objectified_disbursements.map do |disb|
         automation_rule.automation_disbursements.create(
           target: disb[:to],
-          amount_in_cents: disb[:amount_in_cents]
+          amount_in_cents: disb[:amount_in_cents],
+          transfer_context:
+            disb[:transfer_context] || Transfer::DEFAULT_CONTEXT,
+          zeta_payee_id: disb[:zeta_payee_id],
+          priority: disb[:priority]
         )
       end
 

@@ -67,6 +67,14 @@ module RouteHelper
     to_url "zetapay?id=#{obj.id}"
   end
 
+  def cards_url(obj = nil)
+    if obj
+      to_url "cards?id=#{obj.id}"
+    else
+      to_url 'cards'
+    end
+  end
+
   def to_url(path)
     ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
   end

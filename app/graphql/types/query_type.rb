@@ -154,6 +154,8 @@ class Types::QueryType < Types::BaseObject
         resolver: Resolvers::Admin::CxComplaintFilterCounts
   field :admin_cx_email, resolver: Resolvers::Admin::CxEmail
   field :admin_cx_emails, resolver: Resolvers::Admin::CxEmails
+  field :admin_disbursement_preview,
+        resolver: Resolvers::Admin::DisbursementPreview
   field :admin_email_logs, resolver: Resolvers::Admin::AdminEmailLogs
   field :admin_fake_generator, resolver: Resolvers::Admin::FakeGenerator
   field :admin_features, resolver: Resolvers::Admin::Features
