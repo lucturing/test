@@ -4,8 +4,8 @@ module Vault
       class DataModel < Base
         RESOURCE = '/v2/outgoing/invoke'
 
-        def post(email:, data_model_id:)
-          client.post(user_id: email, resource: "#{RESOURCE}/#{data_model_id}")
+        def post(user:, data_model_id:)
+          client.post(user: user, resource: "#{RESOURCE}/#{data_model_id}")
         end
       end
     end

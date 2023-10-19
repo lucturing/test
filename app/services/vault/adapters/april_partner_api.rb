@@ -81,7 +81,7 @@ module Vault
         Rails
           .cache
           .fetch('april-partner-jwt', expires_in: 20.minutes) do
-            token_response&.data&.token
+            token_response&.data&.partnerAccessToken
           end
       end
 
