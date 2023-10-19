@@ -49,7 +49,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
 
     context 'with no other transfers' do
       context 'with only one automation instance until due date' do
-        # Next run: Nov 15th
+        # Next run: Nov 16th
         #       1 (Oct 20)
         # X 10_00
         # -------
@@ -60,7 +60,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
         let(:bill_month_one) { nil }
         let(:bill_month_two) { nil }
         let(:automation_frequency) { 'monthly' }
-        let(:automation_day_one) { 15 }
+        let(:automation_day_one) { 16 }
         let(:automation_day_two) { nil }
 
         context 'when the bill has no $ in the reserve' do
@@ -78,12 +78,12 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
       end
 
       context 'with multiple bills until next automation run' do
-        # Next run: Nov 15th
-        #       1 (Oct 15)
-        #       2 (Oct 22)
-        #       3 (Oct 29)
-        #       4 (Nov 5)
-        #       5 (Nov 12)
+        # Next run: Nov 16th
+        #       1 (Oct 16)
+        #       2 (Oct 23)
+        #       3 (Oct 30)
+        #       4 (Nov 6)
+        #       5 (Nov 13)
         # X 10_00
         # -------
         #   50_00
@@ -93,7 +93,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
         let(:bill_month_one) { nil }
         let(:bill_month_two) { nil }
         let(:automation_frequency) { 'monthly' }
-        let(:automation_day_one) { 15 }
+        let(:automation_day_one) { 16 }
         let(:automation_day_two) { nil }
         context 'when the bill has no $ in the reserve' do
           it 'returns the amount the bill will need by the next automation' do
@@ -108,7 +108,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           end
         end
 
-        context 'when the bill is all funded' do
+        context 'when the bill is all funded for all payments until the next automation' do
           before { bill.bill_reserve.update(balance_in_cents: 50_00) }
           it 'returns 0' do
             expect(subject.amount_in_cents).to eq(0)
@@ -118,7 +118,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
 
       context 'with multiple automation runs until next due date' do
         #   10_00 (due Dec 1st)
-        # /     2 (Automations on Oct 15th, Nov 15th)
+        # /     2 (Automations on Oct 16th, Nov 16th)
         # -------
         #     500
         let(:bill_frequency) { 'quarterly' }
@@ -127,7 +127,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
         let(:bill_month_one) { 6 }
         let(:bill_month_two) { 12 }
         let(:automation_frequency) { 'monthly' }
-        let(:automation_day_one) { 15 }
+        let(:automation_day_one) { 16 }
         let(:automation_day_two) { nil }
 
         context 'when the bill has no $ in the reserve' do
@@ -153,10 +153,10 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
 
         context 'with other user-defined automations running before due date' do
           #     10_00 (due Dec 1st)
-          #       / 2 (Automations on Oct 15th, Nov 15th)
+          #       / 2 (Automations on Oct 16th, Nov 16th)
           # ---------
           #       500
-          # - 200 / 2
+          # - 200 / 2 (Other automation on Oct 20th, Nov 20th)
           # ---------
           #       400
           let!(:other_automation) do
@@ -185,10 +185,17 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
         end
 
         context 'with other lunchlady automations running before due date' do
-          #     10_00 (due Dec 1st)
-          #       / 4 (Automations on Oct 15th, Oct 20th, Nov 15th, Nov 20th)
-          # ---------
-          #       250
+          # Predicted balance on Dec 1st:
+          #         0_00 (No transfers or fixed-amount automations)
+          # ------------
+          # Obligations:
+          #        10_00 (due Dec 1st)
+          #        -0_00 (predicted balance on Dec 1st)
+          # ------------
+          #        10_00
+          #          / 4 (Automations on Oct 16th, Oct 20th, Nov 16th, Nov 20th)
+          # ------------
+          #         2_50
 
           let!(:other_automation) do
             create(
@@ -216,13 +223,17 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
         end
 
         context 'with incoming transfers running before due date' do
-          #     10_00 (due Dec 1st)
-          #       / 2 (Automations on Oct 15th, Nov 15th)
-          # ---------
-          #      5_00
-          # -    1_00
-          # ---------
-          #      4_00
+          # Predicted balance on Dec 1st:
+          #         1_00 (One-off transfer on Nov 1st)
+          # ------------
+          # Obligations:
+          #        10_00 (due Dec 1st)
+          #        -1_00 (predicted balance on Dec 1st)
+          # ------------
+          #         9_00
+          #          / 2 (Automations on Oct 16th, Nov 16th)
+          # ------------
+          #         4_50
 
           let!(:one_off_transfer) do
             create(
@@ -235,18 +246,24 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           end
 
           it 'returns the amount the bill will need by the next automation' do
-            expect(subject.amount_in_cents).to eq(4_00)
+            expect(subject.amount_in_cents).to eq(4_50)
           end
         end
 
         context 'with recurring incoming transfers running before due date' do
-          #     10_00 (due Dec 1st)
-          #       / 2 (Automations on Oct 15th, Nov 15th)
-          # ---------
-          #      5_00
-          # -    3_50 (Recurring transfer on Oct 18th, Oct 25th, Nov 1st, Nov 8th, Nov 15th, Nov 22nd, Nov 29th)
-          # ---------
-          #      1_50
+          # Predicted balance on Dec 1st:
+          #         0_50
+          #          x 7 (Recurring on Oct 18th, Oct 25th, Nov 1st, Nov 8th, Nov 15th, Nov 22nd, Nov 29th)
+          # ------------
+          #         3_50
+          # Obligations:
+          #        10_00 (due Dec 1st)
+          #        -3_50 (predicted balance on Dec 1st)
+          # ------------
+          #         6_50
+          #          / 2 (Automations on Oct 16th, Nov 16th)
+          # ------------
+          #         3_25
 
           let!(:recurring_transfer) do
             create(
@@ -262,7 +279,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           end
 
           it 'returns the amount the bill will need by the next automation' do
-            expect(subject.amount_in_cents).to eq(1_50)
+            expect(subject.amount_in_cents).to eq(3_25)
           end
         end
       end

@@ -14,20 +14,17 @@ module AutomationInstances
       end
 
       def amount_in_cents
-        balance_amortized =
-          if next_due_date.before?(next_automation_date)
-            predicted_balance_at_next_due_date
-          else
-            predicted_balance_at_next_due_date.div(
-              automations_before_next_due_date
-            )
-          end + incoming_transfer_amount + incoming_recurring_transfer_amount
+        if predicted_balance_at_next_due_date >= obligation_at_next_due_date
+          return 0
+        end
 
-        return 0 if balance_amortized >= obligation_before_next_automation
-        (obligation_before_next_automation - balance_amortized).clamp(
-          0,
-          available_amount
-        )
+        funds_needed =
+          obligation_at_next_due_date - predicted_balance_at_next_due_date
+
+        amortized_funding_amount =
+          funds_needed / automations_before_next_due_date
+
+        (amortized_funding_amount).clamp(0, available_amount).ceil
       end
 
       def incoming_automations
@@ -97,33 +94,76 @@ module AutomationInstances
       end
 
       def predicted_balance_at_next_due_date
-        # Start with Bill Reserve’s current balance
-        bill.bill_reserve.balance_in_cents + incoming_user_automation_amount
+        bill.bill_reserve.balance_in_cents + incoming_user_automation_amount +
+          incoming_transfer_amount + incoming_recurring_transfer_amount
       end
 
-      def obligation_before_next_automation
-        @obligation_before_next_automation ||=
-          if next_due_date.before?(next_automation_date)
-            bill_payments_per_automation =
-              bill
-                .schedule
-                .filter_map do |date|
-                  if bill
-                       .bill_payments
-                       .not_canceled
-                       .find_by(due_date: date)
-                       &.completed?
-                    next
-                  end
-                  next unless Date.parse(date) <= next_due_date
-                end
-                .count
+      def bills_per_automation
+        @bills_per_automation ||=
+          begin
+            bill_count = bill_and_automation_counts.bills_until_next_automation
+            automation_count =
+              bill_and_automation_counts.automations_until_next_bill
 
-            (bill.amount_in_cents * bill_payments_per_automation)
-          elsif next_due_date.after?(next_automation_date) ||
-                next_due_date == next_automation_date
-            (bill.amount_in_cents / automations_before_next_due_date)
+            # If there is one bill and the count is 2, then there are
+            # 2 automations before the next bill is due
+            # 1 * 1/2 = 0.5 bills until next automation
+
+            # If there are 3 bills and the count is 2, then there are
+            # 2 automations before the next set of 3 bills is due
+            # 3 * 1/2 = 1.5 bills until next automation
+
+            # If there are 3 bills and the count is 1, then there is
+            # one automation left before the next set of 3 bills is due
+            # 3 * 1/1 = 3 bills until next automation
+
+            bill_count * (1 / automation_count.to_f)
           end
+      end
+
+      def bill_and_automation_counts
+        @bill_and_automation_counts ||=
+          begin
+            bills_until_next_automation = 0
+            count = 0
+            next_automation_on = nil
+
+            while bills_until_next_automation.zero? && count < 52
+              count += 1
+              next_automation_on =
+                if next_automation_on
+                  automation.schedule_calc.date_after(date: next_automation_on)
+                else
+                  next_automation_date
+                end
+              bills_until_next_automation =
+                bill
+                  .schedule
+                  .filter_map do |date|
+                    if bill
+                         .bill_payments
+                         .not_canceled
+                         .find_by(due_date: date)
+                         &.completed?
+                      next
+                    end
+                    next unless Date.parse(date) <= next_automation_on
+                    date
+                  end
+                  .count
+            end
+
+            OpenStruct.new(
+              bills_until_next_automation: bills_until_next_automation,
+              automations_until_next_bill: count
+            )
+          end
+      end
+
+      def obligation_at_next_due_date
+        @obligation_at_next_due_date ||=
+          bill_and_automation_counts.bills_until_next_automation *
+            bill.amount_in_cents
       end
 
       def next_due_date
@@ -138,19 +178,8 @@ module AutomationInstances
       end
 
       def automations_before_next_due_date
-        @automations_before_next_due_date ||=
-          begin
-            dates =
-              automation.derived_schedule_dates.select do |date|
-                date <= next_due_date
-              end
-
-            if dates.any? { |date| transaction_detection_range.include?(date) }
-              dates.count
-            else
-              dates.count + 1
-            end + incoming_lunchlady_automation_counts.sum
-          end
+        bill_and_automation_counts.automations_until_next_bill +
+          incoming_lunchlady_automation_counts.sum
       end
     end
   end
