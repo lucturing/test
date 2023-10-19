@@ -31,36 +31,19 @@ module Vault
         content_type: 'application/json',
         auth_required: true,
         user:,
-        application_type: 'FILING'
+        application_type: 'FILING',
+        data: { application_type: 'FILING' }
       )
-        r =
-          ::Vault::Responses::April.new(
-            write_connection.post do |req|
-              if auth_required
-                req.headers['Authorization'] = "Bearer #{get_token(user: user)}"
-              end
-              req.url format_url(resource)
-              req.headers['Content-Type'] = content_type
-              req.body = { application_type: application_type }.to_json
+        ::Vault::Responses::April.new(
+          write_connection.post do |req|
+            if auth_required
+              req.headers['Authorization'] = "Bearer #{get_token(user: user)}"
             end
-          )
-        if r.status == 403 || r.status == 443
-          Rails.cache.delete("april-jwt-#{user.id}")
-          r =
-            ::Vault::Responses::April.new(
-              write_connection.post do |req|
-                if auth_required
-                  req.headers['Authorization'] =
-                    "Bearer #{get_token(user: user)}"
-                end
-                req.url format_url(resource)
-                req.headers['Content-Type'] = content_type
-                req.body = { application_type: application_type }.to_json
-              end
-            )
-        else
-          r
-        end
+            req.url format_url(resource)
+            req.headers['Content-Type'] = content_type
+            req.body = data.to_json
+          end
+        )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
         ::Vault::Responses::April.new(
           OpenStruct.new(
