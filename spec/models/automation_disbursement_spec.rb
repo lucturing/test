@@ -2,19 +2,21 @@
 #
 # Table name: automation_disbursements
 #
-#  id               :bigint           not null, primary key
-#  amount_in_cents  :integer
-#  error_message    :string
-#  priority         :integer          default(0)
-#  source_type      :string
-#  target_type      :string
-#  transfer_context :string           default("transfer"), not null
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  source_id        :integer
-#  target_id        :integer
-#  transfer_id      :integer
-#  zeta_payee_id    :integer
+#  id                       :bigint           not null, primary key
+#  amount_in_cents          :integer
+#  error_message            :string
+#  fulfillment_status       :string           default("pending")
+#  priority                 :integer          default(0)
+#  realized_amount_in_cents :integer
+#  source_type              :string
+#  target_type              :string
+#  transfer_context         :string           default("transfer"), not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  source_id                :integer
+#  target_id                :integer
+#  transfer_id              :integer
+#  zeta_payee_id            :integer
 #
 # Indexes
 #
