@@ -113,103 +113,11 @@ module AutomationInstances
       end
     end
 
-    def internal_book_disbursements
-      @internal_book_disbursements ||=
-        automation_disbursements
-          .select { |d| d.target.is_a?(Subaccount) }
-          .map do |d|
-            obj = d.target
-
-            if d.target.active?
-              d
-            else
-              error_message =
-                if d.target.is_a?(Goal)
-                  'Can only transfer to active goals.'
-                elsif d.target.is_a?(BillReserve)
-                  'Can only transfer to active flex bills.'
-                end
-
-              update_disbursement_result(
-                disbursement: d,
-                error_message: error_message
-              )
-              nil
-            end
-          end
-          .compact
-    end
-
-    def external_book_disbursements
-      @external_book_disbursements ||=
-        automation_disbursements
-          .select { |d| d.target_type.in?(%w[Account]) }
-          .map do |d|
-            return nil if d.target_id.to_i == automation.account_id
-            obj = d.target
-
-            if obj
-              unless obj.closed?
-                d
-              else
-                update_disbursement_result(
-                  disbursement: d,
-                  error_message: 'Can only transfer to open accounts.'
-                )
-                nil
-              end
-            else
-              update_disbursement_result(
-                disbursement: d,
-                error_message: 'Could not find an account to transfer to.'
-              )
-              nil
-            end
-          end
-          .compact
-    end
-
-    def ach_disbursements
-      @ach_disbursements ||=
-        automation_disbursements
-          .where(target_type: 'Counterparty')
-          .select do |d|
-            obj = d.target
-
-            if obj
-              if obj.blacklisted?
-                update_disbursement_result(
-                  disbursement: d,
-                  error_message:
-                    'This linked account is not currently eligible for transfers.'
-                )
-
-                nil
-              else
-                d
-              end
-            else
-              update_disbursement_result(
-                disbursement: d,
-                error_message: 'Could not find a linked account to transfer to.'
-              )
-
-              nil
-            end
-          end
-          .compact
-    end
-
     private
 
     def process_disbursements
-      if automation.lunchlady?
-        process_lunchlady_disbursements
-      else
-        process_internal_books
-        process_external_books
-        process_aches
-      end
+      process_lunchlady_disbursements if automation.lunchlady?
+      process_user_defined_disbursements if automation.user_defined?
     end
 
     def process_lunchlady_disbursements
@@ -308,13 +216,27 @@ module AutomationInstances
       end
     end
 
-    def process_internal_books
-      return unless internal_book_disbursements.present?
+    def process_user_defined_disbursements
+      internal_books, other_accounts =
+        AutomationInstances::DisbursementStrategies::UserDefined
+          .new(
+            automation_instance: automation_instance,
+            trigger_tx: automation_instance.tran
+          )
+          .disbursement_amounts
+          .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
+
+      process_internal_books(internal_books)
+      process_other_account_xfers(other_accounts)
+    end
+
+    def process_internal_books(disbursements)
+      return unless disbursements.present?
       xfer =
         Transfer.create(
           from: automation.account,
           to: automation.account,
-          amount_in_cents: internal_book_disbursements.sum(&:amount_in_cents),
+          amount_in_cents: disbursements.sum { |d| d[:recommended_amount] },
           process_on: Date.today,
           creator: automation.creator,
           source: automation_instance,
@@ -322,9 +244,11 @@ module AutomationInstances
           process_now: true
         )
       unless xfer.persisted?
-        internal_book_disbursements.update_all(
-          error_message: xfer.errors.full_messages.join(', ')
-        )
+        disbursements.map do |d|
+          d[:disbursement].update(
+            error_message: xfer.errors.full_messages.join(', ')
+          )
+        end
         @errors << { 'internal_book_transfer' => xfer.errors }
         return false
       end
@@ -332,85 +256,74 @@ module AutomationInstances
       xfer.disbursements.create(
         creator: automation.creator,
         effects:
-          internal_book_disbursements.map do |d|
+          disbursements.map do |d|
+            d[:disbursement].update(
+              fulfillment_status: d[:fulfillment_status],
+              transfer_id: xfer.id,
+              realized_amount_in_cents: d[:recommended_amount]
+            )
+
             {
-              'to_type' => d.target_type,
-              'to_id' => d.target_id,
-              'amount_in_cents' => d.amount_in_cents
+              'to_type' => d[:disbursement].target_type,
+              'to_id' => d[:disbursement].target_id,
+              'amount_in_cents' => d[:disbursement].realized_amount_in_cents
             }
           end
       )
       processor = Transfers::Processor.new(transfer: xfer)
       processor.process
-      internal_book_disbursements.map { |d| d.update(transfer_id: xfer.id) }
       @transfers << xfer.reload
     end
 
-    def process_external_books
-      return unless external_book_disbursements.present?
+    def process_other_account_xfers(disbursements)
+      return unless disbursements.present?
 
-      external_book_disbursements.each do |d|
+      disbursements.each do |d|
+        if d[:fulfillment_status] == AutomationDisbursement::ERROR
+          d.update(
+            error_message: 'No funds remaining to disburse.',
+            fulfillment_status: d[:fulfillment_status],
+            realized_amount_in_cents: d[:recommended_amount]
+          )
+          next
+        end
+
         xfer =
           Transfer.create(
             from: automation.account,
-            to: d.target,
-            amount_in_cents: d.amount_in_cents,
+            to: d[:disbursement].target,
+            amount_in_cents: d[:recommended_amount],
             process_on: Date.today,
             creator: automation.creator,
             source: automation_instance,
             service: Transfer::ON_DEMAND_SERVICE,
-            context: d.transfer_context,
-            zeta_payee_id: d.zeta_payee_id
+            context: d[:disbursement].transfer_context,
+            zeta_payee_id: d[:disbursement].zeta_payee_id
           )
+
         unless xfer.persisted?
-          d.update(error_message: xfer.errors.full_messages.join(', '))
-          @errors << { "#{d.target_type}##{d.target_id}" => xfer.errors }
+          d[:disbursement].update(
+            error_message: xfer.errors.full_messages.join(', '),
+            fulfillment_status: AutomationDisbursement::ERROR,
+            realized_amount_in_cents: 0
+          )
+          @errors << {
+            "#{d[:disbursement].target_type}##{d[:disbursement].target_id}" =>
+              xfer.errors
+          }
           next
         end
+
+        d[:disbursement].update(
+          fulfillment_status: d[:fulfillment_status],
+          transfer_id: xfer.id,
+          realized_amount_in_cents: d[:recommended_amount]
+        )
         @transfers << xfer
-        d.update(transfer_id: xfer.id)
 
         # run this async for retry logic since its external ledger
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
-    end
-
-    def process_aches
-      return unless ach_disbursements.present?
-
-      ach_disbursements.each do |d|
-        xfer =
-          Transfer.create(
-            from: automation.account,
-            to: d.target,
-            amount_in_cents: d.amount_in_cents,
-            process_on: Date.today,
-            creator: automation.creator,
-            source: automation_instance,
-            service: Transfer::ON_DEMAND_SERVICE
-          )
-        unless xfer.persisted?
-          d.update(error_message: xfer.errors.full_messages.join(', '))
-          @errors << { "#{d.target_type}##{d.target_id}" => xfer.errors }
-          next
-        end
-        @transfers << xfer
-        d.update(transfer_id: xfer.id)
-
-        # run this async for retry logic since its external ledger
-        Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
-      end
-    end
-
-    def update_disbursement_result(
-      disbursement:,
-      transfer_id: nil,
-      error_message: nil
-    )
-      disbursement.update(
-        error_message: error_message,
-        transfer_id: transfer_id
-      )
     end
 
     def send_notifications

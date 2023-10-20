@@ -335,48 +335,48 @@ RSpec.describe AutomationInstances::Processor do
     end
   end
 
-  describe '#internal_book_disbursements' do
-    before { subject.capture_disbursements }
+  # describe '#internal_book_disbursements' do
+  #   before { subject.capture_disbursements }
 
-    it 'returns the expected data set when all valid' do
-      expect(subject.internal_book_disbursements.map(&:target_type)).to eq(
-        ['Goal']
-      )
-    end
-  end
+  #   it 'returns the expected data set when all valid' do
+  #     expect(subject.internal_book_disbursements.map(&:target_type)).to eq(
+  #       ['Goal']
+  #     )
+  #   end
+  # end
 
-  describe '#external_book_disbursements' do
-    before do
-      automation_rule.automation_disbursements.destroy_all
-      automation_rule.automation_disbursements.create(
-        target: cp,
-        amount_in_cents: 100_00
-      )
-      automation_rule.automation_disbursements.create(
-        target: personal_account,
-        amount_in_cents: 12_00
-      )
-      automation_rule.automation_disbursements.create(
-        target: goal,
-        amount_in_cents: 12_00
-      )
-      subject.capture_disbursements
-    end
+  # describe '#external_book_disbursements' do
+  #   before do
+  #     automation_rule.automation_disbursements.destroy_all
+  #     automation_rule.automation_disbursements.create(
+  #       target: cp,
+  #       amount_in_cents: 100_00
+  #     )
+  #     automation_rule.automation_disbursements.create(
+  #       target: personal_account,
+  #       amount_in_cents: 12_00
+  #     )
+  #     automation_rule.automation_disbursements.create(
+  #       target: goal,
+  #       amount_in_cents: 12_00
+  #     )
+  #     subject.capture_disbursements
+  #   end
 
-    it 'returns the expected data set when all valid' do
-      expect(subject.external_book_disbursements.map(&:target_type)).to eq(
-        ['Account']
-      )
-    end
-  end
+  #   it 'returns the expected data set when all valid' do
+  #     expect(subject.external_book_disbursements.map(&:target_type)).to eq(
+  #       ['Account']
+  #     )
+  #   end
+  # end
 
-  describe '#ach_disbursements' do
-    before { subject.capture_disbursements }
+  # describe '#ach_disbursements' do
+  #   before { subject.capture_disbursements }
 
-    it 'returns the expected data set when all valid' do
-      expect(subject.ach_disbursements.map(&:target_type)).to eq(
-        ['Counterparty']
-      )
-    end
-  end
+  #   it 'returns the expected data set when all valid' do
+  #     expect(subject.ach_disbursements.map(&:target_type)).to eq(
+  #       ['Counterparty']
+  #     )
+  #   end
+  # end
 end
