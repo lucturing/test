@@ -212,6 +212,11 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
+        it 'runs if the TX is for at least 60% of the amount' do
+          tx.update(amount_in_cents: 600_00)
+          expect(subject.matching_instances).to eq [automation_instance]
+        end
+
         it 'doesnt return the instance unless the tx is for enough money' do
           tx.update(amount_in_cents: 500_00)
           expect(subject.matching_instances).to eq []
@@ -246,6 +251,11 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
 
       context 'when one instance matches' do
         it 'returns the singular matching automation instance if found' do
+          expect(subject.matching_instances).to eq [automation_instance]
+        end
+
+        it 'runs if the TX is for at least 60% of the amount' do
+          tx.update(amount_in_cents: 600_00)
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
