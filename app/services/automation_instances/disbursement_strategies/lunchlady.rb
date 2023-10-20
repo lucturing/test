@@ -15,8 +15,9 @@ module AutomationInstances
             available_amount =
               trigger_tx.amount_in_cents ||
                 instance.account.last_available_balance
-            disbursements
-              .sort_by(&:priority)
+            SmartOrdering
+              .new(disbursements: disbursements)
+              .ordered_disbursements
               .map do |disbursement|
                 amount = recommended_amount(disbursement, available_amount)
                 available_amount -= amount
