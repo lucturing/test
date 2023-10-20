@@ -280,7 +280,7 @@ module AutomationInstances
 
       disbursements.each do |d|
         if d[:fulfillment_status] == AutomationDisbursement::ERROR
-          d.update(
+          d[:disbursement].update(
             error_message: 'No funds remaining to disburse.',
             fulfillment_status: d[:fulfillment_status],
             realized_amount_in_cents: d[:recommended_amount]
