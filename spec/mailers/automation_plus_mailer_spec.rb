@@ -157,7 +157,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
         automation_instance: automation_instance,
         disbursements: [
           OpenStruct.new(
-            amount_in_cents: 10_00,
+            expected_or_processed_amount_in_cents: 10_00,
             to: Account.last,
             to_type: 'Account',
             transfer: OpenStruct.new(id: 'transfer_id', status: 'pending'),

@@ -9,7 +9,7 @@ p
         td.center[style="padding-left: 8px; width: 60%;"]
           p #{disbursement.name}
         td.center
-          p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(disbursement.amount_in_cents)}
+          p{style="width: 100%;text-align: right"} #{cents_to_dollars_string(disbursement.expected_or_processed_amount_in_cents)}
   - else 
       p 
         i No #{type.pluralize} selected

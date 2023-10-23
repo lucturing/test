@@ -51,6 +51,14 @@ class AutomationDisbursement < ApplicationRecord
   after_save :update_predictions
   after_destroy :update_predictions
 
+  def expected_or_processed_amount_in_cents
+    if source_type == AutomationInstance.name
+      source.processed_at? ? realized_amount_in_cents : amount_in_cents
+    else
+      amount_in_cents
+    end
+  end
+
   def disbursement_category
     case target_type
     when 'BillReserve'
