@@ -201,7 +201,8 @@ class AutomationInstance < ApplicationRecord
         transfer: transfer,
         name: name,
         icon_url: icon_url,
-        expected_or_processed_amount_in_cents: d.amount_in_cents
+        expected_or_processed_amount_in_cents:
+          d.expected_or_processed_amount_in_cents
       )
     end
   end
