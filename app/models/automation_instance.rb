@@ -181,7 +181,8 @@ class AutomationInstance < ApplicationRecord
         end
 
       icon_url =
-        if !transfer || transfer.status.in?(Transfer::FAILED_STATUSES)
+        if d.fulfillment_status == AutomationDisbursement::ERROR || !transfer ||
+             transfer.status.in?(Transfer::FAILED_STATUSES)
           'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
         elsif d.fulfillment_status ==
               AutomationDisbursement::PARTIALLY_FULFILLED
