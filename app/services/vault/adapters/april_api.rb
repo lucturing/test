@@ -31,8 +31,7 @@ module Vault
         content_type: 'application/json',
         auth_required: true,
         user:,
-        application_type: 'FILING',
-        data: { application_type: 'FILING' }
+        data: {}
       )
         ::Vault::Responses::April.new(
           write_connection.post do |req|

@@ -24,7 +24,10 @@ module April
     def get_filing_data
       Vault::Client.new.april_data_model_api.post(
         user: tax_filing.user,
-        data_model_id: tax_filing.april_model_id
+        data_model_id: tax_filing.april_model_id,
+        data: {
+          application_name: 'FILING'
+        }
       )
     end
 
