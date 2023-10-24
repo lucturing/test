@@ -13,7 +13,7 @@ module AutomationInstances
         @disbursement_amounts ||=
           begin
             available_amount =
-              trigger_tx.amount_in_cents ||
+              trigger_tx&.amount_in_cents ||
                 instance.account.last_available_balance
             SmartOrdering
               .new(disbursements: disbursements)
