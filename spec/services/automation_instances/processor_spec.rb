@@ -1,7 +1,14 @@
 require 'rails_helper'
 
 RSpec.describe AutomationInstances::Processor do
-  let_it_be(:account, reload: true) { create(:account, :with_limits) }
+  let_it_be(:account, reload: true) do
+    create(
+      :account,
+      :with_limits,
+      available_balance: 10_00,
+      current_balance: 10_00
+    )
+  end
   let_it_be(:user) { account.users.first }
   let_it_be(:personal_account) { create :account, owners: [user] }
   let_it_be(:automation, reload: true) { create(:automation, account: account) }
@@ -161,6 +168,34 @@ RSpec.describe AutomationInstances::Processor do
           transfer_id: subject.transfers.first.id,
           error_message: nil
         )
+      end
+
+      context 'the internal book transfer fails unexpectedly' do
+        before do
+          account.update(available_balance: 0, current_balance: 0)
+          automation_instance.update(tran: create(:tran, amount_in_cents: 100))
+        end
+
+        it 'stores results correctly' do
+          subject.process
+          xfer = subject.transfers.first
+          expect(
+            automation_instance.reload.automation_disbursements.find_by(
+              target: goal
+            )
+          ).to have_attributes(
+            amount_in_cents: 12_00,
+            transfer_id: xfer.id,
+            error_message: 'insufficient funds'
+          )
+          expect(
+            automation_instance.automation_disbursements.find_by(target: g2)
+          ).to have_attributes(
+            amount_in_cents: 10_50,
+            transfer_id: xfer.id,
+            error_message: 'insufficient funds'
+          )
+        end
       end
     end
 

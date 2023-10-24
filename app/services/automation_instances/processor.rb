@@ -244,9 +244,10 @@ module AutomationInstances
           process_now: true
         )
       unless xfer.persisted?
-        disbursements.map do |d|
+        disbursements.each do |d|
           d[:disbursement].update(
-            error_message: xfer.errors.full_messages.join(', ')
+            error_message: xfer.errors.full_messages.join(', '),
+            fulfillment_status: AutomationDisbursement::ERROR
           )
         end
         @errors << { 'internal_book_transfer' => xfer.errors }
@@ -272,7 +273,16 @@ module AutomationInstances
       )
       processor = Transfers::Processor.new(transfer: xfer)
       processor.process
-      @transfers << xfer.reload
+      if xfer.reload.status.in?(Transfer::FAILED_STATUSES)
+        @errors << { 'internal_book_transfer' => xfer.error_message }
+        disbursements.each do |d|
+          d[:disbursement].update(
+            error_message: xfer.error_message,
+            fulfillment_status: AutomationDisbursement::ERROR
+          )
+        end
+      end
+      @transfers << xfer
     end
 
     def process_other_account_xfers(disbursements)
