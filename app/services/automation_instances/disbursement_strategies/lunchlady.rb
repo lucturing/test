@@ -13,7 +13,7 @@ module AutomationInstances
         @disbursement_amounts ||=
           begin
             available_amount =
-              trigger_tx.amount_in_cents ||
+              trigger_tx&.amount_in_cents ||
                 instance.account.last_available_balance
             SmartOrdering
               .new(disbursements: disbursements)
@@ -21,10 +21,21 @@ module AutomationInstances
               .map do |disbursement|
                 amount = recommended_amount(disbursement, available_amount)
                 available_amount -= amount
+
+                nsf = amount.zero?
+                partial = amount != 0 && available_amount <= 0
                 {
                   disbursement: disbursement,
                   requested_amount: disbursement.amount_in_cents,
-                  recommended_amount: amount
+                  recommended_amount: amount,
+                  fulfillment_status:
+                    if nsf
+                      AutomationDisbursement::ERROR
+                    elsif partial
+                      AutomationDisbursement::PARTIALLY_FULFILLED
+                    else
+                      AutomationDisbursement::FULFILLED
+                    end
                 }
               end
           end
