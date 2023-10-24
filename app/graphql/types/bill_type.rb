@@ -145,19 +145,18 @@ module Types
           description: 'Notes about the bill made by either user'
     field :from, Types::Union::TransferrableSource, null: true
 
-    # Breadline fields - for internal testing for now
-    field :temp_underfunded, Boolean, null: true do
+    field :underfunded_breadline, Boolean, null: true do
       argument :target_date, GraphQL::Types::ISO8601Date, required: false
     end
-    def temp_underfunded(target_date: nil)
+    def underfunded_breadline(target_date: nil)
       @object.underfunded_breadline?(target_date: target_date)
     end
 
-    field :temp_catch_up_amount_in_cents, Integer, null: true do
+    field :catch_up_amount_in_cents, Integer, null: true do
       argument :target_date, GraphQL::Types::ISO8601Date, required: false
     end
 
-    def temp_catch_up_amount_in_cents(target_date: nil)
+    def catch_up_amount_in_cents(target_date: nil)
       @object.catch_up_amount_in_cents(target_date: target_date)
     end
   end
