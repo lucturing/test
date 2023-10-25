@@ -28,11 +28,18 @@ module Accounts
     private
 
     def eligible_bills
-      account.bills.flex.not_deleted.with_next_outstanding_bill_payment.where(
-        bill_payments: {
-          due_date: 5.days.from_now.beginning_of_day..5.days.from_now.end_of_day
-        }
-      )
+      account
+        .bills
+        .flex
+        .not_deleted
+        .with_next_outstanding_bill_payment
+        .where(
+          bill_payments: {
+            due_date:
+              5.days.from_now.beginning_of_day..5.days.from_now.end_of_day
+          }
+        )
+        .select(&:underfunded_breadline?)
     end
 
     def zeta_team_members

@@ -1,35 +1,29 @@
 require 'rails_helper'
 
-RSpec.describe Accounts::StatementSyncJob, type: :job do
+RSpec.describe Accounts::SmarterAlertsBillReminderJob, type: :job do
   include ActiveJob::TestHelper
-  let(:account) { create(:account) }
-
-  let(:perform) { described_class.new.perform(account_id: account.id) }
+  let!(:account) { create(:account) }
+  let(:perform) { described_class.new.perform(id: account.id) }
+  let!(:feature) { create(:team_feature, name: TeamFeature::SMARTER_ALERTS) }
+  before { account.team.enable_feature(TeamFeature::SMARTER_ALERTS) }
 
   it 'enqueues the job' do
-    expect { described_class.perform_later }.to change(
-      ActiveJob::Base.queue_adapter.enqueued_jobs,
-      :size
-    ).by(1)
+    expect { described_class.perform_later }.to have_enqueued_job(
+      described_class
+    ).on_queue('low')
   end
 
-  it 'is in low queue' do
-    expect(described_class.new.queue_name).to eq('low')
-  end
-
-  it 'updates a single account if provided an id' do
-    expect(Account).to receive(:find).with(account.id).and_return(account)
-    updater = Accounts::StatementSync.new(account: account)
-    expect(updater).to receive(:process)
-    expect(Accounts::StatementSync).to receive(:new).with(
-      account: account
-    ).and_return updater
+  it 'runs the notifier when provided an ID' do
+    expect_any_instance_of(Accounts::SmarterAlertsBillNotifier).to receive(
+      :notify
+    )
     perform
   end
 
   it 'triggers the enqueuer if no account id is specified' do
-    expect(Accounts::StatementSync).to receive(:enqueue_all)
-    described_class.new.perform
+    expect { described_class.new.perform }.to have_enqueued_job(
+      Accounts::SmarterAlertsBillReminderJob
+    )
   end
 
   after do

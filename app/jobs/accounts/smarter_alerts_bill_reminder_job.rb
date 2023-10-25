@@ -6,27 +6,14 @@ module Accounts
       if id
         # send notifications for bills that are breadline underfunded
         # that are due in 5 days
+        account = Account.find_by(id: id)
+        Accounts::SmarterAlertsBillNotifier.new(account: account).notify
       else
         Account
-          .joins(teams: { team_features: :enabled_feature_accesses })
-          .where(
-            teams: {
-              team_features: {
-                name: TeamFeature::SMARTER_ALERTS
-              }
-            }
-          )
-          .where.not(
-            teams: {
-              team_features: {
-                feature_accesses: {
-                  id: nil
-                }
-              }
-            }
-          )
-          .select(:id)
-          .map { |a| self.class.perform_later(id: a.id) }
+          .joins(team: :enabled_features)
+          .where(team: { features: { name: TeamFeature::SMARTER_ALERTS } })
+          .pluck(:id)
+          .map { |id| self.class.perform_later(id: id) }
       end
     end
   end
