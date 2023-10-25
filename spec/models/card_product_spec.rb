@@ -13,6 +13,7 @@
 #  modality                 :string           default("physical"), not null
 #  position                 :integer          default(0), not null
 #  primary_color            :string
+#  restricted_mids          :text             default([]), not null, is an Array
 #  secondary_color          :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
