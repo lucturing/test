@@ -122,7 +122,7 @@ module Transfers
             handle_processing
           end
           send_wire_notifications if obj.wire?
-          if to.is_a?(BillReserve) || from.is_a?(BillReserve)
+          if !process_now && (to.is_a?(BillReserve) || from.is_a?(BillReserve))
             send_underfunded_notification
           end
 
@@ -158,21 +158,7 @@ module Transfers
       bill_reserves.each do |bill_reserve|
         return unless bill_reserve.bill.underfunded_breadline?
 
-        bill_reserve
-          .bill
-          .account
-          .owners
-          .select(&:team_member?)
-          .each do |user|
-            ActivityEvent.create(
-              user: user,
-              event: Activity::Bills::Underfunded::EVENT,
-              meta: {
-                bill_id: bill_reserve.bill.id,
-                team_id: bill_reserve.bill.account.team.id
-              }
-            )
-          end
+        ::Bills::UnderfundedNotifier.new(bill: bill_reserve.bill).notify
       end
     end
 

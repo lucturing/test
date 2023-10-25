@@ -12,16 +12,7 @@ module Accounts
       end
 
       eligible_bills.each do |bill|
-        zeta_team_members.each do |user|
-          ActivityEvent.create(
-            user: user,
-            event: Activity::Bills::Underfunded::EVENT,
-            meta: {
-              bill_id: bill.id,
-              team_id: account.team.id
-            }
-          )
-        end
+        ::Bills::UnderfundedNotifier.new(bill: bill).notify
       end
     end
 
@@ -40,10 +31,6 @@ module Accounts
           }
         )
         .select(&:underfunded_breadline?)
-    end
-
-    def zeta_team_members
-      account.owners.select(&:team_member?)
     end
   end
 end

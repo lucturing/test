@@ -52,19 +52,6 @@ class BillReserve < Subaccount
   def send_underfunded_notification
     return unless bill.underfunded_breadline?
 
-    bill
-      .account
-      .owners
-      .select(&:team_member?)
-      .each do |user|
-        ActivityEvent.create(
-          user: user,
-          event: Activity::Bills::Underfunded::EVENT,
-          meta: {
-            bill_id: bill.id,
-            team_id: bill.account.team.id
-          }
-        )
-      end
+    ::Bills::UnderfundedNotifier.new(bill: bill).notify
   end
 end
