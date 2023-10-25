@@ -1,5 +1,14 @@
 module CardProducts
   class Updater
+    class << self
+      def add_restricted_mid_to_all(mid:)
+        CardProduct
+          .fbo
+          .active
+          .map { |cp| new(card_product: cp).add_restricted_mid(mid: mid) }
+      end
+    end
+
     attr_reader :card_product
 
     def initialize(card_product:)
@@ -33,6 +42,9 @@ module CardProducts
           message: 'TP Sync failed for card product',
           escalation: ErrorLog::SRE_ESCALATION
         )
+        return false
+      else
+        return true
       end
     end
 
