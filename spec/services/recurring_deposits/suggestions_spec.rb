@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe RecurringDeposits::Suggestions do
   let!(:user) { create :user, :with_partner, :with_account }
   let(:account) { user.accounts.first }
+  let(:partner) { user.partners.first }
+  let!(:partner_account) { create :account, owners: [partner] }
   subject { described_class.new(account: account) }
 
   # Choosing a date that is not the first or last of the month/near a weekend/holiday/etc. to avoid schedule flapping
@@ -110,6 +112,79 @@ RSpec.describe RecurringDeposits::Suggestions do
         it 'does not return recurring transfers matching that item in the list' do
           expect(subject.list).to eq []
         end
+      end
+    end
+
+    context 'with an active automation targeting this account' do
+      let(:automation) do
+        create(
+          :automation,
+          type: RecurringDeposit.name,
+          creator: partner,
+          account: partner_account,
+          source: create(:tran, account: partner_account)
+        )
+      end
+
+      let!(:rule) { create(:automation_rule, automation: automation) }
+
+      let!(:automation_disbursement) do
+        create(
+          :automation_disbursement,
+          source: rule,
+          target: account,
+          amount_in_cents: 100_00
+        )
+      end
+
+      it 'returns the item in the list' do
+        expect(subject.list.map(&:to_h)).to eq(
+          [
+            {
+              id: automation_disbursement.id,
+              average_amount_in_cents: 100_00,
+              frequency: automation.frequency,
+              first_date: nil,
+              next_predicted_date: automation.schedule_calc.next_date,
+              last_amount_in_cents: 100_00,
+              merchant_name:
+                "#{partner.first_name.possessive} automation to Team #{account.team.name}",
+              last_date: nil,
+              date_editable: false,
+              source_type: 'AutomationDisbursement',
+              tx_count: nil,
+              category: 'transfer'
+            }
+          ]
+        )
+      end
+    end
+
+    context 'with a deleted automation targeting this account' do
+      let(:automation) do
+        create(
+          :automation,
+          type: RecurringDeposit.name,
+          creator: partner,
+          account: partner_account,
+          source: create(:tran, account: partner_account),
+          deleted_at: 1.day.ago
+        )
+      end
+
+      let!(:rule) { create(:automation_rule, automation: automation) }
+
+      let!(:automation_disbursement) do
+        create(
+          :automation_disbursement,
+          source: rule,
+          target: account,
+          amount_in_cents: 100_00
+        )
+      end
+
+      it 'returns nothing' do
+        expect(subject.list.map(&:to_h)).to eq []
       end
     end
 

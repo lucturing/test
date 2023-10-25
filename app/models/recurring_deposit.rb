@@ -43,10 +43,13 @@
 class RecurringDeposit < Automation
   scope :from_recurring_transfer, -> { where(source_type: 'RecurringTransfer') }
   scope :from_transaction, -> { where(source_type: 'Tran') }
+  scope :from_automation_disbursement,
+        -> { where(source_type: 'AutomationDisbursement') }
 
   # These allow eager-loading from the source polymorphic association... BUT
   # Use these only in tandem with the scopes above, lest ye
   # risk a record from the wrong table with a matching ID
   belongs_to :recurring_transfer, foreign_key: :source_id, optional: true
   belongs_to :tran, foreign_key: :source_id, optional: true
+  belongs_to :automation_disbursement, foreign_key: :source_id, optional: true
 end

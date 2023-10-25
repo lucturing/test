@@ -28,10 +28,8 @@
 #
 FactoryBot.define do
   factory :automation_disbursement do
-    source_type { "MyString" }
-    source_id { 1 }
-    target_type { "MyString" }
-    target_id { 1 }
+    source { create :account }
+    target { create :account }
     amount_in_cents { 1 }
   end
 end
