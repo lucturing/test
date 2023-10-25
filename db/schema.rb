@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_10_20_213654) do
+ActiveRecord::Schema[7.0].define(version: 2023_10_25_155009) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -835,6 +835,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_20_213654) do
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
     t.integer "position", default: 0, null: false
+    t.text "restricted_mids", default: [], null: false, array: true
     t.index ["default", "modality", "bank_client"], name: "index_card_products_on_default_and_modality_and_bank_client"
     t.index ["position"], name: "index_card_products_on_position"
     t.index ["status"], name: "index_card_products_on_status"
@@ -984,6 +985,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_20_213654) do
     t.integer "user_rating"
     t.datetime "user_rated_at"
     t.integer "external_api_log_id"
+    t.integer "cx_rating"
     t.index ["asset_id"], name: "index_comments_on_asset_id"
     t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
@@ -1050,6 +1052,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_20_213654) do
     t.boolean "is_welcome", default: false
     t.date "reminder_date"
     t.bigint "team_id"
+    t.datetime "sam_disabled_at"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
