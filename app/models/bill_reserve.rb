@@ -42,8 +42,29 @@ class BillReserve < Subaccount
   belongs_to :bill
 
   delegate :emoji, to: :bill
+  after_save :send_underfunded_notification,
+             if: :saved_change_to_balance_in_cents?
 
   def nickname
     bill.name
+  end
+
+  def send_underfunded_notification
+    return unless bill.underfunded_breadline?
+
+    bill
+      .account
+      .owners
+      .select(&:team_member?)
+      .each do |user|
+        ActivityEvent.create(
+          user: user,
+          event: Activity::Bills::Underfunded::EVENT,
+          meta: {
+            bill_id: bill.id,
+            team_id: bill.account.team.id
+          }
+        )
+      end
   end
 end

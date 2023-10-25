@@ -259,6 +259,8 @@ class BillPayment < ApplicationRecord
   before_save :set_status
   before_save :set_original_due_date
   after_save :instrument_save
+  after_save :send_underfunded_notification,
+             if: :saved_change_to_user_skipped_at?
 
   enum status: {
          pending: PENDING_STATUS, # just created; default
@@ -636,5 +638,25 @@ class BillPayment < ApplicationRecord
     end
 
     transfer.reload.status == Transfer::CANCELED_STATUS
+  end
+
+  def send_underfunded_notification
+    return unless user_skipped_at?
+    return unless bill.underfunded_breadline?
+
+    bill
+      .account
+      .owners
+      .select(&:team_member?)
+      .each do |user|
+        ActivityEvent.create(
+          user: user,
+          event: Activity::Bills::Underfunded::EVENT,
+          meta: {
+            bill_id: bill.id,
+            team_id: bill.account.team.id
+          }
+        )
+      end
   end
 end

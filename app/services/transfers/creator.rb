@@ -122,6 +122,9 @@ module Transfers
             handle_processing
           end
           send_wire_notifications if obj.wire?
+          if to.is_a?(BillReserve) || from.is_a?(BillReserve)
+            send_underfunded_notification
+          end
 
           if from_type == 'Counterparty'
             account = obj.account
@@ -147,6 +150,30 @@ module Transfers
       PossibleTran
         .where(transfer: obj.original_transfer, expired_at: nil)
         .update_all(expired_at: Time.current)
+    end
+
+    def send_underfunded_notification
+      bill_reserves = [to, from].select { |obj| obj.is_a?(BillReserve) }
+
+      bill_reserves.each do |bill_reserve|
+        return unless bill_reserve.bill.underfunded_breadline?
+
+        bill_reserve
+          .bill
+          .account
+          .owners
+          .select(&:team_member?)
+          .each do |user|
+            ActivityEvent.create(
+              user: user,
+              event: Activity::Bills::Underfunded::EVENT,
+              meta: {
+                bill_id: bill_reserve.bill.id,
+                team_id: bill_reserve.bill.account.team.id
+              }
+            )
+          end
+      end
     end
 
     def send_wire_notifications
