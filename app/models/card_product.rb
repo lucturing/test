@@ -59,14 +59,6 @@ class CardProduct < ApplicationRecord
         end
     end
 
-    def vault_client
-      @vault_client ||= Vault::Client.new(context: Vault::Client::TP_FBO_KEY)
-    end
-
-    def upstream_data
-      vault_client.card_product_api.get(id: external_id).data
-    end
-
     def default_physical(
       bank_client: Vault::Client::TP_FBO_KEY,
       account_type: Account::JOINT_TYPE
@@ -110,6 +102,14 @@ class CardProduct < ApplicationRecord
 
       products[existing_card_count % products.count]
     end
+  end
+
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: Vault::Client::TP_FBO_KEY)
+  end
+
+  def upstream_data
+    vault_client.card_product_api.get(id: external_id).data
   end
 
   def virtual?

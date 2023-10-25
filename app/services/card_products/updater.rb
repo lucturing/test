@@ -37,14 +37,18 @@ module CardProducts
     end
 
     def control_data
-      [
-        {
-          type: 'merchant_restriction',
-          version: 1,
-          restriction: 'disallow',
-          mids: card_product.restricted_mids
-        }
-      ]
+      if card_product.restricted_mids.present?
+        [
+          {
+            type: 'merchant_restriction',
+            version: 1,
+            restriction: 'disallow',
+            mids: card_product.restricted_mids
+          }
+        ]
+      else
+        []
+      end
     end
 
     def sync_verified?
