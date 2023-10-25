@@ -52,7 +52,7 @@ module CardProducts
     end
 
     def sync_verified?
-      control_data = card_product.upstream_data.card_controls
+      control_data = card_product.upstream_data&.card_controls
       return false unless control_data && control_data['controls']
 
       merchant_control =
