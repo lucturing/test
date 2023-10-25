@@ -12,7 +12,7 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: "Your #{bill.name} bill is underfunded",
-          body: 'This is a test',
+          body: 'Tap here to go to your Bill Reserve',
           event: EVENT,
           no_rollup: true,
           priority: 'high',

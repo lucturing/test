@@ -17,6 +17,18 @@ RSpec.describe Accounts::SmarterAlertsBillNotifier do
     let!(:eligible_bp) do
       create(:bill_payment, due_date: 5.days.from_now, bill: eligible_bill)
     end
+    let(:ineligible_bill) do
+      create(
+        :bill,
+        :skip_payment_creation,
+        reserve_mode: 'manual',
+        account: account
+      )
+    end
+    let!(:ineligible_bp) do
+      create(:bill_payment, due_date: 6.days.from_now, bill: ineligible_bill)
+    end
+
     before do
       allow_any_instance_of(User).to receive(:team_member?).and_return(true)
     end
