@@ -37,22 +37,26 @@ RSpec.describe AutomationInstances::DisbursementStrategies::UserDefined do
               {
                 disbursement: instance.automation_disbursements[0],
                 requested_amount: 10_00,
-                recommended_amount: 10_00
+                recommended_amount: 10_00,
+                priority: 1
               },
               {
                 disbursement: instance.automation_disbursements[1],
                 requested_amount: 20_00,
-                recommended_amount: 20_00
+                recommended_amount: 20_00,
+                priority: 2
               },
               {
                 disbursement: instance.automation_disbursements[2],
                 requested_amount: 30_00,
-                recommended_amount: 30_00
+                recommended_amount: 30_00,
+                priority: 3
               },
               {
                 disbursement: instance.automation_disbursements[3],
                 requested_amount: 40_00,
-                recommended_amount: 40_00
+                recommended_amount: 40_00,
+                priority: 4
               }
             ]
           )
@@ -70,22 +74,26 @@ RSpec.describe AutomationInstances::DisbursementStrategies::UserDefined do
               {
                 disbursement: instance.automation_disbursements[0],
                 requested_amount: 10_00,
-                recommended_amount: 10_00
+                recommended_amount: 10_00,
+                priority: 1
               },
               {
                 disbursement: instance.automation_disbursements[1],
                 requested_amount: 20_00,
-                recommended_amount: 20_00
+                recommended_amount: 20_00,
+                priority: 2
               },
               {
                 disbursement: instance.automation_disbursements[2],
                 requested_amount: 30_00,
-                recommended_amount: 20_00
+                recommended_amount: 20_00,
+                priority: 3
               },
               {
                 disbursement: instance.automation_disbursements[3],
                 requested_amount: 40_00,
-                recommended_amount: 0
+                recommended_amount: 0,
+                priority: 4
               }
             ]
           )
