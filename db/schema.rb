@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_10_25_155009) do
+ActiveRecord::Schema[7.0].define(version: 2023_10_26_213727) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1166,6 +1166,15 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_25_155009) do
     t.datetime "updated_at", null: false
     t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
     t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
+  end
+
+  create_table "cx_complaint_undisputed_trans", force: :cascade do |t|
+    t.bigint "cx_complaint_id", null: false
+    t.bigint "tran_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cx_complaint_id"], name: "index_cx_complaint_undisputed_trans_on_cx_complaint_id"
+    t.index ["tran_id"], name: "index_cx_complaint_undisputed_trans_on_tran_id"
   end
 
   create_table "cx_complaints", force: :cascade do |t|
