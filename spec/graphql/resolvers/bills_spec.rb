@@ -75,6 +75,8 @@ describe Resolvers::Bills do
             associatableBillPayments(transactionId: $transactionId) {
               id
             }
+            tempUnderfunded 
+            tempCatchUpAmountInCents
           }
         }
       GRAPHQL
@@ -93,7 +95,9 @@ describe Resolvers::Bills do
               bill.next_outstanding_bill_payment.due_date.iso8601,
             'associatableBillPayments' => [
               { 'id' => bill.associatable_bill_payments.first.id.to_s }
-            ]
+            ],
+            'tempUnderfunded' => nil,
+            'tempCatchUpAmountInCents' => nil
           }
         )
       end
@@ -126,7 +130,9 @@ describe Resolvers::Bills do
               flex_bill.next_outstanding_bill_payment.due_date.iso8601,
             'associatableBillPayments' => [
               { 'id' => flex_bill.associatable_bill_payments.first.id.to_s }
-            ]
+            ],
+            'tempUnderfunded' => true,
+            'tempCatchUpAmountInCents' => 100
           }
         )
       end

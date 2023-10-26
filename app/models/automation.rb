@@ -60,8 +60,14 @@ class Automation < ApplicationRecord
   has_many :automation_rules, dependent: :destroy
   has_many :automation_rule_disbursements,
            through: :automation_rules,
+           class_name: 'AutomationDisbursement',
            source: :automation_disbursements
+
   has_many :automation_instances, dependent: :destroy
+  has_many :automation_instance_disbursements,
+           through: :automation_instances,
+           class_name: 'AutomationDisbursement',
+           source: :automation_disbursements
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :deleted, -> { where.not(deleted_at: nil) }
@@ -152,6 +158,10 @@ class Automation < ApplicationRecord
   end
 
   def schedule_editable?
+    runs_on_business_days_only?
+  end
+
+  def runs_on_business_days_only?
     type == Paycheck.name
   end
 

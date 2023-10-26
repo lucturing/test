@@ -316,6 +316,22 @@ class Bill < ApplicationRecord
       bill_payments.for_reserve_target.any?(&:underfunded?)
   end
 
+  def underfunded_breadline?(target_date: next_unpaid_due_date)
+    return unless manual_reserve? && bill_reserve.present?
+    ::AutomationInstances::DisbursementCalculators::CatchUp
+      .new(bill: self, target_date: target_date)
+      .amount_in_cents
+      .positive?
+  end
+
+  def catch_up_amount_in_cents(target_date: next_unpaid_due_date)
+    return unless manual_reserve? && bill_reserve.present?
+    ::AutomationInstances::DisbursementCalculators::CatchUp.new(
+      bill: self,
+      target_date: target_date
+    ).amount_in_cents
+  end
+
   def update_amount_for_upcoming_payments(
     amount_in_cents:,
     user: nil,

@@ -36,7 +36,7 @@ module Transactions
             Tran
               .not_archived
               .where(
-                account: automation_instance.automation.account,
+                account: rollup_for_account,
                 transfer: {
                   source: automation_instance
                 }
@@ -59,7 +59,7 @@ module Transactions
           tx = Tran.new(txes.first.attributes)
           tx.rollup = true
           tx.name = "#{automation_instance.automation.name} automation"
-          tx.amount_in_cents = automation_instance.processed_amount_in_cents
+          tx.amount_in_cents = txes.sum(&:amount_in_cents)
           Serialized.new(tx: tx)
         end
     end

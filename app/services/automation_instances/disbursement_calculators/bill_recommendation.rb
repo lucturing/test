@@ -40,25 +40,6 @@ module AutomationInstances
             .targeting(bill.bill_reserve)
       end
 
-      def incoming_user_automation_amount
-        incoming_automations
-          .user_defined
-          .filter_map do |automation|
-            count =
-              automation
-                .derived_schedule_dates
-                .select { |date| date <= next_due_date }
-                .count
-            count.positive? &&
-              count *
-                automation
-                  .automation_rule_disbursements
-                  .find_by(target: bill.bill_reserve)
-                  .amount_in_cents
-          end
-          .sum
-      end
-
       def incoming_lunchlady_automation_counts
         incoming_automations.lunchlady.filter_map do |automation|
           count =
@@ -70,32 +51,12 @@ module AutomationInstances
         end
       end
 
-      def incoming_transfer_amount
-        @incoming_transfer_amount ||=
-          Transfer
-            .unprocessed
-            .where(recurring_transfer_id: nil, to: bill.bill_reserve)
-            .where('process_on <= ?', next_due_date)
-            .sum(:amount_in_cents)
-      end
-
-      def incoming_recurring_transfer_amount
-        @incoming_recurring_transfer_amount ||=
-          RecurringTransfer
-            .not_deleted
-            .where(to: bill.bill_reserve)
-            .sum do |rt|
-              rt
-                .schedule_calc
-                .list
-                .select { |date| date <= next_due_date }
-                .count * rt.amount_in_cents
-            end
-      end
-
       def predicted_balance_at_next_due_date
-        bill.bill_reserve.balance_in_cents + incoming_user_automation_amount +
-          incoming_transfer_amount + incoming_recurring_transfer_amount
+        @predicted_balance_at_next_due_date ||=
+          AutomationInstances::DisbursementCalculators::CatchUp.new(
+            bill: bill,
+            target_date: next_due_date
+          ).predicted_balance_at_next_due_date
       end
 
       def bills_per_automation
