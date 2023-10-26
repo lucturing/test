@@ -330,7 +330,7 @@ class Bill < ApplicationRecord
     target = target_date || next_unpaid_due_date
     ::AutomationInstances::DisbursementCalculators::CatchUp.new(
       bill: self,
-      target_date: target_date
+      target_date: target
     ).amount_in_cents
   end
 
