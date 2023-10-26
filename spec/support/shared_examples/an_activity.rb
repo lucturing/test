@@ -13,7 +13,7 @@ RSpec.shared_examples 'an activity that creates an alert' do
 
   it 'can be processed by the Activity Manager' do
     expect(
-      Activity::Manager::PROCESSORS[event_name.to_sym]
+      Activity::Manager::PROCESSORS[described_class::EVENT.to_sym]
     ).to eq described_class
   end
 
