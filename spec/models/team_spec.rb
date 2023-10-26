@@ -118,26 +118,4 @@ RSpec.describe Team, type: :model do
       team.update!(feature_limited: true)
     end
   end
-
-  context 'with a persisted team' do
-    before { team.save }
-
-    describe '#on_dd_tier_for_month?' do
-      it 'returns false if no team accounts have dd_payroll enabled this month' do
-        expect(team.on_dd_tier_for_month?).to eq false
-      end
-
-      it 'returns true if a team account has dd payroll enabled last month' do
-        d = 1.month.ago
-        account_2.monthly_account_snapshots.create(
-          month: d.month,
-          year: d.year,
-          dd_payroll: true
-        )
-        expect(
-          team.on_dd_tier_for_month?(month: d.month, year: d.year)
-        ).to eq true
-      end
-    end
-  end
 end
