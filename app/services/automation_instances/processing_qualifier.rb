@@ -33,11 +33,15 @@ module AutomationInstances
 
       if nsf_instances.any?
         nsf_instances.each do |instance|
-          instance.update(
-            matched_nsf_tran_ids: instance.matched_nsf_tran_ids | [tx.id.to_s]
-          )
+          tx_ids = instance.matched_nsf_tran_ids | [tx.id.to_s]
+          Tran
+            .where.not(related_automation_instance_id: nil)
+            .where(id: tx_ids)
+            .update_all(related_automation_instance_id: instance.id)
+          instance.update(matched_nsf_tran_ids: tx_ids)
         end
       end
+
       @matching_instances
     end
 

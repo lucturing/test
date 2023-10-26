@@ -2,71 +2,72 @@
 #
 # Table name: trans
 #
-#  id                           :bigint           not null, primary key
-#  account_balance_in_cents     :bigint
-#  amount_in_cents              :bigint           not null
-#  archived_at                  :datetime
-#  archived_reason              :string
-#  bank_timestamp               :datetime
-#  chargeback_type              :string
-#  check_number                 :string
-#  clearance_processed_at       :datetime
-#  code                         :string           default("other")
-#  description                  :string
-#  direct_deposit               :boolean          default(FALSE), not null
-#  display_date                 :date
-#  extended_timestamp           :string
-#  fingerprint                  :string
-#  hold_released_at             :datetime
-#  interest                     :boolean          default(FALSE), not null
-#  merchant_hold_expires_at     :datetime
-#  merchant_location            :string
-#  name                         :string           not null
-#  name_is_stable               :boolean          default(FALSE)
-#  network_recurring_flagged    :boolean          default(FALSE), not null
-#  occurred_at                  :datetime
-#  original_category            :string           default("other expense"), not null
-#  original_description         :string
-#  original_name                :string
-#  pending                      :boolean          default(FALSE)
-#  processed_data_at            :datetime
-#  processed_name               :string
-#  processed_notifications_at   :datetime
-#  recurring_transfer_frequency :string
-#  refund                       :boolean          default(FALSE), not null
-#  related_transfer_ids         :text             default([]), not null, is an Array
-#  release_hold_on              :date
-#  status_timeline              :jsonb            not null
-#  tp_type                      :string           default("purchase"), not null
-#  type_source                  :string
-#  wire                         :string
-#  zeta_ownership               :boolean          default(FALSE), not null
-#  created_at                   :datetime         not null
-#  updated_at                   :datetime         not null
-#  account_id                   :integer          not null
-#  bill_payment_id              :integer
-#  card_event_id                :integer
-#  card_id                      :bigint
-#  category_editor_id           :integer
-#  category_id                  :integer
-#  check_deposit_id             :integer
-#  external_trace_id            :string
-#  name_editor_id               :integer
-#  owner_id                     :bigint
-#  parent_id                    :integer
-#  recurring_item_stream_id     :integer
-#  spend_from_editor_id         :integer
-#  subaccount_id                :integer
-#  tp_ach_id                    :string
-#  tp_billpay_payment_id        :string
-#  tp_book_id                   :string
-#  tp_card_id                   :string
-#  tp_check_id                  :string
-#  tp_id                        :string
-#  tp_issued_check_id           :string
-#  tp_wire_id                   :string
-#  transfer_id                  :integer
-#  vendor_matcher_id            :integer
+#  id                             :bigint           not null, primary key
+#  account_balance_in_cents       :bigint
+#  amount_in_cents                :bigint           not null
+#  archived_at                    :datetime
+#  archived_reason                :string
+#  bank_timestamp                 :datetime
+#  chargeback_type                :string
+#  check_number                   :string
+#  clearance_processed_at         :datetime
+#  code                           :string           default("other")
+#  description                    :string
+#  direct_deposit                 :boolean          default(FALSE), not null
+#  display_date                   :date
+#  extended_timestamp             :string
+#  fingerprint                    :string
+#  hold_released_at               :datetime
+#  interest                       :boolean          default(FALSE), not null
+#  merchant_hold_expires_at       :datetime
+#  merchant_location              :string
+#  name                           :string           not null
+#  name_is_stable                 :boolean          default(FALSE)
+#  network_recurring_flagged      :boolean          default(FALSE), not null
+#  occurred_at                    :datetime
+#  original_category              :string           default("other expense"), not null
+#  original_description           :string
+#  original_name                  :string
+#  pending                        :boolean          default(FALSE)
+#  processed_data_at              :datetime
+#  processed_name                 :string
+#  processed_notifications_at     :datetime
+#  recurring_transfer_frequency   :string
+#  refund                         :boolean          default(FALSE), not null
+#  related_transfer_ids           :text             default([]), not null, is an Array
+#  release_hold_on                :date
+#  status_timeline                :jsonb            not null
+#  tp_type                        :string           default("purchase"), not null
+#  type_source                    :string
+#  wire                           :string
+#  zeta_ownership                 :boolean          default(FALSE), not null
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  account_id                     :integer          not null
+#  bill_payment_id                :integer
+#  card_event_id                  :integer
+#  card_id                        :bigint
+#  category_editor_id             :integer
+#  category_id                    :integer
+#  check_deposit_id               :integer
+#  external_trace_id              :string
+#  name_editor_id                 :integer
+#  owner_id                       :bigint
+#  parent_id                      :integer
+#  recurring_item_stream_id       :integer
+#  related_automation_instance_id :integer
+#  spend_from_editor_id           :integer
+#  subaccount_id                  :integer
+#  tp_ach_id                      :string
+#  tp_billpay_payment_id          :string
+#  tp_book_id                     :string
+#  tp_card_id                     :string
+#  tp_check_id                    :string
+#  tp_id                          :string
+#  tp_issued_check_id             :string
+#  tp_wire_id                     :string
+#  transfer_id                    :integer
+#  vendor_matcher_id              :integer
 #
 # Indexes
 #
@@ -155,6 +156,10 @@ class Tran < ApplicationRecord
   has_one :referrer_referral_log,
           foreign_key: :referrer_payout_transaction_id,
           class_name: '::ReferralLog'
+  belongs_to :related_automation_instance,
+             class_name: 'AutomationInstance',
+             foreign_key: :related_automation_instance_id,
+             optional: true
   has_many :originated_bills, as: :source, class_name: 'Bill'
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
@@ -420,5 +425,9 @@ class Tran < ApplicationRecord
   def update_recurring_item_stream
     return unless recurring_item_stream.present?
     recurring_item_stream.run_predictions
+  end
+
+  def is_automated
+    related_automation_instance_id.present?
   end
 end

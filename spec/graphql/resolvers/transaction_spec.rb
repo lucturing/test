@@ -102,6 +102,7 @@ describe Resolvers::Transaction do
               type
               userHasAccess
             }
+            isAutomated
           }
         }
       GRAPHQL
@@ -158,6 +159,7 @@ describe Resolvers::Transaction do
       expect(t.transfer).to eq nil
       expect(t.transferCompletionEstimate).to eq nil
       expect(t.memories).to eq []
+      expect(t.isAutomated).to eq false
       expect(t.statusTimeline).to eq [
            {
              'active' => false,

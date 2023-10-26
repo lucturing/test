@@ -94,6 +94,7 @@ module Transactions
             .new(tx: deposit.reload)
             .matching_instances
             .map do |payday|
+              deposit.update(related_automation_instance_id: payday.id)
               payday.process(tx: deposit) # async by default
             end
         end

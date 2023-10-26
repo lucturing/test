@@ -126,11 +126,17 @@ module Types
           String,
           null: true,
           description: 'The type of hold applied - bank_hold'
+
     field :hold_release_date,
           GraphQL::Types::ISO8601Date,
           null: true,
           description:
             'When any hold on this transaction is released, dictated by merchant, zeta, transfer completion, check deposit completion'
+
+    field :is_automated,
+          Boolean,
+          null: true,
+          description: 'If this transaction is part of an automation'
 
     field :memories,
           [Types::AssetType],
@@ -201,6 +207,30 @@ module Types
           Boolean,
           null: true,
           description: 'Indicator of pending (active hold) vs posted state'
+
+    field :recurring_item_stream_id,
+          ID,
+          null: true,
+          description:
+            'A recurring item stream this transaction is associated with'
+
+    field :recurring_item_stream,
+          Types::RecurringItemStreamType,
+          null: true,
+          description:
+            'A recurring item stream this transaction is associated with'
+
+    field :related_automation_instance_id,
+          ID,
+          null: true,
+          description:
+            'An automation instance that this transaction is related to, either from NSF or from triggering processing.'
+
+    field :related_automation_instance_id,
+          Types::AutomationInstanceType,
+          null: true,
+          description:
+            'An automation instance that this transaction is related to, either from NSF or from triggering processing.'
 
     field :rollup,
           Boolean,
