@@ -63,6 +63,7 @@ describe Resolvers::Admin::DisbursementPreview do
               requestedAmount
               recommendedAmount
               nextDueDate
+              priority
             }
             remainingAmount
           }
@@ -93,7 +94,8 @@ describe Resolvers::Admin::DisbursementPreview do
               },
               'requestedAmount' => 10_00,
               'recommendedAmount' => 5_00,
-              'nextDueDate' => nil
+              'nextDueDate' => nil,
+              'priority' => 0
             }
           ],
           'remainingAmount' => 0

@@ -97,5 +97,15 @@ module Types
     def zeta_payee_id
       @object['zeta_payee_id']
     end
+
+    field :realized_amount_in_cents, Integer, null: true
+    def realized_amount_in_cents
+      @object['realized_amount_in_cents']
+    end
+
+    field :fulfillment_status, String, null: true
+    def fulfillment_status
+      @object['fulfillment_status']
+    end
   end
 end

@@ -8,6 +8,7 @@ module Types
     end
 
     field :disbursement, Types::DisbursementEffectType, null: true
+    field :priority, Integer, null: true
     field :requested_amount, Integer, null: true
     field :recommended_amount, Integer, null: true
     field :next_due_date, GraphQL::Types::ISO8601DateTime, null: true

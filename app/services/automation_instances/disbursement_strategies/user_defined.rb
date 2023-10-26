@@ -23,7 +23,8 @@ module AutomationInstances
                 {
                   disbursement: disbursement,
                   requested_amount: disbursement.amount_in_cents,
-                  recommended_amount: amount
+                  recommended_amount: amount,
+                  priority: disbursement.priority
                 }
               end
           end

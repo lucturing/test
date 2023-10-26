@@ -240,7 +240,8 @@ module AutomationInstances
         internal_books.each do |d|
           d[:disbursement].update(
             error_message: internal_xfer.errors.full_messages.join(', '),
-            fulfillment_status: AutomationDisbursement::ERROR
+            fulfillment_status: AutomationDisbursement::ERROR,
+            priority: d[:priority]
           )
         end
         @errors << { 'internal_book_transfer' => internal_xfer.errors }
@@ -254,7 +255,8 @@ module AutomationInstances
             d[:disbursement].update(
               transfer_id: internal_xfer.id,
               fulfillment_status: d[:fulfillment_status],
-              realized_amount_in_cents: d[:recommended_amount]
+              realized_amount_in_cents: d[:recommended_amount],
+              priority: d[:priority]
             )
             {
               'to_type' => d[:disbursement].target_type,
@@ -284,7 +286,8 @@ module AutomationInstances
         unless xfer.persisted?
           da[:disbursement].update(
             error_message: xfer.errors.full_messages.join(', '),
-            fulfillment_status: AutomationDisbursement::ERROR
+            fulfillment_status: AutomationDisbursement::ERROR,
+            priority: da[:priority]
           )
           @errors << {
             "#{da[:disbursement].target_type}##{da[:disbursement].target_id}" =>
@@ -296,7 +299,8 @@ module AutomationInstances
         da[:disbursement].update(
           transfer_id: xfer.id,
           fulfillment_status: da[:fulfillment_status],
-          realized_amount_in_cents: da[:recommended_amount]
+          realized_amount_in_cents: da[:recommended_amount],
+          priority: da[:priority]
         )
 
         # run this async for retry logic since its external ledger

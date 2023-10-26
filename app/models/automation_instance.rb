@@ -71,6 +71,13 @@ class AutomationInstance < ApplicationRecord
     self.automation = automation_rule.automation unless automation
   end
 
+  def partially_processed?
+    processed_at.present? &&
+      automation_disbursements.exists?(
+        fulfillment_status: AutomationDisbursement::PARTIALLY_FULFILLED
+      )
+  end
+
   def process(async: true, tx: nil)
     if tx
       update(tran: tx)
@@ -117,6 +124,8 @@ class AutomationInstance < ApplicationRecord
     automation_disbursements.map do |d|
       OpenStruct.new(
         amount_in_cents: d.amount_in_cents,
+        realized_amount_in_cents: d.realized_amount_in_cents,
+        fulfillment_status: d.fulfillment_status,
         to_type: d.target_type,
         to_id: d.target_id,
         transfer_context: d.transfer_context,
@@ -173,8 +182,12 @@ class AutomationInstance < ApplicationRecord
         end
 
       icon_url =
-        if !transfer || transfer.status.in?(Transfer::FAILED_STATUSES)
+        if d.fulfillment_status == AutomationDisbursement::ERROR || !transfer ||
+             transfer.status.in?(Transfer::FAILED_STATUSES)
           'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
+        elsif d.fulfillment_status ==
+              AutomationDisbursement::PARTIALLY_FULFILLED
+          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-yellow-circle-2.png'
         elsif transfer.transaction_appeared_at?
           'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
         else
@@ -188,7 +201,9 @@ class AutomationInstance < ApplicationRecord
         to_type: d.target_type,
         transfer: transfer,
         name: name,
-        icon_url: icon_url
+        icon_url: icon_url,
+        expected_or_processed_amount_in_cents:
+          d.expected_or_processed_amount_in_cents
       )
     end
   end
