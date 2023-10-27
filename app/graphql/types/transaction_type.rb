@@ -226,7 +226,7 @@ module Types
           description:
             'An automation instance that this transaction is related to, either from NSF or from triggering processing.'
 
-    field :related_automation_instance_id,
+    field :related_automation_instance,
           Types::AutomationInstanceType,
           null: true,
           description:
