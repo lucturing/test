@@ -47,6 +47,24 @@ module Resolvers
              ID,
              required: false,
              description: 'Card ID to filter transactions by'
+    argument :category_id,
+             ID,
+             required: false,
+             description: 'Category ID to filter transactions by'
+    argument :min_amount_in_cents,
+             Integer,
+             required: false,
+             description: 'Minimum amount in cents to limit transactions by'
+    argument :max_amount_in_cents,
+             Integer,
+             required: false,
+             description: 'Maximum amount in cents to limit transactions by'
+    argument :method,
+             Types::Enum::TransactionViaMethodType,
+             as: :via_method,
+             required: false,
+             description:
+               'Method of transaction (e.g. "ach", "card", "wire", "check", "mobile check deposit", "zeta pay")'
 
     type [Types::TransactionType], null: true
 
@@ -104,7 +122,11 @@ module Resolvers
           ownership: (args[:ownership] || :all),
           search: args[:search],
           context: filter == 'checking' ? filter : nil,
-          card_id: args[:card_id]
+          card_id: args[:card_id],
+          category_id: args[:category_id],
+          via_method: args[:via_method],
+          min_amount_in_cents: args[:min_amount_in_cents],
+          max_amount_in_cents: args[:max_amount_in_cents]
         ).transactions
 
       trans = trans.where(account: account) if account.present?

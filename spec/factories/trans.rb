@@ -122,6 +122,10 @@ FactoryBot.define do
       pending { true }
     end
 
+    trait :ach do
+      transfer { create(:transfer, :ach_debit, account: account) }
+    end
+
     trait :mrdc do
       check_deposit do
         create(

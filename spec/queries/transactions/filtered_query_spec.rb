@@ -88,6 +88,26 @@ RSpec.describe Transactions::FilteredQuery do
       end
     end
 
+    context 'category ID filter' do
+      let!(:category) do
+        create(
+          :category,
+          name: 'snacks',
+          hashtag: '#Snacks',
+          team: account.team
+        )
+      end
+      it 'returns the expected results' do
+        posted.update(category: category)
+        expect(
+          described_class
+            .new(user: user, category_id: category.id)
+            .transactions
+            .pluck(:id)
+        ).to eq [posted.id]
+      end
+    end
+
     context 'category search' do
       let(:category) do
         create(
@@ -119,6 +139,15 @@ RSpec.describe Transactions::FilteredQuery do
             .transactions
             .pluck(:id)
         ).to eq [posted.id]
+      end
+    end
+
+    context 'via_method' do
+      let!(:ach_tx) do
+        create(:tran, :ach, account: account, amount_in_cents: 100)
+      end
+
+      describe 'ach' do
       end
     end
   end
