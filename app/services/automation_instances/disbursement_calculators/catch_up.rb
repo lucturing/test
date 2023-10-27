@@ -49,7 +49,7 @@ module AutomationInstances
               count =
                 automation
                   .derived_schedule_dates
-                  .select { |date| date <= target_date }
+                  .select { |date| date < target_date }
                   .count
               count.positive? &&
                 count *
@@ -86,11 +86,8 @@ module AutomationInstances
             .not_deleted
             .where(to: bill.bill_reserve)
             .sum do |rt|
-              rt
-                .schedule_calc
-                .list
-                .select { |date| date <= target_date }
-                .count * rt.amount_in_cents
+              rt.schedule_calc.list.select { |date| date < target_date }.count *
+                rt.amount_in_cents
             end
       end
     end
