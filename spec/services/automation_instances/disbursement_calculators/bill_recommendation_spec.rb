@@ -75,6 +75,36 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
             expect(subject.amount_in_cents).to eq(0)
           end
         end
+
+        context 'the next due date is on the next automation run' do
+          # Next run: Nov 16th
+          #       1 (Nov 16)
+          #       2 (Oct 16)
+          # X 10_00
+          # -------
+          #   20_00
+          let(:bill_frequency) { 'monthly' }
+          let(:bill_day_one) { 16 }
+          let(:bill_day_two) { nil }
+          let(:bill_month_one) { nil }
+          let(:bill_month_two) { nil }
+          let(:automation_frequency) { 'monthly' }
+          let(:automation_day_one) { 16 }
+          let(:automation_day_two) { nil }
+
+          context 'when the bill has no $ in the reserve' do
+            it 'returns the bill amount' do
+              expect(subject.amount_in_cents).to eq(20_00)
+            end
+          end
+
+          context 'when the bill has enough for just the next due date' do
+            before { bill.bill_reserve.update(balance_in_cents: 10_00) }
+            it 'returns enough for the next payment' do
+              expect(subject.amount_in_cents).to eq(10_00)
+            end
+          end
+        end
       end
 
       context 'with multiple bills until next automation run' do
@@ -123,9 +153,9 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
         #     500
         let(:bill_frequency) { 'quarterly' }
         let(:bill_day_one) { 1 }
-        let(:bill_day_two) { 1 }
-        let(:bill_month_one) { 6 }
-        let(:bill_month_two) { 12 }
+        let(:bill_day_two) { nil }
+        let(:bill_month_one) { 12 }
+        let(:bill_month_two) { nil }
         let(:automation_frequency) { 'monthly' }
         let(:automation_day_one) { 16 }
         let(:automation_day_two) { nil }
@@ -148,6 +178,20 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           before { bill.bill_reserve.update(balance_in_cents: 10_00) }
           it 'returns 0' do
             expect(subject.amount_in_cents).to eq(0)
+          end
+        end
+
+        context 'when due date overlaps with automation run date' do
+          let(:bill_day_one) { 16 }
+          let(:bill_month_one) { 10 }
+
+          #   10_00 (due Nov 16th)
+          # /     1 (Automation on Nov 16th)
+          # -------
+          #     10_00
+
+          it 'returns the amount the bill will need by the next automation' do
+            expect(subject.amount_in_cents).to eq(10_00)
           end
         end
 
