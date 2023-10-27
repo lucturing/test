@@ -96,7 +96,7 @@ module Types
         .map do |card|
           OpenStruct.new(
             id: card.id,
-            nickname:
+            name:
               card.virtual? ? card.name : "Physical card ****#{card.last_four}",
             modality: card.modality
           )
