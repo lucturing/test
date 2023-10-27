@@ -88,6 +88,21 @@ module Types
       end
     end
 
+    field :searchable_cards, [Types::CardType], null: true
+    def searchable_cards
+      @object
+        .cards
+        .not_canceled
+        .map do |card|
+          OpenStruct.new(
+            id: card.id,
+            nickname:
+              card.virtual? ? card.name : "Physical card ****#{card.last_four}",
+            modality: card.modality
+          )
+        end
+    end
+
     field :team_id, String, null: true
     def team_id
       @object.team&.id
