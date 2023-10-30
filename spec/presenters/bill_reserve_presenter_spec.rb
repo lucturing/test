@@ -276,7 +276,7 @@ RSpec.describe BillReservePresenter do
                  emoji: '4️⃣'
         end
 
-        it 'presents results for both', :aggregate_errors do
+        it 'presents results for both', :aggregate_failures do
           expect(result.smart_reserve).to have_attributes(
             reserve_balance_in_cents: 600,
             reserve_target_in_cents: 600
@@ -301,7 +301,7 @@ RSpec.describe BillReservePresenter do
             )
           end
 
-          it 'removes the bill from upcoming', :aggregate_errors do
+          it 'removes the bill from upcoming', :aggregate_failures do
             expect(result.flex_reserve.upcoming_bills).to be_empty
           end
         end
@@ -313,7 +313,7 @@ RSpec.describe BillReservePresenter do
             )
           end
 
-          it 'removes the bill from upcoming', :aggregate_errors do
+          it 'removes the bill from upcoming', :aggregate_failures do
             expect(result.flex_reserve.upcoming_bills).to be_empty
           end
         end
