@@ -146,8 +146,27 @@ RSpec.describe Transactions::FilteredQuery do
       let!(:ach_tx) do
         create(:tran, :ach, account: account, amount_in_cents: 100)
       end
+      let!(:card_tx) do
+        create(:tran, :posted_card, account: account, amount_in_cents: 100)
+      end
+      let!(:wire_tx) do
+        create(
+          :tran,
+          account: account,
+          amount_in_cents: 100,
+          transfer: create(:transfer, :wire, from: account)
+        )
+      end
 
       describe 'ach' do
+        it 'returns the expected results' do
+          expect(
+            described_class
+              .new(user: user, via_method: 'ach')
+              .transactions
+              .pluck(:id)
+          ).to eq [ach_tx.id]
+        end
       end
     end
   end

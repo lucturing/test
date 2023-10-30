@@ -123,7 +123,15 @@ FactoryBot.define do
     end
 
     trait :ach do
-      transfer { create(:transfer, :ach_debit, account: account) }
+      transfer do
+        create(
+          :transfer,
+          :ach_debit,
+          account: account,
+          to: account,
+          from: create(:counterparty, creator: create(:user))
+        )
+      end
     end
 
     trait :mrdc do
