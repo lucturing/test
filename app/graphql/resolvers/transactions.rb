@@ -8,6 +8,10 @@ module Resolvers
              String,
              required: false,
              description: 'The ownership of the transactions to filter by'
+    argument :owner_id,
+             ID,
+             required: false,
+             description: 'The ID of the owner of the transactions to filter by'
     argument :search,
              String,
              required: false,
@@ -119,6 +123,7 @@ module Resolvers
           from: f,
           to: t,
           status: (args[:status] || :all),
+          owner_id: args[:owner_id],
           ownership: (args[:ownership] || :all),
           search: args[:search],
           context: filter == 'checking' ? filter : nil,
