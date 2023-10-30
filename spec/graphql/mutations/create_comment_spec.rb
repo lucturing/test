@@ -542,7 +542,7 @@ describe Mutations::CreateComment do
         expect(cmt.body).to eq 'hi'
       end
 
-      it 'doesnt auto-reply for 24 hours if a conversation is started by an admin' do
+      it 'doesnt auto-reply for 12 hours if a conversation is started by an admin' do
         admin = create(:admin)
         convo =
           create(

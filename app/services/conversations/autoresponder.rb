@@ -32,6 +32,21 @@ module Conversations
       ENV['SAM_ONLINE'] == 'true'
     end
 
+    def sam_conversational_enabled?
+      last_user_comment.creator.team_member?
+    end
+
+    # If Any admin (system or real zeta employee) has commented within the last N hours,
+    # dont send an auto responder.
+    def in_admin_control?
+      if last_admin_comment &&
+           last_admin_comment.created_at.after?(12.hours.ago)
+        true
+      else
+        false
+      end
+    end
+
     def process
       unless conversation.helpdesk &&
                conversation.code.in?(
@@ -40,33 +55,31 @@ module Conversations
         return false
       end
 
-      # allow it to conversationally happen for teammembers.
-      if sam_online? && last_user_comment.creator.team_member? &&
-           conversation.sam_disabled_at.nil?
-        send_to_sam
-        return true
-      end
-
-      return false if conversation.received_helpdesk_autoresponse
-
-      # If Any admin (system or real zeta employee) has comment within the last N hours,
-      # dont send an auto responder.
-      if last_admin_comment &&
-           last_admin_comment.created_at.after?(12.hours.ago)
-        return false
-      end
+      return false if conversation.received_helpdesk_autoresponse.present?
 
       if account_close_request?
+        return false if in_admin_control?
         respond_with_closing_instructions
+        conversation.update(received_helpdesk_autoresponse: Time.current)
       elsif name_change_request?
+        return false if in_admin_control?
         respond_with_name_change_instructions
+        conversation.update(received_helpdesk_autoresponse: Time.current)
       elsif eligible_for_sam?
-        send_to_sam
+        return false if conversation.sam_disabled_at.present?
+        if sam_conversational_enabled?
+          # allow it to conversationally happen for teammembers.
+          send_to_sam
+        else
+          return false if in_admin_control?
+          send_to_sam
+          conversation.update(received_helpdesk_autoresponse: Time.current)
+        end
       else
+        return false if in_admin_control?
         respond_with_default
+        conversation.update(received_helpdesk_autoresponse: Time.current)
       end
-
-      conversation.update(received_helpdesk_autoresponse: Time.current)
     end
 
     def account_close_request?
