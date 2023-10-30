@@ -35,6 +35,11 @@ module Sam
       if data.llm_response&.downcase == 'human'
         respond_with_default
         conversation.update(sam_disabled_at: Time.current)
+        ExternalApiLog.new(
+          code: 'sam-feedback',
+          response_data: data.to_h,
+          source: comment
+        )
         return false
       end
 
