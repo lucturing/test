@@ -217,6 +217,19 @@ module Types
       current_user.virtual_card_issuances_remaining(account: @object)
     end
 
+    field :reached_virtual_card_issuance_velocity_limit, Boolean, null: true
+    def reached_virtual_card_issuance_velocity_limit
+      return nil if current_user.blank?
+      current_user.reached_virtual_card_issuance_velocity_limit?(
+        account_id: @object.id
+      )
+    end
+    field :virtual_cards_left_to_issue, Integer, null: true
+    def virtual_cards_left_to_issue
+      return nil if current_user.blank?
+      current_user.total_card_issuances_remaining
+    end
+
     field :zeta_pay_eligible, Boolean, null: true
     field :zeta_pay_limits, [Types::LimitRestrictionType], null: true
     def zeta_pay_limits
