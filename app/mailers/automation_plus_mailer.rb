@@ -85,8 +85,8 @@ class AutomationPlusMailer < ApplicationMailer
       EmailLog.create(
         user: user,
         email: user.email,
-        mailer_class: 'AccountMailer',
-        mailer: 'direct_deposit'
+        mailer_class: 'AutomationPlusMailer',
+        mailer: 'automation_instance_succeeded'
       )
     end
 
@@ -171,6 +171,45 @@ class AutomationPlusMailer < ApplicationMailer
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: ''
+    )
+  end
+
+  def automation_instance_succeeded_correction(
+    user:,
+    automation_instance:,
+    disbursements: []
+  )
+    @user = user
+    @automation_instance = automation_instance
+    @automation = automation_instance.automation
+    results =
+      disbursements.presence ||
+        automation_instance.enriched_results_for(user: user)
+    @bill_disbursements =
+      results.filter { |result| result.to_type == 'BillReserve' }
+    @goal_disbursements = results.filter { |result| result.to_type == 'Goal' }
+    @account_disbursements =
+      results.filter do |result|
+        result.to_type == 'Account' || result.to_type == 'Counterparty'
+      end
+    @cta_url = show_automation_instance_url(automation_instance)
+
+    headers['X-MC-Tags'] = 'automation-instance-succeeded-correction'
+
+    if user&.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'automation_instance_succeeded_correction'
+      )
+    end
+
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject:
+        "Your #{automation_instance.automation.name} automation ran successfully"
     )
   end
 end
