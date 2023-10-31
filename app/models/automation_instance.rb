@@ -169,43 +169,45 @@ class AutomationInstance < ApplicationRecord
   def enriched_results_for(user: nil)
     return [] unless results.is_a?(Array)
 
-    automation_disbursements.map do |d|
-      transfer = d.transfer_id ? Transfer.find_by(id: d.transfer_id) : nil
-      name =
-        case d.target
-        when Account
-          d.target.team&.name
-        when Counterparty
-          d.target.name
-        when Goal, BillReserve
-          d.target.nickname
-        end
+    automation_disbursements
+      .sort_by(&:priority)
+      .map do |d|
+        transfer = d.transfer_id ? Transfer.find_by(id: d.transfer_id) : nil
+        name =
+          case d.target
+          when Account
+            d.target.team&.name
+          when Counterparty
+            d.target.name
+          when Goal, BillReserve
+            d.target.nickname
+          end
 
-      icon_url =
-        if d.fulfillment_status == AutomationDisbursement::ERROR || !transfer ||
-             transfer.status.in?(Transfer::FAILED_STATUSES)
-          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
-        elsif d.fulfillment_status ==
-              AutomationDisbursement::PARTIALLY_FULFILLED
-          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-yellow-circle-2.png'
-        elsif transfer.transaction_appeared_at?
-          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
-        else
-          # transfer is pending
-          'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-yellow-circle.png'
-        end
+        icon_url =
+          if d.fulfillment_status == AutomationDisbursement::ERROR ||
+               !transfer || transfer.status.in?(Transfer::FAILED_STATUSES)
+            'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
+          elsif d.fulfillment_status ==
+                AutomationDisbursement::PARTIALLY_FULFILLED
+            'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-yellow-circle-2.png'
+          elsif transfer.transaction_appeared_at?
+            'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-green-circle.png'
+          else
+            # transfer is pending
+            'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-yellow-circle.png'
+          end
 
-      OpenStruct.new(
-        amount_in_cents: d.amount_in_cents,
-        to: d.target,
-        to_type: d.target_type,
-        transfer: transfer,
-        name: name,
-        icon_url: icon_url,
-        expected_or_processed_amount_in_cents:
-          d.expected_or_processed_amount_in_cents
-      )
-    end
+        OpenStruct.new(
+          amount_in_cents: d.amount_in_cents,
+          to: d.target,
+          to_type: d.target_type,
+          transfer: transfer,
+          name: name,
+          icon_url: icon_url,
+          expected_or_processed_amount_in_cents:
+            d.expected_or_processed_amount_in_cents
+        )
+      end
   end
 
   def run_predictions
