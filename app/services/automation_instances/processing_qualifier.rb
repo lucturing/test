@@ -1,8 +1,8 @@
 module AutomationInstances
   class ProcessingQualifier
-    # If the transaction amount is less than 60% of the automation amount,
+    # If the transaction amount is less than 90% of the automation amount,
     # we don't want to process it.
-    PROCESSING_AMOUNT_THRESHOLD = 0.6
+    PROCESSING_AMOUNT_THRESHOLD = 0.9
     BUFFER_DAYS = 5
     attr_reader :tx, :errors
 

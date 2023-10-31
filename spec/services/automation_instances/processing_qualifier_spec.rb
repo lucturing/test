@@ -212,8 +212,8 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
-        it 'runs if the TX is for at least 60% of the amount' do
-          tx.update(amount_in_cents: 600_00)
+        it 'runs if the TX is for at least 90% of the amount' do
+          tx.update(amount_in_cents: 900_00)
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
@@ -254,8 +254,8 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
-        it 'runs if the TX is for at least 60% of the amount' do
-          tx.update(amount_in_cents: 600_00)
+        it 'runs if the TX is for at least 90% of the amount' do
+          tx.update(amount_in_cents: 900_00)
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
