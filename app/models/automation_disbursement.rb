@@ -53,7 +53,11 @@ class AutomationDisbursement < ApplicationRecord
 
   def expected_or_processed_amount_in_cents
     if source_type == AutomationInstance.name
-      source.processed_at? ? realized_amount_in_cents : amount_in_cents
+      if source.processed_at?
+        realized_amount_in_cents || amount_in_cents
+      else
+        amount_in_cents
+      end
     else
       amount_in_cents
     end
