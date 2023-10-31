@@ -209,7 +209,7 @@ class AutomationPlusMailer < ApplicationMailer
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject:
-        "Your #{automation_instance.automation.name} automation ran successfully"
+        "Correction: Your #{automation_instance.automation.name} automation ran successfully"
     )
   end
 end
