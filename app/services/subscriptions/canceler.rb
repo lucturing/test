@@ -22,27 +22,42 @@ module Subscriptions
         end
     end
 
-    def process(revoke_features_immediately: false)
+    def process(
+      revoke_features_immediately: false,
+      skip_feature_disablement: false
+    )
+      subscription.refunder&.process
+      cancel_subscription
+
+      unless skip_feature_disablement
+        subscription.update(
+          deactivate_features_on:
+            if revoke_features_immediately
+              Date.today
+            else
+              features_should_disable_on
+            end
+        )
+
+        if subscription.deactivate_features_on == Date.today
+          Subscriptions::ZetaPlusFeatureManager.new(subscription: subscription)
+            .disable
+        end
+      end
+    end
+
+    def cancel_subscription
       subscription.update(
         cancelation_code: code || Subscription::GENERAL_CANCEL_CODE,
         canceled_at: Time.current,
         canceler: canceler,
-        status: Subscription::CANCELED_KEY,
-        deactivate_features_on:
-          revoke_features_immediately ? Date.today : features_should_disable_on
+        status: Subscription::CANCELED_KEY
       )
       subscription.subscription_invoices.unprocessed.update_all(
         billing_cancelation_reason: code || Subscription::GENERAL_CANCEL_CODE,
         billing_canceled_at: Time.current,
         status: Subscription::CANCELED_KEY
       )
-
-      subscription.refunder&.process
-
-      if subscription.deactivate_features_on == Date.today
-        Subscriptions::ZetaPlusFeatureManager.new(subscription: subscription)
-          .disable
-      end
     end
   end
 end

@@ -2,10 +2,16 @@ module Subscriptions
   class Creator
     attr_reader :household, :subscription_plan, :subscription, :errors
 
-    def initialize(household:, subscription_plan:, billing_account: nil)
+    def initialize(
+      household:,
+      subscription_plan:,
+      billing_account: nil,
+      first_billing_date: nil
+    )
       @household = household
       @subscription_plan = subscription_plan
       @billing_account = billing_account
+      @first_billing_date = first_billing_date
       @errors = []
     end
 
@@ -67,6 +73,7 @@ module Subscriptions
         household.accounts.open.joint.first || household.accounts.open.last
     end
 
+    # this is potentially preset by #initialize on purpose. see Subscriptions::PlanChanger
     def first_billing_date
       @first_billing_date ||= subscription_plan.calc_billing_start_date
     end

@@ -35,6 +35,7 @@ class Subscription < ApplicationRecord
   SCHEDULE_CHANGE_CANCEL_CODE = 'billing_schedule_change'
   DUNNING_CANCEL_CODE = 'dunning_failed'
   BILLING_ACCOUNT_CLOSED_CODE = 'billing_account_closed'
+  DUNNING_DOWNGRADE_FAILED_CODE = 'dunning_downgrade_failed_to_bill'
 
   belongs_to :canceler, polymorphic: true, optional: true
   belongs_to :billing_account, class_name: Account.name
