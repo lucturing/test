@@ -45,7 +45,7 @@ module Cards
       # If the user is not a Zeta Plus subscriber, they can only issue standard
       # cards (unless this check is overridden by Eng or Admin)
       unless skip_subscriber_check
-        if template != Card.templates[:standard] && !user.zeta_plus_subscriber?
+        if template != Card.templates[:standard] && !user.has_cards_plus?
           @errors << {
             account:
               'You must be a Zeta Plus subscriber to issue a non-standard card.'

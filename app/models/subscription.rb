@@ -33,6 +33,8 @@ class Subscription < ApplicationRecord
 
   GENERAL_CANCEL_CODE = 'general'
   SCHEDULE_CHANGE_CANCEL_CODE = 'billing_schedule_change'
+  DUNNING_CANCEL_CODE = 'dunning_failed'
+  BILLING_ACCOUNT_CLOSED_CODE = 'billing_account_closed'
 
   belongs_to :canceler, polymorphic: true, optional: true
   belongs_to :billing_account, class_name: Account.name
@@ -64,8 +66,35 @@ class Subscription < ApplicationRecord
     status == ACTIVE_KEY
   end
 
+  def invoice_creator
+    @invoice_creator ||= Subscriptions::InvoiceCreator.new(subscription: self)
+  end
+
+  def refunder
+    @refunder ||=
+      if subscription_plan.refund_proration_on_cancelation
+        Subscriptions::Refunder.new(subscription: self)
+      else
+        nil
+      end
+  end
+
   def create_subscription_invoices
-    Subscriptions::InvoiceCreator.new(subscription: self).process
+    invoice_creator.process
+  end
+
+  def last_billed_invoice
+    subscription_invoices
+      .where('date_of_billing < ?', Date.today)
+      .order(:date_of_billing)
+      .last
+  end
+
+  def next_invoice
+    subscription_invoices
+      .where('date_of_billing > ?', Date.today)
+      .order(:date_of_billing)
+      .first
   end
 
   def billing_dates

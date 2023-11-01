@@ -11,7 +11,7 @@ module Cards
     end
 
     def allowed?
-      unless user.zeta_plus_subscriber?
+      unless user.has_cards_plus?
         if user.cards.virtual.active.where(account: account).count > 0
           @errors << {
             user: 'You have exceeded the card creation limit for this account.'

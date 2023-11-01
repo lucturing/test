@@ -11,20 +11,28 @@ module SubscriptionInvoices
 
       if invoice.amount_in_cents.zero?
         mark_billing_complete
-        return
+        invoice.subscription.create_subscription_invoices
+        return true
       end
 
       if invoice.account.last_available_balance < invoice.amount_in_cents
         mark_billing_failed(error: 'insufficient funds')
-        return
+        return false
       end
 
       @ia = charger.process
       if charger.errors.present?
         mark_billing_failed
       else
-        ia.process
-        mark_billing_complete
+        ia.processor.process
+        if ia.processor.errors.present?
+          mark_billing_failed(
+            error: ia.processor.errors.map(&:values).flatten.join(', ')
+          )
+          return false
+        else
+          mark_billing_complete
+        end
       end
 
       invoice.subscription.create_subscription_invoices
@@ -35,12 +43,8 @@ module SubscriptionInvoices
         InternalAdjustments::ChargeCreator.new(
           source: invoice,
           billing_account: invoice.account,
-          ikey: ikey
+          ikey: "charge-subscription-invoice-#{invoice.id}"
         )
-    end
-
-    def ikey
-      "charge-subscription-invoice-#{invoice.id}"
     end
 
     def mark_billing_complete
@@ -62,6 +66,11 @@ module SubscriptionInvoices
         status: SubscriptionInvoice::BILLING_ERROR_KEY,
         error_message: error
       )
+      if ia&.persisted?
+        ia.update(
+          idempotency_key: "#{ia.idempotency_key}-failed-#{Time.current.to_i}"
+        )
+      end
     end
   end
 end

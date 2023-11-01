@@ -27,12 +27,14 @@
 #  uniq_invoice_dates                              (subscription_id,date_of_billing) UNIQUE
 #
 class SubscriptionInvoice < ApplicationRecord
+  GRACE_PERIOD_DAYS = 14.freeze
   PENDING_KEY = 'pending'.freeze
   COMPLETED_KEY = 'completed'.freeze
   CANCELED_KEY = 'canceled'.freeze
   REFUNDED_KEY = 'refunded'.freeze
   PAST_DUE_KEY = 'past_due'.freeze
   BILLING_ERROR_KEY = 'billing_error'.freeze
+  DEAD_KEY = 'dead'.freeze
 
   STATUSES = [
     PENDING_KEY,
@@ -57,6 +59,12 @@ class SubscriptionInvoice < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   scope :unprocessed, -> { where(billing_completed_at: nil) }
   scope :pending, -> { where(status: PENDING_KEY) }
+
+  class << self
+    def for_dunning
+      where(status: SubscriptionInvoice::BILLING_ERROR_KEY)
+    end
+  end
 
   def completed?
     billing_completed_at.present?

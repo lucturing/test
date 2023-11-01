@@ -79,10 +79,13 @@ module Mutations
         )
       end
 
+      cards_plus_enabled =
+        card.account.team.has_feature?(TeamFeatures::CARDS_PLUS)
+
       if reset_daily_limit
         editor = Cards::UserLimitEditor.new(card: card)
         editor.reset(period: LimitRestriction::PERIOD_DAY)
-      elsif limit_amount_in_cents != nil
+      elsif cards_plus_enabled && limit_amount_in_cents != nil
         limit_editor = Cards::UserLimitEditor.new(card: card)
         limit_editor.update(
           period: LimitRestriction::PERIOD_DAY,
@@ -105,7 +108,7 @@ module Mutations
       if reset_monthly_limit
         editor = Cards::UserLimitEditor.new(card: card)
         editor.reset(period: LimitRestriction::PERIOD_MONTH)
-      elsif monthly_limit_amount_in_cents != nil
+      elsif cards_plus_enabled && monthly_limit_amount_in_cents != nil
         limit_editor = Cards::UserLimitEditor.new(card: card)
         limit_editor.update(
           period: LimitRestriction::PERIOD_MONTH,
@@ -157,7 +160,7 @@ module Mutations
       card.update(name: name) if name.present?
 
       # Limit Handling
-      if limit_amount_in_cents
+      if cards_plus_enabled && limit_amount_in_cents
         updater =
           Limits::RestrictionUpdater.new(
             limit_restriction: card.limit_restrictions.first,
@@ -221,16 +224,6 @@ module Mutations
       end
 
       OpenStruct.new(card: card.reload, errors: [])
-    end
-
-    def can_edit_limits?
-      # Flag to enable/disable card limit editing for Zeta+ subscribers (otherwise only
-      # internal team members can edit limits)
-      if ENV.fetch('ENABLE_CARD_LIMIT_EDIT', 'false') == 'true'
-        current_user.zeta_plus_subscriber?
-      else
-        current_user.team_member?
-      end
     end
   end
 end

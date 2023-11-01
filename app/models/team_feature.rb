@@ -14,6 +14,7 @@
 #  index_features_on_name  (name) UNIQUE
 #
 class TeamFeature < Feature
+  CARDS_PLUS = 'cards_plus'
   SMART_BILLS = 'smart_bills'
   PAYCHECK_AUTOMATION = 'paycheck_automation'
   MULTI_DISBURSEMENT_TRANSFERS = 'multi_disbursement_transfers'
@@ -22,6 +23,7 @@ class TeamFeature < Feature
   ENABLED_BY_DEFAULT = [ZETA_PAY].freeze
 
   enum name: {
+         cards_plus: CARDS_PLUS,
          smart_bills: SMART_BILLS,
          paycheck_automation: PAYCHECK_AUTOMATION,
          multi_disbursement_transfers: MULTI_DISBURSEMENT_TRANSFERS,

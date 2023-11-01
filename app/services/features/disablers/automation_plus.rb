@@ -10,20 +10,9 @@ module Features
       def process
         return false unless owner.is_a?(Team)
         Automation
-          .where(account: owner.household.accounts)
+          .where(account: owner.accounts)
           .map do |automation|
             Automations::Destroyer.new(automation: automation).process
-          end
-
-        owner
-          .household
-          .subscriptions
-          .active
-          .map do |sub|
-            Subscriptions::Canceler.new(
-              subscription: sub,
-              canceler: Admin.system_account
-            ).process
           end
       end
     end

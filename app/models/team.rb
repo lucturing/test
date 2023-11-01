@@ -75,6 +75,10 @@ class Team < ApplicationRecord
               less_than_or_equal_to: 3
             }
 
+  def has_feature?(feature_name)
+    enabled_features.find_by(name: feature_name)&.enabled? || false
+  end
+
   def active?
     archived_at.nil?
   end
