@@ -814,8 +814,7 @@ class Account < ApplicationRecord
       ENV.fetch('ENABLE_VIRTUAL_CARD_PRODUCT_ROTATION', 'false') == 'true'
 
     rotate_card_product =
-      (rotation_enabled && team&.subscriptions&.active&.exists?) ||
-        (!rotation_enabled && users.all?(:team_member?))
+      (rotation_enabled && team&.subscriptions&.active&.exists?)
 
     if rotate_card_product
       CardProduct.default_rotating_virtual_for_account(
