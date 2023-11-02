@@ -74,7 +74,7 @@ class Subscription < ApplicationRecord
   def refunder
     @refunder ||=
       if subscription_plan.refund_proration_on_cancelation
-        Subscriptions::Refunder.new(subscription: self)
+        Subscriptions::SubscriptionRefunder.new(subscription: self)
       else
         nil
       end
