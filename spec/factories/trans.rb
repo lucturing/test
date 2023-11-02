@@ -122,6 +122,30 @@ FactoryBot.define do
       pending { true }
     end
 
+    trait :ach do
+      transfer do
+        create(
+          :transfer,
+          :ach_debit,
+          account: account,
+          to: account,
+          from: create(:counterparty, creator: create(:user))
+        )
+      end
+    end
+
+    trait :zeta_pay do
+      transfer do
+        create(
+          :transfer,
+          :zeta_pay,
+          account: account,
+          to: account,
+          from: create(:counterparty, creator: create(:user))
+        )
+      end
+    end
+
     trait :mrdc do
       check_deposit do
         create(

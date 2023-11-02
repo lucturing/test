@@ -297,7 +297,7 @@ RSpec.describe AutomationInstances::Processor do
         }.by(2)
       end
 
-      it 'automates an internal book transfer', :aggregate_errors do
+      it 'automates an internal book transfer', :aggregate_failures do
         # expect { subject.process }.to change(Transfer, :count).by(1)
         subject.process
         xfer = subject.transfers.first
@@ -320,7 +320,7 @@ RSpec.describe AutomationInstances::Processor do
         expect(subject.automation_instance.results).to_not eq({})
       end
 
-      it 'stores results correctly', :aggregate_errors do
+      it 'stores results correctly', :aggregate_failures do
         subject.process
         expect(
           automation_instance.reload.automation_disbursements.find_by(

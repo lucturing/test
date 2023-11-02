@@ -128,6 +128,7 @@ module AutomationInstances
           )
           .active
           .not_deleted
+          .where('automations.created_at < ?', tx.created_at) # We don't want to match automations that were created after the TX
     end
   end
 end

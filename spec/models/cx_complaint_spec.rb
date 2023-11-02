@@ -27,6 +27,8 @@ require 'rails_helper'
 RSpec.describe CxComplaint, type: :model do
   it { should belong_to(:creator) }
   it { should have_many(:user_complaints) }
+  it { should have_many(:trans) }
+  it { should have_many(:undisputed_trans) }
   it { should have_many(:users) }
 
   let(:requester) { create(:user) }

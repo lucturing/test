@@ -14,6 +14,10 @@ module Types
           @object['to_type'].constantize.find_by(id: @object['to_id'])
         end
 
+      if @object.is_a?(::AutomationDisbursement)
+        return @object.name(user: current_user)
+      end
+
       case to
       when ::Account
         if @object.transfer_context == PaySomeone::Query::ZETA_PAY_CONTEXT &&
