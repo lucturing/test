@@ -39,8 +39,29 @@ module Users
       }
 
       person_ids.each do |id|
-        vault_client.person_api.update(id: id, params: params)
+        r = vault_client.person_api.update(id: id, params: params)
+        if r&.success?
+          error_out('email') unless r.data.email == params[:email]
+          unless r.data.phone_number&.gsub(/\D+/, '') ==
+                   "1#{params[:phone_number]}"
+            error_out('phone_number')
+          end
+          params[:physical_address].map do |k, v|
+            unless r.data.physical_address[k.to_s] == v
+              error_out("physical-#{k}")
+            end
+          end
+          params[:mailing_address].map do |k, v|
+            error_out("mailing-#{k}") unless r.data.mailing_address[k.to_s] == v
+          end
+        else
+          error_out('request')
+        end
       end
+    end
+
+    def error_out(field)
+      raise SafeJobRetryError, "Failed to update TP address for user - #{field}"
     end
   end
 end
