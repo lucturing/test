@@ -50,6 +50,7 @@ module SubscriptionInvoices
         status: SubscriptionInvoice::DEAD_KEY
       )
       subscription_canceler.process(revoke_features_immediately: true)
+      invoice.subscription.notify_subscribers
     end
 
     def subscription_canceler
