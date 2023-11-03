@@ -18,6 +18,7 @@ class TeamFeature < Feature
   PAYCHECK_AUTOMATION = 'paycheck_automation'
   MULTI_DISBURSEMENT_TRANSFERS = 'multi_disbursement_transfers'
   ZETA_PAY = 'zeta_pay'
+  SMARTER_ALERTS = 'smarter_alerts'
 
   ENABLED_BY_DEFAULT = [ZETA_PAY].freeze
 
@@ -25,7 +26,8 @@ class TeamFeature < Feature
          smart_bills: SMART_BILLS,
          paycheck_automation: PAYCHECK_AUTOMATION,
          multi_disbursement_transfers: MULTI_DISBURSEMENT_TRANSFERS,
-         zeta_pay: ZETA_PAY
+         zeta_pay: ZETA_PAY,
+         smarter_alerts: SMARTER_ALERTS
        }
 
   def self.set_up_for(team)
