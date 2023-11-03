@@ -33,8 +33,7 @@ module Conversations
     end
 
     def sam_conversational_enabled?
-      last_user_comment.creator.team_member? ||
-        last_user_comment.creator.is_cab?
+      last_user_comment.creator.team_member?
     end
 
     # If Any admin (system or real zeta employee) has commented within the last N hours,
