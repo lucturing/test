@@ -110,4 +110,12 @@ class Subscription < ApplicationRecord
           )
       ).list
   end
+
+  def notify_subscribers
+    if cancelation_code == DUNNING_CANCEL_CODE
+      subscriber.members.map do |user|
+        SubscriptionMailer.nsf_canceled(user: user, subscription: self).deliver
+      end
+    end
+  end
 end

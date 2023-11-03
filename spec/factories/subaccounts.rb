@@ -70,7 +70,7 @@ FactoryBot.define do
     factory :bill_reserve, class: 'BillReserve' do
       purpose { BillReserve::PURPOSE }
       nickname { 'A Bill' }
-      association(:bill)
+      bill { association(:bill, name: nickname) }
     end
   end
 end

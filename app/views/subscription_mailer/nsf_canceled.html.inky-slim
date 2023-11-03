@@ -1,0 +1,25 @@
+container
+
+  row
+    columns
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/solopassv2.png"}  
+      
+      spacer{size="16"}
+      h1.bold Your #{@subscription.yearly? ? 'yearly' : 'monthly'} Zeta+ subscription has expired.
+      spacer{size="16"}
+
+
+      p
+        | Your subscription has been canceled because we could not charge your account for your #{@subscription.yearly? ? 'yearly' : 'monthly'} Zeta+ subscription. All accounts in your household can no longer access Zeta+.
+        br
+        br
+        | If you want to re-subscribe, go to the #{link_to 'Zeta+ page', @cta_url} and re-enroll whenever you're ready. Your Automation+ and Cards+ preferences are saved in our system for future use.
+        
+      spacer{size="32"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Resubscribe"}
+      spacer{size="16"}
+      
+      p
+       ' Cheers,
+       br
+       ' Your Zeta Concierge

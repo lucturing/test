@@ -63,6 +63,28 @@ class AutomationDisbursement < ApplicationRecord
     end
   end
 
+  def sort_by_params(user: nil)
+    [category_order, priority, name(user: user)]
+  end
+
+  def name(user: nil)
+    case target
+    when Account
+      if transfer_context == PaySomeone::Query::ZETA_PAY_CONTEXT &&
+           target.zeta_pay_eligible? && zeta_payee&.zeta_tags&.active.present?
+        "$#{zeta_payee.zeta_tags.active.name}"
+      elsif target.users.include?(user)
+        "#{target.owner_first_names.possessive} Zeta account"
+      else
+        "an external account (***#{target.mask})"
+      end
+    when Counterparty
+      target.name
+    when Subaccount, BillReserve, Goal
+      target.nickname
+    end
+  end
+
   def disbursement_category
     case target_type
     when 'BillReserve'
@@ -71,6 +93,19 @@ class AutomationDisbursement < ApplicationRecord
       GOAL
     when 'Account', 'Counterparty'
       OTHER_ACCOUNT
+    end
+  end
+
+  def category_order
+    case disbursement_category
+    when BILL
+      1
+    when GOAL
+      2
+    when OTHER_ACCOUNT
+      3
+    else
+      4
     end
   end
 
