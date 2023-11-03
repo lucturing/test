@@ -80,7 +80,7 @@ module Mutations
       end
 
       cards_plus_enabled =
-        card.account.team.has_feature?(TeamFeatures::CARDS_PLUS)
+        card.account.team.feature_enabled?(TeamFeature::CARDS_PLUS)
 
       if reset_daily_limit
         editor = Cards::UserLimitEditor.new(card: card)

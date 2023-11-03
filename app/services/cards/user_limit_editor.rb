@@ -53,7 +53,7 @@ module Cards
         return
       end
 
-      unless card.account.household.zeta_plus_subscribed?
+      unless card.account.team.feature_enabled?(TeamFeature::CARDS_PLUS)
         @errors << {
           card: 'Only Zeta+ subscribers are allowed to edit their card limits.'
         }

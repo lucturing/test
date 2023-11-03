@@ -1,0 +1,25 @@
+container
+
+  row
+    columns
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/solopassv2.png"}  
+      
+      spacer{size="16"}
+      h1.bold Your Zeta+ subscription is pending cancellation
+      spacer{size="16"}
+
+
+      p
+        | We attempted to charge #{cents_to_dollars_string @invoice.amount_in_cents} to Team #{possessive @invoice.account.team.name} account for your #{@invoice.subscription.yearly? ? 'yearly' : 'monthly'} subscription, but you didn't have enough funds. Add more funds to your account or update your billing information to continue enjoying your premium features.
+        br
+        br
+        | If you don't add funds immediately, we'll proceed with canceling your subscription.
+        
+      spacer{size="32"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Add funds"}
+      spacer{size="16"}
+      
+      p
+       ' Cheers,
+       br
+       ' Your Zeta Concierge
