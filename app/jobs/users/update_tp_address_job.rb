@@ -47,12 +47,14 @@ module Users
             error_out('phone_number')
           end
           params[:physical_address].map do |k, v|
-            unless r.data.physical_address[k.to_s] == v
+            unless r.data.physical_address[k.to_s].presence == v
               error_out("physical-#{k}")
             end
           end
           params[:mailing_address].map do |k, v|
-            error_out("mailing-#{k}") unless r.data.mailing_address[k.to_s] == v
+            unless r.data.mailing_address[k.to_s].presence == v
+              error_out("mailing-#{k}")
+            end
           end
         else
           error_out('request')
