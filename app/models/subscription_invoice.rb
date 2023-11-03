@@ -73,4 +73,15 @@ class SubscriptionInvoice < ApplicationRecord
   def canceled?
     status == CANCELED_KEY
   end
+
+  def notify_subscribers
+    if status == BILLING_ERROR_KEY
+      subscription
+        .subscriber
+        .members
+        .map do |user|
+          SubscriptionMailer.invoice_past_due(user: user, invoice: self).deliver
+        end
+    end
+  end
 end

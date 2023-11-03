@@ -39,6 +39,16 @@ class Admin::MailController < AdminController
           user: OpenStruct.new(email: 'test@askzeta.com'),
           subscription: OpenStruct.new(yearly?: false)
         )
+      elsif params[:t] == 'invoice_past_due'
+        SubscriptionMailer.invoice_past_due(
+          user: OpenStruct.new(email: 'test@askzeta.com'),
+          invoice:
+            OpenStruct.new(
+              subscription: OpenStruct.new(yearly?: false),
+              amount_in_cents: 999,
+              account: OpenStruct.new(team: OpenStruct.new(name: 'Woozles'))
+            )
+        )
       elsif params[:t] == 'invited'
         InvitationMailer.invited(
           Invitation.new(

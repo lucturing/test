@@ -1,9 +1,10 @@
 module SubscriptionInvoices
   class Processor
-    attr_reader :invoice, :ia
+    attr_reader :invoice, :ia, :no_notify
 
-    def initialize(invoice:)
+    def initialize(invoice:, no_notify: false)
       @invoice = invoice
+      @no_notify = no_notify
     end
 
     def process
@@ -71,6 +72,7 @@ module SubscriptionInvoices
           idempotency_key: "#{ia.idempotency_key}-failed-#{Time.current.to_i}"
         )
       end
+      invoice.notify_subscribers unless no_notify
     end
   end
 end
