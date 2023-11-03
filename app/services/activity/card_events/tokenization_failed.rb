@@ -9,7 +9,7 @@ module Activity
         enabled =
           ENV.fetch('DIGITAL_WALLET_NOTIFICATIONS_ENABLED', 'false') == 'true'
 
-        return unless user.team_member? || enabled
+        return unless enabled
         return unless card.present? && digital_wallet_token&.should_notify?
 
         body = <<~MSG.squish

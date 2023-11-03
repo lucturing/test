@@ -116,6 +116,7 @@ class Tran < ApplicationRecord
   INTEREST_TYPE = 'interest'
   FEE_TYPE = 'fee'
   PAYDAY_TYPE = 'payday'
+  VIA_METHODS = %w[ach card wire check mobile_check_deposit zeta_pay].freeze
 
   attr_accessor :editor
 

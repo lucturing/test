@@ -217,7 +217,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           ]
         end
 
-        it 'returns expected response', :aggregate_errors do
+        it 'returns expected response', :aggregate_failures do
           resp = subject.resolve(account_id: account.id)
 
           expect(resp[:smart_reserve]).to include(

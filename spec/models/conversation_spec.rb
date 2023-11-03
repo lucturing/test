@@ -14,6 +14,7 @@
 #  received_helpdesk_autoresponse :datetime
 #  reminder_date                  :date
 #  resolved_at                    :datetime
+#  sam_disabled_at                :datetime
 #  source_type                    :string
 #  status                         :string           default("unread"), not null
 #  subject                        :text

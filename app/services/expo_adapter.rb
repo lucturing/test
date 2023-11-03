@@ -146,6 +146,5 @@ class ExpoAdapter
   def whitelisted?(token)
     device_token = DeviceToken.where(token: token).first
     return false unless device_token
-    device_token.user.team_member?
   end
 end
