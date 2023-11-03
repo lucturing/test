@@ -79,7 +79,6 @@ describe Mutations::SkipBillPayment do
 
       it 'un-skips skipped payments' do
         bp.mark_skipped(skipped_by: user)
-
         expect { resp }.to change {
             bp.reload.values_at(:skipped?, :user_skipped_at, :skipped_by_id)
           }

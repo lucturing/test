@@ -1,18 +1,17 @@
 container
   row
     columns
-      img{style="height: 100px !important;" height="100" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/movemoneyv2.png"}
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/movemoneyv2.png"}
+      spacer{size="16"}
+      h1 Here's a list of your transactions
       spacer{size="16"}
       p
-        ' Hi #{@report.requester.first_name},
-        br
-        br
-        ' We've got your Team #{@account.team.name} transaction data for #{@report.start_date.strftime("%B %d, %Y")} through #{@report.end_date.strftime("%B %d, %Y")} ready for download. This link will expire in 7 days.
+        ' #{@report.requester.first_name}, here's your Team #{@account.team.name} transaction data for #{@report.start_date.strftime("%B %d, %Y")} through #{@report.end_date.strftime("%B %d, %Y")}. This link will expire in 7 days.
       spacer{size="32"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @report.secure_url, text: "Download Transactions"}
       spacer{size="32"}
       p
        ' Cheers,
        br
-       ' Team Zeta
+       ' Your Zeta Concierge
       

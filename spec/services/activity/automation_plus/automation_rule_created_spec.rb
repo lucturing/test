@@ -15,7 +15,7 @@ RSpec.describe Activity::AutomationPlus::AutomationRuleCreated do
   let(:event) do
     ActivityEvent.new(
       user: user,
-      event: 'automation_rule_created',
+      event: described_class::EVENT,
       meta: {
         automation_id: automation.id,
         team_id: automation.team.id
@@ -25,7 +25,7 @@ RSpec.describe Activity::AutomationPlus::AutomationRuleCreated do
 
   let(:subject) { described_class.new(activity_event: event) }
 
-  describe 'contants' do
+  describe 'constants' do
     it 'has the correct value for EVENT' do
       expect(
         Activity::AutomationPlus::AutomationRuleCreated::EVENT

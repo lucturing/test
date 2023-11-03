@@ -4,40 +4,55 @@
     columns width="50%"
       p
         b Previous legal address:
+        br
+        br
+        | #{details[:previous][:street_line_1]}
+        br
+        - if details[:previous][:street_line_2].present?
+          | #{details[:previous][:street_line_2]}
+          br
+        | #{details[:previous][:city]} #{details[:previous][:state]}
+        br
+        | #{details[:previous][:postal_code]}
     columns width="50%"
       p
         b New legal address:
-  row width="100%"
-    columns width="50%"
-      p #{details[:previous][:street_line_1]}
-      - if details[:previous][:street_line_2].present?
-        p #{details[:previous][:street_line_2]}
-      p #{details[:previous][:city]} #{details[:previous][:state]}
-      p #{details[:previous][:postal_code]}
-    columns width="50%"
-      p #{details[:changed_to][:street_line_1]}
-      - if details[:changed_to][:street_line_2].present?
-        p #{details[:changed_to][:street_line_2]}
-      p #{details[:changed_to][:city]} #{details[:changed_to][:state]}
-      p #{details[:changed_to][:postal_code]}
+        br
+        br
+        | #{details[:changed_to][:street_line_1]}
+        br
+        - if details[:changed_to][:street_line_2].present?
+          | #{details[:changed_to][:street_line_2]}
+          br
+        | #{details[:changed_to][:city]} #{details[:changed_to][:state]}
+        br
+        | #{details[:changed_to][:postal_code]}
 - when ::InfoChangeRequest::MAILING
   row width="100%"
     columns width="50%"
       p
         b Previous mailing address:
+        br
+        br
+        | #{details[:previous][:street_line_1]}
+        br
+        - if details[:previous][:street_line_2].present?
+          | #{details[:previous][:street_line_2]}
+          br
+        | #{details[:previous][:city]} #{details[:previous][:state]}
+        br
+        | #{details[:previous][:postal_code]}
     columns width="50%"
       p
         b New mailing address:
-  row width="100%"
-    columns width="50%"
-      p #{details[:previous][:street_line_1]}
-      - if details[:previous][:street_line_2].present?
-        p #{details[:previous][:street_line_2]}
-      p #{details[:previous][:city]} #{details[:previous][:state]}
-      p #{details[:previous][:postal_code]}
-    columns width="50%"
-      p #{details[:changed_to][:street_line_1]}
-      - if details[:changed_to][:street_line_2].present?
-        p #{details[:changed_to][:street_line_2]}
-      p #{details[:changed_to][:city]} #{details[:changed_to][:state]}
-      p #{details[:changed_to][:postal_code]}
+        br
+        br
+        | #{details[:changed_to][:street_line_1]}
+        br
+        - if details[:changed_to][:street_line_2].present?
+          | #{details[:changed_to][:street_line_2]}
+          br
+        | #{details[:changed_to][:city]} #{details[:changed_to][:state]}
+        br
+        | #{details[:changed_to][:postal_code]}
+  

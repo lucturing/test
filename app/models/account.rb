@@ -99,7 +99,6 @@ class Account < ApplicationRecord
   include Migratable
   include FraudLimitable
   include ProductTestable
-  include FeatureAdoptionLevelable
   include Automatable
 
   DEFAULT_INTEREST_RATE = 0.00 # 0%
@@ -191,6 +190,7 @@ class Account < ApplicationRecord
 
   after_save :convert_referrals,
              if: :saved_change_to_qualified_for_referral_full_conversion_at?
+  after_save :update_feature_adoption_level, if: :update_feature_adoption_level?
   after_commit :update_user_trackers
   after_save :trigger_card_sync, if: :locked_or_closed_status_changed?
   before_create :set_default_interest_rate
@@ -699,6 +699,10 @@ class Account < ApplicationRecord
     Canary::Escalations::Slack.notify(msg, channel: :cx)
   end
 
+  def update_feature_adoption_level
+    Teams::FeatureAdoptionLevel.update(team: team) if team
+  end
+
   def update_feature_adoption_level?
     saved_change_to_initially_funded_at? ||
       saved_change_to_first_transfer_scheduled_at?
@@ -810,8 +814,7 @@ class Account < ApplicationRecord
       ENV.fetch('ENABLE_VIRTUAL_CARD_PRODUCT_ROTATION', 'false') == 'true'
 
     rotate_card_product =
-      (rotation_enabled && team&.subscriptions&.active&.exists?) ||
-        (!rotation_enabled && users.all?(:team_member?))
+      (rotation_enabled && team&.subscriptions&.active&.exists?)
 
     if rotate_card_product
       CardProduct.default_rotating_virtual_for_account(

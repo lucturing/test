@@ -1,11 +1,11 @@
 module AutomationInstances
   class Processor
     attr_reader :automation_instance,
-                :errors,
                 :transfers,
                 :skip_notifications,
                 :manual_processor,
                 :idempotency_key
+    attr_accessor :errors
 
     delegate :automation_rule,
              :automation,
@@ -41,7 +41,8 @@ module AutomationInstances
           target: ad.target,
           amount_in_cents: ad.amount_in_cents,
           transfer_context: ad.transfer_context,
-          zeta_payee_id: ad.zeta_payee_id
+          zeta_payee_id: ad.zeta_payee_id,
+          priority: ad.priority
         )
       end
     end
@@ -202,9 +203,109 @@ module AutomationInstances
     private
 
     def process_disbursements
-      process_internal_books
-      process_external_books
-      process_aches
+      if automation.lunchlady?
+        process_lunchlady_disbursements
+      else
+        process_internal_books
+        process_external_books
+        process_aches
+      end
+    end
+
+    def process_lunchlady_disbursements
+      # TODO: Rework this once the UserDefined automations are added - better
+      # implementation in https://github.com/AskZeta/wasabi-platform/pull/1282
+      internal_books, other_accounts =
+        AutomationInstances::DisbursementStrategies::Lunchlady
+          .new(
+            automation_instance: automation_instance,
+            trigger_tx: automation_instance.tran
+          )
+          .disbursement_amounts
+          .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
+
+      internal_xfer =
+        Transfer.create(
+          from: automation.account,
+          to: automation.account,
+          amount_in_cents: internal_books.sum { |d| d[:recommended_amount] },
+          process_on: Date.today,
+          creator: automation.creator,
+          source: automation_instance,
+          service: Transfer::ON_DEMAND_SERVICE,
+          process_now: true
+        )
+
+      unless internal_xfer.persisted?
+        internal_books.each do |d|
+          d[:disbursement].update(
+            error_message: internal_xfer.errors.full_messages.join(', '),
+            fulfillment_status: AutomationDisbursement::ERROR,
+            priority: d[:priority]
+          )
+        end
+        @errors << { 'internal_book_transfer' => internal_xfer.errors }
+        return false
+      end
+
+      internal_xfer.disbursements.create(
+        creator: automation.creator,
+        effects:
+          internal_books.map do |d|
+            d[:disbursement].update(
+              transfer_id: internal_xfer.id,
+              fulfillment_status: d[:fulfillment_status],
+              realized_amount_in_cents: d[:recommended_amount],
+              priority: d[:priority]
+            )
+            {
+              'to_type' => d[:disbursement].target_type,
+              'to_id' => d[:disbursement].target_id,
+              'amount_in_cents' => d[:recommended_amount]
+            }
+          end
+      )
+      processor = Transfers::Processor.new(transfer: internal_xfer)
+      processor.process
+      @transfers << internal_xfer.reload
+
+      other_accounts.each do |da|
+        xfer =
+          Transfer.create(
+            from: automation.account,
+            to: da[:disbursement].target,
+            amount_in_cents: da[:recommended_amount],
+            process_on: Date.today,
+            creator: automation.creator,
+            source: automation_instance,
+            service: Transfer::ON_DEMAND_SERVICE,
+            context: da[:disbursement].transfer_context,
+            zeta_payee_id: da[:disbursement].zeta_payee_id
+          )
+
+        unless xfer.persisted?
+          da[:disbursement].update(
+            error_message: xfer.errors.full_messages.join(', '),
+            fulfillment_status: AutomationDisbursement::ERROR,
+            priority: da[:priority]
+          )
+          @errors << {
+            "#{da[:disbursement].target_type}##{da[:disbursement].target_id}" =>
+              xfer.errors
+          }
+          next
+        end
+        @transfers << xfer
+        da[:disbursement].update(
+          transfer_id: xfer.id,
+          fulfillment_status: da[:fulfillment_status],
+          realized_amount_in_cents: da[:recommended_amount],
+          priority: da[:priority]
+        )
+
+        # run this async for retry logic since its external ledger
+        Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
+      end
     end
 
     def process_internal_books

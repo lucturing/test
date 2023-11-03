@@ -52,24 +52,18 @@ class CheckDepositMailer < ApplicationMailer
 
   def returned(check_deposit:, user:)
     @user = user
-    @check_deposit = check_deposit
+    @creator_name = check_deposit.creator.first_name
+    @submitted_at = check_deposit.submitted_at || check_deposit.created_at
     @cta_url = check_deposit_returned_url(check_deposit)
 
-    if user.persisted?
-      EmailLog.create(
-        user: @user,
-        email: @user.email,
-        mailer_class: 'CheckDepositMailer',
-        mailer: 'returned'
-      )
-    end
+    log_email(__callee__.to_s)
     headers['X-MC-Tags'] = 'check-deposit-returned'
 
     subject =
       if check_deposit.creator_id == user.id
         'Your check was returned'
       else
-        "#{possessive(check_deposit.creator.first_name)} check was returned"
+        "#{@creator_name.possessive} check was returned"
       end
 
     mail(
@@ -81,17 +75,11 @@ class CheckDepositMailer < ApplicationMailer
 
   def error(check_deposit:, user:)
     @user = user
-    @check_deposit = check_deposit
+    @creator_name = check_deposit.creator.first_name
+    @submitted_at = check_deposit.submitted_at || check_deposit.created_at
     @cta_url = check_deposit_errored_url(check_deposit)
 
-    if user.persisted?
-      EmailLog.create(
-        user: @user,
-        email: @user.email,
-        mailer_class: 'CheckDepositMailer',
-        mailer: 'error'
-      )
-    end
+    log_email(__callee__.to_s)
     headers['X-MC-Tags'] = 'check-deposit-error'
     name =
       if check_deposit.creator.first_name.last == 2

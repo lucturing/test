@@ -26,6 +26,7 @@
 #
 class Team < ApplicationRecord
   include Migratable
+  include Featureable
   GROUP_TYPES = { INDIVIDUAL: 'individual', COUPLE: 'couple' }.freeze
 
   has_one :avatar,
@@ -45,15 +46,6 @@ class Team < ApplicationRecord
 
   has_many :categories
 
-  has_many :feature_accesses, as: :owner
-  has_many :features, through: :feature_accesses
-  has_many :enabled_feature_accesses,
-           -> { enabled },
-           class_name: FeatureAccess.name,
-           as: :owner
-  has_many :enabled_features,
-           through: :enabled_feature_accesses,
-           source: :feature
   has_many :waitlist_signups, as: :member
   has_many :waitlists, through: :waitlist_signups
   has_many :subscriptions, through: :household
@@ -131,12 +123,12 @@ class Team < ApplicationRecord
     end
   end
 
-  def on_dd_tier_for_month?(month: Date.today.month, year: Date.today.year)
+  def is_vip_for_month?(month: Date.today.month, year: Date.today.year)
     MonthlyAccountSnapshot.where(
       account: accounts,
       month: month,
       year: year,
-      dd_payroll: true
+      is_vip: true
     ).exists?
   end
 end

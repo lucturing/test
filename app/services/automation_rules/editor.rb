@@ -34,14 +34,22 @@ module AutomationRules
         existing =
           automation_rule.automation_disbursements.find_by(target: disb.to)
         if existing
-          existing.update(amount_in_cents: disb.amount_in_cents)
+          # Do not overwrite priority if supplied value is blank or zero. If
+          # supplied & existing priority are both nil, zero will be used.
+          priority =
+            disb.priority&.zero? ? existing.priority.to_i : disb.priority.to_i
+          existing.update(
+            amount_in_cents: disb.amount_in_cents,
+            priority: priority
+          )
         else
           automation_rule.automation_disbursements.create(
             target: disb.to,
             amount_in_cents: disb.amount_in_cents,
             transfer_context:
               disb.transfer_context || Transfer::DEFAULT_CONTEXT,
-            zeta_payee_id: disb.zeta_payee_id
+            zeta_payee_id: disb.zeta_payee_id,
+            priority: disb.priority.to_i
           )
         end
       end

@@ -31,7 +31,10 @@
 #
 FactoryBot.define do
   factory :automation_instance do
-    transient { disbursements { [] } }
+    transient do
+      disbursements { [] }
+      account { create(:account) }
+    end
 
     after(:create) do |pi, evaluator|
       evaluator.disbursements.each { |d| pi.automation_disbursements.create(d) }
@@ -40,7 +43,6 @@ FactoryBot.define do
     trait :with_paycheck do
       process_on { 1.week.from_now }
       transient do
-        account { create(:account) }
         goal { create(:goal, account: account) }
         disbursements { [{ amount_in_cents: 10_00, target: goal }] }
       end
@@ -53,11 +55,24 @@ FactoryBot.define do
       end
     end
 
-    trait :historical do
+    trait :with_automation do
+      process_on { 1.day.from_now }
       transient do
-        account { create(:account) }
         goal { create(:goal, account: account) }
+        disbursements { [{ amount_in_cents: 10_00, target: goal }] }
       end
+      automation { create(:automation, account: account) }
+      automation_rule do
+        create(
+          :automation_rule,
+          :skip_payday_generation,
+          automation: automation
+        )
+      end
+    end
+
+    trait :historical do
+      transient { goal { create(:goal, account: account) } }
       process_on { 1.week.ago }
       processed_at { 1.week.ago }
       status { AutomationInstance::SENT }

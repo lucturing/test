@@ -9,6 +9,7 @@
 #  day_two                  :integer
 #  deleted_at               :datetime
 #  deleter_type             :string
+#  disbursement_strategy    :string           default("user_defined"), not null
 #  frequency                :string           not null
 #  name                     :string
 #  source_type              :string
@@ -57,7 +58,7 @@ FactoryBot.define do
     trait :with_rules do
       after(:create) do |a, e|
         create(:automation_rule, automation: a).tap do |pr|
-          pr.automation_disbursements.create(e.disbursements)
+          pr.automation_disbursements.create!(e.disbursements)
         end
         a.reload
       end
@@ -83,6 +84,13 @@ FactoryBot.define do
     trait :with_recurring_transfer do
       type { 'RecurringDeposit' }
       source { create(:recurring_transfer, account: account, creator: creator) }
+    end
+
+    trait :with_automation_disbursement do
+      type { 'RecurringDeposit' }
+      source do
+        create(:automation_disbursement, account: account, creator: creator)
+      end
     end
   end
 end

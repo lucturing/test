@@ -11,11 +11,12 @@ class UserMailer < ApplicationMailer
         mailer: 'two_factor_code'
       )
     end
+    @cta_url = messages_url
     headers['X-MC-Tags'] = 'user-two-factor-code'
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Two-Factor Authentication Code'
+      subject: 'Zeta: Two-Factor Authentication Code'
     )
   end
 

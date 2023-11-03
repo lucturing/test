@@ -1,0 +1,4 @@
+img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/#{image_path}"}
+spacer{size="16"}
+h1 #{title}
+spacer{size="16"}

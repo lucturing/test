@@ -13,6 +13,7 @@
 #  modality                 :string           default("physical"), not null
 #  position                 :integer          default(0), not null
 #  primary_color            :string
+#  restricted_mids          :text             default([]), not null, is an Array
 #  secondary_color          :string
 #  status                   :string           not null
 #  created_at               :datetime         not null
@@ -97,8 +98,18 @@ class CardProduct < ApplicationRecord
         end.order(:position).to_a
 
       existing_card_count = user.cards.where(account: account).virtual.count
+      return products.first unless existing_card_count >= 1
+
       products[existing_card_count % products.count]
     end
+  end
+
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: Vault::Client::TP_FBO_KEY)
+  end
+
+  def upstream_data
+    vault_client.card_product_api.get(id: external_id).data
   end
 
   def virtual?

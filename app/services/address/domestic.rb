@@ -23,11 +23,11 @@ module Address
 
     def to_hash
       {
-        street_line_1: street_line_1,
-        street_line_2: street_line_2,
-        city: city,
-        state: state,
-        postal_code: postal_code
+        street_line_1: street_line_1&.strip&.presence,
+        street_line_2: street_line_2&.strip&.presence,
+        city: city&.strip&.presence,
+        state: state&.strip&.presence,
+        postal_code: postal_code&.strip&.presence
       }
     end
 

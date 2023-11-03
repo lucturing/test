@@ -278,6 +278,61 @@ RSpec.describe AutomationInstances::Processor do
         )
       end
     end
+
+    context 'for a lunchlady automation' do
+      before do
+        account.update(available_balance: 2000_00, current_balance: 2000_00)
+        automation.update(disbursement_strategy: Automation::LUNCH_LADY)
+        automation_instance.update(
+          tran: create(:tran, amount_in_cents: 1000_00)
+        )
+      end
+
+      it 'notifies the user when processed' do
+        expect { subject.process }.to change {
+          ActivityEvent.where(
+            event: Activity::AutomationPlus::AutomationSucceeded::EVENT,
+            user: account.users
+          ).count
+        }.by(2)
+      end
+
+      it 'automates an internal book transfer', :aggregate_failures do
+        # expect { subject.process }.to change(Transfer, :count).by(1)
+        subject.process
+        xfer = subject.transfers.first
+        expect(xfer).to have_attributes(
+          from: account,
+          to: account,
+          amount_in_cents: 1200,
+          process_on: Date.today,
+          creator: user,
+          source: automation_instance,
+          service: 'on-demand',
+          limit_type: 'zeta_book'
+        )
+        expect(xfer.persisted?).to eq true
+        expect(xfer.processed_at).to_not eq nil
+        expect(xfer.status).to eq 'sent'
+        expect(xfer.trans).to_not be_empty
+        expect(subject.automation_instance.processed_at).to_not eq nil
+        expect(subject.automation_instance.status).to eq 'sent'
+        expect(subject.automation_instance.results).to_not eq({})
+      end
+
+      it 'stores results correctly', :aggregate_failures do
+        subject.process
+        expect(
+          automation_instance.reload.automation_disbursements.find_by(
+            target: goal
+          )
+        ).to have_attributes(
+          amount_in_cents: 12_00,
+          transfer_id: subject.transfers.first.id,
+          error_message: nil
+        )
+      end
+    end
   end
 
   describe '#internal_book_disbursements' do

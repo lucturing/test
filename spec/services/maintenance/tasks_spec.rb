@@ -61,6 +61,26 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    context 'smarter bill alerts notification' do
+      ((0..24).to_a).map do |i|
+        if i == Maintenance::Tasks::SMARTER_ALERTS_NOTIF_HOUR
+          it "enqueues the job on the #{i} hour" do
+            expect(Accounts::SmarterAlertsBillReminderJob).to receive(
+              :perform_later
+            )
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        else
+          it "doesnt enqueue the job on the #{i} hour" do
+            expect(Accounts::SmarterAlertsBillReminderJob).to_not(
+              receive(:perform_later)
+            )
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        end
+      end
+    end
+
     context 'interest pay day' do
       it 'enqueues the payment job at the appropriate hour on the 14th' do
         expect(Accounts::InterestProcessorJob).to receive(:perform_later)

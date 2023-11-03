@@ -1,33 +1,36 @@
 container
-  
-
   row
     columns
-      p
-        | Hi #{@user.first_name},
-        br
-        br
-        | Thanks for trusting us with your financial lives.
-        br
-        br
-        - if @account.last_available_balance != 0
-          | Per #{@closer_name} request, your #{@account.joint? ? "Team #{@team_name} Zeta Joint account" : 'personal Zeta account'} is in the process of being closed. <span style="font-weight:600;">For us to move forward with the account closure, you'll need to transfer out the remaining balance in the account within the next 30 days. We are unable to close the account until it's at a $0.00 balance.</span>
-          br
-          br
-          | Once the balance is $0 the account will be closed, and you will no longer be able to it via the Zeta app. That said, we are required to keep your name and email on file for regulatory reasons.
-          br
-          br
-          | If you have any questions, or would like to stop your account from closing, you can contact us via the Zeta app.
-        - elsif @account.last_available_balance == 0
-          | Per #{@closer_name} request, your #{@account.joint? ? "Team #{@team_name} Zeta Joint account" : 'personal Zeta account'} is in the process of being closed.
-          br
-          br
-          | Your account will officially close within two business days and you will no longer be able to access it via Zeta app. 
-          | Also, we are required to keep your name and email on file for regulatory reasons.
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/timer.png', title: 'Your account is closing' }
 
       p
-        | Cheers,
-        br
-        | Zeta Concierge
+        | #{@user.first_name}, thanks for trusting us with your financial lives.
+      - if @account.last_available_balance != 0
+        p
+          | Per #{@closer_name} request, your 
+          = @account.joint? ? "Team #{@team_name} Zeta Joint account" : 'personal Zeta account'
+          |  is in the process of being closed. For us to move forward with the account closure, 
+          | you'll need to transfer out the remaining balance in the account. Please do so within 
+          | the next 30 days. We are unable to close the account until the balance is $0.00.
+        p 
+          | Once the balance is at $0.00, please send us a message so that we can officially close 
+          | your account. Once the balance is $0.00 the account will be closed, and you will no 
+          | longer be able to access the Zeta app. Please note, we are required to keep your name 
+          | and email on file for regulatory reasons.
+
+      - elsif @account.last_available_balance == 0
+        p
+          | Per #{@closer_name} request, your 
+          = @account.joint? ? "Team #{@team_name} Zeta Joint account" : 'personal Zeta account' 
+          |  is in the process of being closed. Your account will close within two business days 
+          | and you will no longer be able to access it via the Zeta app. Please note, we are 
+          | required to keep your name and email on file for regulatory reasons.
+        
+      p
+        | If you have any questions you can contact your Concierge via the Zeta app 
+        | or by replying to this email.
+      
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Message Concierge"}
+      = render partial: 'mailer_shared/concierge_signoff'
 
       

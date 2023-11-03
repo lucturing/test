@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_10_16_155723) do
+ActiveRecord::Schema[7.0].define(version: 2023_11_01_190538) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -411,6 +411,10 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_16_155723) do
     t.string "error_message"
     t.string "transfer_context", default: "transfer", null: false
     t.integer "zeta_payee_id"
+    t.integer "priority", default: 0
+    t.string "fulfillment_status", default: "pending"
+    t.integer "realized_amount_in_cents"
+    t.index ["priority"], name: "index_automation_disbursements_on_priority"
     t.index ["source_type", "source_id", "target_type", "target_id"], name: "unique_automation_disbursements", unique: true
     t.index ["source_type", "source_id"], name: "index_automation_disbursements_on_source_type_and_source_id"
     t.index ["target_type", "target_id"], name: "index_automation_disbursements_on_target_type_and_target_id"
@@ -469,6 +473,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_16_155723) do
     t.string "type", default: "Paycheck", null: false
     t.string "source_type"
     t.bigint "source_id"
+    t.string "disbursement_strategy", default: "user_defined", null: false
     t.index ["account_id"], name: "index_automations_on_account_id"
     t.index ["creator_id"], name: "index_automations_on_creator_id"
     t.index ["deleted_at"], name: "index_automations_on_deleted_at"
@@ -830,6 +835,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_16_155723) do
     t.string "icon_top_color", default: "3EB579", null: false
     t.string "icon_bottom_color", default: "0D342D", null: false
     t.integer "position", default: 0, null: false
+    t.text "restricted_mids", default: [], null: false, array: true
     t.index ["default", "modality", "bank_client"], name: "index_card_products_on_default_and_modality_and_bank_client"
     t.index ["position"], name: "index_card_products_on_position"
     t.index ["status"], name: "index_card_products_on_status"
@@ -1160,6 +1166,15 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_16_155723) do
     t.datetime "updated_at", null: false
     t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
     t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
+  end
+
+  create_table "cx_complaint_undisputed_trans", force: :cascade do |t|
+    t.bigint "cx_complaint_id", null: false
+    t.bigint "tran_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cx_complaint_id"], name: "index_cx_complaint_undisputed_trans_on_cx_complaint_id"
+    t.index ["tran_id"], name: "index_cx_complaint_undisputed_trans_on_tran_id"
   end
 
   create_table "cx_complaints", force: :cascade do |t|
@@ -2838,6 +2853,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_10_16_155723) do
     t.boolean "refund", default: false, null: false
     t.string "processed_name"
     t.string "chargeback_type"
+    t.integer "related_automation_instance_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"

@@ -47,7 +47,7 @@
 #
 class Bill < ApplicationRecord
   include Migratable
-  include FeatureAdoptionLevelable
+
   SMART_RESERVE_SETUP_FTE = 'billReserveSetup'
   FLEX_RESERVE_SETUP_FTE = 'flexReserveSetup'
 
@@ -105,7 +105,7 @@ class Bill < ApplicationRecord
 
   after_create :create_upcoming_payments
   after_create :generate_bill_reserve
-
+  after_create :update_feature_adoption_level
   after_save :update_bill_reserve, if: :saved_change_to_reserve_mode?
   after_save :mark_fte_seen
   after_save :update_prediction_data, if: :saved_change_to_name?
@@ -137,6 +137,10 @@ class Bill < ApplicationRecord
       .where(bill_payments: { due_date: Date.current })
       .pluck(:id)
       .map { |id| Bills::EnsureUpcomingPaymentsJob.perform_later(bill_id: id) }
+  end
+
+  def update_feature_adoption_level
+    Teams::FeatureAdoptionLevel.update(team: team) if team
   end
 
   def active?
@@ -312,6 +316,24 @@ class Bill < ApplicationRecord
       bill_payments.for_reserve_target.any?(&:underfunded?)
   end
 
+  def underfunded_breadline?(target_date: nil)
+    return unless manual_reserve? && bill_reserve.present?
+    target = target_date || next_unpaid_due_date
+    ::AutomationInstances::DisbursementCalculators::CatchUp
+      .new(bill: self, target_date: target)
+      .amount_in_cents
+      .positive?
+  end
+
+  def catch_up_amount_in_cents(target_date: nil)
+    return unless manual_reserve? && bill_reserve.present?
+    target = target_date || next_unpaid_due_date
+    ::AutomationInstances::DisbursementCalculators::CatchUp.new(
+      bill: self,
+      target_date: target
+    ).amount_in_cents
+  end
+
   def update_amount_for_upcoming_payments(
     amount_in_cents:,
     user: nil,
@@ -370,10 +392,6 @@ class Bill < ApplicationRecord
       .where('due_date >= ?', Date.current)
       .order(:due_date)
       .first
-  end
-
-  def update_feature_adoption_level?
-    saved_change_to_id?
   end
 
   def recurring_sched

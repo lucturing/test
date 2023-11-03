@@ -17,7 +17,6 @@ RSpec.describe TransferMailer, type: :mailer do
         Type: #{payment.type}
         Memo: Send Date: #{payment.send_date.strftime('%m/%d/%Y')}
         Est arrival date: #{payment.estimated_arrival_dates.from&.strftime('%m/%d/%Y')}—#{payment.estimated_arrival_dates.to&.strftime('%m/%d/%Y')}
-        Frequency: #{payment.frequency.humanize.capitalize}
       COPY
     end
   end
@@ -198,12 +197,14 @@ RSpec.describe TransferMailer, type: :mailer do
         transfer_copy = details[transfer]
 
         expected = <<~BODY.squish
-        Hi #{user.first_name},
-        This is a reminder that your scheduled recurring payment will be sent to the recipient tomorrow.
+        Heads up, you have an upcoming payment. Below you can find more information:
         #{transfer_copy}
-        To view or cancel your payment, log in to the app.
-        Cheers, Zeta Concierge
+        Have questions about these payments? Reach out to your Concierge in-app.
+        Cheers,Your Zeta Concierge
+        Estimated arrival dates are a best guess calculation and can vary depending 
+        on the receiving institution. Please don't rely on these dates.
         BODY
+
         expect(paragraphs.squish).to eq expected
       end
     end
@@ -248,13 +249,15 @@ RSpec.describe TransferMailer, type: :mailer do
 
       it 'renders the copy' do
         expected = <<~BODY.squish
-        Hi #{user.first_name},
-        This is a reminder that your scheduled recurring payments will be sent to the recipients tomorrow.
+        Heads up, you have a few upcoming payments. Below you can find more information:
         #{details[transfer]}
         #{details[other_transfer]}
-        To view or cancel your payment, log in to the app.
-        Cheers, Zeta Concierge
+        Have questions about these payments? Reach out to your Concierge in-app.
+        Cheers,Your Zeta Concierge
+        Estimated arrival dates are a best guess calculation and can vary depending 
+        on the receiving institution. Please don't rely on these dates.
         BODY
+
         expect(paragraphs.squish).to eq expected
       end
     end

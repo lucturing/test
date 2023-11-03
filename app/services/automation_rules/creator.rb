@@ -37,7 +37,8 @@ module AutomationRules
           amount_in_cents: disb[:amount_in_cents],
           transfer_context:
             disb[:transfer_context] || Transfer::DEFAULT_CONTEXT,
-          zeta_payee_id: disb[:zeta_payee_id]
+          zeta_payee_id: disb[:zeta_payee_id],
+          priority: disb[:priority]
         )
       end
 

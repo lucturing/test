@@ -1,30 +1,31 @@
 container
-  
-
   row
     columns
-      p Hi #{@user.first_name},
-      br
-      br
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/statementv2.png"}
+      
+      spacer{size="16"}
+      
+      h1 We need more information from #{@partner_name}
+      
+      spacer{size="16"}
+
+      p
+        | #{@user.first_name}, looks like we need a little more documentation 
+        | from #{@partner_name} before we can process your application for a 
+        | Zeta #{@account_type} Account. 
+
       p 
-        ' Looks like we need a little more documentation from 
-        ' #{@user.onboarding_partner&.first_name || 'your partner'} before we can open your Zeta Account. 
-        ' Once we receive their information we'll be able to finish processing your account application.
-        br
-        br
-        ' Please do not share any documentation with us via email. 
-        ' To ensure it is received securely, your partner was given a unique secure 
-        ' link via email to share that documentation with us.
-      br
+       b Please do not share any personal information with us via email. 
+       | To ensure it is received securely, your partner was sent a unique 
+       | secure link via email to upload the documentation.
 
       p Feel free to reply to this message if you need any help.
 
-      p
-       ' Thank you,
-       br
-       ' Zeta Concierge
-       br
-       br
-       ' PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION
-      
+      spacer{size="16"}
+      p 
+        | Cheers,
+        br
+        | Your Zeta Concierge
 
+      p 
+        b Please do not reply to this email with your personal information

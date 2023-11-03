@@ -1,14 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe AutomationRules::Creator do
-  let(:account) { create(:account, :with_limits) }
-  let(:user) { account.users.first }
-  let(:other_account) { create(:account, owners: [user]) }
-  let(:automation) { create(:automation, account: account) }
-  let(:cp) { create(:counterparty, creator: user) }
-  let(:goal) { create(:goal, account: account) }
-  let(:bill_reserve) { create(:bill_reserve, account: account) }
-  let(:not_my_goal) { create(:goal, account: create(:account)) }
+  let_it_be(:account) { create(:account, :with_limits) }
+  let_it_be(:user) do
+    account.users.first.tap { |u| u.update(first_name: 'Apples') }
+  end
+  let_it_be(:other_account) { create(:account, owners: [user]) }
+  let_it_be(:automation) { create(:automation, account: account) }
+  let_it_be(:cp) { create(:counterparty, creator: user) }
+  let_it_be(:goal) { create(:goal, account: account) }
+  let_it_be(:bill_reserve) { create(:bill_reserve, account: account) }
+  let_it_be(:not_my_goal) { create(:goal, account: create(:account)) }
 
   subject do
     described_class.new(
@@ -19,6 +21,163 @@ RSpec.describe AutomationRules::Creator do
   end
 
   describe 'process' do
+    describe 'disbursement ordering' do
+      let_it_be(:bill_reserve_1) do
+        create(:bill_reserve, nickname: 'A Bill', account: account)
+      end
+      let_it_be(:bill_reserve_2) do
+        create(:bill_reserve, nickname: 'B Bill', account: account)
+      end
+      let_it_be(:bill_reserve_3) do
+        create(:bill_reserve, nickname: 'C Bill', account: account)
+      end
+      let_it_be(:goal_1) { create(:goal, nickname: 'A Goal', account: account) }
+      let_it_be(:goal_2) { create(:goal, nickname: 'B Goal', account: account) }
+      let_it_be(:other_account_1) { create(:account, owners: [user]) }
+      let_it_be(:other_account_2) do
+        create(:counterparty, name: 'B Account', creator: user)
+      end
+      let_it_be(:other_account_3) do
+        create(:counterparty, name: 'C Account', creator: user)
+      end
+
+      context 'when priorities are provided' do
+        let(:disbursements) do
+          [
+            {
+              to_type: BillReserve.name,
+              to_id: bill_reserve_1.id,
+              amount_in_cents: 80_00,
+              priority: 1
+            },
+            {
+              to_type: BillReserve.name,
+              to_id: bill_reserve_2.id,
+              amount_in_cents: 40_00,
+              priority: 0
+            },
+            {
+              to_type: BillReserve.name,
+              to_id: bill_reserve_3.id,
+              amount_in_cents: 20_00,
+              priority: 2
+            },
+            {
+              to_type: Goal.name,
+              to_id: goal_1.id,
+              amount_in_cents: 60_00,
+              priority: 2
+            },
+            {
+              to_type: Goal.name,
+              to_id: goal_2.id,
+              amount_in_cents: 40_00,
+              priority: 1
+            },
+            {
+              to_type: Account.name,
+              to_id: other_account_1.id,
+              amount_in_cents: 20_00,
+              priority: 2
+            },
+            {
+              to_type: Counterparty.name,
+              to_id: other_account_2.id,
+              amount_in_cents: 20_00,
+              priority: 0
+            },
+            {
+              to_type: Counterparty.name,
+              to_id: other_account_3.id,
+              amount_in_cents: 20_00,
+              priority: 1
+            }
+          ]
+        end
+
+        it 'respects priority order and category order', :aggregate_failures do
+          expect { subject.process }.to change(AutomationRule, :count).by(1)
+          expect(
+            subject.automation_rule.automation_disbursements.pluck(
+              :target_id,
+              :priority
+            )
+          ).to eq(
+            [
+              [bill_reserve_2.id, 1],
+              [bill_reserve_1.id, 2],
+              [bill_reserve_3.id, 3],
+              [goal_2.id, 4],
+              [goal_1.id, 5],
+              [other_account_2.id, 6],
+              [other_account_3.id, 7],
+              [other_account_1.id, 8]
+            ]
+          )
+        end
+      end
+
+      context 'no priorities provided' do
+        let(:disbursements) do
+          [
+            {
+              to_type: BillReserve.name,
+              to_id: bill_reserve_1.id,
+              amount_in_cents: 80_00
+            },
+            {
+              to_type: BillReserve.name,
+              to_id: bill_reserve_2.id,
+              amount_in_cents: 40_00
+            },
+            {
+              to_type: BillReserve.name,
+              to_id: bill_reserve_3.id,
+              amount_in_cents: 20_00
+            },
+            { to_type: Goal.name, to_id: goal_1.id, amount_in_cents: 60_00 },
+            { to_type: Goal.name, to_id: goal_2.id, amount_in_cents: 40_00 },
+            {
+              to_type: Account.name,
+              to_id: other_account_1.id,
+              amount_in_cents: 20_00
+            },
+            {
+              to_type: Counterparty.name,
+              to_id: other_account_2.id,
+              amount_in_cents: 20_00
+            },
+            {
+              to_type: Counterparty.name,
+              to_id: other_account_3.id,
+              amount_in_cents: 20_00
+            }
+          ]
+        end
+
+        it 'orders by category and name', :aggregate_failures do
+          expect { subject.process }.to change(AutomationRule, :count).by(1)
+          expect(
+            subject
+              .automation_rule
+              .automation_disbursements
+              .map { |d| [d.target.id, d.priority] }
+          ).to eq(
+            [
+              [bill_reserve_1.id, 1],
+              [bill_reserve_2.id, 2],
+              [bill_reserve_3.id, 3],
+              [goal_1.id, 4],
+              [goal_2.id, 5],
+              [other_account_1.id, 6],
+              [other_account_2.id, 7],
+              [other_account_3.id, 8]
+            ]
+          )
+        end
+      end
+    end
+
     context 'for valid disbursement locations' do
       let(:disbursements) do
         [

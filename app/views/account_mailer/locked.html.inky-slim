@@ -1,25 +1,28 @@
 container
-  
-
   row
     columns
+      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/lockv2.png"}
+      
+      spacer{size="16"}
+      h1 Your account has been locked
       spacer{size="16"}
 
       p
-        | Hello,
-
-        spacer{size="16"}
-      p
-        | We noticed some recent activity on your account that warranted further review. 
-        | In an effort to protect your funds, we have temporarily locked your account while we conduct our review.
-        br
-        br
-        | Open the Zeta app to message your Concierge. Please note, you will not have access to any banking features in the app, but can still request help and more information. 
-        | Your Concierge will also reach out to you if any supporting documentation is needed.
-        br
-        br
-        | Thanks,
-      p
-        | Zeta Concierge
-
+        | #{@user.first_name}, we noticed some recent activity on your account 
+        | that warrants further review. In an effort to protect your funds, we 
+        | have temporarily locked your account while we conduct our review. 
       
+      p 
+        | We have already reached out to you in the Zeta app with details on 
+        | how to unlock the account. Please note, you will not have access to 
+        | any banking features in-app while you work with your Concierge to 
+        | get your account unlocked.
+
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "See message"}
+      spacer{size="16"}
+
+      p 
+        | Cheers,
+        br
+        | Your Zeta Concierge

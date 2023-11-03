@@ -119,26 +119,26 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
 
     it 'renders the copy' do
       expected = <<~BODY.chomp
-      Hi #{user.first_name},
-      Your Margie Moo automation for May 24th didn't process because we didn't detect a Gusto paycheck. We'll keep trying to process your automation for five more days.
+      #{user.first_name},
+      Your Margie Moo automation for May 24th didn't process because we didn't detect a Gusto transaction. We'll keep trying to process your automation for five more days.
       Your paycheck may be delayed because
       Your original payday fell on a federal holiday.
       Your original payday fell on a weekend.
       There was an issue processing your payroll through your payroll provider.
-      Need help or have questions? Reply to this email or message your Concierge in-app.
-      Cheers,
-      Zeta Concierge
+      If you have any questions, feel free to message your Concierge in-app.
+      Cheers,Your Zeta Concierge
       BODY
 
       expect(paragraphs).to eq expected
     end
 
     it 'renders the cta' do
-      expect(
-        body.search('a').find { |a| a.inner_text.strip == 'View Automation' }[
-          'href'
-        ]
-      ).to end_with("payday?id=#{automation_instance.id}")
+      expect(body).to contain_link(
+        {
+          path: "payday?id=#{automation_instance.id}",
+          title: 'View Automation'
+        }
+      )
     end
   end
 
@@ -157,7 +157,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
         automation_instance: automation_instance,
         disbursements: [
           OpenStruct.new(
-            amount_in_cents: 10_00,
+            expected_or_processed_amount_in_cents: 10_00,
             to: Account.last,
             to_type: 'Account',
             transfer: OpenStruct.new(id: 'transfer_id', status: 'pending'),
@@ -185,11 +185,10 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
       No bills selected
       Goals
       No goals selected
-      Linked accounts
+      Linked Accounts
       Another Account
       $10.00
-      Cheers,
-      Zeta Concierge
+      Cheers,Your Zeta Concierge
       BODY
 
       expect(paragraphs).to eq expected

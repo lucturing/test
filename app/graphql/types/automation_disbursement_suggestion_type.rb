@@ -24,6 +24,10 @@ module Types
           Integer,
           null: true,
           description: 'The amount of other contributions to this to object'
+    field :priority,
+          Integer,
+          null: true,
+          description: 'The execution priority order of this suggestion'
     field :total_other_contribution_over_time,
           Integer,
           null: true,
@@ -35,7 +39,6 @@ module Types
           description:
             'DEPRECATED - how many automation instances are in the range - primarily for goals. NOTE: this must support decimal places',
           method: :automation_instance_count
-
     field :automation_instance_count,
           Float,
           null: true,

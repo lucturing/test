@@ -88,6 +88,21 @@ module Types
       end
     end
 
+    field :searchable_cards, [Types::CardType], null: true
+    def searchable_cards
+      @object
+        .cards
+        .not_canceled
+        .map do |card|
+          OpenStruct.new(
+            id: card.id,
+            name:
+              card.virtual? ? card.name : "Physical card ****#{card.last_four}",
+            modality: card.modality
+          )
+        end
+    end
+
     field :team_id, String, null: true
     def team_id
       @object.team&.id
@@ -200,6 +215,19 @@ module Types
       return nil if current_user.blank?
 
       current_user.virtual_card_issuances_remaining(account: @object)
+    end
+
+    field :reached_virtual_card_issuance_velocity_limit, Boolean, null: true
+    def reached_virtual_card_issuance_velocity_limit
+      return nil if current_user.blank?
+      current_user.reached_virtual_card_issuance_velocity_limit?(
+        account_id: @object.id
+      )
+    end
+    field :virtual_cards_left_to_issue, Integer, null: true
+    def virtual_cards_left_to_issue
+      return nil if current_user.blank?
+      current_user.total_card_issuances_remaining
     end
 
     field :zeta_pay_eligible, Boolean, null: true

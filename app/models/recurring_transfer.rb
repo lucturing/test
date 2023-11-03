@@ -43,6 +43,8 @@ class RecurringTransfer < ApplicationRecord
   has_many :transfers
   has_many :trans, through: :transfers
 
+  scope :not_deleted, -> { where(deleted_at: nil) }
+
   validates_presence_of :frequency, :creator_id
 
   VALID_RELATIONSHIP_CLASSES = %w[

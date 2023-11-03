@@ -1,12 +1,13 @@
 container
   row
     columns
-      p
-        ' Hi #{@user.first_name},
-        br
-        br
-        | The check you submitted for deposit on #{@check_deposit.submitted_at.strftime('%b %d, %Y')} 
-        | was canceled. Click below to view the check details. If you have any questions or need assistance, 
-        | send us a message.
-      spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Check"}
+      = render partial: 'mailer_shared/transactional_header', locals: {image_path: 'transactionalv2/check.png', title: "#{@creator_name.possessive} check could not be processed"}
+    
+      p 
+      | The check you submitted for deposit on  #{@submitted_at.to_fs(:month_day_and_year)} 
+      | was canceled. Click below to view the check details. 
+
+      p If you have any questions or need assistance, send us a message in-app.
+
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "View check"}
+      = render partial: 'mailer_shared/concierge_signoff'
