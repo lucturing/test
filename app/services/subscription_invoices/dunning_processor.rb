@@ -2,20 +2,20 @@ module SubscriptionInvoices
   class DunningProcessor
     attr_reader :invoice
 
+    delegate :subscription, :status, :date_of_billing, :account, to: :invoice
+
     def initialize(invoice:)
       @invoice = invoice
     end
 
     def grace_period_exceeded?
-      invoice.date_of_billing < GRACE_PERIOD_DAYS.days.ago.to_date
+      date_of_billing < GRACE_PERIOD_DAYS.days.ago.to_date
     end
 
     def process
-      unless invoice.status == SubscriptionInvoice::BILLING_ERROR_KEY
-        return false
-      end
+      return false unless status == SubscriptionInvoice::BILLING_ERROR_KEY
 
-      unless invoice.grace_period_exceeded?
+      unless grace_period_exceeded?
         # if this succeeds billing, the dunning was successful and will
         # not rerun. If this results failure again, it will retry on
         # the next run.
@@ -23,13 +23,13 @@ module SubscriptionInvoices
         return true
       end
 
-      if invoice.subscription.yearly?
+      if subscription.yearly?
         alt_plan =
           SubscriptionPlan.find_by(
             name: SubscriptionPlan::TIER_TWO_MONTHLY_RESUB_KEY
           )
         if alt_plan &&
-             invoice.account.last_available_balance >= alt_plan.amount_in_cents
+             account.last_available_balance >= alt_plan.amount_in_cents
           downgrade_plan_to(alt_plan)
         else
           handle_termination
@@ -50,13 +50,13 @@ module SubscriptionInvoices
         status: SubscriptionInvoice::DEAD_KEY
       )
       subscription_canceler.process(revoke_features_immediately: true)
-      invoice.subscription.notify_subscribers
+      subscription.notify_subscribers
     end
 
     def subscription_canceler
       @subscription_canceler ||=
         Subscriptions::Canceler.new(
-          subscription: invoice.subscription,
+          subscription: subscription,
           code: Subscription::DUNNING_CANCEL_CODE,
           canceler: Admin.system_account
         )
@@ -79,7 +79,7 @@ module SubscriptionInvoices
         handle_termination
         Subscriptions::Canceler
           .new(
-            subscription: invoice.subscription,
+            subscription: subscription,
             code: Subscription::DUNNING_DOWNGRADE_FAILED_CODE,
             canceler: Admin.system_account
           )
