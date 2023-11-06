@@ -27,9 +27,9 @@ describe Resolvers::Admin::CheckDeposits do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
         r =
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            account_id: account.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(account_id: account.id)
         expect(r.check_deposits).to eq CheckDeposit.none
         expect(r.page_count).to eq 1
       end
@@ -45,8 +45,7 @@ describe Resolvers::Admin::CheckDeposits do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query adminCheckDeposits($accountId: ID!) {
           adminCheckDeposits(accountId: $accountId) {
             id
@@ -59,13 +58,15 @@ describe Resolvers::Admin::CheckDeposits do
           }
         }
       GRAPHQL
-    end
 
     context 'check deposits type' do
       let(:response) do
         query(
           query_string,
-          variables: { account_id: account.id }, context: context
+          variables: {
+            account_id: account.id
+          },
+          context: context
         )
       end
 

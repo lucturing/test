@@ -27,7 +27,7 @@ module Resolvers
         check_deposits =
           ::CheckDeposit
             .where(to: account)
-            .or(::CheckDeposit.where(to: account.goals))
+            .or(::CheckDeposit.where(to: account.subaccounts))
 
         OpenStruct.new(
           check_deposits:
