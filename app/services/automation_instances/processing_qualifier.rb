@@ -1,5 +1,8 @@
 module AutomationInstances
   class ProcessingQualifier
+    # If the transaction amount is less than 90% of the automation amount,
+    # we don't want to process it.
+    PROCESSING_AMOUNT_THRESHOLD = 0.9
     BUFFER_DAYS = 5
     attr_reader :tx, :errors
 
@@ -28,7 +31,9 @@ module AutomationInstances
             automation: matching_automations
           )
           .partition do |instance|
-            tx.amount_in_cents >= instance.amount_in_cents
+            minimum_amount =
+              instance.amount_in_cents * PROCESSING_AMOUNT_THRESHOLD
+            tx.amount_in_cents >= minimum_amount
           end
 
       if nsf_instances.any?
