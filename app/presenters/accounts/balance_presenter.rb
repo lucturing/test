@@ -38,6 +38,14 @@ module Accounts
       @total ||= account.available_balance || 0
     end
 
+    def checking_balance
+      balance - subaccount_balance
+    end
+
+    def available_checking_balance
+      checking_balance - smart_reserve_balance
+    end
+
     def goals
       @goals ||= account.goals.active.includes(:ledger_items)
     end
@@ -63,14 +71,6 @@ module Accounts
 
     def subaccount_balance
       @subaccount_balance ||= subaccounts.sum(&:balance_in_cents) || 0
-    end
-
-    def checking_balance
-      balance - subaccount_balance
-    end
-
-    def available_checking_balance
-      checking_balance - smart_reserve_balance
     end
 
     def bill_reserve_balance

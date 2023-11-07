@@ -27,7 +27,7 @@ class Types::AdminConversationType < Types::BaseObject
   def resolved_at
     @object.resolved_at&.iso8601
   end
-
+  field :sam_disabled_at, GraphQL::Types::ISO8601DateTime, null: true
   field :source_type, String, null: true
   field :source_id, ID, null: true
   field :subject, String, null: true
