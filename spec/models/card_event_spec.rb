@@ -52,7 +52,7 @@
 require 'rails_helper'
 
 RSpec.describe CardEvent, type: :model do
-  subject { create :card_event }
+  subject { create(:card_event).reload }
 
   describe '#merchant_location' do
     context 'when merchant is blank' do
@@ -73,8 +73,16 @@ RSpec.describe CardEvent, type: :model do
                  )
       end
 
-      it 'is a string representation of the merchant location' do
-        expect(subject.merchant_location).to eq 'New Bork, NJ 12345 US'
+      it 'returns "online" when card_present is false on trace' do
+        expect(subject.merchant_location).to eq 'Online'
+      end
+
+      context 'when card_present on related trace is true' do
+        before { subject.trace.update(card_present: true) }
+
+        it 'is a string representation of the merchant location' do
+          expect(subject.merchant_location).to eq 'New Bork, NJ 12345 US'
+        end
       end
     end
   end
