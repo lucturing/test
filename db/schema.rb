@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_11_01_190538) do
+ActiveRecord::Schema[7.0].define(version: 2023_11_08_192237) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2744,6 +2744,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_01_190538) do
     t.bigint "source_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "ecommerce", default: false
     t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
     t.index ["card_present"], name: "index_traces_on_card_present"
     t.index ["decline"], name: "index_traces_on_decline"

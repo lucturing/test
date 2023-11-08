@@ -16,6 +16,24 @@ FactoryBot.define do
   factory :raw_card_event do
     transient { card_present { false } }
 
+    trait :ecommerce do
+      raw_response do
+        {
+          'message_type' => 'auth-clear',
+          'merchant' => {
+            'address' => {
+              'country' => 'PAK'
+            }
+          },
+          'networkdata' => {
+            'transaction_metadata' => {
+              'payment_channel' => 'ECOMMERCE'
+            }
+          }
+        }
+      end
+    end
+
     trait :foreign_merchant_auth do
       raw_response do
         {

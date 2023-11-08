@@ -7,6 +7,7 @@
 #  card_present           :boolean          default(FALSE), not null
 #  clearance_processed_at :datetime
 #  decline                :boolean          default(FALSE), not null
+#  ecommerce              :boolean          default(FALSE)
 #  fee_applies            :boolean          default(FALSE), not null
 #  fee_processed_at       :datetime
 #  foreign_transaction    :boolean          default(FALSE), not null
@@ -47,6 +48,10 @@ class Trace < ApplicationRecord
   after_save :assess_fee, if: :should_assess_fee?
 
   delegate :amount_in_cents, to: :tran, allow_nil: true
+
+  def merchant_location
+    ecommerce? ? 'Online' : card_events.map(&:merchant_location).compact.first
+  end
 
   def should_update_from_sources?
     saved_change_to_atm_transaction? || saved_change_to_card_present? ||
@@ -99,6 +104,7 @@ class Trace < ApplicationRecord
       atm_transaction: atm_transaction? || card_events.atm.exists?,
       card_present: card_present? || raw_card_events.any?(&:card_present?),
       decline: decline? || card_events.declined.exists?,
+      ecommerce: ecommerce? || raw_card_events.any?(&:ecommerce?),
       foreign_transaction:
         foreign_transaction? || raw_card_events.any?(&:foreign_merchant?),
       clearance_processed_at:

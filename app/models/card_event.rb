@@ -151,13 +151,9 @@ class CardEvent < ApplicationRecord
   end
 
   def merchant_location
-    return unless merchant.present? && trace.present?
+    return unless merchant.present?
 
-    if trace.card_present?
-      "#{merchant.city&.split(' ')&.map(&:capitalize)&.join(' ')}, #{merchant.state} #{merchant.postal_code} #{merchant.country}"
-    else
-      'Online'
-    end
+    "#{merchant.city&.split(' ')&.map(&:capitalize)&.join(' ')}, #{merchant.state} #{merchant.postal_code} #{merchant.country}"
   end
 
   def notifiable?

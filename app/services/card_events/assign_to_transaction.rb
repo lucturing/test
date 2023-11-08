@@ -1,22 +1,22 @@
 module CardEvents
   class AssignToTransaction
     attr_reader :tx
+    delegate :trace, to: :tx
+    delegate :card, to: :tx
     def initialize(tx:)
       @tx = tx
     end
 
     def process
-      location = card_events.map(&:merchant_location).compact.first
-      card = card_events.map(&:card).compact.first
+      location = trace.merchant_location
+      card_to_assign = card || Card.find_by(tp_id: tx.tp_card_id)
 
       update_params =
         {
           card_events: card_events,
-          card: card,
+          card: card_to_assign,
           merchant_location: location
-        }.merge(
-          { card: tx.card, merchant_location: tx.merchant_location }.compact
-        )
+        }.merge({ merchant_location: tx.merchant_location }.compact)
       tx.update(update_params)
     end
 

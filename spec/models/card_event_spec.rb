@@ -73,16 +73,8 @@ RSpec.describe CardEvent, type: :model do
                  )
       end
 
-      it 'returns "online" when card_present is false on trace' do
-        expect(subject.merchant_location).to eq 'Online'
-      end
-
-      context 'when card_present on related trace is true' do
-        before { subject.trace.update(card_present: true) }
-
-        it 'is a string representation of the merchant location' do
-          expect(subject.merchant_location).to eq 'New Bork, NJ 12345 US'
-        end
+      it 'is a string representation of the merchant location' do
+        expect(subject.merchant_location).to eq 'New Bork, NJ 12345 US'
       end
     end
   end

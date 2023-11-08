@@ -3,12 +3,13 @@ module CardEvents
     attr_reader :account, :card_event
 
     delegate :trace_id,
+             :trace,
              :id,
-             :merchant_location,
              :denied?,
              :owner_notified_at,
              :notifiable?,
              to: :card_event
+    delegate :merchant_location, to: :trace
 
     def initialize(account:, card_event:)
       @account = account
