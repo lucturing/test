@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Transaction < BaseResolver
-      type Types::TransactionType, null: true
+      type Types::AdminTransactionType, null: true
 
       argument :id, ID, required: true
 
