@@ -23,6 +23,10 @@ module Types
           String,
           null: true,
           description: 'The description of the transaction event'
+    field :extended_timestamp,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          description: 'The extended timestamp of the transaction event'
     field :external_type,
           String,
           null: true,
