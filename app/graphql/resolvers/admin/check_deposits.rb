@@ -24,10 +24,7 @@ module Resolvers
           conversation_id: context.dig(:log_params, :conversation_id)
         )
         account = ::Account.find(account_id)
-        check_deposits =
-          ::CheckDeposit
-            .where(to: account)
-            .or(::CheckDeposit.where(to: account.subaccounts))
+        check_deposits = ::CheckDeposit.where(account: account)
 
         OpenStruct.new(
           check_deposits:
