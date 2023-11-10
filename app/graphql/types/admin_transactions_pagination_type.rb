@@ -5,7 +5,7 @@ module Types
     def id
       SecureRandom.hex
     end
-    field :transactions, [Types::TransactionType], null: true
+    field :transactions, [Types::AdminTransactionType], null: true
     field :page_count, Integer, null: true
     field :total_transactions, Integer, null: true
   end
