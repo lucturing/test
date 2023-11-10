@@ -267,6 +267,7 @@ module Types
           null: true,
           description:
             'The tran events related to this transaction, if applicable'
+    field :type_source, String, null: true, description: 'Source type from TP'
     field :card,
           Types::CardType,
           null: true,
