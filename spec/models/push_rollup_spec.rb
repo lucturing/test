@@ -101,6 +101,9 @@ RSpec.describe PushRollup, type: :model do
         end
 
         it 'updates the status to failed if delivery is unsuccessful' do
+          allow_any_instance_of(FcmAdapter).to receive(
+            :deliver
+          ).and_return false
           rollup.enqueue_for_delivery
           rollup.deliver
           expect(rollup.status).to eq 'failed'
