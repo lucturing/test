@@ -23,7 +23,8 @@ module InternalAdjustments
 
     def refund_amount_in_cents
       @refund_amount_in_cents ||=
-        RefundCalculator.new(subscription: subscription).amount_in_cents
+        Subscriptions::RefundCalculator.new(subscription: subscription)
+          .amount_in_cents
     end
 
     def process
