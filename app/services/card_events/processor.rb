@@ -9,7 +9,7 @@ module CardEvents
              :owner_notified_at,
              :notifiable?,
              to: :card_event
-    delegate :merchant_location, to: :trace
+    delegate :merchant_location, to: :trace, allow_nil: true
 
     def initialize(account:, card_event:)
       @account = account
