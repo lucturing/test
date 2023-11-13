@@ -9,7 +9,7 @@ module SubscriptionInvoices
     end
 
     def grace_period_exceeded?
-      date_of_billing < GRACE_PERIOD_DAYS.days.ago.to_date
+      date_of_billing < SubscriptionInvoice::GRACE_PERIOD_DAYS.days.ago.to_date
     end
 
     def process
