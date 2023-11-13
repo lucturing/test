@@ -8,7 +8,8 @@ module CardEvents
     end
 
     def process
-      location = trace.merchant_location
+      tx.touch_trace(force: true) if tx.trace.blank?
+      location = tx.trace.merchant_location
       card_to_assign = card || Card.find_by(tp_id: tx.tp_card_id)
 
       update_params =
