@@ -34,6 +34,9 @@
 #  first_transfer_scheduled_at               :datetime
 #  forex_exempt                              :boolean          default(FALSE), not null
 #  funding_transfer_completed                :boolean          default(FALSE)
+#  has_had_bill                              :boolean          default(FALSE)
+#  has_had_goal                              :boolean          default(FALSE)
+#  has_had_transfer                          :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
 #  interest_disabled_at                      :datetime
 #  interest_eligible                         :boolean          default(TRUE), not null

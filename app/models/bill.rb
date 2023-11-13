@@ -140,6 +140,8 @@ class Bill < ApplicationRecord
   end
 
   def update_feature_adoption_level
+    account.update(has_had_bill: true) unless account.has_had_bill?
+
     Teams::FeatureAdoptionLevel.update(team: team) if team
   end
 
