@@ -117,6 +117,21 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     end
   end
 
+  describe 'model callbacks' do
+    let(:new_account) { create :account }
+    let(:new_bill) { build(:bill, creator: user, account: new_account) }
+
+    describe 'after_create' do
+      it 'sets "has_has_bill" to true on parent account' do
+        expect { expect(new_bill.save).to be true }.to change {
+            new_account.reload.has_had_bill?
+          }
+          .from(false)
+          .to(true)
+      end
+    end
+  end
+
   describe '#associatable_bill_payments' do
     let_it_be(:bill) do
       create(
