@@ -1,9 +1,10 @@
 module InternalAdjustments
   class SubscriptionRefunder
-    attr_reader :subscription
+    attr_reader :subscription, :errors
 
     def initialize(subscription:)
       @subscription = subscription
+      @errors = []
     end
 
     def ia
