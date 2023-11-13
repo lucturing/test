@@ -51,6 +51,8 @@ class Goal < Subaccount
   after_create :update_autosave_after_completed
 
   def update_feature_adoption_level
+    account.update(has_had_goal: true) unless account.has_had_goal?
+
     Teams::FeatureAdoptionLevel.update(team: team) if team
   end
 

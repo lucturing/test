@@ -44,6 +44,22 @@ module Types
 
     field :fees, [Types::FeeType], null: true
 
+    field :has_had_bill,
+          Boolean,
+          null: true,
+          description:
+            'Whether or not the account has ever had a bill created for it'
+    field :has_had_goal,
+          Boolean,
+          null: true,
+          description:
+            'Whether or not the account has ever had a goal created for it'
+    field :has_had_transfer,
+          Boolean,
+          null: true,
+          description:
+            'Whether or not the account has ever had a transfer created for it'
+
     field :mask, String, null: true
     def mask
       @object.mask.to_s.rjust(4, '0')
