@@ -40,7 +40,7 @@ module SubscriptionInvoices
     end
 
     def reprocessor
-      @reprocessor ||= SubscriptionsInvoices::Processor.new(invoice: invoice)
+      @reprocessor ||= SubscriptionInvoices::Processor.new(invoice: invoice)
     end
 
     def handle_termination
