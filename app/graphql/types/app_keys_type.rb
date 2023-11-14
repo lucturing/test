@@ -25,5 +25,9 @@ module Types
           Boolean,
           null: true,
           description: 'If April experience is enabled'
+    field :april_banner_enabled,
+          Boolean,
+          null: true,
+          description: 'If April overview banner is enabled'
   end
 end

@@ -16,6 +16,7 @@ module Resolvers
           platform_status_level:
             SystemFeature.get(feature: 'platform_status_level')&.value,
           april_enabled: ENV.fetch('APRIL_ENABLED', 'false') == 'true'
+          april_banner_enabled: ENV.fetch('APRIL_BANNER_ENABLED', 'false') == 'true'
         )
       else
         OpenStruct.new(

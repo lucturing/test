@@ -16,7 +16,8 @@ describe Resolvers::AppKeys do
            token_id_key: '',
            platform_status_message: '',
            platform_status_level: '',
-           april_enabled: false
+           april_enabled: false,
+           april_banner_enabled: false
          )
     end
 
@@ -32,6 +33,10 @@ describe Resolvers::AppKeys do
         'APRIL_ENABLED',
         'false'
       ).and_return 'false'
+      allow(ENV).to receive(:fetch).with(
+        'APRIL_BANNER_ENABLED',
+        'false'
+      ).and_return 'false'
       allow(SecureRandom).to receive(:hex).and_return 'good'
 
       expect(subject.resolve(zeta_app_key: app_key)).to eq OpenStruct.new(
@@ -42,7 +47,8 @@ describe Resolvers::AppKeys do
            token_id_key: 'tokenid',
            platform_status_message: nil,
            platform_status_level: nil,
-           april_enabled: false
+           april_enabled: false,
+           april_banner_enabled: false
          )
     end
   end
@@ -59,6 +65,7 @@ describe Resolvers::AppKeys do
             platformStatusMessage
             platformStatusLevel
             aprilEnabled
+            aprilBannerEnabled
           }
         }
       GRAPHQL
@@ -73,6 +80,10 @@ describe Resolvers::AppKeys do
         false
       ).and_return 'true'
       allow(ENV).to receive(:fetch).with('APRIL_ENABLED').and_return 'false'
+      allow(ENV).to receive(:fetch).with(
+        'APRIL_BANNER_ENABLED',
+        'false'
+      ).and_return 'false'
       SystemFeature.set(feature: 'platform_status_message', value: 'message')
       SystemFeature.set(feature: 'platform_status_level', value: 'info')
     end
@@ -92,6 +103,7 @@ describe Resolvers::AppKeys do
       expect(r['platformStatusMessage']).to eq 'message'
       expect(r['platformStatusLevel']).to eq 'info'
       expect(r['aprilEnabled']).to eq false
+      expect(r['aprilBannerEnabled']).to eq false
     end
   end
 end
