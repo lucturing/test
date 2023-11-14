@@ -15,7 +15,8 @@ describe Resolvers::AppKeys do
            global_waitlist_on: true,
            token_id_key: '',
            platform_status_message: '',
-           platform_status_level: ''
+           platform_status_level: '',
+           april_enabled: false
          )
     end
 
@@ -27,6 +28,10 @@ describe Resolvers::AppKeys do
         'GLOBAL_WAITLIST_ON',
         false
       ).and_return 'true'
+      allow(ENV).to receive(:fetch).with(
+        'APRIL_ENABLED',
+        'false'
+      ).and_return 'false'
       allow(SecureRandom).to receive(:hex).and_return 'good'
 
       expect(subject.resolve(zeta_app_key: app_key)).to eq OpenStruct.new(
@@ -36,7 +41,8 @@ describe Resolvers::AppKeys do
            global_waitlist_on: true,
            token_id_key: 'tokenid',
            platform_status_message: nil,
-           platform_status_level: nil
+           platform_status_level: nil,
+           april_enabled: false
          )
     end
   end
@@ -52,6 +58,7 @@ describe Resolvers::AppKeys do
             tokenIdKey
             platformStatusMessage
             platformStatusLevel
+            aprilEnabled
           }
         }
       GRAPHQL
@@ -65,6 +72,7 @@ describe Resolvers::AppKeys do
         'GLOBAL_WAITLIST_ON',
         false
       ).and_return 'true'
+      allow(ENV).to receive(:fetch).with('APRIL_ENABLED').and_return 'false'
       SystemFeature.set(feature: 'platform_status_message', value: 'message')
       SystemFeature.set(feature: 'platform_status_level', value: 'info')
     end
@@ -74,6 +82,7 @@ describe Resolvers::AppKeys do
     end
 
     it 'should return the expected response' do
+      puts response.inspect
       r = response.data['appKeys']
       expect(r['id']).to_not eq nil
       expect(r['moneypass']).to eq 'money'
@@ -82,6 +91,7 @@ describe Resolvers::AppKeys do
       expect(r['tokenIdKey']).to eq 'tokenid'
       expect(r['platformStatusMessage']).to eq 'message'
       expect(r['platformStatusLevel']).to eq 'info'
+      expect(r['aprilEnabled']).to eq false
     end
   end
 end
