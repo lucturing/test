@@ -57,7 +57,19 @@ class SubscriptionInvoice < ApplicationRecord
             :status,
             presence: true
   validates :status, inclusion: { in: STATUSES }
-  scope :unprocessed, -> { where(billing_completed_at: nil) }
+  scope :unprocessed,
+        -> {
+          where(billing_completed_at: nil)
+            .where.not(
+              status: [
+                COMPLETED_KEY,
+                CANCELED_KEY,
+                REFUNDED_KEY,
+                PAST_DUE_KEY,
+                BILLING_ERROR_KEY
+              ]
+            )
+        }
   scope :pending, -> { where(status: PENDING_KEY) }
 
   class << self
