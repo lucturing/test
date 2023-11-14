@@ -83,9 +83,9 @@ module Transactions
         when 'ach'
           query
             .joins(:transfer)
-            .where(transfers: { provider: Transfer::ACH_KEY })
+            .where(transfer: { provider: Transfer::ACH_KEY })
             .where.not(
-              transfers: {
+              transfer: {
                 context: PaySomeone::Query::ZETA_PAY_CONTEXT
               }
             )
@@ -94,17 +94,17 @@ module Transactions
         when 'wire'
           query
             .joins(:transfer)
-            .where(transfers: { provider: Transfer::WIRE_KEY })
+            .where(transfer: { provider: Transfer::WIRE_KEY })
         when 'check'
           query
             .joins(:transfer)
-            .where(transfers: { provider: Transfer::CHECK_ISSUE_KEY })
+            .where(transfer: { provider: Transfer::CHECK_ISSUE_KEY })
         when 'mobile_check_deposit'
           query.where.not(check_deposit_id: nil)
         when 'zeta_pay'
           query
             .joins(:transfer)
-            .where(transfers: { context: PaySomeone::Query::ZETA_PAY_CONTEXT })
+            .where(transfer: { context: PaySomeone::Query::ZETA_PAY_CONTEXT })
         else
           query
         end
