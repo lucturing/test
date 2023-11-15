@@ -1,10 +1,13 @@
 container
   row
-    columns
-      p Hi #{@user.first_name},
+    columns       
+      h1 We're processing your #{@automation.name} automation
+      spacer{size="16"}
+      p #{@user.first_name},
 
       p 
-        | We detected your #{@automation.paycheck? ? 'paycheck' : 'deposit'} and are processing your #{@automation.name} automation. Here 
+        | We detected your #{@automation.paycheck? ? 'paycheck' : 'deposit'} 
+        | and are processing your #{@automation.name} automation. Here 
         | are the details below:
       
       div{style="border: 1px solid #CACACA; padding: 24px;"}
