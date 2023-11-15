@@ -117,6 +117,12 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
       expect(subject.from).to eq(['concierge@askzeta.com'])
     end
 
+    it 'renders the header text' do
+      expect(body.search('h1').text).to eq(
+        "Your Margie Moo automation for May 24th didn't process"
+      )
+    end
+
     it 'renders the copy' do
       expected = <<~BODY.chomp
       #{user.first_name},
