@@ -81,7 +81,7 @@ describe Resolvers::Admin::Automations do
               'dayTwo' => 15,
               'frequency' => 'monthly',
               'name' => 'lol',
-              'startsOn' => automation.next_predicted_date.iso8601,
+              'startsOn' => automation.starts_on.iso8601,
               'accountId' => account.id.to_s,
               'creatorId' => account.users.first.id.to_s,
               'ownerId' => nil,

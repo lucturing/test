@@ -20,14 +20,28 @@ module Activity
         return false unless automation&.active?
 
         deliverable_meta = meta.merge(grouping: 'automationplus')
+        processed_title = "🦾 #{automation.name} automation processed"
+        partially_processed_title =
+          "🤖 #{automation.name} automation partially processed"
+        partially_processed_body =
+          "There weren't enough funds to run all transfers in #{automation.name} automation. Tap here to view details."
 
         alert =
           Alert.create(
             user: user,
             source: automation_instance,
-            title: "🦾 #{automation.name} Automation processed",
+            title:
+              if automation_instance.partially_processed?
+                partially_processed_title
+              else
+                processed_title
+              end,
             subtitle:
-              "You're all set. We processed your #{automation.name} automation.",
+              if automation_instance.partially_processed?
+                partially_processed_body
+              else
+                "You're all set. We processed your #{automation.name} automation."
+              end,
             event: EVENT,
             meta: deliverable_meta,
             expires_at: 2.weeks.from_now,
@@ -36,9 +50,18 @@ module Activity
 
         PushNotifications::Creator.new(
           user: user,
-          title: "🦾 #{automation.name} Automation processed",
+          title:
+            if automation_instance.partially_processed?
+              partially_processed_title
+            else
+              processed_title
+            end,
           body:
-            "Your #{automation.name} automation ran successfully. Here's to the autopilot life.",
+            if automation_instance.partially_processed?
+              partially_processed_body
+            else
+              "Your #{automation.name} automation ran successfully. Here's to the autopilot life."
+            end,
           event: EVENT,
           no_rollup: true,
           priority: 'high',

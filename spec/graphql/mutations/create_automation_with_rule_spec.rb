@@ -19,7 +19,7 @@ describe Mutations::CreateAutomationWithRule do
       source_type: tx.class.name,
       automation_type: RecurringDeposit.name,
       disbursements: [
-        { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
+        { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00, priority: 1 }
       ]
     }
   end
@@ -49,7 +49,12 @@ describe Mutations::CreateAutomationWithRule do
           source_type: tx.class.name,
           automation_type: RecurringDeposit.name,
           disbursements: [
-            { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
+            {
+              to_id: goal.id,
+              to_type: 'Goal',
+              amount_in_cents: 10_00,
+              priority: 1
+            }
           ]
         }
       end
@@ -74,12 +79,18 @@ describe Mutations::CreateAutomationWithRule do
             source_type: tx.class.name,
             automation_type: RecurringDeposit.name,
             disbursements: [
-              { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 },
+              {
+                to_id: goal.id,
+                to_type: 'Goal',
+                amount_in_cents: 10_00,
+                priority: 1
+              },
               {
                 to_id: payee_account.id,
                 to_type: 'Account',
                 amount_in_cents: 10_00,
-                transfer_context: 'zeta_pay'
+                transfer_context: 'zeta_pay',
+                priority: 2
               }
             ]
           }
@@ -97,13 +108,15 @@ describe Mutations::CreateAutomationWithRule do
                           to_id: goal.id,
                           to_type: 'Goal',
                           amount_in_cents: 10_00,
-                          transfer_context: 'transfer'
+                          transfer_context: 'transfer',
+                          priority: 1
                         ),
                         an_object_having_attributes(
                           to_id: payee_account.id,
                           to_type: 'Account',
                           amount_in_cents: 10_00,
-                          transfer_context: 'zeta_pay'
+                          transfer_context: 'zeta_pay',
+                          priority: 2
                         )
                       )
                   )
@@ -178,6 +191,7 @@ describe Mutations::CreateAutomationWithRule do
                 toType
                 amountInCents
                 transferContext
+                priority
               }
             }
           }
@@ -213,7 +227,8 @@ describe Mutations::CreateAutomationWithRule do
                   'toId' => goal.id.to_s,
                   'toType' => 'Goal',
                   'amountInCents' => 10_00,
-                  'transferContext' => Transfer::DEFAULT_CONTEXT
+                  'transferContext' => Transfer::DEFAULT_CONTEXT,
+                  'priority' => 1
                 }
               ]
             }

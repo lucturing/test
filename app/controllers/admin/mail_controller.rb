@@ -34,6 +34,11 @@ class Admin::MailController < AdminController
                 )
             )
         )
+      elsif params[:t] == 'subscription_nsf_canceled'
+        SubscriptionMailer.nsf_canceled(
+          user: OpenStruct.new(email: 'test@askzeta.com'),
+          subscription: OpenStruct.new(yearly?: false)
+        )
       elsif params[:t] == 'invited'
         InvitationMailer.invited(
           Invitation.new(

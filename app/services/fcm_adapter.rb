@@ -29,10 +29,7 @@ class FcmAdapter
     @rollup = rollup
   end
 
-  def deliver(bypass_gate_check: false)
-    unless bypass_gate_check
-      return false if should_gate_check? && !whitelisted?(token)
-    end
+  def deliver
     begin
       @response = client.send_v1(formatted_params)
     rescue Faraday::SSLError
@@ -46,16 +43,6 @@ class FcmAdapter
 
   def should_gate_check?
     ENV['SERVER_ENV'] != 'production'
-  end
-
-  def whitelisted?(token)
-    if rollup&.user
-      rollup.user.team_member?
-    else
-      device_token = DeviceToken.where(token: token).first
-      return false unless device_token
-      device_token.user.team_member?
-    end
   end
 
   def deliverable_title

@@ -14,6 +14,11 @@ module Types
                Integer,
                required: true,
                description: 'The amount to be disbursed'
+      argument :priority,
+               Integer,
+               required: false,
+               description: 'The priority of the disbursement',
+               default_value: 0
       argument :transfer_context,
                Types::Enum::TransferContext,
                required: false,

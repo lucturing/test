@@ -14,8 +14,13 @@ describe Mutations::EditPaycheckRule do
   let(:goal) { create(:goal, account: account) }
   let(:updated_disbursements) do
     [
-      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 999_99 },
-      { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
+      { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00, priority: 1 },
+      {
+        to_id: cp.id,
+        to_type: 'Counterparty',
+        amount_in_cents: 999_99,
+        priority: 2
+      }
     ]
   end
   let(:ctx) { { current_user: user } }
@@ -31,7 +36,8 @@ describe Mutations::EditPaycheckRule do
              amount_in_cents: 999_99,
              transfer_context: 'transfer',
              zeta_payee_id: nil,
-             zeta_payee: nil
+             zeta_payee: nil,
+             priority: 0
            )
          ]
       result =
@@ -41,12 +47,13 @@ describe Mutations::EditPaycheckRule do
         )
       expect(result.errors).to eq []
       expect(result.automation_rule.disbursements).to eq updated_disbursements
-           .map { |d|
+           .map.with_index { |d, i|
            OpenStruct.new(
              d.merge(
                transfer_context: 'transfer',
                zeta_payee_id: nil,
-               zeta_payee: nil
+               zeta_payee: nil,
+               priority: i + 1
              )
            )
          }

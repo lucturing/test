@@ -28,7 +28,17 @@ class CxComplaint < ApplicationRecord
   has_many :user_complaints
   has_many :users, through: :user_complaints
   has_many :cx_complaint_trans
+
+  # These transactions are ones that have been/are
+  # being disputed with the bank
   has_many :trans, through: :cx_complaint_trans
+  has_many :cx_complaint_undisputed_trans
+
+  # These transactions are related to the user's
+  # complaint, but are not being submitted for dispute
+  has_many :undisputed_trans,
+           through: :cx_complaint_undisputed_trans,
+           source: :tran
 
   scope :resolved, -> { where(status: 'resolved') }
   scope :unresolved, -> { where(status: 'pending') }

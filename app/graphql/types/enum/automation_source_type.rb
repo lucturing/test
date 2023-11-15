@@ -4,9 +4,10 @@ module Types
       graphql_name 'AutomationSourceType'
       description 'The type of object that spawned an automation suggestion'
 
-      value Tran.name
+      value AutomationDisbursement.name
       value RecurringTransfer.name
       value RecurringItemStream.name
+      value Tran.name
     end
   end
 end

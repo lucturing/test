@@ -32,4 +32,8 @@ class Household < ApplicationRecord
   def zeta_plus_subscribed?
     subscriptions.active.present?
   end
+
+  def members
+    @members ||= User.where(id: teams.map(&:member_ids).flatten.uniq)
+  end
 end

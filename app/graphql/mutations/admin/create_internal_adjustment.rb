@@ -152,6 +152,7 @@ module Mutations
 
         if (ia.process)
           message = "#{current_admin.first_name} created an Internal Adjustment"
+          ia.update(realized_amount_in_cents: ia.amount_in_cents)
           SystemLog.create(
             context: 'admin_action',
             event: 'admin_create_internal_adjustment',

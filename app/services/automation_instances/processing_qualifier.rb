@@ -1,5 +1,8 @@
 module AutomationInstances
   class ProcessingQualifier
+    # If the transaction amount is less than 90% of the automation amount,
+    # we don't want to process it.
+    PROCESSING_AMOUNT_THRESHOLD = 0.9
     BUFFER_DAYS = 5
     attr_reader :tx, :errors
 
@@ -28,7 +31,9 @@ module AutomationInstances
             automation: matching_automations
           )
           .partition do |instance|
-            tx.amount_in_cents >= instance.amount_in_cents
+            minimum_amount =
+              instance.amount_in_cents * PROCESSING_AMOUNT_THRESHOLD
+            tx.amount_in_cents >= minimum_amount
           end
 
       if nsf_instances.any?
@@ -87,6 +92,33 @@ module AutomationInstances
         end
     end
 
+    def matching_automation_disbursements
+      # For automations that were created from an automation disbursement,
+      # we need to check for TXes that have a transfer that belongs to the originating disbursement.
+      @matching_automation_disbursements ||=
+        if tx.transfer&.source_type == AutomationInstance.name
+          # find automations created on this account that have a source of an AutomationDisbursement
+          child_automations =
+            ::RecurringDeposit
+              .active
+              .not_deleted
+              .where(account: tx.account)
+              .from_automation_disbursement
+
+          # Next, find the automation that is the source of this TX
+          parent_automation = tx.transfer.source.automation
+
+          # Finally, find the automations that have a source of the parent automation
+          child_automations.where(
+            source_type: AutomationDisbursement.name,
+            source_id:
+              parent_automation.automation_rule_disbursements.pluck(:id)
+          )
+        else
+          ::RecurringDeposit.none
+        end
+    end
+
     def matching_automations
       # For recurring deposit automation instances, we need to check for
       # transactions without a transfer that match up with the name
@@ -96,8 +128,12 @@ module AutomationInstances
           .where(recurring_item_stream: matching_item_streams)
           .or(Automation.where(id: matching_tran_automations.select(:id)))
           .or(Automation.where(id: matching_recurring_transfers.select(:id)))
+          .or(
+            Automation.where(id: matching_automation_disbursements.select(:id))
+          )
           .active
           .not_deleted
+          .where('automations.created_at < ?', tx.created_at) # We don't want to match automations that were created after the TX
     end
   end
 end

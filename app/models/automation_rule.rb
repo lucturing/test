@@ -80,6 +80,7 @@ class AutomationRule < ApplicationRecord
     automation_disbursements.map do |d|
       OpenStruct.new(
         amount_in_cents: d.amount_in_cents,
+        priority: d.priority,
         to_type: d.target_type,
         to_id: d.target_id,
         transfer_context: d.transfer_context || Transfer::DEFAULT_CONTEXT,

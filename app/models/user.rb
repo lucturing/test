@@ -603,7 +603,7 @@ class User < ApplicationRecord
   # How many virtual cards a user could potentially issue before hitting their max active card limit
   # (can't be negative; account for limit override to < user's current active cards)
   def total_card_issuances_remaining
-    [total_active_card_limit - cards.not_canceled.count, 0].max
+    [total_active_card_limit - cards.active.count, 0].max
   end
 
   # How many virtual cards a user could potentially issue against an account before hitting their weekly velocity limit

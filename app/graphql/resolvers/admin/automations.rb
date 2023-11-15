@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Automations < BaseResolver
-      type [Types::AutomationType], null: true
+      type [Types::AdminAutomationType], null: true
 
       argument :account_id, ID, required: true
 

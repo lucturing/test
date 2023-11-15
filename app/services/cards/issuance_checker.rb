@@ -32,8 +32,6 @@ module Cards
         return false
       end
 
-      return true if user.team_member?
-
       if user.total_card_issuances_remaining < 1
         @errors << {
           account:
@@ -70,8 +68,6 @@ module Cards
     end
 
     def should_throttle?
-      return false if user.team_member?
-
       CardIssueRecord.where(
         account_id: account.id,
         user: user,

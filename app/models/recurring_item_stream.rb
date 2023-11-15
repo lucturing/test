@@ -94,7 +94,7 @@ class RecurringItemStream < ApplicationRecord
 
   def next_predicted_date
     return if trans.empty?
-    scheduler.schedule.find { |date| date > Date.current }
+    scheduler&.schedule&.find { |date| date > Date.current }
   end
 
   def scheduler

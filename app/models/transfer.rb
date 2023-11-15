@@ -200,6 +200,7 @@ class Transfer < ApplicationRecord
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
   after_save :update_bill_payment, if: :from_bill_payment?
+  after_save :update_account_fields
 
   def self.external_for_account_on_hold(account:)
     Transfer
@@ -612,6 +613,10 @@ class Transfer < ApplicationRecord
          (notes != source.memo || amount_in_cents != source.amount_in_cents)
       source.update(memo: notes, amount_in_cents: amount_in_cents)
     end
+  end
+
+  def update_account_fields
+    account.update(has_had_transfer: true) unless account.has_had_transfer?
   end
 
   def handle_funding_cancellation

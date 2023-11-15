@@ -42,8 +42,16 @@ class BillReserve < Subaccount
   belongs_to :bill
 
   delegate :emoji, to: :bill
+  after_save :send_underfunded_notification,
+             if: :saved_change_to_balance_in_cents?
 
   def nickname
     bill.name
+  end
+
+  def send_underfunded_notification
+    return unless bill.underfunded_breadline?
+
+    ::Bills::UnderfundedNotifier.new(bill: bill).notify
   end
 end

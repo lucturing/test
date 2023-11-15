@@ -68,11 +68,11 @@ class Recommendation
 
     def needs_dd_tier?(team:)
       return false if team.accounts.interest_ineligible.present?
-      if team.on_dd_tier_for_month?(
+      if team.is_vip_for_month?(
            month: Date.today.month,
            year: Date.today.year
          ) ||
-           team.on_dd_tier_for_month?(
+           team.is_vip_for_month?(
              month: 1.month.from_now.month,
              year: 1.month.from_now.year
            )

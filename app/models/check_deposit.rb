@@ -77,7 +77,8 @@ class CheckDeposit < ApplicationRecord
             tp_status: %w[pending submitted sent]
           )
         }
-  scope :not_errored, -> { where.not(tp_status: ERRORED_STATUS) }
+  scope :not_errored,
+        -> { where.not(tp_status: [ERRORED_STATUS, OCR_FAILED_STATUS]) }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?

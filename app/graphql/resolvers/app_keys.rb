@@ -14,7 +14,8 @@ module Resolvers
           platform_status_message:
             SystemFeature.get(feature: 'platform_status_message')&.value,
           platform_status_level:
-            SystemFeature.get(feature: 'platform_status_level')&.value
+            SystemFeature.get(feature: 'platform_status_level')&.value,
+          april_enabled: ENV.fetch('APRIL_ENABLED', 'false') == 'true'
         )
       else
         OpenStruct.new(
@@ -24,7 +25,8 @@ module Resolvers
           global_waitlist_on: true,
           token_id_key: '',
           platform_status_message: '',
-          platform_status_level: ''
+          platform_status_level: '',
+          april_enabled: false
         )
       end
     end

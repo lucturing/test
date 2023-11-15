@@ -33,30 +33,41 @@ module AutomationValidations
   def objectified_disbursements
     return @objectified_disbursements if @objectified_disbursements
     @objectified_disbursements =
-      disbursements.map do |d|
-        obj = lookup(d)
+      disbursements
+        .sort_by do |d|
+          AutomationDisbursement
+            .new(priority: d[:priority] || 0, target: lookup(d))
+            .sort_by_params(user: automation.creator)
+        end
+        .map
+        .with_index do |d, i|
+          obj = lookup(d)
 
-        unless obj
-          @errors << {
-            field: 'to_id',
-            error:
-              "Object with id #{d[:to_id]} not found for type #{d[:to_type]}"
-          }
-        end
+          unless obj
+            @errors << {
+              field: 'to_id',
+              error:
+                "Object with id #{d[:to_id]} not found for type #{d[:to_type]}"
+            }
+          end
 
-        unless d[:amount_in_cents] && d[:amount_in_cents] > 0
-          @errors << {
-            field: 'amount_in_cents',
-            error:
-              "Object with id #{d[:to_id]} for type #{d[:to_type]} must have an amount > 0"
-          }
+          unless d[:amount_in_cents] && d[:amount_in_cents] > 0
+            @errors << {
+              field: 'amount_in_cents',
+              error:
+                "Object with id #{d[:to_id]} for type #{d[:to_type]} must have an amount > 0"
+            }
+          end
+
+          d[:priority] = i + 1
+
+          if d.is_a?(OpenStruct)
+            OpenStruct.new(d.to_h.merge(to: obj))
+          else
+            d.merge(to: obj)
+          end
         end
-        if d.is_a?(OpenStruct)
-          OpenStruct.new(d.to_h.merge(to: obj))
-        else
-          d.merge(to: obj)
-        end
-      end.compact
+        .compact
     @objectified_disbursements
   end
 

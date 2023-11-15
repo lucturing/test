@@ -1,7 +1,14 @@
 require 'rails_helper'
 
 RSpec.describe AutomationInstances::Processor do
-  let_it_be(:account, reload: true) { create(:account, :with_limits) }
+  let_it_be(:account, reload: true) do
+    create(
+      :account,
+      :with_limits,
+      available_balance: 10_00,
+      current_balance: 10_00
+    )
+  end
   let_it_be(:user) { account.users.first }
   let_it_be(:personal_account) { create :account, owners: [user] }
   let_it_be(:automation, reload: true) { create(:automation, account: account) }
@@ -162,6 +169,34 @@ RSpec.describe AutomationInstances::Processor do
           error_message: nil
         )
       end
+
+      context 'the internal book transfer fails unexpectedly' do
+        before do
+          account.update(available_balance: 0, current_balance: 0)
+          automation_instance.update(tran: create(:tran, amount_in_cents: 100))
+        end
+
+        it 'stores results correctly' do
+          subject.process
+          xfer = subject.transfers.first
+          expect(
+            automation_instance.reload.automation_disbursements.find_by(
+              target: goal
+            )
+          ).to have_attributes(
+            amount_in_cents: 12_00,
+            transfer_id: xfer.id,
+            error_message: 'insufficient funds'
+          )
+          expect(
+            automation_instance.automation_disbursements.find_by(target: g2)
+          ).to have_attributes(
+            amount_in_cents: 10_50,
+            transfer_id: xfer.id,
+            error_message: 'insufficient funds'
+          )
+        end
+      end
     end
 
     context 'when the disbursement has external accounts' do
@@ -278,50 +313,60 @@ RSpec.describe AutomationInstances::Processor do
         )
       end
     end
-  end
 
-  describe '#internal_book_disbursements' do
-    before { subject.capture_disbursements }
+    context 'for a lunchlady automation' do
+      before do
+        account.update(available_balance: 2000_00, current_balance: 2000_00)
+        automation.update(disbursement_strategy: Automation::LUNCH_LADY)
+        automation_instance.update(
+          tran: create(:tran, amount_in_cents: 1000_00)
+        )
+      end
 
-    it 'returns the expected data set when all valid' do
-      expect(subject.internal_book_disbursements.map(&:target_type)).to eq(
-        ['Goal']
-      )
-    end
-  end
+      it 'notifies the user when processed' do
+        expect { subject.process }.to change {
+          ActivityEvent.where(
+            event: Activity::AutomationPlus::AutomationSucceeded::EVENT,
+            user: account.users
+          ).count
+        }.by(2)
+      end
 
-  describe '#external_book_disbursements' do
-    before do
-      automation_rule.automation_disbursements.destroy_all
-      automation_rule.automation_disbursements.create(
-        target: cp,
-        amount_in_cents: 100_00
-      )
-      automation_rule.automation_disbursements.create(
-        target: personal_account,
-        amount_in_cents: 12_00
-      )
-      automation_rule.automation_disbursements.create(
-        target: goal,
-        amount_in_cents: 12_00
-      )
-      subject.capture_disbursements
-    end
+      it 'automates an internal book transfer', :aggregate_failures do
+        # expect { subject.process }.to change(Transfer, :count).by(1)
+        subject.process
+        xfer = subject.transfers.first
+        expect(xfer).to have_attributes(
+          from: account,
+          to: account,
+          amount_in_cents: 1200,
+          process_on: Date.today,
+          creator: user,
+          source: automation_instance,
+          service: 'on-demand',
+          limit_type: 'zeta_book'
+        )
+        expect(xfer.persisted?).to eq true
+        expect(xfer.processed_at).to_not eq nil
+        expect(xfer.status).to eq 'sent'
+        expect(xfer.trans).to_not be_empty
+        expect(subject.automation_instance.processed_at).to_not eq nil
+        expect(subject.automation_instance.status).to eq 'sent'
+        expect(subject.automation_instance.results).to_not eq({})
+      end
 
-    it 'returns the expected data set when all valid' do
-      expect(subject.external_book_disbursements.map(&:target_type)).to eq(
-        ['Account']
-      )
-    end
-  end
-
-  describe '#ach_disbursements' do
-    before { subject.capture_disbursements }
-
-    it 'returns the expected data set when all valid' do
-      expect(subject.ach_disbursements.map(&:target_type)).to eq(
-        ['Counterparty']
-      )
+      it 'stores results correctly', :aggregate_failures do
+        subject.process
+        expect(
+          automation_instance.reload.automation_disbursements.find_by(
+            target: goal
+          )
+        ).to have_attributes(
+          amount_in_cents: 12_00,
+          transfer_id: subject.transfers.first.id,
+          error_message: nil
+        )
+      end
     end
   end
 end

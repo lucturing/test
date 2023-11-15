@@ -27,6 +27,19 @@ module Resolvers
                required: false,
                description: 'Card ID to filter transactions by'
 
+      argument :method,
+               Types::Enum::TransactionViaMethodType,
+               as: :via_method,
+               required: false,
+               description:
+                 'Method of transaction (e.g. "ach", "card", "wire", "check", "mobile check deposit", "zeta pay")'
+
+      argument :owner_id,
+               ID,
+               required: false,
+               description:
+                 'The ID of the owner of the transactions to filter by'
+
       argument :transaction_ids,
                [ID],
                required: false,
@@ -79,6 +92,8 @@ module Resolvers
             to: t,
             status: :all,
             ownership: :all,
+            owner_id: args[:owner_id],
+            via_method: args[:via_method],
             search: args[:search],
             include_archived: true
           ).transactions

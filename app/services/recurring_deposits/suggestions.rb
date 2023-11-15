@@ -12,7 +12,8 @@ module RecurringDeposits
     private
 
     def transactions
-      recurring_transfer_items + non_odfi_recurring_items
+      incoming_automation_items + recurring_transfer_items +
+        non_odfi_recurring_items
     end
 
     def recurring_transfer_items
@@ -43,18 +44,86 @@ module RecurringDeposits
             recurring_transfer.trans.where(account: account) # handle case where transfer is cross-team
               .order(:occurred_at).last
 
+          latest_transfer_at =
+            recurring_transfer.transfers.maximum(:processed_at)
+
           Presenters::Suggestion.new(
             latest_tran: latest_tran,
-            recurring_transfer: recurring_transfer,
+            source: recurring_transfer,
             average_amount_in_cents: recurring_transfer.amount_in_cents,
             frequency: recurring_transfer.frequency,
             first_date:
               recurring_transfer.transfers.minimum(:transaction_appeared_at),
-            next_predicted_date: recurring_transfer.schedule_calc.next_date,
+            next_predicted_date:
+              # If a transfer in the series has already been processed, then do not suggest
+              # that date as the next predicted date. Fall back to the next date
+              if latest_transfer_at
+                recurring_transfer.schedule_calc.date_after(
+                  date: latest_transfer_at.to_date
+                )
+              else
+                recurring_transfer.schedule_calc.next_date
+              end,
             date_editable: false
           )
         end
         .compact
+    end
+
+    def incoming_automation_items
+      # Grab all automation disbursements that target this account
+      # and are sourced from an active automation rule (not instance)
+      AutomationDisbursement
+        .where(target: account, source: AutomationRule.active.not_deleted)
+        .map do |disbursement|
+          # Do not suggest if automation disbursement is already used for a recurring deposit
+          if RecurringDeposit
+               .active
+               .not_deleted
+               .from_automation_disbursement
+               .exists?(automation_disbursement: disbursement)
+            next
+          end
+
+          # Grab the automation rule that sourced this disbursement
+          rule = disbursement.source
+
+          # grab the latest transaction to the current account from any
+          # of the automation rule's processed instances
+          automation_txes =
+            account
+              .trans
+              .where(
+                transfer_id:
+                  rule
+                    .automation_instances
+                    .processed
+                    .flat_map do |ai|
+                      ai.automation_disbursements.pluck(:transfer_id)
+                    end
+              )
+              .order(:occurred_at)
+
+          latest_tran = automation_txes.last
+          latest_tran_at = automation_txes.maximum(:occurred_at)
+
+          Presenters::Suggestion.new(
+            latest_tran: latest_tran,
+            source: disbursement,
+            average_amount_in_cents: disbursement.amount_in_cents,
+            frequency: rule.automation.frequency,
+            first_date: automation_txes.minimum(:occurred_at),
+            next_predicted_date:
+              # If there is already a latest transaction, then do not suggest
+              # that date as the next predicted date. Fall back to the next date
+              if latest_tran_at
+                rule.automation.schedule_calc.date_after(date: latest_tran_at)
+              else
+                rule.automation.schedule_calc.next_date
+              end,
+            date_editable: false
+          )
+        end
     end
 
     def non_odfi_recurring_items
