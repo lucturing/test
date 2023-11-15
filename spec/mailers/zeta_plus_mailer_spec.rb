@@ -61,4 +61,87 @@ RSpec.describe ZetaPlusMailer, type: :mailer do
       expect(paragraphs).to match(expected)
     end
   end
+
+  describe '#enabled' do
+    let(:mail) do
+      ZetaPlusMailer.enabled(user: user, subscription: subscription)
+    end
+
+    let(:team) { account.team.tap { |t| t.update(name: 'Noodlesnoots') } }
+    let(:subscription) do
+      create(
+        :subscription,
+        :active,
+        free_trial_ends_on: Date.parse('2023-06-14'),
+        amount_in_cents: 80_32,
+        subscriber: team.household,
+        billing_account: account,
+        subscription_plan: create(:subscription_plan, frequency: :yearly)
+      )
+    end
+    subject { described_class.enabled(user: user, subscription: subscription) }
+
+    it 'renders the headers' do
+      expect(subject.subject).to eq('Your Zeta+ Free Trial Starts Now!')
+      expect(subject.to).to eq([user.email])
+      expect(subject.from).to eq(['concierge@askzeta.com'])
+    end
+
+    it 'renders the title' do
+      expect(body.search('#body-content h1').text).to eq('Welcome to Zeta+!')
+    end
+
+    context 'for a monthly subscription' do
+      before { account.update(account_type: :individual) }
+      let(:subscription) do
+        create(
+          :subscription,
+          :active,
+          free_trial_ends_on: Date.parse('2023-06-14'),
+          amount_in_cents: 80_32,
+          subscriber: team.household,
+          billing_account: account,
+          subscription_plan: create(:subscription_plan, frequency: 'monthly')
+        )
+      end
+
+      it 'renders the copy' do
+        expected = <<~BODY.chomp
+        Our mission is to help you put your finances on autopilot so you can focus on what matters most.
+        Your free trial starts today, and you have 30 days to explore all the features and benefits of Zeta+ at no cost. At the end of your trial period on Jun 14, 2023, your personal account will be automatically charged $80.32 for the monthly subscription.
+        If you have any questions or concerns or need assistance, feel free to message us in the app.
+        Cheers,
+        Zeta Concierge
+      BODY
+
+        expect(paragraphs).to eq expected
+      end
+    end
+
+    context 'for a yearly subscription' do
+      let(:subscription) do
+        create(
+          :subscription,
+          :active,
+          free_trial_ends_on: Date.parse('2023-06-14'),
+          amount_in_cents: 99_99,
+          subscriber: team.household,
+          billing_account: account,
+          subscription_plan: create(:subscription_plan, frequency: 'yearly')
+        )
+      end
+
+      it 'renders the copy' do
+        expected = <<~BODY.chomp
+        Our mission is to help you put your finances on autopilot so you can focus on what matters most.
+        Your free trial starts today, and you have 30 days to explore all the features and benefits of Zeta+ at no cost. At the end of your trial period on Jun 14, 2023, Team Noodlesnoots' account will be automatically charged $99.99 for the yearly subscription.
+        If you have any questions or concerns or need assistance, feel free to message us in the app.
+        Cheers,
+        Zeta Concierge
+      BODY
+
+        expect(paragraphs).to eq expected
+      end
+    end
+  end
 end

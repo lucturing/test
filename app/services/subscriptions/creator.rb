@@ -40,6 +40,17 @@ module Subscriptions
           end
         else
           enable_features
+          household.members.map do |user|
+            ActivityEvent.create(
+              user: user,
+              event: Activity::ZetaPlus::Enabled::EVENT,
+              meta: {
+                async: true,
+                subscription_id: subscription.id,
+                team_id: billing_account&.team_id
+              }
+            )
+          end
         end
       else
         @errors = subscription.errors

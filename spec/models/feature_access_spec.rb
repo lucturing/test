@@ -43,20 +43,4 @@ RSpec.describe FeatureAccess, type: :model do
     it { should belong_to(:owner) }
     it { should belong_to(:feature) }
   end
-
-  describe '#notify_user' do
-    context 'for paycheck automation' do
-      it 'creates an activity event for each team member' do
-        expect { subject.notify_user }.to change { ActivityEvent.count }.by(2)
-      end
-    end
-
-    context 'for other automations' do
-      before { feature.update(name: 'smart_bills') }
-
-      it 'doesnt create activity events' do
-        expect { subject.notify_user }.to_not change(ActivityEvent, :count)
-      end
-    end
-  end
 end

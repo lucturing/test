@@ -30,30 +30,10 @@ class FeatureAccess < ApplicationRecord
 
   scope :enabled, -> { where.not(activated_at: nil) }
 
-  after_commit :notify_user, if: :saved_change_to_activated_at?
   after_commit :trigger_updates, if: :saved_change_to_activated_at?
 
   def enabled?
     activated_at?
-  end
-
-  def notify_user
-    return unless enabled?
-    unless owner.is_a?(Team) && owner.active? &&
-             feature.try(:paycheck_automation?)
-      return
-    end
-    owner.members.map do |user|
-      ActivityEvent.create(
-        user: user,
-        event: Activity::AutomationPlus::Enabled::EVENT,
-        meta: {
-          async: true,
-          team_id: owner_id,
-          feature_access_id: id
-        }
-      )
-    end
   end
 
   def trigger_updates

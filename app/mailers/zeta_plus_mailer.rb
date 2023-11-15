@@ -26,6 +26,39 @@ class ZetaPlusMailer < ApplicationMailer
     )
   end
 
+  def enabled(user:, subscription:)
+    unless subscription&.active?
+      ErrorLog.create(
+        message: 'Cannot send Zeta+ enabled email for disabled subscription',
+        location: "#{self.class}#enabled",
+        source: subscription,
+        data: {
+          user_id: user.id,
+          subscription_id: subscription.id,
+          subscription_plan_id: subscription.subscription_plan_id
+        }
+      )
+      return false
+    end
+
+    @user = user
+    @subscription = subscription
+    @frequency = subscription.subscription_plan.frequency
+    @pricing = subscription.amount_in_cents
+    @trial_end_date = subscription.free_trial_ends_on
+    @cta_url = zetaplus_url
+
+    headers['X-MC-Tags'] = 'zeta-plus-enabled'
+
+    log_email(user: user, mailer: __callee__)
+
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your Zeta+ Free Trial Starts Now!'
+    )
+  end
+
   def _TEMP_correction_mailer(user:)
     @user = user
 
