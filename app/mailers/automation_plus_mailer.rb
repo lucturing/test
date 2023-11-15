@@ -140,7 +140,7 @@ class AutomationPlusMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Your Automation+ Free Trial Starts Now!'
+      subject: 'Your Zeta+ Free Trial Starts Now!'
     )
   end
 

@@ -240,9 +240,13 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
     end
 
     it 'renders the headers' do
-      expect(subject.subject).to eq('Your Automation+ Free Trial Starts Now!')
+      expect(subject.subject).to eq('Your Zeta+ Free Trial Starts Now!')
       expect(subject.to).to eq([user.email])
       expect(subject.from).to eq(['concierge@askzeta.com'])
+    end
+
+    it 'renders the title' do
+      expect(body.search('#body-content h1').text).to eq('Welcome to Zeta+!')
     end
 
     context 'for a monthly subscription' do
@@ -252,8 +256,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
 
       it 'renders the copy' do
         expected = <<~BODY.chomp
-        Hey #{user.first_name},
-        Welcome to Automation+! Our mission is to help you put your finances on autopilot so you can focus on what matters most.
+        Our mission is to help you put your finances on autopilot so you can focus on what matters most.
         Your free trial starts today, and you have 30 days to explore all the features and benefits of Automation+ at no cost. At the end of your trial period on Jun 14, 2023, your personal account will be automatically charged $2.99 for the monthly subscription.
         If you have any questions or concerns or need assistance, feel free to message us in the app.
         Cheers,
@@ -271,8 +274,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
 
       it 'renders the copy' do
         expected = <<~BODY.chomp
-        Hey #{user.first_name},
-        Welcome to Automation+! Our mission is to help you put your finances on autopilot so you can focus on what matters most.
+        Our mission is to help you put your finances on autopilot so you can focus on what matters most.
         Your free trial starts today, and you have 30 days to explore all the features and benefits of Automation+ at no cost. At the end of your trial period on Jun 14, 2023, Team Noodlesnoots' account will be automatically charged $99.99 for the yearly subscription.
         If you have any questions or concerns or need assistance, feel free to message us in the app.
         Cheers,

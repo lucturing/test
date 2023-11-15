@@ -1,9 +1,10 @@
 container
   row
     columns
-      p Hey #{@user.first_name},
+      h1 Welcome to Zeta+!
+      spacer{size="16"}
       p 
-        | Welcome to Automation+! Our mission is to help you put your finances on 
+        | Our mission is to help you put your finances on 
         | autopilot so you can focus on what matters most.
       p
         b 
