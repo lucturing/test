@@ -13,12 +13,9 @@ container
         | A quick note: your cash bonus will appear in your Zeta account 
         | within 7 days of your referral's qualifying direct deposit.
         
-      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Invite More Friends" }
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Refer someone else" }
       = render partial: 'mailer_shared/concierge_signoff'
       p 
         b 
           | Here's a handy link to our 
           a[href="https://www.askzeta.com/referral-terms-and-conditions"] Referral Agreement
-      
-  
-
