@@ -13,7 +13,10 @@ module SubscriptionInvoices
     end
 
     def process
-      return false unless status == SubscriptionInvoice::BILLING_ERROR_KEY
+      unless status == SubscriptionInvoice::BILLING_ERROR_KEY &&
+               subscription.active?
+        return false
+      end
 
       unless grace_period_exceeded?
         # if this succeeds billing, the dunning was successful and will
