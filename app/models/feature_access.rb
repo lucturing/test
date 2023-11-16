@@ -44,15 +44,15 @@ class FeatureAccess < ApplicationRecord
       return
     end
     owner.members.map do |user|
-      ActivityEvent.create(
-        user: user,
-        event: Activity::AutomationPlus::Enabled::EVENT,
-        meta: {
-          async: true,
-          team_id: owner_id,
-          feature_access_id: id
-        }
-      )
+      # ActivityEvent.create(
+      #   user: user,
+      #   event: Activity::AutomationPlus::Enabled::EVENT,
+      #   meta: {
+      #     async: true,
+      #     team_id: owner_id,
+      #     feature_access_id: id
+      #   }
+      # )
     end
   end
 
