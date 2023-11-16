@@ -78,7 +78,7 @@ class SubscriptionInvoice < ApplicationRecord
   end
 
   def completed?
-    billing_completed_at.present?
+    status == COMPLETED_KEY
   end
 
   def canceled?
