@@ -14,8 +14,8 @@ module Tasks
       Accounts::RollingBalanceUpdaterJob.perform_later
 
       # Subscriptions
+      # invoice processing done in main Tasks
       SubscriptionInvoices::DunningProcessorJob.perform_later
-      SubscriptionInvoices::ProcessorJob.perform_later
       Subscriptions::FeatureDisablementJob.perform_later
     end
   end

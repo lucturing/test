@@ -2,6 +2,7 @@ module Maintenance
   class Tasks
     DAY_ROLLOVER_HOUR = 0
     BALANCE_NOTIFIERS_HOUR = 1
+    SUBSCRIPTION_INVOICE_HOUR = 1
 
     # sameday ACH cutoff is 8:30a PST
     # standard ACH cutoff is 12:45p PST
@@ -127,6 +128,10 @@ module Maintenance
         if hour == INTEREST_PAY_HOUR
           Accounts::InterestProcessorJob.perform_later
         end
+      end
+
+      if hour == SUBSCRIPTION_INVOICE_HOUR
+        SubscriptionInvoices::ProcessorJob.perform_later
       end
     end
 

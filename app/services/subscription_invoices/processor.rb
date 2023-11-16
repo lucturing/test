@@ -51,7 +51,8 @@ module SubscriptionInvoices
     def mark_billing_complete
       invoice.update(
         billing_completed_at: Time.current,
-        status: SubscriptionInvoice::COMPLETED_KEY
+        status: SubscriptionInvoice::COMPLETED_KEY,
+        error_message: nil
       )
     end
 
