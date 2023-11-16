@@ -15,16 +15,27 @@ module AutomationInstances
             available_amount =
               trigger_tx&.amount_in_cents ||
                 instance.account.last_available_balance
-            disbursements
+            validated_disbursements
               .sort_by(&:priority)
               .map do |disbursement|
                 amount = recommended_amount(disbursement, available_amount)
                 available_amount -= amount
+
+                nsf = amount.zero?
+                partial = amount != 0 && amount < disbursement.amount_in_cents
                 {
                   disbursement: disbursement,
                   requested_amount: disbursement.amount_in_cents,
                   recommended_amount: amount,
-                  priority: disbursement.priority
+                  priority: disbursement.priority,
+                  fulfillment_status:
+                    if nsf
+                      AutomationDisbursement::ERROR
+                    elsif partial
+                      AutomationDisbursement::PARTIALLY_FULFILLED
+                    else
+                      AutomationDisbursement::FULFILLED
+                    end
                 }
               end
           end
@@ -36,6 +47,35 @@ module AutomationInstances
       end
 
       private
+
+      def validated_disbursements
+        @validated_disbursements ||=
+          disbursements.filter_map do |d|
+            target = d.target
+            if target.blank?
+              d.update(
+                error_message:
+                  "Could not find #{d.target_type == 'Account' ? 'an account' : 'a linked account'} to transfer to."
+              )
+              next
+            end
+
+            if d.target_type == 'Account' && target.closed?
+              d.update(error_message: 'Can only transfer to open accounts.')
+              next
+            end
+
+            if d.target_type == 'Counterparty' && target.blacklisted?
+              d.update(
+                error_message:
+                  'This linked account is not currently eligible for transfers.'
+              )
+              next
+            end
+
+            d
+          end
+      end
 
       def recommended_amount(disbursement, available_amount)
         disbursement.amount_in_cents.clamp(0, available_amount)

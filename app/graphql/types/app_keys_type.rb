@@ -21,5 +21,9 @@ module Types
           String,
           null: true,
           description: 'The severity of the status messages from the platform'
+    field :april_enabled,
+          Boolean,
+          null: true,
+          description: 'If April experience is enabled'
   end
 end
