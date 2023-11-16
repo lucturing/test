@@ -1,27 +1,24 @@
 container
   row
     columns
-      p
-        | Hey #{@recipient.first_name},
-      br
-      br
-      p Nice job sharing the love for Zeta 💚
-      p
-        | #{@referred_users} just signed up using your link.
-        |  You'll get paid your referral bonus once they finish
-        |  setting up their account.
-      p
-        | (Not to worry - your cash bonus will appear in your Zeta account within 7 days of 
-        | your referral's qualifying direct deposit).
-      br
-      p Cheers,
-      p Your Zeta Concierge
-      br
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Invite More Friends"}
-      br
+      = render partial: 'mailer_shared/transactional_header',
+          locals: {image_path: 'transactionalv2/celebratev2.png', 
+          title: 'Someone took your advice 👀'}
 
+      p
+        | #{@recipient.first_name}, #{@referred_users} just signed up for 
+        | Zeta using your referral link! You'll get paid your referral 
+        | bonus once they finish setting up their account.
+      p
+        | A quick note: your cash bonus will appear in your Zeta account 
+        | within 7 days of your referral's qualifying direct deposit.
+        
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Invite More Friends" }
+      = render partial: 'mailer_shared/concierge_signoff'
       p 
-        a[href="https://www.askzeta.com/referral-terms-and-conditions"] Referral Agreement
+        b 
+          | Here's a handy link to our 
+          a[href="https://www.askzeta.com/referral-terms-and-conditions"] Referral Agreement
       
   
 
