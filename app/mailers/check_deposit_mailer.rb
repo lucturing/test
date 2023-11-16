@@ -9,6 +9,7 @@ class CheckDepositMailer < ApplicationMailer
     @is_creator = check_deposit.creator_id == user.id
     @creator_possessive =
       @is_creator ? 'your' : @check_deposit.creator.first_name.possessive
+
     if user.persisted?
       EmailLog.create(
         user: @user,

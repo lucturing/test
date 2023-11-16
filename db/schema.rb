@@ -2747,8 +2747,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_13_193906) do
     t.bigint "source_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "ecommerce", default: false
     t.boolean "pin_present", default: false
+    t.boolean "ecommerce", default: false
     t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
     t.index ["card_present"], name: "index_traces_on_card_present"
     t.index ["decline"], name: "index_traces_on_decline"

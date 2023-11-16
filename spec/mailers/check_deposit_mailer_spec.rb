@@ -30,7 +30,7 @@ RSpec.describe CheckDepositMailer, type: :mailer do
 
     it 'renders the copy' do
       expected = <<~TEXT.chomp
-        Your $25.25 check deposit to Team Chomperoni was submitted. Please don't destroy the check yet as it can take 5 business days to process. Click below to view the check.
+        Your $25.25 check deposit was submitted. Please don't destroy the check yet as it can take 5 business days to process. Click below to view the check.
         If you have any questions or need assistance, message us in-app.
         Cheers,Your Zeta Concierge
       TEXT
@@ -62,7 +62,7 @@ RSpec.describe CheckDepositMailer, type: :mailer do
 
       it 'renders the copy' do
         expected = <<~TEXT.chomp
-          #{possessive_name} $25.25 check deposit to your Coping with AI goal was submitted. Please don't destroy the check yet as it can take 5 business days to process. Click below to view the check.
+          #{possessive_name} $25.25 check deposit was submitted. Please don't destroy the check yet as it can take 5 business days to process. Click below to view the check.
           If you have any questions or need assistance, message us in-app.
           Cheers,Your Zeta Concierge
         TEXT
