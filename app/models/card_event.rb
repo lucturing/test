@@ -122,6 +122,7 @@ class CardEvent < ApplicationRecord
   scope :approved, -> { where(status: STATUS_CODES[:approved]) }
   scope :capture,
         -> { approved.where(message_type: [AUTH_CAPTURE, AUTH_CLEAR]) }
+  scope :pin_present, -> { where(pin_present: true) }
 
   before_create :set_fee_type
   after_create :assess_fee

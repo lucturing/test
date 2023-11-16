@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_11_08_192237) do
+ActiveRecord::Schema[7.0].define(version: 2023_11_13_193906) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -166,6 +166,9 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_08_192237) do
     t.boolean "forex_exempt", default: false, null: false
     t.integer "rolling_avg_available_amount_in_cents"
     t.boolean "zeta_pay_eligible", default: false, null: false
+    t.boolean "has_had_bill", default: false
+    t.boolean "has_had_goal", default: false
+    t.boolean "has_had_transfer", default: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -2745,6 +2748,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_08_192237) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "ecommerce", default: false
+    t.boolean "pin_present", default: false
     t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
     t.index ["card_present"], name: "index_traces_on_card_present"
     t.index ["decline"], name: "index_traces_on_decline"

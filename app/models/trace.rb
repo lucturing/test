@@ -12,6 +12,7 @@
 #  fee_processed_at       :datetime
 #  foreign_transaction    :boolean          default(FALSE), not null
 #  out_of_network_atm     :boolean          default(FALSE), not null
+#  pin_present            :boolean          default(FALSE)
 #  source_type            :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -110,6 +111,7 @@ class Trace < ApplicationRecord
       clearance_processed_at:
         clearance_processed_at || tran&.clearance_processed_at,
       out_of_network_atm: card_events.out_of_network_atm.exists?,
+      pin_present: pin_present? || card_events.pin_present.exists?,
       fee_applies: chargeable?
     )
   end

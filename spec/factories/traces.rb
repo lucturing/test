@@ -12,6 +12,7 @@
 #  fee_processed_at       :datetime
 #  foreign_transaction    :boolean          default(FALSE), not null
 #  out_of_network_atm     :boolean          default(FALSE), not null
+#  pin_present            :boolean          default(FALSE)
 #  source_type            :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -35,6 +36,7 @@ FactoryBot.define do
     transient do
       cleared { false }
       presented_card { false }
+      pin_present { false }
       declined { false }
       atm_transaction { false }
     end
@@ -57,6 +59,7 @@ FactoryBot.define do
           trace_id: trace.trace_id,
           atm_network_fee_in_cents: evaluator.atm_transaction ? 100 : nil,
           decline_reason: evaluator.declined ? 'Bad things' : nil,
+          pin_present: evaluator.pin_present,
           status:
             if evaluator.declined
               CardEvent::STATUS_CODES[:denied]
@@ -76,6 +79,7 @@ FactoryBot.define do
             :card_event,
             :auth_capture,
             card: card,
+            pin_present: evaluator.pin_present,
             status:
               if evaluator.declined
                 CardEvent::STATUS_CODES[:denied]
@@ -132,6 +136,7 @@ FactoryBot.define do
           :card_event,
           :auth_request,
           trace_id: trace.trace_id,
+          pin_present: evaluator.pin_present,
           atm_network_fee_in_cents: evaluator.atm_transaction ? 100 : nil,
           decline_reason: evaluator.declined ? 'Bad things' : nil,
           status:
@@ -153,6 +158,7 @@ FactoryBot.define do
             :card_event,
             :auth_capture,
             trace_id: trace.trace_id,
+            pin_present: evaluator.pin_present,
             status:
               if evaluator.declined
                 CardEvent::STATUS_CODES[:denied]

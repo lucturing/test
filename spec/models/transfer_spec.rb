@@ -121,6 +121,33 @@ RSpec.describe Transfer, type: :model do
     paysomeone_context: PaySomeone::Query::CONTEXT
   )
 
+  describe 'model callbacks' do
+    let(:new_account) { create :account }
+    let(:new_transfer) do
+      build(
+        :transfer,
+        creator: user,
+        to: new_account,
+        from: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_on: Date.current,
+        service: Transfer::DEFAULT_SERVICE,
+        account: new_account
+      )
+    end
+
+    describe 'after_create' do
+      it 'sets "has_has_transfer" to true on parent account' do
+        expect { expect(new_transfer.save).to be true }.to change {
+            new_account.reload.has_had_transfer?
+          }
+          .from(false)
+          .to(true)
+      end
+    end
+  end
+
   describe '#set_is_account_funding_transfer' do
     it 'sets the value to true if its the first transfer for the account from a counterparty' do
       xfer =

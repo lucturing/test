@@ -8,6 +8,7 @@ module Transfers
     end
 
     def process
+      return false unless transfer.tp_id.present?
       return unless treasury_data && treasury_data.status
 
       transfer.update(

@@ -89,6 +89,7 @@ module Transactions
             tx
               .card_events
               .map(&:raw_card_event)
+              .compact
               .map do |ce|
                 ce.raw_response.dig('networkdata', 'pos', 'is_recurring')
               end
