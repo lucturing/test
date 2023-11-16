@@ -25,7 +25,11 @@ module Mutations
           )
         end
 
-        canceler = Subscriptions::Canceler.new(subscription: subscription)
+        canceler =
+          Subscriptions::Canceler.new(
+            subscription: subscription,
+            canceler: current_admin
+          )
         canceler.process
 
         OpenStruct.new(ok: true, errors: [])
