@@ -59,7 +59,7 @@ class SubscriptionPlan < ApplicationRecord
   end
 
   def feature_set
-    [TeamFeature::PAYCHECK_AUTOMATION]
+    [TeamFeature::PAYCHECK_AUTOMATION, TeamFeature::CARDS_PLUS]
   end
 
   def bill_immediately?

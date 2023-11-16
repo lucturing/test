@@ -81,14 +81,16 @@
 .row.mt-5
   .col
     h2 Subscription Mailer
-.row
-  .col
-    h5 Subscription Canceled
 .row.box
   .col
     = link_to "NSF Canceled", "/admin/mail-preview?t=subscription_nsf_canceled", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Sent when a subscription is canceled for NSF after dunning activities fail.
+.row.box
+  .col
+    = link_to "Past Due", "/admin/mail-preview?t=invoice_past_due", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when an invoice moves to billing failed, and every time its attempted to reprocess.
 
 .row.mt-5
   .col

@@ -79,10 +79,13 @@ module Mutations
         )
       end
 
+      cards_plus_enabled =
+        card.account.team.feature_enabled?(TeamFeature::CARDS_PLUS)
+
       if reset_daily_limit
         editor = Cards::UserLimitEditor.new(card: card)
         editor.reset(period: LimitRestriction::PERIOD_DAY)
-      elsif limit_amount_in_cents != nil
+      elsif cards_plus_enabled && limit_amount_in_cents != nil
         limit_editor = Cards::UserLimitEditor.new(card: card)
         limit_editor.update(
           period: LimitRestriction::PERIOD_DAY,
@@ -105,7 +108,7 @@ module Mutations
       if reset_monthly_limit
         editor = Cards::UserLimitEditor.new(card: card)
         editor.reset(period: LimitRestriction::PERIOD_MONTH)
-      elsif monthly_limit_amount_in_cents != nil
+      elsif cards_plus_enabled && monthly_limit_amount_in_cents != nil
         limit_editor = Cards::UserLimitEditor.new(card: card)
         limit_editor.update(
           period: LimitRestriction::PERIOD_MONTH,
@@ -157,7 +160,7 @@ module Mutations
       card.update(name: name) if name.present?
 
       # Limit Handling
-      if limit_amount_in_cents
+      if cards_plus_enabled && limit_amount_in_cents
         updater =
           Limits::RestrictionUpdater.new(
             limit_restriction: card.limit_restrictions.first,

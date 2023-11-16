@@ -27,12 +27,14 @@
 #  uniq_invoice_dates                              (subscription_id,date_of_billing) UNIQUE
 #
 class SubscriptionInvoice < ApplicationRecord
+  GRACE_PERIOD_DAYS = 14.freeze
   PENDING_KEY = 'pending'.freeze
   COMPLETED_KEY = 'completed'.freeze
   CANCELED_KEY = 'canceled'.freeze
   REFUNDED_KEY = 'refunded'.freeze
   PAST_DUE_KEY = 'past_due'.freeze
   BILLING_ERROR_KEY = 'billing_error'.freeze
+  DEAD_KEY = 'dead'.freeze
 
   STATUSES = [
     PENDING_KEY,
@@ -55,8 +57,26 @@ class SubscriptionInvoice < ApplicationRecord
             :status,
             presence: true
   validates :status, inclusion: { in: STATUSES }
-  scope :unprocessed, -> { where(billing_completed_at: nil) }
+  scope :unprocessed,
+        -> {
+          where(billing_completed_at: nil)
+            .where.not(
+              status: [
+                COMPLETED_KEY,
+                CANCELED_KEY,
+                REFUNDED_KEY,
+                PAST_DUE_KEY,
+                BILLING_ERROR_KEY
+              ]
+            )
+        }
   scope :pending, -> { where(status: PENDING_KEY) }
+
+  class << self
+    def for_dunning
+      where(status: SubscriptionInvoice::BILLING_ERROR_KEY)
+    end
+  end
 
   def completed?
     billing_completed_at.present?
@@ -64,5 +84,16 @@ class SubscriptionInvoice < ApplicationRecord
 
   def canceled?
     status == CANCELED_KEY
+  end
+
+  def notify_subscribers
+    if status == BILLING_ERROR_KEY
+      subscription
+        .subscriber
+        .members
+        .map do |user|
+          SubscriptionMailer.invoice_past_due(user: user, invoice: self).deliver
+        end
+    end
   end
 end

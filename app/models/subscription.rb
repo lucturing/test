@@ -67,8 +67,35 @@ class Subscription < ApplicationRecord
     status == ACTIVE_KEY
   end
 
+  def invoice_creator
+    @invoice_creator ||= Subscriptions::InvoiceCreator.new(subscription: self)
+  end
+
+  def refunder
+    @refunder ||=
+      if subscription_plan.refund_proration_on_cancelation
+        InternalAdjustments::SubscriptionRefunder.new(subscription: self)
+      else
+        nil
+      end
+  end
+
   def create_subscription_invoices
-    Subscriptions::InvoiceCreator.new(subscription: self).process
+    invoice_creator.process
+  end
+
+  def last_billed_invoice
+    subscription_invoices
+      .where('date_of_billing < ?', Date.today)
+      .order(:date_of_billing)
+      .last
+  end
+
+  def next_invoice
+    subscription_invoices
+      .where('date_of_billing > ?', Date.today)
+      .order(:date_of_billing)
+      .first
   end
 
   def billing_dates

@@ -12,7 +12,11 @@ module Tasks
       end
       ExternalAccounts::BalanceSnapshotJob.perform_later
       Accounts::RollingBalanceUpdaterJob.perform_later
+
+      # Subscriptions
+      SubscriptionInvoices::DunningProcessorJob.perform_later
       SubscriptionInvoices::ProcessorJob.perform_later
+      Subscriptions::FeatureDisablementJob.perform_later
     end
   end
 end
