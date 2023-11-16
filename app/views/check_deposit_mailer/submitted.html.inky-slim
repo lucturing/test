@@ -1,17 +1,17 @@
 container
   row
     columns
-      p Hi #{@user.first_name},
-      br
-      br
+      = render partial: 'mailer_shared/transactional_header', locals: { \
+          image_path: 'transactionalv2/check.png', 
+          title: "#{@creator_possessive.capitalize} check was submitted" \
+        }
       p 
-        | #{@creator_possessive.capitalize} #{cents_to_dollars_string(@check_deposit.amount_in_cents)} 
-        | check was submitted. Don't destroy the check; 
-        | it can take 5 business days to process.
-      p 
-        | Click below to view the check. If you have any questions or need 
-        | assistance, send us a message.
-      spacer{size="16"}
-      p Your Zeta Concierge
-      br
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Check"}
+        | #{@creator_possessive.capitalize} #{cents_to_dollars_string(@check_deposit.amount_in_cents)} check deposit to 
+        = @check_deposit.to.is_a?(Account) \
+          ? "Team #{@check_deposit.to.team.name}" \
+          : "your #{@check_deposit.to.name} #{@check_deposit.to.class.name.humanize.downcase}"
+        |  was submitted. Please don't destroy the check yet as it can take 5 business days to process. 
+        | Click below to view the check.
+      p If you have any questions or need assistance, message us in-app.
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "View check"}
+      = render partial: 'mailer_shared/concierge_signoff'
