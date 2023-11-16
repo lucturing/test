@@ -94,6 +94,36 @@ FactoryBot.define do
       end
     end
 
+    trait :with_ecomm_tx do
+      after(:create) do |trace, evaluator|
+        create(
+          :tran,
+          external_trace_id: trace.trace_id,
+          clearance_processed_at: evaluator.cleared ? Time.current : nil
+        )
+        create(
+          :card_event,
+          :auth_request,
+          trace_id: trace.trace_id,
+          atm_network_fee_in_cents: evaluator.atm_transaction ? 100 : nil,
+          decline_reason: evaluator.declined ? 'Bad things' : nil,
+          status:
+            if evaluator.declined
+              CardEvent::STATUS_CODES[:denied]
+            else
+              CardEvent::STATUS_CODES[:received]
+            end
+        ).tap do |ce|
+          create(
+            :raw_card_event,
+            :ecommerce,
+            card_event: ce,
+            card_present: evaluator.presented_card
+          )
+        end
+      end
+    end
+
     trait :with_domestic_tx do
       after(:create) do |trace, evaluator|
         create(
