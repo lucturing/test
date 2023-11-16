@@ -31,6 +31,15 @@ class RawCardEvent < ApplicationRecord
     )
   end
 
+  def ecommerce?
+    # networkdata.transaction_metadata.payment_channel
+    raw_response&.dig(
+      'networkdata',
+      'transaction_metadata',
+      'payment_channel'
+    ) == 'ECOMMERCE'
+  end
+
   def card_present?
     (
       raw_response&.dig('networkdata', 'pos', 'card_presence').presence ||
