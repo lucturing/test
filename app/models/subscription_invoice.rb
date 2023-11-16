@@ -73,7 +73,12 @@ class SubscriptionInvoice < ApplicationRecord
 
   class << self
     def for_dunning
-      where(status: SubscriptionInvoice::BILLING_ERROR_KEY)
+      joins(:subscription).where(
+        status: SubscriptionInvoice::BILLING_ERROR_KEY,
+        subscription: {
+          status: Subscription::ACTIVE_KEY
+        }
+      )
     end
   end
 

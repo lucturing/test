@@ -13,9 +13,15 @@ module SubscriptionInvoices
     end
 
     def process
-      unless status == SubscriptionInvoice::BILLING_ERROR_KEY &&
-               subscription.active?
-        return false
+      return false unless status == SubscriptionInvoice::BILLING_ERROR_KEY
+
+      unless subscription.active?
+        invoice.update(
+          billing_cancelation_reason: 'subscription not active',
+          billing_canceled_at: Time.current,
+          status: SubscriptionInvoice::DEAD_KEY
+        )
+        return true
       end
 
       unless grace_period_exceeded?
