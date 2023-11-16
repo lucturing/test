@@ -47,7 +47,7 @@ module Subscriptions
               meta: {
                 async: true,
                 subscription_id: subscription.id,
-                team_id: billing_account&.team_id
+                team_id: billing_account&.team&.id
               }
             )
           end
