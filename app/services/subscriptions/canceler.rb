@@ -15,7 +15,7 @@ module Subscriptions
         elsif subscription.free_trial_ends_on > Date.today
           subscription.free_trial_ends_on
         elsif subscription.last_billed_invoice&.status ==
-              SubscriptionInvoice::COMPLETED_KEY
+              SubscriptionInvoice::COMPLETED_KEY && subscription.next_invoice
           subscription.next_invoice.date_of_billing
         else
           Date.today
