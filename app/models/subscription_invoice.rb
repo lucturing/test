@@ -32,7 +32,6 @@ class SubscriptionInvoice < ApplicationRecord
   COMPLETED_KEY = 'completed'.freeze
   CANCELED_KEY = 'canceled'.freeze
   REFUNDED_KEY = 'refunded'.freeze
-  PAST_DUE_KEY = 'past_due'.freeze
   BILLING_ERROR_KEY = 'billing_error'.freeze
   DEAD_KEY = 'dead'.freeze
 
@@ -41,7 +40,6 @@ class SubscriptionInvoice < ApplicationRecord
     COMPLETED_KEY,
     CANCELED_KEY,
     REFUNDED_KEY,
-    PAST_DUE_KEY,
     BILLING_ERROR_KEY
   ].freeze
 
@@ -65,7 +63,6 @@ class SubscriptionInvoice < ApplicationRecord
                 COMPLETED_KEY,
                 CANCELED_KEY,
                 REFUNDED_KEY,
-                PAST_DUE_KEY,
                 BILLING_ERROR_KEY
               ]
             )
