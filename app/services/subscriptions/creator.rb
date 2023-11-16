@@ -1,6 +1,11 @@
 module Subscriptions
   class Creator
-    attr_reader :household, :subscription_plan, :subscription, :errors
+    attr_reader :household,
+                :subscription_plan,
+                :subscription,
+                :errors,
+                :charger,
+                :first_invoice
 
     def initialize(
       household:,
@@ -34,17 +39,24 @@ module Subscriptions
       end
 
       if subscription_plan.bill_immediately?
-        charger =
-          SubscriptionInvoices::Processor.new(
-            invoice: subscription.subscription_invoices.first
-          )
-        charger.process
+        @first_invoice = subscription.reload.subscription_invoices.first
+        if first_invoice
+          @charger = SubscriptionInvoices::Processor.new(invoice: first_invoice)
+          charger.process
 
-        unless charger.invoice.completed?
+          unless charger.invoice.completed?
+            @errors << {
+              field: 'billing_account',
+              error:
+                'We were unable to process your subscription payment at this time. Please ensure you have enough funds and try again.'
+            }
+            return false
+          end
+        else
           @errors << {
             field: 'billing_account',
             error:
-              'We were unable to process your subscription payment at this time. Please ensure you have enough funds and try again.'
+              'We were unable to process your subscription payment at this time. Please contact your Concierge.'
           }
           return false
         end
