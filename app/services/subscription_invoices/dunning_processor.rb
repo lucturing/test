@@ -1,11 +1,12 @@
 module SubscriptionInvoices
   class DunningProcessor
-    attr_reader :invoice
+    attr_reader :invoice, :no_notify
 
     delegate :subscription, :status, :date_of_billing, :account, to: :invoice
 
-    def initialize(invoice:)
+    def initialize(invoice:, no_notify: false)
       @invoice = invoice
+      @no_notify = no_notify
     end
 
     def grace_period_exceeded?
@@ -49,7 +50,11 @@ module SubscriptionInvoices
     end
 
     def reprocessor
-      @reprocessor ||= SubscriptionInvoices::Processor.new(invoice: invoice)
+      @reprocessor ||=
+        SubscriptionInvoices::Processor.new(
+          invoice: invoice,
+          no_notify: no_notify
+        )
     end
 
     def handle_termination
