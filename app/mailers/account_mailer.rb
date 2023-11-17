@@ -47,12 +47,8 @@ class AccountMailer < ApplicationMailer
     @team_names = names.to_sentence
     @cta_url = statements_url
     headers['X-MC-Tags'] = 'monthly-statement'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'monthly_statement'
-    )
+    log_email(__callee__.to_s)
+
     mail(
       to: user.email,
       from: 'Zeta Concierge <support@askzeta.com>',

@@ -279,8 +279,45 @@ class Admin::MailController < AdminController
         end
       elsif params[:t] == 'individual_account_approved'
         AccountApplicationMailer.individual_account_approved(user: user)
+      elsif params[:t] == 'approved_with_referral'
+        AccountApplicationMailer.approved(
+          user,
+          account:
+            Account.new(
+              referral_log:
+                ReferralLog.new(
+                  referred_payout_in_cents: 1000,
+                  referral_link:
+                    ReferralLink.new(
+                      owner:
+                        if params[:referrerType] == 'affiliate'
+                          Affiliate.new(name: 'Affiliate')
+                        else
+                          User.new(first_name: 'Flora')
+                        end
+                    )
+                )
+            ),
+          needs_funding: params[:funded] == 'false'
+        )
+      elsif params[:t] == '1099_form'
+        AccountMailer.tax_1099(user: user)
       elsif params[:t] == 'monthly_statement'
-        AccountMailer.monthly_statement(user: User.kevin, date: Date.current)
+        user =
+          OpenStruct.new(
+            first_name: 'Noodle',
+            active_teams:
+              OpenStruct.new(
+                with_open_accounts:
+                  [Team.new(name: 'Power Couple')].tap do |teams|
+                    teams.define_singleton_method(:joint) { self }
+                    teams.define_singleton_method(:individual) { self }
+                    teams.define_singleton_method(:exists?) { true }
+                  end
+              )
+          )
+
+        AccountMailer.monthly_statement(user: user, date: Date.current)
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'
