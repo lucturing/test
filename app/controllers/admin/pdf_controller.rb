@@ -139,7 +139,7 @@ class Admin::PdfController < AdminController
       elsif ENV['SERVER_ENV'] == 'production'
         User.kevin.accounts.fbo.last
       else
-        Account.fbo.sample(1).first
+        Account.fbo.last
       end
 
     unless account

@@ -154,7 +154,7 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'zeta_pay_received'
         ZetaPayMailer.received(
-          payee: OpenStruct.new(email: 'test@askzeta.com'),
+          payee: OpenStruct.new(first_name: 'Fronk', email: 'test@askzeta.com'),
           payer: OpenStruct.new(first_name: 'Bob', name: 'Bob Villa'),
           transaction:
             OpenStruct.new(
@@ -429,8 +429,36 @@ class Admin::MailController < AdminController
             OpenStruct.new(email: 'test@askzeta.com', first_name: 'Todd')
         )
       elsif params[:t] == 'card_sent'
+        address = FactoryBot.build(:address)
+        user =
+          OpenStruct.new(
+            email: 'a@b.com',
+            first_name: 'Noodle',
+            cards_delivery_address_obj:
+              OpenStruct.new(
+                street_address_1: address.street_line_1,
+                street_address_2: address.street_line_2,
+                city: address.city,
+                state: address.state,
+                zipcode: address.postal_code
+              )
+          )
         CardMailer.sent(user: user, account: Account.first)
       elsif params[:t] == 'card_sent_reminder'
+        address = FactoryBot.build(:address)
+        user =
+          OpenStruct.new(
+            email: 'a@b.com',
+            first_name: 'Noodle',
+            cards_delivery_address_obj:
+              OpenStruct.new(
+                street_address_1: address.street_line_1,
+                street_address_2: address.street_line_2,
+                city: address.city,
+                state: address.state,
+                zipcode: address.postal_code
+              )
+          )
         CardMailer.sent_reminder(user: user)
       elsif params[:t] == 'card_added_to_wallet'
         CardMailer.added_to_wallet(
@@ -560,14 +588,58 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'transfer_digest'
-        user = User.kevin
-        account = Account.new
+        account = Account.new(team: Team.new(name: 'Blob'))
         TransferMailer.digest(
           digest:
             OpenStruct.new(
               user: user,
-              transfers:
-                Transfer.where.not(provider: 'book').processed.sample(4)
+              transfers: [
+                Transfer.new(
+                  id: 1,
+                  account: account,
+                  amount_in_cents: 12_345,
+                  to:
+                    Counterparty.new(
+                      name: 'Bob the Builder',
+                      plaid_institution_name: 'Bank of America',
+                      mask: '1234'
+                    ),
+                  from: account,
+                  memo: 'For the thing',
+                  processed_at: 1.day.from_now,
+                  provider: 'ach'
+                ),
+                Transfer.new(
+                  id: 1,
+                  account: account,
+                  amount_in_cents: 12_345,
+                  to:
+                    Counterparty.new(
+                      name: 'Bob the Builder',
+                      plaid_institution_name: 'Caffiene Bank',
+                      mask: '4321'
+                    ),
+                  from: account,
+                  memo: 'For the thing',
+                  processed_at: 1.day.from_now,
+                  provider: 'ach'
+                ),
+                Transfer.new(
+                  id: 1,
+                  account: account,
+                  amount_in_cents: 321,
+                  from:
+                    Counterparty.new(
+                      name: 'Bob the Builder',
+                      plaid_institution_name: 'Bank of America',
+                      mask: '1234'
+                    ),
+                  to: account,
+                  memo: 'For the thing',
+                  processed_at: 1.day.from_now,
+                  provider: 'ach'
+                )
+              ]
             )
         )
       elsif params[:t] == 'transfer_error'
@@ -588,7 +660,7 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'transfer_cashed'
         TransferMailer.cashed(
-          user: User.kevin,
+          user: user,
           transfer:
             OpenStruct.new(
               id: 1,
@@ -644,6 +716,13 @@ class Admin::MailController < AdminController
               .first ||
               OpenStruct.new(
                 to: Counterparty.new(name: 'Bob the Builder'),
+                account:
+                  Account.new(
+                    owners: [
+                      User.new(first_name: 'Alice'),
+                      User.new(first_name: 'Daniel')
+                    ]
+                  ),
                 creator: User.new(first_name: 'Alice'),
                 amount_in_cents: 12_345
               ),
@@ -654,6 +733,13 @@ class Admin::MailController < AdminController
           transfer:
             OpenStruct.new(
               to: Counterparty.new(name: 'Bob the Builder'),
+              account:
+                Account.new(
+                  owners: [
+                    User.new(first_name: 'Alice'),
+                    User.new(first_name: 'Daniel')
+                  ]
+                ),
               creator:
                 OpenStruct.new(
                   name: 'Alice Jennings',

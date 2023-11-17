@@ -7,12 +7,7 @@ class MessageMailer < ApplicationMailer
     @digest = digest
     @cta_url = messages_url
 
-    EmailLog.create(
-      user: @user,
-      email: @user.email,
-      mailer_class: 'MessageMailer',
-      mailer: 'message_digest'
-    )
+    log_email(__callee__.to_s)
     headers['X-MC-Tags'] = 'message-digest'
     @senders =
       if digest.persisted?
@@ -24,9 +19,9 @@ class MessageMailer < ApplicationMailer
           .map { |c| c.is_a?(Admin) ? 'Zeta Concierge' : c.first_name }
           .uniq
           .to_sentence(last_word_connector: ' & ')
-          .presence || 'your partner'
+          .presence || 'Your partner'
       else
-        'your partner'
+        'Your partner'
       end
 
     mail(
@@ -41,14 +36,7 @@ class MessageMailer < ApplicationMailer
     @cta_url = messages_url
 
     return false unless digest
-    unless admin_view
-      EmailLog.create(
-        user: digest.user,
-        email: digest.user.email,
-        mailer_class: 'MessageMailer',
-        mailer: 'admin_message_digest'
-      )
-    end
+    log_email(__callee__.to_s)
     headers['X-MC-Tags'] = 'message-from-admin'
     mail(
       to: digest.user.email,

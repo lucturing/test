@@ -157,12 +157,8 @@ class AccountMailer < ApplicationMailer
         possible_close_date
       end
     headers['X-MC-Tags'] = 'charge-off'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'charge_off'
-    )
+    log_email(__callee__.to_s)
+
     mail(
       to: user.email,
       from: 'Zeta Concierge  <vip@askzeta.com>',
@@ -191,12 +187,7 @@ class AccountMailer < ApplicationMailer
     @effective_date = 'July 21st 2022'
 
     headers['X-MC-Tags'] = 'june_2022_attestation'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountMailer',
-      mailer: 'june_2022_attestation'
-    )
+    log_email(__callee__.to_s)
     mail(
       to: user.email,
       from: 'Team Zeta <concierge@askzeta.com>',
