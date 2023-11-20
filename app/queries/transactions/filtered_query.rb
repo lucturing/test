@@ -77,7 +77,7 @@ module Transactions
           if amount_type == 'debit'
             query.where(
               amount_in_cents:
-                -min_amount_in_cents.abs..-max_amount_in_cents.abs
+                -max_amount_in_cents.abs..-min_amount_in_cents.abs
             )
           elsif amount_type == 'credit'
             query.where(
@@ -85,7 +85,7 @@ module Transactions
             )
           else
             query.where(
-              '(trans.amount_in_cents >= ? and trans.amount_in_cents <= ?) OR (trans.amount_in_cents >= ? and trans.amount_in_cents <= ?)',
+              '(trans.amount_in_cents >= ? AND trans.amount_in_cents <= ?) OR (trans.amount_in_cents <= ? and trans.amount_in_cents >= ?)',
               min_amount_in_cents.abs,
               max_amount_in_cents.abs,
               -min_amount_in_cents.abs,
