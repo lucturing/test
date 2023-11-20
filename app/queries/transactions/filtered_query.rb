@@ -77,7 +77,7 @@ module Transactions
           if amount_type == 'debit'
             query.where(
               amount_in_cents:
-                -max_amount_in_cents.abs..-min_amount_in_cents.abs
+                -(max_amount_in_cents.abs)..-(min_amount_in_cents.abs)
             )
           elsif amount_type == 'credit'
             query.where(
@@ -88,34 +88,40 @@ module Transactions
               '(trans.amount_in_cents >= ? AND trans.amount_in_cents <= ?) OR (trans.amount_in_cents <= ? and trans.amount_in_cents >= ?)',
               min_amount_in_cents.abs,
               max_amount_in_cents.abs,
-              -min_amount_in_cents.abs,
-              -max_amount_in_cents.abs
+              -(min_amount_in_cents.abs),
+              -(max_amount_in_cents.abs)
             )
           end
       elsif min_amount_in_cents.present?
         query =
           if amount_type == 'debit'
-            query.where('trans.amount_in_cents <= ?', -min_amount_in_cents.abs)
+            query.where(
+              'trans.amount_in_cents <= ?',
+              -(min_amount_in_cents.abs)
+            )
           elsif amount_type == 'credit'
             query.where('trans.amount_in_cents >= ?', min_amount_in_cents.abs)
           else
             query.where(
               'trans.amount_in_cents >= ? OR trans.amount_in_cents <= ?',
               min_amount_in_cents.abs,
-              -min_amount_in_cents.abs
+              -(min_amount_in_cents.abs)
             )
           end
       elsif max_amount_in_cents.present?
         query =
           if amount_type == 'debit'
-            query.where('trans.amount_in_cents >= ?', -max_amount_in_cents.abs)
+            query.where(
+              'trans.amount_in_cents >= ?',
+              -(max_amount_in_cents.abs)
+            )
           elsif amount_type == 'credit'
             query.where('trans.amount_in_cents <= ?', max_amount_in_cents.abs)
           else
             query.where(
               'trans.amount_in_cents <= ? OR trans.amount_in_cents >= ?',
               max_amount_in_cents.abs,
-              -max_amount_in_cents.abs
+              -(max_amount_in_cents.abs)
             )
           end
       end
