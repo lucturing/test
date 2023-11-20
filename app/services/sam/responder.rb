@@ -48,7 +48,8 @@ module Sam
           .comments
           .where(comment_type: %w[sam-no-feedback sam])
           .empty?
-      should_show_faqs = response_comment.body.to_s.include?('askzeta.com/help')
+      should_show_faqs =
+        !response_comment.body.to_s.include?('askzeta.com/help')
 
       response_comment.save
       comment.update(sam_processed_at: Time.current)
