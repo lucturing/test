@@ -43,8 +43,23 @@ module Sam
         return false
       end
 
+      should_show_disclaimer =
+        conversation
+          .comments
+          .where(comment_type: %w[sam-no-feedback sam])
+          .empty?
+      should_show_faqs = response_comment.body.to_s.include?('askzeta.com/help')
+
       response_comment.save
       comment.update(sam_processed_at: Time.current)
+
+      # Show disclaimer on first SAM comment back.
+      if should_show_disclaimer
+        if disclaimer_comment.save
+          # show FAQs if the first SAM comment doesnt include links to FAQs
+          faqs_comment.save if should_show_faqs
+        end
+      end
     end
 
     def response
@@ -68,6 +83,26 @@ module Sam
               response_data: data.to_h,
               source: comment
             )
+        )
+    end
+
+    def disclaimer_comment
+      @disclaimer_comment ||=
+        Comment.new(
+          body:
+            "Just a heads up, I'm still being trained for accuracy and attitude. All of my answers are reviewed by one of our human Concierges.",
+          creator: Admin.system_account,
+          conversation: conversation
+        )
+    end
+
+    def faqs_comment
+      @faqs_comment ||=
+        Comment.new(
+          body: 'See our FAQs.',
+          creator: Admin.system_account,
+          conversation: conversation,
+          link_target: 'https://www.askzeta.com/help'
         )
     end
   end
