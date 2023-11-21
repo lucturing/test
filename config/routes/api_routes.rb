@@ -31,6 +31,7 @@ module ApiRoutes
         get '/in_app_provisioning/apple', to: 'in_app_provisioning#apple'
         post '/in_app_provisioning/apple', to: 'in_app_provisioning#apple'
         post '/pusher/auth', to: 'pusher#auth'
+        post '/data_ingest/log', to: 'data_ingest#log'
       end
 
       mount ActionCable.server, at: '/cable'

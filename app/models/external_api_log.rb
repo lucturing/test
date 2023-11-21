@@ -16,5 +16,5 @@
 #
 
 class ExternalApiLog < ApplicationRecord
-  belongs_to :source, polymorphic: true
+  belongs_to :source, polymorphic: true, optional: true
 end
