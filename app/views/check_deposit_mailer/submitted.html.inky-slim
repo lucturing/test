@@ -7,7 +7,8 @@ container
         }
       p 
         | #{@creator_possessive.capitalize} #{cents_to_dollars_string(@check_deposit.amount_in_cents)} check deposit 
-        | was submitted. Please don't destroy the check yet as it can take 5 business days to process. 
+        | was submitted. 
+        strong Please don't destroy the check yet as it can take 5 business days to process. 
         | Click below to view the check.
       p If you have any questions or need assistance, message us in-app.
       = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "View check"}
