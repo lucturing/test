@@ -5,7 +5,6 @@ class Api::DataIngestController < Api::BaseController
   def log
     log =
       ExternalApiLog.create(
-        context: 'data_log',
         code: params[:code],
         service: params[:service],
         response_data:
