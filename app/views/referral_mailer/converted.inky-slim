@@ -3,7 +3,7 @@ container
     columns
       = render partial: 'mailer_shared/transactional_header',
           locals: {image_path: 'transactionalv2/celebrate2v2.png', 
-          title: 'Someone took your advice 👀'}
+          title: 'Someone took your advice'}
 
       p
         | #{@recipient.first_name}, #{@referred_users} just signed up for 
