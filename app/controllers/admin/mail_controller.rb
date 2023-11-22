@@ -469,16 +469,6 @@ class Admin::MailController < AdminController
           account: OpenStruct.new(team: OpenStruct.new(name: 'bobs')),
           no_attachment: true
         )
-      elsif params[:t] == 'check_deposit_pending'
-        CheckDepositMailer.pending(
-          check_deposit:
-            CheckDeposit.new(
-              creator: User.new(first_name: 'Smeagol'),
-              submitted_at: 1.day.ago,
-              amount_in_cents: 123_45
-            ),
-          user: User.new(first_name: 'Admin', email: 'test@askzeta.com')
-        )
       elsif params[:t] == 'check_deposit_returned'
         CheckDepositMailer.returned(
           check_deposit:
@@ -492,11 +482,24 @@ class Admin::MailController < AdminController
         CheckDepositMailer.submitted(
           check_deposit:
             CheckDeposit.new(
-              creator: User.new(first_name: 'Admin'),
+              creator: User.new(first_name: 'Admin', id: 1),
+              creator_id: 1,
               submitted_at: 1.day.ago,
-              amount_in_cents: 123_45
+              amount_in_cents: 123_45,
+              to: Account.new(team: Team.new(name: 'Bingo'))
             ),
-          user: User.new(first_name: 'Admin', email: 'test@askzeta.com')
+          user: User.new(first_name: 'Admin', email: 'test@askzeta.com', id: 1)
+        )
+      elsif params[:t] == 'check_deposit_submitted_partner'
+        CheckDepositMailer.submitted(
+          check_deposit:
+            CheckDeposit.new(
+              creator: User.new(first_name: 'Marcus-Aurelius', id: 2),
+              submitted_at: 1.day.ago,
+              amount_in_cents: 123_45,
+              to: BillReserve.new(bill: Bill.new(name: 'Booplesnoot'))
+            ),
+          user: User.new(first_name: 'Admin', email: 'test@askzeta.com', id: 3)
         )
       elsif params[:t] == 'check_deposit_error'
         CheckDepositMailer.error(

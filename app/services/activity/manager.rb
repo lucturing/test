@@ -35,7 +35,6 @@ module Activity
       card_attrition: Activity::Cards::Attrition,
       card_tokenized: Activity::Cards::Tokenized,
       check_deposit_error: Activity::CheckDeposits::DepositError,
-      check_deposit_pending: Activity::CheckDeposits::Pending,
       check_deposit_returned: Activity::CheckDeposits::ReturnedError,
       check_deposit_returned_error: Activity::CheckDeposits::ReturnedError,
       check_deposit_submitted: Activity::CheckDeposits::Submitted,

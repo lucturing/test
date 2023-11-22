@@ -51,14 +51,6 @@ module CheckDeposits
 
       private
 
-      def handle_pending
-        return if notifications_sent_at?
-
-        ::CheckDeposits::PendingNotifierJob
-          .set(wait_until: 5.minutes.from_now)
-          .perform_later(check_deposit_id: check_deposit.id)
-      end
-
       def handle_submitted
         return if notifications_sent_at?
 

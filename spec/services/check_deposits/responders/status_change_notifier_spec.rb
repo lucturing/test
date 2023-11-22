@@ -13,12 +13,8 @@ RSpec.describe CheckDeposits::Responders::StatusChangeNotifier do
     context 'check has been sent, but not procesed by TP' do
       let(:status) { CheckDeposit::PENDING_STATUS }
 
-      it 'enqueues the pending notifier job' do
-        expect(CheckDeposits::PendingNotifierJob).to receive_message_chain(
-          :set,
-          :perform_later
-        ).with(check_deposit_id: deposit.id)
-        subject.process
+      it 'does not enqueue a job' do
+        expect { subject.process }.to_not(have_enqueued_job)
       end
 
       context 'other notifications have already been marked sent' do
