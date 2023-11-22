@@ -13,8 +13,6 @@ module CheckDeposits
 
       def process
         case tp_status
-        when CheckDeposit::PENDING_STATUS
-          handle_pending
         when CheckDeposit::SUBMITTED_STATUS
           handle_submitted
         when CheckDeposit::SENT_STATUS
