@@ -30,20 +30,17 @@ RSpec.describe ReferralMailer, type: :mailer do
     end
 
     it 'renders the headers' do
-      expect(mail.subject).to eq('Someone took your advice 👀')
+      expect(mail.subject).to eq('Your referral was a success!')
       expect(mail.to).to eq([referrer.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 
     it 'renders the copy' do
       expected = <<~BODY.chomp
-        Hey #{referrer.first_name},
-        Nice job sharing the love for Zeta 💚
-        #{referred.first_name} and #{partner.first_name} just signed up using your link. You'll get paid your referral bonus once they finish setting up their account.
-        (Not to worry - your cash bonus will appear in your Zeta account within 7 days of your referral's qualifying direct deposit).
-        Cheers,
-        Your Zeta Concierge
-        Referral Agreement
+        #{referrer.first_name}, #{referred.first_name} and #{partner.first_name} just signed up for Zeta using your referral link! You'll get paid your referral bonus once they finish setting up their account.
+        A quick note: your cash bonus will appear in your Zeta account within 7 days of your referral's qualifying direct deposit.
+        Cheers,Your Zeta Concierge
+        Here's a handy link to our Referral Agreement
       BODY
 
       expect(paragraphs).to eq expected
