@@ -174,9 +174,15 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
       expect(subject.from).to eq(['concierge@askzeta.com'])
     end
 
+    it 'renders the header text' do
+      expect(body.search('h1').text).to eq(
+        "We're processing your Margie Moo automation"
+      )
+    end
+
     it 'renders the copy' do
       expected = <<~BODY.chomp
-      Hi #{user.first_name},
+      #{user.first_name},
       We detected your paycheck and are processing your Margie Moo automation. Here are the details below:
       Paycheck
       Margie Moo
