@@ -36,10 +36,16 @@
     p The email sent to the secondary user on a joint account where funding has occurred or a transfer from a counterparty has been setup.
 .row.box
   .col
-    p TBD User referral approved
+    = link_to "(Primary) Not Funded (from user referral)", "/admin/mail-preview?t=approved_with_referral&userType=partner&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The email sent to the primary user on a joint account where funding has not occurred and the account was opened from a referral link.
 .row.box
   .col
-    p TBD affiliate referral approved
+    = link_to "(Primary) Not Funded (from affiliate referral)", "/admin/mail-preview?t=approved_with_referral&referrerType=affiliate&userType=partner&funded=false", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p 
+      | The email sent to the primary user on a joint account where funding has not occurred and the account was opened from an affiliate referral link. 
+      b Note that the email is currently hard-coded to assume Girls Just Wanna Have Funds and a $25 bonus.
 .row.mt-5
   .col
     h5 Approved Individual (Solo Pass)
@@ -55,11 +61,14 @@
 .row.box
   .col
     = link_to "Rejected (Joint)", "/admin/mail-preview?t=rejected_joint", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to both users on a joint account when the account application is rejected.
 .row.box
   .col
     = link_to "Rejected (Individual)", "/admin/mail-preview?t=rejected_individual", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to the user on an individual account when the account application is rejected.
     
-
 .row.mt-5
   .col
     h2 Account Mailer
@@ -74,9 +83,13 @@
 .row.box
   .col
     = link_to "Piermont DD Form", "/admin/pdf-preview?piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The PDF rendering of the DD form that's attached to the email
 .row.box
   .col
     = link_to "Piermont DD Form (raw)", "/admin/pdf-preview?raw=true&piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The HTML rendering of the DD form (dev)
 
 .row.mt-5
   .col
@@ -97,7 +110,19 @@
     h5 Statements & Filings
 .row.box
   .col
-    p TBD - 1099 Email
+    = link_to "1099 Tax Form Correction", "/admin/mail-preview?t=1099_form", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p A correction email sent to users who received a 1099 form with incorrect information.
+.row.box
+  .col
+    p TBD: 1099 Tax Form Email
+  .col
+    p The email sent to users notifying them their 1099 form is available. Needs to be created
+.row.box
+  .col
+    = link_to "1099 Tax Form", "/admin/account-statement-preview?code=1099", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p The PDF rendering of the 1099 form that's attached to the email
 .row.box
   .col
     = link_to "Monthly Statement", "/admin/mail-preview?t=monthly_statement", class: 'btn btn-primary mb-2', target: "_blank"
