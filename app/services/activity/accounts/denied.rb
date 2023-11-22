@@ -13,6 +13,8 @@ module Activity
           return
         end
 
+        return if account_app.skip_notifications?
+
         AnalyticsEvent.create(
           user: user,
           name: 'application-submitted',
