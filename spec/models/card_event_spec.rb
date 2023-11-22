@@ -52,7 +52,7 @@
 require 'rails_helper'
 
 RSpec.describe CardEvent, type: :model do
-  subject { create :card_event }
+  subject { create(:card_event).reload }
 
   describe '#merchant_location' do
     context 'when merchant is blank' do

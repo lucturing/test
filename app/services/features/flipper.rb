@@ -36,6 +36,8 @@ module Features
       @disabler ||=
         if feature.name == TeamFeature::PAYCHECK_AUTOMATION
           Disablers::AutomationPlus.new(owner: owner)
+        elsif feature.name == TeamFeature::CARDS_PLUS
+          Disablers::CardsPlus.new(owner: owner)
         end
     end
 

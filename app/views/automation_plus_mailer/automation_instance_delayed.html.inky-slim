@@ -1,8 +1,9 @@
 container
   row
     columns
+      h1 Your #{@automation.name} automation for #{@automation_instance.process_on.to_fs(:month_and_day)} didn't process
+      spacer{size="16"}
       p #{@user.first_name},
-
       p 
         - if @insufficient_tx_detected
           | We detected a #{@stream_name} transaction, but it wasn't enough to run your #{@automation.name} automation. 

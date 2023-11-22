@@ -108,7 +108,7 @@ module Types
     def searchable_cards
       @object
         .cards
-        .not_canceled
+        .where(status: [Card::ACTIVE, Card::SUSPENDED])
         .map do |card|
           OpenStruct.new(
             id: card.id,

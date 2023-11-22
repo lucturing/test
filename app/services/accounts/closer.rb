@@ -35,6 +35,7 @@ module Accounts
       )
 
       archive_transfers_and_bills
+      cancel_subscriptions
 
       account.vault_client.account_api.request_close(account: account)
       Accounts::CloseVerifierJob
@@ -83,6 +84,21 @@ module Accounts
       if initial_user
         Analytics::Tracker.track_account_closed(user: initial_user)
       end
+    end
+
+    def cancel_subscriptions
+      Subscription
+        .where(billing_account: account)
+        .active
+        .map do |subscription|
+          Subscriptions::Canceler
+            .new(
+              subscription: subscription,
+              canceler: Admin.system_account,
+              code: Subscription::BILLING_ACCOUNT_CLOSED_CODE
+            )
+            .process(revoke_features_immediately: true)
+        end
     end
 
     def archive_transfers_and_bills
