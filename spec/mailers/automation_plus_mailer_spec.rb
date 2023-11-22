@@ -47,16 +47,21 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
 
     it 'renders the headers' do
       expect(subject.subject).to eq(
-        'Action Required: Update Your Paycheck Automation'
+        'Action required: Your Margie Moo automation expired'
       )
       expect(subject.to).to eq([user.email])
       expect(subject.from).to eq(['concierge@askzeta.com'])
     end
 
+    it 'renders the title' do
+      expect(body.search('#body-content h1').text).to eq(
+        'Your Margie Moo automation expired'
+      )
+    end
+
     it 'renders the copy' do
       expected = <<~BODY.chomp
-      Hey #{user.first_name},
-      Your Margie Moo automation expired because we didn't detect a Gusto paycheck for at least $1,250.00 between May 19th and May 29th. You can process it manually by clicking the link below.
+      Your Margie Moo automation expired because we didn't detect a Gusto deposit for at least $1,250.00 between May 19th and May 29th. You can process it manually by clicking the link below.
       Did something change with your paycheck info? No worries, tap below to update your paycheck Automation, so we can smoothly process the automation on your next payday.
       Need a hand setting up your Automation? Message your Zeta Concierge in app.
       Cheers,
@@ -82,8 +87,7 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
 
       it 'renders the copy' do
         expected = <<~BODY.chomp
-          Hey #{user.first_name},
-          Your Margie Moo automation expired because your Gusto paycheck was not enough to process your automation. You can process it manually by clicking the link below.
+          Your Margie Moo automation expired because your Gusto deposit was not enough to process your automation. You can process it manually by clicking the link below.
           Did something change with your paycheck info? No worries, tap below to update your paycheck Automation, so we can smoothly process the automation on your next payday.
           Need a hand setting up your Automation? Message your Zeta Concierge in app.
           Cheers,
@@ -95,11 +99,10 @@ RSpec.describe AutomationPlusMailer, type: :mailer do
     end
 
     it 'renders the cta' do
-      expect(
-        body.search('a').find { |a| a.inner_text.strip == 'Update Automation' }[
-          'href'
-        ]
-      ).to end_with("payday?id=#{automation_instance.id}")
+      expect(body).to contain_link(
+        path: "payday?id=#{automation_instance.id}",
+        title: 'View Automation'
+      )
     end
   end
 
