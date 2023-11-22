@@ -68,7 +68,11 @@ module Transactions
         source_id: tx.source_id,
         owner: tx.owner,
         owner_id: tx.owner_id,
+        recurring_item_stream_id: tx.recurring_item_stream_id,
+        recurring_item_stream: tx.recurring_item_stream,
         recurring_transfer_frequency: tx.recurring_transfer_frequency,
+        related_automation_instance: tx.related_automation_instance,
+        related_automation_instance_id: tx.related_automation_instance_id,
         card_events: tx.card_events,
         card: tx.card,
         merchant_location: tx.merchant_location,
@@ -76,7 +80,8 @@ module Transactions
         transaction_type: tx.transaction_type,
         status_timeline: tx.status_timeline,
         zeta_ownership: tx.is_zeta_ownership?,
-        is_zeta_ownership?: tx.is_zeta_ownership?
+        is_zeta_ownership?: tx.is_zeta_ownership?,
+        is_automated: tx.is_automated
       }
     end
   end

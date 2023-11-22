@@ -157,6 +157,10 @@ class Tran < ApplicationRecord
   has_one :referrer_referral_log,
           foreign_key: :referrer_payout_transaction_id,
           class_name: '::ReferralLog'
+  belongs_to :related_automation_instance,
+             class_name: 'AutomationInstance',
+             foreign_key: :related_automation_instance_id,
+             optional: true
   has_many :originated_bills, as: :source, class_name: 'Bill'
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
@@ -422,5 +426,9 @@ class Tran < ApplicationRecord
   def update_recurring_item_stream
     return unless recurring_item_stream.present?
     recurring_item_stream.run_predictions
+  end
+
+  def is_automated
+    related_automation_instance_id.present?
   end
 end
