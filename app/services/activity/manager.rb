@@ -21,6 +21,7 @@ module Activity
       bill_reserve_changed: Activity::Accounts::BillReserveChanged,
       bill_skipped: Activity::Bills::Skipped,
       bill_stopped: Activity::Bills::Stopped,
+      bill_underfunded: Activity::Bills::Underfunded,
       birthday: Activity::Users::Birthday,
       book_transfer_processed: Activity::Transfers::BookProcessed,
       card_activated: Activity::Cards::Activated,

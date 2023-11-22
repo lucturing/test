@@ -2,7 +2,7 @@ module RecurringDeposits
   module Presenters
     class Suggestion
       attr_reader :tran,
-                  :recurring_transfer,
+                  :source,
                   :average_amount_in_cents,
                   :frequency,
                   :first_date,
@@ -12,7 +12,7 @@ module RecurringDeposits
 
       def initialize(
         latest_tran:,
-        recurring_transfer: nil,
+        source: nil,
         average_amount_in_cents:,
         frequency:,
         first_date:,
@@ -21,7 +21,7 @@ module RecurringDeposits
         tx_count: nil
       )
         @tran = latest_tran
-        @recurring_transfer = recurring_transfer
+        @source = source
         @average_amount_in_cents = average_amount_in_cents
         @frequency = frequency
         @first_date = first_date
@@ -48,16 +48,21 @@ module RecurringDeposits
       end
 
       def id
-        recurring_transfer.present? ? recurring_transfer.id : tran&.id
+        source.present? ? source.id : tran&.id
       end
 
       def name
+        if automation_disbursement.present?
+          return(
+            "#{automation_disbursement.source.automation.creator.first_name.possessive} automation to Team #{automation_disbursement.target.team.name}"
+          )
+        end
         recurring_transfer&.from&.name || tran&.name
       end
       alias_method :merchant_name, :name
 
       def last_amount_in_cents
-        recurring_transfer&.amount_in_cents || tran&.amount_in_cents
+        source&.try(:amount_in_cents) || tran&.amount_in_cents
       end
 
       def last_date
@@ -65,12 +70,23 @@ module RecurringDeposits
       end
 
       def category
-        return 'transfer' if recurring_transfer.present?
+        if recurring_transfer.present? || automation_disbursement.present?
+          return 'transfer'
+        end
         tran&.category_name
       end
 
       def source_type
-        recurring_transfer.present? ? RecurringTransfer.name : Tran.name
+        source.present? ? source.class.name : Tran.name
+      end
+
+      def recurring_transfer
+        @recurring_transfer ||= source.is_a?(RecurringTransfer) ? source : nil
+      end
+
+      def automation_disbursement
+        @automation_disbursement ||=
+          source.is_a?(AutomationDisbursement) ? source : nil
       end
     end
   end

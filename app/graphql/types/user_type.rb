@@ -41,7 +41,11 @@ module Types
     end
     field :features, [String], null: true
     def features
-      @object.enabled_features.map(&:name)
+      f = @object.enabled_features.map(&:name)
+      if ENV.fetch('APRIL_BANNER_ENABLED', 'false') == 'true'
+        f << 'april_banner_enabled'
+      end
+      f
     end
     field :first_name, String, null: true
     field :legal_first_name, String, null: true

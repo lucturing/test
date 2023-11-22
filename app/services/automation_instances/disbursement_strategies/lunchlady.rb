@@ -18,11 +18,12 @@ module AutomationInstances
             SmartOrdering
               .new(disbursements: disbursements)
               .ordered_disbursements
-              .map do |disbursement|
+              .map
+              .with_index do |disbursement, i|
                 amount = recommended_amount(disbursement, available_amount)
                 available_amount -= amount
 
-                nsf = amount.zero?
+                nsf = amount.zero? && available_amount <= 0
                 partial = amount != 0 && available_amount <= 0
                 {
                   disbursement: disbursement,
@@ -35,7 +36,8 @@ module AutomationInstances
                       AutomationDisbursement::PARTIALLY_FULFILLED
                     else
                       AutomationDisbursement::FULFILLED
-                    end
+                    end,
+                  priority: i + 1
                 }
               end
           end

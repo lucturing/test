@@ -74,6 +74,14 @@ RSpec.describe Goal, type: :model do
         change { account.team.reload.feature_adoption_level }
       )
     end
+
+    it 'sets "has_has_goal" to true on parent account' do
+      expect { expect(goal.save).to be true }.to change {
+          account.reload.has_had_goal?
+        }
+        .from(false)
+        .to(true)
+    end
   end
 
   describe '#balance_in_cents' do

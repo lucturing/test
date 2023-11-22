@@ -161,6 +161,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
   field :admin_archive_rule, mutation: Mutations::Admin::ArchiveRule
 
+  field :admin_cancel_subscription,
+        mutation: Mutations::Admin::CancelSubscription
   field :admin_create_beta_email, mutation: Mutations::Admin::CreateBetaEmail
   field :admin_create_chatbot_feedback,
         mutation: Mutations::Admin::CreateChatbotFeedback

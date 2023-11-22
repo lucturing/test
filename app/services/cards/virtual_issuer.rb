@@ -71,17 +71,10 @@ module Cards
 
     def card_product
       @card_product ||=
-        if user.team_member?
-          CardProduct.default_rotating_virtual_for_account(
-            account: account,
-            user: user
-          )
-        else
-          CardProduct.default_virtual(
-            bank_client: account.bank_client,
-            account_type: account.account_type
-          )
-        end
+        CardProduct.default_rotating_virtual_for_account(
+          account: account,
+          user: user
+        )
     end
 
     def validator

@@ -189,12 +189,7 @@ RSpec.describe User, type: :model do
     end
 
     context 'for a zeta-plus subscriber' do
-      let!(:subscription) do
-        create :subscription,
-               :active,
-               :paid,
-               subscriber: create(:household, teams: [account.team])
-      end
+      before { allow(user).to receive(:has_cards_plus?).and_return(true) }
 
       it 'returns the correct amount for a user with no virtual cards' do
         expect(user.virtual_card_issuances_remaining(account: account)).to eq(

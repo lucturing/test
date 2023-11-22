@@ -7,9 +7,8 @@ module Accounts
         @account = account
       end
 
-      # only enabled for team members
       def qualified?
-        account.bank.has_feature?(:mrdc) && account.users.first&.team_member?
+        false
       end
     end
   end

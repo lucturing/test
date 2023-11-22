@@ -1,5 +1,5 @@
 ADMIN = Admin.find_by(email: 'anna@askzeta.com')
-subscription_ids = [139, 144, 151, 155, 156, 159, 160]
+subscription_ids = [227, 228, 233, 238, 239, 242, 244, 246]
 
 results = nil
 begin
@@ -9,18 +9,24 @@ begin
 
       subscription_ids.each do |subscription_id|
         subscription = Subscription.find(subscription_id)
-        Subscriptions::Canceler.new(subscription: subscription, canceler: ADMIN)
-          .process
+
+        Subscriptions::Canceler.new(
+          subscription: subscription,
+          canceler: ADMIN,
+          code: Subscription::DUNNING_CANCEL_CODE
+        ).process
 
         Features::Disablers::AutomationPlus.new(
           owner: subscription.subscriber.teams.first
         ).process
 
+        subscription.reload.notify_subscribers
+
         csv << [
           subscription_id,
           subscription.subscriber_id,
           subscription.billing_account_id,
-          subscription.reload.status
+          subscription.status
         ]
       end
     end

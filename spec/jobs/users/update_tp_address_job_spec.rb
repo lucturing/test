@@ -19,6 +19,7 @@ RSpec.describe Users::UpdateTpAddressJob, type: :job do
 
     context 'with an fbo account' do
       let(:tp_id) { user.account_ownerships.first.tp_owner_id }
+
       it 'sends the right data to TP' do
         expect(vault_client.person_api).to receive(:update).with(
           id: tp_id,
@@ -41,7 +42,7 @@ RSpec.describe Users::UpdateTpAddressJob, type: :job do
             }
           }
         )
-        subject.perform_now
+        expect { subject.perform_now }.to raise_error SafeJobRetryError
       end
 
       context 'with address info' do
@@ -81,7 +82,7 @@ RSpec.describe Users::UpdateTpAddressJob, type: :job do
               }
             }
           )
-          subject.perform_now
+          expect { subject.perform_now }.to raise_error SafeJobRetryError
         end
       end
 
@@ -107,7 +108,7 @@ RSpec.describe Users::UpdateTpAddressJob, type: :job do
             }
           }
         )
-        subject.perform_now
+        expect { subject.perform_now }.to raise_error SafeJobRetryError
       end
     end
   end

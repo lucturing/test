@@ -7,10 +7,12 @@
 #  card_present           :boolean          default(FALSE), not null
 #  clearance_processed_at :datetime
 #  decline                :boolean          default(FALSE), not null
+#  ecommerce              :boolean          default(FALSE)
 #  fee_applies            :boolean          default(FALSE), not null
 #  fee_processed_at       :datetime
 #  foreign_transaction    :boolean          default(FALSE), not null
 #  out_of_network_atm     :boolean          default(FALSE), not null
+#  pin_present            :boolean          default(FALSE)
 #  source_type            :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -43,8 +45,26 @@ RSpec.describe Trace, type: :model do
           card_present: false,
           clearance_processed_at: nil,
           decline: false,
+          ecommerce: false,
           fee_applies: false,
           foreign_transaction: true,
+          out_of_network_atm: false
+        )
+      end
+    end
+
+    context 'with an ecommerce transaction' do
+      let(:trace) { create(:trace, :with_ecomm_tx) }
+      it 'should store the correct data' do
+        trace.update_from_sources
+        expect(trace).to have_attributes(
+          atm_transaction: false,
+          card_present: false,
+          clearance_processed_at: nil,
+          decline: false,
+          ecommerce: true,
+          fee_applies: false,
+          foreign_transaction: false,
           out_of_network_atm: false
         )
       end
@@ -60,6 +80,7 @@ RSpec.describe Trace, type: :model do
           card_present: false,
           clearance_processed_at: nil,
           decline: false,
+          ecommerce: false,
           fee_applies: false,
           foreign_transaction: false,
           out_of_network_atm: false
@@ -77,6 +98,7 @@ RSpec.describe Trace, type: :model do
           card_present: false,
           clearance_processed_at: nil,
           decline: true,
+          ecommerce: false,
           fee_applies: false,
           foreign_transaction: false
         )
@@ -93,9 +115,27 @@ RSpec.describe Trace, type: :model do
           card_present: false,
           clearance_processed_at: nil,
           decline: false,
+          ecommerce: false,
           fee_applies: false,
           foreign_transaction: false,
           out_of_network_atm: true
+        )
+      end
+    end
+
+    context 'a pin-present transaction' do
+      let(:trace) { create(:trace, :with_domestic_tx, pin_present: true) }
+
+      it 'should store the correct data' do
+        trace.update_from_sources
+        expect(trace).to have_attributes(
+          atm_transaction: false,
+          card_present: false,
+          clearance_processed_at: nil,
+          decline: false,
+          fee_applies: false,
+          foreign_transaction: false,
+          pin_present: true
         )
       end
     end

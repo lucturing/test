@@ -68,14 +68,24 @@ RSpec.describe Engagement::UserEngagementUpdater, :include_vault_client do
       end
 
       context 'if the user has not been prompted to review' do
-        before { AppReviewRequest.destroy_all }
-        it 'creates a new app request' do
+        before do
           AppReviewRequest.destroy_all
-          expect { subject.process }.to change(AppReviewRequest, :count).by(1)
+          allow_any_instance_of(Engagement::UserCalculator).to receive(
+            :update_profile
+          ) { true }
+          allow_any_instance_of(Engagement::UserCalculator).to receive(
+            :engagement_record
+          ) { engagement_record }
+        end
+
+        it 'creates a new app request' do
+          expect { subject.process }.to change {
+            AppReviewRequest.where(user_id: user.id).count
+          }.by(1)
         end
       end
 
-      context ' if the user has already been prompted to review' do
+      context 'if the user has already been prompted to review' do
         let!(:review_request) { create(:app_review_request, user_id: user.id) }
 
         it 'does not create a new app request' do

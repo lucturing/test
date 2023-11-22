@@ -13,11 +13,17 @@ module Sam
       @comment ||= Comment.find_by(id: record.params['comment_id'])
     end
 
+    def respond_with_default
+      Conversations::Autoresponder.new(conversation: comment.conversation)
+        .respond_with_default
+    end
+
     def process
       return unless comment&.flagged_for_sam?
+      return if conversation.sam_disabled_at.present?
+
       if data.llm_response.to_s.empty?
-        Conversations::Autoresponder.new(conversation: comment.conversation)
-          .respond_with_default
+        respond_with_default
         ExternalApiLog.create(
           code: 'sam-feedback',
           response_data: data.to_h,
@@ -26,19 +32,50 @@ module Sam
         return false
       end
 
+      if data.llm_response&.downcase == 'human'
+        respond_with_default
+        conversation.update(sam_disabled_at: Time.current)
+        ExternalApiLog.create(
+          code: 'sam-feedback',
+          response_data: data.to_h,
+          source: comment
+        )
+        return false
+      end
+
+      should_show_disclaimer =
+        conversation
+          .comments
+          .where(comment_type: %w[sam-no-feedback sam])
+          .empty?
+      should_show_faqs =
+        !response_comment.body.to_s.include?('askzeta.com/help')
+
       response_comment.save
       comment.update(sam_processed_at: Time.current)
+
+      # Show disclaimer on first SAM comment back.
+      if should_show_disclaimer
+        if disclaimer_comment.save
+          # show FAQs if the first SAM comment doesnt include links to FAQs
+          faqs_comment.save if should_show_faqs
+        end
+      end
     end
 
     def response
       @response ||= Client.new.ask(comment.body)
     end
 
+    def comment_type
+      conversation.users.any?(&:team_member?) ? 'sam-no-feedback' : 'sam'
+    end
+
     def response_comment
       @response_comment ||=
         Comment.new(
           body: data.llm_response,
-          comment_type: 'sam',
+          comment_type: comment_type,
           creator: Admin.system_account,
           conversation: conversation,
           external_api_log:
@@ -47,6 +84,26 @@ module Sam
               response_data: data.to_h,
               source: comment
             )
+        )
+    end
+
+    def disclaimer_comment
+      @disclaimer_comment ||=
+        Comment.new(
+          body:
+            "Just a heads up, I'm still being trained for accuracy and attitude. All of my answers are reviewed by one of our human Concierges.",
+          creator: Admin.system_account,
+          conversation: conversation
+        )
+    end
+
+    def faqs_comment
+      @faqs_comment ||=
+        Comment.new(
+          body: 'See our FAQs.',
+          creator: Admin.system_account,
+          conversation: conversation,
+          link_target: 'https://www.askzeta.com/help'
         )
     end
   end

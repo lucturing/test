@@ -26,7 +26,8 @@ module InternalAdjustments
           idempotency_key: ia.idempotency_key + '-processing',
           root_adjustment_id: ia.id,
           source: ia,
-          bypass_account_locked: ia.code == InternalAdjustment::CHARGE_OFF_CODE
+          bypass_account_locked: ia.code == InternalAdjustment::CHARGE_OFF_CODE,
+          include_full_available_account_balance: true
         )
     end
 
@@ -82,7 +83,16 @@ module InternalAdjustments
         )
 
         if xfer.processed_at.present?
-          ia.update(processing_completed_at: Time.current, status: 'processed')
+          if xfer.status.in?(%w[canceled error])
+            ia.cancel(reason: xfer.error_message)
+            @errors << { transfer: xfer.error_message }
+            return nil
+          else
+            ia.update(
+              processing_completed_at: Time.current,
+              status: 'processed'
+            )
+          end
         else
           ErrorLog.create(
             location: "#{self.class}#process",

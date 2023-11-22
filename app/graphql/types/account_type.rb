@@ -44,6 +44,22 @@ module Types
 
     field :fees, [Types::FeeType], null: true
 
+    field :has_had_bill,
+          Boolean,
+          null: true,
+          description:
+            'Whether or not the account has ever had a bill created for it'
+    field :has_had_goal,
+          Boolean,
+          null: true,
+          description:
+            'Whether or not the account has ever had a goal created for it'
+    field :has_had_transfer,
+          Boolean,
+          null: true,
+          description:
+            'Whether or not the account has ever had a transfer created for it'
+
     field :mask, String, null: true
     def mask
       @object.mask.to_s.rjust(4, '0')
@@ -86,6 +102,21 @@ module Types
       else
         Card.none
       end
+    end
+
+    field :searchable_cards, [Types::CardType], null: true
+    def searchable_cards
+      @object
+        .cards
+        .where(status: [Card::ACTIVE, Card::SUSPENDED])
+        .map do |card|
+          OpenStruct.new(
+            id: card.id,
+            name:
+              card.virtual? ? card.name : "Physical card ****#{card.last_four}",
+            modality: card.modality
+          )
+        end
     end
 
     field :team_id, String, null: true
@@ -200,6 +231,19 @@ module Types
       return nil if current_user.blank?
 
       current_user.virtual_card_issuances_remaining(account: @object)
+    end
+
+    field :reached_virtual_card_issuance_velocity_limit, Boolean, null: true
+    def reached_virtual_card_issuance_velocity_limit
+      return nil if current_user.blank?
+      current_user.reached_virtual_card_issuance_velocity_limit?(
+        account_id: @object.id
+      )
+    end
+    field :virtual_cards_left_to_issue, Integer, null: true
+    def virtual_cards_left_to_issue
+      return nil if current_user.blank?
+      current_user.total_card_issuances_remaining
     end
 
     field :zeta_pay_eligible, Boolean, null: true

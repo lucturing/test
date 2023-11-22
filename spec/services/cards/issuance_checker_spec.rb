@@ -13,10 +13,6 @@ RSpec.describe Cards::IssuanceChecker do
     )
   end
 
-  before do
-    allow_any_instance_of(User).to receive(:team_member?).and_return(false)
-  end
-
   describe '#allowed?' do
     context 'when the account is not allowed to issue virtual cards' do
       before { account.bank_features.find_by(name: :virtual_cards).disable! }

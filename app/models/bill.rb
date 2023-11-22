@@ -140,6 +140,8 @@ class Bill < ApplicationRecord
   end
 
   def update_feature_adoption_level
+    account.update(has_had_bill: true) unless account.has_had_bill?
+
     Teams::FeatureAdoptionLevel.update(team: team) if team
   end
 
@@ -316,19 +318,21 @@ class Bill < ApplicationRecord
       bill_payments.for_reserve_target.any?(&:underfunded?)
   end
 
-  def underfunded_breadline?(target_date: next_unpaid_due_date)
+  def underfunded_breadline?(target_date: nil)
     return unless manual_reserve? && bill_reserve.present?
+    target = target_date || next_unpaid_due_date
     ::AutomationInstances::DisbursementCalculators::CatchUp
-      .new(bill: self, target_date: target_date)
+      .new(bill: self, target_date: target)
       .amount_in_cents
       .positive?
   end
 
-  def catch_up_amount_in_cents(target_date: next_unpaid_due_date)
+  def catch_up_amount_in_cents(target_date: nil)
     return unless manual_reserve? && bill_reserve.present?
+    target = target_date || next_unpaid_due_date
     ::AutomationInstances::DisbursementCalculators::CatchUp.new(
       bill: self,
-      target_date: target_date
+      target_date: target
     ).amount_in_cents
   end
 

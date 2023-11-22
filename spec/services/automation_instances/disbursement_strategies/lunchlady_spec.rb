@@ -43,25 +43,29 @@ RSpec.describe AutomationInstances::DisbursementStrategies::Lunchlady do
               disbursement: instance.automation_disbursements[0],
               requested_amount: 10_00,
               recommended_amount: 5_00,
-              fulfillment_status: AutomationDisbursement::FULFILLED
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 1
             },
             {
               disbursement: instance.automation_disbursements[1],
               requested_amount: 20_00,
               recommended_amount: 20_00,
-              fulfillment_status: AutomationDisbursement::FULFILLED
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 2
             },
             {
               disbursement: instance.automation_disbursements[2],
               requested_amount: 30_00,
               recommended_amount: 30_00,
-              fulfillment_status: AutomationDisbursement::FULFILLED
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 3
             },
             {
               disbursement: instance.automation_disbursements[3],
               requested_amount: 40_00,
               recommended_amount: 40_00,
-              fulfillment_status: AutomationDisbursement::FULFILLED
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 4
             }
           ]
         )
@@ -77,25 +81,29 @@ RSpec.describe AutomationInstances::DisbursementStrategies::Lunchlady do
               disbursement: instance.automation_disbursements[0],
               requested_amount: 10_00,
               recommended_amount: 5_00, # determined by BillRecommendation
-              fulfillment_status: AutomationDisbursement::FULFILLED
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 1
             },
             {
               disbursement: instance.automation_disbursements[1],
               requested_amount: 20_00,
               recommended_amount: 20_00,
-              fulfillment_status: AutomationDisbursement::FULFILLED
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 2
             },
             {
               disbursement: instance.automation_disbursements[2],
               requested_amount: 30_00,
               recommended_amount: 25_00,
-              fulfillment_status: AutomationDisbursement::PARTIALLY_FULFILLED
+              fulfillment_status: AutomationDisbursement::PARTIALLY_FULFILLED,
+              priority: 3
             },
             {
               disbursement: instance.automation_disbursements[3],
               requested_amount: 40_00,
               recommended_amount: 0,
-              fulfillment_status: AutomationDisbursement::ERROR
+              fulfillment_status: AutomationDisbursement::ERROR,
+              priority: 4
             }
           ]
         )

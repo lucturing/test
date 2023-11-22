@@ -255,25 +255,12 @@ class User < ApplicationRecord
     !kyc_application_denied_at?
   end
 
-  # For just checking if the user has an active subscription
-  def zeta_plus_subscriber?
-    households
-      .joins(:subscriptions)
-      .exists?(subscriptions: { status: 'active' })
-  end
-
-  # for checking if the user has a subscription that has been paid at least once
-  def paying_zeta_plus_subscriber?
-    households
-      .joins(subscriptions: :subscription_invoices)
-      .exists?(
-        subscriptions: {
-          status: 'active',
-          subscription_invoices: {
-            status: SubscriptionInvoice::COMPLETED_KEY
-          }
-        }
-      )
+  def has_cards_plus?
+    teams
+      .active
+      .joins(:enabled_features)
+      .where(enabled_features: { name: TeamFeature::CARDS_PLUS })
+      .exists?
   end
 
   def zeta_pay_eligible?
@@ -593,7 +580,7 @@ class User < ApplicationRecord
   # How many new virtual cards a user can issue in a given week; aka "cycling limit"
   def virtual_card_issuance_velocity_limit
     # Limits apply to all users, but are higher for Zeta Plus subscribers
-    if zeta_plus_subscriber?
+    if has_cards_plus?
       Card::VIRTUAL_ISSUANCE_SUBSCRIBER_LIMIT
     else
       Card::VIRTUAL_ISSUANCE_LIMIT
@@ -603,7 +590,7 @@ class User < ApplicationRecord
   # How many virtual cards a user could potentially issue before hitting their max active card limit
   # (can't be negative; account for limit override to < user's current active cards)
   def total_card_issuances_remaining
-    [total_active_card_limit - cards.not_canceled.count, 0].max
+    [total_active_card_limit - cards.active.count, 0].max
   end
 
   # How many virtual cards a user could potentially issue against an account before hitting their weekly velocity limit
@@ -633,7 +620,7 @@ class User < ApplicationRecord
     end
 
     # If a user has no active subscription, they can't issue any more VCs if they already have one for this account
-    if !zeta_plus_subscriber? &&
+    if !has_cards_plus? &&
          cards.virtual.active.where(account: account).count > 0
       0
     else

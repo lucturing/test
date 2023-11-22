@@ -37,20 +37,7 @@ describe Mutations::Admin::CreateCxComplaint do
     )
   end
 
-  let(:resolve) do
-    subject.resolve(
-      user_ids: params.user_ids,
-      conversation_id: params.conversation_id,
-      requester_id: params.requester_id,
-      date_of_complaint: params.date_of_complaint,
-      description: params.description,
-      resolution: params.resolution,
-      tag: params.tag,
-      sub_tag: params.sub_tag,
-      status: params.status,
-      cx_lead: params.cx_lead
-    )
-  end
+  let(:resolve) { subject.resolve(**params.to_h) }
 
   let(:complaint) do
     build(
@@ -89,7 +76,7 @@ describe Mutations::Admin::CreateCxComplaint do
     end
 
     context 'with an authenticated admin' do
-      it 'returns the newnly created cx complaint' do
+      it 'returns the newly created cx complaint' do
         expect(resolve.cx_complaint).to have_attributes(
           date_of_complaint: complaint.date_of_complaint,
           description: complaint.description,
@@ -99,6 +86,42 @@ describe Mutations::Admin::CreateCxComplaint do
           status: complaint.status,
           cx_lead: complaint.cx_lead
         )
+      end
+
+      context 'with related transactions' do
+        let(:disputed) { create_list(:tran, 3) }
+        let(:related) { create_list(:tran, 2) }
+        let(:params) do
+          OpenStruct.new(
+            user_ids: [primary_user.id, secondary_user.id],
+            conversation_id: convo.id,
+            requester_id: primary_user.id,
+            date_of_complaint: '2021-06-01',
+            description: 'description',
+            resolution: 'resolution',
+            tag: 'tag',
+            sub_tag: 'sub_tag',
+            status: 'status',
+            cx_lead: 'Sam',
+            transaction_ids: disputed.pluck(:id),
+            undisputed_transaction_ids: related.pluck(:id),
+            raised_to_compliance: false,
+            reported_to_regulatory_authority: false,
+            escalate_to_piermont: false,
+            date_of_resolution: '2021-06-01',
+            received_by: 'Godzilla'
+          )
+        end
+
+        it 'associates the transactions correctly' do
+          complaint = resolve.cx_complaint
+
+          expect(complaint).to have_attributes(
+            persisted?: true,
+            trans: disputed,
+            undisputed_trans: related
+          )
+        end
       end
 
       context 'with invalid arguments it returns the error' do

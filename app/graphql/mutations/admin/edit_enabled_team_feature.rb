@@ -60,16 +60,8 @@ module Mutations
           )
         end
 
-        if team_feature.name == TeamFeature::PAYCHECK_AUTOMATION && enabled
-          Subscriptions::Creator.new(
-            household: team.household,
-            subscription_plan: SubscriptionPlan.default_plan,
-            billing_account: team.accounts.open.first
-          ).process
-        else
-          flipper = Features::Flipper.new(owner: team, feature: team_feature)
-          enabled ? flipper.enable : flipper.disable
-        end
+        flipper = Features::Flipper.new(owner: team, feature: team_feature)
+        enabled ? flipper.enable : flipper.disable
 
         OpenStruct.new(team: team.reload, errors: [])
       end

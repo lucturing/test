@@ -9,8 +9,13 @@ describe Mutations::CreatePaycheckRule do
   let(:goal) { create(:goal, account: account) }
   let(:disbursements) do
     [
-      { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 9999_99 },
-      { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 }
+      { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00, priority: 1 },
+      {
+        to_id: cp.id,
+        to_type: 'Counterparty',
+        amount_in_cents: 9999_99,
+        priority: 2
+      }
     ]
   end
   let(:ctx) { { current_user: user } }

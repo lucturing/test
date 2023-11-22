@@ -3,7 +3,12 @@ include GraphQL::TestHelpers
 
 describe Resolvers::AutomationInstance do
   let(:user) { create :user }
-  let!(:account) { create :account, owners: [user] }
+  let!(:account) do
+    create :account,
+           available_balance: 2000_00,
+           current_balance: 2000_00,
+           owners: [user]
+  end
   let(:other_account) { create :account, owners: [user, create(:user)] }
   let!(:zeta_pay_account) do
     create :account, :zeta_pay_eligible, owners: [user]
@@ -81,6 +86,8 @@ describe Resolvers::AutomationInstance do
           }
           results {
             amountInCents
+            realizedAmountInCents
+            fulfillmentStatus
             name
             toId
             toType
@@ -188,6 +195,8 @@ describe Resolvers::AutomationInstance do
               'results' => [
                 {
                   'amountInCents' => 10_000,
+                  'realizedAmountInCents' => 10_000,
+                  'fulfillmentStatus' => 'fulfilled',
                   'name' =>
                     "#{other_account.owner_first_names.possessive} Zeta account",
                   'toId' => other_account.id.to_s,
@@ -199,6 +208,8 @@ describe Resolvers::AutomationInstance do
                 },
                 {
                   'amountInCents' => 10_000,
+                  'realizedAmountInCents' => 10_000,
+                  'fulfillmentStatus' => 'fulfilled',
                   'name' => "$#{tag.name}",
                   'toId' => zeta_pay_account.id.to_s,
                   'toType' => 'Account',

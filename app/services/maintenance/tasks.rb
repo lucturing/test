@@ -2,6 +2,7 @@ module Maintenance
   class Tasks
     DAY_ROLLOVER_HOUR = 0
     BALANCE_NOTIFIERS_HOUR = 1
+    SUBSCRIPTION_INVOICE_HOUR = 1
 
     # sameday ACH cutoff is 8:30a PST
     # standard ACH cutoff is 12:45p PST
@@ -16,6 +17,7 @@ module Maintenance
     RISK_ASSESSMENT_SAMEDAY_HOUR = TRANSFER_SAMEDAY_HOUR - 1
 
     CARD_SHIPPED_NOTIF_HOUR = 9
+    SMARTER_ALERTS_NOTIF_HOUR = 9
     PAY_SOMEONE_NOTIF_HOUR = 8
     DOC_REQ_REMINDER_HOUR = 11
 
@@ -107,6 +109,9 @@ module Maintenance
       end
 
       Cards::CardOnItsWayJob.perform_later if hour == CARD_SHIPPED_NOTIF_HOUR
+      if hour == SMARTER_ALERTS_NOTIF_HOUR
+        Accounts::SmarterAlertsBillReminderJob.perform_later
+      end
 
       Counterparties::AchUpdaterJob.perform_later if hour % 2 == 0
 
@@ -123,6 +128,10 @@ module Maintenance
         if hour == INTEREST_PAY_HOUR
           Accounts::InterestProcessorJob.perform_later
         end
+      end
+
+      if hour == SUBSCRIPTION_INVOICE_HOUR
+        SubscriptionInvoices::ProcessorJob.perform_later
       end
     end
 

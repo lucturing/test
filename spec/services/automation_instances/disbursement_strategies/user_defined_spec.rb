@@ -36,23 +36,31 @@ RSpec.describe AutomationInstances::DisbursementStrategies::UserDefined do
             [
               {
                 disbursement: instance.automation_disbursements[0],
+                fulfillment_status: 'fulfilled',
                 requested_amount: 10_00,
-                recommended_amount: 10_00
+                recommended_amount: 10_00,
+                priority: 1
               },
               {
                 disbursement: instance.automation_disbursements[1],
+                fulfillment_status: 'fulfilled',
                 requested_amount: 20_00,
-                recommended_amount: 20_00
+                recommended_amount: 20_00,
+                priority: 2
               },
               {
                 disbursement: instance.automation_disbursements[2],
+                fulfillment_status: 'fulfilled',
                 requested_amount: 30_00,
-                recommended_amount: 30_00
+                recommended_amount: 30_00,
+                priority: 3
               },
               {
                 disbursement: instance.automation_disbursements[3],
+                fulfillment_status: 'fulfilled',
                 requested_amount: 40_00,
-                recommended_amount: 40_00
+                recommended_amount: 40_00,
+                priority: 4
               }
             ]
           )
@@ -69,23 +77,31 @@ RSpec.describe AutomationInstances::DisbursementStrategies::UserDefined do
             [
               {
                 disbursement: instance.automation_disbursements[0],
+                fulfillment_status: 'fulfilled',
                 requested_amount: 10_00,
-                recommended_amount: 10_00
+                recommended_amount: 10_00,
+                priority: 1
               },
               {
                 disbursement: instance.automation_disbursements[1],
+                fulfillment_status: 'fulfilled',
                 requested_amount: 20_00,
-                recommended_amount: 20_00
+                recommended_amount: 20_00,
+                priority: 2
               },
               {
                 disbursement: instance.automation_disbursements[2],
+                fulfillment_status: 'partially_fulfilled',
                 requested_amount: 30_00,
-                recommended_amount: 20_00
+                recommended_amount: 20_00,
+                priority: 3
               },
               {
                 disbursement: instance.automation_disbursements[3],
+                fulfillment_status: 'error',
                 requested_amount: 40_00,
-                recommended_amount: 0
+                recommended_amount: 0,
+                priority: 4
               }
             ]
           )

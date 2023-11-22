@@ -125,7 +125,7 @@ module Automations
       return data.automation_type if data.automation_type.present?
 
       case data.source_type
-      when 'RecurringTransfer', 'Tran'
+      when 'AutomationDisbursement', 'RecurringTransfer', 'Tran'
         RecurringDeposit.name
       else
         Paycheck.name
@@ -141,6 +141,8 @@ module Automations
           Tran.find_by(id: data.source_id)
         when 'RecurringItemStream'
           RecurringItemStream.find_by(id: data.source_id)
+        when 'AutomationDisbursement'
+          AutomationDisbursement.find_by(id: data.source_id)
         else
           if data.recurring_stream_id
             RecurringItemStream.find_by(id: data.recurring_stream_id)
@@ -150,7 +152,9 @@ module Automations
 
     def recurring_item_stream
       # Only retain this for backwards compatibility
-      return if data.source_type.in? %w[RecurringTransfer Tran]
+      if data.source_type.in? %w[AutomationDisbursement RecurringTransfer Tran]
+        return
+      end
 
       return @recurring_item_stream if @recurring_item_stream
       if data.recurring_stream_id

@@ -29,6 +29,7 @@ module InternalAdjustments
               if fee != ia.amount_in_cents
                 ErrorLog.create(
                   location: "#{self.class}#process",
+                  source: ia,
                   message: 'Foreign transaction fee amount mismatch.',
                   data: {
                     ia_fee: ia.amount_in_cents,

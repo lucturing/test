@@ -34,6 +34,9 @@
 #  first_transfer_scheduled_at               :datetime
 #  forex_exempt                              :boolean          default(FALSE), not null
 #  funding_transfer_completed                :boolean          default(FALSE)
+#  has_had_bill                              :boolean          default(FALSE)
+#  has_had_goal                              :boolean          default(FALSE)
+#  has_had_transfer                          :boolean          default(FALSE)
 #  initially_funded_at                       :datetime
 #  interest_disabled_at                      :datetime
 #  interest_eligible                         :boolean          default(TRUE), not null
@@ -814,8 +817,7 @@ class Account < ApplicationRecord
       ENV.fetch('ENABLE_VIRTUAL_CARD_PRODUCT_ROTATION', 'false') == 'true'
 
     rotate_card_product =
-      (rotation_enabled && team&.subscriptions&.active&.exists?) ||
-        (!rotation_enabled && users.all?(:team_member?))
+      (rotation_enabled && team&.subscriptions&.active&.exists?)
 
     if rotate_card_product
       CardProduct.default_rotating_virtual_for_account(

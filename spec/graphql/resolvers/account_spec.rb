@@ -53,6 +53,9 @@ describe Resolvers::Account do
             card {
               id
             }
+            hasHadBill
+            hasHadGoal
+            hasHadTransfer
             virtualCards {
               id
             }
@@ -86,6 +89,9 @@ describe Resolvers::Account do
             'billReserveTargetBalance' => 0,
             'billReserveBalance' => 0
           },
+          'hasHadBill' => false,
+          'hasHadGoal' => false,
+          'hasHadTransfer' => false,
           'card' => nil,
           'initiallyFundedAt' => account.initially_funded_at&.iso8601,
           'productName' => account.account_application.product,

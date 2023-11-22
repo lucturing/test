@@ -75,8 +75,8 @@ describe Resolvers::Bills do
             associatableBillPayments(transactionId: $transactionId) {
               id
             }
-            tempUnderfunded 
-            tempCatchUpAmountInCents
+            underfundedBreadline
+            catchUpAmountInCents 
           }
         }
       GRAPHQL
@@ -85,6 +85,8 @@ describe Resolvers::Bills do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
+        puts response.inspect unless response.errors.blank?
+
         expect(response.data['bills']).to contain_exactly(
           {
             'id' => bill.id.to_s,
@@ -96,8 +98,8 @@ describe Resolvers::Bills do
             'associatableBillPayments' => [
               { 'id' => bill.associatable_bill_payments.first.id.to_s }
             ],
-            'tempUnderfunded' => nil,
-            'tempCatchUpAmountInCents' => nil
+            'underfundedBreadline' => nil,
+            'catchUpAmountInCents' => nil
           }
         )
       end
@@ -131,8 +133,8 @@ describe Resolvers::Bills do
             'associatableBillPayments' => [
               { 'id' => flex_bill.associatable_bill_payments.first.id.to_s }
             ],
-            'tempUnderfunded' => true,
-            'tempCatchUpAmountInCents' => 100
+            'underfundedBreadline' => true,
+            'catchUpAmountInCents' => 100
           }
         )
       end

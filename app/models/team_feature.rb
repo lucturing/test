@@ -14,18 +14,22 @@
 #  index_features_on_name  (name) UNIQUE
 #
 class TeamFeature < Feature
+  CARDS_PLUS = 'cards_plus'
   SMART_BILLS = 'smart_bills'
   PAYCHECK_AUTOMATION = 'paycheck_automation'
   MULTI_DISBURSEMENT_TRANSFERS = 'multi_disbursement_transfers'
   ZETA_PAY = 'zeta_pay'
+  SMARTER_ALERTS = 'smarter_alerts'
 
   ENABLED_BY_DEFAULT = [ZETA_PAY].freeze
 
   enum name: {
+         cards_plus: CARDS_PLUS,
          smart_bills: SMART_BILLS,
          paycheck_automation: PAYCHECK_AUTOMATION,
          multi_disbursement_transfers: MULTI_DISBURSEMENT_TRANSFERS,
-         zeta_pay: ZETA_PAY
+         zeta_pay: ZETA_PAY,
+         smarter_alerts: SMARTER_ALERTS
        }
 
   def self.set_up_for(team)

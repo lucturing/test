@@ -12,6 +12,7 @@ module Mutations
       argument :cx_lead, String, required: false
       argument :raised_to_compliance, Boolean, required: false
       argument :transaction_ids, [String], required: false
+      argument :undisputed_transaction_ids, [String], required: false
       argument :reported_to_regulatory_authority, Boolean, required: false
       argument :escalate_to_piermont, Boolean, required: false
       argument :date_of_resolution, GraphQL::Types::ISO8601Date, required: false
@@ -30,6 +31,7 @@ module Mutations
         cx_lead: nil,
         raised_to_compliance: nil,
         transaction_ids: nil,
+        undisputed_transaction_ids: nil,
         reported_to_regulatory_authority: false,
         escalate_to_piermont: false,
         date_of_resolution: nil,
@@ -69,6 +71,11 @@ module Mutations
 
         if transaction_ids.present?
           to_update[:trans] = Tran.where(id: transaction_ids)
+        end
+
+        if undisputed_transaction_ids.present?
+          to_update[:undisputed_trans] =
+            Tran.where(id: undisputed_transaction_ids)
         end
 
         to_update[:reported_to_regulatory_authority] =
