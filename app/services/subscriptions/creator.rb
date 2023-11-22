@@ -5,18 +5,21 @@ module Subscriptions
                 :subscription,
                 :errors,
                 :charger,
-                :first_invoice
+                :first_invoice,
+                :no_notify
 
     def initialize(
       household:,
       subscription_plan:,
       billing_account: nil,
-      first_billing_date: nil
+      first_billing_date: nil,
+      no_notify: false
     )
       @household = household
       @subscription_plan = subscription_plan
       @billing_account = billing_account
       @first_billing_date = first_billing_date
+      @no_notify = no_notify
       @errors = []
     end
 
@@ -60,7 +63,23 @@ module Subscriptions
           }
           return false
         end
+      else
+        # free trial
+        unless no_notify
+          household.members.map do |user|
+            ActivityEvent.create(
+              user: user,
+              event: Activity::ZetaPlus::Enabled::EVENT,
+              meta: {
+                async: true,
+                subscription_id: subscription.id,
+                team_id: billing_account&.team&.id
+              }
+            )
+          end
+        end
       end
+
       Subscriptions::ZetaPlusFeatureManager.new(subscription: subscription)
         .enable
     end
