@@ -11,7 +11,7 @@ module Rules
     end
 
     def matches?
-      # only apply rules to transactions that exist after the rule's createion
+      # only apply rules to transactions that exist after the rule's creation
       if (tx.created_at || tx.occurred_at.end_of_day) < rule.created_at
         return false
       end
@@ -45,9 +45,10 @@ module Rules
     end
 
     def pipe_match?
-      matcher_criteria.split('|').collect do |submatcher|
-        matchable_name.include?(submatcher)
-      end.uniq == [true]
+      matcher_criteria
+        .split('|')
+        .collect { |submatcher| matchable_name.include?(submatcher) }
+        .uniq == [true]
     end
 
     def exact_match?

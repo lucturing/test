@@ -31,6 +31,7 @@ class Rule < ApplicationRecord
     spend_from_bill
     spend_from_goal
     spend_from_subaccount
+    card_category
   ]
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :team, optional: true
@@ -47,13 +48,19 @@ class Rule < ApplicationRecord
   validate :effect_is_valid
 
   scope :active, -> { where(deleted_at: nil) }
+  scope :not_card, -> { where.not(source_type: Card.name) }
+  class << self
+    def for_team(team)
+      where('account_ids @> ?::TEXT[]', "{#{team.account_ids.join(',')}}")
+    end
 
-  def self.for_team(team)
-    where('account_ids @> ?::TEXT[]', "{#{team.account_ids.join(',')}}")
-  end
+    def for_account(account)
+      where('account_ids @> ?', "{#{account.id}}")
+    end
 
-  def self.for_account(account)
-    where('account_ids @> ?', "{#{account.id}}")
+    def for_card(card)
+      where(source: card)
+    end
   end
 
   def effect_is_valid
@@ -70,6 +77,11 @@ class Rule < ApplicationRecord
     else
       errors.add(:effect, 'must be in the format of key-value pairs')
     end
+  end
+
+  def archive
+    return true if deleted_at.present?
+    update(deleted_at: Time.current)
   end
 
   def accounts
