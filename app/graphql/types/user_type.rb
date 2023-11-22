@@ -42,7 +42,8 @@ module Types
     field :features, [String], null: true
     def features
       f = @object.enabled_features.map(&:name)
-      if ENV.fetch('APRIL_BANNER_ENABLED', 'false') == 'true'
+      if @object.team_member? ||
+           ENV.fetch('APRIL_BANNER_ENABLED', 'false') == 'true'
         f << 'april_banner_enabled'
       end
       f
