@@ -22,14 +22,22 @@ module Counterparties
         ::PlaidApi::Auth
           .new(keyset: counterparty.plaid_client)
           .delete(access_token: counterparty.plaid_access_token)
-        counterparty.update(
-          plaid_access_token: nil,
-          linked: false,
-          plaid_public_token: nil
-        )
       rescue Plaid::ApiError => e
-        true
+        ErrorLog.create(
+          message: 'Plaid token deletion failed',
+          source: counterparty,
+          location: "#{self.class.name}#process",
+          data: {
+            error: e,
+            access_token: counterparty.plaid_access_token
+          }
+        )
       end
+      counterparty.update(
+        plaid_access_token: nil,
+        linked: false,
+        plaid_public_token: nil
+      )
     end
 
     def cancel_pending_transfers
