@@ -50,7 +50,7 @@ module Counterparties
       @destroyer ||=
         Counterparties::Destroyer.new(
           counterparty: counterparty,
-          user: counterparty.user
+          user: counterparty.creator
         )
     end
   end
