@@ -27,7 +27,7 @@ module Counterparties
           linked: false,
           plaid_public_token: nil
         )
-      rescue PlaidApi::Error => e
+      rescue Plaid::ApiError => e
         true
       end
     end
