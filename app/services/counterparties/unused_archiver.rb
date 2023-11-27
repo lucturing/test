@@ -7,6 +7,7 @@ module Counterparties
         Counterparty
           .plaid
           .active
+          .where('created_at < ?', 90.days.ago)
           .where.not(id: ineligible_ids)
           .pluck(:id)
           .map { |id| Counterparties::UnusedArchiverJob.perform_later(id: id) }
