@@ -12,7 +12,7 @@ module Subscriptions
     end
 
     def process
-      first_billing_date = subscription.next_invoice.date_of_billing
+      first_billing_date = original_sub.next_invoice.date_of_billing
 
       # Cancel current subscription
       Subscriptions::Canceler.new(
