@@ -18,14 +18,18 @@ module Counterparties
     private
 
     def delete_in_plaid
-      ::PlaidApi::Auth
-        .new(keyset: counterparty.plaid_client)
-        .delete(access_token: counterparty.plaid_access_token)
-      counterparty.update(
-        plaid_access_token: nil,
-        linked: false,
-        plaid_public_token: nil
-      )
+      begin
+        ::PlaidApi::Auth
+          .new(keyset: counterparty.plaid_client)
+          .delete(access_token: counterparty.plaid_access_token)
+        counterparty.update(
+          plaid_access_token: nil,
+          linked: false,
+          plaid_public_token: nil
+        )
+      rescue PlaidApi::Error => e
+        true
+      end
     end
 
     def cancel_pending_transfers
