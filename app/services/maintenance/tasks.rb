@@ -209,6 +209,7 @@ module Maintenance
 
       Transactions::HoldReleaserJob.perform_later
       Transfers::DepositNotifierJob.perform_later
+      Counterparties::UnusedArchiverJob.perform_later
 
       true
     end
