@@ -11,7 +11,7 @@ module Counterparties
       cancel_pending_transfers
       cancel_recurring_transfers
       delete_in_plaid if counterparty.plaid_access_token.present?
-      counterparty.update(deleted_at: Time.now.utc, deleted_by_id: user.id)
+      counterparty.update(deleted_at: Time.current, deleted_by_id: user.id)
       true
     end
 

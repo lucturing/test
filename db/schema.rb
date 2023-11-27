@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_11_13_193906) do
+ActiveRecord::Schema[7.0].define(version: 2023_11_27_145944) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1131,6 +1131,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_13_193906) do
     t.integer "risk_overrider_id"
     t.datetime "risk_updated_at", precision: nil
     t.datetime "plaid_historical_update_completed_at", precision: nil
+    t.string "internal_notes"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -2747,8 +2748,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_13_193906) do
     t.bigint "source_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "pin_present", default: false
     t.boolean "ecommerce", default: false
+    t.boolean "pin_present", default: false
     t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
     t.index ["card_present"], name: "index_traces_on_card_present"
     t.index ["decline"], name: "index_traces_on_decline"
