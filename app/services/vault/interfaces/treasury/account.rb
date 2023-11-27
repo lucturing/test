@@ -3,9 +3,10 @@ module Vault
     module Treasury
       class Account < Base
         RESOURCE = '/account'
+        LOGGING_ON = false
 
         def get(account:)
-          if account.try(:persisted?)
+          if LOGGING_ON && account.try(:persisted?)
             ExternalApiLog.create(
               source: account,
               service: 'tp',
@@ -16,7 +17,7 @@ module Vault
         end
 
         def request_unlock(account:)
-          if account.try(:persisted?)
+          if LOGGING_ON && account.try(:persisted?)
             ExternalApiLog.create(
               source: account,
               service: 'tp',
@@ -32,7 +33,7 @@ module Vault
         end
 
         def request_lock(account:, reason:)
-          if account.try(:persisted?)
+          if LOGGING_ON && account.try(:persisted?)
             ExternalApiLog.create(
               source: account,
               service: 'tp',
@@ -49,7 +50,7 @@ module Vault
         end
 
         def request_close(account:)
-          if account.try(:persisted?)
+          if LOGGING_ON && account.try(:persisted?)
             ExternalApiLog.create(
               source: account,
               service: 'tp',
@@ -88,7 +89,7 @@ module Vault
 
         # this is the end of day balance per day. to_date non-inclusive
         def daily_balance(account:, from_date:, to_date:)
-          if account.try(:persisted?)
+          if LOGGING_ON && account.try(:persisted?)
             ExternalApiLog.create(
               source: account,
               service: 'tp',
@@ -106,7 +107,7 @@ module Vault
 
         # this is the average balance per month
         def average_balance(account:)
-          if account.try(:persisted?)
+          if LOGGING_ON && account.try(:persisted?)
             ExternalApiLog.create(
               source: account,
               service: 'tp',
