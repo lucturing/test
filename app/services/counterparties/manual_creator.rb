@@ -30,6 +30,14 @@ module Counterparties
           name_on_account: params.name.strip,
           context: params.context,
           mask: params.account_number.to_s.last(4).presence,
+          cached_routing_number: params.routing_number,
+          encrypted_account_number:
+            if params.account_number.present?
+              Fraud::DeterministicHash.new(value: params.account_number)
+                .hashed_value
+            else
+              nil
+            end,
           account_type:
             if params.payment_method == 'check'
               'not applicable'
