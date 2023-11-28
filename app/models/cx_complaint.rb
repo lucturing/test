@@ -23,6 +23,13 @@
 #  requester_id                     :integer
 #
 class CxComplaint < ApplicationRecord
+  RESOLVED_STATUSES = %w[
+    resolved
+    resolved_confirmed_issues
+    resolved_no_issues
+  ].freeze
+  PENDING_STATUSES = %w[pending under_investigation]
+
   belongs_to :creator, polymorphic: true
   belongs_to :conversation, optional: true
   has_many :user_complaints
@@ -40,8 +47,8 @@ class CxComplaint < ApplicationRecord
            through: :cx_complaint_undisputed_trans,
            source: :tran
 
-  scope :resolved, -> { where(status: 'resolved') }
-  scope :unresolved, -> { where(status: 'pending') }
+  scope :resolved, -> { where(status: RESOLVED_STATUSES) }
+  scope :unresolved, -> { where(status: PENDING_STATUSES) }
 
   after_create :update_fraud
 
