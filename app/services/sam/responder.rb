@@ -48,7 +48,11 @@ module Sam
         !response_comment.body.to_s.include?('askzeta.com/help')
 
       response_comment.save
-      comment.update(sam_processed_at: Time.current)
+      comment.update(
+        sam_processed_at: Time.current,
+        sam_responded: true,
+        receipt_verification_run_at: Time.current
+      )
 
       # Show disclaimer on first SAM comment back.
       if should_show_disclaimer

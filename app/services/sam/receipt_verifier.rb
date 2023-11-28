@@ -52,11 +52,13 @@ module Sam
         escalation: ErrorLog::SRE_ESCALATION
       )
 
+      # Only send the autoresponder once per comment max
+      unless comment.receipt_verification_run_at?
+        Conversations::Autoresponder.new(conversation: conversation)
+          .respond_with_default
+      end
+
       comment.update(receipt_verification_run_at: Time.current)
-
-      Conversations::Autoresponder.new(conversation: conversation)
-        .respond_with_default
-
       Sam::SenderJob.perform_later(comment_id: comment.id)
     end
   end
