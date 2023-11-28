@@ -1,0 +1,16 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/paperclipv2.png', title: "Here's the link you requested" }
+
+      p #{@user.first_name}, click the link below to file your taxes securely via april's web platform. Have questions? Reach out to your Concierge in-app.
+      spacer{size="16"}  
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @url, text: 'Access tax filing on web'}
+      
+      spacer{size="16"}
+      
+      p
+       | Cheers,
+       br
+       | Your Zeta Concierge      
+

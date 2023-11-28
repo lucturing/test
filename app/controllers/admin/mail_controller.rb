@@ -34,6 +34,20 @@ class Admin::MailController < AdminController
                 )
             )
         )
+      elsif params[:t] == 'april-secure-link'
+        TaxesMailer.secure_link(
+          user:
+            OpenStruct.new(
+              User
+                .new(first_name: 'Kevin', email: 'test@test.com')
+                .attributes
+                .merge(
+                  referral_share_link:
+                    'https://askzeta.com/a/user-referral-link-thats-fake',
+                  april_auth_token: 'abc123'
+                )
+            )
+        )
       elsif params[:t] == 'subscription_nsf_canceled'
         SubscriptionMailer.nsf_canceled(
           user: OpenStruct.new(email: 'test@askzeta.com'),
