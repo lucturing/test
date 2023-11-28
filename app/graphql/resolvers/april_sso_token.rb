@@ -19,7 +19,7 @@ module Resolvers
           }
         )
         &.data
-        &.userAccessToken
+        &.userAuthCode
     end
   end
 end
