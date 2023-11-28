@@ -51,7 +51,7 @@
 #
 FactoryBot.define do
   factory :card_event do
-    trace_id { 'MyString' }
+    trace_id { SecureRandom.hex }
     amount_in_cents { rand(1000...100_00) }
     message_type { 'auth-request' }
     status { 'approved' }

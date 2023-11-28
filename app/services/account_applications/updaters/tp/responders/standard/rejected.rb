@@ -34,6 +34,7 @@ module AccountApplications
             end
 
             def notify_user(user)
+              return if account_application.skip_notifications
               event_already_exists =
                 ActivityEvent
                   .where(event: Activity::Accounts::Denied::EVENT, user: user)

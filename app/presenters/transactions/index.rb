@@ -54,7 +54,9 @@ module Transactions
                 :bill_payment,
                 :originated_bills,
                 :owner,
-                :memories
+                :memories,
+                :recurring_item_stream,
+                :related_automation_instance
               )
           tx = Tran.new(txes.first.attributes)
           tx.rollup = true
@@ -79,7 +81,9 @@ module Transactions
           :bill_payment,
           :originated_bills,
           :owner,
-          :memories
+          :memories,
+          :recurring_item_stream,
+          :related_automation_instance
         )
         .map { |t| Serialized.new(tx: t) }
     end
@@ -102,7 +106,9 @@ module Transactions
             :bill_payment,
             :originated_bills,
             :owner,
-            :memories
+            :memories,
+            :recurring_item_stream,
+            :related_automation_instance
           )
           .map { |t| Serialized.new(tx: t) }
       end

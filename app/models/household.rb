@@ -9,6 +9,7 @@
 class Household < ApplicationRecord
   has_many :teams
   has_many :accounts, through: :teams
+  has_many :members, through: :teams
   has_many :subscriptions, as: :subscriber
 
   def eligible_subscription_plans

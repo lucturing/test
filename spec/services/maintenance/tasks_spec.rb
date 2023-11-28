@@ -407,6 +407,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Referrals::ExpirationJob).to receive(:perform_later)
       expect(AutomationInstances::ExpiryJob).to receive(:perform_later)
       expect(AutomationInstances::UpserterJob).to receive(:perform_later)
+      expect(Counterparties::UnusedArchiverJob).to receive(:perform_later)
 
       %w[
         check_deposits.stalled_checker

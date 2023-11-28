@@ -5,7 +5,7 @@ container
       spacer{size="16"}
 
       p
-        ' Hi #{@user.first_name} and #{@user.onboarding_partner&.first_name},
+        ' Hi #{@account_owner_names}, 
         br
         br
         ' After careful review, we are unable to open a new Zeta account with Piermont Bank. 

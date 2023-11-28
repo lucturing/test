@@ -12,9 +12,24 @@ class Admin::PdfController < AdminController
               Vault::Client::TP_FBO_KEY
             else
               Vault::Client::TP_MISER_KEY
-            end
+            end,
+          bank:
+            Bank.default_bank ||
+              Bank.new(
+                full_name: 'Bank of Kevin',
+                street_address_1: '123 Some Rd.',
+                street_address_2: 'Apt 5',
+                city: 'Deadville',
+                state_abbr: 'UT',
+                postal_code: '19191'
+              )
         )
       end
+
+    Caching::SimpleValue.new(@account.routing_cache_key).set('102030405')
+    Caching::SimpleValue
+      .new(@account.account_number_cache_key)
+      .set('1234567890')
 
     @user =
       if params[:account_id] && params[:user_id]
@@ -58,10 +73,27 @@ class Admin::PdfController < AdminController
   def tax_1099_generator
     account =
       OpenStruct.new(
-        account_number: '918145156',
-        taxpayer_id: '123-12-1234',
-        bank:
+        id: 1,
+        trans:
+          # this is silly... but it works :/
           OpenStruct.new(
+            credit:
+              OpenStruct.new.tap do |os|
+                os.define_singleton_method(:where) do |*args|
+                  OpenStruct.new.tap do |os2|
+                    os2.define_singleton_method(:where) do |*args|
+                      OpenStruct.new.tap do |tx_proxy|
+                        tx_proxy.define_singleton_method(:sum) do |property|
+                          1000
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+          ),
+        bank:
+          Bank.new(
             name: 'Bank of Kevin',
             street_address_1: '123 Some Rd.',
             street_address_2: 'Apt 5',
@@ -72,7 +104,27 @@ class Admin::PdfController < AdminController
       )
 
     upserter =
-      Statements::Tax1099Generator.new(account: account, year: params[:year])
+      Statements::Tax1099Generator.new(
+        account: account,
+        year: params[:year],
+        skip_notifications: true
+      )
+    upserter.instance_variable_set(
+      :@upstream_person,
+      OpenStruct.new(
+        first_name: 'Bob',
+        last_name: "D'Builder",
+        tin_last4: '1234',
+        physical_address:
+          OpenStruct.new(
+            street_line_1: '123 Some Rd.',
+            street_line_2: 'Apt 5',
+            city: 'Shingle Springs',
+            state: 'CA',
+            postal_code: '95682'
+          )
+      )
+    )
     if params[:raw]
       render html: upserter.html_data.html_safe
     else
@@ -87,7 +139,7 @@ class Admin::PdfController < AdminController
       elsif ENV['SERVER_ENV'] == 'production'
         User.kevin.accounts.fbo.last
       else
-        Account.fbo.sample(1).first
+        Account.fbo.last
       end
 
     unless account

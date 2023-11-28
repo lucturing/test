@@ -8,7 +8,7 @@ module Accounts
       end
 
       def qualified?
-        account.bank.has_feature?(:mrdc)
+        false
       end
     end
   end

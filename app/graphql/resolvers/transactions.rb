@@ -131,7 +131,8 @@ module Resolvers
           category_id: args[:category_id],
           via_method: args[:via_method],
           min_amount_in_cents: args[:min_amount_in_cents],
-          max_amount_in_cents: args[:max_amount_in_cents]
+          max_amount_in_cents: args[:max_amount_in_cents],
+          amount_type: args[:amount_type]
         ).transactions
 
       trans = trans.where(account: account) if account.present?

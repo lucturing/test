@@ -13,8 +13,6 @@ module CheckDeposits
 
       def process
         case tp_status
-        when CheckDeposit::PENDING_STATUS
-          handle_pending
         when CheckDeposit::SUBMITTED_STATUS
           handle_submitted
         when CheckDeposit::SENT_STATUS
@@ -50,14 +48,6 @@ module CheckDeposits
       end
 
       private
-
-      def handle_pending
-        return if notifications_sent_at?
-
-        ::CheckDeposits::PendingNotifierJob
-          .set(wait_until: 5.minutes.from_now)
-          .perform_later(check_deposit_id: check_deposit.id)
-      end
 
       def handle_submitted
         return if notifications_sent_at?

@@ -30,6 +30,13 @@ class AccountApplicationMailer < ApplicationMailer
 
   def rejected_joint(user)
     @user = user
+    @account_owner_names =
+      if user.onboarding_partner.present?
+        "#{user.first_name} and #{user.onboarding_partner.first_name}"
+      else
+        @user.first_name
+      end
+
     headers['X-MC-Tags'] = 'account-denied'
     log_email(__callee__)
     mail(

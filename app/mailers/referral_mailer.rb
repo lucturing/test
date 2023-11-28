@@ -17,7 +17,7 @@ class ReferralMailer < ApplicationMailer
       )
     end
 
-    subject = 'Someone took your advice 👀'
+    subject = 'Your referral was a success!'
 
     mail(
       to: recipient.email,

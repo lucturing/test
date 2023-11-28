@@ -10,7 +10,6 @@ module Activity
       account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
-      automation_plus_enabled: Activity::AutomationPlus::Enabled,
       automation_rule_created: Activity::AutomationPlus::AutomationRuleCreated,
       automation_delayed: Activity::AutomationPlus::AutomationDelayed,
       automation_failed: Activity::AutomationPlus::AutomationFailed,
@@ -36,7 +35,6 @@ module Activity
       card_attrition: Activity::Cards::Attrition,
       card_tokenized: Activity::Cards::Tokenized,
       check_deposit_error: Activity::CheckDeposits::DepositError,
-      check_deposit_pending: Activity::CheckDeposits::Pending,
       check_deposit_returned: Activity::CheckDeposits::ReturnedError,
       check_deposit_returned_error: Activity::CheckDeposits::ReturnedError,
       check_deposit_submitted: Activity::CheckDeposits::Submitted,
@@ -105,7 +103,8 @@ module Activity
       withdrawal_posted: Activity::Transfers::WithdrawalPosted,
       vip_enabled: Activity::Vip::Enabled,
       vip_disabled: Activity::Vip::Disabled,
-      zeta_pay_received: Activity::ZetaPay::Received
+      zeta_pay_received: Activity::ZetaPay::Received,
+      zeta_plus_enabled: Activity::ZetaPlus::Enabled
     }
 
     def handle_async?

@@ -15,6 +15,7 @@ module Transactions
                 :via_method,
                 :min_amount_in_cents,
                 :max_amount_in_cents,
+                :amount_type,
                 :include_archived
 
     STATUSES = %i[posted pending all]
@@ -34,7 +35,8 @@ module Transactions
       category_id: nil,
       via_method: nil,
       min_amount_in_cents: nil,
-      max_amount_in_cents: nil
+      max_amount_in_cents: nil,
+      amount_type: nil
     )
       @user = user
       @account = account
@@ -51,6 +53,7 @@ module Transactions
       @via_method = via_method
       @min_amount_in_cents = min_amount_in_cents
       @max_amount_in_cents = max_amount_in_cents
+      @amount_type = amount_type
 
       unless @status.in? STATUSES
         raise Exception.new(
@@ -71,11 +74,56 @@ module Transactions
 
       if min_amount_in_cents.present? && max_amount_in_cents.present?
         query =
-          query.where(amount_in_cents: min_amount_in_cents..max_amount_in_cents)
+          if amount_type == 'debit'
+            query.where(
+              amount_in_cents:
+                -(max_amount_in_cents.abs)..-(min_amount_in_cents.abs)
+            )
+          elsif amount_type == 'credit'
+            query.where(
+              amount_in_cents: min_amount_in_cents.abs..max_amount_in_cents.abs
+            )
+          else
+            query.where(
+              '(trans.amount_in_cents >= ? AND trans.amount_in_cents <= ?) OR (trans.amount_in_cents <= ? and trans.amount_in_cents >= ?)',
+              min_amount_in_cents.abs,
+              max_amount_in_cents.abs,
+              -(min_amount_in_cents.abs),
+              -(max_amount_in_cents.abs)
+            )
+          end
       elsif min_amount_in_cents.present?
-        query = query.where('amount_in_cents >= ?', min_amount_in_cents)
+        query =
+          if amount_type == 'debit'
+            query.where(
+              'trans.amount_in_cents <= ?',
+              -(min_amount_in_cents.abs)
+            )
+          elsif amount_type == 'credit'
+            query.where('trans.amount_in_cents >= ?', min_amount_in_cents.abs)
+          else
+            query.where(
+              'trans.amount_in_cents >= ? OR trans.amount_in_cents <= ?',
+              min_amount_in_cents.abs,
+              -(min_amount_in_cents.abs)
+            )
+          end
       elsif max_amount_in_cents.present?
-        query = query.where('amount_in_cents <= ?', max_amount_in_cents)
+        query =
+          if amount_type == 'debit'
+            query.where(
+              'trans.amount_in_cents >= ?',
+              -(max_amount_in_cents.abs)
+            )
+          elsif amount_type == 'credit'
+            query.where('trans.amount_in_cents <= ?', max_amount_in_cents.abs)
+          else
+            query.where(
+              'trans.amount_in_cents <= ? OR trans.amount_in_cents >= ?',
+              max_amount_in_cents.abs,
+              -(max_amount_in_cents.abs)
+            )
+          end
       end
 
       query =

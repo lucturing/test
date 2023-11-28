@@ -27,7 +27,7 @@ class AutomationPlusMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Action Required: Update Your Paycheck Automation'
+      subject: "Action required: Your #{@automation.name} automation expired"
     )
   end
 
@@ -95,52 +95,6 @@ class AutomationPlusMailer < ApplicationMailer
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject:
         "Your #{automation_instance.automation.name} automation is on its way"
-    )
-  end
-
-  def enabled(user:, feature_access:, group_type:, plan:, pricing:)
-    unless feature_access&.enabled?
-      ErrorLog.create(
-        message:
-          'Cannot send Automation+ enabled email for disabled feature access',
-        location: "#{self.class}#enabled",
-        source: feature_access,
-        data: {
-          user_id: user.id,
-          feature_access_id: feature_access.id,
-          group_type: group_type,
-          plan: plan,
-          pricing: pricing
-        }
-      )
-      return false
-    end
-
-    @user = user
-    @team = feature_access.owner
-    @group_type = group_type
-    @plan = plan
-    @pricing = pricing
-
-    # For now: 30 days from automation feature enabled. Update this once we implement subscriptions for real
-    @trial_end_date = feature_access.activated_at + 30.days
-    @cta_url = zetaplus_url
-
-    headers['X-MC-Tags'] = 'automation-plus-enabled'
-
-    if user&.persisted?
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: 'AutomationPlusMailer',
-        mailer: 'enabled'
-      )
-    end
-
-    mail(
-      to: user.email,
-      from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Your Automation+ Free Trial Starts Now!'
     )
   end
 

@@ -17,15 +17,9 @@ module Households
           .subscriptions
           .active
           .map do |subscription|
-            subscription
-              .subscription_plan
-              .feature_set
-              .map do |feature|
-                Features::Flipper.new(
-                  owner: team,
-                  feature: TeamFeature.find_by(name: feature)
-                ).enable
-              end
+            Subscriptions::ZetaPlusFeatureManager.new(
+              subscription: subscription
+            ).enable
           end
       end
     end

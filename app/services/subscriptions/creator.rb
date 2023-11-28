@@ -1,11 +1,25 @@
 module Subscriptions
   class Creator
-    attr_reader :household, :subscription_plan, :subscription, :errors
+    attr_reader :household,
+                :subscription_plan,
+                :subscription,
+                :errors,
+                :charger,
+                :first_invoice,
+                :no_notify
 
-    def initialize(household:, subscription_plan:, billing_account: nil)
+    def initialize(
+      household:,
+      subscription_plan:,
+      billing_account: nil,
+      first_billing_date: nil,
+      no_notify: false
+    )
       @household = household
       @subscription_plan = subscription_plan
       @billing_account = billing_account
+      @first_billing_date = first_billing_date
+      @no_notify = no_notify
       @errors = []
     end
 
@@ -19,45 +33,55 @@ module Subscriptions
           field: 'billing_account',
           error: 'You already have an active subscription to this plan.'
         }
-        return
+        return false
       end
-      if subscription.save
-        if subscription_plan.bill_immediately?
-          charger =
-            SubscriptionInvoices::Processor.new(
-              invoice: subscription.subscription_invoices.first
-            )
+
+      unless subscription.save
+        @errors = subscription.errors
+        return false
+      end
+
+      if subscription_plan.bill_immediately?
+        @first_invoice = subscription.reload.subscription_invoices.first
+        if first_invoice
+          @charger = SubscriptionInvoices::Processor.new(invoice: first_invoice)
           charger.process
-          if charger.invoice.completed?
-            enable_features
-          else
+
+          unless charger.invoice.completed?
             @errors << {
               field: 'billing_account',
               error:
                 'We were unable to process your subscription payment at this time. Please ensure you have enough funds and try again.'
             }
-            return
+            return false
           end
         else
-          enable_features
+          @errors << {
+            field: 'billing_account',
+            error:
+              'We were unable to process your subscription payment at this time. Please contact your Concierge.'
+          }
+          return false
         end
       else
-        @errors = subscription.errors
-      end
-    end
-
-    def enable_features
-      household
-        .teams
-        .active
-        .map do |team|
-          subscription_plan.feature_set.map do |feature|
-            Features::Flipper.new(
-              owner: team,
-              feature: TeamFeature.find_by(name: feature)
-            ).enable
+        # free trial
+        unless no_notify
+          household.members.map do |user|
+            ActivityEvent.create(
+              user: user,
+              event: Activity::ZetaPlus::Enabled::EVENT,
+              meta: {
+                async: true,
+                subscription_id: subscription.id,
+                team_id: billing_account&.team&.id
+              }
+            )
           end
         end
+      end
+
+      Subscriptions::ZetaPlusFeatureManager.new(subscription: subscription)
+        .enable
     end
 
     def subscription
@@ -80,6 +104,7 @@ module Subscriptions
         household.accounts.open.joint.first || household.accounts.open.last
     end
 
+    # this is potentially preset by #initialize on purpose. see Subscriptions::PlanChanger
     def first_billing_date
       @first_billing_date ||= subscription_plan.calc_billing_start_date
     end

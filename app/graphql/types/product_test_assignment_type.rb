@@ -11,5 +11,7 @@ module Types
           String,
           null: true,
           description: 'The scope of the assigned test (user, account, etc.)'
+    field :participant_type, String, null: true
+    field :participant_id, ID, null: true
   end
 end

@@ -71,31 +71,23 @@ describe Mutations::EditCard do
 
       context 'when editing limits' do
         context 'for a user without permission' do
-          it 'returns an error' do
-            expect(
+          it 'doesnt change the limit' do
+            expect {
               subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-            ).to eq OpenStruct.new(
-                 card: nil,
-                 errors: [
-                   {
-                     path: %w[attributes card],
-                     message:
-                       'Only Zeta+ subscribers are allowed to edit their card limits.'
-                   }
-                 ]
-               )
+            }.to_not change(card.limit_restrictions.first, :amount_in_cents)
           end
         end
 
         context 'for a user with permission' do
-          let!(:subscription) do
-            create(:subscription, :active, subscriber: card.account.household)
+          let!(:feature) do
+            create(:team_feature, name: TeamFeature::CARDS_PLUS)
+            card.account.team.enable_feature(TeamFeature::CARDS_PLUS)
           end
           context 'daily limits' do
             it 'updates the limit amount' do
               r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-              expect(r.card.id).to eq card.id
               expect(r.errors).to eq []
+              expect(r.card.id).to eq card.id
               expect(
                 r.card.limit_restrictions.first.amount_in_cents
               ).to eq 123_12

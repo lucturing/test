@@ -6,14 +6,7 @@ class ZetaPayMailer < ApplicationMailer
     @payer = payer
     @transaction = transaction
     headers['X-MC-Tags'] = 'zeta-pay-received'
-    if payee.is_a? User
-      EmailLog.create(
-        user: payee,
-        email: payee.email,
-        mailer_class: self.class.name,
-        mailer: __callee__
-      )
-    end
+    log_email(__callee__.to_s)
     mail(
       to: payee.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',

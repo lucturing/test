@@ -104,8 +104,12 @@ class InternalAdjustment < ApplicationRecord
         .set(wait_until: delay_until)
         .perform_later(id: id)
     else
-      InternalAdjustments::Processor.new(ia: self).process
+      processor.process
     end
+  end
+
+  def processor
+    @processor ||= InternalAdjustments::Processor.new(ia: self)
   end
 
   def cancel(reason:)

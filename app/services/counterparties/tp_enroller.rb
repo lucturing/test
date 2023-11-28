@@ -23,6 +23,15 @@ module Counterparties
         counterparty.update(cached_routing_number: ach_data['routing'])
       end
 
+      if ach_data['account'].present? &&
+           !counterparty.encrypted_account_number.present?
+        counterparty.update(
+          encrypted_account_number:
+            Fraud::DeterministicHash.new(value: ach_data['account'])
+              .hashed_value
+        )
+      end
+
       Bank.active.map do |bank|
         if counterparty.external_key_for(
              scope: ExternalKey::DEFAULT_SCOPE,
