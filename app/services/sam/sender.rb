@@ -24,6 +24,10 @@ module Sam
       end
 
       comment.update(sam_processed_at: Time.current)
+
+      Sam::ReceiptVerificationJob
+        .set(wait: 10.minutes)
+        .perform_later(comment_id: comment.id)
     end
 
     def response

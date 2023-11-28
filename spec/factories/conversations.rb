@@ -47,6 +47,21 @@
 
 FactoryBot.define do
   factory :conversation do
+    trait :unanswered_cx do
+      helpdesk { true }
+      code { Conversation::SUPPORT_CODE }
+      subject { 'Hey...' }
+
+      after(:create) do |conversation|
+        create(
+          :comment,
+          conversation: conversation,
+          creator: conversation.users.first,
+          body: 'How much macaroni can i buy today'
+        )
+      end
+    end
+
     trait :with_cx do
       assigned_admin { create(:admin) }
       users { create_list(:user, 2) }

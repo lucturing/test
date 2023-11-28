@@ -43,11 +43,7 @@ module Sam
         return false
       end
 
-      should_show_disclaimer =
-        conversation
-          .comments
-          .where(comment_type: %w[sam-no-feedback sam])
-          .empty?
+      should_show_disclaimer = conversation.comments.from_sam.empty?
       should_show_faqs =
         !response_comment.body.to_s.include?('askzeta.com/help')
 
