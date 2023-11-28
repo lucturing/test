@@ -10,7 +10,7 @@ module Sam
       threshold = Sam::ReceiptVerifier::TIMEOUT_IN_MINUTES.minutes.ago
 
       # Handle any millisecond-level race conditions 🙃
-      unless comment.sam_processed_at.after? threshold
+      unless comment.sam_processed_at.before? threshold
         raise SafeJobRetryError,
               "#{Sam::ReceiptVerifier::TIMEOUT_IN_MINUTES} minutes have not yet passed"
       end
