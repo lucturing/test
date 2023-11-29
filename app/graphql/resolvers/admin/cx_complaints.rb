@@ -5,11 +5,18 @@ module Resolvers
       argument :search, String, required: false
       argument :page, Integer, required: false
       argument :ids, [ID], required: false
+      argument :complaint_origin, String, required: false
       argument :filter, Types::Enum::CxComplaintFilterType, required: false
 
       type Types::AdminCxComplaintPaginationType, null: true
 
-      def resolve(search: nil, page: 1, ids: nil, filter: 'all')
+      def resolve(
+        search: nil,
+        page: 1,
+        ids: nil,
+        complaint_origin: nil,
+        filter: 'all'
+      )
         unless current_admin
           return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
         end
@@ -35,6 +42,10 @@ module Resolvers
         end
 
         complaints = ::CxComplaint.all
+
+        if complaint_origin.present?
+          complaints = ::CxComplaint.where(complaint_origin: complaint_origin)
+        end
 
         complaints =
           if filter == 'resolved'
