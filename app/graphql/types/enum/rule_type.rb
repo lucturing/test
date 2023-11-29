@@ -4,9 +4,7 @@ module Types
       graphql_name 'RuleType'
       description 'Type of transaction rule'
 
-      value 'category'
-      value 'spend_from_bill'
-      value 'spend_from_goal'
+      ::Rule::RULE_TYPES.each { |rule_type| value rule_type }
     end
   end
 end
