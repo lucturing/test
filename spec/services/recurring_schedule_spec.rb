@@ -106,6 +106,26 @@ RSpec.describe RecurringSchedule do
       end
     end
 
+    context 'semi_monthly' do
+      it 'returns the expected date' do
+        Timecop.freeze(Date.parse('2023-11-01')) do
+          expect(
+            RecurringSchedule.new(
+              obj:
+                OpenStruct.new(
+                  frequency: 'semi_monthly',
+                  day_one: 31,
+                  day_two: 15,
+                  starts_on: Date.parse('2023-11-15')
+                ),
+              exclude_today: false,
+              use_prior_business_day: true
+            ).date_one
+          ).to eq Date.parse('2023-11-30')
+        end
+      end
+    end
+
     %w[
       semi_monthly
       monthly
