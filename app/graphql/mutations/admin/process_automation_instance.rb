@@ -51,7 +51,8 @@ module Mutations
 
         processor =
           AutomationInstances::Processor.new(
-            automation_instance: automation_instance
+            automation_instance: automation_instance,
+            idempotency_key: "#{current_admin.id}-#{SecureRandom.hex}"
           )
         processor.process
 
