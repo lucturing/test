@@ -49,7 +49,9 @@ module Automations
             editor: creator,
             replacement_automation: automation
           ).process
-          automation.update(source: old_automation.source)
+          unless source.is_a?(AutomationDisbursement)
+            automation.update(source: old_automation.source)
+          end
         else
           ErrorLog.create(
             message: 'Could not find automation to replace',

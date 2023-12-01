@@ -348,6 +348,7 @@ RSpec.describe AutomationRules::Creator do
       let!(:child_automation) do
         create(
           :automation,
+          :with_rules,
           account: other_account,
           source: original_disbursement
         )
@@ -368,9 +369,34 @@ RSpec.describe AutomationRules::Creator do
         )
       end
 
-      it 'updates child automations to point to the replacement' do
+      it 'updates child automation to point to the replacement' do
         expect { subject.process }.to change { child_automation.reload.source }
           .from(original_disbursement)
+      end
+
+      context 'if schedule is changing' do
+        let(:old_automation) do
+          create(
+            :automation,
+            :with_rules,
+            account: account,
+            frequency: 'weekly',
+            day_one: 1
+          )
+        end
+
+        it 'updates the schedule of the child automation' do
+          expect { subject.process }.to change {
+              child_automation.reload.deleted_at
+            }
+            .from(nil)
+            .to(Time)
+          expect(automation.child_automations.reload.first).to have_attributes(
+            frequency: automation.frequency,
+            account: other_account,
+            day_one: automation.day_one
+          )
+        end
       end
     end
   end

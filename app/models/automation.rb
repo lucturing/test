@@ -162,7 +162,8 @@ class Automation < ApplicationRecord
   end
 
   def schedule_editable?
-    runs_on_business_days_only?
+    runs_on_business_days_only? ||
+      !source_type.in?([RecurringTransfer.name, AutomationDisbursement.name])
   end
 
   def runs_on_business_days_only?

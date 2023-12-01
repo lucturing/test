@@ -96,9 +96,41 @@ module AutomationRules
             editor: editor
           ).process
         else
-          # TODO ENG-5518: Handle schedule update; will likely need to use Automation Creator
-          # rather than just updating source
-          child_automation.update(source: replacement_source)
+          if old_automation.values_at(:frequency, :day_one, :day_two) !=
+               automation.values_at(:frequency, :day_one, :day_two)
+            creator =
+              Automations::Creator.new(
+                data: {
+                  name: child_automation.name,
+                  active: child_automation.activated_at?,
+                  amount_in_cents: child_automation.amount_in_cents,
+                  disbursement_strategy: child_automation.disbursement_strategy,
+                  frequency: automation.frequency,
+                  starts_on: automation.starts_on,
+                  day_one: automation.day_one,
+                  day_two: automation.day_two,
+                  owner_id: child_automation.owner_id,
+                  account_id: child_automation.account_id,
+                  source_type: replacement_source.class.name,
+                  source_id: replacement_source.id,
+                  automation_id_to_replace: child_automation.id
+                },
+                creator: child_automation.creator
+              )
+            creator.process
+            rule_creator =
+              AutomationRules::Creator.new(
+                automation: creator.automation,
+                disbursements:
+                  child_automation.automation_rules.first.disbursements,
+                creator: child_automation.creator,
+                automation_id_to_replace: child_automation.id
+              )
+            rule_creator.process
+          else
+            # If schedule is not changing, just update the source
+            child_automation.update(source: replacement_source)
+          end
         end
       end
     end
