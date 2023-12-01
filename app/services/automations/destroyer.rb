@@ -13,11 +13,7 @@ module Automations
       return true if automation.deleted?
       archive_rules
       archive_automation
-      if replacement_automation.present?
-        # TODO: Update child automations of this automation to point to the replacement
-      else
-        archive_dependent_automations
-      end
+      archive_dependent_automations if replacement_automation.blank?
       automation.recurring_item_stream&.unarchive!
       automation.recurring_item_stream&.unpromote!
       automation.automation_instances.upcoming.map(&:run_predictions)

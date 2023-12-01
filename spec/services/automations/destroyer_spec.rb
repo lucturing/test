@@ -43,8 +43,7 @@ RSpec.describe Automations::Destroyer do
 
     context 'for an automation with child automation(s)' do
       let!(:rule) { create(:automation_rule, automation: automation) }
-
-      let(:other_account) { create(:account) }
+      let!(:other_account) { create(:account) }
       let!(:original_disbursement) do
         create(
           :automation_disbursement,
@@ -54,7 +53,11 @@ RSpec.describe Automations::Destroyer do
         )
       end
       let!(:child_automation) do
-        create(:automation, source: original_disbursement)
+        create(
+          :automation,
+          account: other_account,
+          source: original_disbursement
+        )
       end
 
       it 'archives child automations' do
@@ -77,6 +80,14 @@ RSpec.describe Automations::Destroyer do
             :with_rules,
             recurring_item_stream: stream,
             account: account
+          )
+        end
+        let!(:replacement_disbursement) do
+          create(
+            :automation_disbursement,
+            source: replacement_automation.automation_rules.first,
+            amount_in_cents: 100,
+            target: other_account
           )
         end
 
