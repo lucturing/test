@@ -11,7 +11,12 @@ RSpec.describe Automations::Destroyer do
     )
   end
   let(:automation) do
-    create(:automation, recurring_item_stream: stream, account: account)
+    create(
+      :automation,
+      :active,
+      recurring_item_stream: stream,
+      account: account
+    )
   end
   let(:user) { automation.creator }
 
@@ -55,6 +60,7 @@ RSpec.describe Automations::Destroyer do
       let!(:child_automation) do
         create(
           :automation,
+          :active,
           account: other_account,
           source: original_disbursement
         )

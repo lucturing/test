@@ -96,7 +96,7 @@ class Automation < ApplicationRecord
   end
 
   def child_automations
-    ::Automation.where(source: automation_rule_disbursements)
+    ::Automation.not_deleted.active.where(source: automation_rule_disbursements)
   end
 
   def active?
