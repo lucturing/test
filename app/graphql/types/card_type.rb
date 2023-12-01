@@ -55,6 +55,10 @@ module Types
           [Types::RuleType],
           null: true,
           description: 'Rules setup for this card'
+    def rules
+      @object.rules.active
+    end
+
     field :utilization,
           Types::CardUtilizationType,
           null: true,
