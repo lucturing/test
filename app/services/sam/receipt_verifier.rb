@@ -49,7 +49,7 @@ module Sam
           user_id: comment.creator_id,
           sam_processed_at: comment.sam_processed_at
         },
-        escalation: ErrorLog::SRE_ESCALATION
+        escalation: 'none'
       )
 
       # Only send the autoresponder once per comment max
