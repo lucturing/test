@@ -18,8 +18,11 @@ RSpec.describe Rules::CardCreator do
       expect { described_class.new }.to raise_error ArgumentError
       expect { subject }.to_not raise_error
     end
+  end
 
+  describe '#build' do
     it 'builds the rule' do
+      subject.build
       expect(subject.rule).to be_a Rule
       expect(subject.rule.account_ids).to eq [account.id.to_s]
       expect(subject.rule.name_criteria).to eq card.name

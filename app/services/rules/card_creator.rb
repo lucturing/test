@@ -7,7 +7,6 @@ module Rules
       @card = card
       @category = category
       @errors = []
-      build
     end
 
     def build
@@ -35,8 +34,17 @@ module Rules
     end
 
     def create
+      return false unless card.present? && user.present? && category.present?
       validate
       return false if errors.present?
+
+      build
+
+      if existing_rule_to_archive.select do |r|
+           r.effect['category_id'] == category.id
+         end.any?
+        return true
+      end
 
       existing_rule_to_archive.map { |r| r.update(deleted_at: Time.current) }
       rule.save
