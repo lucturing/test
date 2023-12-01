@@ -166,11 +166,14 @@ module Mutations
       card.update(name: name) if name.present?
 
       if cards_plus_enabled && category_id.present?
-        Rules::CardCreator.new(
-          card: card,
-          user: current_user,
-          category: card.account.team.categories.find_by(id: category_id)
-        ).create
+        category = card.account.team.categories.find_by(id: category_id)
+        if category.present?
+          Rules::CardCreator.new(
+            card: card,
+            user: current_user,
+            category: category
+          ).create
+        end
       end
 
       # Limit Handling
