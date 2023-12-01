@@ -109,6 +109,8 @@ module Automations
           activated_at: data.active ? Time.current : nil,
           source: source,
           recurring_item_stream: recurring_item_stream,
+          disbursement_strategy:
+            data.disbursement_strategy || old_automation&.disbursement_strategy,
           name: data.name,
           amount_in_cents: data.amount_in_cents,
           frequency: data.frequency,
