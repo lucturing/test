@@ -4,6 +4,7 @@ module Mutations
       description 'Edit an existing cx complaint'
 
       argument :id, ID, required: true
+      argument :complaint_origin, String, required: false
       argument :description, String, required: false
       argument :resolution, String, required: false
       argument :status, String, required: false
@@ -15,14 +16,19 @@ module Mutations
       argument :undisputed_transaction_ids, [String], required: false
       argument :reported_to_regulatory_authority, Boolean, required: false
       argument :escalate_to_piermont, Boolean, required: false
+      argument :escalated_to_piermont_at,
+               GraphQL::Types::ISO8601DateTime,
+               required: false
       argument :date_of_resolution, GraphQL::Types::ISO8601Date, required: false
       argument :received_by, String, required: false
+      argument :reported_by, String, required: false
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
         id:,
+        complaint_origin: nil,
         description: nil,
         resolution: nil,
         status: nil,
@@ -34,8 +40,10 @@ module Mutations
         undisputed_transaction_ids: nil,
         reported_to_regulatory_authority: false,
         escalate_to_piermont: false,
+        escalated_to_piermont_at: nil,
         date_of_resolution: nil,
-        received_by: nil
+        received_by: nil,
+        reported_by: nil
       )
         unless current_admin
           return(
@@ -59,6 +67,8 @@ module Mutations
 
         to_update = {}
 
+        to_update[:complaint_origin] = complaint_origin if complaint_origin
+          .present?
         to_update[:description] = description if description.present?
         to_update[:resolution] = resolution if resolution.present?
         to_update[:status] = status if status.present?
@@ -82,9 +92,12 @@ module Mutations
           reported_to_regulatory_authority
         to_update[:escalate_to_piermont] =
           escalate_to_piermont if escalate_to_piermont.present?
+        to_update[:escalated_to_piermont_at] =
+          escalated_to_piermont_at if escalated_to_piermont_at.present?
         to_update[:date_of_resolution] =
           date_of_resolution if date_of_resolution.present?
         to_update[:received_by] = received_by if received_by.present?
+        to_update[:reported_by] = reported_by if reported_by.present?
 
         complaint.update(to_update) if to_update.keys.size > 0
 
