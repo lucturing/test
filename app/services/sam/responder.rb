@@ -34,6 +34,10 @@ module Sam
 
       if data.llm_response&.downcase == 'human'
         respond_with_default
+        comment.update(
+          sam_responded: true,
+          receipt_verification_run_at: Time.current
+        )
         conversation.update(sam_disabled_at: Time.current)
         ExternalApiLog.create(
           code: 'sam-feedback',
