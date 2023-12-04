@@ -989,6 +989,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_29_154243) do
     t.datetime "user_rated_at"
     t.integer "external_api_log_id"
     t.integer "cx_rating"
+    t.datetime "receipt_verification_run_at"
+    t.boolean "sam_responded", default: false, null: false
     t.index ["asset_id"], name: "index_comments_on_asset_id"
     t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
