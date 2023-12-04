@@ -2,30 +2,32 @@
 #
 # Table name: comments
 #
-#  id                  :bigint           not null, primary key
-#  asset_deleted_at    :datetime
-#  asset_key           :string
-#  asset_type          :string
-#  body                :string           not null
-#  comment_type        :string
-#  creator_type        :string           not null
-#  cx_rating           :integer
-#  deleted_at          :datetime
-#  flagged_for_sam     :boolean          default(FALSE), not null
-#  format              :string           default("text"), not null
-#  link_target         :string
-#  sam_processed_at    :datetime
-#  stripped_body       :string
-#  user_rated_at       :datetime
-#  user_rating         :integer
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  asset_deleted_by_id :integer
-#  asset_id            :integer
-#  conversation_id     :integer
-#  creator_id          :integer          not null
-#  deleted_by_id       :datetime
-#  external_api_log_id :integer
+#  id                          :bigint           not null, primary key
+#  asset_deleted_at            :datetime
+#  asset_key                   :string
+#  asset_type                  :string
+#  body                        :string           not null
+#  comment_type                :string
+#  creator_type                :string           not null
+#  cx_rating                   :integer
+#  deleted_at                  :datetime
+#  flagged_for_sam             :boolean          default(FALSE), not null
+#  format                      :string           default("text"), not null
+#  link_target                 :string
+#  receipt_verification_run_at :datetime
+#  sam_processed_at            :datetime
+#  sam_responded               :boolean          default(FALSE), not null
+#  stripped_body               :string
+#  user_rated_at               :datetime
+#  user_rating                 :integer
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  asset_deleted_by_id         :integer
+#  asset_id                    :integer
+#  conversation_id             :integer
+#  creator_id                  :integer          not null
+#  deleted_by_id               :datetime
+#  external_api_log_id         :integer
 #
 # Indexes
 #
@@ -54,6 +56,8 @@ class Comment < ApplicationRecord
          upload_failed: 'upload_failed',
          deleted: 'deleted'
        }
+
+  scope :from_sam, -> { where(comment_type: %w[sam-no-feedback sam]) }
 
   after_commit :instrument_create, on: :create
   after_commit :instrument_update, on: :update
