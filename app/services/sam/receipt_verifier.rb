@@ -10,7 +10,10 @@ module Sam
 
     def process
       return true if comment.sam_responded?
-      return true if conversation.sam_disabled_at?
+      if conversation.sam_disabled_at? || conversation.closed? ||
+           conversation.resolved_at?
+        return true
+      end
       return false unless comment.flagged_for_sam? && comment.sam_processed_at?
       unless comment.sam_processed_at < TIMEOUT_IN_MINUTES.minutes.ago
         return false
