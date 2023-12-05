@@ -98,6 +98,31 @@ module AutomationRules
         else
           if old_automation.values_at(:frequency, :day_one, :day_two) !=
                automation.values_at(:frequency, :day_one, :day_two)
+            SystemLog.create(
+              event: 'child_automation_replaced',
+              message:
+                'Replacing child automation due to parent automation schedule change',
+              source: child_automation,
+              data: {
+                original_source_id: original_source.id,
+                original_source_type: original_source.class.name,
+                original_automation_id: old_automation.id,
+                original_schedule: {
+                  frequency: old_automation.frequency,
+                  day_one: old_automation.day_one,
+                  day_two: old_automation.day_two
+                },
+                replacement_source_id: replacement_source.id,
+                replacement_source_type: replacement_source.class.name,
+                replacement_automation_id: automation.id,
+                replacement_schedule: {
+                  frequency: automation.frequency,
+                  day_one: automation.day_one,
+                  day_two: automation.day_two
+                },
+                child_automation_id: child_automation.id
+              }
+            )
             creator =
               Automations::Creator.new(
                 data: {
@@ -129,6 +154,21 @@ module AutomationRules
             rule_creator.process
           else
             # If schedule is not changing, just update the source
+            SystemLog.create(
+              event: 'child_automation_source_updated',
+              message:
+                'Updated source for child automation on parent automation replacement',
+              source: child_automation,
+              data: {
+                original_source_id: original_source.id,
+                original_source_type: original_source.class.name,
+                replacement_source_id: replacement_source.id,
+                replacement_source_type: replacement_source.class.name,
+                original_automation_id: old_automation.id,
+                replacement_automation_id: automation.id,
+                child_automation_id: child_automation.id
+              }
+            )
             child_automation.update(source: replacement_source)
           end
         end
