@@ -55,7 +55,12 @@ RSpec.describe SubscriptionInvoices::DunningProcessor do
         expect(invoice.billing_canceled_at).to be_present
         expect(invoice.status).to eq 'dead'
         expect(
-          account.reload.team.enabled_features.includes?('cards_plus')
+          account
+            .reload
+            .team
+            .enabled_features
+            .map(&:name)
+            .include?('cards_plus')
         ).to eq false
       end
     end
