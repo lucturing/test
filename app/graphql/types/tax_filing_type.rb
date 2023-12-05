@@ -12,7 +12,10 @@ module Types
     end
 
     # Parent filing
-    field :parent_id, ID, null: true, description: 'The ID of the parent tax filing'
+    field :parent_id,
+          ID,
+          null: true,
+          description: 'The ID of the parent tax filing'
     field :parent,
           Types::TaxFilingType,
           null: true,
@@ -69,9 +72,21 @@ module Types
     field :filing_cancelled_at, GraphQL::Types::ISO8601DateTime, null: true
 
     # CMS Content
-    field :overview_ad_title, String, null: true, description: 'The title of the ad'
-    field :overview_ad_cta_text, String, null: true, description: 'The secondary CTA language on the ad'
-    field :overview_ad_bg_color: String, null: true, description: 'The background color of the ad'
-    field :overview_ad_cta_location: String, null: true, description: 'The routing location of the ad'
+    field :overview_ad_title,
+          String,
+          null: true,
+          description: 'The title of the ad'
+    field :overview_ad_cta_text,
+          String,
+          null: true,
+          description: 'The secondary CTA language on the ad'
+    field :overview_ad_bg_color,
+          String,
+          null: true,
+          description: 'The background color of the ad'
+    field :overview_ad_cta_location,
+          String,
+          null: true,
+          description: 'The routing location of the ad'
   end
 end
