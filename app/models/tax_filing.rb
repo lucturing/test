@@ -45,7 +45,7 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class TaxFiling < ApplicationRecord
-  JOINT_FILING_KEY = 'MARRIED_FILING_JOINTLY'
+  JOINT_FILING_KEY = 'MFJ'
   FILED_AND_ACCEPTED_KEY = 'ACCEPTED'
   APRIL_STATUSES = %w[
     NOT_STARTED
@@ -57,13 +57,7 @@ class TaxFiling < ApplicationRecord
     CANCELLED
   ].freeze
 
-  FILING_TYPES = %w[
-    SINGLE,
-    MARRIED_FILING_JOINTLY,
-    MARRIED_FILING_SEPARATELY,
-    HEAD_OF_HOUSEHOLD,
-    QUALIFYING_WIDOWER
-  ].freeze
+  FILING_TYPES = %w[SINGLE, MFJ, MFS, HOH, QW].freeze
 
   belongs_to :user
   belongs_to :parent, optional: true, class_name: 'TaxFiling'
