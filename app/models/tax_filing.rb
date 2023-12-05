@@ -54,6 +54,7 @@ class TaxFiling < ApplicationRecord
     ACCEPTED
     REJECTED
     CANCELLED_BY_USER
+    CANCELLED
   ].freeze
 
   FILING_TYPES = %w[
@@ -148,5 +149,67 @@ class TaxFiling < ApplicationRecord
       channel: "private-tax-filings-#{user_id}",
       message: 'filing updated'
     )
+  end
+
+  def overview_ad_title
+    if status == 'NOT_STARTED'
+      'File your taxes 100% free. Maximum refund guaranteed.'
+    elsif status == 'QUESTIONNAIRE_IN_PROGRESS'
+      "You've started filing your taxes for free. Keep going!"
+    elsif status == 'FILED'
+      "Congrats, you've filed your taxes! They're currently under review."
+    elsif status == 'ACCEPTED'
+      "Woohoo, your taxes have been accepted by the IRS. You're all set!"
+    elsif status == 'REJECTED'
+      "We had a problem filing your federal and/or state taxes. Let's fix that."
+    elsif status == 'CANCELLED_BY_USER'
+      "You've started filing your taxes for free. Keep going!"
+    elsif status == 'CANCELED'
+      'Unfortunately, Zeta Taxes are not available to you at this time.'
+    else
+      'File your taxes 100% free. Maximum refund guaranteed.'
+    end
+  end
+
+  def overview_ad_cta_text
+    if status == 'NOT_STARTED'
+      'Learn more'
+    elsif status == 'QUESTIONNAIRE_IN_PROGRESS'
+      'Tap to finish'
+    elsif status == 'FILED'
+      'See details'
+    elsif status == 'ACCEPTED'
+      'See details'
+    elsif status == 'REJECTED'
+      'See details'
+    elsif status == 'CANCELLED_BY_USER'
+      'Tap to finish'
+    else
+      ''
+    end
+  end
+
+  def overview_ad_bg_color
+    '#F1E08A'
+  end
+
+  def overview_ad_cta_location
+    if status == 'NOT_STARTED'
+      'fte'
+    elsif status == 'QUESTIONNAIRE_IN_PROGRESS'
+      'details'
+    elsif status == 'FILED'
+      'details'
+    elsif status == 'ACCEPTED'
+      'summary'
+    elsif status == 'REJECTED'
+      'summary'
+    elsif status == 'CANCELLED_BY_USER'
+      'details'
+    elsif status == 'CANCELED'
+      'none'
+    else
+      'details'
+    end
   end
 end
