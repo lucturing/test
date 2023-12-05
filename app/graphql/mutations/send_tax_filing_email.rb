@@ -6,7 +6,7 @@ module Mutations
 
     def resolve
       TaxesMailer.secure_link(user: current_user).deliver
-      return true
+      return OpenStruct.new(ok: true)
     end
   end
 end
