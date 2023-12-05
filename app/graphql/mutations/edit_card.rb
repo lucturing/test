@@ -43,6 +43,11 @@ module Mutations
              required: false,
              description:
                'The user-provided monthly amount limit to apply to the card'
+    argument :category_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the category this card should assign transactions to'
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -57,7 +62,8 @@ module Mutations
       limit_amount_in_cents: nil,
       monthly_limit_amount_in_cents: nil,
       reset_daily_limit: false,
-      reset_monthly_limit: false
+      reset_monthly_limit: false,
+      category_id: nil
     )
       unless current_user
         return(
@@ -158,6 +164,17 @@ module Mutations
       end
 
       card.update(name: name) if name.present?
+
+      if cards_plus_enabled && category_id.present?
+        category = card.account.team.categories.find_by(id: category_id)
+        if category.present?
+          Rules::CardCreator.new(
+            card: card,
+            user: current_user,
+            category: category
+          ).create
+        end
+      end
 
       # Limit Handling
       if cards_plus_enabled && limit_amount_in_cents

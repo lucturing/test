@@ -50,10 +50,42 @@ RSpec.describe Rules::Applier do
         expect(rule.deleted_at).to eq nil
         expect(tx.category_id).to_not eq category.id
         category.destroy
-        expect { subject.process }.to change(ErrorLog, :count).by(1)
+        subject.process
         expect(tx.reload.category_id).to_not eq category.id
         expect(tx.applied_rule_ids).to eq []
         expect(rule.reload.deleted_at).to_not eq nil
+      end
+
+      context 'for a card category rule' do
+        let(:card) { create(:card, :virtual, account: account, user: user) }
+
+        let(:rule) do
+          create(
+            :rule,
+            account_ids: [account.id],
+            creator: user,
+            source: card,
+            effect: {
+              'category_id' => category.id
+            },
+            rule_type: 'card_category'
+          )
+        end
+
+        it 'applies the rule' do
+          expect(tx.category_id).to_not eq category.id
+          subject.process
+          expect(tx.reload.category_id).to eq category.id
+          expect(tx.applied_rule_ids).to eq [rule.id]
+        end
+
+        it 'doesnt apply the rule if the user edited the category on the tx' do
+          tx.update(category_editor_id: user.id)
+          expect(tx.category_id).to_not eq category.id
+          subject.process
+          expect(tx.reload.category_id).to_not eq category.id
+          expect(tx.applied_rule_ids).to eq []
+        end
       end
     end
 

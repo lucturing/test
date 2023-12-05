@@ -58,6 +58,7 @@ FactoryBot.define do
     sequence :tp_id
     bank_client { 'fbo' }
     expiration { 1.year.from_now.strftime('%m%y') }
+    name { 'Test Card' }
 
     after(:build) { |c| c.user ||= c.account.users.first }
 
