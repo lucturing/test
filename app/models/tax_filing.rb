@@ -101,9 +101,11 @@ class TaxFiling < ApplicationRecord
       !billed_at && !locked?
   end
 
+  # not billing anymore.
   def handle_billing
-    return false if billed_at.present?
-    April::Biller.new(tax_filing: self).process
+    return true
+    # return false if billed_at.present?
+    # April::Biller.new(tax_filing: self).process
   end
 
   def locked?
