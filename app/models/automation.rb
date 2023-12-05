@@ -97,7 +97,7 @@ class Automation < ApplicationRecord
   end
 
   def set_default_disbursement_strategy
-    return if default_disbursement_strategy.present?
+    return if disbursement_strategy.present?
     assign_attributes(disbursement_strategy: USER_DEFINED)
   end
 
