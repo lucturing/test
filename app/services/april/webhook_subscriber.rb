@@ -15,7 +15,7 @@ module April
     ]
 
     def enroll
-      ALL_EVENTS.map { |evt| enroll_one(event) }
+      ALL_EVENTS.map { |evt| enroll_one(evt) }
     end
 
     def enroll_one(event)
