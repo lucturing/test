@@ -46,6 +46,7 @@ class Rule < ApplicationRecord
             presence: true
   validates :rule_type, presence: true, inclusion: RULE_TYPES
   validate :effect_is_valid
+  after_save :instrument_update, if: :for_card?
 
   scope :active, -> { where(deleted_at: nil) }
   scope :not_card, -> { where.not(source_type: Card.name) }
@@ -61,6 +62,14 @@ class Rule < ApplicationRecord
     def for_card(card)
       where(source: card)
     end
+  end
+
+  def for_card?
+    source_type == Card.name
+  end
+
+  def instrument_update
+    accounts.map(&:trigger_client_update)
   end
 
   def effect_is_valid
