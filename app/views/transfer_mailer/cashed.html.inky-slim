@@ -1,18 +1,14 @@
 container
-  
-
   row
     columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/check.png', title: 'Your check was cashed' }
       p
-        | Hi #{@user.first_name},
+        ' #{@user.first_name}, your payment to #{paysomeone_recipient(@transfer)} was cashed on #{@transfer.cleared_at&.strftime('%b %d, %Y')}. Click below for more information. 
         br
         br
-        | Your payment to #{paysomeone_recipient(@transfer)} was cashed on 
-        | #{@transfer.cleared_at&.strftime('%b %d, %Y')}. 
-        | Click below for more information. 
-        | If you have any questions or need assistance, send us a message.
+        ' If you have any questions or need assistance, send us a message.
       spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Payment"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View payment"}
       spacer{size="16"}
       
       p
