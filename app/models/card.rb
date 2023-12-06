@@ -93,6 +93,7 @@ class Card < ApplicationRecord
   has_many :limit_restrictions, as: :limited_object
   has_many :trans
   has_many :digital_wallet_tokens
+  has_many :rules, as: :source
   has_one :card_issue_record
 
   delegate :vault_client, to: :account
@@ -110,6 +111,7 @@ class Card < ApplicationRecord
   after_create :generate_limit_restriction
   after_save :instrument_account_update
   after_save :sync_limit_restrictions, if: :saved_change_to_status?
+  after_save :update_rules, if: :saved_change_to_status?
 
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
 
@@ -128,6 +130,7 @@ class Card < ApplicationRecord
 
   after_commit :instrument_update
   after_create :activate, if: :virtual?
+  after_save :update_name_on_rules, if: :saved_change_to_name?
 
   delegate :is_vip?, :bank, :risk_score, to: :account
   attr_accessor :skip_auto_activate
@@ -315,5 +318,19 @@ class Card < ApplicationRecord
     unless updated_initial_limit_at
       update(updated_initial_limit_at: Time.current)
     end
+  end
+
+  def update_name_on_rules
+    rules.map do |r|
+      r.update(
+        name_criteria:
+          Rules::CardCreator.new(card: self, user: nil, category: nil)
+            .usable_name
+      )
+    end
+  end
+
+  def update_rules
+    rules.map(&:archive) if status == TERMINATED
   end
 end

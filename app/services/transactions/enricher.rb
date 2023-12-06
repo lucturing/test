@@ -47,7 +47,33 @@ module Transactions
       rules = account.rules.active.order(:updated_at)
       transactions.map do |tx|
         next if tx.chargeback_type.present?
-        rules.map do |rule|
+
+        if tx.card.present?
+          card_rules = rules.for_card(tx.card)
+          if card_rules.present?
+            card_rules.map do |rule|
+              Rules::Applier.new(tx: tx, rule: rule).process
+            end
+
+            # find any non-card rules that wouldve applied
+            non_card_applicable_rules =
+              rules.not_card.select do |r|
+                Rules::Matcher.new(tx: tx, rule: r).matches?
+              end
+            if non_card_applicable_rules.present?
+              ActivityEvent.create(
+                user: tx.card.user,
+                event: Activity::Transactions::ConflictingCardRule::EVENT,
+                meta: {
+                  async: true,
+                  id: tx.id
+                }
+              )
+            end
+            next # dont process other rules if card rule exists.
+          end
+        end
+        rules.not_card.map do |rule|
           if Rules::Matcher.new(tx: tx, rule: rule).matches?
             Rules::Applier.new(tx: tx, rule: rule).process
           end

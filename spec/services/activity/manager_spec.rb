@@ -143,6 +143,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::CheckDeposits::Submitted
     end
 
+    it 'has the correct processor for conflicting_card_rule' do
+      expect(
+        Activity::Manager::PROCESSORS[:conflicting_card_rule]
+      ).to eq Activity::Transactions::ConflictingCardRule
+    end
+
     it 'has the correct processor for counterparty_unlinked' do
       expect(
         Activity::Manager::PROCESSORS[:counterparty_unlinked]

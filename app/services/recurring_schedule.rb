@@ -68,7 +68,11 @@ class RecurringSchedule
       if d.month == 2 && day_one > 28
         d += 1.day while d.day != 28
       else
-        d += 1.day while d.day != day_one
+        if day_one.in?([30, 31])
+          d = d.end_of_month
+        else
+          d += 1.day while d.day != day_one
+        end
       end
     else
       return nil unless month_one && day_one

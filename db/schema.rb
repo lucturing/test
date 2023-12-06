@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_11_27_145944) do
+ActiveRecord::Schema[7.0].define(version: 2023_11_29_154243) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -989,6 +989,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_27_145944) do
     t.datetime "user_rated_at"
     t.integer "external_api_log_id"
     t.integer "cx_rating"
+    t.datetime "receipt_verification_run_at"
+    t.boolean "sam_responded", default: false, null: false
     t.index ["asset_id"], name: "index_comments_on_asset_id"
     t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
@@ -1200,6 +1202,10 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_27_145944) do
     t.boolean "escalate_to_piermont", default: false
     t.date "date_of_resolution"
     t.string "received_by"
+    t.string "reported_by"
+    t.string "complaint_origin", default: "customer", null: false
+    t.datetime "escalated_to_piermont_at"
+    t.index ["complaint_origin"], name: "index_cx_complaints_on_complaint_origin"
   end
 
   create_table "cx_emails", force: :cascade do |t|

@@ -3,48 +3,56 @@ module Mutations
     class CreateCxComplaint < BaseMutation
       description 'Create a cx complaint'
 
-      argument :cx_lead, String, required: false
       argument :conversation_id, ID, required: false
+      argument :complaint_origin, String, required: false
+      argument :cx_lead, String, required: false
       argument :date_of_complaint,
                GraphQL::Types::ISO8601Date,
                required: true,
                description: 'The date of which the user reported the complaint'
+      argument :date_of_resolution, GraphQL::Types::ISO8601Date, required: false
       argument :description, String, required: true
-      argument :resolution, String, required: false
-      argument :requester_id, ID, required: true
-      argument :status, String, required: true
-      argument :tag, String, required: true
-      argument :sub_tag, String, required: false
-      argument :user_ids, [ID], required: true
+      argument :escalate_to_piermont, Boolean, required: false
+      argument :escalated_to_piermont_at,
+               GraphQL::Types::ISO8601DateTime,
+               required: false
       argument :raised_to_compliance, Boolean, required: false
+      argument :received_by, String, required: false
+      argument :reported_by, String, required: false
+      argument :reported_to_regulatory_authority, Boolean, required: false
+      argument :requester_id, ID, required: true
+      argument :resolution, String, required: false
+      argument :status, String, required: true
+      argument :sub_tag, String, required: false
+      argument :tag, String, required: true
       argument :transaction_ids, [String], required: false
       argument :undisputed_transaction_ids, [String], required: false
-      argument :reported_to_regulatory_authority, Boolean, required: false
-      argument :escalate_to_piermont, Boolean, required: false
-      argument :date_of_resolution, GraphQL::Types::ISO8601Date, required: false
-      argument :received_by, String, required: false
+      argument :user_ids, [ID], required: true
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
-        user_ids:,
         conversation_id: nil,
+        complaint_origin: nil,
+        cx_lead: nil,
         date_of_complaint:,
+        date_of_resolution: nil,
         description:,
+        escalate_to_piermont: false,
+        escalated_to_piermont_at: nil,
+        raised_to_compliance: false,
+        received_by: nil,
+        reported_by: nil,
+        reported_to_regulatory_authority: false,
         requester_id:,
         resolution: nil,
-        raised_to_compliance: false,
-        tag:,
-        sub_tag: nil,
         status:,
-        cx_lead: nil,
+        sub_tag: nil,
+        tag:,
         transaction_ids: nil,
         undisputed_transaction_ids: nil,
-        reported_to_regulatory_authority: false,
-        escalate_to_piermont: false,
-        date_of_resolution: nil,
-        received_by: nil
+        user_ids:
       )
         unless current_admin
           return(
@@ -80,23 +88,26 @@ module Mutations
 
         complaint =
           CxComplaint.create(
-            creator: current_admin,
             conversation_id: conversation_id,
-            date_of_complaint: date_of_complaint,
-            description: description,
-            resolution: resolution,
-            requester_id: requester_id,
-            raised_to_compliance: raised_to_compliance,
-            tag: tag,
-            sub_tag: sub_tag,
-            status: status,
+            complaint_origin: complaint_origin,
+            creator: current_admin,
             cx_lead: cx_lead,
-            undisputed_trans: Tran.where(id: undisputed_transaction_ids),
-            trans: Tran.where(id: transaction_ids),
-            reported_to_regulatory_authority: reported_to_regulatory_authority,
-            escalate_to_piermont: escalate_to_piermont,
+            date_of_complaint: date_of_complaint,
             date_of_resolution: date_of_resolution,
-            received_by: received_by
+            description: description,
+            escalate_to_piermont: escalate_to_piermont,
+            escalated_to_piermont_at: escalated_to_piermont_at,
+            raised_to_compliance: raised_to_compliance,
+            received_by: received_by,
+            reported_by: reported_by,
+            reported_to_regulatory_authority: reported_to_regulatory_authority,
+            requester_id: requester_id,
+            resolution: resolution,
+            status: status,
+            sub_tag: sub_tag,
+            tag: tag,
+            trans: Tran.where(id: transaction_ids),
+            undisputed_trans: Tran.where(id: undisputed_transaction_ids)
           )
 
         unless complaint

@@ -31,6 +31,14 @@ module Users
       elsif search_criteria.include?('account ')
         account = Account.find_by(id: search_criteria.split(' ').last)
         users = account&.users || User.none
+      elsif search_criteria.include?('account_num ')
+        num = search_criteria.split(' ').last
+        account =
+          Account
+            .where(mask: num.last(4))
+            .select { |a| a.account_number.to_s == num }
+            .first
+        users = account&.users || User.none
       else
         search_param = "%#{search_criteria}%"
         users =

@@ -35,7 +35,7 @@ RSpec.describe SubscriptionInvoices::DunningProcessor do
       end
     end
 
-    context 'when the grace period has lapsed', :focus do
+    context 'when the grace period has lapsed' do
       before { invoice.update(date_of_billing: 15.days.ago) }
 
       it 'handles the termination of the subscription' do
@@ -55,13 +55,8 @@ RSpec.describe SubscriptionInvoices::DunningProcessor do
         expect(invoice.billing_canceled_at).to be_present
         expect(invoice.status).to eq 'dead'
         expect(
-          account
-            .reload
-            .team
-            .enabled_features
-            .map(&:name)
-            .include?('cards_plus')
-        ).to eq false
+          account.reload.team.enabled_features.pluck(:name)
+        ).to_not include TeamFeature::CARDS_PLUS
       end
     end
   end

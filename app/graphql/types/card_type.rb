@@ -51,6 +51,14 @@ module Types
     field :tp_id, String, null: true
     field :user, Types::UserType, null: true
     field :replacement_requested_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :rules,
+          [Types::RuleType],
+          null: true,
+          description: 'Rules setup for this card'
+    def rules
+      @object.rules.active
+    end
+
     field :utilization,
           Types::CardUtilizationType,
           null: true,

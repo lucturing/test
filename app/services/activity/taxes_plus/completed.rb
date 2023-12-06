@@ -8,7 +8,7 @@ module Activity
       def process
         title = '📠 Tax return success!'
         body =
-          'Your return has been accepted by the IRS and your account has been charged. Tap for details.'
+          'Congrats! Your return has been accepted by the IRS. Tap for details.'
 
         PushNotifications::Creator.new(
           user: user,

@@ -11,7 +11,7 @@ module Rules
 
     def process
       case rule.rule_type
-      when 'category'
+      when 'category', 'card_category'
         apply_category
       when 'spend_from_bill', 'spend_from_goal', 'spend_from_subaccount'
         apply_spend_from
@@ -36,12 +36,6 @@ module Rules
               return false
             end
           else
-            ErrorLog.create(
-              location: "#{self.class.name}#apply_category",
-              data: effect,
-              message: 'Category no longer exists',
-              source: rule
-            )
             rule.update(deleted_at: Time.current)
           end
         end

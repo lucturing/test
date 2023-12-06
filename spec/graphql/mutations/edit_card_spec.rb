@@ -36,7 +36,7 @@ describe Mutations::EditCard do
 
     context 'with an authenticated user' do
       it 'updates the name' do
-        expect(card.name).to eq nil
+        expect(card.name).to eq 'Test Card'
         subject.resolve(id: card.id, name: 'Test')
         expect(card.reload.name).to eq 'Test'
       end
@@ -66,6 +66,23 @@ describe Mutations::EditCard do
                  }
                ]
              )
+        end
+      end
+
+      context 'assigning a transaction category' do
+        let(:category) do
+          create(:category, name: 'test', grouping: 'spend', team: account.team)
+        end
+        let!(:feature) do
+          create(:team_feature, name: TeamFeature::CARDS_PLUS)
+          card.account.team.enable_feature(TeamFeature::CARDS_PLUS)
+        end
+
+        it 'creates a card category rule' do
+          expect {
+            subject.resolve(id: card.id, category_id: category.id)
+          }.to change(Rule, :count).by(1)
+          expect(Rule.last.effect).to eq('category_id' => category.id)
         end
       end
 
