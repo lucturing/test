@@ -3,17 +3,33 @@ module Namers
     class InternalBook < Base
       include ApplicationHelper
 
-      def name
-        if transfer.source.is_a?(AutomationInstance) &&
-             transfer.source.automation_disbursements.count > 1
-          "moved #{cents_to_dollars_string amount_in_cents} to multiple locations"
+      def from_line
+        if from.is_a?(Account)
+          from.nickname
         else
-          "moved #{cents_to_dollars_string amount_in_cents} to #{to.nickname}"
+          "#{from.emoji} #{from.nickname.first(4)}"
         end
       end
 
+      def to_line
+        if transfer.source.is_a?(AutomationInstance) &&
+             transfer.source.automation_disbursements.count > 1
+          'multiple locations'
+        else
+          if to.is_a?(Account)
+            to.nickname
+          else
+            "#{to.emoji} #{to.nickname.first(4)}"
+          end
+        end
+      end
+
+      def name
+        "Moved #{from_line} > #{to_line}"
+      end
+
       def predictive_name
-        "moving #{cents_to_dollars_string amount_in_cents} to #{to.nickname}"
+        "Moving #{from_line} > #{to_line}"
       end
     end
   end
