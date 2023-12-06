@@ -49,7 +49,9 @@ module Automations
             editor: creator,
             replacement_automation: automation
           ).process
-          automation.update(source: old_automation.source)
+          unless source.is_a?(AutomationDisbursement)
+            automation.update(source: old_automation.source)
+          end
         else
           ErrorLog.create(
             message: 'Could not find automation to replace',
@@ -107,6 +109,8 @@ module Automations
           activated_at: data.active ? Time.current : nil,
           source: source,
           recurring_item_stream: recurring_item_stream,
+          disbursement_strategy:
+            data.disbursement_strategy || old_automation&.disbursement_strategy,
           name: data.name,
           amount_in_cents: data.amount_in_cents,
           frequency: data.frequency,
