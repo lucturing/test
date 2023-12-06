@@ -17,6 +17,7 @@ module Mutations
       argument :presence_penalty, Integer, required: false
       argument :embeddings_creation_model, String, required: false
       argument :embeddings_version, String, required: false
+      argument :cx_feedback_text, String, required: false
 
       field :ok, Boolean, null: true
       field :errors, [Types::ErrorType], null: true
@@ -37,7 +38,8 @@ module Mutations
         frequency_penalty: nil,
         presence_penalty: nil,
         embeddings_creation_model: nil,
-        embeddings_version: nil
+        embeddings_version: nil,
+        cx_feedback_text: nil
       )
         unless current_admin
           return(
@@ -66,7 +68,8 @@ module Mutations
             frequency_penalty: frequency_penalty,
             presence_penalty: presence_penalty,
             embeddings_creation_model: embeddings_creation_model,
-            embeddings_version: embeddings_version
+            embeddings_version: embeddings_version,
+            cx_feedback_text: cx_feedback_text
           },
           status_code: rating,
           source: current_admin
