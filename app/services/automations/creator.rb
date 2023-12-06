@@ -46,7 +46,8 @@ module Automations
         if old_automation.present?
           Automations::Destroyer.new(
             automation: old_automation,
-            editor: creator
+            editor: creator,
+            replacement_automation: automation
           ).process
           automation.update(source: old_automation.source)
         else

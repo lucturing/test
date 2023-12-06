@@ -95,6 +95,10 @@ class Automation < ApplicationRecord
       .distinct
   end
 
+  def child_automations
+    ::Automation.not_deleted.active.where(source: automation_rule_disbursements)
+  end
+
   def active?
     activated_at? && !deleted?
   end

@@ -2,12 +2,22 @@ module AutomationRules
   class Creator
     include AutomationValidations
 
-    attr_reader :automation, :disbursements, :creator, :errors
+    attr_reader :automation,
+                :disbursements,
+                :creator,
+                :automation_id_to_replace,
+                :errors
 
-    def initialize(automation:, disbursements:, creator:)
+    def initialize(
+      automation:,
+      disbursements:,
+      creator:,
+      automation_id_to_replace: nil
+    )
       @creator = creator
       @automation = automation
       @disbursements = disbursements.map(&:to_h)
+      @automation_id_to_replace = automation_id_to_replace
       @errors = []
       objectified_disbursements # hydrate state w/ lookups
     end
@@ -42,6 +52,8 @@ module AutomationRules
         )
       end
 
+      update_dependent_automations if old_automation.present?
+
       automation_rule.persisted?
     end
 
@@ -51,6 +63,44 @@ module AutomationRules
           automation: automation,
           automation_cycle: AutomationRule::DEFAULT_AUTOMATION_CYCLE
         )
+    end
+
+    def old_automation
+      @old_automation ||= Automation.find_by(id: automation_id_to_replace)
+    end
+
+    def update_dependent_automations
+      old_automation.child_automations.map do |child_automation|
+        original_source = child_automation.source
+        replacement_source =
+          automation.automation_rule_disbursements.find_by(
+            target: child_automation.account
+          )
+
+        if replacement_source.blank?
+          ErrorLog.create(
+            message:
+              'Could not find replacement source for child automation; archiving',
+            location: "#{self.class.name}#process",
+            source: child_automation,
+            data: {
+              original_source_id: original_source.id,
+              original_source_type: original_source.class.name,
+              original_automation_id: old_automation.id,
+              replacement_automation_id: automation.id,
+              child_automation_id: child_automation.id
+            }
+          )
+          Automations::Destroyer.new(
+            automation: child_automation,
+            editor: editor
+          ).process
+        else
+          # TODO ENG-5518: Handle schedule update; will likely need to use Automation Creator
+          # rather than just updating source
+          child_automation.update(source: replacement_source)
+        end
+      end
     end
   end
 end

@@ -320,5 +320,58 @@ RSpec.describe AutomationRules::Creator do
         )
       end
     end
+
+    context 'replacing an automation that had child automation(s)' do
+      let(:disbursements) do
+        [
+          {
+            to_type: Account.name,
+            to_id: other_account.id,
+            amount_in_cents: 80_00,
+            priority: 1
+          }
+        ]
+      end
+      let!(:rule) { create(:automation_rule, automation: automation) }
+      let!(:other_account) { create(:account, owners: [user]) }
+      let(:old_automation) do
+        create(:automation, :with_rules, account: account)
+      end
+      let!(:original_disbursement) do
+        create(
+          :automation_disbursement,
+          source: old_automation.automation_rules.first,
+          amount_in_cents: 100,
+          target: other_account
+        )
+      end
+      let!(:child_automation) do
+        create(
+          :automation,
+          account: other_account,
+          source: original_disbursement
+        )
+      end
+
+      subject do
+        described_class.new(
+          automation: automation,
+          disbursements: disbursements,
+          creator: user,
+          automation_id_to_replace: old_automation.id
+        )
+      end
+
+      it 'does not archive child automations' do
+        expect { subject.process }.to_not(
+          change { child_automation.reload.deleted_at }
+        )
+      end
+
+      it 'updates child automations to point to the replacement' do
+        expect { subject.process }.to change { child_automation.reload.source }
+          .from(original_disbursement)
+      end
+    end
   end
 end
