@@ -1,26 +1,15 @@
 container
-  
-
   row
     columns
-      p Hey #{@recipient.first_name},
-      br
-      br
-      p Woohoo 🙌 #{@referred_users} are now set up on Zeta. Nice job.
-      p
-        | Not only have you hooked other folks up with a better way to 
-        | manage their money, but you also earned some extra cash. 
-        | That's a win-win!
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/celebratev2.png', title: 'You earned a bonus!' }
+      p Nice job! #{@referred_users} are now set up on Zeta. Not only have you hooked them up with a better way to manage their money, but you also earned some extra cash - win-win! 
+      spacer{size="16"}
       p Look for #{@payout} to be deposited into your account within the next week 💵 
-      br
-      p Cheers,
-      p Your Zeta Concierge
-      br
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Earn More Cash"}
-      br
-
+      spacer{size="16"}
       p 
-        a[href="https://www.askzeta.com/referral-terms-and-conditions"] Referral Agreement
+        ' Cheers,
+        br
+        ' Your Zeta Concierge
       
   
 
