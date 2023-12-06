@@ -421,7 +421,13 @@
     p Is sent when a transfer is marked returned by the bank.
 .row.box
   .col
-    = link_to 'Check Transfer Dishonored/Expired', '/admin/mail-preview?t=transfer_refunded', class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to 'Check Transfer (StopPayment)', '/admin/mail-preview?t=transfer_refunded', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent when a transfer is marked refunded by the bank
+    br
+.row.box
+  .col
+    = link_to 'Check Transfer (Dishonored)', '/admin/mail-preview?t=transfer_refunded&dishonored=true', class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Is sent when a transfer is marked refunded by the bank
     br

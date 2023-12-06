@@ -1,19 +1,15 @@
 container
-  
-
   row
     columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/check.png', title: 'Your check was not cashed' }
       p
-        | Hi #{@user.first_name},
+        ' #{@user.first_name}, your payment to #{paysomeone_recipient(@transfer)} on 
+        | #{@transfer.process_on&.strftime('%b %d, %Y')} was #{@transfer.status == 'stop_payment' ? 'canceled due to a stop payment' : 'not cashed in time'} and the funds were returned to your account. Click below for more information or to create a new payment.
         br
         br
-        | Your payment to #{paysomeone_recipient(@transfer)} on 
-        | #{@transfer.process_on&.strftime('%b %d, %Y')} was canceled. This 
-        | check can no longer be cashed, and the funds were returned to your 
-        | account. Click below for more information or to create a new payment. 
         | If you have any questions or need assistance, send us a message.
       spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Payment"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View payment"}
       spacer{size="16"}
       p
        ' Cheers,
