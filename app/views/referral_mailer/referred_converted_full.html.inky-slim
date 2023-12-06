@@ -1,0 +1,10 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/celebratev2.png', title: 'You earned a bonus!' }
+      p Congratulations, you've met the terms of our referral program so we'll be depositing a #{@payout} bonus into your Zeta account! We're so glad #{@referrer} referred you and hope you and #{@partner} continue to enjoy Zeta.
+      spacer{size="16"}
+      p 
+        ' Cheers,
+        br
+        ' Your Zeta Concierge

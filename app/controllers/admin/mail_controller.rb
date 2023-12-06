@@ -428,6 +428,23 @@ class Admin::MailController < AdminController
           recipient:
             OpenStruct.new(email: 'test@askzeta.com', first_name: 'Todd')
         )
+      elsif params[:t] == 'referred_converted_full'
+        ReferralMailer.referred_converted_full(
+          recipient:
+            OpenStruct.new(
+              id: 1,
+              email: 'test@askzeta.com',
+              first_name: 'Todd',
+              partners: [OpenStruct.new(first_name: 'BobJones')]
+            ),
+          log:
+            OpenStruct.new(
+              referred_user_id: 1,
+              referral_offer: OpenStruct.new(code: ReferralOffer::DEFAULT),
+              referrer_name: 'Bob',
+              referred_payout_in_cents: 1000
+            )
+        )
       elsif params[:t] == 'card_sent'
         address = FactoryBot.build(:address)
         user =
