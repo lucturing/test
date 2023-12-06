@@ -53,7 +53,7 @@ module Mutations
         comment.update(
           cx_rating: cx_rating,
           cx_feedback_text:
-            cx_feedback_text.present? || comment.cx_feedback_text
+            cx_feedback_text.presence || comment.cx_feedback_text
         )
 
         if asset.present? && asset_type == nil
