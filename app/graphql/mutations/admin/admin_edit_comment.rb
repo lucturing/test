@@ -9,7 +9,11 @@ module Mutations
                Integer,
                required: false,
                description:
-                 "To flag comments as 'good' or 'bad'. 0 is bad, 1 is good."
+                 "To flag comments as 'good' or 'bad'. 0 is bad, 1 is good. -1 is abysmal/dangerous."
+      argument :cx_feedback_text,
+               String,
+               required: false,
+               description: 'Feedback from CX on this comment'
 
       argument :asset,
                Types::Input::AssetInputType,
@@ -19,7 +23,13 @@ module Mutations
       field :comment, Types::AdminCommentType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, asset_type: nil, asset: nil, cx_rating: nil)
+      def resolve(
+        id:,
+        asset_type: nil,
+        asset: nil,
+        cx_rating: nil,
+        cx_feedback_text: nil
+      )
         return OpenStruct.new(comment: nil, errors: []) unless current_admin
 
         comment = Comment.find_by(id: id)
@@ -40,7 +50,11 @@ module Mutations
           )
         end
 
-        comment.update(cx_rating: cx_rating)
+        comment.update(
+          cx_rating: cx_rating,
+          cx_feedback_text:
+            cx_feedback_text.presence || comment.cx_feedback_text
+        )
 
         if asset.present? && asset_type == nil
           comment.update(asset_key: asset.key, asset_type: asset.type)
