@@ -1,4 +1,6 @@
 class ReferralMailer < ApplicationMailer
+  include RouteHelper
+
   def converted(recipient:, log:)
     return false unless log.referral_link.owner_id == recipient.id
     return false unless log.referral_offer.code == ReferralOffer::DEFAULT
@@ -96,7 +98,7 @@ class ReferralMailer < ApplicationMailer
 
   def deactivated_referral_link(recipient:)
     @recipient = recipient
-
+    @cta_url = messages_url
     headers['X-MC-Tags'] = 'deactivated-referral-link'
     if recipient.is_a?(User) && recipient.persisted?
       EmailLog.create(
@@ -111,7 +113,7 @@ class ReferralMailer < ApplicationMailer
 
     mail(
       to: recipient.email,
-      from: 'Team Zeta <concierge@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
   end
