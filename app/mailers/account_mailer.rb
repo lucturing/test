@@ -37,6 +37,16 @@ class AccountMailer < ApplicationMailer
     )
   end
 
+  def tax_address_confirmation(user:)
+    @user = user
+    @cta_url = overview_url
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Confirm your address for your tax forms before Dec 31st'
+    )
+  end
+
   def monthly_statement(user:, date:)
     @user = user
     @referral_url = user.referral_share_link

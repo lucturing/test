@@ -302,6 +302,13 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == '1099_form'
         AccountMailer.tax_1099(user: user)
+      elsif params[:t] == 'tax_confirm_address'
+        AccountMailer.tax_confirm_address(
+          user:
+            OpenStruct.new(
+              profile: OpenStruct.new(FactoryBot.build(:address).to_hash)
+            )
+        )
       elsif params[:t] == 'monthly_statement'
         user =
           OpenStruct.new(
