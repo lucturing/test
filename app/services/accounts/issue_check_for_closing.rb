@@ -44,12 +44,16 @@ module Accounts
 
       # Process transfer
       if transfer.persisted?
-        Transfers::Processor
-          .new(transfer: transfer)
-          .process(skip_pending_closure_check: true)
+        begin
+          Transfers::Processor
+            .new(transfer: transfer)
+            .process(skip_pending_closure_check: true, raise_errors: true)
+        rescue Transfers::Processor::Error => e
+          raise Error, "Check could not be processed: #{e.message}"
+        end
       else
         raise Error,
-              "Transfer could not be created: #{transfer.errors.full_messages}"
+              "Check could not be created: #{transfer.errors.full_messages}"
       end
 
       ### YOU NEED TO WAIT A FEW HERE FOR THE TRANSFER TO PROCESS AND BALANCE TO UPDATE
