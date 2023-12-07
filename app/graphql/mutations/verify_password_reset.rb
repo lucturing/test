@@ -3,6 +3,7 @@ module Mutations
     description 'Verifies the 2FA code sent to a user'
 
     argument :code, String, required: true
+    argument :email, String, required: false
 
     field :temp_pass, String, null: true
     field :auth_token, String, null: true
@@ -15,10 +16,17 @@ module Mutations
 
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(code:)
+    def resolve(code:, email: nil)
       return invalid_response unless code.present?
-      user = User.find_by(reset_password_code: code)
-      return invalid_response unless user
+
+      # get rid of this fuzzy lookup after 6.8 is in the wild long enough
+      if email
+        user = User.find_by(email: email)
+        return invalid_response unless user&.reset_password_code == code
+      else
+        user = User.find_by(reset_password_code: code)
+        return invalid_response unless user
+      end
 
       temp_pass = SecureRandom.hex
       user.update_password(temp_pass)
