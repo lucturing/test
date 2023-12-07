@@ -93,7 +93,7 @@ module AutomationRules
           )
           Automations::Destroyer.new(
             automation: child_automation,
-            editor: editor
+            editor: creator
           ).process
         else
           if old_automation.values_at(:frequency, :day_one, :day_two) !=
