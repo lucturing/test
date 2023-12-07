@@ -22,7 +22,7 @@ module Mutations
       # get rid of this fuzzy lookup after 6.8 is in the wild long enough
       if email
         user = User.find_by(email: email)
-        if user&.reset_password_code != code
+        if user&.reset_password_code.to_s != code.to_s
           ErrorLog.create(
             message: 'verify-password-reset-failed',
             data: {
