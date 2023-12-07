@@ -66,7 +66,7 @@ module Accounts
 
       if account.tp_data(force_refresh: true).available_balance.to_f != 0.0
         raise Error,
-              "Account balance has not yet updated after check issue (currently #{account.tp_data(force_refresh: true).available_balance}). Check back later."
+              "Account balance has not yet updated after check issue (currently $#{account.tp_data(force_refresh: true).available_balance}). Check transfer status."
       end
 
       # Relock the account if it was locked
