@@ -41,6 +41,7 @@ module Mutations
 
       temp_pass = SecureRandom.hex
       user.update_password(temp_pass)
+      user.update(reset_password_code: nil)
       OpenStruct.new(
         user: user,
         email: user.email,
