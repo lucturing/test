@@ -89,6 +89,7 @@ module Activity
         Activity::Referrals::ReferrerConvertedFull,
       referred_reminder: Activity::Referrals::ReferredReminder,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
+      tax_doc_available: Activity::Users::TaxDocAvailable,
       taxes_plus_completed: Activity::TaxesPlus::Completed,
       taxes_plus_rejected: Activity::TaxesPlus::Rejected,
       taxes_plus_billing_failed: Activity::TaxesPlus::BillingFailed,

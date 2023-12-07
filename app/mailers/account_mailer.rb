@@ -32,8 +32,8 @@ class AccountMailer < ApplicationMailer
     @cta_url = statements_url
     mail(
       to: user.email,
-      from: 'Zeta VIP <vip@askzeta.com>',
-      subject: 'Updated 1099-INT form is available'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your 1099-INT form is available'
     )
   end
 
