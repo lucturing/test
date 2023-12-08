@@ -9,6 +9,7 @@
 #  body                        :string           not null
 #  comment_type                :string
 #  creator_type                :string           not null
+#  cx_feedback_text            :string
 #  cx_rating                   :integer
 #  deleted_at                  :datetime
 #  flagged_for_sam             :boolean          default(FALSE), not null

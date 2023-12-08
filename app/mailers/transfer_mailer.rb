@@ -70,7 +70,6 @@ class TransferMailer < ApplicationMailer
   def cashed(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer
-    @referral_url = user.referral_share_link
 
     return false unless transfer.check?
     return false unless transfer.creator == user || admin_preview
@@ -112,9 +111,9 @@ class TransferMailer < ApplicationMailer
             Transfer::COUNTERPARTY_BLACKLISTED_CODE
         'there was a problem with your linked account'
       elsif transfer.error_category == 'funds'
-        'there was not enough funds in the account'
+        'there were not enough funds in the account'
       else
-        'an error occurred'
+        'there was an error'
       end
     @cta_url = transfer_errored_url(transfer)
 
@@ -192,8 +191,8 @@ class TransferMailer < ApplicationMailer
 
     mail(
       to: @counterparty.email,
-      from: "#{@user.name} via Zeta <hello@askzeta.com>",
-      subject: 'Your payment is on the way.'
+      from: "#{@user.name} via Zeta <support@askzeta.com>",
+      subject: "Payment from #{@senders} "
     )
   end
 end

@@ -118,7 +118,8 @@ module Mutations
         AutomationRules::Creator.new(
           automation: creator.automation,
           disbursements: args[:disbursements],
-          creator: current_user
+          creator: current_user,
+          automation_id_to_replace: creator_args[:automation_id_to_replace]
         )
       rule_creator.process
 

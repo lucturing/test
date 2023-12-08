@@ -230,7 +230,23 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'change_req_reminder'
         ChangeRequestMailer.reminder(request: OpenStruct.new(user: user))
       elsif params[:t] == 'change_req_approved'
-        ChangeRequestMailer.approved(request: OpenStruct.new(user: user))
+        ChangeRequestMailer.approved(
+          request:
+            OpenStruct.new(
+              user: user,
+              apply_to: %w[legal mailing],
+              change_summary: {
+                'legal' => {
+                  previous: FactoryBot.build(:address).to_hash,
+                  changed_to: FactoryBot.build(:address).to_hash
+                },
+                'mailing' => {
+                  previous: FactoryBot.build(:address).to_hash,
+                  changed_to: FactoryBot.build(:address).to_hash
+                }
+              }
+            )
+        )
       elsif params[:t] == 'change_req_submitted'
         ChangeRequestMailer.submitted(
           request:
@@ -427,6 +443,47 @@ class Admin::MailController < AdminController
         ReferralMailer.deactivated_referral_link(
           recipient:
             OpenStruct.new(email: 'test@askzeta.com', first_name: 'Todd')
+        )
+      elsif params[:t] == 'referrer_converted_full'
+        ReferralMailer.referrer_converted_full(
+          recipient:
+            OpenStruct.new(
+              id: 1,
+              email: 'test@askzeta.com',
+              first_name: 'Todd',
+              referral_share_link: 'https://askzeta.com'
+            ),
+          log:
+            OpenStruct.new(
+              referral_link: OpenStruct.new(owner_id: 1),
+              referred_user_id: 1,
+              referral_offer: OpenStruct.new(code: ReferralOffer::DEFAULT),
+              referred_account:
+                OpenStruct.new(
+                  users: [
+                    OpenStruct.new(first_name: 'Rodney'),
+                    OpenStruct.new(first_name: 'Cleetus')
+                  ]
+                ),
+              referrer_payout_in_cents: 1000
+            )
+        )
+      elsif params[:t] == 'referred_converted_full'
+        ReferralMailer.referred_converted_full(
+          recipient:
+            OpenStruct.new(
+              id: 1,
+              email: 'test@askzeta.com',
+              first_name: 'Todd',
+              partners: [OpenStruct.new(first_name: 'BobJones')]
+            ),
+          log:
+            OpenStruct.new(
+              referred_user_id: 1,
+              referral_offer: OpenStruct.new(code: ReferralOffer::DEFAULT),
+              referrer_name: 'Bob',
+              referred_payout_in_cents: 1000
+            )
         )
       elsif params[:t] == 'card_sent'
         address = FactoryBot.build(:address)
@@ -706,29 +763,28 @@ class Admin::MailController < AdminController
               check?: true,
               process_on: Date.current,
               frequency: 'onetime',
-              amount_in_cents: 12_345
+              amount_in_cents: 12_345,
+              status:
+                params.has_key?(:dishonored) ? 'dishonored' : 'stop_payment'
             ),
           admin_preview: true
         )
       elsif params[:t] == 'ach_recipient'
         TransferMailer.counterparty_notification(
           transfer:
-            Transfer
-              .where(context: PaySomeone::Query::CONTEXT)
-              .sample(1)
-              .first ||
-              OpenStruct.new(
-                to: Counterparty.new(name: 'Bob the Builder'),
-                account:
-                  Account.new(
-                    owners: [
-                      User.new(first_name: 'Alice'),
-                      User.new(first_name: 'Daniel')
-                    ]
-                  ),
-                creator: User.new(first_name: 'Alice'),
-                amount_in_cents: 12_345
-              ),
+            OpenStruct.new(
+              to: Counterparty.new(name: 'Bob the Builder'),
+              account:
+                Account.new(
+                  owners: [
+                    User.new(first_name: 'Alice'),
+                    User.new(first_name: 'Daniel')
+                  ]
+                ),
+              creator: User.new(first_name: 'Alice'),
+              amount_in_cents: 12_345,
+              notes: 'For the thing'
+            ),
           admin_preview: true
         )
       elsif params[:t] == 'check_issue_recipient'
@@ -746,10 +802,12 @@ class Admin::MailController < AdminController
               creator:
                 OpenStruct.new(
                   name: 'Alice Jennings',
+                  first_name: 'Alice',
                   email: '',
                   partner: OpenStruct.new(name: 'Daniel Wyatt')
                 ),
-              amount_in_cents: 12_345
+              amount_in_cents: 12_345,
+              memo: 'For the thing'
             ),
           admin_preview: true
         )

@@ -80,6 +80,7 @@ class Automation < ApplicationRecord
   after_save :run_predictions, if: :should_run_predictions?
   after_save :notify_team, if: :saved_change_to_activated_at?
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
+  before_validation :set_default_disbursement_strategy
 
   validates :name, :frequency, :day_one, :creator_id, presence: true
 
@@ -93,6 +94,15 @@ class Automation < ApplicationRecord
     joins(:automation_rule_disbursements)
       .where(automation_rule_disbursements: { target: target })
       .distinct
+  end
+
+  def set_default_disbursement_strategy
+    return if disbursement_strategy.present?
+    assign_attributes(disbursement_strategy: USER_DEFINED)
+  end
+
+  def child_automations
+    ::Automation.not_deleted.active.where(source: automation_rule_disbursements)
   end
 
   def active?
@@ -158,7 +168,8 @@ class Automation < ApplicationRecord
   end
 
   def schedule_editable?
-    runs_on_business_days_only?
+    runs_on_business_days_only? ||
+      !source_type.in?([RecurringTransfer.name, AutomationDisbursement.name])
   end
 
   def runs_on_business_days_only?

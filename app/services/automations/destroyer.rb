@@ -1,10 +1,11 @@
 module Automations
   class Destroyer
-    attr_reader :automation, :editor, :errors
+    attr_reader :automation, :editor, :replacement_automation, :errors
 
-    def initialize(automation:, editor: nil)
+    def initialize(automation:, editor: nil, replacement_automation: nil)
       @editor = editor
       @automation = automation
+      @replacement_automation = replacement_automation
       @errors = []
     end
 
@@ -12,6 +13,7 @@ module Automations
       return true if automation.deleted?
       archive_rules
       archive_automation
+      archive_dependent_automations if replacement_automation.blank?
       automation.recurring_item_stream&.unarchive!
       automation.recurring_item_stream&.unpromote!
       automation.automation_instances.upcoming.map(&:run_predictions)
@@ -30,6 +32,13 @@ module Automations
 
     def archive_automation
       automation.update(deleted_at: Time.current, deleter: editor)
+    end
+
+    def archive_dependent_automations
+      automation.child_automations.map do |child_automation|
+        Automations::Destroyer.new(automation: child_automation, editor: editor)
+          .process
+      end
     end
   end
 end

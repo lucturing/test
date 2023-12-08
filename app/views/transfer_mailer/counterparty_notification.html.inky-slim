@@ -1,25 +1,30 @@
 container
   row
     columns
-      p
-        | Hi #{@counterparty.name},
-      p
-        | We will be sending you a #{payment_type(@transfer)} on behalf of a Zeta user.
-      br
-      p From: #{@senders}
-      p Amount: #{cents_to_dollars_string @transfer.amount_in_cents}
-      - if @transfer.wire? && @transfer.memo.present?
-        p Memo: #{@transfer.memo}
-      - elsif !@transfer.wire? && @transfer.notes.present?
-        p Regarding: #{@transfer.notes}
-      br
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/paperclipv2.png', title: 'A payment is on the way' }
+      p We will be sending you a #{payment_type(@transfer)} on behalf of a Zeta member.
+      spacer{size="16"}
       p 
-        | If you have any questions about this #{payment_type(@transfer)}, 
-        | please reply to this email or contact #{@user.first_name} directly.
-      br
-      p Cheers,
-      p #{@user.name} via Zeta 
-      br
+        ' To: #{@counterparty.name}
+        br
+        ' From: #{@senders}
+        br
+        ' Amount: #{cents_to_dollars_string @transfer.amount_in_cents}
+        - if @transfer.memo.present?
+          br
+          ' Regarding: #{@transfer.memo}
+        - elsif @transfer.notes.present?
+          br
+          ' Regarding: #{@transfer.notes}
+      spacer{size="16"}
+      p If you have any questions about this payment, please reply to this email or contact #{@user.first_name} directly.
+      
+      spacer{size="16"}
+      p 
+        ' Cheers,
+        br
+        ' #{@user.name} via Zeta 
+      spacer{size="32"}
       p 
         | Zeta is a financial institution focused on helping families thrive. You can learn more about us at 
         a{href="https://www.askzeta.com"} www.askzeta.com
