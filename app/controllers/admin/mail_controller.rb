@@ -230,7 +230,23 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'change_req_reminder'
         ChangeRequestMailer.reminder(request: OpenStruct.new(user: user))
       elsif params[:t] == 'change_req_approved'
-        ChangeRequestMailer.approved(request: OpenStruct.new(user: user))
+        ChangeRequestMailer.approved(
+          request:
+            OpenStruct.new(
+              user: user,
+              apply_to: %w[legal mailing],
+              change_summary: {
+                'legal' => {
+                  previous: FactoryBot.build(:address).to_hash,
+                  changed_to: FactoryBot.build(:address).to_hash
+                },
+                'mailing' => {
+                  previous: FactoryBot.build(:address).to_hash,
+                  changed_to: FactoryBot.build(:address).to_hash
+                }
+              }
+            )
+        )
       elsif params[:t] == 'change_req_submitted'
         ChangeRequestMailer.submitted(
           request:

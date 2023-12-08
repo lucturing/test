@@ -38,6 +38,9 @@ class ChangeRequestMailer < ApplicationMailer
     end
 
     @user = request.user
+    @fields_that_will_change =
+      "#{request.apply_to.to_sentence} #{'address'.pluralize(request.apply_to.count)}"
+    @change_summary = request.change_summary
     @cta_url = messages_url
     @referral_url = @user.referral_share_link
 

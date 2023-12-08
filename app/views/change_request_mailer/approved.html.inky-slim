@@ -9,6 +9,9 @@ container
         | #{@user.first_name}, we just wanted to let you know that your new address has 
         | officially been updated. If you have any questions, feel 
         | free to message your Concierge in the Zeta app.
+        br
+        - @change_summary.map do |(change, details)|
+          = render partial: 'change_request_mailer/change_summary', locals: { change: change, details: details }
 
       spacer{size="16"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Message Concierge"}
