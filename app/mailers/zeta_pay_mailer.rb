@@ -5,7 +5,9 @@ class ZetaPayMailer < ApplicationMailer
     @payee = payee
     @payer = payer
     @transaction = transaction
+    @referral_url = user.referral_share_link
     headers['X-MC-Tags'] = 'zeta-pay-received'
+    @cta_url = transactions_url
     log_email(__callee__.to_s)
     mail(
       to: payee.email,
@@ -13,7 +15,7 @@ class ZetaPayMailer < ApplicationMailer
       subject:
         "#{payer.name} paid you #{
           cents_to_dollars_string(transaction.amount_in_cents)
-        } on Zeta"
+        } via Zeta Pay"
     )
   end
 end
