@@ -743,6 +743,7 @@ class Admin::MailController < AdminController
               creator:
                 OpenStruct.new(
                   name: 'Alice Jennings',
+                  first_name: 'Alice',
                   email: '',
                   partner: OpenStruct.new(name: 'Daniel Wyatt')
                 ),
