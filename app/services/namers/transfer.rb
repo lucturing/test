@@ -127,7 +127,7 @@ module Namers
     private
 
     def fallback_name
-      "moved #{cents_to_dollars_string amount_in_cents} to #{to.nickname}"
+      "Moved #{cents_to_dollars_string amount_in_cents} to #{to.nickname}"
     end
 
     def has_owner_overlap?

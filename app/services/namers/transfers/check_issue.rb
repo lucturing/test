@@ -12,12 +12,12 @@ module Namers
             "Refunded check — #{to.nickname}"
           end
         else
-          "sent check to #{to.nickname}"
+          "Sent check to #{to.nickname}"
         end
       end
 
       def predictive_name
-        "sending check to #{to.nickname}"
+        "Sending check to #{to.nickname}"
       end
     end
   end

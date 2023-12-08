@@ -16,7 +16,7 @@ module Namers
           )
         end
         if for_destination_account?
-          "moved #{cents_to_dollars_string amount_in_cents} from #{
+          "Moved #{cents_to_dollars_string amount_in_cents} from #{
             if has_owner_overlap?
               "#{from_account.owner_first_names.possessive} Zeta account"
             else
@@ -24,7 +24,7 @@ module Namers
             end
           }"
         else
-          "moved #{cents_to_dollars_string amount_in_cents} to #{
+          "Moved #{cents_to_dollars_string amount_in_cents} to #{
             if has_owner_overlap?
               "#{to_account.owner_first_names.possessive} Zeta account"
             else
@@ -39,7 +39,7 @@ module Namers
         # this assumes that the predictive name is for the source account
         return "Payment to #{to_account.owner_first_names}" if zeta_pay?
 
-        "moving #{cents_to_dollars_string amount_in_cents} to #{has_owner_overlap? ? "#{to_account.owner_first_names.possessive} Zeta account" : "an external account (***#{to_account.mask})"}"
+        "Moving #{cents_to_dollars_string amount_in_cents} to #{has_owner_overlap? ? "#{to_account.owner_first_names.possessive} Zeta account" : "an external account (***#{to_account.mask})"}"
       end
 
       def description
@@ -53,7 +53,7 @@ module Namers
           )
         end
         if for_destination_account?
-          "moved #{cents_to_dollars_string amount_in_cents} from #{
+          "Moved #{cents_to_dollars_string amount_in_cents} from #{
             if has_owner_overlap?
               "#{from_account.owner_first_names.possessive} Zeta account"
             else
@@ -61,7 +61,7 @@ module Namers
             end
           }"
         else
-          "moved #{cents_to_dollars_string amount_in_cents} to #{
+          "Moved #{cents_to_dollars_string amount_in_cents} to #{
             if has_owner_overlap?
               "#{to_account.owner_first_names.possessive} Zeta account"
             else
