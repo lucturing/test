@@ -37,7 +37,7 @@ class ReferralMailer < ApplicationMailer
     @payout =
       cents_to_rounded_dollar_string(log.referrer_payout_in_cents) ||
         'your bonus'
-
+    @referral_url = recipient.referral_share_link
     headers['X-MC-Tags'] = 'referral-payout'
     if recipient.is_a?(User) && recipient.persisted?
       EmailLog.create(
@@ -48,7 +48,7 @@ class ReferralMailer < ApplicationMailer
       )
     end
 
-    subject = 'Cha-Ching: Referral Bonus Time'
+    subject = "Cha-Ching: #{@payout} Time"
 
     mail(
       to: recipient.email,

@@ -1,13 +1,9 @@
 container
   row
     columns
-      p Hey #{@payee.first_name},
-      spacer{size="16"}
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/zeta_pay.png', title: 'You got paid!' }
       p 
-        | #{@payer.first_name} has sent you money using 
-        | Zeta Pay, our convenient and secure payment service. 
-        | Your funds have been deposited into your personal 
-        | account instantly. Here are the details:
+        | #{@payer.name} has sent you money using Zeta Pay, our convenient and secure payment service. Your funds have been deposited into your personal account instantly. Here are the details:
       spacer{size="16"}
       p 
         strong Date: 
@@ -20,8 +16,9 @@ container
         | #{@transaction.transfer.notes || 'N/A'}
       spacer{size="16"}
       p 
-        | If you have any questions about this payment, contact 
-        | your Zeta Concierge or #{@payer.name} directly.
+        | If you have any questions about this payment, contact your Zeta Concierge or #{@payer.name} directly.
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "See payment details"}
       spacer{size="16"}
       p Cheers,
       p The Zeta Team

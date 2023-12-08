@@ -1,18 +1,14 @@
 container
-  
-
   row
     columns
-      p
-        | Hi #{@user.first_name},
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/flashlight.png', title: 'Your transfer returned' }
+      p 
+        ' #{@user.first_name}, your #{transfer_type_and_frequency(@transfer)} on #{@transfer.process_on&.strftime('%b %d, %Y')} was returned. Click below for more information or to resubmit your transfer. 
         br
         br
-        | Your #{transfer_type_and_frequency(@transfer)} on 
-        | #{@transfer.process_on&.strftime('%b %d, %Y')} was returned. 
-        | Click below for more information or to resubmit your transfer. 
-        | If you have any questions, or need assistance, send us a message.
+        ' If you have any questions, or need assistance, send us a message.
       spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Transfer"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View transfer"}
       spacer{size="16"}
       p
        ' Cheers,

@@ -24,7 +24,7 @@ module Households
           )
         end
       end
-      team.update(household: household)
+      Households::TeamAdder.new(household: household, team: team).process
     end
 
     private
