@@ -772,22 +772,19 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'ach_recipient'
         TransferMailer.counterparty_notification(
           transfer:
-            Transfer
-              .where(context: PaySomeone::Query::CONTEXT)
-              .sample(1)
-              .first ||
-              OpenStruct.new(
-                to: Counterparty.new(name: 'Bob the Builder'),
-                account:
-                  Account.new(
-                    owners: [
-                      User.new(first_name: 'Alice'),
-                      User.new(first_name: 'Daniel')
-                    ]
-                  ),
-                creator: User.new(first_name: 'Alice'),
-                amount_in_cents: 12_345
-              ),
+            OpenStruct.new(
+              to: Counterparty.new(name: 'Bob the Builder'),
+              account:
+                Account.new(
+                  owners: [
+                    User.new(first_name: 'Alice'),
+                    User.new(first_name: 'Daniel')
+                  ]
+                ),
+              creator: User.new(first_name: 'Alice'),
+              amount_in_cents: 12_345,
+              notes: 'For the thing'
+            ),
           admin_preview: true
         )
       elsif params[:t] == 'check_issue_recipient'
@@ -805,10 +802,12 @@ class Admin::MailController < AdminController
               creator:
                 OpenStruct.new(
                   name: 'Alice Jennings',
+                  first_name: 'Alice',
                   email: '',
                   partner: OpenStruct.new(name: 'Daniel Wyatt')
                 ),
-              amount_in_cents: 12_345
+              amount_in_cents: 12_345,
+              memo: 'For the thing'
             ),
           admin_preview: true
         )
