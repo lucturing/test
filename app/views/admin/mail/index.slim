@@ -383,12 +383,12 @@
     p Is sent to the Referrer when the referee has hit the first referral conversion stage (e.g. approved account).
 .row.box
   .col
-     p TBD - add referer full conversion
+     = link_to "Referrer Converted Full", "/admin/mail-preview?t=referrer_converted_full", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p Is sent to the referrer when the referee has hit the final stage of conversion (e.g. direct deposit within 60 days) of the referral offer.
+    p Is sent to the referrer when the referred has hit the final stage of conversion (e.g. direct deposit within 60 days) of the referral offer.
 .row.box
   .col
-    p TBD - add referred full conversion
+    = link_to "Referred Converted Full", "/admin/mail-preview?t=referred_converted_full", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Is sent to the referred party when they hit the final conversion stage of the offer.
 .row.box
