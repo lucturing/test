@@ -112,9 +112,9 @@ class TransferMailer < ApplicationMailer
             Transfer::COUNTERPARTY_BLACKLISTED_CODE
         'there was a problem with your linked account'
       elsif transfer.error_category == 'funds'
-        'there was not enough funds in the account'
+        'there were not enough funds in the account'
       else
-        'an error occurred'
+        'there was an error'
       end
     @cta_url = transfer_errored_url(transfer)
 
