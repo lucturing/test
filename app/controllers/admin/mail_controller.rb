@@ -318,11 +318,16 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == '1099_form'
         AccountMailer.tax_1099(user: user)
-      elsif params[:t] == 'tax_confirm_address'
-        AccountMailer.tax_confirm_address(
+      elsif params[:t] == 'tax_address_confirmation'
+        AccountMailer.tax_address_confirmation(
           user:
             OpenStruct.new(
-              profile: OpenStruct.new(FactoryBot.build(:address).to_hash)
+              {
+                referral_share_link:
+                  'https://askzeta.com/a/user-referral-link-thats-fake'
+              }.merge(
+                { profile: OpenStruct.new(FactoryBot.build(:address).to_hash) }
+              )
             )
         )
       elsif params[:t] == 'monthly_statement'

@@ -39,7 +39,8 @@ class AccountMailer < ApplicationMailer
 
   def tax_address_confirmation(user:)
     @user = user
-    @cta_url = overview_url
+    @cta_url = update_address_url
+    @referral_url = user.referral_share_link
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
