@@ -4,11 +4,7 @@ module Namers
       include ApplicationHelper
 
       def from_line
-        if from.is_a?(Account)
-          from.nickname
-        else
-          "#{from.emoji} #{from.nickname.first(4)}"
-        end
+        from.is_a?(Account) ? 'ATS' : "#{from.emoji} #{from.nickname.first(4)}"
       end
 
       def to_line
@@ -16,11 +12,7 @@ module Namers
              transfer.source.automation_disbursements.count > 1
           'multiple locations'
         else
-          if to.is_a?(Account)
-            to.nickname
-          else
-            "#{to.emoji} #{to.nickname.first(4)}"
-          end
+          to.is_a?(Account) ? 'ATS' : "#{to.emoji} #{to.nickname.first(4)}"
         end
       end
 

@@ -27,14 +27,14 @@ RSpec.describe Namers::Transfers::InternalBook do
   describe '#name' do
     context 'for a credit transfer' do
       it 'returns the correct name' do
-        expect(subject.name).to eq 'Moved Available to Spend > 💵 Matt'
+        expect(subject.name).to eq 'Moved ATS > 💵 Matt'
       end
     end
 
     context 'for a debit transfer' do
       it 'returns the correct name' do
         xfer.update(from: goal, to: account)
-        expect(subject.name).to eq 'Moved 💵 Matt > Available to Spend'
+        expect(subject.name).to eq 'Moved 💵 Matt > ATS'
       end
     end
   end
@@ -42,18 +42,14 @@ RSpec.describe Namers::Transfers::InternalBook do
   describe '#predictive_name' do
     context 'for a credit transfer' do
       it 'returns the correct name' do
-        expect(
-          subject.predictive_name
-        ).to eq 'Moving Available to Spend > 💵 Matt'
+        expect(subject.predictive_name).to eq 'Moving ATS > 💵 Matt'
       end
     end
 
     context 'for a debit transfer' do
       it 'returns the correct name' do
         xfer.update(from: goal, to: account)
-        expect(
-          subject.predictive_name
-        ).to eq 'Moving 💵 Matt > Available to Spend'
+        expect(subject.predictive_name).to eq 'Moving 💵 Matt > ATS'
       end
     end
   end
