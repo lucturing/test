@@ -706,7 +706,9 @@ class Admin::MailController < AdminController
               check?: true,
               process_on: Date.current,
               frequency: 'onetime',
-              amount_in_cents: 12_345
+              amount_in_cents: 12_345,
+              status:
+                params.has_key?(:dishonored) ? 'dishonored' : 'stop_payment'
             ),
           admin_preview: true
         )
