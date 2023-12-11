@@ -23,7 +23,7 @@ class PaysomeoneMailer < ApplicationMailer
 
     mail(
       to: @user.email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
   end
