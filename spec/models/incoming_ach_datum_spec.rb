@@ -1,0 +1,38 @@
+# == Schema Information
+#
+# Table name: incoming_ach_data
+#
+#  id                      :bigint           not null, primary key
+#  account_type            :string
+#  amount_in_cents         :integer          not null
+#  company_desc            :string
+#  company_name            :string
+#  description             :string
+#  effective_date          :date
+#  external_created_at     :datetime
+#  external_updated_at     :datetime
+#  nacha_body              :string
+#  name                    :string
+#  related_transaction_ids :text             not null, is an Array
+#  sec_code                :string
+#  status                  :string
+#  trace_number            :string
+#  transaction_code        :string
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :integer          not null
+#  bank_external_id        :string
+#  company_external_id     :string
+#  external_id             :string
+#  org_id                  :string
+#  original_transaction_id :string
+#
+# Indexes
+#
+#  index_incoming_ach_data_on_account_id_and_effective_date  (account_id,effective_date)
+#
+require 'rails_helper'
+
+RSpec.describe IncomingAchDatum, type: :model do
+  pending "add some examples to (or delete) #{__FILE__}"
+end
