@@ -9,6 +9,7 @@ module Activity
           user: user,
           title: 'Your 1099-INT form is now available',
           body: 'Tap to view.',
+          event: EVENT,
           meta: {
             grouping: 'tax_statements'
           }
