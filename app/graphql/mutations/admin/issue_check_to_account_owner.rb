@@ -41,8 +41,11 @@ module Mutations
           )
         end
 
-        Accounts::IssueCheckForClosing.new(account: account, by: current_admin)
-          .process
+        Accounts::IssueCheckForClosing.new(
+          account: account,
+          force_unlock: true,
+          by: current_admin
+        ).process
 
         AdminLog.create(
           action: self.class.name,
