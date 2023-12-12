@@ -12,7 +12,7 @@
 #  effective_date          :date
 #  external_created_at     :datetime
 #  external_updated_at     :datetime
-#  nacha_body              :string
+#  nacha_body              :jsonb            not null
 #  name                    :string
 #  related_transaction_ids :text             not null, is an Array
 #  sec_code                :string
