@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_12_12_202635) do
+ActiveRecord::Schema[7.0].define(version: 2023_12_12_203215) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1613,7 +1613,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_12_202635) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "direction"
-    t.jsonb "nacha_body", default: "{}", null: false
+    t.jsonb "nacha_body", default: {}, null: false
     t.index ["account_id", "effective_date"], name: "index_incoming_ach_data_on_account_id_and_effective_date"
     t.index ["external_id"], name: "index_incoming_ach_data_on_external_id", unique: true
     t.index ["original_transaction_id"], name: "index_incoming_ach_data_on_original_transaction_id"
