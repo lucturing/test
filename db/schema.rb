@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_12_06_184753) do
+ActiveRecord::Schema[7.0].define(version: 2023_12_11_221916) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1587,6 +1587,33 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_06_184753) do
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_idempotency_keys_on_key", unique: true
     t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
+  end
+
+  create_table "incoming_ach_data", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "account_type"
+    t.integer "amount_in_cents", null: false
+    t.string "bank_external_id"
+    t.string "company_desc"
+    t.string "company_external_id"
+    t.string "company_name"
+    t.datetime "external_created_at"
+    t.string "description"
+    t.date "effective_date"
+    t.string "external_id"
+    t.string "nacha_body"
+    t.string "name"
+    t.string "org_id"
+    t.string "original_transaction_id"
+    t.text "related_transaction_ids", null: false, array: true
+    t.string "sec_code"
+    t.string "status"
+    t.string "trace_number"
+    t.string "transaction_code"
+    t.datetime "external_updated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "effective_date"], name: "index_incoming_ach_data_on_account_id_and_effective_date"
   end
 
   create_table "info_change_requests", force: :cascade do |t|
