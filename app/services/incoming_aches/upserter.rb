@@ -22,7 +22,7 @@ module IncomingAches
 
       record.update(
         account: account,
-        amount: dollars_to_cents_int(data.amount),
+        amount_in_cents: dollars_to_cents_int(data.amount),
         account_type: data.account_type,
         bank_external_id: data.bank_id,
         company_desc: data.company_desc,
