@@ -32,6 +32,7 @@
 #
 #  index_incoming_ach_data_on_account_id_and_effective_date  (account_id,effective_date)
 #  index_incoming_ach_data_on_external_id                    (external_id) UNIQUE
+#  index_incoming_ach_data_on_original_transaction_id        (original_transaction_id)
 #
 FactoryBot.define do
   factory :incoming_ach_datum do
