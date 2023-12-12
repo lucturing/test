@@ -19,10 +19,12 @@ module IncomingAches
     def process
       # safety check since we're optionally accepting an account to save on lookups
       return unless data.id && account.tp_id == data.account_id
+      amt = dollars_to_cents_int(data.amount)
+      amt *= -1 if data.direction == 'debit'
 
       record.update(
         account: account,
-        amount_in_cents: dollars_to_cents_int(data.amount),
+        amount_in_cents: amt,
         account_type: data.account_type,
         bank_external_id: data.bank_id,
         company_desc: data.company_desc,
