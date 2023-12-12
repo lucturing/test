@@ -20,7 +20,7 @@ module IncomingAches
       # safety check since we're optionally accepting an account to save on lookups
       return unless data.id && account.tp_id == data.account_id
 
-      incoming_ach.update(
+      record.update(
         account: account,
         amount: dollars_to_cents_int(data.amount),
         account_type: data.account_type,
