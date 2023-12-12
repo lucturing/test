@@ -18,6 +18,7 @@ describe Mutations::CreateAutomationWithRule do
       source_id: tx.id,
       source_type: tx.class.name,
       automation_type: RecurringDeposit.name,
+      disbursement_strategy: 'lunchlady',
       disbursements: [
         { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00, priority: 1 }
       ]
@@ -48,6 +49,7 @@ describe Mutations::CreateAutomationWithRule do
           source_id: tx.id,
           source_type: tx.class.name,
           automation_type: RecurringDeposit.name,
+          disbursement_strategy: 'user_defined',
           disbursements: [
             {
               to_id: goal.id,
@@ -78,6 +80,7 @@ describe Mutations::CreateAutomationWithRule do
             source_id: tx.id,
             source_type: tx.class.name,
             automation_type: RecurringDeposit.name,
+            disbursement_strategy: 'lunchlady',
             disbursements: [
               {
                 to_id: goal.id,
@@ -183,6 +186,7 @@ describe Mutations::CreateAutomationWithRule do
             dayOne
             dayTwo
             automationType
+            disbursementStrategy
             automationRules {
               id
               paycheckCycle
@@ -218,6 +222,7 @@ describe Mutations::CreateAutomationWithRule do
           'dayOne' => 1,
           'dayTwo' => nil,
           'automationType' => RecurringDeposit.name,
+          'disbursementStrategy' => 'lunchlady',
           'automationRules' => [
             {
               'id' => AutomationRule.last.id.to_s,

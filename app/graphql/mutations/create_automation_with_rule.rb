@@ -71,6 +71,10 @@ module Mutations
              ID,
              required: false,
              description: 'The ID of the source for this automation'
+    argument :disbursement_strategy,
+             Types::Enum::AutomationDisbursementStrategyType,
+             required: false,
+             description: 'The disbursement strategy for this automation'
 
     field :paycheck,
           Types::AutomationType,
