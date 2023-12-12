@@ -43,7 +43,7 @@ module IncomingAches
         status: data.status,
         trace_number: data.trace_number,
         transaction_code: data.transaction_code,
-        nacha_body: data.nacha_body
+        nacha_body: data.nacha_body || {}
       )
     end
   end
