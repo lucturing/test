@@ -12,11 +12,7 @@ module SecureFiles
       end
 
       def get_object_for(key)
-        client
-          .bucket(ENV['S3_STATEMENTS_BUCKET'])
-          .objects
-          .select { |item| item.key == key }
-          .first
+        client.bucket(ENV['S3_STATEMENTS_BUCKET']).object(key)
       end
 
       def get_url_for(key)
