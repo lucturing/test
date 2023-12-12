@@ -255,6 +255,107 @@ describe Resolvers::RecurringDepositSuggestions do
         )
       end
 
+      context 'querying all recurring items' do
+        let(:query_string) { <<-GRAPHQL }
+          query recurringDepositSuggestions($teamId: ID, $type: String) {
+            recurringDepositSuggestions(teamId: $teamId, type: $type) {
+              id
+              averageAmountInCents
+              lastAmountInCents
+              name
+              frequency
+              lastDate
+              firstDate
+              nextPredictedDate
+              dateEditable
+              sourceType
+            }
+          }
+        GRAPHQL
+        let(:response) do
+          query(
+            query_string,
+            variables: {
+              team_id: account.team.id,
+              type: 'all'
+            },
+            context: context
+          )
+        end
+
+        it 'should return the expected response' do
+          puts response.errors unless response.errors.blank?
+          expect(response.data['recurringDepositSuggestions']).to eq(
+            [
+              {
+                'averageAmountInCents' => 100_000,
+                'firstDate' => nil,
+                'frequency' => 'every_other_week',
+                'id' => paycheck_item.id.to_s,
+                'lastAmountInCents' => 100_000,
+                'lastDate' => last_payday.iso8601,
+                'name' => 'Sewer Ratz Payroll',
+                'nextPredictedDate' =>
+                  paycheck_item.next_predicted_date.iso8601,
+                'dateEditable' => true,
+                'sourceType' => 'RecurringItemStream'
+              },
+              {
+                'averageAmountInCents' => 100_000,
+                'firstDate' => nil,
+                'frequency' => 'semi_monthly',
+                'id' => other_paycheck_item.id.to_s,
+                'lastAmountInCents' => 100_000,
+                'lastDate' => last_payday.iso8601,
+                'name' => '2x Turtle Payroll',
+                'nextPredictedDate' =>
+                  other_paycheck_item.next_predicted_date.iso8601,
+                'dateEditable' => true,
+                'sourceType' => 'RecurringItemStream'
+              },
+              {
+                'averageAmountInCents' => 100_000,
+                'firstDate' => nil,
+                'frequency' => 'monthly',
+                'id' => paycheck_item_today.id.to_s,
+                'lastAmountInCents' => 100_000,
+                'lastDate' => Date.current.iso8601,
+                'name' => 'I got paid TODAY',
+                'nextPredictedDate' =>
+                  paycheck_item_today.next_predicted_date.iso8601,
+                'dateEditable' => true,
+                'sourceType' => 'RecurringItemStream'
+              },
+              {
+                'averageAmountInCents' => 100_00,
+                'dateEditable' => false,
+                'firstDate' => nil,
+                'frequency' => 'monthly',
+                'id' => recurring_transfer.id.to_s,
+                'lastAmountInCents' => 10_000,
+                'lastDate' => nil,
+                'name' => 'Bingo',
+                'nextPredictedDate' =>
+                  recurring_transfer.schedule_calc.next_date.iso8601,
+                'sourceType' => 'RecurringTransfer'
+              },
+              {
+                'averageAmountInCents' => 100_00,
+                'firstDate' => 2.weeks.ago.to_date.iso8601,
+                'frequency' => 'weekly',
+                'id' => recurring_deposit.first.id.to_s,
+                'lastAmountInCents' => 100_00,
+                'lastDate' => 1.week.ago.to_date.iso8601,
+                'name' => 'Cash Snap',
+                'nextPredictedDate' => Date.current.iso8601,
+                'dateEditable' => true,
+                'sourceType' => 'Tran'
+              }
+            ]
+          )
+        end
+      end
+
       context 'querying recurring deposit items' do
         let(:query_string) { <<-GRAPHQL }
           query recurringDepositSuggestions($teamId: ID, $type: String) {

@@ -35,6 +35,43 @@ RSpec.describe AutomationInstances::DisbursementStrategies::Lunchlady do
   end
 
   describe '#disbursement_amounts' do
+    context 'tx is the exact amount needed' do
+      let(:instance) do
+        create :automation_instance,
+               process_on: Date.current,
+               automation: automation,
+               automation_rule:
+                 create(
+                   :automation_rule,
+                   :skip_payday_generation,
+                   automation:
+                     create(
+                       :automation,
+                       amount_in_cents: 40_00,
+                       account: account
+                     )
+                 ),
+               disbursements: [
+                 { amount_in_cents: 40_00, target: counterparty, priority: 1 }
+               ]
+      end
+      let(:tx) { create :tran, amount_in_cents: 40_00, account: account }
+
+      it 'disburses the correct amounts' do
+        expect(subject.disbursement_amounts).to eq(
+          [
+            {
+              disbursement: instance.automation_disbursements[0],
+              requested_amount: 40_00,
+              recommended_amount: 40_00,
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 1
+            }
+          ]
+        )
+      end
+    end
+
     context 'tx is sufficient' do
       it 'disburses the correct amounts' do
         expect(subject.disbursement_amounts).to eq(

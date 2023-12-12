@@ -12,6 +12,15 @@ module Resolvers
       return [] unless team.present?
 
       case type
+      when 'all'
+        RecurringItemStream
+          .paycheck_suggestions
+          .where(source: team.accounts.open)
+          .not_promoted
+          .not_archived
+          .active +
+          RecurringDeposits::Suggestions.new(account: team.accounts.open.first)
+            .list
       when 'paycheck'
         RecurringItemStream
           .paycheck_suggestions
