@@ -89,6 +89,7 @@ module Accounts
           end
         end
 
+        # update_incoming_aches
         update_cards_status
         update_card_events
         update_trans_data
@@ -117,6 +118,13 @@ module Accounts
       CardEvents::Sync
         .new(account: account)
         .process(from: trans_sync_range_start)
+    end
+
+    def update_incoming_aches
+      IncomingAches::Sync.new(
+        account_id: account.id,
+        from: trans_sync_range_start
+      ).process
     end
 
     def update_cards_status

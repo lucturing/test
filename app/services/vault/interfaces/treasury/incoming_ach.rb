@@ -10,9 +10,15 @@ module Vault
 
         def all(from:, to: nil, account_id: nil)
           resource = "#{RESOURCE}"
-          resource += '?account_id=' + account_id if account_id
 
-          paginated_get(from: from, to: to, resource: resource)
+          paginated_get(
+            from: from,
+            to: to,
+            resource: resource,
+            params: {
+              account_id: account_id
+            }
+          )
         end
       end
     end

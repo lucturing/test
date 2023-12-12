@@ -8,6 +8,7 @@
 #  company_desc            :string
 #  company_name            :string
 #  description             :string
+#  direction               :string
 #  effective_date          :date
 #  external_created_at     :datetime
 #  external_updated_at     :datetime
@@ -30,6 +31,8 @@
 # Indexes
 #
 #  index_incoming_ach_data_on_account_id_and_effective_date  (account_id,effective_date)
+#  index_incoming_ach_data_on_external_id                    (external_id) UNIQUE
 #
 class IncomingAchDatum < ApplicationRecord
+  belongs_to :account
 end

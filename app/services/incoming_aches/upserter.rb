@@ -1,0 +1,46 @@
+module IncomingAches
+  class Upserter
+    include ApplicationHelper
+    attr_reader :data, :record
+
+    def initialize(data:)
+      @data = OpenStruct.new(data)
+    end
+
+    def record
+      @record ||= IncomingAchDatum.find_or_initialize_by(external_id: data.id)
+    end
+
+    def account
+      @account ||= Account.find_by(tp_id: data.account_id)
+    end
+
+    def process
+      return unless data.id
+
+      incoming_ach.update(
+        account: account,
+        amount: dollars_to_cents_int(data.amount),
+        account_type: data.account_type,
+        bank_external_id: data.bank_id,
+        company_desc: data.company_desc,
+        company_external_id: data.company_id,
+        company_name: data.company_name,
+        description: data.description,
+        direction: data.direction,
+        effective_date: data.effective_date,
+        external_created_at: data.created_at,
+        external_updated_at: data.updated_at,
+        name: data.name,
+        org_id: data.org_id,
+        original_transaction_id: data.original_transaction_id,
+        related_transaction_ids: data.related_transaction_ids,
+        sec_code: data.sec_code,
+        status: data.status,
+        trace_number: data.trace_number,
+        transaction_code: data.transaction_code,
+        nacha_body: data.nacha_body
+      )
+    end
+  end
+end
