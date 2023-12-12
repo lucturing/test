@@ -20,7 +20,7 @@ module Types
     field :deleter_type, String, null: true
     field :derived_schedule_dates, [GraphQL::Types::ISO8601Date], null: true
     field :disbursement_strategy,
-          Types::Enum::DisbursementStrategyType,
+          Types::Enum::AutomationDisbursementStrategyType,
           null: true
     field :frequency, String, null: true
     field :name, String, null: true

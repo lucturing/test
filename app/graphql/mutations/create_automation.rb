@@ -58,7 +58,7 @@ module Mutations
              required: false,
              description: 'The ID of the source for this automation'
     argument :disbursement_strategy,
-             Types::Enum::DisbursementStrategyType,
+             Types::Enum::AutomationDisbursementStrategyType,
              required: false,
              description: 'The strategy for disbursements'
 
