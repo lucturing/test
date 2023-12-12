@@ -51,6 +51,7 @@
 #  category_id                    :integer
 #  check_deposit_id               :integer
 #  external_trace_id              :string
+#  incoming_ach_datum_id          :integer
 #  name_editor_id                 :integer
 #  owner_id                       :bigint
 #  parent_id                      :integer
@@ -140,6 +141,7 @@ class Tran < ApplicationRecord
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
   belongs_to :recurring_item_stream, optional: true
+  belongs_to :incoming_ach_datum, optional: true
 
   has_many :card_events
   has_many :cx_complaint_trans

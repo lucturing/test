@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_12_12_163541) do
+ActiveRecord::Schema[7.0].define(version: 2023_12_12_181833) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2896,6 +2896,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_12_163541) do
     t.string "processed_name"
     t.string "chargeback_type"
     t.integer "related_automation_instance_id"
+    t.integer "incoming_ach_datum_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"

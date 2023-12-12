@@ -51,6 +51,7 @@
 #  category_id                    :integer
 #  check_deposit_id               :integer
 #  external_trace_id              :string
+#  incoming_ach_datum_id          :integer
 #  name_editor_id                 :integer
 #  owner_id                       :bigint
 #  parent_id                      :integer
