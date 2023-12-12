@@ -18,13 +18,21 @@ module AutomationInstances
           return 0
         end
 
-        funds_needed =
+        amortized_funding_amount.clamp(0, available_amount).ceil
+      end
+
+      def partial?
+        amortized_funding_amount > available_amount
+      end
+
+      def funds_needed
+        @funds_needed ||=
           obligation_at_next_due_date - predicted_balance_at_next_due_date
+      end
 
-        amortized_funding_amount =
+      def amortized_funding_amount
+        @amortized_funding_amount ||=
           funds_needed / automations_before_next_due_date
-
-        (amortized_funding_amount).clamp(0, available_amount).ceil
       end
 
       def incoming_automations
