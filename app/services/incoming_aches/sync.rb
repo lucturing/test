@@ -14,7 +14,7 @@ module IncomingAches
     end
 
     def process
-      data.map { |d| Upserter.new(data: d).process }
+      data.map { |d| Upserter.new(data: d, account: account).process }
     end
 
     def data

@@ -3,8 +3,9 @@ module IncomingAches
     include ApplicationHelper
     attr_reader :data, :record
 
-    def initialize(data:)
+    def initialize(data:, account: nil)
       @data = OpenStruct.new(data)
+      @account = account
     end
 
     def record
@@ -16,7 +17,8 @@ module IncomingAches
     end
 
     def process
-      return unless data.id
+      # safety check since we're optionally accepting an account to save on lookups
+      return unless data.id && account.tp_id == data.account_id
 
       incoming_ach.update(
         account: account,
