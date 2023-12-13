@@ -16,7 +16,8 @@ module Namers
           if transfer.disbursements.count == 1
             effect = transfer.disbursements.first.effects.first
             if effect
-              location = effect['to_type'].constantize.find(effect['to_id'])
+              location =
+                transfer.account.subaccounts.find_by(id: effect['to_id'])
               if location
                 "#{location.emoji} #{location.nickname.first(4)}"
               else
