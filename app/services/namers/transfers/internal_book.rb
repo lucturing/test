@@ -4,6 +4,7 @@ module Namers
       include ApplicationHelper
 
       def from_line
+        return '' unless from.present?
         from.is_a?(Account) ? 'ATS' : "#{from.emoji} #{from.nickname.first(4)}"
       end
 
