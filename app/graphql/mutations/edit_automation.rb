@@ -40,7 +40,10 @@ module Mutations
              ID,
              required: false,
              description: 'The ID of the user that owns this automation'
-
+    argument :disbursement_strategy,
+             Types::Enum::AutomationDisbursementStrategyType,
+             required: false,
+             description: 'The strategy for disbursements'
     field :paycheck,
           Types::AutomationType,
           null: true,

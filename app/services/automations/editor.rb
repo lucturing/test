@@ -25,6 +25,8 @@ module Automations
         }
       end
       automation.amount_in_cents = data.amount_in_cents if data.amount_in_cents
+      automation.disbursement_strategy = data.disbursement_strategy if data
+        .disbursement_strategy
 
       automation.owner_id = data.owner_id if data.owner_id &&
         automation.account.user_ids.include?(data.owner_id.to_i)
