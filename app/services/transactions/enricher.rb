@@ -60,7 +60,8 @@ module Transactions
               rules.not_card.select do |r|
                 Rules::Matcher.new(tx: tx, rule: r).matches?
               end
-            if non_card_applicable_rules.present?
+            if non_card_applicable_rules.present? &&
+                 !tx.processed_notifications_at.present?
               ActivityEvent.create(
                 user: tx.card.user,
                 event: Activity::Transactions::ConflictingCardRule::EVENT,

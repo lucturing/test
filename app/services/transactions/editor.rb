@@ -46,7 +46,8 @@ module Transactions
 
       tx.update(category: new_category, category_editor_id: editor.id)
 
-      applied_rule = tx.applied_rules.find_by(rule_type: 'category')
+      applied_rule =
+        tx.applied_rules.where(rule_type: %w[category card_category]).first
       if applied_rule && applied_rule.result_object&.id != new_category.id
         tx.remove_rule(applied_rule)
       end
