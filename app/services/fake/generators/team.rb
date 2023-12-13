@@ -1,19 +1,11 @@
 module Fake
   module Generators
     class Team
-      attr_reader :persona,
-                  :teams,
-                  :include_goals,
-                  :include_bills,
-                  :errors,
-                  :include_bill_suggestions
+      attr_reader :persona, :teams, :errors, :options
 
       def initialize(persona:, opts: {})
         @persona = persona
-        options = OpenStruct.new(opts)
-        @include_bills = options.include_bills
-        @include_goals = options.include_goals
-        @include_bill_suggestions = options.include_bill_suggestions
+        @options = OpenStruct.new(opts)
         @teams = []
         @errors = []
       end
@@ -36,9 +28,13 @@ module Fake
         creator.generate
         @teams = creator.teams.map(&:reload)
         accounts.map do |a|
-          ::Fake::Generators::Bills.new(source: a).process if include_bills
-          ::Fake::Generators::Goals.new(source: a).process if include_goals
-          if include_bill_suggestions
+          if options.include_bills
+            ::Fake::Generators::Bills.new(source: a).process
+          end
+          if options.include_goals
+            ::Fake::Generators::Goals.new(source: a).process
+          end
+          if options.include_bill_suggestions
             ::Fake::Generators::BillSuggestions.new(source: a).process
           end
         end
