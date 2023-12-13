@@ -249,6 +249,8 @@ class Types::MutationType < Types::BaseObject
 
   field :admin_process_transfer, mutation: Mutations::Admin::ProcessTransfer
   field :admin_issue_new_card, mutation: Mutations::Admin::IssueNewCard
+  field :admin_issue_check_to_account_owner,
+        mutation: Mutations::Admin::IssueCheckToAccountOwner
 
   field :admin_login, mutation: Mutations::Admin::LoginAdmin
 
