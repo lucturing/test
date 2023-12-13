@@ -152,7 +152,10 @@ class Comment < ApplicationRecord
     conversation.user_ids.map do |user_id|
       PusherClient.new.trigger(
         channel: "private-conversations-#{user_id}",
-        message: 'comment updated'
+        message: 'comment updated',
+        data: {
+          conversation_id: conversation_id
+        }
       )
       Notifications::Event.instrument(
         Notifications::Event::COMMENT_UPDATED,
