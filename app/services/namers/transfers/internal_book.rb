@@ -12,6 +12,22 @@ module Namers
         if transfer.source.is_a?(AutomationInstance) &&
              transfer.source.automation_disbursements.count > 1
           'multiple locations'
+        elsif transfer.disbursements.count >= 1
+          if transfer.disbursements.count == 1
+            effect = transfer.disbursements.first.effects.first
+            if effect
+              location = effect['to_type'].constantize.find(effect['to_id'])
+              if location
+                "#{location.emoji} #{location.nickname.first(4)}"
+              else
+                'multiple locations'
+              end
+            else
+              'multiple locations'
+            end
+          else
+            'multiple locations'
+          end
         else
           to.is_a?(Account) ? 'ATS' : "#{to.emoji} #{to.nickname.first(4)}"
         end
