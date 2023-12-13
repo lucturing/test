@@ -121,11 +121,6 @@ class Comment < ApplicationRecord
         channel: "private-conversations-#{user_id}",
         message: 'comment created'
       )
-      Notifications::Event.instrument(
-        Notifications::Event::COMMENT_CREATED,
-        id: id,
-        user_id: user_id
-      )
     end
   end
 
@@ -156,11 +151,6 @@ class Comment < ApplicationRecord
         data: {
           conversation_id: conversation_id
         }
-      )
-      Notifications::Event.instrument(
-        Notifications::Event::COMMENT_UPDATED,
-        id: id,
-        user_id: user_id
       )
     end
   end

@@ -1,14 +1,5 @@
 module Notifications
   class GraphqlSubscriptions < Notifications::BaseSubscription
-    subscribe to: Notifications::Event::COMMENT_CREATED do |payload|
-    end
-
-    subscribe to: Notifications::Event::COMMENT_UPDATED do |payload|
-    end
-
-    subscribe to: Notifications::Event::ACCOUNT_UPDATED do |payload|
-    end
-
     subscribe to: Notifications::Event::GENERAL_BILL_UPDATE do |payload|
       account = Bill.find_by(id: payload.id)&.account
       if account

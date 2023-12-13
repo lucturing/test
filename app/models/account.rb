@@ -660,12 +660,6 @@ class Account < ApplicationRecord
 
     trigger_client_update if balance_changed
     users.each do |user|
-      Notifications::Event.instrument(
-        Notifications::Event::ACCOUNT_UPDATED,
-        id: id,
-        user_id: user.id,
-        balance_changed?: balance_changed
-      )
       if saved_change_to_last_available_balance? ||
            saved_change_to_last_current_balance?
         Notifications::Event.instrument(
