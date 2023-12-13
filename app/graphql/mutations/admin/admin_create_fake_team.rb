@@ -5,6 +5,7 @@ module Mutations
       argument :include_bills, Boolean, required: false
       argument :include_goals, Boolean, required: false
       argument :include_bill_suggestions, Boolean, required: false
+      argument :not_team_member, Boolean, required: false
 
       field :id, ID, null: true
 
@@ -12,7 +13,8 @@ module Mutations
         persona:,
         include_bills: false,
         include_goals: false,
-        include_bill_suggestions: false
+        include_bill_suggestions: false,
+        not_team_member: false
       )
         unless current_admin
           return(
@@ -40,7 +42,8 @@ module Mutations
               persona: persona,
               include_bills: include_bills,
               include_goals: include_goals,
-              include_bill_suggestions: include_bill_suggestions
+              include_bill_suggestions: include_bill_suggestions,
+              not_team_member: not_team_member
             }
           )
         Fake::GeneratorJob.perform_later(id: job.id)

@@ -21,13 +21,16 @@ module Fake
       def process
         creator =
           if persona == 'individual'
-            Teams::Personal.new
+            Teams::Personal.new(not_team_member: options.not_team_member)
           elsif persona == 'joint'
-            Teams::Joint.new
+            Teams::Joint.new(not_team_member: options.not_team_member)
           elsif persona == 'joint_and_individual'
-            Teams::Joint.new(include_individual_accounts: true)
+            Teams::Joint.new(
+              include_individual_accounts: true,
+              not_team_member: options.not_team_member
+            )
           elsif persona == 'family'
-            Teams::Family.new
+            Teams::Family.new(not_team_member: options.not_team_member)
           end
 
         creator.generate

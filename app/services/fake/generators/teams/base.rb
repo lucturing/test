@@ -4,10 +4,14 @@ module Fake
       class Base
         DEFAULT_PASSWORD = 'Test1234'
 
+        def email_domain
+          not_team_member ? 'test.com' : 'askzeta.com'
+        end
+
         def next_email
           base = "#{email_prefix}+#{Date.today.strftime('%m%d%y')}"
           seq = base
-          match = User.find_by(email: "#{seq}@askzeta.com")
+          match = User.find_by(email: "#{seq}@#{email_domain}")
           to_return = seq
           i = 0
           while match.present?
@@ -21,10 +25,10 @@ module Fake
 
             modifier = ('a'..'z').to_a[i]
             to_return = seq + modifier
-            match = User.find_by(email: "#{to_return}@askzeta.com")
+            match = User.find_by(email: "#{to_return}@#{email_domain}")
             i += 1
           end
-          "#{to_return}@askzeta.com"
+          "#{to_return}@#{email_domain}"
         end
 
         def create_user(primary: false)
