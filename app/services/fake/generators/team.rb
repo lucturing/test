@@ -37,6 +37,14 @@ module Fake
           if options.include_bill_suggestions
             ::Fake::Generators::BillSuggestions.new(source: a).process
           end
+          Statement.create(
+            url: 'Very important document.pdf',
+            account_id: a.id,
+            scope: 'tax_document',
+            date: Time.current.beginning_of_year.to_date,
+            access_token: 'cf416b363b538e49c4b363c9937b757a',
+            name: '2023 1099-INT'
+          )
         end
       end
 
