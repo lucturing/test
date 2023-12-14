@@ -18,8 +18,15 @@ describe Mutations::CreateCheckDeposit do
       amount_in_cents: 10_000,
       memo: 'This is for a test',
       os_name: 'ios',
-      os_version: '14'
+      os_version: '14',
+      idempotency_key: 'abc123'
     }
+  end
+
+  let(:creator) do
+    CheckDeposits::Creator.new(
+      **args.except(:idempotency_key).merge(user: user)
+    )
   end
 
   before { user.profile.update(june_2022_attested_at: Time.current) }
@@ -39,8 +46,6 @@ describe Mutations::CreateCheckDeposit do
     end
 
     context 'with a logged in user' do
-      let(:creator) { CheckDeposits::Creator.new(**args.merge(user: user)) }
-
       before { allow(creator).to receive(:process).and_return true }
 
       it 'raises an error if the amount is over the limit' do
@@ -104,8 +109,6 @@ describe Mutations::CreateCheckDeposit do
   end
 
   describe 'integration' do
-    let(:creator) { CheckDeposits::Creator.new(**args.merge(user: user)) }
-
     let(:mutation_string) { <<-GRAPHQL }
       mutation createCheckDeposit($input: CreateCheckDepositInput!) {
         createCheckDeposit(input: $input) {

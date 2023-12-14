@@ -36,6 +36,10 @@ module Mutations
              required: true,
              description:
                'The major version number of the operating system the upload is from (e.g. "12", "7", etc). Allows "unknown" as well.'
+    argument :idempotency_key,
+             ID,
+             required: false,
+             description: 'Idempotency key'
 
     field :check_deposit, Types::CheckDepositType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -50,7 +54,32 @@ module Mutations
         )
       end
 
-      creator = CheckDeposits::Creator.new(**args.merge(user: current_user))
+      if args[:idempotency_key].present?
+        begin
+          IdempotencyKey.create(
+            key: args[:idempotency_key],
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          return(
+            OpenStruct.new(
+              check_deposit: nil,
+              errors: [
+                error_response(
+                  'idempotency_key',
+                  'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      creator =
+        CheckDeposits::Creator.new(
+          **args.except(:idempotency_key).merge(user: current_user)
+        )
       creator.process
       if creator.errors.present?
         log_event(
