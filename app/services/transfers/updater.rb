@@ -140,6 +140,7 @@ module Transfers
     end
 
     def processable_fee_adjustments
+      return InternalAdjustment.none if transfer.wire? # wires are charged when processed
       @processable_fee_adjustments ||= transfer.fee_adjustments.processable
     end
   end
