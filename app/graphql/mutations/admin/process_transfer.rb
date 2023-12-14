@@ -94,7 +94,10 @@ module Mutations
         return(
           OpenStruct.new(
             transfer: xfer.reload,
-            errors: processor.errors.map { |k, v| error_response(k, v) }
+            errors:
+              processor.errors.map do |e|
+                error_response(e.keys.first, e.values.first)
+              end
           )
         )
       end
