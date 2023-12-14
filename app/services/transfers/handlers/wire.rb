@@ -33,7 +33,8 @@ module Transfers
           )
         end
 
-        unless account.last_current_balance >= amount_in_cents
+        unless account.last_current_balance >=
+                 (amount_in_cents + Fee::FEES[Fee::WIRE_KEY])
           cancel!(msg: 'insufficient funds')
           raise(
             Transfers::ProcessingError,
@@ -105,8 +106,11 @@ module Transfers
             tp_id: response.data.id,
             processed_at: Time.current
           )
-          charge_fee
-          update_in_hidden_temple
+          if charge_fee
+            update_in_hidden_temple
+          else
+
+          end
         elsif response.status == 202
           SlackNotifier.send(
             "[ZJC] Transfer ##{
@@ -165,6 +169,20 @@ module Transfers
             data: charger.errors,
             source: transfer
           )
+          return false
+        else
+          ia.processor.process
+          if ia.processor.errors.present?
+            ErrorLog.create(
+              location: "#{self.class.name}#charge_fee",
+              message: 'Wire failed to process fee',
+              data: ia.processor.errors,
+              source: transfer
+            )
+            return false
+          else
+            return true
+          end
         end
       end
     end

@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Mutations::Admin::ProcessTransfer do
   let(:admin) { create(:admin) }
-  let(:account) { create(:account) }
+  let(:account) { create(:account, last_current_balance: 100_00) }
   let(:goal) { create(:goal, account: account, creator: account.users.first) }
   let(:xfer) do
     create(
