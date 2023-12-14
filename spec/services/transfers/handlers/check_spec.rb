@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::Check do
-  let(:account) { create :account, last_current_balance: 10_000_00 }
+  let(:account) { create :account, last_current_balance: 10_020_00 }
   let(:goal) { create(:goal, account: account) }
   let(:counterparty) do
     create(
@@ -148,6 +148,22 @@ RSpec.describe Transfers::Handlers::Check do
             'enqueue for retry'
           )
         end
+      end
+    end
+
+    context 'with a chargeable check' do
+      let!(:fees_account) do
+        create :internal_account, key: 'funding-book-mirror'
+      end
+
+      before do
+        allow_any_instance_of(InternalAdjustments::Processor).to receive(
+          :process
+        ).and_return true
+      end
+
+      it 'charges the check issue fee' do
+        expect { subject.process }.to change(InternalAdjustment, :count).by(1)
       end
     end
 
