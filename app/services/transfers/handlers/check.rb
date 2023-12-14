@@ -5,6 +5,7 @@ module Transfers
         validate_transfer
         validate_counterparty
         transfer.update(status: 'submitting')
+        charge_fees
         handle_response(
           transfer.vault_client.check_api.create(
             params: create_params,
@@ -68,7 +69,8 @@ module Transfers
                 )
         end
 
-        unless account.last_current_balance >= amount_in_cents
+        unless account.last_current_balance >=
+                 (amount_in_cents + Fee::FEES[Fee::CHECK_ISSUE_KEY])
           cancel!(msg: 'insufficient funds')
           raise(
             Transfers::ProcessingError,
@@ -130,6 +132,34 @@ module Transfers
 
             # re-enqueue b/c of a potential timeout
             raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+          end
+        end
+      end
+
+      def charge_fees
+        return unless transfer.fee_eligible?
+
+        charger =
+          InternalAdjustments::ChargeCreator.new(
+            source: transfer,
+            creator: Admin.system_account
+          )
+        ia = charger.process
+        if charger.errors.present?
+          ErrorLog.create(
+            location: "#{self.class.name}#charge_fee",
+            message: 'Check failed to charge fee',
+            data: charger.errors,
+            source: transfer
+          )
+        else
+          ia.processor.process
+          if ia.processor.errors.present?
+            cancel!(msg: 'insufficient funds')
+            raise(
+              Transfers::ProcessingError,
+              "Check Fee #{transfer.id} could not process"
+            )
           end
         end
       end

@@ -161,7 +161,7 @@ module Transfers
             source: transfer,
             creator: Admin.system_account
           )
-        charger.process
+        ia = charger.process
         if charger.errors.present?
           ErrorLog.create(
             location: "#{self.class.name}#charge_fee",
