@@ -43,17 +43,19 @@ class CxComplaint < ApplicationRecord
   belongs_to :conversation, optional: true
   has_many :user_complaints
   has_many :users, through: :user_complaints
-  has_many :cx_complaint_trans
+  has_many :cx_complaint_trans, -> { disputed }
+  has_many :undisputed_cx_complaint_trans,
+           -> { undisputed },
+           class_name: CxComplaintTran.name
 
   # These transactions are ones that have been/are
   # being disputed with the bank
   has_many :trans, through: :cx_complaint_trans
-  has_many :cx_complaint_undisputed_trans
 
   # These transactions are related to the user's
   # complaint, but are not being submitted for dispute
   has_many :undisputed_trans,
-           through: :cx_complaint_undisputed_trans,
+           through: :undisputed_cx_complaint_trans,
            source: :tran
 
   scope :resolved, -> { where(status: RESOLVED_STATUSES) }
