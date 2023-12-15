@@ -9,14 +9,9 @@ container
         b Legal address
         br
         br
-        | #{@user.profile.street_address_1}
+        | #{@user.profile.street_address_1} #{@user.profile.street_address_2}
         br
-        - if @user.profile.street_address_2.present?
-          | #{@user.profile.street_address_2}
-          br
-        | #{@user.profile.city} #{@user.profile.state}
-        br
-        | #{@user.profile.zipcode}
+        | #{@user.profile.city}, #{@user.profile.state} #{@user.profile.zipcode}
       spacer{size="16"}
       p To update your mailing address go to Zeta HQ > Settings > Update Profile > Mailing address. If we need to re-issue forms due to address changes, you may be charged a fee.
       spacer{size="16"}
