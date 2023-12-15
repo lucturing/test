@@ -66,5 +66,41 @@ RSpec.describe AutomationRules::Editor do
            ]
       end
     end
+
+    context 'for disbursements that have dependent automations' do
+      let(:other_account) { create(:account, owners: [user]) }
+      let!(:other_account_disbursement) do
+        automation_rule.automation_disbursements.create!(
+          target: other_account,
+          amount_in_cents: 9_99
+        )
+      end
+      let(:updated_disbursements) do
+        [
+          { to_id: cp.id, to_type: 'Counterparty', amount_in_cents: 20_00 },
+          { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00 },
+          {
+            to_id: other_account.id,
+            to_type: 'Account',
+            amount_in_cents: 10_00
+          }
+        ]
+      end
+      let!(:child_automation) do
+        create(
+          :automation,
+          account: other_account,
+          source: other_account_disbursement
+        )
+      end
+
+      it 'ensures the dependent automations are not orphaned' do
+        expect { subject.process }.to_not(
+          change { child_automation.reload.source }.from(
+            other_account_disbursement
+          )
+        )
+      end
+    end
   end
 end

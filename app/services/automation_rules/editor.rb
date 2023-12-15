@@ -1,7 +1,11 @@
 module AutomationRules
   class Editor
     include AutomationValidations
-    attr_reader :automation_rule, :disbursements, :editor, :errors
+    attr_reader :automation_rule,
+                :disbursements,
+                :editor,
+                :errors,
+                :child_automations_to_update
 
     delegate :automation, to: :automation_rule
     alias creator editor
@@ -11,6 +15,7 @@ module AutomationRules
       @automation_rule = automation_rule
       @disbursements = disbursements.map { |d| OpenStruct.new(d) }
       @errors = []
+      @child_automations_to_update = []
       objectified_disbursements # hydrate state w/ lookups
     end
 
@@ -18,6 +23,7 @@ module AutomationRules
       return false if errors.any?
       validate_limits
       return false if errors.any?
+
       handle_removals
       handle_upserts
 
@@ -43,26 +49,46 @@ module AutomationRules
             priority: priority
           )
         else
-          automation_rule.automation_disbursements.create(
-            target: disb.to,
-            amount_in_cents: disb.amount_in_cents,
-            transfer_context:
-              disb.transfer_context || Transfer::DEFAULT_CONTEXT,
-            zeta_payee_id: disb.zeta_payee_id,
-            priority: disb.priority.to_i
-          )
+          automation_rule
+            .automation_disbursements
+            .create(
+              target: disb.to,
+              amount_in_cents: disb.amount_in_cents,
+              transfer_context:
+                disb.transfer_context || Transfer::DEFAULT_CONTEXT,
+              zeta_payee_id: disb.zeta_payee_id,
+              priority: disb.priority.to_i
+            )
+            .tap do |new_disbursement|
+              child =
+                child_automations_to_update.find { |a| a.account == disb.to }
+              child&.update(source: new_disbursement)
+            end
         end
       end
+    end
+
+    def child_automations
+      @child_automations ||=
+        ::Automation.not_deleted.active.where(
+          source: automation_rule.disbursements
+        )
     end
 
     def handle_removals
       automation_rule.automation_disbursements.map do |disb|
         existing =
-          disbursements.find do |d|
-            d.to_type == disb.target.class.name && d.to_id == disb.target.id
+          objectified_disbursements.find do |d|
+            d.to.class.name == disb.target.class.name &&
+              d.to.id == disb.target.id
           end
 
-        disb.destroy unless existing
+        unless existing
+          if child_automations.any? { |a| a.account == disb.target }
+            child_automations_to_update << disb
+          end
+          disb.destroy
+        end
       end
     end
   end
