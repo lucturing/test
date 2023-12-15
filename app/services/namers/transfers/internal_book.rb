@@ -9,9 +9,12 @@ module Namers
       end
 
       def to_line
-        if transfer.source.is_a?(AutomationInstance) &&
-             transfer.source.automation_disbursements.count > 1
-          'multiple locations'
+        if transfer.source.is_a?(AutomationInstance)
+          if transfer.source.automation_disbursements.count > 1
+            "moved #{cents_to_dollars_string amount_in_cents} to multiple locations"
+          else
+            "moved #{cents_to_dollars_string amount_in_cents} to #{to.nickname}"
+          end
         elsif transfer.disbursements.count >= 1
           if transfer.disbursements.count == 1
             effect = transfer.disbursements.first.effects.first
