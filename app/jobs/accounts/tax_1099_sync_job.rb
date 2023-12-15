@@ -12,7 +12,8 @@ module Accounts
             "/account/#{account.tp_id}/statement?type=1099&year=#{filing_year}"
         )
       if r.data.url
-        file_name = "#{SecureRandom.hex(8)}-#{account.tp_id}-pm-2022.pdf"
+        file_name =
+          "#{SecureRandom.hex(8)}-#{account.tp_id}-pm-#{filing_year}.pdf"
         file_path = "#{Rails.root}/tmp/#{file_name}"
         `curl -u #{ENV.fetch('TP_FBO_KEY')}:#{ENV.fetch('TP_FBO_SECRET')} #{r.data.url} -o #{file_path}`
         temp_file = File.open("#{Rails.root}/tmp/#{file_name}")
@@ -27,7 +28,7 @@ module Accounts
             Statement.create(
               account: account,
               date: "#{filing_year}-12-31",
-              scope: 'monthly_statement',
+              scope: 'tax_document',
               url: file_name,
               name:
                 "#{filing_year} 1099-INT (#{account.mask.to_s.rjust(4, '0')})"

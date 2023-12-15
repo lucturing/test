@@ -32,8 +32,19 @@ class AccountMailer < ApplicationMailer
     @cta_url = statements_url
     mail(
       to: user.email,
-      from: 'Zeta VIP <vip@askzeta.com>',
-      subject: 'Updated 1099-INT form is available'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your 1099-INT form is available'
+    )
+  end
+
+  def tax_address_confirmation(user:)
+    @user = user
+    @cta_url = update_address_url
+    @referral_url = user.referral_share_link
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Confirm your address for your tax forms before Dec 31st'
     )
   end
 

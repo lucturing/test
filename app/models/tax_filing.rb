@@ -75,7 +75,7 @@ class TaxFiling < ApplicationRecord
 
   class << self
     def current_filing_year
-      Date.current.year - 1
+      2023
     end
   end
 

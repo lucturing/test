@@ -110,14 +110,14 @@
     h5 Statements & Filings
 .row.box
   .col
-    = link_to "1099 Tax Form Correction", "/admin/mail-preview?t=1099_form", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "1099-INT Available", "/admin/mail-preview?t=1099_form", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p A correction email sent to users who received a 1099 form with incorrect information.
+    p An email sent to users who have an account receiving a 1099-INT.
 .row.box
   .col
-    p TBD: 1099 Tax Form Email
+    = link_to "Taxes - Confirm Address", "/admin/mail-preview?t=tax_address_confirmation", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p The email sent to users notifying them their 1099 form is available. Needs to be created
+    p Manually sent to account holders to confirm their legal address.
 .row.box
   .col
     = link_to "1099 Tax Form", "/admin/account-statement-preview?code=1099", class: 'btn btn-primary mb-2', target: "_blank"
