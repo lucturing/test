@@ -84,6 +84,11 @@ module Transactions
         update_params = update_params.except(:name) if dont_name_change
 
         update_params[:owner_id] = owner_id if tx.owner_id.blank?
+
+        unless tx.incoming_ach_datum_id.present?
+          update_params[:incoming_ach_datum_id] = matched_incoming_ach_datum&.id
+        end
+
         if tx.card_events.present?
           update_params[:network_recurring_flagged] =
             tx

@@ -13,11 +13,7 @@ module SecureFiles
     end
 
     def self.get_object_for(key)
-      client
-        .bucket(ENV['S3_CX_BUCKET'])
-        .objects
-        .select { |item| item.key == key }
-        .first
+      client.bucket(ENV['S3_CX_BUCKET']).object(key)
     end
 
     def self.get_url_for(key, expires_in: EXPIRY_LIMIT)

@@ -27,4 +27,17 @@ class Types::ConversationType < Types::BaseObject
       &.deleted_at
       &.iso8601
   end
+
+  field :has_unread, Boolean, null: true
+  def has_unread
+    return false unless current_user
+    other_comments = @object.comments.where.not(creator_id: current_user.id)
+    comment_count = other_comments.count
+    read_count =
+      CommentReadReceipt.where(
+        comment: other_comments,
+        user_id: current_user.id
+      ).count
+    comment_count > read_count
+  end
 end

@@ -5,7 +5,7 @@ class ZetaPayMailer < ApplicationMailer
     @payee = payee
     @payer = payer
     @transaction = transaction
-    @referral_url = user.referral_share_link
+    @referral_url = payee.referral_share_link
     headers['X-MC-Tags'] = 'zeta-pay-received'
     @cta_url = transactions_url
     log_email(__callee__.to_s)

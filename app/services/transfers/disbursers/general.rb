@@ -54,7 +54,8 @@ module Transfers
         end
 
         direction =
-          if from_type.in?(%w[Goal Subaccount BillReserve])
+          if from_type.in?(%w[Goal Subaccount BillReserve]) &&
+               transfer.status != Transfer::RETURNED_STATUS
             Namers::Transfers::Base::DIRECTIONS[:outgoing]
           else
             Namers::Transfers::Base::DIRECTIONS[:incoming]

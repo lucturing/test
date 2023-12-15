@@ -154,7 +154,13 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'zeta_pay_received'
         ZetaPayMailer.received(
-          payee: OpenStruct.new(first_name: 'Fronk', email: 'test@askzeta.com'),
+          payee:
+            OpenStruct.new(
+              first_name: 'Fronk',
+              email: 'test@askzeta.com',
+              referral_share_link:
+                'https://askzeta.com/a/user-referral-link-thats-fake'
+            ),
           payer: OpenStruct.new(first_name: 'Bob', name: 'Bob Villa'),
           transaction:
             OpenStruct.new(

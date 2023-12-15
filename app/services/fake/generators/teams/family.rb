@@ -9,16 +9,19 @@ module Fake
                     :account_application,
                     :submitter,
                     :teams,
-                    :status_to_force
+                    :status_to_force,
+                    :not_team_member
 
         def initialize(
           name: Faker::Games::DnD.monster.pluralize,
           bank_client: Vault::Client::TP_FBO_KEY,
-          status_to_force: nil
+          status_to_force: nil,
+          not_team_member: false
         )
           @bank_client = bank_client
           @name = name
           @status_to_force = status_to_force
+          @not_team_member = not_team_member
           @teams = []
         end
 

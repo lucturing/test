@@ -66,6 +66,11 @@ module Transactions
           nil
         end
       end
+
+      def matched_incoming_ach_datum
+        @matched_incoming_ach_datum ||=
+          IncomingAchDatum.find_by(original_transaction_id: data.id)
+      end
     end
   end
 end

@@ -121,8 +121,6 @@ module AutomationInstances
     end
 
     def process_lunchlady_disbursements
-      # TODO: Rework this once the UserDefined automations are added - better
-      # implementation in https://github.com/AskZeta/wasabi-platform/pull/1282
       internal_books, other_accounts =
         AutomationInstances::DisbursementStrategies::Lunchlady
           .new(

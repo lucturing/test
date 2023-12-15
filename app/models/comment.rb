@@ -114,17 +114,18 @@ class Comment < ApplicationRecord
     return if skip_subscription_update
     PusherClient.new.trigger(
       channel: "private-conversation-#{conversation_id}",
-      message: 'comment created'
+      message: 'comment created',
+      data: {
+        conversation_id: conversation_id
+      }
     )
     conversation.user_ids.map do |user_id|
       PusherClient.new.trigger(
         channel: "private-conversations-#{user_id}",
-        message: 'comment created'
-      )
-      Notifications::Event.instrument(
-        Notifications::Event::COMMENT_CREATED,
-        id: id,
-        user_id: user_id
+        message: 'comment created',
+        data: {
+          conversation_id: conversation_id
+        }
       )
     end
   end
@@ -147,17 +148,18 @@ class Comment < ApplicationRecord
     end
     PusherClient.new.trigger(
       channel: "private-conversation-#{conversation_id}",
-      message: 'comment created'
+      message: 'comment created',
+      data: {
+        conversation_id: conversation_id
+      }
     )
     conversation.user_ids.map do |user_id|
       PusherClient.new.trigger(
         channel: "private-conversations-#{user_id}",
-        message: 'comment updated'
-      )
-      Notifications::Event.instrument(
-        Notifications::Event::COMMENT_UPDATED,
-        id: id,
-        user_id: user_id
+        message: 'comment updated',
+        data: {
+          conversation_id: conversation_id
+        }
       )
     end
   end

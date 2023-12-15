@@ -44,7 +44,14 @@ module AccountApplications
         validate
         return false if errors.present?
 
-        unless account_application.save
+        saved =
+          begin
+            account_application.save
+          rescue ActiveRecord::RecordNotUnique
+            false
+          end
+
+        unless saved
           errors << {
             account_application:
               "could not be saved: #{

@@ -1,10 +1,7 @@
 module Notifications
   class Event
     # event names
-    COMMENT_CREATED = 'comment.created'
-    COMMENT_UPDATED = 'comment.updated'
     POSSIBLE_TRAN_MODIFIED = 'possible_tran.upserted'
-    ACCOUNT_UPDATED = 'account.updated'
     BILL_PAYMENT_SAVED = 'bill_payment.saved'
     GENERAL_BILL_UPDATE = 'bill.updated'
     SUBACCOUNT_LEDGER_ITEM_SAVED = 'goal_ledger_item.saved'

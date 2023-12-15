@@ -1,6 +1,6 @@
 module Transfers
   class Processor
-    attr_reader :transfer, :will_retry
+    attr_reader :transfer, :will_retry, :errors
     HOURS_BEFORE_TP_BATCH = 2
 
     delegate :from, :to, :amount_in_cents, :service, to: :transfer
@@ -8,6 +8,7 @@ module Transfers
     def initialize(transfer:)
       @transfer = transfer
       @will_retry = false
+      @errors = []
     end
 
     def self.next_standard_time
@@ -32,7 +33,7 @@ module Transfers
       unless from.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
         transfer.cancel!(error_message: 'invalid from_type', by_user: false)
         notify_user_of_cancellation
-
+        @errors << { 'from_type' => 'invalid' }
         raise Transfers::ProcessingError.new(
                 "'from' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
               )
@@ -41,7 +42,7 @@ module Transfers
       if from.is_a?(Counterparty) && from.context != 'transfer'
         transfer.cancel!(error_message: 'invalid from context', by_user: false)
         notify_user_of_cancellation
-
+        @errors << { 'from_type' => 'invalid context' }
         raise Transfers::ProcessingError.new(
                 "'from' cannot be a paysomeone object"
               )
@@ -50,6 +51,7 @@ module Transfers
       unless to.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
         transfer.cancel!(error_message: 'invalid to_type', by_user: false)
         notify_user_of_cancellation
+        @errors << { 'to_type' => 'invalid' }
         raise Transfers::ProcessingError.new(
                 "'to' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
               )
@@ -91,10 +93,12 @@ module Transfers
 
     def process(raise_errors: false, skip_pending_closure_check: false)
       if transfer.canceled_at? || transfer.status.in?(%w[canceled error sent])
+        @errors << { 'id' => 'invalid status to process' }
         return false
       end
 
       if transfer.processed_at.present?
+        @errors << { 'id' => 'has already been processed' }
         if raise_errors
           raise Transfers::AlreadyProcessedError.new(
                   "#{transfer.id} has already been processed"
@@ -109,6 +113,7 @@ module Transfers
 
       if transfer.account.locked? && !transfer.bypass_account_locked
         transfer.cancel!(by_user: false, error_message: 'account is locked')
+        @errors << { 'account' => 'is locked' }
         notify_user_of_cancellation
         return false
       end
@@ -120,6 +125,7 @@ module Transfers
           transfer.account.closed? || transfer.account.submitted_for_closure?
         end
       if cancel_because_closed
+        @errors << { 'account' => 'is closed' }
         transfer.cancel!(by_user: false, error_message: 'account is closed')
         return false
       end
@@ -134,6 +140,7 @@ module Transfers
         end
         handler.new(transfer: transfer).process
       rescue FailedTransferError, ProcessingError => e
+        @errors << { 'id' => e.message }
         unless transfer.cancelation_code.in?(
                  [Transfer::NSF_FAILED_CODE, Transfer::ACCOUNT_CLOSED_CODE]
                )
@@ -146,8 +153,10 @@ module Transfers
         end
         raise e if raise_errors
       rescue InsufficientGoalFundsError => e
+        @errors << { 'id' => 'NSF' }
         raise e if raise_errors
       rescue AlreadyProcessedError => e
+        @errors << { 'id' => 'Already processed' }
         raise e if raise_errors
       rescue WillRetryProcessingError
         @will_retry = ENV['SERVER_ENV'] == 'preprod' ? false : true

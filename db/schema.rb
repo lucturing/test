@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_12_06_184753) do
+ActiveRecord::Schema[7.0].define(version: 2023_12_12_203215) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1589,6 +1589,36 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_06_184753) do
     t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
   end
 
+  create_table "incoming_ach_data", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "account_type"
+    t.integer "amount_in_cents", null: false
+    t.string "bank_external_id"
+    t.string "company_desc"
+    t.string "company_external_id"
+    t.string "company_name"
+    t.datetime "external_created_at"
+    t.string "description"
+    t.date "effective_date"
+    t.string "external_id"
+    t.string "name"
+    t.string "org_id"
+    t.string "original_transaction_id"
+    t.text "related_transaction_ids", null: false, array: true
+    t.string "sec_code"
+    t.string "status"
+    t.string "trace_number"
+    t.string "transaction_code"
+    t.datetime "external_updated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "direction"
+    t.jsonb "nacha_body", default: {}, null: false
+    t.index ["account_id", "effective_date"], name: "index_incoming_ach_data_on_account_id_and_effective_date"
+    t.index ["external_id"], name: "index_incoming_ach_data_on_external_id", unique: true
+    t.index ["original_transaction_id"], name: "index_incoming_ach_data_on_original_transaction_id"
+  end
+
   create_table "info_change_requests", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "approved_by_id"
@@ -2867,6 +2897,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_06_184753) do
     t.string "processed_name"
     t.string "chargeback_type"
     t.integer "related_automation_instance_id"
+    t.integer "incoming_ach_datum_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"

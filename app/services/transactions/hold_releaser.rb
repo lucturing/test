@@ -40,7 +40,8 @@ module Transactions
       unless eligible_for_release
         tx.update(
           archived_at: Time.current,
-          archived_reason: 'Ineligible for funds release'
+          archived_reason: 'Ineligible for funds release',
+          release_hold_on: nil
         )
         return
       end
@@ -53,7 +54,8 @@ module Transactions
           tx.update(
             archived_at: Time.current,
             archived_reason:
-              'Target subaccount archived before hold was released'
+              'Target subaccount archived before hold was released',
+            release_hold_on: nil
           )
           ErrorLog.create(
             source: tx,
