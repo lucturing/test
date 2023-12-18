@@ -43,14 +43,17 @@ class CxComplaint < ApplicationRecord
   belongs_to :conversation, optional: true
   has_many :user_complaints
   has_many :users, through: :user_complaints
-  has_many :cx_complaint_trans, -> { disputed }
+  has_many :cx_complaint_trans
+  has_many :disputed_cx_complaint_trans,
+           -> { disputed },
+           class_name: CxComplaintTran.name
   has_many :undisputed_cx_complaint_trans,
            -> { undisputed },
            class_name: CxComplaintTran.name
 
   # These transactions are ones that have been/are
   # being disputed with the bank
-  has_many :trans, through: :cx_complaint_trans
+  has_many :trans, through: :disputed_cx_complaint_trans
 
   # These transactions are related to the user's
   # complaint, but are not being submitted for dispute
@@ -58,12 +61,25 @@ class CxComplaint < ApplicationRecord
            through: :undisputed_cx_complaint_trans,
            source: :tran
 
+  accepts_nested_attributes_for :cx_complaint_trans, allow_destroy: true
+
   scope :resolved, -> { where(status: RESOLVED_STATUSES) }
   scope :unresolved, -> { where(status: PENDING_STATUSES) }
 
   after_create :update_fraud
 
   FILTERS = %w[all resolved unresolved]
+
+  def set_related_transactions(disputed_ids: [], undisputed_ids: [])
+    update_attribute(
+      'cx_complaint_trans_attributes',
+      [
+        *cx_complaint_trans.map { |cct| { id: cct.id, _destroy: true } },
+        *disputed_ids.map { |id| { tran_id: id, relation_type: :disputed } },
+        *undisputed_ids.map { |id| { tran_id: id, relation_type: :undisputed } }
+      ]
+    )
+  end
 
   def requester
     User.find_by(id: requester_id)

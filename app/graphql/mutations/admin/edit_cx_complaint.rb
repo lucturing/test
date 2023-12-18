@@ -79,15 +79,6 @@ module Mutations
           to_update[:raised_to_compliance] = raised_to_compliance
         end
 
-        if transaction_ids.present?
-          to_update[:trans] = Tran.where(id: transaction_ids)
-        end
-
-        if undisputed_transaction_ids.present?
-          to_update[:undisputed_trans] =
-            Tran.where(id: undisputed_transaction_ids)
-        end
-
         to_update[:reported_to_regulatory_authority] =
           reported_to_regulatory_authority
         to_update[:escalate_to_piermont] =
@@ -99,6 +90,13 @@ module Mutations
         to_update[:received_by] = received_by if received_by.present?
         to_update[:reported_by] = reported_by if reported_by.present?
 
+        # Transaction relations:
+        if transaction_ids.present? || undisputed_transaction_ids.present?
+          complaint.set_related_transactions(
+            disputed_ids: transaction_ids,
+            undisputed_ids: undisputed_transaction_ids
+          )
+        end
         complaint.update(to_update) if to_update.keys.size > 0
 
         message = "#{current_admin.first_name} edited a complaint"

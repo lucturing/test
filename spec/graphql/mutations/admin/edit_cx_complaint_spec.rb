@@ -6,7 +6,7 @@ describe Mutations::Admin::EditCxComplaint do
   let(:account) { create(:account) }
   let!(:primary_user) { account.users.first }
   let(:secondary_user) { account.users.last }
-
+  let!(:txes) { create_list(:tran, 3, account: account) }
   let!(:convo) { create(:conversation) }
   let!(:user_conversation) do
     convo.user_conversations.create(user: primary_user)
@@ -114,6 +114,24 @@ describe Mutations::Admin::EditCxComplaint do
         expect(updated_complaint.resolution).to eq complaint.reload.resolution
         expect(updated_complaint.raised_to_compliance).to eq complaint.reload
              .raised_to_compliance
+      end
+
+      context 'with various related transaction ids' do
+        let(:update_params) do
+          {
+            id: complaint.id,
+            transaction_ids: [txes.first.id],
+            undisputed_transaction_ids: [txes.last.id]
+          }
+        end
+
+        it 'updates the complaint w/the right txes' do
+          expect { subject.resolve(**update_params) }.to change {
+              [complaint.reload.tran_ids, complaint.undisputed_tran_ids]
+            }
+            .from([[], []])
+            .to([[txes.first.id], [txes.last.id]])
+        end
       end
 
       it 'returns an error if the complaint cannot be found' do
