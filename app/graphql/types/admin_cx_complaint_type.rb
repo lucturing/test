@@ -28,6 +28,10 @@ module Types
           [Types::TransactionType],
           null: true,
           method: :undisputed_trans
+    field :paid_out_by_zeta_transactions,
+          [Types::TransactionType],
+          null: true,
+          method: :paid_out_by_zeta_trans
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :user_ids, [ID], null: true
   end
