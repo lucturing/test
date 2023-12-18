@@ -83,28 +83,28 @@ module April
     end
 
     def all_accepted?
-      state_status == 'ACCEPTED' && fed_status == 'ACCEPTED'
+      state_status&.include?('ACCEPTED') && fed_status&.include?('ACCEPTED')
     end
 
     def federal_accepted?
-      fed_status == 'ACCEPTED'
+      fed_status&.include?('ACCEPTED')
     end
 
     def atleast_one_filed?
-      state_status == 'FILED' || fed_status == 'FILED'
+      state_status&.include?('FILED') || fed_status&.include?('FILED')
     end
 
     def atleast_one_rejected?
-      state_status == 'REJECTED' || fed_status == 'REJECTED'
+      state_status&.include?('REJECTED') || fed_status&.include?('REJECTED')
     end
 
     def atleast_one_in_progress?
-      state_status == 'QUESTIONNAIRE_IN_PROGRESS' ||
-        fed_status == 'QUESTIONNAIRE_IN_PROGRESS'
+      state_status&.include?('QUESTIONNAIRE') ||
+        fed_status&.include?('QUESTIONNAIRE_IN_PROGRESS')
     end
 
     def atleast_one_canceled?
-      state_status == 'CANCELLED_BY_USER' || fed_status == 'CANCELLED_BY_USER'
+      state_status.include?('CANCELLED') || fed_status.include?('CANCELLED')
     end
   end
 end
