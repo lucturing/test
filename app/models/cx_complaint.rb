@@ -45,10 +45,13 @@ class CxComplaint < ApplicationRecord
   has_many :users, through: :user_complaints
   has_many :cx_complaint_trans
   has_many :disputed_cx_complaint_trans,
-           -> { disputed },
+           -> { submitted_for_chargeback },
            class_name: CxComplaintTran.name
   has_many :undisputed_cx_complaint_trans,
-           -> { undisputed },
+           -> { not_submitted_for_chargeback },
+           class_name: CxComplaintTran.name
+  has_many :paid_out_by_zeta_cx_complaint_trans,
+           -> { paid_out_by_zeta },
            class_name: CxComplaintTran.name
 
   # These transactions are ones that have been/are
@@ -61,6 +64,11 @@ class CxComplaint < ApplicationRecord
            through: :undisputed_cx_complaint_trans,
            source: :tran
 
+  # These transactions were paid out by Zeta
+  has_many :paid_out_by_zeta_trans,
+           through: :paid_out_by_zeta_cx_complaint_trans,
+           source: :tran
+
   accepts_nested_attributes_for :cx_complaint_trans, allow_destroy: true
 
   scope :resolved, -> { where(status: RESOLVED_STATUSES) }
@@ -70,13 +78,24 @@ class CxComplaint < ApplicationRecord
 
   FILTERS = %w[all resolved unresolved]
 
-  def set_related_transactions(disputed_ids: [], undisputed_ids: [])
+  def set_related_transactions(
+    disputed_ids: [],
+    undisputed_ids: [],
+    paid_out_by_zeta_ids: []
+  )
     update_attribute(
       'cx_complaint_trans_attributes',
       [
         *cx_complaint_trans.map { |cct| { id: cct.id, _destroy: true } },
-        *disputed_ids.map { |id| { tran_id: id, relation_type: :disputed } },
-        *undisputed_ids.map { |id| { tran_id: id, relation_type: :undisputed } }
+        *disputed_ids.map do |id|
+          { tran_id: id, relation_type: :submitted_for_chargeback }
+        end,
+        *undisputed_ids.map do |id|
+          { tran_id: id, relation_type: :not_submitted_for_chargeback }
+        end,
+        *paid_out_by_zeta_ids.map do |id|
+          { tran_id: id, relation_type: :paid_out_by_zeta }
+        end
       ]
     )
   end

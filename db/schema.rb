@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_12_15_225949) do
+ActiveRecord::Schema[7.0].define(version: 2023_12_18_220437) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1171,7 +1171,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_15_225949) do
     t.integer "cx_complaint_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "relation_type", default: "disputed", null: false
+    t.string "relation_type", default: "submitted_for_chargeback", null: false
     t.index ["cx_complaint_id", "tran_id", "relation_type"], name: "index_cx_complaint_trans_on_complaint_tran_and_relation_type", unique: true
     t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
     t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
