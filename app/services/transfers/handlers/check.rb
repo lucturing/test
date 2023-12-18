@@ -69,8 +69,14 @@ module Transfers
                 )
         end
 
-        unless account.last_current_balance >=
-                 (amount_in_cents + Fee::FEES[Fee::CHECK_ISSUE_KEY])
+        transfer_and_fee_amount_in_cents =
+          if transfer.fee_eligible?
+            amount_in_cents + Fee::FEES[Fee::CHECK_ISSUE_KEY]
+          else
+            amount_in_cents
+          end
+
+        unless account.last_current_balance >= transfer_and_fee_amount_in_cents
           cancel!(msg: 'insufficient funds')
           raise(
             Transfers::ProcessingError,
