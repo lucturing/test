@@ -19,6 +19,8 @@ class CxComplaintTran < ApplicationRecord
   belongs_to :cx_complaint
   belongs_to :tran
   enum relation_type: {
+         disputed: 'disputed', # todo: remove
+         undisputed: 'undisputed', # todo: remove
          submitted_for_chargeback: 'submitted_for_chargeback',
          not_submitted_for_chargeback: 'not_submitted_for_chargeback',
          paid_out_by_zeta: 'paid_out_by_zeta'
