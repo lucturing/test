@@ -48,7 +48,11 @@ module Accounts
           Transfers::Processor
             .new(transfer: transfer)
             .process(skip_pending_closure_check: true, raise_errors: true)
-        rescue Transfers::Processor::Error => e
+        rescue FailedTransferError,
+               InsufficientGoalFundsError,
+               Transfers::ProcessingError,
+               Transfers::AlreadyProcessedError,
+               Transfers::WillRetryProcessingError => e
           raise Error, "Check could not be processed: #{e.message}"
         end
       else

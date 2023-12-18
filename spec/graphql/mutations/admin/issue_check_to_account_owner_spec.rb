@@ -15,7 +15,10 @@ describe Mutations::Admin::IssueCheckToAccountOwner, :include_vault_client do
       )
     end
   end
-  let(:account) { user.accounts.first }
+  let(:account) do
+    user.accounts.first.tap { |a| a.update(last_current_balance: 100_00) }
+  end
+  let(:tp_account_balance) { '100.00' }
 
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
