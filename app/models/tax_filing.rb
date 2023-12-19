@@ -141,10 +141,12 @@ class TaxFiling < ApplicationRecord
   end
 
   def notify_subscriptions
-    PusherClient.new.trigger(
-      channel: "private-tax-filings-#{user_id}",
-      message: 'filing updated'
-    )
+    filing_users.map do |u|
+      PusherClient.new.trigger(
+        channel: "private-tax-filings-#{u.id}",
+        message: 'filing updated'
+      )
+    end
   end
 
   def usable_status
