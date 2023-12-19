@@ -147,20 +147,24 @@ class TaxFiling < ApplicationRecord
     )
   end
 
+  def usable_status
+    parent ? parent.status : status
+  end
+
   def overview_ad_title
-    if status == 'NOT_STARTED'
+    if usable_status == 'NOT_STARTED'
       'File your taxes 100% free. Maximum refund guaranteed.'
-    elsif status == 'QUESTIONNAIRE_IN_PROGRESS'
+    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
       "You've started filing your taxes for free. Keep going!"
-    elsif status == 'FILED'
+    elsif usable_status == 'FILED'
       "Congrats, you've filed your taxes! They're currently under review."
-    elsif status == 'ACCEPTED'
+    elsif usable_status == 'ACCEPTED'
       "Woohoo, your taxes have been accepted by the IRS. You're all set!"
-    elsif status == 'REJECTED'
+    elsif usable_status == 'REJECTED'
       "We had a problem filing your federal and/or state taxes. Let's fix that."
-    elsif status == 'CANCELLED_BY_USER'
+    elsif usable_status == 'CANCELLED_BY_USER'
       "You've started filing your taxes for free. Keep going!"
-    elsif status == 'CANCELED'
+    elsif usable_status == 'CANCELED'
       'Unfortunately, Zeta Taxes are not available to you at this time.'
     else
       'File your taxes 100% free. Maximum refund guaranteed.'
@@ -168,17 +172,17 @@ class TaxFiling < ApplicationRecord
   end
 
   def overview_ad_cta_text
-    if status == 'NOT_STARTED'
+    if usable_status == 'NOT_STARTED'
       'Learn more'
-    elsif status == 'QUESTIONNAIRE_IN_PROGRESS'
+    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
       'Tap to finish'
-    elsif status == 'FILED'
+    elsif usable_status == 'FILED'
       'See details'
-    elsif status == 'ACCEPTED'
+    elsif usable_status == 'ACCEPTED'
       'See details'
-    elsif status == 'REJECTED'
+    elsif usable_status == 'REJECTED'
       'See details'
-    elsif status == 'CANCELLED_BY_USER'
+    elsif usable_status == 'CANCELLED_BY_USER'
       'Tap to finish'
     else
       ''
@@ -190,19 +194,19 @@ class TaxFiling < ApplicationRecord
   end
 
   def overview_ad_cta_location
-    if status == 'NOT_STARTED'
+    if usable_status == 'NOT_STARTED'
       'details'
-    elsif status == 'QUESTIONNAIRE_IN_PROGRESS'
+    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
       'details'
-    elsif status == 'FILED'
+    elsif usable_status == 'FILED'
       'details'
-    elsif status == 'ACCEPTED'
+    elsif usable_status == 'ACCEPTED'
       'summary'
-    elsif status == 'REJECTED'
+    elsif usable_status == 'REJECTED'
       'summary'
-    elsif status == 'CANCELLED_BY_USER'
+    elsif usable_status == 'CANCELLED_BY_USER'
       'details'
-    elsif status == 'CANCELED'
+    elsif usable_status == 'CANCELED'
       'none'
     else
       'details'
