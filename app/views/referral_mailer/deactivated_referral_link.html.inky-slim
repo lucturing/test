@@ -1,32 +1,18 @@
 container
-  
-
   row
     columns
-      p Hi #{@recipient.first_name},
-      br
-      p 
-        ' I'm writing to let you know that we've detected potentially suspicious 
-        ' activity connected to your unique Zeta referral link. 
-        ' We are taking steps to investigate, and for security purposes, 
-        ' have locked your link from being used until we can verify and address the situation.
-      br
-      p
-        'The rest of the Zeta Account experience is still available to you, 
-        ' with the exception of the referral program.
-        
-      br
-      p
-        'If you have questions about this message or anything to do with your Zeta account, 
-        ' please message me in the app. 
-      br
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/lockv2.png', title: 'Your referral link has been deactivated' }
+      p #{@recipient.first_name}, I'm writing to let you know that we've detected potentially suspicious activity connected to your unique Zeta referral link. We are taking steps to investigate, and for security purposes, have locked your link from being used until we can verify and address the situation.
+      spacer{size="16"}
+      p The rest of the Zeta Account experience is still available to you, with the exception of the referral program. If you have questions about this message, please contact us directly in the Zeta app.
 
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Message Concierge"}
+      spacer{size="16"}
       p 
-        ' Thank you,
+        ' Cheers,
         br
-        ' Zeta Concierge
-      br
-      p PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION
+        ' Your Zeta Concierge
       
   
 
