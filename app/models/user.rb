@@ -815,6 +815,13 @@ class User < ApplicationRecord
       end
   end
 
+  def april_auth_token
+    Heimdall::User.get_auth_token_for_id(
+      identity_id,
+      auth_expires_at: 7.days.from_now
+    )
+  end
+
   def auth_token
     Caching::SimpleValue
       .new("user-#{id}-auth-token", expire_in: 4.hours)

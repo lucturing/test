@@ -30,38 +30,19 @@ module Vault
         resource:,
         content_type: 'application/json',
         auth_required: true,
-        user_id:,
-        application_type: 'FILING'
+        user:,
+        data: {}
       )
-        r =
-          ::Vault::Responses::April.new(
-            write_connection.post do |req|
-              if auth_required
-                req.headers['Authorization'] =
-                  "Bearer #{get_token(user_id: user_id)}"
-              end
-              req.url format_url(resource)
-              req.headers['Content-Type'] = content_type
-              req.body = { application_type: application_type }.to_json
+        ::Vault::Responses::April.new(
+          write_connection.post do |req|
+            if auth_required
+              req.headers['Authorization'] = "Bearer #{get_token(user: user)}"
             end
-          )
-        if r.status == 403 || r.status == 443
-          Rails.cache.delete("april-jwt-#{user_id}")
-          r =
-            ::Vault::Responses::April.new(
-              write_connection.post do |req|
-                if auth_required
-                  req.headers['Authorization'] =
-                    "Bearer #{get_token(user_id: user_id)}"
-                end
-                req.url format_url(resource)
-                req.headers['Content-Type'] = content_type
-                req.body = { application_type: application_type }.to_json
-              end
-            )
-        else
-          r
-        end
+            req.url format_url(resource)
+            req.headers['Content-Type'] = content_type
+            req.body = data.to_json
+          end
+        )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
         ::Vault::Responses::April.new(
           OpenStruct.new(
@@ -71,12 +52,11 @@ module Vault
         )
       end
 
-      def get(resource:, content_type: 'application/json', user_id:)
+      def get(resource:, content_type: 'application/json', user:)
         ::Vault::Responses::April.new(
           read_connection.get do |req|
             req.url format_url(resource)
-            req.headers['Authorization'] =
-              "Bearer #{get_token(user_id: user_id)}"
+            req.headers['Authorization'] = "Bearer #{get_token(user: user)}"
             req.headers['Content-Type'] = content_type
           end
         )
@@ -86,26 +66,26 @@ module Vault
         )
       end
 
-      def get_token(user_id:)
+      def get_token(user:)
         # token is good for 2 hours
-        Rails
-          .cache
-          .fetch("april-jwt-#{user_id}", expires_in: 20.minutes) do
-            token_response(user_id: user_id)&.data&.token
-          end
+        Caching::SimpleValue
+          .new("april-jwt-#{user.id}", expire_in: 20.minutes)
+          .fetch_no_nil { token_response(user: user)&.data&.userAccessToken }
       end
 
-      def token_response(user_id:)
+      def token_response(user:)
         ::Vault::Responses::April.new(
           write_connection.post do |req|
-            req.url format_url('/v1/authentication/authorize')
+            req.url format_url('/v2/authentication/user/authorize')
+            req.headers['Authorization'] =
+              "Bearer #{AprilPartnerApi.adapter.get_token}"
             req.headers['Content-Type'] = 'application/json'
             req.body = {
-              partner_id: partner_id,
-              partner_secret: secret_key,
-              tax_year: Date.today.year - 1,
-              application_type: APPLICATION_TYPE,
-              user_id: user_id
+              user_id: user.email,
+              application_name: APPLICATION_TYPE,
+              tax_year: '2023',
+              partner_user_id: user.id.to_s,
+              create_user_if_missing: true
             }.to_json
           end
         )

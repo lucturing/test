@@ -82,4 +82,9 @@ module RouteHelper
   def to_url(path)
     ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
   end
+
+  def april_filing_url(user:)
+    ENV.fetch('NEXT_SSO_URL', 'https://next-preprod.askzeta.com') +
+      "/april?ssoT=#{user.april_auth_token}"
+  end
 end

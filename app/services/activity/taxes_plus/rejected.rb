@@ -16,6 +16,7 @@ module Activity
           body: body,
           event: EVENT,
           meta: {
+            id: meta['tax_filing_id'],
             grouping: 'taxes_plus'
           }
         ).create
