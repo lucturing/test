@@ -22,7 +22,7 @@ class CxComplaintTran < ApplicationRecord
          disputed: 'disputed', # todo: remove
          undisputed: 'undisputed', # todo: remove
          submitted_for_chargeback: 'submitted_for_chargeback',
-         not_submitted_for_chargeback: 'not_submitted_for_chargeback',
+         unsubmitted_for_chargeback: 'unsubmitted_for_chargeback',
          paid_out_by_zeta: 'paid_out_by_zeta'
        }
 end

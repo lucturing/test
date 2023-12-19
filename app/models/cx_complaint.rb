@@ -48,7 +48,7 @@ class CxComplaint < ApplicationRecord
            -> { submitted_for_chargeback },
            class_name: CxComplaintTran.name
   has_many :undisputed_cx_complaint_trans,
-           -> { not_submitted_for_chargeback },
+           -> { unsubmitted_for_chargeback },
            class_name: CxComplaintTran.name
   has_many :paid_out_by_zeta_cx_complaint_trans,
            -> { paid_out_by_zeta },
@@ -91,7 +91,7 @@ class CxComplaint < ApplicationRecord
           { tran_id: id, relation_type: :submitted_for_chargeback }
         end,
         *undisputed_ids.map do |id|
-          { tran_id: id, relation_type: :not_submitted_for_chargeback }
+          { tran_id: id, relation_type: :unsubmitted_for_chargeback }
         end,
         *paid_out_by_zeta_ids.map do |id|
           { tran_id: id, relation_type: :paid_out_by_zeta }
