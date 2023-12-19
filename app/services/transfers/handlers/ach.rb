@@ -107,6 +107,7 @@ module Transfers
           transfer.update(
             status: response.data.status,
             tp_id: response.data.id,
+            scheduled_settlement: response.data.scheduled_settlement,
             processed_at: Time.current
           )
           handle_post

@@ -16,7 +16,8 @@ module Transfers
         status: treasury_data.status,
         check_number: treasury_data.check_number,
         tp_error: treasury_data.error,
-        cleared_at: cleared_at
+        cleared_at: cleared_at,
+        scheduled_settlement: response.data.scheduled_settlement
       )
       after_processing
 
