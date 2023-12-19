@@ -37,7 +37,8 @@ module Types
     field :status,
           String,
           null: true,
-          description: 'The rollup of the status for UI signaling'
+          description: 'The rollup of the status for UI signaling',
+          method: :usable_status
     field :billing_status,
           String,
           null: true,
