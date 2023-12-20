@@ -44,17 +44,32 @@ class CxComplaint < ApplicationRecord
   has_many :user_complaints
   has_many :users, through: :user_complaints
   has_many :cx_complaint_trans
+  has_many :disputed_cx_complaint_trans,
+           -> { submitted_for_chargeback },
+           class_name: CxComplaintTran.name
+  has_many :undisputed_cx_complaint_trans,
+           -> { unsubmitted_for_chargeback },
+           class_name: CxComplaintTran.name
+  has_many :paid_out_by_zeta_cx_complaint_trans,
+           -> { paid_out_by_zeta },
+           class_name: CxComplaintTran.name
 
   # These transactions are ones that have been/are
   # being disputed with the bank
-  has_many :trans, through: :cx_complaint_trans
-  has_many :cx_complaint_undisputed_trans
+  has_many :trans, through: :disputed_cx_complaint_trans
 
   # These transactions are related to the user's
   # complaint, but are not being submitted for dispute
   has_many :undisputed_trans,
-           through: :cx_complaint_undisputed_trans,
+           through: :undisputed_cx_complaint_trans,
            source: :tran
+
+  # These transactions were paid out by Zeta
+  has_many :paid_out_by_zeta_trans,
+           through: :paid_out_by_zeta_cx_complaint_trans,
+           source: :tran
+
+  accepts_nested_attributes_for :cx_complaint_trans, allow_destroy: true
 
   scope :resolved, -> { where(status: RESOLVED_STATUSES) }
   scope :unresolved, -> { where(status: PENDING_STATUSES) }
@@ -62,6 +77,28 @@ class CxComplaint < ApplicationRecord
   after_create :update_fraud
 
   FILTERS = %w[all resolved unresolved]
+
+  def set_related_transactions(
+    disputed_ids: [],
+    undisputed_ids: [],
+    paid_out_by_zeta_ids: []
+  )
+    update_attribute(
+      'cx_complaint_trans_attributes',
+      [
+        *cx_complaint_trans.map { |cct| { id: cct.id, _destroy: true } },
+        *disputed_ids.map do |id|
+          { tran_id: id, relation_type: :submitted_for_chargeback }
+        end,
+        *undisputed_ids.map do |id|
+          { tran_id: id, relation_type: :unsubmitted_for_chargeback }
+        end,
+        *paid_out_by_zeta_ids.map do |id|
+          { tran_id: id, relation_type: :paid_out_by_zeta }
+        end
+      ]
+    )
+  end
 
   def requester
     User.find_by(id: requester_id)
