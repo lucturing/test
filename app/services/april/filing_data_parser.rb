@@ -106,7 +106,7 @@ module April
 
     def atleast_one_in_progress?
       state_status&.include?('QUESTIONNAIRE') ||
-        fed_status&.include?('QUESTIONNAIRE_IN_PROGRESS')
+        fed_status&.include?('QUESTIONNAIRE_IN_PROGRESS') || fed_status.present?
     end
 
     def atleast_one_canceled?
