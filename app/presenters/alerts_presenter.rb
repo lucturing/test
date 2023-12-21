@@ -106,30 +106,18 @@ class AlertsPresenter
 
   private
 
-  def alerts_v2_supported?
-    @alerts_v2_supported ||=
-      Users::AppVersionGate.new(
-        required_version: ENV['ALERTS_V2_MIN_APP_VERSION'],
-        user_version: app_version
-      ).access_permitted?
-  end
-
   def scoped_alerts
     return @scoped_alerts if @scoped_alerts
 
     @scoped_alerts =
-      if alerts_v2_supported?
-        user
-          .alerts
-          .preload(:source)
-          .todo
-          .without_archived_team
-          .or(user.alerts.without_archived_team.fyi)
-          .where(created_at: 90.days.ago..Time.current)
-          .order(created_at: :desc)
-      else
-        user.alerts.without_archived_team.preload(:source).active
-      end
+      user
+        .alerts
+        .preload(:source)
+        .todo
+        .without_archived_team
+        .or(user.alerts.without_archived_team.fyi)
+        .where(created_at: 90.days.ago..Time.current)
+        .order(created_at: :desc)
 
     if page && per_page
       @scoped_alerts = @scoped_alerts.paginate(page: page, per_page: per_page)
