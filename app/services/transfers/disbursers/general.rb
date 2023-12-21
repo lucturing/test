@@ -54,8 +54,7 @@ module Transfers
         end
 
         direction =
-          if from_type.in?(%w[Goal Subaccount BillReserve]) &&
-               transfer.status != Transfer::RETURNED_STATUS
+          if from_type.in?(%w[Goal Subaccount BillReserve])
             Namers::Transfers::Base::DIRECTIONS[:outgoing]
           else
             Namers::Transfers::Base::DIRECTIONS[:incoming]
@@ -87,9 +86,16 @@ module Transfers
             )
           )
 
-        # fbo transactions show up when the hold is released, so the funds should get
-        # immediately disbursed
-        Transactions::HoldReleaser.new(tx: child).process
+        # In FBO, transactions show up immediately when TP processes (new flow)
+        if transfer.ach_pull?
+          # for ACH Debit (funds coming in) the transaction is applied but a hold is put on the funds
+          # for 2 days. Hold should release then.
+          Transactions::HoldReleaser.new(tx: child).process
+        else
+          # for ACH Credit (funds going out) when the transaction shows up, the funds are accounted
+          # for in the balance reduction, so immediately apply.
+          Transactions::HoldReleaser.new(tx: child).process
+        end
       end
 
       # Some transfers arent direct from to to target, they have multiple

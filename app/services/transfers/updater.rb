@@ -40,39 +40,17 @@ module Transfers
     end
 
     def treasury_data
+      return transfer.upstream_data unless HiddenTemple::Client.online?
+
       @treasury_data ||=
         if transfer.ach? || transfer.internal_ach?
-          if HiddenTemple::Client.online?
-            # run this here just to make sure it doesnt error in code
-            transfer.vault_client.ach_api.get(id: transfer.tp_id)
-            OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
-          else
-            transfer.vault_client.ach_api.get(id: transfer.tp_id)&.data
-          end
+          OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
         elsif transfer.external_book?
-          if HiddenTemple::Client.online?
-            # run this here just to make sure it doesnt error in code
-            transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
-            OpenStruct.new(HiddenTemple::Book.new(transfer: transfer).retrieve)
-          else
-            transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
-          end
+          OpenStruct.new(HiddenTemple::Book.new(transfer: transfer).retrieve)
         elsif transfer.wire?
-          if HiddenTemple::Client.online?
-            # run this here just to make sure it doesnt error in code
-            transfer.vault_client.wire_api.get(id: transfer.tp_id)
-            OpenStruct.new(HiddenTemple::Wire.new(transfer: transfer).retrieve)
-          else
-            transfer.vault_client.wire_api.get(id: transfer.tp_id)&.data
-          end
+          OpenStruct.new(HiddenTemple::Wire.new(transfer: transfer).retrieve)
         elsif transfer.check?
-          if HiddenTemple::Client.online?
-            # run this here just to make sure it doesnt error in code
-            transfer.vault_client.check_api.get(id: transfer.tp_id)
-            OpenStruct.new(HiddenTemple::Check.new(transfer: transfer).retrieve)
-          else
-            transfer.vault_client.check_api.get(id: transfer.tp_id)&.data
-          end
+          OpenStruct.new(HiddenTemple::Check.new(transfer: transfer).retrieve)
         end
     end
 
@@ -141,7 +119,6 @@ module Transfers
     end
 
     def processable_fee_adjustments
-      return InternalAdjustment.none if transfer.wire? # wires are charged when processed
       @processable_fee_adjustments ||= transfer.fee_adjustments.processable
     end
   end

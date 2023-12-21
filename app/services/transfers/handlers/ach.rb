@@ -108,6 +108,7 @@ module Transfers
             status: response.data.status,
             tp_id: response.data.id,
             scheduled_settlement: response.data.scheduled_settlement,
+            effective_date: response.data.effective_date,
             processed_at: Time.current
           )
           handle_post
