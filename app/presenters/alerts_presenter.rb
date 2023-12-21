@@ -10,7 +10,15 @@ class AlertsPresenter
   end
 
   def present
-    return scoped_alerts.map { |alert| present_single(alert) }
+    return(
+      scoped_alerts.map do |alert|
+        if alert.event == Activity::CheckDeposits::DepositError::EVENT &&
+             alert.actioned_at.present?
+          next
+        end
+        present_single(alert)
+      end
+    )
 
     # obj = []
     # alert_types.map do |type|
