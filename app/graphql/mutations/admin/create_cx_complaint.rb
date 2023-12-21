@@ -27,6 +27,7 @@ module Mutations
       argument :tag, String, required: true
       argument :transaction_ids, [String], required: false
       argument :undisputed_transaction_ids, [String], required: false
+      argument :paid_out_by_zeta_transaction_ids, [String], required: false
       argument :user_ids, [ID], required: true
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
@@ -34,7 +35,7 @@ module Mutations
 
       def resolve(
         conversation_id: nil,
-        complaint_origin: nil,
+        complaint_origin: 'customer',
         cx_lead: nil,
         date_of_complaint:,
         date_of_resolution: nil,
@@ -52,6 +53,7 @@ module Mutations
         tag:,
         transaction_ids: nil,
         undisputed_transaction_ids: nil,
+        paid_out_by_zeta_transaction_ids: nil,
         user_ids:
       )
         unless current_admin
@@ -87,7 +89,7 @@ module Mutations
         end
 
         complaint =
-          CxComplaint.create(
+          CxComplaint.new(
             conversation_id: conversation_id,
             complaint_origin: complaint_origin,
             creator: current_admin,
@@ -105,11 +107,15 @@ module Mutations
             resolution: resolution,
             status: status,
             sub_tag: sub_tag,
-            tag: tag,
-            trans: Tran.where(id: transaction_ids),
-            undisputed_trans: Tran.where(id: undisputed_transaction_ids)
+            tag: tag
           )
 
+        # Transaction relations:
+        complaint.set_related_transactions(
+          disputed_ids: transaction_ids || [],
+          undisputed_ids: undisputed_transaction_ids || [],
+          paid_out_by_zeta_ids: paid_out_by_zeta_transaction_ids || []
+        )
         unless complaint
           return(
             OpenStruct.new(

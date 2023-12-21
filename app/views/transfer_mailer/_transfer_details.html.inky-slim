@@ -1,45 +1,36 @@
 - from_name = transfer.from_type == 'Counterparty' ? "#{transfer.from.plaid_institution_name} (#{transfer.from.mask})" : transfer.from.nickname
 - to_name = transfer.to_type == 'Counterparty' ? "#{transfer.to.plaid_institution_name} (#{transfer.to.mask})" : transfer.to.nickname
+
 p
+  span{style="font-weight:500;"} Team #{transfer.account.team.name}
+  br
   span{style="font-weight:500;"} Amount:
   span
     |  #{cents_to_dollars_string transfer.amount_in_cents}
   br
-  span{style="font-weight:500;"} From:
-  span
+  span From:
+  span{style="font-weight:500;"}
     |  #{from_name}
   br
-  span{style="font-weight:500;"} To:
+  span To:#{' '}
   - if transfer.disbursements.present?
     - effects = transfer.disbursements.first&.effects
     - if !effects || effects.compact.empty?
-      span
-        |  #{to_name}
+      span{style="font-weight:500;"} #{to_name}
     - elsif effects.one?
       - obj = effects.first['to_type'].constantize.find_by(id: effects.first['to_id'])
-      span
-        |  #{obj.nickname}
+      span{style="font-weight:500;"} #{obj.nickname}
     - else
       ul{style="margin-top:0;"}
         - effects.map do |effect|
           - obj = effect['to_type'].constantize.find_by(id: effect['to_id'])
           - if obj && obj.nickname
-            li= obj.nickname
+            li{style="font-weight:500;"} #{obj.nickname}
 
   - else
-    span
-      |  #{to_name}
+    span{style="font-weight:500;"} #{to_name}
   br
 
   span{style="font-weight:500;"} Transfer Date:
-  span
-    |  #{transfer.processed_at&.strftime('%m/%d/%Y')}
-  br
-  span{style="font-weight:500;"} Team #{transfer.account.team.name}
+  span #{transfer.processed_at&.strftime('%m/%d/%Y')}
   
-  - if transfer.from_type == 'Counterparty'
-    br
-    span{style="font-size: 12px"}
-      ' (To maximize your security, incoming transfers will be held for #{transfer.involved_account&.transfer_hold_days || 5} business days.)
-
-  spacer{size="16"}

@@ -71,13 +71,35 @@ module Mutations
             wire_approval_reason: wire_approval_reason,
             approved_by_id: current_admin.id
           )
+          unless xfer.account.last_current_balance >=
+                   (xfer.amount_in_cents + Fee::FEES[Fee::WIRE_KEY])
+            return(
+              OpenStruct.new(
+                transfer: nil,
+                errors: [
+                  error_response(
+                    'account_id',
+                    'This account does not have enough funds to cover the Fee and the Wire.'
+                  )
+                ]
+              )
+            )
+          end
         end
 
         xfer.update(process_on: Date.today)
         processor = Transfers::Processor.new(transfer: xfer)
         processor.process
 
-        return OpenStruct.new(transfer: xfer.reload, errors: [])
+        return(
+          OpenStruct.new(
+            transfer: xfer.reload,
+            errors:
+              processor.errors.map do |e|
+                error_response(e.keys.first, e.values.first)
+              end
+          )
+        )
       end
     end
   end

@@ -166,7 +166,7 @@ class TaxFiling < ApplicationRecord
       "We had a problem filing your federal and/or state taxes. Let's fix that."
     elsif usable_status == 'CANCELLED_BY_USER'
       "You've started filing your taxes for free. Keep going!"
-    elsif usable_status == 'CANCELED'
+    elsif usable_status == 'CANCELLED'
       'Unfortunately, Zeta Taxes are not available to you at this time.'
     else
       'File your taxes 100% free. Maximum refund guaranteed.'
@@ -208,8 +208,8 @@ class TaxFiling < ApplicationRecord
       'summary'
     elsif usable_status == 'CANCELLED_BY_USER'
       'details'
-    elsif usable_status == 'CANCELED'
-      'none'
+    elsif usable_status == 'CANCELLED'
+      'details'
     else
       'details'
     end

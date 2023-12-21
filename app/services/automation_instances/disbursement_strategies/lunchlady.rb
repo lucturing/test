@@ -20,11 +20,12 @@ module AutomationInstances
               .ordered_disbursements
               .map
               .with_index do |disbursement, i|
-                amount = recommended_amount(disbursement, available_amount)
+                amount, partial =
+                  recommended_amount(disbursement, available_amount)
                 available_amount -= amount
 
                 nsf = amount.zero? && available_amount <= 0
-                partial = amount != 0 && available_amount <= 0
+
                 {
                   disbursement: disbursement,
                   requested_amount: disbursement.amount_in_cents,
@@ -53,13 +54,17 @@ module AutomationInstances
       def recommended_amount(disbursement, available_amount)
         case disbursement.disbursement_category
         when AutomationDisbursement::BILL
-          AutomationInstances::DisbursementCalculators::BillRecommendation.new(
-            bill: disbursement.target.bill,
-            automation_instance: instance,
-            available_amount: available_amount
-          ).amount_in_cents
+          recommendation =
+            AutomationInstances::DisbursementCalculators::BillRecommendation
+              .new(
+              bill: disbursement.target.bill,
+              automation_instance: instance,
+              available_amount: available_amount
+            )
+          [recommendation.amount_in_cents, recommendation.partial?]
         when AutomationDisbursement::GOAL, AutomationDisbursement::OTHER_ACCOUNT
-          disbursement.amount_in_cents.clamp(0, available_amount)
+          allotted = disbursement.amount_in_cents.clamp(0, available_amount)
+          [allotted, allotted < disbursement.amount_in_cents]
         end
       end
     end

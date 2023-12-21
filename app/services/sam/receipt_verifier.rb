@@ -26,7 +26,7 @@ module Sam
         )
         true
       else
-        send_autoresponder_and_retry
+        send_autoresponder_and_retry unless comment.receipt_verification_run_at?
         false
       end
     end
@@ -56,11 +56,8 @@ module Sam
         escalation: 'none'
       )
 
-      # Only send the autoresponder once per comment max
-      unless comment.receipt_verification_run_at?
-        Conversations::Autoresponder.new(conversation: conversation)
-          .respond_with_default
-      end
+      Conversations::Autoresponder.new(conversation: conversation)
+        .respond_with_default
 
       comment.update(receipt_verification_run_at: Time.current)
       Sam::SenderJob.perform_later(comment_id: comment.id)

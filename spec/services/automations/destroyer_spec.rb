@@ -11,7 +11,12 @@ RSpec.describe Automations::Destroyer do
     )
   end
   let(:automation) do
-    create(:automation, recurring_item_stream: stream, account: account)
+    create(
+      :automation,
+      :active,
+      recurring_item_stream: stream,
+      account: account
+    )
   end
   let(:user) { automation.creator }
 
@@ -38,6 +43,65 @@ RSpec.describe Automations::Destroyer do
           editor: user
         ).and_return destroyer
         subject.process
+      end
+    end
+
+    context 'for an automation with child automation(s)' do
+      let!(:rule) { create(:automation_rule, automation: automation) }
+      let!(:other_account) { create(:account) }
+      let!(:original_disbursement) do
+        create(
+          :automation_disbursement,
+          source: rule,
+          amount_in_cents: 100,
+          target: other_account
+        )
+      end
+      let!(:child_automation) do
+        create(
+          :automation,
+          :active,
+          account: other_account,
+          source: original_disbursement
+        )
+      end
+
+      it 'archives child automations' do
+        expect { subject.process }.to change {
+          child_automation.reload.deleted_at
+        }.from(nil).to be_present
+      end
+
+      context 'when a replacement automation is provided' do
+        subject do
+          described_class.new(
+            automation: automation,
+            editor: user,
+            replacement_automation: replacement_automation
+          )
+        end
+        let(:replacement_automation) do
+          create(
+            :automation,
+            :with_rules,
+            recurring_item_stream: stream,
+            account: account
+          )
+        end
+        let!(:replacement_disbursement) do
+          create(
+            :automation_disbursement,
+            source: replacement_automation.automation_rules.first,
+            amount_in_cents: 100,
+            target: other_account
+          )
+        end
+
+        it 'does not archive child automations' do
+          expect { subject.process }.to_not(
+            change { child_automation.reload.deleted_at }
+          )
+        end
       end
     end
   end

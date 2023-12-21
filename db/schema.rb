@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_11_29_154243) do
+ActiveRecord::Schema[7.0].define(version: 2023_12_19_171212) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -991,6 +991,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_29_154243) do
     t.integer "cx_rating"
     t.datetime "receipt_verification_run_at"
     t.boolean "sam_responded", default: false, null: false
+    t.string "cx_feedback_text"
     t.index ["asset_id"], name: "index_comments_on_asset_id"
     t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
@@ -1170,6 +1171,8 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_29_154243) do
     t.integer "cx_complaint_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "relation_type", default: "submitted_for_chargeback", null: false
+    t.index ["cx_complaint_id", "tran_id", "relation_type"], name: "index_cx_complaint_trans_on_complaint_tran_and_relation_type", unique: true
     t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
     t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
   end
@@ -1586,6 +1589,36 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_29_154243) do
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_idempotency_keys_on_key", unique: true
     t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
+  end
+
+  create_table "incoming_ach_data", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "account_type"
+    t.integer "amount_in_cents", null: false
+    t.string "bank_external_id"
+    t.string "company_desc"
+    t.string "company_external_id"
+    t.string "company_name"
+    t.datetime "external_created_at"
+    t.string "description"
+    t.date "effective_date"
+    t.string "external_id"
+    t.string "name"
+    t.string "org_id"
+    t.string "original_transaction_id"
+    t.text "related_transaction_ids", null: false, array: true
+    t.string "sec_code"
+    t.string "status"
+    t.string "trace_number"
+    t.string "transaction_code"
+    t.datetime "external_updated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "direction"
+    t.jsonb "nacha_body", default: {}, null: false
+    t.index ["account_id", "effective_date"], name: "index_incoming_ach_data_on_account_id_and_effective_date"
+    t.index ["external_id"], name: "index_incoming_ach_data_on_external_id", unique: true
+    t.index ["original_transaction_id"], name: "index_incoming_ach_data_on_original_transaction_id"
   end
 
   create_table "info_change_requests", force: :cascade do |t|
@@ -2866,6 +2899,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_29_154243) do
     t.string "processed_name"
     t.string "chargeback_type"
     t.integer "related_automation_instance_id"
+    t.integer "incoming_ach_datum_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"

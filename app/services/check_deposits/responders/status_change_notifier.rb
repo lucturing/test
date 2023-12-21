@@ -1,14 +1,15 @@
 module CheckDeposits
   module Responders
     class StatusChangeNotifier
-      attr_reader :check_deposit
+      attr_reader :check_deposit, :no_failed_ocr_activity
       delegate :tp_status,
                :no_error_notify?,
                :notifications_sent_at?,
                to: :check_deposit
 
-      def initialize(check_deposit:)
+      def initialize(check_deposit:, no_failed_ocr_activity: false)
         @check_deposit = check_deposit
+        @no_failed_ocr_activity = no_failed_ocr_activity
       end
 
       def process
@@ -62,6 +63,7 @@ module CheckDeposits
 
       def handle_errored
         return if no_error_notify?
+        return if no_failed_ocr_activity
         create_activity_event_once(
           "check-deposit-error-#{check_deposit.id}",
           event_name: Activity::CheckDeposits::DepositError::EVENT

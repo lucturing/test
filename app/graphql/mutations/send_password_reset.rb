@@ -29,7 +29,12 @@ module Mutations
         )
       end
 
-      user.update(reset_password_code: rand(100_000..999_999))
+      code = rand(100_000..999_999)
+      while User.where(reset_password_code: code).exists?
+        code = rand(100_000..999_999)
+      end
+
+      user.update(reset_password_code: code)
 
       UserMailer.reset_password(user: user).deliver unless identity_verification
 

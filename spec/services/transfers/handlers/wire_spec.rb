@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::Wire do
-  let(:account) { create :account, last_current_balance: 10_000_00 }
+  let(:account) { create :account, last_current_balance: 10_020_00 }
   let(:goal) { create(:goal, account: account) }
   let(:counterparty) do
     create(:counterparty, :wire, account: account, creator: account.users.first)
@@ -159,7 +159,7 @@ RSpec.describe Transfers::Handlers::Wire do
 
     context 'counterparty is not registered in TP' do
       before do
-        account.update(last_current_balance: 10_000_00)
+        account.update(last_current_balance: 10_020_00)
         counterparty.external_keys.destroy_all
       end
 
@@ -174,7 +174,7 @@ RSpec.describe Transfers::Handlers::Wire do
 
     context 'counterparty is not for a wire' do
       before do
-        account.update(last_current_balance: 10_000_00)
+        account.update(last_current_balance: 10_020_00)
         counterparty.update!(payment_method: 'ach')
       end
 

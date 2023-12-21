@@ -47,6 +47,10 @@ module RouteHelper
     to_url 'transfers'
   end
 
+  def transactions_url
+    to_url 'transactions'
+  end
+
   def zetaplus_url
     to_url 'zetaplus'
   end

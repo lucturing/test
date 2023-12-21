@@ -55,6 +55,11 @@ FactoryBot.define do
     creator { account.users.first }
 
     after(:build) { |a, e| a.creator = a.creator || a.account.users.first }
+
+    trait :active do
+      activated_at { Time.current }
+    end
+
     trait :with_rules do
       after(:create) do |a, e|
         create(:automation_rule, automation: a).tap do |pr|

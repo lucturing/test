@@ -110,14 +110,14 @@
     h5 Statements & Filings
 .row.box
   .col
-    = link_to "1099 Tax Form Correction", "/admin/mail-preview?t=1099_form", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "1099-INT Available", "/admin/mail-preview?t=1099_form", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p A correction email sent to users who received a 1099 form with incorrect information.
+    p An email sent to users who have an account receiving a 1099-INT.
 .row.box
   .col
-    p TBD: 1099 Tax Form Email
+    = link_to "Taxes - Confirm Address", "/admin/mail-preview?t=tax_address_confirmation", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p The email sent to users notifying them their 1099 form is available. Needs to be created
+    p Manually sent to account holders to confirm their legal address.
 .row.box
   .col
     = link_to "1099 Tax Form", "/admin/account-statement-preview?code=1099", class: 'btn btn-primary mb-2', target: "_blank"
@@ -383,12 +383,12 @@
     p Is sent to the Referrer when the referee has hit the first referral conversion stage (e.g. approved account).
 .row.box
   .col
-     p TBD - add referer full conversion
+     = link_to "Referrer Converted Full", "/admin/mail-preview?t=referrer_converted_full", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p Is sent to the referrer when the referee has hit the final stage of conversion (e.g. direct deposit within 60 days) of the referral offer.
+    p Is sent to the referrer when the referred has hit the final stage of conversion (e.g. direct deposit within 60 days) of the referral offer.
 .row.box
   .col
-    p TBD - add referred full conversion
+    = link_to "Referred Converted Full", "/admin/mail-preview?t=referred_converted_full", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Is sent to the referred party when they hit the final conversion stage of the offer.
 .row.box
@@ -430,7 +430,13 @@
     p Is sent when a transfer is marked returned by the bank.
 .row.box
   .col
-    = link_to 'Check Transfer Dishonored/Expired', '/admin/mail-preview?t=transfer_refunded', class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to 'Check Transfer (StopPayment)', '/admin/mail-preview?t=transfer_refunded', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent when a transfer is marked refunded by the bank
+    br
+.row.box
+  .col
+    = link_to 'Check Transfer (Dishonored)', '/admin/mail-preview?t=transfer_refunded&dishonored=true', class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Is sent when a transfer is marked refunded by the bank
     br

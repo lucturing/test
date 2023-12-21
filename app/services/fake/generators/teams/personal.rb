@@ -6,14 +6,17 @@ module Fake
                     :teams,
                     :users,
                     :account_application,
-                    :status_to_force
+                    :status_to_force,
+                    :not_team_member
 
         def initialize(
           bank_client: Vault::Client::TP_FBO_KEY,
-          status_to_force: nil
+          status_to_force: nil,
+          not_team_member: false
         )
           @bank_client = bank_client
           @status_to_force = status_to_force
+          @not_team_member = not_team_member
           @teams = []
         end
 

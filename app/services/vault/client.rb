@@ -156,6 +156,11 @@ module Vault
         Vault::Interfaces::Treasury::HealthCheck.new(client: treasury_adapter)
     end
 
+    def incoming_ach_api
+      @incoming_ach_api ||=
+        Vault::Interfaces::Treasury::IncomingAch.new(client: treasury_adapter)
+    end
+
     def kyc_api
       @kyc_api ||=
         Vault::Interfaces::Treasury::Kyc.new(client: treasury_adapter)

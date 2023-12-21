@@ -10,30 +10,14 @@ class AlertsPresenter
   end
 
   def present
-    if alerts_v2_supported?
-      return scoped_alerts.map { |alert| present_single(alert) }
-    end
-
-    obj = []
-    alert_types.map do |type|
-      alerts = scoped_alerts.where(event: type).order(created_at: :desc)
-
-      if alerts.one?
-        p = present_single(alerts.first)
-        obj << p if p != {}
-      elsif alerts.present?
-        if alerts.first.event.in?(rollup_events)
-          p = present_rollup(alerts)
-          obj << p if p
-        else
-          alerts.map do |alert|
-            p = present_single(alert)
-            obj << p if p != {}
-          end
-        end
+    scoped_alerts.map do |alert|
+      if alert.event == Activity::CheckDeposits::DepositError::EVENT &&
+           alert.actioned_at.present?
+        next
+      else
+        present_single(alert)
       end
-    end
-    obj
+    end.compact
   end
 
   def alert_types
@@ -106,30 +90,18 @@ class AlertsPresenter
 
   private
 
-  def alerts_v2_supported?
-    @alerts_v2_supported ||=
-      Users::AppVersionGate.new(
-        required_version: ENV['ALERTS_V2_MIN_APP_VERSION'],
-        user_version: app_version
-      ).access_permitted?
-  end
-
   def scoped_alerts
     return @scoped_alerts if @scoped_alerts
 
     @scoped_alerts =
-      if alerts_v2_supported?
-        user
-          .alerts
-          .preload(:source)
-          .todo
-          .without_archived_team
-          .or(user.alerts.without_archived_team.fyi)
-          .where(created_at: 90.days.ago..Time.current)
-          .order(created_at: :desc)
-      else
-        user.alerts.without_archived_team.preload(:source).active
-      end
+      user
+        .alerts
+        .preload(:source)
+        .todo
+        .without_archived_team
+        .or(user.alerts.without_archived_team.fyi)
+        .where(created_at: 90.days.ago..Time.current)
+        .order(created_at: :desc)
 
     if page && per_page
       @scoped_alerts = @scoped_alerts.paginate(page: page, per_page: per_page)

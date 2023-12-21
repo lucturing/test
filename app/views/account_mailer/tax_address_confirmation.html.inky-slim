@@ -1,0 +1,34 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/rolodexv2.png', title: 'Confirm your address for your tax forms' }
+
+      p As the 2023 tax season nears, you'll need to confirm the address that will appear on your Zeta 1099-INT form before December 31, 2023. This is the current legal address we have on file:
+      spacer{size="16"}
+      p
+        b Legal address
+        br
+        br
+        | #{@user.profile.street_address_1} #{@user.profile.street_address_2}
+        br
+        | #{@user.profile.city}, #{@user.profile.state} #{@user.profile.zipcode}
+      spacer{size="16"}
+      p To update your mailing address go to Zeta HQ > Settings > Update Profile > Mailing address. If we need to re-issue forms due to address changes, you may be charged a fee.
+      spacer{size="16"}
+
+      p
+        span{style="font-weight: 600;"} What is a 1099-INT?
+        '  This is a required tax form that reports interest of $10 or more paid to your Zeta accounts.
+      spacer{size="16"}
+
+      p Have questions? Reach out to your Concierge in-app.
+        
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Update my address"}
+      spacer{size="16"}
+      p
+       | Cheers,
+       br
+       | Your Zeta Concierge
+      
+      

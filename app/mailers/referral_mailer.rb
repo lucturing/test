@@ -1,4 +1,6 @@
 class ReferralMailer < ApplicationMailer
+  include RouteHelper
+
   def converted(recipient:, log:)
     return false unless log.referral_link.owner_id == recipient.id
     return false unless log.referral_offer.code == ReferralOffer::DEFAULT
@@ -37,7 +39,7 @@ class ReferralMailer < ApplicationMailer
     @payout =
       cents_to_rounded_dollar_string(log.referrer_payout_in_cents) ||
         'your bonus'
-
+    @referral_url = recipient.referral_share_link
     headers['X-MC-Tags'] = 'referral-payout'
     if recipient.is_a?(User) && recipient.persisted?
       EmailLog.create(
@@ -48,7 +50,7 @@ class ReferralMailer < ApplicationMailer
       )
     end
 
-    subject = 'Cha-Ching: Referral Bonus Time'
+    subject = "Cha-Ching: #{@payout} Time"
 
     mail(
       to: recipient.email,
@@ -96,7 +98,7 @@ class ReferralMailer < ApplicationMailer
 
   def deactivated_referral_link(recipient:)
     @recipient = recipient
-
+    @cta_url = messages_url
     headers['X-MC-Tags'] = 'deactivated-referral-link'
     if recipient.is_a?(User) && recipient.persisted?
       EmailLog.create(
@@ -111,7 +113,7 @@ class ReferralMailer < ApplicationMailer
 
     mail(
       to: recipient.email,
-      from: 'Team Zeta <concierge@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: subject
     )
   end

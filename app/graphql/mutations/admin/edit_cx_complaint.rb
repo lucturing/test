@@ -14,6 +14,7 @@ module Mutations
       argument :raised_to_compliance, Boolean, required: false
       argument :transaction_ids, [String], required: false
       argument :undisputed_transaction_ids, [String], required: false
+      argument :paid_out_by_zeta_transaction_ids, [String], required: false
       argument :reported_to_regulatory_authority, Boolean, required: false
       argument :escalate_to_piermont, Boolean, required: false
       argument :escalated_to_piermont_at,
@@ -38,6 +39,7 @@ module Mutations
         raised_to_compliance: nil,
         transaction_ids: nil,
         undisputed_transaction_ids: nil,
+        paid_out_by_zeta_transaction_ids: nil,
         reported_to_regulatory_authority: false,
         escalate_to_piermont: false,
         escalated_to_piermont_at: nil,
@@ -79,15 +81,6 @@ module Mutations
           to_update[:raised_to_compliance] = raised_to_compliance
         end
 
-        if transaction_ids.present?
-          to_update[:trans] = Tran.where(id: transaction_ids)
-        end
-
-        if undisputed_transaction_ids.present?
-          to_update[:undisputed_trans] =
-            Tran.where(id: undisputed_transaction_ids)
-        end
-
         to_update[:reported_to_regulatory_authority] =
           reported_to_regulatory_authority
         to_update[:escalate_to_piermont] =
@@ -99,6 +92,15 @@ module Mutations
         to_update[:received_by] = received_by if received_by.present?
         to_update[:reported_by] = reported_by if reported_by.present?
 
+        # Transaction relations:
+        if transaction_ids.present? || undisputed_transaction_ids.present? ||
+             paid_out_by_zeta_transaction_ids.present?
+          complaint.set_related_transactions(
+            disputed_ids: transaction_ids || [],
+            undisputed_ids: undisputed_transaction_ids || [],
+            paid_out_by_zeta_ids: paid_out_by_zeta_transaction_ids || []
+          )
+        end
         complaint.update(to_update) if to_update.keys.size > 0
 
         message = "#{current_admin.first_name} edited a complaint"

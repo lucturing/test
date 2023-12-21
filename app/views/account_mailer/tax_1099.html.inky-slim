@@ -1,20 +1,20 @@
 container
   row
     columns
-      img{style="height: 112px !important;" height="112" src="https://d142whjg6dsdg2.cloudfront.net/transactionalv2/statementv2.png"}
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/statementv2.png', title: '' }
+
+      p Your Zeta 1099-INT form is now available in-app. To access it, go to Settings > Tax documents > 1099.
       spacer{size="16"}
-
-      h1 Hi #{@user.first_name},
-
-      spacer{size="16"}
-
       p
-        | We had an error in our last version of 1099 forms. We've since corrected it and posted the new forms in app. To access them, go to Settings > Team > Statements > 1099-INT.
-        br
-        br
-        | Our apologies for any inconvenience.
-        br
-        br
-        = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Go to Zeta App"}
-        br
-        br
+        span{style="font-weight: 600;"} What is a 1099-INT?
+        '  This is a required tax form that reports interest of $10 or more paid to your Zeta accounts.
+        
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View 1099-INT form"}
+      spacer{size="16"}
+      p
+       | Cheers,
+       br
+       | Your Zeta Concierge
+      
+      

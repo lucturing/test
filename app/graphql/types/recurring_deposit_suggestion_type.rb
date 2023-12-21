@@ -53,5 +53,9 @@ module Types
         object.class.name
       end
     end
+    field :flow, String, null: true
+    def flow
+      object.try(:flow).presence || 'other_deposit'
+    end
   end
 end

@@ -22,9 +22,7 @@ module HiddenTemple
     def create
       if online?
         d = params.merge(external_id: transfer.tp_id)
-        if transfer.limit_type === LimitRestriction::AUTOMATION_ACH_CREDIT_KEY
-          d[:process_now] = true
-        end
+        d[:process_now] = true
 
         client.post(
           resource: 'aches',

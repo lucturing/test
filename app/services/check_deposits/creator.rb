@@ -148,8 +148,10 @@ module CheckDeposits
       obj.update_completion_estimate
       enroll_in_ht
 
-      CheckDeposits::Responders::StatusChangeNotifier.new(check_deposit: obj)
-        .process
+      CheckDeposits::Responders::StatusChangeNotifier.new(
+        check_deposit: obj,
+        no_failed_ocr_activity: true
+      ).process
       retries = 0
       while !obj.reload.tp_status.in?(CheckDeposit::SUBMITTED_STATUSES) &&
               retries < 5

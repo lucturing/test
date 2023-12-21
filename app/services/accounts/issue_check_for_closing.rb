@@ -1,54 +1,76 @@
 module Accounts
   class IssueCheckForClosing
+    class Error < StandardError
+    end
     attr_reader :account,
+                :by,
+                :force_unlock,
                 :errors,
                 :transfer,
                 :counterparty_creator,
                 :counterparty
 
-    def initialize(account:)
+    def initialize(account:, by: Admin.system_account, force_unlock: false)
       @account = account
+      @by = by
+      @force_unlock = force_unlock
       @errors = []
     end
 
     def process
       was_locked = account.tp_data.locked
 
-      # Unlock account at bank level if locked
-      if was_locked
-        puts 'MUST UNLOCK FIRST'
+      if was_locked && force_unlock
         Accounts::Locker.new(account: account).request_bank_unlock
-      end
-
-      while account.tp_data(force_refresh: true).locked
-        puts 'Checking unlock'
-        sleep(1)
+        count = 0
+        while account.tp_data(force_refresh: true).locked && count < 10
+          sleep(1)
+          count += 1
+        end
+        if account.tp_data(force_refresh: true).locked
+          raise Error, 'Account unlock timed out.'
+        end
+      elsif was_locked && !force_unlock
+        raise Error, 'Account must be unlocked first.'
       end
 
       create_counterparty
       unless counterparty&.persisted?
-        raise Exception.new(
-                "Check counterparty could not be created: #{counterparty_creator.errors.full_messages}"
-              )
+        raise Error,
+              "Check counterparty could not be created: #{counterparty_creator.errors.map { |e| "#{e.keys.first}: #{e.values.first}" }.join(', ')}"
       end
 
       create_transfer
 
       # Process transfer
       if transfer.persisted?
-        Transfers::Processor
-          .new(transfer: transfer)
-          .process(skip_pending_closure_check: true)
+        begin
+          Transfers::Processor
+            .new(transfer: transfer)
+            .process(skip_pending_closure_check: true, raise_errors: true)
+        rescue FailedTransferError,
+               InsufficientGoalFundsError,
+               Transfers::ProcessingError,
+               Transfers::AlreadyProcessedError,
+               Transfers::WillRetryProcessingError => e
+          raise Error, "Check could not be processed: #{e.message}"
+        end
       else
-        raise Exception.new(
-                "Transfer could not be created: #{transfer.errors.full_messages}"
-              )
+        raise Error,
+              "Check could not be created: #{transfer.errors.full_messages}"
       end
 
-      ### YOU NEED TO WAIT A FEW HERE FOR THE TRANFER TO PROCESS AND BALANCE TO UPDATE
-      while account.tp_data(force_refresh: true).available_balance != '0.00'
-        puts 'Checking balance'
+      ### YOU NEED TO WAIT A FEW HERE FOR THE TRANSFER TO PROCESS AND BALANCE TO UPDATE
+      count = 0
+      while account.tp_data(force_refresh: true).available_balance.to_f !=
+              0.0 && count < 10
         sleep(1)
+        count += 1
+      end
+
+      if account.tp_data(force_refresh: true).available_balance.to_f != 0.0
+        raise Error,
+              "Account balance has not yet updated after check issue (currently $#{account.tp_data(force_refresh: true).available_balance}). Check transfer status."
       end
 
       # Relock the account if it was locked
@@ -56,9 +78,13 @@ module Accounts
         Accounts::Locker
           .new(account: account)
           .request_bank_lock(reason: 'identity_of_customer_being_investigated')
-        while !account.tp_data(force_refresh: true).locked
-          puts 'Checking relock'
+        count = 0
+        while !account.tp_data(force_refresh: true).locked && count < 10
           sleep(1)
+          count += 1
+        end
+        if !account.tp_data(force_refresh: true).locked
+          raise Error, 'Account re-lock timed out after check issue.'
         end
       end
     end
@@ -69,7 +95,7 @@ module Accounts
         Transfer.create(
           from: account,
           to: counterparty,
-          creator: Admin.kevin,
+          creator: by,
           amount_in_cents: account.last_available_balance,
           service: 'on-demand',
           context: 'paysomeone',

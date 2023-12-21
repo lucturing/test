@@ -269,6 +269,22 @@ class Account < ApplicationRecord
     '%.2f' % (DD_TIER_INTEREST_RATE * 100)
   end
 
+  def self.eligible_for_1099_this_year
+    start_of_year = Date.parse("#{TaxFiling.current_filing_year}-01-01")
+
+    Account.where(
+      id:
+        Tran
+          .where(
+            interest: true,
+            occurred_at: start_of_year..start_of_year.end_of_year
+          )
+          .having('sum(amount_in_cents) >= 1000')
+          .group(:account_id)
+          .pluck(:account_id)
+    )
+  end
+
   ## Indirect Associations ##
 
   def primary_user
@@ -660,12 +676,6 @@ class Account < ApplicationRecord
 
     trigger_client_update if balance_changed
     users.each do |user|
-      Notifications::Event.instrument(
-        Notifications::Event::ACCOUNT_UPDATED,
-        id: id,
-        user_id: user.id,
-        balance_changed?: balance_changed
-      )
       if saved_change_to_last_available_balance? ||
            saved_change_to_last_current_balance?
         Notifications::Event.instrument(

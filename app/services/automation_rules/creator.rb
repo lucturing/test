@@ -2,12 +2,22 @@ module AutomationRules
   class Creator
     include AutomationValidations
 
-    attr_reader :automation, :disbursements, :creator, :errors
+    attr_reader :automation,
+                :disbursements,
+                :creator,
+                :automation_id_to_replace,
+                :errors
 
-    def initialize(automation:, disbursements:, creator:)
+    def initialize(
+      automation:,
+      disbursements:,
+      creator:,
+      automation_id_to_replace: nil
+    )
       @creator = creator
       @automation = automation
       @disbursements = disbursements.map(&:to_h)
+      @automation_id_to_replace = automation_id_to_replace
       @errors = []
       objectified_disbursements # hydrate state w/ lookups
     end
@@ -42,6 +52,8 @@ module AutomationRules
         )
       end
 
+      update_dependent_automations if old_automation.present?
+
       automation_rule.persisted?
     end
 
@@ -51,6 +63,116 @@ module AutomationRules
           automation: automation,
           automation_cycle: AutomationRule::DEFAULT_AUTOMATION_CYCLE
         )
+    end
+
+    def old_automation
+      @old_automation ||= Automation.find_by(id: automation_id_to_replace)
+    end
+
+    def update_dependent_automations
+      old_automation.child_automations.map do |child_automation|
+        original_source = child_automation.source
+        replacement_source =
+          automation.automation_rule_disbursements.find_by(
+            target: child_automation.account
+          )
+
+        if replacement_source.blank?
+          ErrorLog.create(
+            message:
+              'Could not find replacement source for child automation; archiving',
+            location: "#{self.class.name}#process",
+            source: child_automation,
+            data: {
+              original_source_id: original_source.id,
+              original_source_type: original_source.class.name,
+              original_automation_id: old_automation.id,
+              replacement_automation_id: automation.id,
+              child_automation_id: child_automation.id
+            }
+          )
+          Automations::Destroyer.new(
+            automation: child_automation,
+            editor: creator
+          ).process
+        else
+          if old_automation.values_at(:frequency, :day_one, :day_two) !=
+               automation.values_at(:frequency, :day_one, :day_two)
+            SystemLog.create(
+              event: 'child_automation_replaced',
+              message:
+                'Replacing child automation due to parent automation schedule change',
+              source: child_automation,
+              data: {
+                original_source_id: original_source.id,
+                original_source_type: original_source.class.name,
+                original_automation_id: old_automation.id,
+                original_schedule: {
+                  frequency: old_automation.frequency,
+                  day_one: old_automation.day_one,
+                  day_two: old_automation.day_two
+                },
+                replacement_source_id: replacement_source.id,
+                replacement_source_type: replacement_source.class.name,
+                replacement_automation_id: automation.id,
+                replacement_schedule: {
+                  frequency: automation.frequency,
+                  day_one: automation.day_one,
+                  day_two: automation.day_two
+                },
+                child_automation_id: child_automation.id
+              }
+            )
+            creator =
+              Automations::Creator.new(
+                data: {
+                  name: child_automation.name,
+                  active: child_automation.activated_at?,
+                  amount_in_cents: child_automation.amount_in_cents,
+                  disbursement_strategy: child_automation.disbursement_strategy,
+                  frequency: automation.frequency,
+                  starts_on: automation.starts_on,
+                  day_one: automation.day_one,
+                  day_two: automation.day_two,
+                  owner_id: child_automation.owner_id,
+                  account_id: child_automation.account_id,
+                  source_type: replacement_source.class.name,
+                  source_id: replacement_source.id,
+                  automation_id_to_replace: child_automation.id
+                },
+                creator: child_automation.creator
+              )
+            creator.process
+            rule_creator =
+              AutomationRules::Creator.new(
+                automation: creator.automation,
+                disbursements:
+                  child_automation.automation_rules.first.disbursements,
+                creator: child_automation.creator,
+                automation_id_to_replace: child_automation.id
+              )
+            rule_creator.process
+          else
+            # If schedule is not changing, just update the source
+            SystemLog.create(
+              event: 'child_automation_source_updated',
+              message:
+                'Updated source for child automation on parent automation replacement',
+              source: child_automation,
+              data: {
+                original_source_id: original_source.id,
+                original_source_type: original_source.class.name,
+                replacement_source_id: replacement_source.id,
+                replacement_source_type: replacement_source.class.name,
+                original_automation_id: old_automation.id,
+                replacement_automation_id: automation.id,
+                child_automation_id: child_automation.id
+              }
+            )
+            child_automation.update(source: replacement_source)
+          end
+        end
+      end
     end
   end
 end
