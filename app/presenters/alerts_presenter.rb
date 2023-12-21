@@ -10,30 +10,28 @@ class AlertsPresenter
   end
 
   def present
-    if alerts_v2_supported?
-      return scoped_alerts.map { |alert| present_single(alert) }
-    end
+    return scoped_alerts.map { |alert| present_single(alert) }
 
-    obj = []
-    alert_types.map do |type|
-      alerts = scoped_alerts.where(event: type).order(created_at: :desc)
+    # obj = []
+    # alert_types.map do |type|
+    #   alerts = scoped_alerts.where(event: type).order(created_at: :desc)
 
-      if alerts.one?
-        p = present_single(alerts.first)
-        obj << p if p != {}
-      elsif alerts.present?
-        if alerts.first.event.in?(rollup_events)
-          p = present_rollup(alerts)
-          obj << p if p
-        else
-          alerts.map do |alert|
-            p = present_single(alert)
-            obj << p if p != {}
-          end
-        end
-      end
-    end
-    obj
+    #   if alerts.one?
+    #     p = present_single(alerts.first)
+    #     obj << p if p != {}
+    #   elsif alerts.present?
+    #     if alerts.first.event.in?(rollup_events)
+    #       p = present_rollup(alerts)
+    #       obj << p if p
+    #     else
+    #       alerts.map do |alert|
+    #         p = present_single(alert)
+    #         obj << p if p != {}
+    #       end
+    #     end
+    #   end
+    # end
+    # obj
   end
 
   def alert_types
