@@ -92,9 +92,9 @@ module April
 
     def atleast_one_filed?
       if fed_status
-        fed_status.include?('FILED') && !fed_status.include?('NOT')
+        fed_status&.include?('FILED') && !fed_status&.include?('NOT')
       elsif state_status
-        state_status.include?('FILED') && !state_status.include?('NOT')
+        state_status&.include?('FILED') && !state_status&.include?('NOT')
       else
         false
       end
@@ -110,7 +110,7 @@ module April
     end
 
     def atleast_one_canceled?
-      state_status.include?('CANCELLED') || fed_status.include?('CANCELLED')
+      state_status&.include?('CANCELLED') || fed_status&.include?('CANCELLED')
     end
   end
 end
