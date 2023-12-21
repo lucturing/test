@@ -10,36 +10,14 @@ class AlertsPresenter
   end
 
   def present
-    return(
-      scoped_alerts.map do |alert|
-        if alert.event == Activity::CheckDeposits::DepositError::EVENT &&
-             alert.actioned_at.present?
-          next
-        end
+    scoped_alerts.map do |alert|
+      if alert.event == Activity::CheckDeposits::DepositError::EVENT &&
+           alert.actioned_at.present?
+        next
+      else
         present_single(alert)
       end
-    )
-
-    # obj = []
-    # alert_types.map do |type|
-    #   alerts = scoped_alerts.where(event: type).order(created_at: :desc)
-
-    #   if alerts.one?
-    #     p = present_single(alerts.first)
-    #     obj << p if p != {}
-    #   elsif alerts.present?
-    #     if alerts.first.event.in?(rollup_events)
-    #       p = present_rollup(alerts)
-    #       obj << p if p
-    #     else
-    #       alerts.map do |alert|
-    #         p = present_single(alert)
-    #         obj << p if p != {}
-    #       end
-    #     end
-    #   end
-    # end
-    # obj
+    end.compact
   end
 
   def alert_types
