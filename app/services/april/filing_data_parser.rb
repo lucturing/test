@@ -91,7 +91,13 @@ module April
     end
 
     def atleast_one_filed?
-      state_status&.include?('FILED') || fed_status&.include?('FILED')
+      if fed_status
+        fed_status.include?('FILED') && !fed_status.include?('NOT')
+      elsif state_status
+        state_status.include?('FILED') && !state_status.include?('NOT')
+      else
+        false
+      end
     end
 
     def atleast_one_rejected?
