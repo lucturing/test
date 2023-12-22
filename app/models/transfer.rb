@@ -371,7 +371,7 @@ class Transfer < ApplicationRecord
   def upstream_data
     @upstream_data ||=
       if ach? || internal_ach?
-        transfer.vault_client.ach_api.get(id: tp_id)&.data
+        vault_client.ach_api.get(id: tp_id)&.data
       elsif external_book?
         vault_client.book_api.get(id: tp_id)&.data
       elsif wire?
