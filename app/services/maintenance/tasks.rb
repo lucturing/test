@@ -37,6 +37,7 @@ module Maintenance
     def run_ten_minutes
       Accounts::UpdaterJob.perform_later
       Cards::LimitUpdaterJob.perform_later
+      Transactions::HoldReleaserJob.perform_later
       true
     end
 
@@ -207,7 +208,6 @@ module Maintenance
       Referrals::PayoutJob.perform_later
       Referrals::ExpirationJob.perform_later
 
-      Transactions::HoldReleaserJob.perform_later
       Transfers::DepositNotifierJob.perform_later
       Counterparties::UnusedArchiverJob.perform_later
 

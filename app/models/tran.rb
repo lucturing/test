@@ -36,6 +36,7 @@
 #  refund                         :boolean          default(FALSE), not null
 #  related_transfer_ids           :text             default([]), not null, is an Array
 #  release_hold_on                :date
+#  scheduled_settlement_at        :datetime
 #  status_timeline                :jsonb            not null
 #  tp_type                        :string           default("purchase"), not null
 #  type_source                    :string
@@ -93,6 +94,7 @@
 #  index_trans_on_processed_notifications_at   (processed_notifications_at)
 #  index_trans_on_recurring_item_stream_id     (recurring_item_stream_id)
 #  index_trans_on_release_hold_on              (release_hold_on)
+#  index_trans_on_scheduled_settlement_at      (scheduled_settlement_at)
 #  index_trans_on_subaccount_id                (subaccount_id)
 #  index_trans_on_tp_book_id                   (tp_book_id)
 #  index_trans_on_tp_id                        (tp_id) UNIQUE
@@ -252,13 +254,15 @@ class Tran < ApplicationRecord
   end
 
   def hold_type
-    return nil
-    # bank hold is no longer a thing b/c of how TP ledger works.
-    # 'bank_hold' if release_hold_on || transfer_completion_estimate
+    if scheduled_settlement_at.present? && hold_released_at.nil?
+      'bank_hold'
+    else
+      nil
+    end
   end
 
   def hold_release_date
-    release_hold_on || transfer_completion_estimate
+    scheduled_settlement_at
   end
 
   def category_name
@@ -283,12 +287,12 @@ class Tran < ApplicationRecord
 
   def transfer_completion_estimate
     return nil unless transfer_id
-    transfer&.completion_estimate&.to_date&.iso8601
+    transfer&.scheduled_settlement_at || transfer&.completion_estimate
   end
 
   def check_deposit_completion_estimate
     return nil unless check_deposit_id
-    check_deposit&.completion_estimate&.to_date&.iso8601
+    check_deposit&.completion_estimate&.to_date
   end
 
   def ensure_category_and_name

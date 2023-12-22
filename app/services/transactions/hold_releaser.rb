@@ -5,7 +5,7 @@ module Transactions
         ids =
           Tran
             .where(hold_released_at: nil)
-            .where('release_hold_on <= ?', Date.current)
+            .where('scheduled_settlement_at <= ?', Time.current)
             .pluck(:id)
 
         ids.map { |id| HoldReleaserJob.perform_later(id: id) }
@@ -35,13 +35,22 @@ module Transactions
     end
 
     def process
+      handle_release
+    rescue RedisMutex::LockError
+      # if it locks out, means it already got processed.
+      true
+    end
+  end
+
+  def handle_release
+    RedisMutex.with_lock("HoldReleaser.#{tx.id}") do
       return if !tx.pending? || tx.hold_released_at || !subaccount
 
       unless eligible_for_release
         tx.update(
           archived_at: Time.current,
           archived_reason: 'Ineligible for funds release',
-          release_hold_on: nil
+          scheduled_settlement_at: nil
         )
         return
       end
@@ -55,7 +64,7 @@ module Transactions
             archived_at: Time.current,
             archived_reason:
               'Target subaccount archived before hold was released',
-            release_hold_on: nil
+            scheduled_settlement_at: nil
           )
           ErrorLog.create(
             source: tx,
@@ -71,7 +80,7 @@ module Transactions
       end
 
       if ledger_item
-        tx.update(hold_released_at: Time.now.utc, pending: false)
+        tx.update(hold_released_at: Time.current, pending: false)
       else
         ErrorLog.create(
           source: tx,
@@ -84,7 +93,6 @@ module Transactions
             'Funds release on a debit transaction could not be applied to goal'
         )
       end
-      tx
     end
   end
 end

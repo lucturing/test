@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_12_19_202115) do
+ActiveRecord::Schema[7.0].define(version: 2023_12_22_161843) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2900,6 +2900,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_19_202115) do
     t.string "chargeback_type"
     t.integer "related_automation_instance_id"
     t.integer "incoming_ach_datum_id"
+    t.datetime "scheduled_settlement_at"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -2921,6 +2922,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_19_202115) do
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["recurring_item_stream_id"], name: "index_trans_on_recurring_item_stream_id"
     t.index ["release_hold_on"], name: "index_trans_on_release_hold_on"
+    t.index ["scheduled_settlement_at"], name: "index_trans_on_scheduled_settlement_at"
     t.index ["subaccount_id"], name: "index_trans_on_subaccount_id"
     t.index ["tp_book_id"], name: "index_trans_on_tp_book_id"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
