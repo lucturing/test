@@ -287,7 +287,7 @@ class Tran < ApplicationRecord
 
   def transfer_completion_estimate
     return nil unless transfer_id
-    transfer&.scheduled_settlement_at || transfer&.completion_estimate
+    transfer&.scheduled_settlement || transfer&.completion_estimate
   end
 
   def check_deposit_completion_estimate
