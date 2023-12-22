@@ -45,7 +45,7 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class TaxFiling < ApplicationRecord
-  JOINT_FILING_KEY = 'MARRIED_FILING_JOINTLY'
+  JOINT_FILING_KEY = 'MFJ'
   FILED_AND_ACCEPTED_KEY = 'ACCEPTED'
   APRIL_STATUSES = %w[
     NOT_STARTED
@@ -54,15 +54,10 @@ class TaxFiling < ApplicationRecord
     ACCEPTED
     REJECTED
     CANCELLED_BY_USER
+    CANCELLED
   ].freeze
 
-  FILING_TYPES = %w[
-    SINGLE,
-    MARRIED_FILING_JOINTLY,
-    MARRIED_FILING_SEPARATELY,
-    HEAD_OF_HOUSEHOLD,
-    QUALIFYING_WIDOWER
-  ].freeze
+  FILING_TYPES = %w[SINGLE, MFJ, MFS, HOH, QW].freeze
 
   belongs_to :user
   belongs_to :parent, optional: true, class_name: 'TaxFiling'
@@ -71,7 +66,7 @@ class TaxFiling < ApplicationRecord
   after_save :handle_associated_filings, if: :saved_change_to_filing_type
   after_save :handle_billing, if: :should_now_bill?
   after_save :notify_subscriptions
-  after_create :enqueue_updates
+  after_create :update_from_create
 
   class << self
     def current_filing_year
@@ -83,17 +78,16 @@ class TaxFiling < ApplicationRecord
     filing_type === JOINT_FILING_KEY
   end
 
-  def enqueue_updates(no_wait: false)
-    # if no_wait
-    April::UpdaterJob.perform_later(id: id)
-    # else
-    # batch will pick it up
-    # update(next_update_at: 1.minute.from_now)
-    # end
+  def update_from_create
+    update_from_source(async: true)
   end
 
-  def update_from_source
-    April::Updater.new(tax_filing: self).process
+  def update_from_source(async: false)
+    if async
+      April::UpdaterJob.perform_later(id: id)
+    else
+      April::Updater.new(tax_filing: self).process
+    end
   end
 
   def should_now_bill?
@@ -101,9 +95,11 @@ class TaxFiling < ApplicationRecord
       !billed_at && !locked?
   end
 
+  # not billing anymore.
   def handle_billing
-    return false if billed_at.present?
-    April::Biller.new(tax_filing: self).process
+    return true
+    # return false if billed_at.present?
+    # April::Biller.new(tax_filing: self).process
   end
 
   def locked?
@@ -145,9 +141,77 @@ class TaxFiling < ApplicationRecord
   end
 
   def notify_subscriptions
-    PusherClient.new.trigger(
-      channel: "private-tax-filings-#{user_id}",
-      message: 'filing updated'
-    )
+    filing_users.map do |u|
+      PusherClient.new.trigger(
+        channel: "private-tax-filings-#{u.id}",
+        message: 'filing updated'
+      )
+    end
+  end
+
+  def usable_status
+    parent ? parent.status : status
+  end
+
+  def overview_ad_title
+    if usable_status == 'NOT_STARTED'
+      'File your taxes 100% free. Maximum refund guaranteed.'
+    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
+      "You've started filing your taxes for free. Keep going!"
+    elsif usable_status == 'FILED'
+      "Congrats, you've filed your taxes! They're currently under review."
+    elsif usable_status == 'ACCEPTED'
+      "Woohoo, your taxes have been accepted by the IRS. You're all set!"
+    elsif usable_status == 'REJECTED'
+      "We had a problem filing your federal and/or state taxes. Let's fix that."
+    elsif usable_status == 'CANCELLED_BY_USER'
+      "You've started filing your taxes for free. Keep going!"
+    elsif usable_status == 'CANCELLED'
+      'Unfortunately, Zeta Taxes are not available to you at this time.'
+    else
+      'File your taxes 100% free. Maximum refund guaranteed.'
+    end
+  end
+
+  def overview_ad_cta_text
+    if usable_status == 'NOT_STARTED'
+      'Learn more'
+    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
+      'Tap to finish'
+    elsif usable_status == 'FILED'
+      'See details'
+    elsif usable_status == 'ACCEPTED'
+      'See details'
+    elsif usable_status == 'REJECTED'
+      'See details'
+    elsif usable_status == 'CANCELLED_BY_USER'
+      'Tap to finish'
+    else
+      ''
+    end
+  end
+
+  def overview_ad_bg_color
+    '#F1E08A'
+  end
+
+  def overview_ad_cta_location
+    if usable_status == 'NOT_STARTED'
+      'details'
+    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
+      'details'
+    elsif usable_status == 'FILED'
+      'details'
+    elsif usable_status == 'ACCEPTED'
+      'summary'
+    elsif usable_status == 'REJECTED'
+      'summary'
+    elsif usable_status == 'CANCELLED_BY_USER'
+      'details'
+    elsif usable_status == 'CANCELLED'
+      'details'
+    else
+      'details'
+    end
   end
 end

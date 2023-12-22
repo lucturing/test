@@ -117,9 +117,7 @@ RSpec.describe AlertsPresenter do
   end
 
   describe 'access to alerts v2' do
-    let(:presenter) do
-      described_class.new(user: user, app_version: app_version)
-    end
+    let(:presenter) { described_class.new(user: user) }
     let(:expected_presentation) do
       lambda do |alert|
         alert.reload
@@ -148,27 +146,7 @@ RSpec.describe AlertsPresenter do
       end
     end
 
-    context 'when alerts v2 is unsupported' do
-      let(:app_version) { nil }
-
-      it 'returns all undeleted, unexpired, undismissed, unactioned alerts for the user' do
-        expected =
-          [
-              alert,
-              read_alert,
-              informative_alert,
-              read_informative_alert
-            ].sort_by(&:updated_at)
-            .reverse
-            .map { |a| expected_presentation[a] }
-
-        expect(presenter.present).to eq(expected)
-      end
-    end
-
     context 'when alerts v2 is supported' do
-      let(:app_version) { '2.7.5' }
-
       it 'returns all undeleted, unexpired alerts for the user' do
         expected =
           [
@@ -189,7 +167,7 @@ RSpec.describe AlertsPresenter do
         it 'returns the expected alerts' do
           expect(
             described_class
-              .new(user: user, page: 1, per_page: 3, app_version: app_version)
+              .new(user: user, page: 1, per_page: 3)
               .present
               .map { |a| a[:title] }
           ).to eq(
@@ -200,7 +178,7 @@ RSpec.describe AlertsPresenter do
 
           expect(
             described_class
-              .new(user: user, page: 2, per_page: 3, app_version: app_version)
+              .new(user: user, page: 2, per_page: 3)
               .present
               .map { |a| a[:title] }
           ).to eq(
@@ -209,12 +187,7 @@ RSpec.describe AlertsPresenter do
             }
           )
           expect(
-            described_class.new(
-              user: user,
-              page: 3,
-              per_page: 3,
-              app_version: app_version
-            ).present
+            described_class.new(user: user, page: 3, per_page: 3).present
           ).to be_empty
         end
       end

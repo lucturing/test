@@ -139,6 +139,7 @@ class Types::MutationType < Types::BaseObject
   field :send_partner_bill_info_event,
         mutation: Mutations::SendPartnerBillInfoEvent
   field :send_sms, mutation: Mutations::SendSms
+  field :send_tax_filing_email, mutation: Mutations::SendTaxFilingEmail
   field :send_two_factor_code, mutation: Mutations::SendTwoFactorCode
   field :skip_bill_payment, mutation: Mutations::SkipBillPayment
   field :skip_transfer, mutation: Mutations::SkipTransfer

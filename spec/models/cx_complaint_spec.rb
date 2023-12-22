@@ -36,6 +36,7 @@ RSpec.describe CxComplaint, type: :model do
   it { should have_many(:user_complaints) }
   it { should have_many(:trans) }
   it { should have_many(:undisputed_trans) }
+  it { should have_many(:paid_out_by_zeta_trans) }
   it { should have_many(:users) }
 
   let(:requester) { create(:user) }

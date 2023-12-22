@@ -27,8 +27,7 @@ RSpec.describe Activity::TaxesPlus::Completed do
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: '📠 Tax return success!',
-        body:
-          'Your return has been accepted by the IRS and your account has been charged. Tap for details.',
+        body: 'Your return has been accepted by the IRS. Tap for details.',
         event: 'taxes_plus_completed',
         meta: {
           grouping: 'taxes_plus'
