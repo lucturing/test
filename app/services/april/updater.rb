@@ -126,6 +126,14 @@ module April
         return
       end
 
+      if atleast_one_canceled?
+        tax_filing.update(
+          status: 'CANCELLED',
+          filing_cancelled_at: tax_filing.filing_canceled_at || Time.current
+        )
+        return
+      end
+
       if atleast_one_filed?
         tax_filing.update(
           status: 'FILED',
@@ -138,14 +146,6 @@ module April
         tax_filing.update(
           status: 'IN_PROGRESS',
           filing_started_at: tax_filing.filing_started_at || Time.current
-        )
-        return
-      end
-
-      if atleast_one_canceled?
-        tax_filing.update(
-          status: 'CANCELLED',
-          filing_cancelled_at: tax_filing.filing_canceled_at || Time.current
         )
         return
       end
