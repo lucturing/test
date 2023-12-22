@@ -40,32 +40,47 @@ module Transactions
       # if it locks out, means it already got processed.
       true
     end
-  end
 
-  def handle_release
-    RedisMutex.with_lock("HoldReleaser.#{tx.id}") do
-      return if !tx.pending? || tx.hold_released_at || !subaccount
+    def handle_release
+      RedisMutex.with_lock("HoldReleaser.#{tx.id}") do
+        return if !tx.pending? || tx.hold_released_at || !subaccount
 
-      unless eligible_for_release
-        tx.update(
-          archived_at: Time.current,
-          archived_reason: 'Ineligible for funds release',
-          scheduled_settlement_at: nil
-        )
-        return
-      end
-
-      unless ledger_item
-        if subaccount && subaccount.active?
-          @ledger_item =
-            tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
-        else
+        unless eligible_for_release
           tx.update(
             archived_at: Time.current,
-            archived_reason:
-              'Target subaccount archived before hold was released',
+            archived_reason: 'Ineligible for funds release',
             scheduled_settlement_at: nil
           )
+          return
+        end
+
+        unless ledger_item
+          if subaccount && subaccount.active?
+            @ledger_item =
+              tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
+          else
+            tx.update(
+              archived_at: Time.current,
+              archived_reason:
+                'Target subaccount archived before hold was released',
+              scheduled_settlement_at: nil
+            )
+            ErrorLog.create(
+              source: tx,
+              location: "#{self.class}#process",
+              data: {
+                id: tx.id,
+                goal_id: subaccount.id
+              },
+              message:
+                'Subaccount Held transaction due for hold release but goal is nil or inactive'
+            )
+          end
+        end
+
+        if ledger_item
+          tx.update(hold_released_at: Time.current, pending: false)
+        else
           ErrorLog.create(
             source: tx,
             location: "#{self.class}#process",
@@ -74,24 +89,9 @@ module Transactions
               goal_id: subaccount.id
             },
             message:
-              'Subaccount Held transaction due for hold release but goal is nil or inactive'
+              'Funds release on a debit transaction could not be applied to goal'
           )
         end
-      end
-
-      if ledger_item
-        tx.update(hold_released_at: Time.current, pending: false)
-      else
-        ErrorLog.create(
-          source: tx,
-          location: "#{self.class}#process",
-          data: {
-            id: tx.id,
-            goal_id: subaccount.id
-          },
-          message:
-            'Funds release on a debit transaction could not be applied to goal'
-        )
       end
     end
   end
