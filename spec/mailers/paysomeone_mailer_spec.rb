@@ -4,7 +4,7 @@ RSpec.describe PaysomeoneMailer, type: :mailer do
   describe 'digest' do
     let(:user) { create :user, :with_account }
     let(:digest) { create :payment_digest, user: user }
-    let(:concierge_email) { 'no-reply@askzeta.com' }
+    let(:concierge_email) { 'concierge@askzeta.com' }
     let(:mail) { described_class.digest(digest: digest) }
 
     context 'with one payment' do

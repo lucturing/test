@@ -262,7 +262,7 @@ class Tran < ApplicationRecord
   end
 
   def hold_release_date
-    scheduled_settlement_at
+    scheduled_settlement_at || transfer_completion_estimate
   end
 
   def category_name

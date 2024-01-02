@@ -369,18 +369,24 @@ class Transfer < ApplicationRecord
   end
 
   def upstream_data
-    @upstream_data ||=
+    return @upstream_data if @upstream_data
+
+    api =
       if ach? || internal_ach?
-        vault_client.ach_api.get(id: tp_id)&.data
+        :ach_api
       elsif external_book?
-        vault_client.book_api.get(id: tp_id)&.data
+        :book_api
       elsif wire?
-        vault_client.wire_api.get(id: tp_id)&.data
+        :wire_api
       elsif check?
-        vault_client.check_api.get(id: tp_id)&.data
-      else
-        nil
+        :check_api
       end
+
+    if api
+      @upstream_data = vault_client.send(api).get(id: tp_id)&.data
+    else
+      nil
+    end
   end
 
   def update_from_tp

@@ -85,9 +85,7 @@ module Transfers
     end
 
     def handle_sent
-      if processable_fee_adjustments.present?
-        processable_fee_adjustments.map(&:process)
-      end
+      transfer.fee_adjustments.processable.map(&:process)
     end
 
     def alert_fraud_integration
@@ -116,10 +114,6 @@ module Transfers
            !previous_status.in?(%w[expired stop_payment dishonored])
         Responders::Refunded.new(xfer: transfer).process
       end
-    end
-
-    def processable_fee_adjustments
-      @processable_fee_adjustments ||= transfer.fee_adjustments.processable
     end
   end
 end

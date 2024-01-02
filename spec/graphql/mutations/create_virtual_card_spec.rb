@@ -5,7 +5,7 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
   let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
   let(:account) { create(:account, include_tp_owner_ids: true) }
   let(:user) { account.users.first }
-
+  let(:feature) { create(:team_feature, name: TeamFeature::CARDS_PLUS) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -112,15 +112,7 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
             created_at: 1.day.ago
           )
         end
-
-        let!(:subscription) do
-          create(
-            :subscription,
-            :paid,
-            :active,
-            subscriber: create(:household, teams: [account.team])
-          )
-        end
+        before { account.team.enable_feature(feature.name) }
 
         it 'returns the expected response' do
           expect do
@@ -161,13 +153,7 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
       end
 
       context 'if a subscribed user tries to issue a custom card' do
-        let!(:subscription) do
-          create(
-            :subscription,
-            :active,
-            subscriber: create(:household, teams: [account.team])
-          )
-        end
+        before { account.team.enable_feature(feature.name) }
 
         it 'issues the card' do
           r = subject.resolve(account_id: account.id, template: 'single_use')
