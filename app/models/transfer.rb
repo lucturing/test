@@ -33,6 +33,7 @@
 #  reminder_sent_at                       :datetime
 #  require_balance_check                  :boolean          default(FALSE), not null
 #  retry_on_cancel                        :boolean          default(FALSE), not null
+#  scheduled_settlement                   :datetime
 #  service                                :string           not null
 #  source_ownership_overrider_type        :string
 #  source_type                            :string
@@ -365,6 +366,27 @@ class Transfer < ApplicationRecord
 
     @returned_error_object ||=
       OpenStruct.new(Transfers::TransfersErrors::TRANSFERS_ERRORS[tp_error])
+  end
+
+  def upstream_data
+    return @upstream_data if @upstream_data
+
+    api =
+      if ach? || internal_ach?
+        :ach_api
+      elsif external_book?
+        :book_api
+      elsif wire?
+        :wire_api
+      elsif check?
+        :check_api
+      end
+
+    if api
+      @upstream_data = vault_client.send(api).get(id: tp_id)&.data
+    else
+      nil
+    end
   end
 
   def update_from_tp

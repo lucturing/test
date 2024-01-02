@@ -192,7 +192,7 @@ class TransferMailer < ApplicationMailer
     mail(
       to: @counterparty.email,
       from: "#{@user.name} via Zeta <support@askzeta.com>",
-      subject: "Payment from #{@senders} "
+      subject: "Payment from #{@senders}"
     )
   end
 end

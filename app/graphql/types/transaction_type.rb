@@ -131,7 +131,13 @@ module Types
           GraphQL::Types::ISO8601Date,
           null: true,
           description:
-            'When any hold on this transaction is released, dictated by merchant, zeta, transfer completion, check deposit completion'
+            '(DEPRECATED) When any hold on this transaction is released, dictated by merchant, zeta, transfer completion, check deposit completion',
+          method: :scheduled_settlement_at
+    field :scheduled_settlement_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          description:
+            'When this transaction is scheduled to have its hold release and settle funds.'
 
     field :is_automated,
           Boolean,
@@ -244,7 +250,7 @@ module Types
           method: :user_accessible_transfer
 
     field :transfer_completion_estimate,
-          String,
+          GraphQL::Types::ISO8601Date,
           null: true,
           description: 'The date the associated transfer will be completed'
 
@@ -260,7 +266,7 @@ module Types
           description: 'The unique identifier associated with the ACH'
 
     field :check_deposit_completion_estimate,
-          String,
+          GraphQL::Types::ISO8601Date,
           null: true,
           description: 'The date the associated check deposit will be completed'
     field :source_type,

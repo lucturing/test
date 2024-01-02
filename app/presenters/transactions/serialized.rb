@@ -81,7 +81,8 @@ module Transactions
         status_timeline: tx.status_timeline,
         zeta_ownership: tx.is_zeta_ownership?,
         is_zeta_ownership?: tx.is_zeta_ownership?,
-        is_automated: tx.is_automated
+        is_automated: tx.is_automated,
+        scheduled_settlement_at: tx.scheduled_settlement_at
       }
     end
   end

@@ -33,6 +33,7 @@
 #  reminder_sent_at                       :datetime
 #  require_balance_check                  :boolean          default(FALSE), not null
 #  retry_on_cancel                        :boolean          default(FALSE), not null
+#  scheduled_settlement                   :datetime
 #  service                                :string           not null
 #  source_ownership_overrider_type        :string
 #  source_type                            :string

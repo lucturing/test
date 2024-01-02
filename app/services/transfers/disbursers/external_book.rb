@@ -76,7 +76,7 @@ module Transfers
               name: ::Transactions::Enricher::TRANSFER_CAT_NAME
             ),
           pending: true,
-          release_hold_on: Date.today,
+          scheduled_settlement_at: Time.current,
           parent: tx,
           transfer_id: tx.transfer_id,
           owner: transfer.creator

@@ -20,7 +20,7 @@ RSpec.describe ZetaPayMailer, type: :mailer do
   describe '#received' do
     it 'renders the headers' do
       expect(mail).to have_attributes(
-        subject: "#{payer.name} paid you $6.66 on Zeta",
+        subject: "#{payer.name} paid you $6.66 via Zeta Pay",
         to: [payee.email],
         from: ['concierge@askzeta.com']
       )
@@ -28,8 +28,7 @@ RSpec.describe ZetaPayMailer, type: :mailer do
 
     it 'renders the body' do
       expected = <<~BODY.chomp
-        Hey #{payee.first_name},
-        #{payer.first_name} has sent you money using Zeta Pay, our convenient and secure payment service. Your funds have been deposited into your personal account instantly. Here are the details:
+        #{payer.name} has sent you money using Zeta Pay, our convenient and secure payment service. Your funds have been deposited into your personal account instantly. Here are the details:
         Date: #{Date.current.to_date.strftime('%b %-d, %Y')}Amount: $6.66Regarding: #{tx.transfer.notes}
         If you have any questions about this payment, contact your Zeta Concierge or #{payer.name} directly.
         Cheers,

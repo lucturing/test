@@ -154,7 +154,8 @@ RSpec.describe Transfers::Disbursers::General do
              .for_user(user)
              .find_by(name: 'transfer')
         expect(child_tx.pending).to eq true
-        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+        expect(child_tx.scheduled_settlement_at).to eq transfer
+             .completion_estimate
       end
 
       it 'instantly releases the hold' do
@@ -213,7 +214,8 @@ RSpec.describe Transfers::Disbursers::General do
              .for_user(user)
              .find_by(name: 'transfer')
         expect(child_tx.pending).to eq true
-        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+        expect(child_tx.scheduled_settlement_at).to eq transfer
+             .completion_estimate
       end
 
       it 'instantly releases the hold' do
@@ -254,7 +256,8 @@ RSpec.describe Transfers::Disbursers::General do
              .for_user(user)
              .find_by(name: 'transfer')
         expect(child_tx.pending).to eq false
-        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+        expect(child_tx.scheduled_settlement_at).to eq transfer
+             .completion_estimate
       end
 
       it 'instantly releases the hold' do
@@ -295,7 +298,8 @@ RSpec.describe Transfers::Disbursers::General do
              .for_user(user)
              .find_by(name: 'transfer')
         expect(child_tx.pending).to eq false
-        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+        expect(child_tx.scheduled_settlement_at).to eq transfer
+             .completion_estimate
       end
 
       it 'instantly releases the hold' do
@@ -363,7 +367,8 @@ RSpec.describe Transfers::Disbursers::General do
              .for_user(user)
              .find_by(name: 'transfer')
         expect(child_tx.pending).to eq false
-        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+        expect(child_tx.scheduled_settlement_at).to eq transfer
+             .completion_estimate
       end
 
       it 'marks the disbursement as processed' do

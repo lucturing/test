@@ -41,7 +41,8 @@ module Transfers
               name: ::Transactions::Enricher::TRANSFER_CAT_NAME
             ),
           pending: true,
-          release_hold_on: transfer.completion_estimate,
+          scheduled_settlement_at:
+            transfer.scheduled_settlement || transfer.completion_estimate,
           parent: tx,
           transfer_id: tx.transfer_id
         }
@@ -54,8 +55,7 @@ module Transfers
         end
 
         direction =
-          if from_type.in?(%w[Goal Subaccount BillReserve]) &&
-               transfer.status != Transfer::RETURNED_STATUS
+          if from_type.in?(%w[Goal Subaccount BillReserve])
             Namers::Transfers::Base::DIRECTIONS[:outgoing]
           else
             Namers::Transfers::Base::DIRECTIONS[:incoming]
@@ -87,9 +87,18 @@ module Transfers
             )
           )
 
-        # fbo transactions show up when the hold is released, so the funds should get
-        # immediately disbursed
-        Transactions::HoldReleaser.new(tx: child).process
+        if transfer.ach_pull? && transfer.scheduled_settlement.present?
+          # for ACH Debit (funds coming in) the transaction is applied but a hold is put on the funds
+          # for 2 days. Hold should release then. In the instance we're behind and the
+          # scheduled settlement already occurred, immediately disburse
+          if transfer.scheduled_settlement.before?(Time.current)
+            Transactions::HoldReleaser.new(tx: child).process
+          end
+        else
+          # for ACH Credit (funds going out) when the transaction shows up, the funds are accounted
+          # for in the balance reduction, so immediately apply.
+          Transactions::HoldReleaser.new(tx: child).process
+        end
       end
 
       # Some transfers arent direct from to to target, they have multiple

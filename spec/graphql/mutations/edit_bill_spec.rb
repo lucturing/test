@@ -103,16 +103,18 @@ describe Mutations::EditBill do
 
       it 'updates bill payments going forward from starts_on' do
         Timecop.freeze(today) do
-          expect { subject.resolve(**params) }.to change {
-              bill.bill_payments.pluck(:status, :due_date)
-            }
-            .from([['pending', Date.parse('2023-03-01')]])
-            .to(
-              [
-                ['canceled', Date.parse('2023-03-01')],
-                ['pending', Date.parse('2023-02-27')]
-              ]
-            )
+          expect(bill.bill_payments.pluck(:status, :due_date)).to eq [
+               ['pending', Date.parse('2023-03-01')]
+             ]
+          subject.resolve(**params)
+          expect(
+            bill.reload.bill_payments.pluck(:status, :due_date)
+          ).to match_array(
+            [
+              ['pending', Date.parse('2023-02-27')],
+              ['canceled', Date.parse('2023-03-01')]
+            ]
+          )
         end
       end
     end

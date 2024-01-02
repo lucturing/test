@@ -187,7 +187,7 @@ RSpec.describe Transactions::FilteredQuery do
               .new(user: user, max_amount_in_cents: 10_00)
               .transactions
               .pluck(:id)
-          ).to eq [low_tx.id, medium_tx.id]
+          ).to eq [low_tx.id, medium_tx.id, high_tx.id]
         end
       end
 

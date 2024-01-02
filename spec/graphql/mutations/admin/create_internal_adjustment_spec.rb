@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Mutations::Admin::CreateInternalAdjustment do
   let!(:admin) { create(:admin) }
-  let!(:account) { create(:account) }
+  let!(:account) { create(:account, last_available_balance: 100_00) }
 
   let!(:internal_account) { create(:internal_account) }
   let(:ctx) { { current_admin: admin } }

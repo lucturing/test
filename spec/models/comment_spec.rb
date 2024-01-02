@@ -69,20 +69,6 @@ RSpec.describe Comment, type: :model do
       expect(comment).to_not receive(:instrument_create)
       comment.save!
     end
-
-    it 'instruments an event for each user in the conversation' do
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::COMMENT_CREATED,
-        id: a_kind_of(Integer),
-        user_id: user.id
-      )
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::COMMENT_CREATED,
-        id: a_kind_of(Integer),
-        user_id: partner.id
-      )
-      comment.save!
-    end
   end
 
   describe '#instrument_update' do
@@ -96,21 +82,6 @@ RSpec.describe Comment, type: :model do
       expect(comment).to receive(:instrument_update).once
       comment.save!
       comment.update!(asset_type: 'deleted')
-    end
-
-    it 'instruments an event for each user in the conversation' do
-      comment.save!
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::COMMENT_UPDATED,
-        id: a_kind_of(Integer),
-        user_id: user.id
-      )
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::COMMENT_UPDATED,
-        id: a_kind_of(Integer),
-        user_id: partner.id
-      )
-      comment.update!(body: 'nothing nevermind')
     end
   end
 

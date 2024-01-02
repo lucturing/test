@@ -16,7 +16,8 @@ module Transfers
         status: treasury_data.status,
         check_number: treasury_data.check_number,
         tp_error: treasury_data.error,
-        cleared_at: cleared_at
+        cleared_at: cleared_at,
+        scheduled_settlement: treasury_data.scheduled_settlement
       )
       after_processing
 
@@ -39,39 +40,17 @@ module Transfers
     end
 
     def treasury_data
+      return transfer.upstream_data unless HiddenTemple::Client.online?
+
       @treasury_data ||=
         if transfer.ach? || transfer.internal_ach?
-          if HiddenTemple::Client.online?
-            # run this here just to make sure it doesnt error in code
-            transfer.vault_client.ach_api.get(id: transfer.tp_id)
-            OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
-          else
-            transfer.vault_client.ach_api.get(id: transfer.tp_id)&.data
-          end
+          OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
         elsif transfer.external_book?
-          if HiddenTemple::Client.online?
-            # run this here just to make sure it doesnt error in code
-            transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
-            OpenStruct.new(HiddenTemple::Book.new(transfer: transfer).retrieve)
-          else
-            transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
-          end
+          OpenStruct.new(HiddenTemple::Book.new(transfer: transfer).retrieve)
         elsif transfer.wire?
-          if HiddenTemple::Client.online?
-            # run this here just to make sure it doesnt error in code
-            transfer.vault_client.wire_api.get(id: transfer.tp_id)
-            OpenStruct.new(HiddenTemple::Wire.new(transfer: transfer).retrieve)
-          else
-            transfer.vault_client.wire_api.get(id: transfer.tp_id)&.data
-          end
+          OpenStruct.new(HiddenTemple::Wire.new(transfer: transfer).retrieve)
         elsif transfer.check?
-          if HiddenTemple::Client.online?
-            # run this here just to make sure it doesnt error in code
-            transfer.vault_client.check_api.get(id: transfer.tp_id)
-            OpenStruct.new(HiddenTemple::Check.new(transfer: transfer).retrieve)
-          else
-            transfer.vault_client.check_api.get(id: transfer.tp_id)&.data
-          end
+          OpenStruct.new(HiddenTemple::Check.new(transfer: transfer).retrieve)
         end
     end
 
@@ -106,9 +85,7 @@ module Transfers
     end
 
     def handle_sent
-      if processable_fee_adjustments.present?
-        processable_fee_adjustments.map(&:process)
-      end
+      transfer.fee_adjustments.processable.map(&:process)
     end
 
     def alert_fraud_integration
@@ -137,11 +114,6 @@ module Transfers
            !previous_status.in?(%w[expired stop_payment dishonored])
         Responders::Refunded.new(xfer: transfer).process
       end
-    end
-
-    def processable_fee_adjustments
-      return InternalAdjustment.none if transfer.wire? # wires are charged when processed
-      @processable_fee_adjustments ||= transfer.fee_adjustments.processable
     end
   end
 end

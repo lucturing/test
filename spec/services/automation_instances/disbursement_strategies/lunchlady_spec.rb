@@ -112,7 +112,7 @@ RSpec.describe AutomationInstances::DisbursementStrategies::Lunchlady do
       let(:tx) { create :tran, amount_in_cents: 50_00, account: account }
 
       it 'disburses the correct amounts' do
-        expect(subject.disbursement_amounts).to eq(
+        expect(subject.disbursement_amounts).to match_array(
           [
             {
               disbursement: instance.automation_disbursements[0],
