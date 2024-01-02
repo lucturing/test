@@ -20,7 +20,7 @@ RSpec.describe Namers::Transfers::Wire do
 
   describe '#name' do
     it 'returns the correct name' do
-      expect(subject.name).to eq 'sent funds to Bank'
+      expect(subject.name).to eq 'Sent funds to Bank'
     end
   end
 end

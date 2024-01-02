@@ -27,14 +27,14 @@ RSpec.describe Namers::Transfers::Ach do
   describe '#name' do
     context 'for a credit transfer' do
       it 'returns the correct name' do
-        expect(subject.name).to eq 'added funds to Available to Spend'
+        expect(subject.name).to eq 'Added funds to Available to Spend'
       end
     end
 
     context 'for a debit transfer' do
       it 'returns the correct name' do
         xfer.update(from: account, to: counterparty)
-        expect(subject.name).to eq 'sent funds to Bank'
+        expect(subject.name).to eq 'Sent funds to Bank'
       end
     end
 
@@ -47,7 +47,7 @@ RSpec.describe Namers::Transfers::Ach do
         )
       end
       it 'returns the correct name' do
-        expect(subject.name).to eq 'added funds to Available to Spend'
+        expect(subject.name).to eq 'Added funds to Available to Spend'
       end
     end
 
@@ -73,7 +73,7 @@ RSpec.describe Namers::Transfers::Ach do
       end
 
       it 'returns the correct name for a debit transfer' do
-        expect(subject.name).to eq 'sent ACH to Larry Landlord'
+        expect(subject.name).to eq 'Sent ACH to Larry Landlord'
       end
     end
   end

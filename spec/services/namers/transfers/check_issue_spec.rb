@@ -27,7 +27,7 @@ RSpec.describe Namers::Transfers::CheckIssue do
   describe '#name' do
     context 'when funds are drafted' do
       it 'returns the correct name for a check' do
-        expect(subject.name).to eq 'sent check to Larry Landlord'
+        expect(subject.name).to eq 'Sent check to Larry Landlord'
       end
     end
 

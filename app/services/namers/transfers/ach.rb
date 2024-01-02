@@ -3,24 +3,24 @@ module Namers
     class Ach < Base
       def name
         if transfer.context == 'paysomeone'
-          "sent ACH to #{to.nickname}"
+          "Sent ACH to #{to.nickname}"
         else
           if transfer_direction == DIRECTIONS[:incoming]
-            "added funds to #{to.nickname}"
+            "Added funds to #{to.nickname}"
           else
-            "sent funds to #{to.nickname}"
+            "Sent funds to #{to.nickname}"
           end
         end
       end
 
       def predictive_name
         if transfer.context == 'paysomeone'
-          "sending ACH to #{to.nickname}"
+          "Sending ACH to #{to.nickname}"
         else
           if transfer_direction == DIRECTIONS[:incoming]
-            "adding funds to #{to.nickname}"
+            "Adding funds to #{to.nickname}"
           else
-            "sending funds to #{to.nickname}"
+            "Sending funds to #{to.nickname}"
           end
         end
       end

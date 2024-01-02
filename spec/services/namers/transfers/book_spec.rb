@@ -60,7 +60,7 @@ RSpec.describe Namers::Transfers::Book do
       it 'returns the correct name when the to is an account' do
         expect(
           subject.name
-        ).to eq 'moved $100.00 to an external account (***6789)'
+        ).to eq 'Moved $100.00 to an external account (***6789)'
       end
 
       context 'when the tx is for the destination account' do
@@ -69,7 +69,7 @@ RSpec.describe Namers::Transfers::Book do
         it 'returns the correct name' do
           expect(
             subject.name
-          ).to eq 'moved $100.00 from an external account (***1234)'
+          ).to eq 'Moved $100.00 from an external account (***1234)'
         end
       end
     end
@@ -80,7 +80,7 @@ RSpec.describe Namers::Transfers::Book do
       it 'returns the correct name when the to is an account' do
         expect(
           subject.name
-        ).to eq "moved $100.00 to #{user.first_name.possessive} Zeta account"
+        ).to eq "Moved $100.00 to #{user.first_name.possessive} Zeta account"
       end
 
       it 'returns the correct name when the to is a goal' do
@@ -94,7 +94,7 @@ RSpec.describe Namers::Transfers::Book do
         xfer.update(to: goal)
         expect(
           subject.name
-        ).to eq "moved $100.00 to #{user.first_name.possessive} Zeta account"
+        ).to eq "Moved $100.00 to #{user.first_name.possessive} Zeta account"
       end
     end
 
@@ -102,7 +102,7 @@ RSpec.describe Namers::Transfers::Book do
       it 'returns the correct name' do
         expect(
           subject.name
-        ).to eq 'moved $100.00 to an external account (***6789)'
+        ).to eq 'Moved $100.00 to an external account (***6789)'
       end
 
       it 'returns the correct name when the to is a goal' do
@@ -116,7 +116,7 @@ RSpec.describe Namers::Transfers::Book do
         xfer.update(to: goal)
         expect(
           subject.name
-        ).to eq 'moved $100.00 to an external account (***6789)'
+        ).to eq 'Moved $100.00 to an external account (***6789)'
       end
     end
   end
@@ -148,7 +148,7 @@ RSpec.describe Namers::Transfers::Book do
       it 'returns the correct name when the to is an account' do
         expect(
           subject.predictive_name
-        ).to eq "moving $100.00 to #{user.first_name.possessive} Zeta account"
+        ).to eq "Moving $100.00 to #{user.first_name.possessive} Zeta account"
       end
 
       it 'returns the correct name when the to is a goal' do
@@ -162,7 +162,7 @@ RSpec.describe Namers::Transfers::Book do
         xfer.update(to: goal)
         expect(
           subject.predictive_name
-        ).to eq "moving $100.00 to #{user.first_name.possessive} Zeta account"
+        ).to eq "Moving $100.00 to #{user.first_name.possessive} Zeta account"
       end
     end
 
@@ -170,7 +170,7 @@ RSpec.describe Namers::Transfers::Book do
       it 'returns the correct name when the to is an account' do
         expect(
           subject.predictive_name
-        ).to eq 'moving $100.00 to an external account (***6789)'
+        ).to eq 'Moving $100.00 to an external account (***6789)'
       end
 
       it 'returns the correct name when the to is a goal' do
@@ -184,7 +184,7 @@ RSpec.describe Namers::Transfers::Book do
         xfer.update(to: goal)
         expect(
           subject.predictive_name
-        ).to eq 'moving $100.00 to an external account (***6789)'
+        ).to eq 'Moving $100.00 to an external account (***6789)'
       end
     end
   end
@@ -235,7 +235,7 @@ RSpec.describe Namers::Transfers::Book do
       it 'returns the correct name when the to is an account' do
         expect(
           subject.description
-        ).to eq 'moved $100.00 to an external account (***6789)'
+        ).to eq 'Moved $100.00 to an external account (***6789)'
       end
 
       context 'when the tx is for the destination account' do
@@ -244,7 +244,7 @@ RSpec.describe Namers::Transfers::Book do
         it 'returns the correct name' do
           expect(
             subject.description
-          ).to eq 'moved $100.00 from an external account (***1234)'
+          ).to eq 'Moved $100.00 from an external account (***1234)'
         end
       end
     end
@@ -255,7 +255,7 @@ RSpec.describe Namers::Transfers::Book do
       it 'returns the correct name when the to is an account' do
         expect(
           subject.description
-        ).to eq "moved $100.00 to #{user.first_name.possessive} Zeta account"
+        ).to eq "Moved $100.00 to #{user.first_name.possessive} Zeta account"
       end
 
       it 'returns the correct name when the to is a goal' do
@@ -269,7 +269,7 @@ RSpec.describe Namers::Transfers::Book do
         xfer.update(to: goal)
         expect(
           subject.description
-        ).to eq "moved $100.00 to #{user.first_name.possessive} Zeta account"
+        ).to eq "Moved $100.00 to #{user.first_name.possessive} Zeta account"
       end
     end
 
@@ -277,7 +277,7 @@ RSpec.describe Namers::Transfers::Book do
       it 'returns the correct name' do
         expect(
           subject.description
-        ).to eq 'moved $100.00 to an external account (***6789)'
+        ).to eq 'Moved $100.00 to an external account (***6789)'
       end
 
       it 'returns the correct name when the to is a goal' do
@@ -291,7 +291,7 @@ RSpec.describe Namers::Transfers::Book do
         xfer.update(to: goal)
         expect(
           subject.description
-        ).to eq 'moved $100.00 to an external account (***6789)'
+        ).to eq 'Moved $100.00 to an external account (***6789)'
       end
     end
   end

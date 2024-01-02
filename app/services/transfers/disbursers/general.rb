@@ -112,6 +112,7 @@ module Transfers
             Namers::Transfer.new(
               source:
                 Transfer.new(
+                  from: from,
                   to: subaccount,
                   amount_in_cents: effect['amount_in_cents'] || amount_in_cents,
                   provider: 'zeta_book'
