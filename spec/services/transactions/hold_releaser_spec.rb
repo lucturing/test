@@ -11,7 +11,7 @@ RSpec.describe Transactions::HoldReleaser do
       :tran,
       account: account,
       pending: true,
-      release_hold_on: Date.today,
+      scheduled_settlement_at: Date.today,
       goal: goal,
       amount_in_cents: 10,
       parent: parent
@@ -26,7 +26,7 @@ RSpec.describe Transactions::HoldReleaser do
         :tran,
         account: account,
         pending: true,
-        release_hold_on: 1.day.from_now,
+        scheduled_settlement_at: 1.day.from_now,
         goal: goal,
         amount_in_cents: 10,
         parent: parent
@@ -37,7 +37,7 @@ RSpec.describe Transactions::HoldReleaser do
         :tran,
         account: account,
         pending: false,
-        release_hold_on: Date.today,
+        scheduled_settlement_at: Date.today,
         hold_released_at: Time.current,
         goal: goal,
         amount_in_cents: 10,

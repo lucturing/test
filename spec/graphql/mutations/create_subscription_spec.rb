@@ -9,6 +9,7 @@ describe Mutations::CreateSubscription do
   let!(:feature) do
     create(:team_feature, name: TeamFeature::PAYCHECK_AUTOMATION)
   end
+  let!(:cards_feature) { create(:team_feature, name: TeamFeature::CARDS_PLUS) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -67,7 +68,7 @@ describe Mutations::CreateSubscription do
         context 'and the billing account has enough funds' do
           it 'attempts to subscribe the household and bill the first payment' do
             account.update(last_available_balance: 10_000)
-            expect_any_instance_of(InternalAdjustment).to receive(
+            expect_any_instance_of(InternalAdjustments::Processor).to receive(
               :process
             ).and_return true
             expect { subject.resolve(**args) }.to change { Subscription.count }

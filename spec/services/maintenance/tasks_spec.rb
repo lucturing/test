@@ -10,6 +10,7 @@ RSpec.describe Maintenance::Tasks do
     it 'enqueues the card limit updater' do
       expect(Cards::LimitUpdaterJob).to receive(:perform_later)
       expect(Accounts::UpdaterJob).to receive(:perform_later)
+      expect(Transactions::HoldReleaserJob).to receive(:perform_later)
       subject.run_ten_minutes
     end
   end
@@ -396,7 +397,6 @@ RSpec.describe Maintenance::Tasks do
       expect(Counterparties::PlaidBalanceUpdaterJob).to receive(:perform_later)
 
       expect(Transfers::DepositNotifierJob).to receive(:perform_later)
-      expect(Transactions::HoldReleaserJob).to receive(:perform_later)
       expect(Accounts::RiskUpdaterJob).to receive(:perform_later)
       expect(Banks::FeatureGateUpdaterJob).to receive(:perform_later)
       expect(Accounts::RecurringIdentifierJob).to receive(:perform_later)

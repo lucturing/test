@@ -56,19 +56,19 @@ RSpec.describe TransferMailer, type: :mailer do
       end
       it 'renders the headers' do
         expect(mail).to have_attributes(
-          subject: 'Your payment is on the way.',
+          subject: "Payment from #{user.name}",
           to: [counterparty.email],
-          from: ['hello@askzeta.com']
+          from: ['support@askzeta.com']
         )
       end
 
       it 'renders the copy' do
         expected = <<~BODY.squish
-        Hi #{counterparty.name},
-        We will be sending you a check on behalf of a Zeta user.
+        We will be sending you a check on behalf of a Zeta member.
+        To: #{counterparty.name}
         From: #{user.name}
         Amount: $25.00
-        If you have any questions about this check, please reply to 
+        If you have any questions about this payment, please reply to 
         this email or contact #{user.first_name} directly.
         Cheers,
         #{user.name} via Zeta
@@ -89,19 +89,20 @@ RSpec.describe TransferMailer, type: :mailer do
 
       it 'renders the headers' do
         expect(mail).to have_attributes(
-          subject: 'Your payment is on the way.',
+          subject: "Payment from #{user.name}",
           to: [counterparty.email],
-          from: ['hello@askzeta.com']
+          from: ['support@askzeta.com']
         )
       end
 
       it 'renders the copy' do
         expected = <<~BODY.squish
-        Hi #{counterparty.name},
-        We will be sending you a wire on behalf of a Zeta user.
+        We will be sending you a wire on behalf of a Zeta member.
+        To: #{counterparty.name}
         From: #{user.name}
         Amount: $25.00
-        If you have any questions about this wire, please reply to 
+        Regarding: I have notes
+        If you have any questions about this payment, please reply to 
         this email or contact #{user.first_name} directly.
         Cheers,
         #{user.name} via Zeta
@@ -114,7 +115,7 @@ RSpec.describe TransferMailer, type: :mailer do
 
       it 'renders the memo if provided' do
         transfer.update!(memo: 'Hi mom!')
-        expect(paragraphs.squish).to include('Memo: Hi mom!')
+        expect(paragraphs.squish).to include('Regarding: Hi mom!')
       end
     end
 
@@ -125,19 +126,19 @@ RSpec.describe TransferMailer, type: :mailer do
 
       it 'renders the headers' do
         expect(mail).to have_attributes(
-          subject: 'Your payment is on the way.',
+          subject: "Payment from #{user.name}",
           to: [counterparty.email],
-          from: ['hello@askzeta.com']
+          from: ['support@askzeta.com']
         )
       end
 
       it 'renders the copy' do
         expected = <<~BODY.squish
-        Hi #{counterparty.name},
-        We will be sending you a transfer on behalf of a Zeta user.
+        We will be sending you a transfer on behalf of a Zeta member.
+        To: #{counterparty.name}
         From: #{user.name}
         Amount: $25.00
-        If you have any questions about this transfer, please reply to 
+        If you have any questions about this payment, please reply to 
         this email or contact #{user.first_name} directly.
         Cheers,
         #{user.name} via Zeta

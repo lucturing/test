@@ -26,7 +26,8 @@ RSpec.describe Transfers::Disbursers::ExternalBook do
       from: goal,
       to: goal2,
       creator: user,
-      amount_in_cents: 1_00
+      amount_in_cents: 1_00,
+      scheduled_settlement: Time.current
     )
   end
   let!(:debit_tx) do
@@ -84,7 +85,6 @@ RSpec.describe Transfers::Disbursers::ExternalBook do
             amount_in_cents: 100,
             occurred_at: credit_tx.occurred_at,
             display_date: credit_tx.display_date,
-            release_hold_on: Date.today,
             parent: credit_tx,
             transfer: transfer,
             name: "moved $1.00 to #{user.first_name.possessive} Zeta account",
@@ -93,6 +93,8 @@ RSpec.describe Transfers::Disbursers::ExternalBook do
               "#{user.first_name.possessive} transfer to #{user.first_name.possessive} Zeta account"
           }
         )
+        expect(subject.child_tx.scheduled_settlement_at.iso8601).to eq transfer
+             .scheduled_settlement.iso8601
       end
 
       it 'releases the hold on the tx if the child tx saves' do
@@ -116,7 +118,6 @@ RSpec.describe Transfers::Disbursers::ExternalBook do
             amount_in_cents: -100,
             occurred_at: debit_tx.occurred_at,
             display_date: debit_tx.display_date,
-            release_hold_on: Date.today,
             parent: debit_tx,
             transfer: transfer,
             name: "moved $1.00 to #{user.first_name.possessive} Zeta account",

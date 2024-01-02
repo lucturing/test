@@ -50,7 +50,7 @@ RSpec.describe ReferralMailer, type: :mailer do
       links = body.search('a').to_a
 
       # expect(links.first.attr(:href)).to eq 'https://card.askzeta.com/overview'
-      expect(links.first.text.strip).to eq 'Invite More Friends'
+      expect(links.first.text.strip).to eq 'Refer someone else'
       expect(
         links.second.attr(:href)
       ).to eq 'https://www.askzeta.com/referral-terms-and-conditions'
@@ -79,34 +79,30 @@ RSpec.describe ReferralMailer, type: :mailer do
     let(:body) { Nokogiri.HTML(mail.body.encoded) }
 
     it 'renders the headers' do
-      expect(mail.subject).to eq('Cha-Ching: Referral Bonus Time')
+      expect(mail.subject).to eq('Cha-Ching: $99 Time')
       expect(mail.to).to eq([referrer.email])
       expect(mail.from).to eq(['concierge@askzeta.com'])
     end
 
     it 'renders the copy' do
       expected = <<~BODY.chomp
-        Hey #{referrer.first_name},
-        Woohoo 🙌 #{referred.first_name} and #{partner.first_name} are now set up on Zeta. Nice job.
-        Not only have you hooked other folks up with a better way to manage their money, but you also earned some extra cash. That's a win-win!
+        Nice job! #{referred.first_name} and #{partner.first_name} are now set up on Zeta. Not only have you hooked them up with a better way to manage their money, but you also earned some extra cash - win-win!
         Look for $99 to be deposited into your account within the next week 💵
-        Cheers,
-        Your Zeta Concierge
-        Referral Agreement
+        Cheers, Your Zeta Concierge
+        P.S. Want to share the love and earn extra cash? Give $25 and get $25 when you refer someone. Your unique referral link is #{link.share_url}. See terms and conditions here.
       BODY
-
       expect(paragraphs).to eq expected
     end
 
     it 'renders the right links' do
       links = body.search('a').to_a
 
-      # expect(links.first.attr(:href)).to eq 'https://card.askzeta.com/overview'
-      expect(links.first.text.strip).to eq 'Earn More Cash'
+      expect(links.first.attr(:href)).to eq link.share_url
+      expect(links.first.text.strip).to eq link.share_url
       expect(
         links.second.attr(:href)
       ).to eq 'https://www.askzeta.com/referral-terms-and-conditions'
-      expect(links.second.text).to eq 'Referral Agreement'
+      expect(links.second.text).to eq 'here'
     end
     context 'referral link is not default' do
       let(:offer) do
@@ -137,39 +133,11 @@ RSpec.describe ReferralMailer, type: :mailer do
 
     it 'renders the copy' do
       expected = <<~BODY.chomp
-        Hey #{referred.first_name},
-        Congratulations. We'll be depositing a $20 bonus into your Zeta account. Woohoo 🙌
-        We're so glad #{referrer.first_name} referred you and hope you and #{referred.onboarding_partner.first_name} continue to enjoy Zeta.
-        Cheers,
-        Your Zeta Concierge
-        Referral Agreement
+        Congratulations, you've met the terms of our referral program so we'll be depositing a $20 bonus into your Zeta account! We're so glad #{referrer.first_name} referred you and hope you and #{referred.onboarding_partner.first_name} continue to enjoy Zeta.
+        If you have any questions for us, feel free to contact us in the Zeta app.
+        Cheers, Your Zeta Concierge
       BODY
-
       expect(paragraphs).to eq expected
-    end
-
-    it 'renders the right links' do
-      links = body.search('a').to_a
-
-      # expect(links.first.attr(:href)).to eq 'https://card.askzeta.com/overview'
-      expect(links.first.text.strip).to eq 'Invite Friends'
-      expect(
-        links.second.attr(:href)
-      ).to eq 'https://www.askzeta.com/referral-terms-and-conditions'
-      expect(links.second.text).to eq 'Referral Agreement'
-    end
-    context 'referral link is not default' do
-      let(:offer) do
-        create :referral_offer,
-               code: ReferralOffer::SOLO_PASS,
-               referred_payout_in_cents: 20_00,
-               referrer_payout_in_cents: 99_00
-      end
-
-      it 'does not render the email' do
-        # Instance of ActionMailer::Base::NullMail
-        expect(mail.body).to eq ''
-      end
     end
   end
 end

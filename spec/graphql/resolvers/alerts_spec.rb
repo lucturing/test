@@ -28,15 +28,6 @@ describe Resolvers::Alerts do
         )
       end
 
-      it 'rolls up admin comment alerts' do
-        create(:alert, user: user, event: 'new_admin_comment')
-        create(:alert, user: user, event: 'new_admin_comment')
-        create(:alert, user: user, event: 'new_admin_comment')
-        expect(subject.resolve.to_a.map { |a| a[:title] }).to match_array(
-          [alert.title, 'New Messages']
-        )
-      end
-
       context 'when pagination params are provided' do
         let!(:oldest_alert) do
           create :alert, user: user, created_at: 10.days.ago

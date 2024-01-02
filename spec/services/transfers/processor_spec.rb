@@ -469,7 +469,12 @@ RSpec.describe Transfers::Processor do
       double(
         'ACH response',
         success?: true,
-        data: double('data', status: 'pending', id: 'xfer-1234')
+        data:
+          OpenStruct.new(
+            status: 'pending',
+            id: 'xfer-1234',
+            scheduled_settlement: Time.now.iso8601
+          )
       )
     end
 

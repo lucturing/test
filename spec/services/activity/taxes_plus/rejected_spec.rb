@@ -31,7 +31,8 @@ RSpec.describe Activity::TaxesPlus::Rejected do
           'Your return has been rejected by the IRS and needs your attention. Tap for details.',
         event: 'taxes_plus_rejected',
         meta: {
-          grouping: 'taxes_plus'
+          grouping: 'taxes_plus',
+          id: nil
         }
       ).and_return creator
       subject.process

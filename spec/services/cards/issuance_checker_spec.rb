@@ -65,12 +65,9 @@ RSpec.describe Cards::IssuanceChecker do
       end
 
       context 'user is a zeta plus subscriber' do
-        let!(:subscription) do
-          create(
-            :subscription,
-            :active,
-            subscriber: create(:household, teams: [account.team])
-          )
+        before do
+          create(:team_feature, name: TeamFeature::CARDS_PLUS)
+          account.team.enable_feature(TeamFeature::CARDS_PLUS)
         end
 
         it 'returns true' do

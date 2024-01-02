@@ -108,6 +108,9 @@ describe Mutations::Admin::RefundInternalAdjustment do
       end
 
       it 'should return the expected response' do
+        expect_any_instance_of(InternalAdjustment).to receive(
+          :process
+        ).and_return true
         allow_book_api
         refunded_adj =
           response.data['adminRefundInternalAdjustment']['internalAdjustment']
