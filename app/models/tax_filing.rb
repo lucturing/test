@@ -156,7 +156,7 @@ class TaxFiling < ApplicationRecord
   def overview_ad_title
     if usable_status == 'NOT_STARTED'
       'File your taxes 100% free. Maximum refund guaranteed.'
-    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
+    elsif usable_status.in?(%w[QUESTIONNAIRE_IN_PROGRESS IN_PROGRESS])
       "You've started filing your taxes for free. Keep going!"
     elsif usable_status == 'FILED'
       "Congrats, you've filed your taxes! They're currently under review."
@@ -176,7 +176,7 @@ class TaxFiling < ApplicationRecord
   def overview_ad_cta_text
     if usable_status == 'NOT_STARTED'
       'Learn more'
-    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
+    elsif usable_status.in?(%w[QUESTIONNAIRE_IN_PROGRESS IN_PROGRESS])
       'Tap to finish'
     elsif usable_status == 'FILED'
       'See details'
@@ -198,7 +198,7 @@ class TaxFiling < ApplicationRecord
   def overview_ad_cta_location
     if usable_status == 'NOT_STARTED'
       'details'
-    elsif usable_status == 'QUESTIONNAIRE_IN_PROGRESS'
+    elsif usable_status.in?(%w[QUESTIONNAIRE_IN_PROGRESS IN_PROGRESS])
       'details'
     elsif usable_status == 'FILED'
       'details'
