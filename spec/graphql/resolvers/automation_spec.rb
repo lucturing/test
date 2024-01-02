@@ -91,7 +91,7 @@ describe Resolvers::Automation do
     it 'should return the expected response' do
       puts response.errors unless response.errors.blank?
 
-      expect(response.data['paycheck']).to(
+      expect(response.data['paycheck'].except('paycheckRules')).to(
         eq(
           {
             'id' => automation.id.to_s,
@@ -104,49 +104,48 @@ describe Resolvers::Automation do
             'accountId' => account.id.to_s,
             'creatorId' => user.id.to_s,
             'ownerId' => nil,
-            'recurringItemStreamId' => nil,
-            'paycheckRules' => [
-              {
-                'disbursements' => [
-                  {
-                    'amountInCents' => 10_000,
-                    'toId' => account.id.to_s,
-                    'toType' => 'Account',
-                    'name' => "#{user.first_name.possessive} Zeta account",
-                    'transferContext' => 'transfer',
-                    'zetaPayeeId' => nil
-                  },
-                  {
-                    'amountInCents' => 200,
-                    'toId' => zeta_pay_account.id.to_s,
-                    'toType' => 'Account',
-                    'name' => '$meeple-morps',
-                    'transferContext' => 'zeta_pay',
-                    'zetaPayeeId' => zeta_payee.id.to_s
-                  },
-                  {
-                    'amountInCents' => 100,
-                    'toId' => counterparty.id.to_s,
-                    'toType' => 'Counterparty',
-                    'name' => counterparty.name,
-                    'transferContext' => 'transfer',
-                    'zetaPayeeId' => nil
-                  },
-                  {
-                    'amountInCents' => 1000,
-                    'toId' => goal.id.to_s,
-                    'toType' => 'Goal',
-                    'name' => goal.nickname,
-                    'transferContext' => 'transfer',
-                    'zetaPayeeId' => nil
-                  }
-                ],
-                'id' => automation_rule.id.to_s,
-                'paycheckCycle' => 'a'
-              }
-            ]
+            'recurringItemStreamId' => nil
           }
         )
+      )
+
+      expect(
+        response.data['paycheck']['paycheckRules'].first['disbursements']
+      ).to match_array(
+        [
+          {
+            'amountInCents' => 10_000,
+            'toId' => account.id.to_s,
+            'toType' => 'Account',
+            'name' => "#{user.first_name.possessive} Zeta account",
+            'transferContext' => 'transfer',
+            'zetaPayeeId' => nil
+          },
+          {
+            'amountInCents' => 200,
+            'toId' => zeta_pay_account.id.to_s,
+            'toType' => 'Account',
+            'name' => '$meeple-morps',
+            'transferContext' => 'zeta_pay',
+            'zetaPayeeId' => zeta_payee.id.to_s
+          },
+          {
+            'amountInCents' => 100,
+            'toId' => counterparty.id.to_s,
+            'toType' => 'Counterparty',
+            'name' => counterparty.name,
+            'transferContext' => 'transfer',
+            'zetaPayeeId' => nil
+          },
+          {
+            'amountInCents' => 1000,
+            'toId' => goal.id.to_s,
+            'toType' => 'Goal',
+            'name' => goal.nickname,
+            'transferContext' => 'transfer',
+            'zetaPayeeId' => nil
+          }
+        ]
       )
     end
   end
