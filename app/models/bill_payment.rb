@@ -577,7 +577,8 @@ class BillPayment < ApplicationRecord
       .positive?
   end
 
-  def catch_up_amount_in_cents(target_date: nil)
+  # Note: this amount is calculated for the _parent bill,_ not just this payment
+  def catch_up_amount_in_cents
     return if status.in?(COMPLETED_STATUSES)
     return unless bill.manual_reserve? && bill.bill_reserve.present?
 
