@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Bills do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, bill_reserve_window_days: 31) }
   let(:user) { account.users.first }
   let!(:bill) do
     create(
@@ -75,6 +75,15 @@ describe Resolvers::Bills do
             associatableBillPayments(transactionId: $transactionId) {
               id
             }
+            billPaymentsForReserveList {
+              id
+              dueDate
+              status
+              amountInCents
+              reservedInCents
+              editable
+              underfundedBreadline
+            }
             underfundedBreadline
             catchUpAmountInCents 
           }
@@ -87,7 +96,7 @@ describe Resolvers::Bills do
       it 'should return the expected response' do
         puts response.inspect unless response.errors.blank?
 
-        expect(response.data['bills']).to contain_exactly(
+        expect(response.data['bills'][0]).to eq(
           {
             'id' => bill.id.to_s,
             'emoji' => bill.emoji,
@@ -97,6 +106,17 @@ describe Resolvers::Bills do
               bill.next_outstanding_bill_payment.due_date.iso8601,
             'associatableBillPayments' => [
               { 'id' => bill.associatable_bill_payments.first.id.to_s }
+            ],
+            'billPaymentsForReserveList' => [
+              {
+                'id' => bill.bill_payments.first.id.to_s,
+                'dueDate' => bill.bill_payments.first.due_date.iso8601,
+                'status' => 'pending',
+                'amountInCents' => bill.amount_in_cents,
+                'reservedInCents' => 0,
+                'editable' => true,
+                'underfundedBreadline' => false
+              }
             ],
             'underfundedBreadline' => nil,
             'catchUpAmountInCents' => nil
@@ -117,7 +137,7 @@ describe Resolvers::Bills do
       end
 
       it 'should return the expected response' do
-        expect(response.data['bills']).to contain_exactly(
+        expect(response.data['bills'][0]).to eq(
           {
             'id' => flex_bill.id.to_s,
             'emoji' => flex_bill.emoji,
@@ -132,6 +152,17 @@ describe Resolvers::Bills do
               flex_bill.next_outstanding_bill_payment.due_date.iso8601,
             'associatableBillPayments' => [
               { 'id' => flex_bill.associatable_bill_payments.first.id.to_s }
+            ],
+            'billPaymentsForReserveList' => [
+              {
+                'id' => flex_bill.bill_payments.first.id.to_s,
+                'dueDate' => flex_bill.bill_payments.first.due_date.iso8601,
+                'status' => 'pending',
+                'amountInCents' => flex_bill.amount_in_cents,
+                'reservedInCents' => 0,
+                'editable' => true,
+                'underfundedBreadline' => true
+              }
             ],
             'underfundedBreadline' => true,
             'catchUpAmountInCents' => 100

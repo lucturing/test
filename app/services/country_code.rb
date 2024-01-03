@@ -323,8 +323,8 @@ class CountryCode
     @name = name
   end
 
+  # US of A, unspecified, Puerto Rico, American Samoa, Northern Mariana Islands, Virgin Islands, Guam
   def non_usa?
-    # I don't think we want to count "Unspecified" as a non-US country?
-    iso_code.present? && iso_code != 'USA' && iso_code != 'UNS'
+    iso_code.present? && !iso_code.in?(%w[USA UNS PRI ASM MNP VIR GUM])
   end
 end

@@ -26,6 +26,7 @@ module Accounts
           available_checking_balance: available_checking_balance,
           bill_reserve_target_balance: bill_reserve_target_balance,
           bill_reserve_balance: bill_reserve_balance,
+          bill_reserve_underfunded: low_bill_reserve?,
           smart_reserve_balance: smart_reserve_balance,
           smart_reserve_target: smart_reserve_target,
           manual_reserve_balance: manual_reserve_balance,
