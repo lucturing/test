@@ -325,6 +325,7 @@ class CountryCode
 
   def non_usa?
     # I don't think we want to count "Unspecified" as a non-US country?
-    iso_code.present? && iso_code != 'USA' && iso_code != 'UNS'
+    iso_code.present? && iso_code != 'USA' && iso_code != 'UNS' &&
+      iso_code != 'PRI'
   end
 end
