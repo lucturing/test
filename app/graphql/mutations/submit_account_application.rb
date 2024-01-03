@@ -130,7 +130,22 @@ module Mutations
           account_type: account_type,
           kyc_model: kyc_model
         )
-      submitter.process
+      begin
+        submitter.process
+      rescue ActiveRecord::RecordNotUnique
+        return(
+          OpenStruct.new(
+            account_application: nil,
+            onboarding_status: 'error',
+            errors: [
+              error_response(
+                'response',
+                'Duplicate account application submitted'
+              )
+            ]
+          )
+        )
+      end
       account_app = submitter.account_application
 
       if account_type == ::Account::INDIVIDUAL_TYPE
