@@ -33,6 +33,11 @@ module Types
           Integer,
           null: true,
           description: 'Funds allocated toward bill reserve target'
+    field :bill_reserve_underfunded,
+          Boolean,
+          null: true,
+          description:
+            'True if user is predicted not to have enough funds to pay upcoming bills'
     field :smart_reserve_target,
           Integer,
           null: true,
