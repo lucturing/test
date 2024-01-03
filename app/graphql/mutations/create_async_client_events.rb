@@ -1,5 +1,5 @@
 module Mutations
-  class MarkAsyncClientEvents < BaseMutation
+  class CreateAsyncClientEvents < BaseMutation
     description 'Edits async client event objects'
 
     argument :obj_id,

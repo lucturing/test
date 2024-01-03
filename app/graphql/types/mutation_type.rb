@@ -3,6 +3,8 @@ class Types::MutationType < Types::BaseObject
   field :attach_asset, mutation: Mutations::AttachAsset
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
+  field :create_async_client_events,
+        mutation: Mutations::CreateAsyncClientEvents
   field :create_bill, mutation: Mutations::CreateBill
   field :create_bill_counterparty, mutation: Mutations::CreateBillCounterparty
   field :create_bill_from_external_account,
