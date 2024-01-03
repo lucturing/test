@@ -97,7 +97,12 @@ module Accounts
     end
 
     def low_bill_reserve?
-      bill_reserve_balance < bill_reserve_target_balance
+      underfunded_bills.present?
+    end
+
+    def underfunded_bills
+      @underfunded_bills ||=
+        account.bills.active.select(&:underfunded_breadline?)
     end
 
     def account_overdrawn?

@@ -156,12 +156,28 @@ module Activity
       def send_low_brs
         event = 'low_bill_reserve_update'
         low_br_presenters.map do |p|
-          title = 'Action Recommended: Low bill reserve 🚨'
-          body =
+          single_bill = p.underfunded_bills.one?
+          team_name =
             if p.account.individual?
-              "Add more funds to your personal account's reserve."
+              'your personal account'
             else
-              "Is now a good time to add more funds to Team #{p.account.team.name.possessive} account?"
+              "Team #{p.account.team.name}"
+            end
+
+          title = 'Action Recommended: Low bill reserve 🚨'
+
+          body =
+            if single_bill
+              underfunded_bill = p.underfunded_bills.first
+              "We estimate your #{
+                underfunded_bill.next_unpaid_due_date.to_fs(:month_and_day)
+              } #{underfunded_bill.name} bill on #{
+                team_name
+              } will be short. Tap to add funds."
+            else
+              "Based on our analysis, #{
+                team_name
+              } might be short on a few bill payments. Tap for more info."
             end
 
           @push_events <<
