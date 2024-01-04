@@ -29,9 +29,9 @@ module AsyncClientEvents
     end
 
     def obj
-      if target_type == Goal.name
+      if obj_type == Goal.name
         user.subaccounts.find_by(id: target_id)
-      elsif target_type == BillReserve.name
+      elsif obj_type == BillReserve.name
         user.subaccounts.find_by(id: target_id)
       else
         nil
