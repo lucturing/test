@@ -189,7 +189,7 @@ module Activity
               meta:
                 meta
                   .except('force_realtime')
-                  .merge(grouping: 'overview', account_id: p.account.id),
+                  .merge(grouping: 'bill_reserve', account_id: p.account.id),
               no_rollup: true,
               priority: 'high'
             ).create
