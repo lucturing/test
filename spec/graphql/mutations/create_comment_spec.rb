@@ -462,65 +462,6 @@ describe Mutations::CreateComment do
 
       before { UserConversation.create(user: user, conversation: conversation) }
 
-      it 'creates an auto-reply comment for a helpdesk convo but doesnt notify' do
-        user.activity_events.delete_all
-        response = subject.resolve(body: 'hi', helpdesk: true)
-        expect(response.comments.count).to eq 3
-        cmt = response.comments.second
-        expect(cmt.body).to eq "Thanks for your message #{
-             user.first_name
-           }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
-        expect(cmt.creator).to eq Admin.system_account
-        expect(cmt.conversation).to eq response.comments.first.conversation
-        expect(cmt.link_target).to eq nil
-        cmt = response.comments.last
-        expect(cmt.body).to eq 'See our FAQs'
-        expect(cmt.creator).to eq Admin.system_account
-        expect(cmt.conversation).to eq response.comments.first.conversation
-        expect(cmt.link_target).to eq 'https://www.askzeta.com/help'
-        expect(cmt.conversation.received_helpdesk_autoresponse).to_not eq nil
-        expect(user.reload.activity_events.count).to eq 0
-      end
-
-      it 'creates an auto reply with the correct message for a legal name change request' do
-        response =
-          subject.resolve(
-            body: 'hi',
-            helpdesk: true,
-            subject: 'Legal Name Change'
-          )
-
-        expect(response.comments.count).to eq 2
-        cmt = response.comments.last
-        expect(cmt.body).to eq <<~MSG
-        Hi #{user.first_name}, for your security, we’ll need more information to change your legal name. **Please send us a photo of one of the following docs:**
-        * Marriage certificate
-        * Divorce papers
-        * Court-issued name change document
-        * Valid government ID
-        MSG
-        expect(cmt.creator).to eq Admin.system_account
-        expect(cmt.conversation).to eq response.comments.first.conversation
-        expect(cmt.link_target).to eq nil
-      end
-
-      it 'creates an auto reply with the correct message for an account closure request' do
-        response =
-          subject.resolve(
-            body: 'hi',
-            helpdesk: true,
-            subject: 'Close my Team Noodles Account'
-          )
-        expect(response.comments.count).to eq 2
-        cmt = response.comments.second
-        expect(
-          cmt.body
-        ).to eq "We're sorry to see you go. Be on the lookout here for next steps from us to help you close the account. Your concierge will reach out to assist within 1 business day.\n\nIn the meantime, here are some tips and suggestions to help make the account closure process go smoothly:\n    \n- To close the account, the balance must be at $0. If there are any funds still in the account, please transfer them out. \n    We will not be able to close the account until the balance has been brought to $0.\n    \n- Please let us know about your experience with us and why you’ve decided to close your account. \nIf there’s anything we can do to help you achieve your financial goals, we are all ears! We love receiving feedback - many of the features you have seen on your Zeta account came directly from our users.\n\nAgain, please keep the app installed and be on the look out for additional follow up from your Concierge here with next steps to close the account. Thanks! :)\n"
-        expect(cmt.creator).to eq Admin.system_account
-        expect(cmt.conversation).to eq response.comments.first.conversation
-        expect(cmt.link_target).to eq nil
-      end
-
       it 'doesnt auto-reply when the receieved_helpdesk_autoresponse flag is set' do
         conversation.update(received_helpdesk_autoresponse: Time.now.utc)
 
@@ -568,48 +509,6 @@ describe Mutations::CreateComment do
           )
         expect(response.comments.length).to eq 1
         expect(response.comments.first.body).to eq 'hi'
-      end
-
-      it 'auto replies to the user after 24 hours if a conversation is started by an admin' do
-        admin = create(:admin)
-        convo =
-          create(
-            :conversation,
-            helpdesk: true,
-            code: Conversation::SUPPORT_CODE,
-            created_at: 25.hours.ago,
-            subject: 'Just saying hi'
-          )
-        comment =
-          create(
-            :comment,
-            conversation: convo,
-            creator: admin,
-            body: 'hello from dog',
-            created_at: 14.hours.ago
-          )
-        create(:user_conversation, conversation: convo, user: user)
-
-        response =
-          subject.resolve(
-            body: 'hi',
-            helpdesk: false,
-            conversation_id: convo.id
-          )
-        expect(response.comments.count).to eq 3
-        expect(response.comments.first.body).to eq 'hi'
-        expect(response.comments.second.body).to eq "Thanks for your message #{
-             user.first_name
-           }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
-        expect(response.comments.second.creator).to eq Admin.system_account
-        expect(response.comments.third.body).to eq 'See our FAQs'
-        expect(response.comments.third.creator).to eq Admin.system_account
-        expect(
-          response.comments.third.link_target
-        ).to eq 'https://www.askzeta.com/help'
-        expect(
-          response.comments.first.conversation.received_helpdesk_autoresponse
-        ).to_not eq nil
       end
     end
 

@@ -33,7 +33,8 @@ module Conversations
     end
 
     def sam_conversational_enabled?
-      last_user_comment.creator.team_member? || last_user_comment.creator.is_cab
+      true # global enabled on 1/4/2024
+      # last_user_comment.creator.team_member? || last_user_comment.creator.is_cab
     end
 
     # If Any admin (system or real zeta employee) has commented within the last N hours,
@@ -57,18 +58,9 @@ module Conversations
 
       return false if conversation.received_helpdesk_autoresponse.present?
 
-      if account_close_request?
-        return false if in_admin_control?
-        respond_with_closing_instructions
-        conversation.update(received_helpdesk_autoresponse: Time.current)
-      elsif name_change_request?
-        return false if in_admin_control?
-        respond_with_name_change_instructions
-        conversation.update(received_helpdesk_autoresponse: Time.current)
-      elsif sam_online?
+      if sam_online?
         return false if conversation.sam_disabled_at.present?
         if sam_conversational_enabled?
-          # allow it to conversationally happen for teammembers.
           send_to_sam
         else
           return false if in_admin_control?
@@ -80,14 +72,6 @@ module Conversations
         respond_with_default
         conversation.update(received_helpdesk_autoresponse: Time.current)
       end
-    end
-
-    def account_close_request?
-      conversation.subject.match? /^close .+ account$/i
-    end
-
-    def name_change_request?
-      conversation.subject.match? /legal name change/i
     end
 
     def send_to_sam
@@ -135,42 +119,6 @@ module Conversations
           creator: Admin.system_account,
           skip_notifications: true,
           link_target: 'https://www.askzeta.com/help',
-          skip_subscription_update: false
-        )
-    end
-
-    def respond_with_name_change_instructions
-      msg = <<~MSG
-      Hi #{last_user_comment.creator.first_name}, for your security, we’ll need more information to change your legal name. **Please send us a photo of one of the following docs:**
-      * Marriage certificate
-      * Divorce papers
-      * Court-issued name change document
-      * Valid government ID
-      MSG
-      @comments <<
-        conversation.comments.create(
-          body: msg,
-          creator: Admin.system_account,
-          skip_notifications: true,
-          skip_subscription_update: false
-        )
-    end
-
-    def respond_with_closing_instructions
-      msg = <<~MSG
-      We're sorry to see you go. Be on the lookout here for next steps from us to help you close the account. Your concierge will reach out to assist within 1 business day.
-      \nIn the meantime, here are some tips and suggestions to help make the account closure process go smoothly:
-          \n- To close the account, the balance must be at $0. If there are any funds still in the account, please transfer them out. 
-          We will not be able to close the account until the balance has been brought to $0.
-          \n- Please let us know about your experience with us and why you’ve decided to close your account. 
-      If there’s anything we can do to help you achieve your financial goals, we are all ears! We love receiving feedback - many of the features you have seen on your Zeta account came directly from our users.
-      \nAgain, please keep the app installed and be on the look out for additional follow up from your Concierge here with next steps to close the account. Thanks! :)
-      MSG
-      @comments <<
-        conversation.comments.create(
-          body: msg,
-          creator: Admin.system_account,
-          skip_notifications: true,
           skip_subscription_update: false
         )
     end
