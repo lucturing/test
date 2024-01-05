@@ -139,10 +139,10 @@ RSpec.describe Transfers::Disbursers::General do
         ).and_return true
         expect { subject.handle_direct }.to change(Tran, :count).by(1)
         child_tx = Tran.find_by(parent: tx)
-        expect(child_tx.name).to eq "sent funds to #{counterparty.nickname}"
+        expect(child_tx.name).to eq "Sent funds to #{counterparty.nickname}"
         expect(
           child_tx.description
-        ).to eq "sent funds to #{counterparty.nickname}"
+        ).to eq "Sent funds to #{counterparty.nickname}"
         expect(child_tx.amount_in_cents).to eq -10
         expect(child_tx.goal).to eq goal
         expect(child_tx.occurred_at).to eq tx.occurred_at
@@ -199,10 +199,10 @@ RSpec.describe Transfers::Disbursers::General do
         ).and_return true
         expect { subject.handle_direct }.to change(Tran, :count).by(1)
         child_tx = Tran.find_by(parent: tx)
-        expect(child_tx.name).to eq "sent funds to #{counterparty.nickname}"
+        expect(child_tx.name).to eq "Sent funds to #{counterparty.nickname}"
         expect(
           child_tx.description
-        ).to eq "sent funds to #{counterparty.nickname}"
+        ).to eq "Sent funds to #{counterparty.nickname}"
         expect(child_tx.amount_in_cents).to eq -10
         expect(child_tx.subaccount).to eq bill_reserve
         expect(child_tx.occurred_at).to eq tx.occurred_at
@@ -243,8 +243,8 @@ RSpec.describe Transfers::Disbursers::General do
       it 'creates a transaction apply the funds from the bill_reserve on release' do
         expect { subject.handle_direct }.to change(Tran, :count).by(1)
         child_tx = Tran.find_by(parent: tx)
-        expect(child_tx.name).to eq "added funds to #{goal.nickname}"
-        expect(child_tx.description).to eq "added funds to #{goal.nickname}"
+        expect(child_tx.name).to eq "Added funds to #{goal.nickname}"
+        expect(child_tx.description).to eq "Added funds to #{goal.nickname}"
         expect(child_tx.amount_in_cents).to eq 10
         expect(child_tx.goal).to eq goal
         expect(child_tx.occurred_at).to eq tx.occurred_at
@@ -283,10 +283,10 @@ RSpec.describe Transfers::Disbursers::General do
       it 'creates a transaction apply the funds from the bill_reserve on release' do
         expect { subject.handle_direct }.to change(Tran, :count).by(1)
         child_tx = Tran.find_by(parent: tx)
-        expect(child_tx.name).to eq "added funds to #{bill_reserve.nickname}"
+        expect(child_tx.name).to eq "Added funds to #{bill_reserve.nickname}"
         expect(
           child_tx.description
-        ).to eq "added funds to #{bill_reserve.nickname}"
+        ).to eq "Added funds to #{bill_reserve.nickname}"
         expect(child_tx.amount_in_cents).to eq 10
         expect(child_tx.subaccount).to eq bill_reserve
         expect(child_tx.occurred_at).to eq tx.occurred_at
@@ -354,8 +354,9 @@ RSpec.describe Transfers::Disbursers::General do
       it 'creates a transaction to apply the funds to the target' do
         expect { run }.to change(Tran, :count).by(1)
         child_tx = Tran.find_by(parent: tx)
-        expect(child_tx.name).to eq "moved $0.10 to #{goal.nickname}"
-        expect(child_tx.description).to eq "moved $0.10 to #{goal.nickname}"
+        expect(
+          child_tx.name
+        ).to eq "Moved Bank > #{goal.emoji} #{goal.nickname.first(4)}"
         expect(child_tx.amount_in_cents).to eq 10
         expect(child_tx.goal).to eq goal
         expect(child_tx.occurred_at).to eq tx.occurred_at

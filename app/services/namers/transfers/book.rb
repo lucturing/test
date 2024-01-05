@@ -16,13 +16,17 @@ module Namers
           )
         end
         if for_destination_account?
-          "Moved #{cents_to_dollars_string amount_in_cents} from #{
-            if has_owner_overlap?
-              "#{from_account.owner_first_names.possessive} Zeta account"
-            else
-              "an external account (***#{from_account.mask})"
-            end
-          }"
+          if transfer.recurring_transfer&.automations&.active&.any?
+            "Added funds to Team #{to_account.team.name}"
+          else
+            "Moved #{cents_to_dollars_string amount_in_cents} from #{
+              if has_owner_overlap?
+                "#{from_account.owner_first_names.possessive} Zeta account"
+              else
+                "an external account (***#{from_account.mask})"
+              end
+            }"
+          end
         else
           "Moved #{cents_to_dollars_string amount_in_cents} to #{
             if has_owner_overlap?
