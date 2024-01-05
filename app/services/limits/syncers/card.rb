@@ -8,7 +8,10 @@ module Limits
       end
 
       def process(autoverify: true)
-        return false if card.deactivated? || card.account.status != 'open'
+        if card.deactivated? || card.account.status != 'open' ||
+             card.account.locked?
+          return false
+        end
         if card.account.closed?
           card.limit_restrictions.map do |lr|
             lr.last_synced_at = Time.current
