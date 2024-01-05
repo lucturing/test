@@ -16,7 +16,7 @@ module Namers
           )
         end
         if for_destination_account?
-          if transfer.recurring_transfer&.automations&.active&.any?
+          if transfer.recurring_transfer&.automations&.active&.not_deleted&.any?
             "Added funds to Team #{to_account.team.name}"
           else
             "Moved #{cents_to_dollars_string amount_in_cents} from #{

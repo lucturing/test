@@ -6,7 +6,12 @@ module Namers
           "Sent ACH to #{to.nickname}"
         else
           if transfer_direction == DIRECTIONS[:incoming]
-            if transfer.recurring_transfer&.automations&.active&.any?
+            if transfer
+                 .recurring_transfer
+                 &.automations
+                 &.active
+                 &.not_deleted
+                 &.any?
               "Added funds to Team #{to.team.name}"
             else
               "Added funds to #{to.nickname}"
@@ -22,7 +27,12 @@ module Namers
           "Sending ACH to #{to.nickname}"
         else
           if transfer_direction == DIRECTIONS[:incoming]
-            if transfer.recurring_transfer&.automations&.active&.any?
+            if transfer
+                 .recurring_transfer
+                 &.automations
+                 &.active
+                 &.not_deleted
+                 &.any?
               "Adding funds to Team #{to.team.name}"
             else
               "Adding funds to #{to.nickname}"
