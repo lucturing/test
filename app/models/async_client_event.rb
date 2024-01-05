@@ -19,8 +19,9 @@
 #  index_async_client_events_on_user_id_and_processed_at  (user_id,processed_at)
 #
 class AsyncClientEvent < ApplicationRecord
-  TARGET_LOCATIONS = %w[firebase none]
+  TARGET_LOCATIONS = %w[firebase none user]
   belongs_to :user
+  belongs_to :obj, polymorphic: true, optional: true
 
   validates_presence_of :name, :target, :user_id
 
