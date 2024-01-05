@@ -18,8 +18,7 @@ module Webhooks
 
     def process
       return false unless event
-      if event.in?(UPDATE_EVENTS)
-        return false unless tax_filing
+      if event.in?(UPDATE_EVENTS) && tax_filing.present?
         ::April::Updater.new(tax_filing: tax_filing).process
       end
       record.update(processed_at: Time.current)
