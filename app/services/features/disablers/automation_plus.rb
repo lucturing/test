@@ -11,8 +11,10 @@ module Features
         return false unless owner.is_a?(Team)
         Automation
           .where(account: owner.accounts)
+          .active
           .map do |automation|
             Automations::Destroyer.new(automation: automation).process
+            automation.update(deleted_by_feature_disabler: true)
           end
       end
     end

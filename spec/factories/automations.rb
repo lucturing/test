@@ -2,27 +2,28 @@
 #
 # Table name: automations
 #
-#  id                       :bigint           not null, primary key
-#  activated_at             :datetime
-#  amount_in_cents          :integer
-#  day_one                  :integer          not null
-#  day_two                  :integer
-#  deleted_at               :datetime
-#  deleter_type             :string
-#  disbursement_strategy    :string           default("user_defined"), not null
-#  frequency                :string           not null
-#  name                     :string
-#  source_type              :string
-#  starts_on                :date
-#  type                     :string           default("Paycheck"), not null
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :bigint           not null
-#  creator_id               :bigint           not null
-#  deleter_id               :integer
-#  owner_id                 :bigint
-#  recurring_item_stream_id :integer
-#  source_id                :bigint
+#  id                          :bigint           not null, primary key
+#  activated_at                :datetime
+#  amount_in_cents             :integer
+#  day_one                     :integer          not null
+#  day_two                     :integer
+#  deleted_at                  :datetime
+#  deleted_by_feature_disabler :boolean          default(FALSE), not null
+#  deleter_type                :string
+#  disbursement_strategy       :string           default("user_defined"), not null
+#  frequency                   :string           not null
+#  name                        :string
+#  source_type                 :string
+#  starts_on                   :date
+#  type                        :string           default("Paycheck"), not null
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  account_id                  :bigint           not null
+#  creator_id                  :bigint           not null
+#  deleter_id                  :integer
+#  owner_id                    :bigint
+#  recurring_item_stream_id    :integer
+#  source_id                   :bigint
 #
 # Indexes
 #

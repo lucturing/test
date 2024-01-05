@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_12_22_161843) do
+ActiveRecord::Schema[7.0].define(version: 2024_01_05_183922) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -399,6 +399,9 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_22_161843) do
     t.string "target", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "obj_id"
+    t.string "obj_type"
+    t.index ["obj_id", "obj_type"], name: "index_async_client_events_on_obj_id_and_obj_type"
     t.index ["user_id", "processed_at"], name: "index_async_client_events_on_user_id_and_processed_at"
   end
 
@@ -477,6 +480,7 @@ ActiveRecord::Schema[7.0].define(version: 2023_12_22_161843) do
     t.string "source_type"
     t.bigint "source_id"
     t.string "disbursement_strategy", default: "user_defined", null: false
+    t.boolean "deleted_by_feature_disabler", default: false, null: false
     t.index ["account_id"], name: "index_automations_on_account_id"
     t.index ["creator_id"], name: "index_automations_on_creator_id"
     t.index ["deleted_at"], name: "index_automations_on_deleted_at"
