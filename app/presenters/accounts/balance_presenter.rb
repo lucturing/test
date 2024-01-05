@@ -26,6 +26,7 @@ module Accounts
           available_checking_balance: available_checking_balance,
           bill_reserve_target_balance: bill_reserve_target_balance,
           bill_reserve_balance: bill_reserve_balance,
+          bill_reserve_underfunded: low_bill_reserve?,
           smart_reserve_balance: smart_reserve_balance,
           smart_reserve_target: smart_reserve_target,
           manual_reserve_balance: manual_reserve_balance,
@@ -97,7 +98,12 @@ module Accounts
     end
 
     def low_bill_reserve?
-      bill_reserve_balance < bill_reserve_target_balance
+      underfunded_bills.present?
+    end
+
+    def underfunded_bills
+      @underfunded_bills ||=
+        account.bills.active.select(&:underfunded_breadline?)
     end
 
     def account_overdrawn?

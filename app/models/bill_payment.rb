@@ -567,6 +567,27 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def underfunded_breadline?
+    return false if status.in?(COMPLETED_STATUSES)
+    return false unless bill.manual_reserve? && bill.bill_reserve.present?
+
+    ::AutomationInstances::DisbursementCalculators::CatchUp
+      .new(bill: bill, target_date: due_date)
+      .amount_in_cents
+      .positive?
+  end
+
+  # Note: this amount is calculated for the _parent bill,_ not just this payment
+  def catch_up_amount_in_cents
+    return if status.in?(COMPLETED_STATUSES)
+    return unless bill.manual_reserve? && bill.bill_reserve.present?
+
+    ::AutomationInstances::DisbursementCalculators::CatchUp.new(
+      bill: bill,
+      target_date: due_date
+    ).amount_in_cents
+  end
+
   def reserved_in_cents
     return 0 unless bill.present?
 

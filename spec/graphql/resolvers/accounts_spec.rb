@@ -55,6 +55,7 @@ describe Resolvers::Accounts do
               availableCheckingBalance
               billReserveTargetBalance
               billReserveBalance
+              billReserveUnderfunded
             }
             fees {
               id
@@ -114,7 +115,8 @@ describe Resolvers::Accounts do
                 'checkingBalance' => 0,
                 'availableCheckingBalance' => 0,
                 'billReserveTargetBalance' => 0,
-                'billReserveBalance' => 0
+                'billReserveBalance' => 0,
+                'billReserveUnderfunded' => false
               },
               'fees' => [
                 { 'amountInCents' => 500, 'id' => 'card_replacement_fee' },

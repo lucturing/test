@@ -135,6 +135,7 @@ RSpec.describe Accounts::BalancePresenter do
            bill_reserve_target_balance: upcoming_bill_amt,
            bill_reserve_balance:
              upcoming_bp.amount_in_cents + bill_reserve.balance_in_cents,
+           bill_reserve_underfunded: false,
            last_updated_at: nil
          )
     end

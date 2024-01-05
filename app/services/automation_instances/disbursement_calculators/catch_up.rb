@@ -13,10 +13,8 @@ module AutomationInstances
       def amount_in_cents
         return 0 if lunchlady_runs_before_target_date?
 
-        (bill.amount_in_cents - predicted_balance_at_next_due_date).clamp(
-          0,
-          Float::INFINITY
-        )
+        (outstanding_bill_payment_amount - predicted_balance_at_next_due_date)
+          .clamp(0, Float::INFINITY)
       end
 
       def predicted_balance_at_next_due_date
@@ -27,6 +25,14 @@ module AutomationInstances
       end
 
       private
+
+      def outstanding_bill_payment_amount
+        bill
+          .bill_payments
+          .outstanding
+          .where('due_date <= ?', target_date)
+          .sum(:amount_in_cents)
+      end
 
       def incoming_automations
         # Find all automations that target this bill reserve
