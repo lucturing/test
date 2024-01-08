@@ -7,9 +7,9 @@ module ExternalAccounts
       @user = user
       @obj = find_external_account
       raise Exception.new('User must be present') unless user.present?
-      unless obj.present?
+      unless @obj.present?
         raise Exception.new(
-                "ExternalAccount with id #{params.obj_id} could not be found"
+                "ExternalAccount with id #{@params.obj_id} could not be found"
               )
       end
     end
