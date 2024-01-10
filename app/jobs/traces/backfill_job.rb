@@ -10,7 +10,7 @@ module Traces
           .where(
             external_created_at:
               Time.parse('2023-01-01 00:00:00 UTC')...Time.parse(
-                '2023-09-05 00:00:00 UTC'
+                '2023-09-06 00:00:00 UTC'
               )
           )
           .group(:trace_id)
