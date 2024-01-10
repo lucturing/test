@@ -10,6 +10,7 @@
 #  ecommerce              :boolean          default(FALSE)
 #  fee_applies            :boolean          default(FALSE), not null
 #  fee_processed_at       :datetime
+#  force_skip_fees        :boolean          default(FALSE), not null
 #  foreign_transaction    :boolean          default(FALSE), not null
 #  out_of_network_atm     :boolean          default(FALSE), not null
 #  pin_present            :boolean          default(FALSE)
@@ -61,11 +62,12 @@ class Trace < ApplicationRecord
   end
 
   def should_assess_fee?
+    return false if force_skip_fees
     fee_applies? && !fee_processed_at?
   end
 
   def chargeable?
-    @chargeable ||= !skip_fees? && eligible_fee_type != Fee::NONE_KEY
+    !force_skip_fees && !skip_fees? && eligible_fee_type != Fee::NONE_KEY
   end
 
   # We'll charge a fee for a foreign transaction (where a card was

@@ -4,7 +4,10 @@ module Traces
 
     def perform(id: nil)
       if id
-        CardEvent.find_by(trace_id: id).touch_trace(force: true)
+        return true if Trace.where(trace_id: id).exists? # already exists
+        CardEvent
+          .find_by(trace_id: id)
+          .touch_trace(force: true, force_skip_fees: true)
       else
         CardEvent
           .where(

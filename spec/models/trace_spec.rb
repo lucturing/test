@@ -10,6 +10,7 @@
 #  ecommerce              :boolean          default(FALSE)
 #  fee_applies            :boolean          default(FALSE), not null
 #  fee_processed_at       :datetime
+#  force_skip_fees        :boolean          default(FALSE), not null
 #  foreign_transaction    :boolean          default(FALSE), not null
 #  out_of_network_atm     :boolean          default(FALSE), not null
 #  pin_present            :boolean          default(FALSE)
@@ -161,6 +162,12 @@ RSpec.describe Trace, type: :model do
 
       it 'should be true' do
         expect(trace.chargeable?).to be true
+      end
+
+      it 'should be false if the trace is force skipped' do
+        expect(trace.chargeable?).to be true
+        trace.update(force_skip_fees: true)
+        expect(trace.chargeable?).to be false
       end
     end
 
