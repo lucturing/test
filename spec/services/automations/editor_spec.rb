@@ -1,9 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe Automations::Editor do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
   let(:automation) { create(:automation, account: account) }
+  let(:counterparty) { create(:counterparty, :ach, creator: user) }
 
   subject { described_class.new(data: data, automation: automation) }
 
@@ -38,6 +39,37 @@ RSpec.describe Automations::Editor do
         expect(automation.owner_id).to eq data[:owner_id]
         expect(automation.day_one).to eq data[:day_one]
         expect(automation.day_two).to eq data[:day_two]
+      end
+    end
+
+    context 'when the automation is built off a recurring transfer' do
+      let(:recurring_transfer) do
+        create(
+          :recurring_transfer,
+          account: account,
+          to: account,
+          from: counterparty,
+          frequency: 'monthly',
+          day_one: 1
+        )
+      end
+      let(:automation) do
+        create(
+          :automation,
+          account: account,
+          frequency: 'monthly',
+          day_one: 1,
+          source: recurring_transfer
+        )
+      end
+
+      context 'when the schedule is changed' do
+        it 'updates the recurring transfer accordingly', :aggregate_failures do
+          expect { subject.process }.to change {
+            automation.reload.source.day_one
+          }.to(4)
+          expect(subject.errors).to eq []
+        end
       end
     end
 
