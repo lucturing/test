@@ -4,7 +4,7 @@ module Traces
 
     def perform(id: nil)
       if id
-        CardEvent.where(trace_id: id).map { |ce| ce.touch_trace }
+        CardEvent.find_by(trace_id: id).touch_trace
       else
         CardEvent
           .where(
