@@ -10,6 +10,9 @@ RSpec.describe Transfers::Filtered do
   subject { described_class.new(user: user, filter: filter, account: account) }
 
   describe '#transfers' do
+    let(:rt) do
+      create :recurring_transfer, frequency: 'weekly', account: account
+    end
     context 'with no data' do
       let(:xfer) { nil }
 
@@ -19,6 +22,17 @@ RSpec.describe Transfers::Filtered do
     end
 
     context 'with a variety of paysomeone and other transfers' do
+      let!(:automation) { create :automation, account: account, source: rt }
+
+      let!(:transfer_for_automation) do
+        create :transfer,
+               :ach_debit,
+               creator: user,
+               account: account,
+               recurring_transfer: rt,
+               process_on: 2.days.from_now,
+               status: 'hold'
+      end
       let!(:scheduled_check) do
         create :transfer,
                :check,
