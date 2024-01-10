@@ -1,2 +1,0 @@
-class AddNewConversationCategory < ApplicationRecord
-end
