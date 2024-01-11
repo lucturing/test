@@ -314,7 +314,7 @@ RSpec.describe Automations::Creator do
           it 'creates a new paycheck and deletes the old one',
              :aggregate_failures do
             expect { subject.process }.to change(Paycheck, :count).by(1)
-            new_paycheck = subject.automation
+            new_paycheck = subject.automation.reload
             expect(subject.errors).to be_empty
             expect(new_paycheck.name).to eq('My Paycheck')
             expect(new_paycheck.deleted_at).to be_nil
