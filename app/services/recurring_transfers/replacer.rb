@@ -42,7 +42,8 @@ module RecurringTransfers
             from_type: data.from_type || original.from_type,
             to_id: data.to_id || original.to_id,
             to_type: data.to_type || original.to_type,
-            starts_at: data.starts_at || original.starts_at.iso8601,
+            starts_at:
+              data.starts_at || [Date.current, original.starts_at].min.iso8601,
             creator_id: editor&.id || original.creator_id
           },
           user: editor,
