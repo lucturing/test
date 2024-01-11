@@ -49,7 +49,43 @@ module Automations
             editor: creator,
             replacement_automation: automation
           ).process
-          unless source.is_a?(AutomationDisbursement)
+
+          if old_automation.source.is_a?(RecurringTransfer)
+            replacer =
+              RecurringTransfers::Replacer.new(
+                recurring_transfer: old_automation.source,
+                data: {
+                  amount_in_cents: automation.amount_in_cents,
+                  frequency: automation.frequency,
+                  day_one: automation.day_one,
+                  day_two: automation.day_two,
+                  creator_id: automation.creator_id
+                },
+                editor: automation.creator,
+                no_notify: true
+              )
+            replacer.process
+            new_source = replacer.replacement_recurring_xfer
+            if new_source&.persisted? && replacer.errors.empty?
+              automation.update(source: new_source)
+            else
+              @errors += replacer.errors
+              ErrorLog.create(
+                message:
+                  'Could not replace Automation recurring transfer source',
+                location: "#{self.class.name}#process",
+                source: automation,
+                data: {
+                  automation_id_to_replace: data.automation_id_to_replace,
+                  account_id: account.id,
+                  new_automation_id: automation.id,
+                  recurring_transfer_id_to_replace: data.source_id,
+                  account_id: account.id,
+                  new_recurring_transfer_id: new_source&.id
+                }
+              )
+            end
+          elsif !source.is_a?(AutomationDisbursement)
             automation.update(source: old_automation.source)
           end
         else

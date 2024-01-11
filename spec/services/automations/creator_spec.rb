@@ -279,6 +279,50 @@ RSpec.describe Automations::Creator do
             )
           end
         end
+
+        context 'old automation source is a RecurringTransfer' do
+          let(:recurring_transfer) do
+            create(
+              :recurring_transfer,
+              account: account,
+              to: account,
+              from:
+                create(
+                  :counterparty,
+                  :ach,
+                  name: 'Babbages Cabbages',
+                  creator: user
+                ),
+              frequency: 'monthly',
+              day_one: 1,
+              amount_in_cents: 54_00,
+              creator: user
+            )
+          end
+
+          let!(:existing_paycheck) do
+            create(
+              :automation,
+              :with_rules,
+              account: account,
+              name: 'Old Paycheck',
+              recurring_item_stream: nil,
+              source: recurring_transfer
+            )
+          end
+
+          it 'creates a new paycheck and deletes the old one',
+             :aggregate_failures do
+            expect { subject.process }.to change(Paycheck, :count).by(1)
+            new_paycheck = subject.automation
+            expect(subject.errors).to be_empty
+            expect(new_paycheck.name).to eq('My Paycheck')
+            expect(new_paycheck.deleted_at).to be_nil
+            expect(new_paycheck.source).to_not eq recurring_transfer
+            expect(existing_paycheck.recurring_item_stream).to be_nil
+            expect(existing_paycheck.reload.deleted_at).not_to be_nil
+          end
+        end
       end
     end
   end

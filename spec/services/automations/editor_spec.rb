@@ -74,6 +74,8 @@ RSpec.describe Automations::Editor do
     end
 
     context 'for an account with other automation rules that would break the limit' do
+      let(:account) { create(:account) }
+
       let!(:p2) do
         create(
           :automation,
@@ -96,7 +98,8 @@ RSpec.describe Automations::Editor do
 
       let(:data) { { frequency: 'monthly', day_one: 4 } }
 
-      it 'doesnt change the paycheck and returns an error' do
+      it 'doesnt change the paycheck and returns an error',
+         :aggregate_failures do
         subject.process
         expect(automation.reload.frequency).to_not eq 'monthly'
         expect(subject.errors).to eq [

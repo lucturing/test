@@ -37,8 +37,9 @@ module Automations
       if automation.source.is_a?(RecurringTransfer)
         if schedule_will_change?
           # create new recurring transfer
-          rt_creator =
-            RecurringTransfers::Creator.new(
+          replacer =
+            RecurringTransfers::Replacer.new(
+              recurring_transfer: automation.source,
               data: {
                 amount_in_cents: automation.amount_in_cents,
                 frequency: automation.frequency,
@@ -51,12 +52,13 @@ module Automations
                 starts_at: automation.source.starts_at.iso8601,
                 creator_id: automation.creator_id
               },
-              user: automation.creator,
+              editor: automation.creator,
               no_notify: true
             )
-          new_source = rt_creator.create
+          replacer.process
+          new_source = replacer.replacement_recurring_xfer
 
-          if new_source&.persisted? && rt_creator.errors.empty?
+          if new_source&.persisted? && replacer.errors.empty?
             old_source = automation.source
             automation.update(source: new_source)
             RecurringTransfers::Destroyer.new(
@@ -64,7 +66,7 @@ module Automations
               user: automation.creator
             ).process
           else
-            @errors += rt_creator.errors
+            @errors += replacer.errors
             return false
           end
         end
