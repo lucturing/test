@@ -56,7 +56,9 @@ class AutomationInstanceTransfer
       processed_at: processed_at,
       retryable_by_user?: retryable_by_user?(user),
       source: source,
-      status: status,
+      # align with transfer status
+      status:
+        status == AutomationInstance.statuses[:errored] ? 'error' : status,
       to_type: to_type,
       to: to,
       updated_at: updated_at
