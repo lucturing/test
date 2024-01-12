@@ -2,76 +2,86 @@
 #
 # Table name: users
 #
-#  id                            :bigint           not null, primary key
-#  active_card_limit_override    :integer
-#  completed_onboarding_at       :datetime
-#  demo                          :boolean          default(FALSE), not null
-#  deprecated_features           :text             default([]), is an Array
-#  email                         :string
-#  failed_login_count            :integer          default(0)
-#  failed_two_factor_code_count  :integer          default(0)
-#  first_name                    :string
-#  first_name_updated_at         :datetime
-#  first_recent_failed_login_at  :datetime
-#  fraud_synced_at               :datetime
-#  is_cab                        :boolean          default(FALSE), not null
-#  ivr_key_1                     :string
-#  ivr_key_2                     :string
-#  kyc_application_denied_at     :datetime
-#  last_app_version              :integer
-#  last_ip                       :string
-#  last_name                     :string
-#  legal_first_name              :string
-#  locked_at                     :datetime
-#  locked_by_type                :string
-#  login_locked_at               :datetime
-#  onboarding_status             :string
-#  pending_partner_date_of_birth :date
-#  pending_partner_first_name    :string
-#  pending_partner_last_name     :string
-#  pending_relationship_status   :string
-#  phone_number                  :string
-#  preferences                   :jsonb            not null
-#  previously_recorded_tp_ids    :jsonb            not null
-#  reset_password_code           :integer
-#  rotate_ivr_keys_at            :datetime
-#  seen_ftes                     :text             default([]), is an Array
-#  sent_love_note_at             :datetime
-#  store_review_prompted_at      :datetime
-#  team_name                     :string
-#  timezone                      :string
-#  two_factor_code               :string
-#  two_factor_code_issued_at     :datetime
-#  user_type                     :string           default("primary"), not null
-#  verification_code             :integer
-#  verified_at                   :datetime
-#  created_at                    :datetime         not null
-#  updated_at                    :datetime         not null
-#  archived_tp_id                :string
-#  archived_tp_person_id         :string
-#  cached_global_id              :string
-#  cohort_id                     :integer
-#  concierge_id                  :integer
-#  identity_id                   :string
-#  last_seen_content_update_id   :integer
-#  locked_by_id                  :integer
-#  pfm_user_id                   :integer
+#  id                             :bigint           not null, primary key
+#  active_card_limit_override     :integer
+#  astra_access_token             :string
+#  astra_access_token_expires_at  :datetime
+#  astra_refresh_token            :string
+#  astra_refresh_token_expires_at :datetime
+#  astra_rejection_reasons        :text             default([]), not null, is an Array
+#  astra_user_intent_status       :string
+#  completed_onboarding_at        :datetime
+#  demo                           :boolean          default(FALSE), not null
+#  deprecated_features            :text             default([]), is an Array
+#  email                          :string
+#  failed_login_count             :integer          default(0)
+#  failed_two_factor_code_count   :integer          default(0)
+#  first_name                     :string
+#  first_name_updated_at          :datetime
+#  first_recent_failed_login_at   :datetime
+#  fraud_synced_at                :datetime
+#  is_cab                         :boolean          default(FALSE), not null
+#  ivr_key_1                      :string
+#  ivr_key_2                      :string
+#  kyc_application_denied_at      :datetime
+#  last_app_version               :integer
+#  last_ip                        :string
+#  last_name                      :string
+#  legal_first_name               :string
+#  locked_at                      :datetime
+#  locked_by_type                 :string
+#  login_locked_at                :datetime
+#  onboarding_status              :string
+#  pending_partner_date_of_birth  :date
+#  pending_partner_first_name     :string
+#  pending_partner_last_name      :string
+#  pending_relationship_status    :string
+#  phone_number                   :string
+#  preferences                    :jsonb            not null
+#  previously_recorded_tp_ids     :jsonb            not null
+#  reset_password_code            :integer
+#  rotate_ivr_keys_at             :datetime
+#  seen_ftes                      :text             default([]), is an Array
+#  sent_love_note_at              :datetime
+#  store_review_prompted_at       :datetime
+#  team_name                      :string
+#  timezone                       :string
+#  two_factor_code                :string
+#  two_factor_code_issued_at      :datetime
+#  user_type                      :string           default("primary"), not null
+#  verification_code              :integer
+#  verified_at                    :datetime
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  archived_tp_id                 :string
+#  archived_tp_person_id          :string
+#  astra_id                       :string
+#  astra_user_intent_id           :string
+#  cached_global_id               :string
+#  cohort_id                      :integer
+#  concierge_id                   :integer
+#  identity_id                    :string
+#  last_seen_content_update_id    :integer
+#  locked_by_id                   :integer
+#  pfm_user_id                    :integer
 #
 # Indexes
 #
-#  index_users_on_archived_tp_id         (archived_tp_id)
-#  index_users_on_archived_tp_person_id  (archived_tp_person_id)
-#  index_users_on_cached_global_id       (cached_global_id)
-#  index_users_on_cohort_id              (cohort_id)
-#  index_users_on_concierge_id           (concierge_id)
-#  index_users_on_email                  (email) UNIQUE
-#  index_users_on_fraud_synced_at        (fraud_synced_at)
-#  index_users_on_identity_id            (identity_id) UNIQUE
-#  index_users_on_ivr_key_1              (ivr_key_1)
-#  index_users_on_ivr_key_2              (ivr_key_2)
-#  index_users_on_locked_at              (locked_at)
-#  index_users_on_pfm_user_id            (pfm_user_id) UNIQUE
-#  index_users_on_verified_at            (verified_at)
+#  index_users_on_archived_tp_id                  (archived_tp_id)
+#  index_users_on_archived_tp_person_id           (archived_tp_person_id)
+#  index_users_on_astra_id                        (astra_id) UNIQUE
+#  index_users_on_astra_refresh_token_expires_at  (astra_refresh_token_expires_at)
+#  index_users_on_cached_global_id                (cached_global_id)
+#  index_users_on_cohort_id                       (cohort_id)
+#  index_users_on_concierge_id                    (concierge_id)
+#  index_users_on_email                           (email) UNIQUE
+#  index_users_on_fraud_synced_at                 (fraud_synced_at)
+#  index_users_on_identity_id                     (identity_id) UNIQUE
+#  index_users_on_ivr_key_1                       (ivr_key_1)
+#  index_users_on_ivr_key_2                       (ivr_key_2)
+#  index_users_on_locked_at                       (locked_at)
+#  index_users_on_pfm_user_id                     (pfm_user_id) UNIQUE
+#  index_users_on_verified_at                     (verified_at)
 #
 
 require 'rails_helper'

@@ -136,6 +136,7 @@ module Maintenance
       Kyc::SyncJob.perform_later(from: 6.hours.ago.beginning_of_hour.to_s)
       AccountApplications::LowUpdaterJob.perform_later
       InternalAccounts::UpdaterJob.perform_later
+      Astra::TokenRefreshJob.perform_later
     end
 
     def run_specific_day_jobs

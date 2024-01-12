@@ -1,0 +1,32 @@
+module Astra
+  module UserIntents
+    class Updater < Base
+      APPROVED_KEY = 'approved'
+      attr_reader :user, :errors
+
+      def initialize(user:)
+        @user = user
+        @errors = []
+      end
+
+      def process
+        if response&.success?
+          d = response.data
+          user.update(
+            astra_user_intent_status: d.status,
+            astra_id: d.id,
+            astra_rejection_reasons: d.rejection_reasons
+          )
+        else
+          @errors << { message: response.data.text } if response.data.text
+          return false
+        end
+      end
+
+      def response
+        @response ||=
+          vault_client.astra_user_intent_api.get(id: user.astra_user_intent_id)
+      end
+    end
+  end
+end

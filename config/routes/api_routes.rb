@@ -10,6 +10,7 @@ module ApiRoutes
       post '/webhooks/alloy', to: 'webhooks#alloy'
       post '/webhooks/sam', to: 'webhooks#sam'
       post '/webhooks/april', to: 'webhooks#april'
+      post '/webhooks/astra', to: 'webhooks#astra'
 
       # IVR
       namespace :hal do

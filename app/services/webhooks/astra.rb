@@ -1,0 +1,45 @@
+module Webhooks
+  class April
+    attr_reader :record
+
+    def initialize(record:)
+      @record = record
+    end
+
+    def process
+      return false unless event
+      if event == 'card_created'
+        run_cards_upserter
+      elsif event == 'user_intent_updated'
+        run_user_intent_updater
+      elsif event == 'user_updated'
+        run_user_updater
+      elsif event == 'transfer_created'
+        true
+      elsif event == 'transfer_updated'
+        true
+      end
+
+      record.update(processed_at: Time.current)
+    end
+
+    def event
+      record.params['webhook_type']
+    end
+
+    def run_cards_upserter
+      user = User.find_by(astra_id: record.params['user_id'])
+      Astra::Cards::Upserter.new(user: user).process
+    end
+
+    def run_user_intent_updater
+      user = User.find_by(astra_user_intent_id: record.params['user_id'])
+      Astra::UserIntents::Updater.new(user: user).process
+    end
+
+    def run_user_updater
+      user = User.find_by(astra_id: record.params['user_id'])
+      Astra::UserIntents::Updater.new(user: user).process
+    end
+  end
+end

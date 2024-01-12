@@ -35,6 +35,10 @@ module Vault
       @alloy_adapter ||= Adapters::AlloyApi.adapter
     end
 
+    def astra_adapter
+      @astra_adapter ||= Adapters::AstraApi.adapter
+    end
+
     def sardine_adapter
       @sardine_adapter ||= Adapters::SardineApi.adapter
     end
@@ -89,6 +93,20 @@ module Vault
 
     def april_list_api
       @april_list_api ||= Interfaces::April::List.new(client: april_adapter)
+    end
+
+    def astra_user_intent_api
+      @astra_user_intent_api ||=
+        Interfaces::Astra::UserIntent.new(client: astra_adapter)
+    end
+
+    def astra_authorize_api
+      @astra_authorize_api ||=
+        Interfaces::Astra::Authorize.new(client: astra_adapter)
+    end
+
+    def astra_cards_api
+      @astra_cards_api ||= Interfaces::Astra::Cards.new(client: astra_adapter)
     end
 
     def bill_counterparty_api

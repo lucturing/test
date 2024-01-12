@@ -38,7 +38,8 @@ class Api::BaseController < ApplicationController
   end
 
   def current_user
-    @current_user ||= UserFromAuthToken.new(params[:user_token])&.user
+    @current_user ||=
+      api_client UserFromAuthToken.new(params[:user_token])&.user
   end
   helper_method :current_user
 end
