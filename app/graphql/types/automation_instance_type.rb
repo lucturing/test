@@ -75,6 +75,7 @@ module Types
     field :process_on, GraphQL::Types::ISO8601Date, null: true
     field :results, [Types::DisbursementEffectType], null: true
     field :status, String, null: true
+    field :error_message, String, null: true
     field :tran,
           Types::TransactionType,
           null: true,
