@@ -6,6 +6,7 @@ class AutomationInstanceTransfer
            :process_on,
            :status,
            :updated_at,
+           :error_message,
            to: :automation_instance,
            allow_nil: true
   delegate :creator, :creator_id, :frequency, to: :automation, allow_nil: true
@@ -35,6 +36,7 @@ class AutomationInstanceTransfer
       error: error,
       error_cta: error_cta,
       error_location: error_location,
+      error_message: error_message,
       expected_hold_days: expected_hold_days,
       frequency: frequency,
       from_bill_payment?: from_bill_payment?,
