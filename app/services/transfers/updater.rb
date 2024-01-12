@@ -105,7 +105,9 @@ module Transfers
         .unprocessed
         .each do |automation_instance|
           automation_instance&.mark_errored(
-            error_message: transfer.error_message
+            error_message:
+              transfer.returned_error_object&.message ||
+                Transfers::TransfersErrors::CANCELED_MESSAGE
           )
         end
     end
