@@ -224,9 +224,11 @@ module Transfers
       end
 
       if transfer.status == Transfer::ERRORED_STATUS
-        transfer.spawned_automation_instances.each do |automation_instance|
-          automation_instance&.mark_errored
-        end
+        transfer
+          .spawned_automation_instances
+          .pending
+          .unprocessed
+          .each { |automation_instance| automation_instance&.mark_errored }
       end
     end
   end

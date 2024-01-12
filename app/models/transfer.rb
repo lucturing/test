@@ -258,8 +258,6 @@ class Transfer < ApplicationRecord
     return ::AutomationInstance.none unless recurring_transfer_id.present?
 
     ::AutomationInstance
-      .pending
-      .unprocessed
       .joins(:automation)
       .where(
         process_on:

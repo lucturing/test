@@ -99,9 +99,11 @@ module Transfers
     def handle_linked_automation_instances
       return if transfer.recurring_transfer.blank?
 
-      transfer.spawned_automation_instances.each do |automation_instance|
-        automation_instance&.mark_errored
-      end
+      transfer
+        .spawned_automation_instances
+        .pending
+        .unprocessed
+        .each { |automation_instance| automation_instance&.mark_errored }
     end
 
     def respond_to_bad_statuses
