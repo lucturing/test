@@ -25,7 +25,7 @@ module Transfers
     end
 
     def unprocessed_future_xfers
-      ::Transfer
+      non_automation_transfers
         .where(
           account: account,
           creator_id: user_ids,
@@ -35,14 +35,14 @@ module Transfers
     end
 
     def completed_transfers
-      ::Transfer
+      non_automation_transfers
         .where(
           account: account,
           creator_id: user_ids,
           status: Transfer::FAILED_STATUSES
         )
         .or(
-          ::Transfer
+          non_automation_transfers
             .where(
               creator_id: user_ids,
               account: account,
@@ -51,7 +51,7 @@ module Transfers
             .where.not(transaction_appeared_at: nil)
         )
         .or(
-          ::Transfer.where(
+          non_automation_transfers.where(
             creator_id: user_ids,
             account: account,
             limit_type: LimitRestriction::ZETA_PAY_KEY
@@ -60,7 +60,7 @@ module Transfers
     end
 
     def pending_transfers
-      ::Transfer
+      non_automation_transfers
         .where(
           creator_id: user_ids,
           account: account,
@@ -68,6 +68,24 @@ module Transfers
           transaction_appeared_at: nil
         )
         .where.not(limit_type: LimitRestriction::ZETA_PAY_KEY)
+    end
+
+    private
+
+    def non_automation_transfers
+      ::Transfer
+        .where(recurring_transfer_id: nil)
+        .or(
+          ::Transfer.where.not(
+            recurring_transfer_id:
+              account
+                .automations
+                .active
+                .not_deleted
+                .where(source_type: RecurringTransfer.name)
+                .pluck(:source_id)
+          )
+        )
     end
   end
 end
