@@ -77,6 +77,7 @@ module Resolvers
           ::AutomationInstance
             .canceled
             .or(::AutomationInstance.expired)
+            .or(::AutomationInstance.errored)
             .joins(:automation)
             .where(automations: { account_id: account.id })
             .merge(::Automation.active.not_deleted)
