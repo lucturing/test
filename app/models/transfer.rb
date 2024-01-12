@@ -272,6 +272,13 @@ class Transfer < ApplicationRecord
           source: recurring_transfer
         }
       )
+      .order(
+        Arel.sql(
+          ::AutomationInstance.sanitize_sql_array(
+            ['abs(? - automation_instances.process_on) ASC, id ASC', process_on]
+          )
+        )
+      )
   end
 
   def fee_eligible?
