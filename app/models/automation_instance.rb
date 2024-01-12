@@ -5,6 +5,7 @@
 #  id                       :bigint           not null, primary key
 #  deprecated_disbursements :jsonb
 #  deprecated_results       :jsonb            not null
+#  error_message            :string
 #  manual_processor_type    :string
 #  matched_nsf_tran_ids     :text             default([]), not null, is an Array
 #  process_on               :date
@@ -94,8 +95,44 @@ class AutomationInstance < ApplicationRecord
     end
   end
 
-  def mark_errored
-    self.update(status: 'errored', processed_at: Time.now.utc)
+  def mark_errored(error_message: nil)
+    self
+      .update(
+        status: 'errored',
+        processed_at: Time.now.utc,
+        error_message: error_message
+      )
+      .tap do |updated|
+        if updated
+          capture_disbursements
+          reload
+          automation_disbursements.each do |d|
+            d.update(
+              error_message: error_message,
+              fulfillment_status: AutomationDisbursement::ERROR,
+              realized_amount_in_cents: 0
+            )
+          end
+        end
+      end
+  end
+
+  def capture_disbursements
+    # a automation instance may have the disbursements pre-captured and/or
+    # edited by the user. In such cases, we do not want to overwrite
+    return if automation_disbursements.present?
+
+    # if disbursements have not been captured, capture it from the current
+    # state of the rule.
+    automation_rule.automation_disbursements.map do |ad|
+      automation_disbursements.create(
+        target: ad.target,
+        amount_in_cents: ad.amount_in_cents,
+        transfer_context: ad.transfer_context,
+        zeta_payee_id: ad.zeta_payee_id,
+        priority: ad.priority
+      )
+    end
   end
 
   def matching_trans_with_low_amount

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_10_201409) do
+ActiveRecord::Schema[7.0].define(version: 2024_01_12_204002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -441,6 +441,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_10_201409) do
     t.text "matched_nsf_tran_ids", default: [], null: false, array: true
     t.integer "manual_processor_id"
     t.string "manual_processor_type"
+    t.string "error_message"
     t.index ["automation_id"], name: "index_automation_instances_on_automation_id"
     t.index ["automation_rule_id", "process_on"], name: "index_automation_instances_on_automation_rule_id_and_process_on", unique: true
     t.index ["automation_rule_id"], name: "index_automation_instances_on_automation_rule_id"

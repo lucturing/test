@@ -103,7 +103,11 @@ module Transfers
         .spawned_automation_instances
         .pending
         .unprocessed
-        .each { |automation_instance| automation_instance&.mark_errored }
+        .each do |automation_instance|
+          automation_instance&.mark_errored(
+            error_message: transfer.error_message
+          )
+        end
     end
 
     def respond_to_bad_statuses

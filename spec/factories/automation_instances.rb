@@ -5,6 +5,7 @@
 #  id                       :bigint           not null, primary key
 #  deprecated_disbursements :jsonb
 #  deprecated_results       :jsonb            not null
+#  error_message            :string
 #  manual_processor_type    :string
 #  matched_nsf_tran_ids     :text             default([]), not null, is an Array
 #  process_on               :date
