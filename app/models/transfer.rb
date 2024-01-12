@@ -254,6 +254,28 @@ class Transfer < ApplicationRecord
     source&.is_a?(AutomationInstance)
   end
 
+  def spawned_automation_instances
+    return ::AutomationInstance.none unless recurring_transfer_id.present?
+
+    ::AutomationInstance
+      .pending
+      .unprocessed
+      .joins(:automation)
+      .where(
+        process_on:
+          (
+            process_on.to_date -
+              AutomationInstances::ProcessingQualifier::BUFFER_DAYS
+          )..(
+            process_on.to_date +
+              AutomationInstances::ProcessingQualifier::BUFFER_DAYS
+          ),
+        automation: {
+          source: recurring_transfer
+        }
+      )
+  end
+
   def fee_eligible?
     # Do not assess fee if this transfer has already been disbursed,
     # fee has already been charged, or transfer is for a VIP account

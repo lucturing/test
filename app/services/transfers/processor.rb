@@ -222,6 +222,12 @@ module Transfers
       if transfer.source.is_a?(BillPayment)
         transfer.source.error! if transfer.status == Transfer::ERRORED_STATUS
       end
+
+      if transfer.status == Transfer::ERRORED_STATUS
+        transfer.spawned_automation_instances.each do |automation_instance|
+          automation_instance&.mark_errored
+        end
+      end
     end
   end
 end

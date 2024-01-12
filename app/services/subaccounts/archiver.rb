@@ -62,6 +62,7 @@ module Subaccounts
         .unprocessed
         .not_canceled
         .not_expired
+        .not_errored
         .each do |pi|
           pi.automation_disbursements.where(target: subaccount).map(&:destroy)
         end

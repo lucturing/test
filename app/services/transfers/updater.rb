@@ -75,6 +75,7 @@ module Transfers
       elsif transfer.status.in?(%w[error returned])
         alert_fraud_integration
         respond_to_bad_statuses
+        handle_linked_automation_instances
       elsif transfer.status.in?(%w[cleared])
         handle_check_clearance
       elsif transfer.status.in?(%w[expired stop_payment dishonored])
@@ -93,6 +94,14 @@ module Transfers
         transfer_id: transfer.id,
         chargeback: true
       )
+    end
+
+    def handle_linked_automation_instances
+      return if transfer.recurring_transfer.blank?
+
+      transfer.spawned_automation_instances.each do |automation_instance|
+        automation_instance&.mark_errored
+      end
     end
 
     def respond_to_bad_statuses

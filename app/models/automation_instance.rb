@@ -32,10 +32,11 @@
 class AutomationInstance < ApplicationRecord
   PENDING = 'pending'
   CANCELED = 'canceled'
+  ERRORED = 'errored'
   EXPIRED = 'expired'
   SENT = 'sent'
 
-  PROCESSED_STATUSES = [CANCELED, EXPIRED, SENT].freeze
+  PROCESSED_STATUSES = [CANCELED, EXPIRED, SENT, ERRORED].freeze
 
   belongs_to :automation
   belongs_to :automation_rule
@@ -57,11 +58,13 @@ class AutomationInstance < ApplicationRecord
         -> { pending.unprocessed.where('process_on >= ?', Date.today) }
   scope :not_canceled, -> { where.not(status: CANCELED) }
   scope :not_expired, -> { where.not(status: EXPIRED) }
+  scope :not_errored, -> { where.not(status: ERRORED) }
 
   enum status: {
          pending: PENDING,
          canceled: CANCELED,
          expired: EXPIRED,
+         errored: ERRORED,
          sent: SENT
        }
 
@@ -89,6 +92,10 @@ class AutomationInstance < ApplicationRecord
     else
       AutomationInstances::Processor.new(automation_instance: self).process
     end
+  end
+
+  def mark_errored
+    self.update(status: 'errored', processed_at: Time.now.utc)
   end
 
   def matching_trans_with_low_amount
