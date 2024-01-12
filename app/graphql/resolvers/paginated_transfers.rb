@@ -34,8 +34,15 @@ module Resolvers
       xfers =
         base
           .map do |xfer|
-            if xfer.source_type == 'AutomationInstance'
-              presentation = AutomationInstanceTransfer.new(xfer.source)
+            if xfer.source_type == 'AutomationInstance' ||
+                 xfer.spawned_automation_instances.present?
+              automation_instance =
+                if xfer.source_type == 'AutomationInstance'
+                  xfer.source
+                else
+                  xfer.spawned_automation_instances.first
+                end
+              presentation = AutomationInstanceTransfer.new(automation_instance)
 
               # Guards against an edge case where a child transfer is
               # unprocessed, but the parent AutomationInstance is processed
