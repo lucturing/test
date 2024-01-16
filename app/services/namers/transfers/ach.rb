@@ -12,7 +12,7 @@ module Namers
                  &.active
                  &.not_deleted
                  &.any?
-              "Added funds to Team #{to.team.name}"
+              "Added funds to #{to.team.name}"
             else
               "Added funds to #{to.nickname}"
             end
@@ -33,7 +33,7 @@ module Namers
                  &.active
                  &.not_deleted
                  &.any?
-              "Adding funds to Team #{to.team.name}"
+              "Adding funds to #{to.team.name}"
             else
               "Adding funds to #{to.nickname}"
             end
