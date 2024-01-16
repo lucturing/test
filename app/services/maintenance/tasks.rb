@@ -12,7 +12,6 @@ module Maintenance
     PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
     TRANSFER_UPDATE_HOURS = [4, 8, 12, 16, 20]
 
-    USER_ENGAGEMENT_UPDATE_HOURS = [1, 5, 9, 13, 17, 21]
     RISK_ASSESSMENT_STANDARD_HOUR = TRANSFER_STANDARD_HOUR - 1
     RISK_ASSESSMENT_SAMEDAY_HOUR = TRANSFER_SAMEDAY_HOUR - 1
 
@@ -113,10 +112,6 @@ module Maintenance
       Counterparties::AchUpdaterJob.perform_later if hour % 2 == 0
 
       Transfers::UpdaterJob.perform_later if hour.in?(TRANSFER_UPDATE_HOURS)
-
-      if hour.in?(USER_ENGAGEMENT_UPDATE_HOURS)
-        Engagement::UserProfileUpdaterJob.perform_later
-      end
 
       if day == INTEREST_PAY_DAY
         if hour == REVIEW_REQUEST_HOUR

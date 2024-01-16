@@ -260,25 +260,6 @@ RSpec.describe Maintenance::Tasks do
     end
 
     context 'Status Update' do
-      described_class::USER_ENGAGEMENT_UPDATE_HOURS.map do |i|
-        it "enqueues the job on the #{i} hour" do
-          expect(Engagement::UserProfileUpdaterJob).to receive(:perform_later)
-          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
-        end
-      end
-      ignored_hours =
-        (0..24).to_a - described_class::USER_ENGAGEMENT_UPDATE_HOURS
-      ignored_hours.map do |i|
-        it "doesnt enqueue the job on the #{i} hour" do
-          expect(Engagement::UserProfileUpdaterJob).to_not receive(
-                                                             :perform_later
-                                                           )
-          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
-        end
-      end
-    end
-
-    context 'Status Update' do
       [4, 8, 12, 16, 20].map do |i|
         it "enqueues the job on the #{i} hour" do
           expect(Transfers::UpdaterJob).to receive(:perform_later)
@@ -474,7 +455,7 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
-    it 'enqueues the bank engagement calc job on the 1st' do
+    it 'enqueues the bank profile calc job on the 1st' do
       Timecop.freeze(
         Time
           .current
