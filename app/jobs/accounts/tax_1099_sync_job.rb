@@ -38,9 +38,13 @@ module Accounts
           end
         end
       else
-        unless statement.persisted?
-          raise Exception.new('1099 sync failed for account')
-        end
+        ErrorLog.create(
+          message: 'No 1099 found for account',
+          data: {
+            id: id
+          },
+          no_notify: true
+        )
       end
     end
   end
