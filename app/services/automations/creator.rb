@@ -80,7 +80,6 @@ module Automations
                   account_id: account.id,
                   new_automation_id: automation.id,
                   recurring_transfer_id_to_replace: data.source_id,
-                  account_id: account.id,
                   new_recurring_transfer_id: new_source&.id
                 }
               )
