@@ -4,7 +4,7 @@ module Accounts
 
     def perform(id:)
       account = Account.find_by(id: id)
-      filing_year = Taxfiling.current_filing_year
+      filing_year = TaxFiling.current_filing_year
 
       r =
         account.vault_client.statement_api.client.get(
