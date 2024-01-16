@@ -57,7 +57,7 @@ RSpec.describe Namers::Transfers::Ach do
 
           it 'returns the correct name' do
             account.team.update(name: 'The Wiggles')
-            expect(subject.name).to eq 'Added funds to Team The Wiggles'
+            expect(subject.name).to eq 'Added funds to The Wiggles'
           end
         end
       end
