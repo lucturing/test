@@ -340,8 +340,12 @@ RSpec.describe Transfers::Updater do
             recurring_transfer: recurring_transfer
           )
           subject.process
-          expect(automation_instance.reload.status).to eq 'errored'
-          expect(automation_instance.processed_at?).to eq true
+          expect(automation_instance.reload).to have_attributes(
+            status: 'errored',
+            processed_at: nil,
+            error_message:
+              'Your transfer was returned because your linked account is closed. Select a different account and try again.'
+          )
         end
       end
     end

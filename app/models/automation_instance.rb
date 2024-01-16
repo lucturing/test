@@ -96,25 +96,7 @@ class AutomationInstance < ApplicationRecord
   end
 
   def mark_errored(error_message: nil)
-    self
-      .update(
-        status: 'errored',
-        processed_at: Time.now.utc,
-        error_message: error_message
-      )
-      .tap do |updated|
-        if updated
-          capture_disbursements
-          reload
-          automation_disbursements.each do |d|
-            d.update(
-              error_message: error_message,
-              fulfillment_status: AutomationDisbursement::ERROR,
-              realized_amount_in_cents: 0
-            )
-          end
-        end
-      end
+    self.update(status: 'errored', error_message: error_message)
   end
 
   def capture_disbursements
