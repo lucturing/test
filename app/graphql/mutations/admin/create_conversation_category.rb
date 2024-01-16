@@ -58,7 +58,9 @@ module Mutations
           )
         end
         category = ConversationCategory.find_or_create_by(name: name)
-        conversation.conversation_categories << if conversation
+        conversation.conversation_categories << category
+
+        if conversation
              .reload
              .conversation_categories
              .pluck(:name)
