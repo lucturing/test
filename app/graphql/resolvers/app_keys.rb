@@ -15,12 +15,7 @@ module Resolvers
             SystemFeature.get(feature: 'platform_status_message')&.value,
           platform_status_level:
             SystemFeature.get(feature: 'platform_status_level')&.value,
-          april_enabled:
-            if current_user&.team_member?
-              true
-            else
-              ENV.fetch('APRIL_ENABLED', 'false') == 'true'
-            end
+          april_enabled: ENV.fetch('APRIL_ENABLED', 'false') == 'true'
         )
       else
         OpenStruct.new(
