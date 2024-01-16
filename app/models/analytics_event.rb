@@ -39,7 +39,9 @@ class AnalyticsEvent < ApplicationRecord
   def trigger_data_prefetch
     return unless name == 'new-user-session' && user
     Tasks::OverviewPrefetcherJob.perform_later(id: user.id)
-    Engagement::UserProfileUpdaterJob.perform_later(user_id: user.id)
+    if user.created_at.before?(8.hours.ago)
+      Engagement::UserProfileUpdaterJob.perform_later(user_id: user.id)
+    end
   end
 
   def update_analytics_profile
