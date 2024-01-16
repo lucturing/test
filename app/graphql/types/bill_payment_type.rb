@@ -60,6 +60,10 @@ module Types
     field :status, String, null: true
     field :reserved_in_cents, Integer, null: true
     field :underfunded, Boolean, null: true, method: :underfunded?
+    field :underfunded_breadline,
+          Boolean,
+          null: true,
+          method: :underfunded_breadline?
 
     field :payment_status,
           String,

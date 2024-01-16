@@ -20,15 +20,19 @@ module Traceable
     end
 
     # cause the trace to be updated
-    def touch_trace(force: false)
+    def touch_trace(force: false, force_skip_fees: nil)
       return unless should_touch_trace? || force
       if trace.nil?
-        begin
-          Trace.find_or_create_by(trace_id: trace_id).update_from_sources
-        rescue ActiveRecord::RecordNotUnique
-          Trace.find_by(trace_id: trace_id).update_from_sources
-        end
+        t =
+          begin
+            Trace.find_or_create_by(trace_id: trace_id)
+          rescue ActiveRecord::RecordNotUnique
+            Trace.find_by(trace_id: trace_id)
+          end
+        t.update(force_skip_fees: true) if force_skip_fees
+        t.update_from_sources
       else
+        trace.update(force_skip_fees: true) if force_skip_fees
         trace.update_from_sources
       end
       reload

@@ -4,7 +4,7 @@ module Accounts
 
     def perform(id:)
       account = Account.find_by(id: id)
-      filing_year = Taxfiling.current_filing_year
+      filing_year = TaxFiling.current_filing_year
 
       r =
         account.vault_client.statement_api.client.get(
@@ -38,9 +38,13 @@ module Accounts
           end
         end
       else
-        unless statement.persisted?
-          raise Exception.new('1099 sync failed for account')
-        end
+        ErrorLog.create(
+          message: 'No 1099 found for account',
+          data: {
+            id: id
+          },
+          no_notify: true
+        )
       end
     end
   end

@@ -259,8 +259,6 @@ class BillPayment < ApplicationRecord
   before_save :set_status
   before_save :set_original_due_date
   after_save :instrument_save
-  after_save :send_underfunded_notification,
-             if: :saved_change_to_user_skipped_at?
 
   enum status: {
          pending: PENDING_STATUS, # just created; default
@@ -567,6 +565,27 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def underfunded_breadline?
+    return false if status.in?(COMPLETED_STATUSES)
+    return false unless bill.manual_reserve? && bill.bill_reserve.present?
+
+    ::AutomationInstances::DisbursementCalculators::CatchUp
+      .new(bill: bill, target_date: due_date)
+      .amount_in_cents
+      .positive?
+  end
+
+  # Note: this amount is calculated for the _parent bill,_ not just this payment
+  def catch_up_amount_in_cents
+    return if status.in?(COMPLETED_STATUSES)
+    return unless bill.manual_reserve? && bill.bill_reserve.present?
+
+    ::AutomationInstances::DisbursementCalculators::CatchUp.new(
+      bill: bill,
+      target_date: due_date
+    ).amount_in_cents
+  end
+
   def reserved_in_cents
     return 0 unless bill.present?
 
@@ -638,11 +657,5 @@ class BillPayment < ApplicationRecord
     end
 
     transfer.reload.status == Transfer::CANCELED_STATUS
-  end
-
-  def send_underfunded_notification
-    return unless user_skipped_at?
-
-    ::Bills::UnderfundedNotifier.new(bill: bill).notify
   end
 end

@@ -57,9 +57,8 @@ module Mutations
             )
           )
         end
-
-        conversation.conversation_categories <<
-          ConversationCategory.find_by(name: name)
+        category = ConversationCategory.find_or_create_by(name: name)
+        conversation.conversation_categories << category
 
         if conversation
              .reload

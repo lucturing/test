@@ -10,6 +10,7 @@
 #  ecommerce              :boolean          default(FALSE)
 #  fee_applies            :boolean          default(FALSE), not null
 #  fee_processed_at       :datetime
+#  force_skip_fees        :boolean          default(FALSE), not null
 #  foreign_transaction    :boolean          default(FALSE), not null
 #  out_of_network_atm     :boolean          default(FALSE), not null
 #  pin_present            :boolean          default(FALSE)

@@ -33,6 +33,7 @@ class ConversationCategory < ApplicationRecord
     'Digital Wallets',
     'Direct deposit',
     'Dispute',
+    'Duplicate',
     'FAQ Needed',
     'Feature request',
     'Fraud lock',
@@ -47,6 +48,7 @@ class ConversationCategory < ApplicationRecord
     'Other',
     'Overview',
     'Pay someone ACH',
+    'Pending Transactions',
     'Personal Account',
     'Physical Card',
     'Plaid',
@@ -66,6 +68,7 @@ class ConversationCategory < ApplicationRecord
     'Virtual Card',
     'Wires',
     "Where's my card",
-    'Zeta Pay'
+    'Zeta Pay',
+    'Zeta+'
   ]
 end

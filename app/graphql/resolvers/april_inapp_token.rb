@@ -13,7 +13,7 @@ module Resolvers
             partner_secret: ENV.fetch('APRIL_SECRET_KEY'),
             user_id: current_user.email,
             tax_year: TaxFiling.current_filing_year,
-            partner_user_id: current_user.id.to_s,
+            # partner_user_id: current_user.id.to_s, disable
             create_user_if_missing: true,
             application_name: 'FILING'
           }

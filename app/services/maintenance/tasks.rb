@@ -12,12 +12,10 @@ module Maintenance
     PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
     TRANSFER_UPDATE_HOURS = [4, 8, 12, 16, 20]
 
-    USER_ENGAGEMENT_UPDATE_HOURS = [1, 5, 9, 13, 17, 21]
     RISK_ASSESSMENT_STANDARD_HOUR = TRANSFER_STANDARD_HOUR - 1
     RISK_ASSESSMENT_SAMEDAY_HOUR = TRANSFER_SAMEDAY_HOUR - 1
 
     CARD_SHIPPED_NOTIF_HOUR = 9
-    SMARTER_ALERTS_NOTIF_HOUR = 9
     PAY_SOMEONE_NOTIF_HOUR = 8
     DOC_REQ_REMINDER_HOUR = 11
 
@@ -110,17 +108,10 @@ module Maintenance
       end
 
       Cards::CardOnItsWayJob.perform_later if hour == CARD_SHIPPED_NOTIF_HOUR
-      if hour == SMARTER_ALERTS_NOTIF_HOUR
-        Accounts::SmarterAlertsBillReminderJob.perform_later
-      end
 
       Counterparties::AchUpdaterJob.perform_later if hour % 2 == 0
 
       Transfers::UpdaterJob.perform_later if hour.in?(TRANSFER_UPDATE_HOURS)
-
-      if hour.in?(USER_ENGAGEMENT_UPDATE_HOURS)
-        Engagement::UserProfileUpdaterJob.perform_later
-      end
 
       if day == INTEREST_PAY_DAY
         if hour == REVIEW_REQUEST_HOUR

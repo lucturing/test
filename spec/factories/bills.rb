@@ -51,7 +51,7 @@ FactoryBot.define do
     association(:creator, :with_account, factory: :user)
     account { creator.accounts.first }
     starts_on { Date.current }
-    name { Faker::Marketing.buzzwords }
+    name { Faker::Marketing.buzzwords.titleize }
     amount_in_cents { 100 }
     day_one { 1 }
     frequency { 'monthly' }

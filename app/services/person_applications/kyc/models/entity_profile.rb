@@ -32,8 +32,8 @@ module PersonApplications
           if user.profile.mailing_street_address_1.present?
             d[:addresses] = [
               {
-                line_1: user.profile.mailing_street_address_1,
-                line_2: user.profile.mailing_street_address_2,
+                address_line_1: user.profile.mailing_street_address_1,
+                address_line_2: user.profile.mailing_street_address_2,
                 city: user.profile.mailing_city,
                 state: user.profile.mailing_state,
                 postal_code: user.profile.mailing_zipcode,
