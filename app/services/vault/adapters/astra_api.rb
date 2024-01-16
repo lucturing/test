@@ -85,6 +85,48 @@ module Vault
         )
       end
 
+      def delete(
+        resource:,
+        data: {},
+        headers: {},
+        content_type: 'application/json',
+        proxy: false,
+        user_header_token: nil,
+        secure: false
+      )
+        ::Vault::Responses::Generic.new(
+          (proxy ? proxy_connection : write_connection(secure: secure))
+            .delete do |req|
+            if proxy
+              req.headers['Target-Url'] =
+                "#{secure ? secure_url : url}#{format_url(resource)}"
+            else
+              req.url format_url(resource)
+            end
+
+            req.headers['Content-Type'] = content_type
+            headers.each { |k, v| req.headers[k] = v }
+            if user_header_token.present?
+              req.headers['authorization'] = "Bearer #{user_header_token}"
+            else
+              req.headers['Authorization'] = basic_auth_header
+            end
+            if content_type == 'application/x-www-form-urlencoded'
+              req.body = URI.encode_www_form(data)
+            else
+              req.body = data.to_json if data.keys.any?
+            end
+          end
+        )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+        ::Vault::Responses::Generic.new(
+          OpenStruct.new(
+            status: 443,
+            body: { error: "#{e.class.name} : #{e.message}" }.to_json
+          )
+        )
+      end
+
       def get(
         resource:,
         data: {},

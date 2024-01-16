@@ -16,6 +16,7 @@
 #
 # Indexes
 #
+#  index_account_ownerships_on_astra_id                (astra_id)
 #  index_account_ownerships_on_tp_owner_id             (tp_owner_id)
 #  index_account_ownerships_on_user_id_and_account_id  (user_id,account_id) UNIQUE
 #
