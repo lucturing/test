@@ -2,7 +2,7 @@ module Engagement
   class UserProfileUpdaterJob < ActiveJob::Base
     # 6 minute overlap in case we missed some last round
     RECALC_WINDOW_HOURS = 4.1
-    queue_as :low
+    queue_as :ultralow
 
     def perform(user_id: nil)
       if user_id

@@ -13,7 +13,7 @@ RSpec.describe Engagement::UserProfileUpdaterJob,
   it 'enqueues the job' do
     expect { described_class.perform_later(user_id: 1) }.to have_enqueued_job(
       described_class
-    ).on_queue('low')
+    ).on_queue('ultralow')
   end
 
   describe '#perform' do
