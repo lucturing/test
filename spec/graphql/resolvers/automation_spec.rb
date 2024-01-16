@@ -69,6 +69,19 @@ describe Resolvers::Automation do
           creatorId
           ownerId
           recurringItemStreamId
+          source {
+            ... on RecurringTransfer {
+              fromType
+              from {
+                ... on Counterparty {
+                  id
+                  transferrableType
+                  creator { id }
+                  name
+                }
+              }
+            }
+          }
           paycheckRules {
             id
             paycheckCycle
@@ -104,7 +117,8 @@ describe Resolvers::Automation do
             'accountId' => account.id.to_s,
             'creatorId' => user.id.to_s,
             'ownerId' => nil,
-            'recurringItemStreamId' => nil
+            'recurringItemStreamId' => nil,
+            'source' => nil
           }
         )
       )
