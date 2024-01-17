@@ -115,6 +115,7 @@ module Transactions
       transactions
         .select(&:credit?)
         .map do |deposit|
+          next if deposit.pending?
           next if AutomationInstance.exists?(tran_id: deposit.id)
 
           AutomationInstances::ProcessingQualifier
