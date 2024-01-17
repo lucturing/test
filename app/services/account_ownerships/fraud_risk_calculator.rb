@@ -35,6 +35,8 @@ module AccountOwnerships
         .from_card
         .where(card: user.cards)
         .not_archived
+        .joins(:trace)
+        .where.not(traces: { fraud_risk_score: nil })
         .order(occurred_at: :desc)
     end
   end
