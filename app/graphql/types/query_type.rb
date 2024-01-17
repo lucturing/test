@@ -10,6 +10,7 @@ class Types::QueryType < Types::BaseObject
   field :april_inapp_token, resolver: Resolvers::AprilInappToken
   field :april_sso_token, resolver: Resolvers::AprilSsoToken
   field :astra_authorization_url, resolver: Resolvers::AstraAuthorizationUrl
+  field :astra_link_card_url, resolver: Resolvers::AstraLinkCardUrl
   field :async_client_events, resolver: Resolvers::AsyncClientEvents
   field :batch_is_eligible, resolver: Resolvers::BatchIsEligible
   field :bill, resolver: Resolvers::Bill
