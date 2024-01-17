@@ -12,11 +12,11 @@ module Vault
         end
       end
 
-      OPEN_TIMEOUT = 30
+      OPEN_TIMEOUT = 60
       GET_READ_TIMEOUT = 30 # April be slow
       GET_TOTAL_TIMEOUT = 30
-      POST_READ_TIMEOUT = 30
-      POST_TOTAL_TIMEOUT = 30
+      POST_READ_TIMEOUT = 60
+      POST_TOTAL_TIMEOUT = 90
       APPLICATION_TYPE = 'FILING'
 
       attr_reader :url, :partner_id, :secret_key
