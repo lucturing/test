@@ -9,14 +9,24 @@ module Astra
       end
 
       def process
+        if account.account_ownerships.find_by(user: user).astra_id.present?
+          return false
+        end
+
         ensure_authorization
+
         if response.success?
           account
             .account_ownerships
             .find_by(user: user)
             .update(astra_id: response.id)
+
+          # only need 1 api client tracking per account
+          ApiClientTracking.find_or_create_by(
+            source: account,
+            api_client: api_client
+          )
         end
-        # create api client tracking
       end
 
       def response
