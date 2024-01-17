@@ -2,13 +2,17 @@
 #
 # Table name: account_ownerships
 #
-#  id          :bigint           not null, primary key
-#  role        :string           default("owner")
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  account_id  :integer          not null
-#  tp_owner_id :string
-#  user_id     :integer          not null
+#  id              :bigint           not null, primary key
+#  role            :string           default("owner")
+#  tx_risk_last_1  :integer
+#  tx_risk_last_10 :integer
+#  tx_risk_last_20 :integer
+#  tx_risk_last_5  :integer
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  account_id      :integer          not null
+#  tp_owner_id     :string
+#  user_id         :integer          not null
 #
 # Indexes
 #

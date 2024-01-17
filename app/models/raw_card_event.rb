@@ -32,7 +32,6 @@ class RawCardEvent < ApplicationRecord
   end
 
   def ecommerce?
-    # networkdata.transaction_metadata.payment_channel
     raw_response&.dig(
       'networkdata',
       'transaction_metadata',
@@ -66,6 +65,15 @@ class RawCardEvent < ApplicationRecord
 
   def foreign_merchant?
     (merchant_country&.non_usa? && card_acceptor_country&.non_usa?) == true
+  end
+
+  def fraud_risk_score
+    raw_response&.dig(
+      'networkdata',
+      'fraud',
+      'network',
+      'transaction_risk_score'
+    )
   end
 
   def token_requestor_name

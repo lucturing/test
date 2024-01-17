@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_10_201409) do
+ActiveRecord::Schema[7.0].define(version: 2024_01_17_144759) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -70,6 +70,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_10_201409) do
     t.datetime "updated_at", null: false
     t.string "tp_owner_id"
     t.string "role", default: "owner"
+    t.integer "tx_risk_last_20"
+    t.integer "tx_risk_last_10"
+    t.integer "tx_risk_last_5"
+    t.integer "tx_risk_last_1"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
   end
@@ -2785,6 +2789,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_10_201409) do
     t.boolean "ecommerce", default: false
     t.boolean "pin_present", default: false
     t.boolean "force_skip_fees", default: false, null: false
+    t.integer "fraud_risk_score"
     t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
     t.index ["card_present"], name: "index_traces_on_card_present"
     t.index ["decline"], name: "index_traces_on_decline"
