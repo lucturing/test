@@ -1,5 +1,5 @@
 module Webhooks
-  class April
+  class Astra
     attr_reader :record
 
     def initialize(record:)
