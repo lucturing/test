@@ -17,10 +17,6 @@ module Astra
         @errors = []
       end
 
-      def authorization_url
-        "#{ENV.fetch('ASTRA_OAUTH_URL')}?client_id=#{vault_client.astra_adapter.client_id}&redirect_uri=#{URI.encode_www_form_component(ENV.fetch('ASTRA_REDIRECT_URI'))}&response_type=code&user_intent_id=#{user.astra_user_intent_id}&phone=#{user.phone_number}&phone_read_only=true"
-      end
-
       # Used to initial authorize a user via the OAuth flow with a code
       def authorize
         if user.astra_user_intent_id.blank?

@@ -28,6 +28,10 @@ module Mutations
       instance.errors.map { |err| error_response(err.attribute, err.message) }
     end
 
+    def service_errors(errors)
+      errors.map { |k, v| error_response(k, v) }
+    end
+
     def error_response(attribute, message)
       # This is the GraphQL argument which corresponds to the validation error:
       path = ['attributes', attribute.to_s.camelize(:lower)]

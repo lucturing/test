@@ -214,6 +214,10 @@ class Counterparty < ApplicationRecord
     risk_score == HIGH_RISK_SCORE
   end
 
+  def astra?
+    context == 'astra'
+  end
+
   def tp_data
     return @tp_data if @tp_data
     key = external_keys.active.last

@@ -28,7 +28,7 @@ module Vault
       end
 
       def client_id
-        ENV.fetch('ASTRA_CLIENT_ID')
+        Astra::Utils.client_id
       end
 
       def client_secret

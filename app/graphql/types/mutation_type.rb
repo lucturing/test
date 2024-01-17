@@ -1,4 +1,6 @@
 class Types::MutationType < Types::BaseObject
+  field :add_zeta_accounts_to_astra, mutation: Mutations::AddZetaAccountsToAstra
+  field :authorize_astra, mutation: Mutations::AuthorizeAstra
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :attach_asset, mutation: Mutations::AttachAsset
   field :claim_invitation, mutation: Mutations::ClaimInvitation

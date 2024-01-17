@@ -12,6 +12,18 @@ module Astra
       def balance_webhook_name
         'balance_update'
       end
+
+      def client_id
+        ENV.fetch('ASTRA_CLIENT_ID')
+      end
+
+      def authorization_url(user_intent_id:, phone_number:)
+        "#{ENV.fetch('ASTRA_OAUTH_URL')}?client_id=#{client_id}&redirect_uri=#{URI.encode_www_form_component(ENV.fetch('ASTRA_OAUTH_REDIRECT_URI'))}&response_type=code&user_intent_id=#{user_intent_id}&phone=#{phone_number}&phone_read_only=true"
+      end
+
+      def link_card_url(user_intent_id:)
+        "#{ENV.fetch('ASTRA_LINK_CARD_URL')}?client_id=#{client_id}&redirect_uri=#{ENV.fetch('ASTRA_LINK_CARD_URL')}&user_intent_id=#{user_intent_id}"
+      end
     end
   end
 end

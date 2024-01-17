@@ -57,7 +57,13 @@ module Transfers
           account: obj.account
         )
 
-      @obj.service = meta_deriver.derived_service
+      @obj.service =
+        if to.is_a?(Counterparty) && to.astra?
+          Transfer::ON_DEMAND_SERVICE
+        else
+          meta_deriver.derived_service
+        end
+
       @obj.require_balance_check = meta_deriver.require_balance_check
 
       @obj.ensure_provider_and_limit
