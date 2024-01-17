@@ -12,9 +12,9 @@ module Vault
         end
       end
 
-      OPEN_TIMEOUT = 4
-      GET_READ_TIMEOUT = 12
-      GET_TOTAL_TIMEOUT = 12
+      OPEN_TIMEOUT = 10
+      GET_READ_TIMEOUT = 30 # April be slow
+      GET_TOTAL_TIMEOUT = 30
       POST_READ_TIMEOUT = 20
       POST_TOTAL_TIMEOUT = 30
       APPLICATION_TYPE = 'FILING'
