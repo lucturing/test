@@ -204,7 +204,7 @@ FactoryBot.define do
           1,
           card: card,
           tran: instance,
-          trace_id: tran.external_trace_id
+          trace_id: external_trace_id
         )
       end
       external_trace_id { SecureRandom.hex }
