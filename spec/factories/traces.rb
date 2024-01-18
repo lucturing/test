@@ -12,6 +12,7 @@
 #  fee_processed_at       :datetime
 #  force_skip_fees        :boolean          default(FALSE), not null
 #  foreign_transaction    :boolean          default(FALSE), not null
+#  fraud_risk_score       :integer
 #  out_of_network_atm     :boolean          default(FALSE), not null
 #  pin_present            :boolean          default(FALSE)
 #  source_type            :string
@@ -40,6 +41,7 @@ FactoryBot.define do
       pin_present { false }
       declined { false }
       atm_transaction { false }
+      fraud_risk_score { nil }
     end
     trace_id { SecureRandom.hex }
 
@@ -72,7 +74,8 @@ FactoryBot.define do
             :raw_card_event,
             :foreign_merchant_auth,
             card_event: ce,
-            card_present: evaluator.presented_card
+            card_present: evaluator.presented_card,
+            fraud_risk_score: evaluator.fraud_risk_score
           )
         end
         if evaluator.cleared
@@ -119,7 +122,8 @@ FactoryBot.define do
             :raw_card_event,
             :ecommerce,
             card_event: ce,
-            card_present: evaluator.presented_card
+            card_present: evaluator.presented_card,
+            fraud_risk_score: evaluator.fraud_risk_score
           )
         end
       end
@@ -151,7 +155,8 @@ FactoryBot.define do
             :raw_card_event,
             :domestic_merchant_auth,
             card_event: ce,
-            card_present: evaluator.presented_card
+            card_present: evaluator.presented_card,
+            fraud_risk_score: evaluator.fraud_risk_score
           )
         end
         if evaluator.cleared

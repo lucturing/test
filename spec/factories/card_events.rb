@@ -51,6 +51,8 @@
 #
 FactoryBot.define do
   factory :card_event do
+    transient { fraud_risk_score { nil } }
+
     trace_id { SecureRandom.hex }
     amount_in_cents { rand(1000...100_00) }
     message_type { 'auth-request' }
@@ -108,6 +110,17 @@ FactoryBot.define do
 
     trait :decline do
       status { CardEvent::STATUS_CODES[:denied] }
+    end
+
+    after(:create) do |card_event, evaluator|
+      if evaluator.fraud_risk_score.present?
+        create(
+          :raw_card_event,
+          :fraud_risk_score,
+          card_event: card_event,
+          fraud_risk_score: evaluator.fraud_risk_score
+        )
+      end
     end
   end
 end
