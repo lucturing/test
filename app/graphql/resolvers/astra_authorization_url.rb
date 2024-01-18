@@ -9,10 +9,10 @@ module Resolvers
         Astra::UserIntents::Creator.new(user: current_user).create
       end
 
-      return nil unless current_user.astra_user_intent_id.present?
+      return nil unless current_user.reload.astra_user_intent_id.present?
 
       Astra::Utils.authorization_url(
-        user_intent_id: current_user.reload.astra_user_intent_id
+        user_intent_id: current_user.astra_user_intent_id
       )
     end
   end
