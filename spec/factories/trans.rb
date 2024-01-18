@@ -244,7 +244,7 @@ FactoryBot.define do
           card: card,
           tran: instance,
           message_type: 'original-credit-auth-clear-request',
-          trace_id: tran.external_trace_id
+          trace_id: external_trace_id
         )
       end
 
