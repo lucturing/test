@@ -12,6 +12,7 @@
 #  fee_processed_at       :datetime
 #  force_skip_fees        :boolean          default(FALSE), not null
 #  foreign_transaction    :boolean          default(FALSE), not null
+#  fraud_risk_score       :integer
 #  out_of_network_atm     :boolean          default(FALSE), not null
 #  pin_present            :boolean          default(FALSE)
 #  source_type            :string
@@ -114,7 +115,10 @@ class Trace < ApplicationRecord
         clearance_processed_at || tran&.clearance_processed_at,
       out_of_network_atm: card_events.out_of_network_atm.exists?,
       pin_present: pin_present? || card_events.pin_present.exists?,
-      fee_applies: chargeable?
+      fee_applies: chargeable?,
+      fraud_risk_score:
+        fraud_risk_score ||
+          raw_card_events.map(&:fraud_risk_score).compact.max.presence
     )
   end
 

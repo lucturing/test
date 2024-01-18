@@ -110,6 +110,7 @@ FactoryBot.define do
   end
 
   factory :tran do
+    transient { fraud_risk_score { nil } }
     account { create(:account) }
     tp_id
     occurred_at { Time.current.beginning_of_day }
@@ -165,8 +166,15 @@ FactoryBot.define do
       hold_released_at { nil }
       external_trace_id { SecureRandom.hex }
       card { create(:card, account: account) }
-      after(:create) do |tran|
-        create_list(:card_event, 1, tran: tran, card: tran.card)
+      after(:create) do |tran, evaluator|
+        events =
+          create_list(
+            :card_event,
+            1,
+            tran: tran,
+            card: tran.card,
+            trace_id: tran.external_trace_id
+          )
 
         create_list(
           :tran_event,
@@ -176,6 +184,13 @@ FactoryBot.define do
           trace_id: tran.external_trace_id
         )
 
+        if evaluator.fraud_risk_score.present?
+          create :raw_card_event,
+                 :domestic_merchant_auth,
+                 card_event: events.first,
+                 fraud_risk_score: evaluator.fraud_risk_score
+        end
+
         tran.reload
       end
     end
@@ -183,7 +198,15 @@ FactoryBot.define do
     trait :posted_card do
       card { create(:card, account: account) }
       hold_released_at { Time.current }
-      card_events { create_list(:card_event, 1, card: card, tran: instance) }
+      card_events do
+        create_list(
+          :card_event,
+          1,
+          card: card,
+          tran: instance,
+          trace_id: external_trace_id
+        )
+      end
       external_trace_id { SecureRandom.hex }
       tran_events do
         [
@@ -220,8 +243,22 @@ FactoryBot.define do
           1,
           card: card,
           tran: instance,
-          message_type: 'original-credit-auth-clear-request'
+          message_type: 'original-credit-auth-clear-request',
+          trace_id: external_trace_id
         )
+      end
+
+      after(:create) do |tran, evaluator|
+        if evaluator.fraud_risk_score.present?
+          card_event =
+            tran.card_events.first ||
+              create(:card_event, tran: tran, trace_id: tran.external_trace_id)
+          rce =
+            create :raw_card_event,
+                   :domestic_merchant_auth,
+                   card_event: card_event,
+                   fraud_risk_score: evaluator.fraud_risk_score
+        end
       end
     end
 

@@ -14,7 +14,10 @@
 #
 FactoryBot.define do
   factory :raw_card_event do
-    transient { card_present { false } }
+    transient do
+      card_present { false }
+      fraud_risk_score { nil }
+    end
 
     trait :ecommerce do
       raw_response do
@@ -25,11 +28,24 @@ FactoryBot.define do
               'country' => 'PAK'
             }
           },
-          'networkdata' => {
-            'transaction_metadata' => {
-              'payment_channel' => 'ECOMMERCE'
-            }
-          }
+          'networkdata' =>
+            {
+              'transaction_metadata' => {
+                'payment_channel' => 'ECOMMERCE'
+              }
+            }.merge(
+              if fraud_risk_score.present?
+                {
+                  'fraud' => {
+                    'network' => {
+                      'transaction_risk_score' => fraud_risk_score
+                    }
+                  }
+                }
+              else
+                {}
+              end
+            )
         }
       end
     end
@@ -43,14 +59,27 @@ FactoryBot.define do
               'country' => 'PAK'
             }
           },
-          'networkdata' => {
-            'pos' => {
-              'card_presence' => card_present ? 'present' : nil
-            },
-            'card_acceptor' => {
-              'country_code' => 'PAK'
-            }
-          }
+          'networkdata' =>
+            {
+              'pos' => {
+                'card_presence' => card_present ? 'present' : nil
+              },
+              'card_acceptor' => {
+                'country_code' => 'PAK'
+              }
+            }.merge(
+              if fraud_risk_score.present?
+                {
+                  'fraud' => {
+                    'network' => {
+                      'transaction_risk_score' => fraud_risk_score
+                    }
+                  }
+                }
+              else
+                {}
+              end
+            )
         }
       end
     end
@@ -64,11 +93,20 @@ FactoryBot.define do
               'country' => 'PAK'
             }
           },
-          'networkdata' => {
-            'card_acceptor' => {
-              'country_code' => 'PAK'
-            }
-          }
+          'networkdata' =>
+            { 'card_acceptor' => { 'country_code' => 'PAK' } }.merge(
+              if fraud_risk_score.present?
+                {
+                  'fraud' => {
+                    'network' => {
+                      'transaction_risk_score' => fraud_risk_score
+                    }
+                  }
+                }
+              else
+                {}
+              end
+            )
         }
       end
     end
@@ -82,14 +120,27 @@ FactoryBot.define do
               'country' => 'USA'
             }
           },
-          'networkdata' => {
-            'pos' => {
-              'card_presence' => card_present ? 'present' : nil
-            },
-            'card_acceptor' => {
-              'country_code' => 'USA'
-            }
-          }
+          'networkdata' =>
+            {
+              'pos' => {
+                'card_presence' => card_present ? 'present' : nil
+              },
+              'card_acceptor' => {
+                'country_code' => 'USA'
+              }
+            }.merge(
+              if fraud_risk_score.present?
+                {
+                  'fraud' => {
+                    'network' => {
+                      'transaction_risk_score' => fraud_risk_score
+                    }
+                  }
+                }
+              else
+                {}
+              end
+            )
         }
       end
     end
@@ -103,11 +154,20 @@ FactoryBot.define do
               'country' => 'USA'
             }
           },
-          'networkdata' => {
-            'card_acceptor' => {
-              'country_code' => 'USA'
-            }
-          }
+          'networkdata' =>
+            { 'card_acceptor' => { 'country_code' => 'USA' } }.merge(
+              if fraud_risk_score.present?
+                {
+                  'fraud' => {
+                    'network' => {
+                      'transaction_risk_score' => fraud_risk_score
+                    }
+                  }
+                }
+              else
+                {}
+              end
+            )
         }
       end
     end
