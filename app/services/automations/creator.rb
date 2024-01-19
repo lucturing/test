@@ -87,7 +87,10 @@ module Automations
               )
             end
           elsif !source.is_a?(AutomationDisbursement)
-            automation.update(source: old_automation.source)
+            # allow replacement, but provide fallback when source is not defined
+            unless automation.source.present?
+              automation.update(source: old_automation.source)
+            end
           end
         else
           ErrorLog.create(
