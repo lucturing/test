@@ -44,53 +44,28 @@ module Automations
 
       if errors.empty? && automation.persisted? && replacing_automation?
         if old_automation.present?
+          # Clean up old automation
           Automations::Destroyer.new(
             automation: old_automation,
             editor: creator,
             replacement_automation: automation
           ).process
 
-          if old_automation.source.is_a?(RecurringTransfer)
-            replacer =
-              RecurringTransfers::Replacer.new(
-                recurring_transfer: old_automation.source,
-                data: {
-                  amount_in_cents: automation.amount_in_cents,
-                  frequency: automation.frequency,
-                  day_one: automation.day_one,
-                  day_two: automation.day_two,
-                  creator_id: automation.creator_id
-                },
-                editor: automation.creator,
-                no_notify: true
-              )
-            replacer.process
-            new_source = replacer.replacement_recurring_xfer
-            if new_source&.persisted? && replacer.errors.empty?
-              automation.update(source: new_source)
-            else
-              @errors += replacer.errors
-              ErrorLog.create(
-                message:
-                  'Could not replace Automation recurring transfer source',
-                location: "#{self.class.name}#process",
-                source: automation,
-                data: {
-                  automation_id_to_replace: data.automation_id_to_replace,
-                  account_id: account.id,
-                  new_automation_id: automation.id,
-                  recurring_transfer_id_to_replace: data.source_id,
-                  new_recurring_transfer_id: new_source&.id,
-                  svc_errors: replacer.errors || [],
-                  model_errors: new_source&.errors&.messages || []
-                }
-              )
-            end
-          elsif !source.is_a?(AutomationDisbursement)
-            # allow replacement, but provide fallback when source is not defined
-            unless automation.source.present?
-              automation.update(source: old_automation.source)
-            end
+          # Ensure new automation has either a replacement source
+          # (ex: Recurring Transfer) or the automation's original source
+          # (ex: Recurring Item Stream, Tran).
+          case old_automation.source
+          when RecurringTransfer
+            automation.update(source: replacement_recurring_xfer_source)
+          when RecurringItemStream
+            ris = old_automation.source
+            automation.update(source: ris, recurring_item_stream: ris)
+            ris.promote!(result: automation, promoter: creator)
+          when Tran
+            automation.update(source: old_automation.source)
+          when AutomationDisbursement
+            # Do nothing - Chained automations are handled separately
+            # in AutomationRules::Creator#update_dependent_automations
           end
         else
           ErrorLog.create(
@@ -104,8 +79,9 @@ module Automations
             }
           )
         end
+      else
+        recurring_item_stream&.promote!(result: automation, promoter: creator)
       end
-      recurring_item_stream&.promote!(result: automation, promoter: creator)
 
       automation.persisted?
     end
@@ -209,6 +185,8 @@ module Automations
         @recurring_item_stream = old_automation.recurring_item_stream
       end
 
+      # TODO: Re-evaluate this logic now that we don't require
+      # recurring_item_stream_id for automations
       return @recurring_item_stream if @recurring_item_stream
 
       @recurring_item_stream =
@@ -228,6 +206,54 @@ module Automations
             "#{account.id}-#{data.name.parameterize}-manual-#{Time.current.to_i}"
         )
       @recurring_item_stream
+    end
+
+    def replacement_recurring_xfer_source
+      unless replacing_automation? &&
+               old_automation.source.is_a?(RecurringTransfer)
+        return
+      end
+
+      if @replacement_recurring_xfer_source
+        return @replacement_recurring_xfer_source
+      end
+
+      # Old automation's recurring transfer sources need to be destroyed
+      # and replaced with one that matches new automation's schedule
+      replacer =
+        RecurringTransfers::Replacer.new(
+          recurring_transfer: old_automation.source,
+          data: {
+            amount_in_cents: automation.amount_in_cents,
+            frequency: automation.frequency,
+            day_one: automation.day_one,
+            day_two: automation.day_two,
+            creator_id: automation.creator_id
+          },
+          editor: old_automation.source.creator,
+          no_notify: true
+        )
+      replacer.process
+      new_source = replacer.replacement_recurring_xfer
+      if new_source&.persisted? && replacer.errors.empty?
+        @replacement_recurring_xfer_source = new_source
+      else
+        @errors += replacer.errors
+        ErrorLog.create(
+          message: 'Could not replace Automation recurring transfer source',
+          location: "#{self.class.name}#process",
+          source: automation,
+          data: {
+            automation_id_to_replace: data.automation_id_to_replace,
+            account_id: account.id,
+            new_automation_id: automation.id,
+            recurring_transfer_id_to_replace: data.source_id,
+            new_recurring_transfer_id: new_source&.id,
+            svc_errors: replacer.errors || [],
+            model_errors: new_source&.errors&.messages || []
+          }
+        )
+      end
     end
   end
 end
