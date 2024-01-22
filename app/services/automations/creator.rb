@@ -18,6 +18,16 @@ module Automations
         }
       end
 
+      if replacing_automation? && old_automation.source.is_a?(RecurringTransfer)
+        if old_automation.source.creator != creator
+          @errors << {
+            field: 'amount_in_cents',
+            error:
+              "Only #{old_automation.source.creator&.first_name || 'your partner'} can edit this automation."
+          }
+        end
+      end
+
       validate_schedule
       if !replacing_automation? && recurring_item_stream&.promoted?
         promoter = recurring_item_stream.result&.creator
@@ -230,7 +240,7 @@ module Automations
             day_two: automation.day_two,
             creator_id: automation.creator_id
           },
-          editor: old_automation.source.creator,
+          editor: automation.creator,
           no_notify: true
         )
       replacer.process
