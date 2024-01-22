@@ -21,7 +21,7 @@ module Transactions
           return false
         end
 
-        Fraud::SubmitTransferJob.perform_later(transfer_id: transfer.id)
+        # Fraud::SubmitTransferJob.perform_later(transfer_id: transfer.id)
         was_interest = tx.interest
 
         tx.update(

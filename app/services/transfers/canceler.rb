@@ -54,10 +54,10 @@ module Transfers
     end
 
     def alert_fraud_integration
-      Fraud::SubmitTransferJob.perform_later(
-        transfer_id: transfer.id,
-        canceled: true
-      )
+      # Fraud::SubmitTransferJob.perform_later(
+      #   transfer_id: transfer.id,
+      #   canceled: true
+      # )
     end
 
     def base_cancel_args
