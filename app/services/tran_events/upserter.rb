@@ -186,6 +186,8 @@ module TranEvents
 
     def update_tran_event
       # Record the data against the initialized TranEvent object
+      # TP doesnt put the ach id in for all of the ach events in the new ledgering approach. Its hidden in the trace id
+
       begin
         tran_event.update(
           account: account,
@@ -199,7 +201,8 @@ module TranEvents
           external_type: data.type,
           fingerprint: data.fingerprint,
           summary: data.summary,
-          ach_id: data.ach_id,
+          ach_id:
+            data.trace_id.starts_with?('ach_') ? data.trace_id : data.ach_id,
           billpay_payment_id: data.billpay_payment_id,
           book_id: data.book_id,
           check_id: data.check_id,

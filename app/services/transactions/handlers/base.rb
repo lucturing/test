@@ -12,7 +12,10 @@ module Transactions
       def matched_transfer
         @matched_transfer ||=
           if data.ach_id
-            Transfer.find_by(tp_id: data.ach_id)
+            Transfer.find_by(
+              tp_id:
+                data.trace_id.starts_with?('ach_') ? data.trace_id : data.ach_id
+            )
           elsif data.book_id
             Transfer.find_by(tp_id: data.book_id)
           elsif data.wire_id
