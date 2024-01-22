@@ -139,9 +139,9 @@ module TranEvents
       end
 
       # check for updates to the ACH id
-      up = Transactions::Handlers::Updater.new(tx: tx, data: data)
+      upd = Transactions::Handlers::Updater.new(tx: tx, data: data)
 
-      new_transfer_match = tx.transfer_id.nil? && up.matched_transfer.present?
+      new_transfer_match = tx.transfer_id.nil? && upd.matched_transfer.present?
 
       if new_transfer_match
         tx.transfer_id = up.matched_transfer.id
