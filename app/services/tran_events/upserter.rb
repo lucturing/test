@@ -144,7 +144,7 @@ module TranEvents
       new_transfer_match = tx.transfer_id.nil? && upd.matched_transfer.present?
 
       if new_transfer_match
-        tx.transfer_id = up.matched_transfer.id
+        tx.transfer_id = upd.matched_transfer.id
         tx.tp_ach_id = tran_event.ach_id
       end
 
