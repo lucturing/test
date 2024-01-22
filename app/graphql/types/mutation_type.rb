@@ -152,6 +152,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::SubmitAccountApplication
   field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
+  field :sync_astra_counterparties, mutation: Mutations::SyncAstraCounterparties
   field :track_referral, mutation: Mutations::Referrals::TrackReferral
   field :trigger_april_exit, mutation: Mutations::TriggerAprilExit
   field :unarchive_goal, mutation: Mutations::UnarchiveGoal
