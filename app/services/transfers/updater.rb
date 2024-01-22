@@ -106,8 +106,10 @@ module Transfers
         .each do |automation_instance|
           automation_instance&.mark_errored(
             error_message:
-              transfer.returned_error_object&.message ||
-                Transfers::TransfersErrors::CANCELED_MESSAGE
+              (
+                transfer.returned_error_object&.message ||
+                  Transfers::TransfersErrors::CANCELED_MESSAGE
+              ).sub('transfer', 'automation')
           )
         end
     end

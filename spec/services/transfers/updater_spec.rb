@@ -344,7 +344,7 @@ RSpec.describe Transfers::Updater do
             status: 'errored',
             processed_at: nil,
             error_message:
-              'Your transfer was returned because your linked account is closed. Select a different account and try again.'
+              'Your automation was returned because your linked account is closed. Select a different account and try again.'
           )
         end
       end
