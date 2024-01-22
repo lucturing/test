@@ -2,7 +2,7 @@ module Mutations
   class SyncAstraCounterparties < BaseMutation
     description 'Sync Astra card data for funding'
 
-    field :astra_counterparties, String, null: true
+    field :astra_counterparties, Types::CounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve
