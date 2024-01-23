@@ -99,19 +99,24 @@ module Transfers
     def handle_linked_automation_instances
       return if transfer.recurring_transfer.blank?
 
+      # If we've already marked the nearest automation instance
+      # as errored, don't do anything.
+      return if transfer.spawned_automation_instances.first&.errored?
+
+      # Find the nearest automation instance for this transfer's recurring
+      # transfer that has not been processed and mark it as errored.
       transfer
         .spawned_automation_instances
         .pending
         .unprocessed
-        .each do |automation_instance|
-          automation_instance&.mark_errored(
-            error_message:
-              (
-                transfer.returned_error_object&.message ||
-                  Transfers::TransfersErrors::CANCELED_MESSAGE
-              ).sub('transfer', 'automation')
-          )
-        end
+        .first
+        &.mark_errored(
+        error_message:
+          (
+            transfer.returned_error_object&.message ||
+              Transfers::TransfersErrors::CANCELED_MESSAGE
+          ).sub('transfer', 'automation')
+      )
     end
 
     def respond_to_bad_statuses

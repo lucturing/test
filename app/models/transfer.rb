@@ -260,6 +260,9 @@ class Transfer < ApplicationRecord
     ::AutomationInstance
       .joins(:automation)
       .where(
+        automation: {
+          source: recurring_transfer
+        },
         process_on:
           (
             process_on.to_date -
@@ -267,14 +270,12 @@ class Transfer < ApplicationRecord
           )..(
             process_on.to_date +
               AutomationInstances::ProcessingQualifier::BUFFER_DAYS
-          ),
-        automation: {
-          source: recurring_transfer
-        }
+          )
       )
       .order(
         Arel.sql(
           ::AutomationInstance.sanitize_sql_array(
+            # Order by the closest process_on date from either side of the transfer
             ['abs(? - automation_instances.process_on) ASC, id ASC', process_on]
           )
         )
