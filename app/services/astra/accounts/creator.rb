@@ -6,6 +6,7 @@ module Astra
       def initialize(user:, account:)
         @user = user
         @account = account
+        @errors = []
       end
 
       def process

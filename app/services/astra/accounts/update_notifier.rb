@@ -1,10 +1,11 @@
 module Astra
   module Accounts
     class UpdateNotifier
-      attr_reader :account
+      attr_reader :account, :errors
 
       def initialize(account:)
         @account = account
+        @errors = []
       end
 
       def process
