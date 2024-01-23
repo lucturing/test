@@ -53,8 +53,8 @@ module Transfers
     end
 
     def is_astra?
-      (to.is_a?(Counterparty) && to.zetaContext == Transfer::ASTRA_KEY) ||
-        (from.is_a?(Counterparty) && from.zetaContext == Transfer::ASTRA_KEY)
+      (to.is_a?(Counterparty) && to.context == Transfer::ASTRA_KEY) ||
+        (from.is_a?(Counterparty) && from.context == Transfer::ASTRA_KEY)
     end
 
     # wires ONLY go from our account out to the wire network, not inbound
