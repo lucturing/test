@@ -41,7 +41,7 @@ module Astra
 
       def account_astra_id
         @account_astra_id ||=
-          AccountOwnership.where(account: transfer.account, user: user)
+          AccountOwnership.find_by(account: transfer.account, user: user)
             &.astra_id
       end
 
@@ -69,12 +69,12 @@ module Astra
             amount: usable_amount,
             transfer: {
               type: transfer_type,
-              processor: '',
-              id: transfer.id,
+              processor: 'zeta',
+              id: "zeta_#{transfer.id}",
               addenda: transfer_type == 'ach_debit' ? 'ACH Debit' : 'ACH Credit'
             },
             source: {
-              id: transfer.account.astra_id_for(user: user) # the account astra ID
+              id: account_astra_id
             },
             destination: {
               id: transfer.to.astra_id,
