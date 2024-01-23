@@ -2,10 +2,23 @@ module Accounts
   class TransferVelocityDeducer
     attr_reader :account, :load_dates, :obj_to_exclude
 
+    KEYS = %i[
+      check_issue
+      ach_credit
+      ach_debit
+      wire
+      astra_ach_credit
+      astra_ach_debit
+    ]
+
     def initialize(account:, obj_to_exclude: nil)
       @account = account
       @obj_to_exclude = obj_to_exclude
-      @load_dates = { check_issue: {}, ach_credit: {}, ach_debit: {}, wire: {} }
+      @load_dates =
+        KEYS.inject({}) do |result, element|
+          result[element] = {}
+          result
+        end
     end
 
     # Dont include instances of a recurring as that will be included in the recurring calculations.
@@ -25,14 +38,7 @@ module Accounts
     end
 
     def recurring_transfers(type:)
-      base =
-        if type.to_s == 'ach_debit'
-          RecurringTransfer.where(from_type: 'Counterparty', account: account)
-        elsif type.to_s == 'ach_credit'
-          RecurringTransfer.where(to_type: 'Counterparty', account: account)
-        else
-          RecurringTransfer.none
-        end.active
+      base = RecurringTransfer.where(limit_type: type, account: account).active
 
       if obj_to_exclude && obj_to_exclude.is_a?(RecurringTransfer)
         base.where.not(id: obj_to_exclude.id)
@@ -43,9 +49,7 @@ module Accounts
 
     def schedule(range_end: 1.year.from_now)
       @schedule ||=
-        %i[check_issue ach_credit ach_debit wire].each_with_object(
-          load_dates
-        ) do |segment, memo|
+        KEYS.each_with_object(load_dates) do |segment, memo|
           transfers(type: segment).map do |xfer|
             date = xfer.process_on
             next unless date.present?
