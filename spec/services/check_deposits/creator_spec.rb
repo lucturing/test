@@ -86,7 +86,12 @@ RSpec.describe CheckDeposits::Creator do
     it 'sets the expected values if the uploaders are successful' do
       expect(creator).to receive(:treasury_front_upload)
         .at_least(1)
-        .times.and_return OpenStruct.new(data: { 'id' => '123' })
+        .times.and_return OpenStruct.new(
+                    'success?' => true,
+                    :data => {
+                      'id' => '123'
+                    }
+                  )
       creator.handle_front_image
       expect(creator.errors).to eq []
       expect(creator.obj.front_image_file_name).to eq 'check_front.jpg'
@@ -98,7 +103,26 @@ RSpec.describe CheckDeposits::Creator do
     it 'returns errors for an unsuccessful tp file upload' do
       expect(creator).to receive(:treasury_back_upload)
         .at_least(1)
-        .times.and_return OpenStruct.new(data: { 'id' => nil })
+        .times.and_return OpenStruct.new(
+                    'success?' => true,
+                    :data => {
+                      'id' => nil
+                    }
+                  )
+      creator.handle_back_image
+      expect(creator.errors).to eq [
+           { back_image: 'encountered an error while uploading for submission' }
+         ]
+    end
+
+    it 'returns errors for an unsuccessful tp file request' do
+      expect(creator).to receive(:treasury_back_upload)
+        .at_least(1)
+        .times.and_return OpenStruct.new(
+                    'success?' => false,
+                    :data =>
+                      "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n</body>\r\n</html>\r\n"
+                  )
       creator.handle_back_image
       expect(creator.errors).to eq [
            { back_image: 'encountered an error while uploading for submission' }
@@ -108,7 +132,12 @@ RSpec.describe CheckDeposits::Creator do
     it 'sets the expected values if the uploaders are successful' do
       expect(creator).to receive(:treasury_back_upload)
         .at_least(1)
-        .times.and_return OpenStruct.new(data: { 'id' => '123' })
+        .times.and_return OpenStruct.new(
+                    'success?' => true,
+                    :data => {
+                      'id' => '123'
+                    }
+                  )
       creator.handle_back_image
       expect(creator.errors).to eq []
       expect(creator.obj.back_image_file_name).to eq 'check_back.jpg'

@@ -12,6 +12,7 @@
 #  fee_processed_at       :datetime
 #  force_skip_fees        :boolean          default(FALSE), not null
 #  foreign_transaction    :boolean          default(FALSE), not null
+#  fraud_risk_score       :integer
 #  out_of_network_atm     :boolean          default(FALSE), not null
 #  pin_present            :boolean          default(FALSE)
 #  source_type            :string
@@ -49,7 +50,27 @@ RSpec.describe Trace, type: :model do
           ecommerce: false,
           fee_applies: false,
           foreign_transaction: true,
-          out_of_network_atm: false
+          out_of_network_atm: false,
+          pin_present: false,
+          fraud_risk_score: nil
+        )
+      end
+    end
+
+    context 'with a card event that has a fraud risk score' do
+      let(:trace) { create(:trace, :with_domestic_tx, fraud_risk_score: 77) }
+      it 'should store the correct data' do
+        trace.update_from_sources
+        expect(trace).to have_attributes(
+          atm_transaction: false,
+          card_present: false,
+          clearance_processed_at: nil,
+          decline: false,
+          ecommerce: false,
+          fee_applies: false,
+          foreign_transaction: false,
+          out_of_network_atm: false,
+          fraud_risk_score: 77
         )
       end
     end
@@ -66,7 +87,8 @@ RSpec.describe Trace, type: :model do
           ecommerce: true,
           fee_applies: false,
           foreign_transaction: false,
-          out_of_network_atm: false
+          out_of_network_atm: false,
+          fraud_risk_score: nil
         )
       end
     end
@@ -84,7 +106,8 @@ RSpec.describe Trace, type: :model do
           ecommerce: false,
           fee_applies: false,
           foreign_transaction: false,
-          out_of_network_atm: false
+          out_of_network_atm: false,
+          fraud_risk_score: nil
         )
       end
     end
@@ -101,7 +124,8 @@ RSpec.describe Trace, type: :model do
           decline: true,
           ecommerce: false,
           fee_applies: false,
-          foreign_transaction: false
+          foreign_transaction: false,
+          fraud_risk_score: nil
         )
       end
     end
@@ -119,7 +143,8 @@ RSpec.describe Trace, type: :model do
           ecommerce: false,
           fee_applies: false,
           foreign_transaction: false,
-          out_of_network_atm: true
+          out_of_network_atm: true,
+          fraud_risk_score: nil
         )
       end
     end
@@ -136,7 +161,8 @@ RSpec.describe Trace, type: :model do
           decline: false,
           fee_applies: false,
           foreign_transaction: false,
-          pin_present: true
+          pin_present: true,
+          fraud_risk_score: nil
         )
       end
     end

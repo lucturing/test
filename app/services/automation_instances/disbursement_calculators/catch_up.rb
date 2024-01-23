@@ -11,7 +11,9 @@ module AutomationInstances
       end
 
       def amount_in_cents
-        return 0 if lunchlady_runs_before_target_date?
+        if predicted_balance_at_next_due_date >= outstanding_bill_payment_amount
+          return 0
+        end
 
         (outstanding_bill_payment_amount - predicted_balance_at_next_due_date)
           .clamp(0, Float::INFINITY)
@@ -31,6 +33,13 @@ module AutomationInstances
           .bill_payments
           .outstanding
           .where('due_date <= ?', target_date)
+          .where(
+            if first_lunchlady_run_date
+              ['due_date <= ?', first_lunchlady_run_date]
+            else
+              []
+            end
+          )
           .sum(:amount_in_cents)
       end
 
@@ -65,6 +74,20 @@ module AutomationInstances
                     .amount_in_cents
             end
             .sum
+      end
+
+      def first_lunchlady_run_date
+        @first_lunchlady_run_date ||=
+          incoming_automations
+            .lunchlady
+            .map do |automation|
+              automation
+                .derived_schedule_dates
+                .select { |date| date < target_date }
+                .min
+            end
+            .compact
+            .min
       end
 
       def lunchlady_runs_before_target_date?
