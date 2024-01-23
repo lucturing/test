@@ -1,7 +1,7 @@
 module Limits
   module Velocities
     # ACH debit is when we are debiting the 'to' party - money is coming into Zeta
-    class AstraAchDebit < Base
+    class AstraAchCredit < Base
       def validate_amount(amount_in_cents:, process_on:)
         internal_validate_amount(
           amount_in_cents: amount_in_cents,
