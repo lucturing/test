@@ -24,6 +24,8 @@ module Transfers
         Transfer::ACH_KEY
       elsif crossbank_ach?
         Transfer::ZETA_ACH_KEY
+      elsif is_astra?
+        Transfer::ASTRA_KEY
       elsif same_bank_book? || zeta_external_book?
         Transfer::BOOK_KEY
       elsif internal_book?
@@ -48,6 +50,11 @@ module Transfers
 
     def is_check?
       to.is_a?(Counterparty) && to.check?
+    end
+
+    def is_astra?
+      (to.is_a?(Counterparty) && to.zetaContext == Transfer::ASTRA_KEY) ||
+        (from.is_a?(Counterparty) && from.zetaContext == Transfer::ASTRA_KEY)
     end
 
     # wires ONLY go from our account out to the wire network, not inbound
