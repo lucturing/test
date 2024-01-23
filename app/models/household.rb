@@ -45,7 +45,7 @@ class Household < ApplicationRecord
 
   # @anna to do - make sure this is all the teams the provided user can access in this household.
   def usable_teams(user:)
-    teams.join(:team_memberships).where(team_memberships: { user_id: user.id })
+    teams.joins(:team_memberships).where(team_memberships: { user_id: user.id })
   end
 
   # @anna to do - this should provide limited data to the gql type for the teams tehy can see information about.
