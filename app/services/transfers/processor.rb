@@ -84,6 +84,8 @@ module Transfers
           Transfers::Handlers::Check
         elsif transfer.wire?
           Transfers::Handlers::Wire
+        elsif transfer.astra?
+          Transfers::Handlers::Astra
         elsif [from.class, to.class].include?(Counterparty)
           Transfers::Handlers::Ach
         else

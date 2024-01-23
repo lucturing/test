@@ -1,6 +1,12 @@
 module Astra
   class Utils
+    ACTIVE_CARD_STATUS = 'approved'
+
     class << self
+      def tp_counterparty_id
+        ENV['ASTRA_TP_COUNTERPARTY_ID']
+      end
+
       def api_client
         ApiClient.astra
       end
