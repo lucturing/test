@@ -1,7 +1,12 @@
 module Astra
   module Routines
     class Creator < Base
-      attr_reader :transfer, :user, :card_data, :counterparty, :errors, :response
+      attr_reader :transfer,
+                  :user,
+                  :card_data,
+                  :counterparty,
+                  :errors,
+                  :response
 
       def initialize(transfer:)
         @transfer = transfer
@@ -47,7 +52,7 @@ module Astra
             destination: {
               id: transfer.to.astra_id,
               user_id: transfer.creator.astra_id
-            }
+            },
             debit_fee_percent: 0.00
           }
       end
