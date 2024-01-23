@@ -69,6 +69,7 @@ module Astra
           astra_refresh_token_expires_at:
             Time.current + REFRESH_EXPIRY_DAYS.days
         )
+        Updater.new(user: user).process
       end
 
       def authorize_response

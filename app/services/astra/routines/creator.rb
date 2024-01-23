@@ -16,6 +16,14 @@ module Astra
 
       def process
         ensure_authorization
+        unless account_astra_id
+          Astra::Accounts::Creator.new(user: user, account: transfer.account)
+            .process
+        end
+      end
+
+      def account_astra_id
+        transfer.account.astra_id_for(user: user)
       end
 
       def response
@@ -47,11 +55,11 @@ module Astra
               addenda: transfer_type == 'ach_debit' ? 'ACH Debit' : 'ACH Credit'
             },
             source: {
-              id: transfer.account.astra_id_for(user: transfer.creator) # the account astra ID
+              id: transfer.account.astra_id_for(user: user) # the account astra ID
             },
             destination: {
               id: transfer.to.astra_id,
-              user_id: transfer.creator.astra_id
+              user_id: user.astra_id
             },
             debit_fee_percent: 0.00
           }
