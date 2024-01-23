@@ -20,10 +20,29 @@ module Astra
           Astra::Accounts::Creator.new(user: user, account: transfer.account)
             .process
         end
+
+        validate
+        return false if errors.any?
+        response
+        # need more here to handle the response
+      end
+
+      def validate
+        unless account_astra_id
+          @errors << { account: 'Has not been registered with Astra' }
+          return false
+        end
+
+        unless user.astra_id
+          @errors << { user: 'User does not have an Astra id' }
+          return false
+        end
       end
 
       def account_astra_id
-        transfer.account.astra_id_for(user: user)
+        @account_astra_id ||=
+          AccountOwnership.where(account: transfer.account, user: user)
+            &.astra_id
       end
 
       def response
