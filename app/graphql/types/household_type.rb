@@ -15,6 +15,10 @@ module Types
     def usable_teams
       @object.usable_teams(user: current_user)
     end
+    field :members,
+          [Types::UserType],
+          null: true,
+          description: 'All members of the household with limited data'
     field :managers,
           [Types::UserType],
           null: true,
