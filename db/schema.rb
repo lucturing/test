@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_23_173724) do
+ActiveRecord::Schema[7.0].define(version: 2024_01_23_174600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -605,6 +605,12 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_23_173724) do
     t.integer "standard_week_astra_ach_credit_limit", default: 100000, null: false
     t.integer "standard_month_astra_ach_credit_limit", default: 100000, null: false
     t.boolean "astra", default: false, null: false
+    t.integer "min_day_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "min_week_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "min_month_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "standard_day_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "standard_week_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "standard_month_astra_ach_debit_limit", default: 100000, null: false
     t.index ["active"], name: "index_banks_on_active"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end

@@ -16,6 +16,7 @@
 #  min_day_ach_credit_limit                   :integer
 #  min_day_ach_debit_limit                    :integer
 #  min_day_astra_ach_credit_limit             :integer          default(100000), not null
+#  min_day_astra_ach_debit_limit              :integer          default(100000), not null
 #  min_day_automation_ach_credit_limit        :integer
 #  min_day_check_issue_limit                  :integer
 #  min_day_mrdc_limit                         :integer
@@ -26,6 +27,7 @@
 #  min_month_ach_credit_limit                 :integer
 #  min_month_ach_debit_limit                  :integer
 #  min_month_astra_ach_credit_limit           :integer          default(100000), not null
+#  min_month_astra_ach_debit_limit            :integer          default(100000), not null
 #  min_month_automation_ach_credit_limit      :integer
 #  min_month_check_issue_limit                :integer
 #  min_month_mrdc_limit                       :integer
@@ -34,6 +36,7 @@
 #  min_week_ach_credit_limit                  :integer
 #  min_week_ach_debit_limit                   :integer
 #  min_week_astra_ach_credit_limit            :integer          default(100000), not null
+#  min_week_astra_ach_debit_limit             :integer          default(100000), not null
 #  min_week_automation_ach_credit_limit       :integer
 #  min_week_check_issue_limit                 :integer
 #  min_week_mrdc_limit                        :integer
@@ -46,6 +49,7 @@
 #  standard_day_ach_credit_limit              :integer
 #  standard_day_ach_debit_limit               :integer
 #  standard_day_astra_ach_credit_limit        :integer          default(100000), not null
+#  standard_day_astra_ach_debit_limit         :integer          default(100000), not null
 #  standard_day_automation_ach_credit_limit   :integer
 #  standard_day_check_issue_limit             :integer
 #  standard_day_mrdc_limit                    :integer
@@ -56,6 +60,7 @@
 #  standard_month_ach_credit_limit            :integer
 #  standard_month_ach_debit_limit             :integer
 #  standard_month_astra_ach_credit_limit      :integer          default(100000), not null
+#  standard_month_astra_ach_debit_limit       :integer          default(100000), not null
 #  standard_month_automation_ach_credit_limit :integer
 #  standard_month_check_issue_limit           :integer
 #  standard_month_mrdc_limit                  :integer
@@ -64,6 +69,7 @@
 #  standard_week_ach_credit_limit             :integer
 #  standard_week_ach_debit_limit              :integer
 #  standard_week_astra_ach_credit_limit       :integer          default(100000), not null
+#  standard_week_astra_ach_debit_limit        :integer          default(100000), not null
 #  standard_week_automation_ach_credit_limit  :integer
 #  standard_week_check_issue_limit            :integer
 #  standard_week_mrdc_limit                   :integer
