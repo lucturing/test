@@ -109,6 +109,11 @@ module Vault
       @astra_cards_api ||= Interfaces::Astra::Cards.new(client: astra_adapter)
     end
 
+    def astra_routines_api
+      @astra_routines_api ||=
+        Interfaces::Astra::Routines.new(client: astra_adapter)
+    end
+
     def astra_transfers_api
       @astra_transfers_api ||=
         Interfaces::Astra::Transfers.new(client: astra_adapter)

@@ -17,7 +17,7 @@ module Vault
           )
         end
 
-        def create_account_to_card(access_token:, data:)
+        def create_account_to_card(access_token:, data:, idempotency_key: nil)
           client.post(
             resource: "#{RESOURCE}/account-to-card",
             user_header_token: access_token,
