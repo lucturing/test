@@ -61,6 +61,10 @@ module Limits
         Velocities::AchCredit
       when LimitRestriction::ACH_DEBIT_KEY
         Velocities::AchDebit
+      when LimitRestriction::ASTRA_ACH_CREDIT_KEY
+        Velocities::AstraAchCredit
+      when LimitRestriction::ASTRA_ACH_DEBIT_KEY
+        Velocities::AstraAchDebit
       when LimitRestriction::CHECK_ISSUE_KEY
         Velocities::CheckIssue
       when LimitRestriction::AUTOMATION_ACH_CREDIT_KEY
@@ -160,6 +164,34 @@ module Limits
       end
     end
 
+    def validate_astra_ach_credit
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
+      if issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your outgoing transfer limit for #{nice_date}."
+        }
+      end
+    end
+
+    def validate_astra_ach_debit
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
+      if issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your incoming transfer limit for #{nice_date}."
+        }
+      end
+    end
+
     def validate_automation_ach_credit
       issues =
         velocity_obj.validate_amount(
@@ -222,6 +254,8 @@ module Limits
         'check'
       when Transfer::ACH_KEY
         'ACH transfer'
+      when Transfer::ASTRA_KEY
+        'Astra transfer'
       when Transfer::WIRE_KEY
         'wire transfer'
       else

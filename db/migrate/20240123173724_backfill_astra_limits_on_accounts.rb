@@ -4,12 +4,12 @@ class BackfillAstraLimitsOnAccounts < ActiveRecord::Migration[7.0]
       Limits::BackfillLimitJob.perform_later(
         obj_id: account_id,
         obj_class: Account.name,
-        limit_type: LimitRestriction::ASTRA_CREDIT_KEY
+        limit_type: LimitRestriction::ASTRA_ACH_CREDIT_KEY
       )
       Limits::BackfillLimitJob.perform_later(
         obj_id: account_id,
         obj_class: Account.name,
-        limit_type: LimitRestriction::ASTRA_DEBIT_KEY
+        limit_type: LimitRestriction::ASTRA_ACH_DEBIT_KEY
       )
 
     end

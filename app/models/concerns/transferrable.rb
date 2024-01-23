@@ -150,6 +150,11 @@ module Transferrable
       provider == ZETA_ACH_KEY
     end
 
+    def astra?
+      ensure_provider_and_limit unless provider
+      provider == ASTRA_KEY
+    end
+
     def wire?
       ensure_provider_and_limit unless provider
       provider == WIRE_KEY

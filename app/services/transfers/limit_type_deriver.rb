@@ -31,9 +31,9 @@ module Transfers
         end
       elsif provider == Transfer::ASTRA_KEY
         if transfer.to_type == 'Counterparty'
-          LimitRestriction::ASTRA_CREDIT_KEY
+          LimitRestriction::ASTRA_ACH_CREDIT_KEY
         elsif transfer.from_type == 'Counterparty'
-          LimitRestriction::ASTRA_DEBIT_KEY
+          LimitRestriction::ASTRA_ACH_DEBIT_KEY
         else
           'unknown'
         end

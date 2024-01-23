@@ -71,12 +71,19 @@ module Transfers
       if @obj.zeta_ach?
         @obj.bypass_ach_limit = true
         @obj.service = Transfer::SAMEDAY_SERVICE
-      elsif @obj.wire?
-        @obj.service = Transfer::ON_DEMAND_SERVICE
-      elsif @obj.check?
+      end
+
+      @obj.service = Transfer::ON_DEMAND_SERVICE if @obj.wire?
+
+      if @obj.check?
         @obj.service = Transfer::SAMEDAY_SERVICE
         @obj.memo = user.name.first(Transfer::MEMO_LIMIT) unless @obj.memo
         @obj.notes = @obj.notes&.first(Transfer::NOTES_LIMIT)
+      end
+
+      if @obj.astra?
+        # insert account feature checking here.
+        # insert user feature checking here.
       end
 
       adjust_process_on
