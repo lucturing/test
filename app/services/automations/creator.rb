@@ -52,45 +52,47 @@ module Automations
           end
       end
 
-      if errors.empty? && automation.persisted? && replacing_automation?
-        if old_automation.present?
-          # Clean up old automation
-          Automations::Destroyer.new(
-            automation: old_automation,
-            editor: creator,
-            replacement_automation: automation
-          ).process
-
-          # Ensure new automation has either a replacement source
-          # (ex: Recurring Transfer) or the automation's original source
-          # (ex: Recurring Item Stream, Tran).
-          case old_automation.source
-          when RecurringTransfer
-            automation.update(source: replacement_recurring_xfer_source)
-          when RecurringItemStream
-            ris = old_automation.source
-            automation.update(source: ris, recurring_item_stream: ris)
-            ris.promote!(result: automation, promoter: creator)
-          when Tran
-            automation.update(source: old_automation.source)
-          when AutomationDisbursement
-            # Do nothing - Chained automations are handled separately
-            # in AutomationRules::Creator#update_dependent_automations
-          end
+      if errors.empty? && automation.persisted?
+        if !replacing_automation?
+          recurring_item_stream&.promote!(result: automation, promoter: creator)
         else
-          ErrorLog.create(
-            message: 'Could not find automation to replace',
-            location: "#{self.class.name}#process",
-            source: account,
-            data: {
-              automation_id_to_replace: data.automation_id_to_replace,
-              account_id: account.id,
-              new_automation_id: automation.id
-            }
-          )
+          if old_automation.blank?
+            ErrorLog.create(
+              message: 'Could not find automation to replace',
+              location: "#{self.class.name}#process",
+              source: account,
+              data: {
+                automation_id_to_replace: data.automation_id_to_replace,
+                account_id: account.id,
+                new_automation_id: automation.id
+              }
+            )
+          else
+            # Clean up old automation
+            Automations::Destroyer.new(
+              automation: old_automation,
+              editor: creator,
+              replacement_automation: automation
+            ).process
+
+            # Ensure new automation has either a replacement source
+            # (ex: Recurring Transfer) or the automation's original source
+            # (ex: Recurring Item Stream, Tran).
+            case old_automation.source
+            when RecurringTransfer
+              automation.update(source: replacement_recurring_xfer_source)
+            when RecurringItemStream
+              ris = old_automation.source
+              automation.update(source: ris, recurring_item_stream: ris)
+              ris.promote!(result: automation, promoter: creator)
+            when Tran
+              automation.update(source: old_automation.source)
+            when AutomationDisbursement
+              # Do nothing - Chained automations are handled separately
+              # in AutomationRules::Creator#update_dependent_automations
+            end
+          end
         end
-      else
-        recurring_item_stream&.promote!(result: automation, promoter: creator)
       end
 
       automation.persisted?
