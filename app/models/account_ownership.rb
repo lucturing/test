@@ -11,6 +11,7 @@
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  account_id      :integer          not null
+#  astra_id        :string
 #  tp_owner_id     :string
 #  user_id         :integer          not null
 #
