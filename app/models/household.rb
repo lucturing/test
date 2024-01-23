@@ -52,6 +52,7 @@ class Household < ApplicationRecord
   def all_teams
     teams.map do |t|
       OpenStruct.new(
+        id: t.id,
         avatar: t.avatar,
         is_vip: t.accounts.vip.exists?,
         name: t.name,
