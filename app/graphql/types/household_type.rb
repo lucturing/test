@@ -3,9 +3,8 @@ module Types
     field :id, ID, null: true
     field :subscriptions, [Types::BillingSubscriptionType], null: true
     field :teams,
-          [Types::TeamType],
+          [Types::HouseholdTeamType],
           null: true,
-          method: :all_teams,
           description: 'All teams in the household with limited data'
     field :usable_teams,
           [Types::TeamType],
@@ -16,14 +15,17 @@ module Types
       @object.usable_teams(user: current_user)
     end
     field :members,
-          [Types::UserType],
+          [Types::HouseholdMemberType],
           null: true,
           description: 'All members of the household with limited data'
+    def members
+      context[:household_id] = object.id
+      object.members
+    end
     field :managers,
-          [Types::UserType],
+          [Types::HouseholdMemberType],
           null: true,
           description: 'Household managers, exposing limited data.'
-
     field :eligible_subscription_plans,
           [Types::SubscriptionPlanType],
           null: true,

@@ -40,32 +40,13 @@ class Household < ApplicationRecord
 
   # @anna to do - should expose limited data.
   def managers
+    # TODO: https://askzeta.atlassian.net/browse/ENG-5919
+    # Create concept of household managers
     members
   end
 
   # @anna to do - make sure this is all the teams the provided user can access in this household.
   def usable_teams(user:)
     teams.joins(:team_memberships).where(team_memberships: { user_id: user.id })
-  end
-
-  # @anna to do - this should provide limited data to the gql type for the teams tehy can see information about.
-  def all_teams
-    teams.map do |t|
-      OpenStruct.new(
-        id: t.id,
-        avatar: t.avatar,
-        is_vip: t.accounts.vip.exists?,
-        name: t.name,
-        members:
-          t.members.map do |u|
-            OpenStruct.new(
-              id: u.id,
-              first_name: u.first_name,
-              last_name: u.last_name,
-              profile: OpenStruct.new(avatar: u.profile.avatar)
-            )
-          end
-      )
-    end
   end
 end

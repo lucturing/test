@@ -1,0 +1,34 @@
+module Types
+  class AdminHouseholdType < Types::HouseholdType
+    field :teams,
+          [Types::TeamType],
+          null: true,
+          description: 'All teams in the household with limited data'
+    field :members,
+          [Types::UserType],
+          null: true,
+          description: 'All members of the household'
+    field :managers,
+          [Types::UserType],
+          null: true,
+          description: 'Household managers'
+    field :usable_teams,
+          [Types::TeamType],
+          null: true,
+          description:
+            'All the teams in the household this user can interact with' do
+      # Allow Jarvis to filter by user access level
+      argument :user_id, ID, required: false
+    end
+    def usable_teams(user_id: nil)
+      if user_id.present?
+        user = User.find_by(id: user_id)
+        @object.usable_teams(user: user)
+      elsif current_admin.present?
+        @object.teams
+      else
+        ::Team.none
+      end
+    end
+  end
+end
