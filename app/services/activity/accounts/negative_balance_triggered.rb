@@ -10,7 +10,7 @@ module Activity
       def process
         return unless account
         account
-          .goals
+          .subaccounts
           .select { |g| g.balance_in_cents > 0 }
           .map do |goal|
             goal.ledger_items.create!(
