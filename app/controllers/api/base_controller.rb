@@ -13,10 +13,20 @@ class Api::BaseController < ApplicationController
 
   def api_client
     @api_client ||=
-      ApiClient.find_by(
-        client_id: params[:client_id],
-        client_secret: params[:client_secret]
-      )
+      if params[:client_id]
+        ApiClient.find_by(
+          client_id: params[:client_id],
+          client_secret: params[:client_secret]
+        )
+      elsif request.headers['Authorization']
+        client_id, client_secret =
+          Base64
+            .decode64(request.headers['Authorization'].gsub('Bearer ', ''))
+            .split(':')
+        if client_id && client_secret
+          ApiClient.find_by(client_id: client_id, client_secret: client_secret)
+        end
+      end
   end
   helper_method :api_client
 

@@ -7,6 +7,20 @@ module Astra
         ENV['ASTRA_TP_COUNTERPARTY_ID']
       end
 
+      def fbo_account_number
+        Caching::SimpleValue
+          .new('astra-fbo-account-number', expire_in: 3.months)
+          .fetch_no_nil do
+            Vault::Client
+              .new
+              .counterparty_api
+              .get(id: tp_counterparty_id)
+              .data
+              .ach
+              &.dig('account_number')
+          end
+      end
+
       def api_client
         ApiClient.astra
       end

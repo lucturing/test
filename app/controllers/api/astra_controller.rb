@@ -10,4 +10,22 @@ class Api::AstraController < Api::BaseController
              current_balance: account.last_current_balance
            }
   end
+
+  def transfer
+    unless params[:id] && params[:id].include?('zeta_')
+      return render status: 404, text: 'Object not found'
+    end
+    transfer = Transfer.find_by(id: params[:id].gsub('zeta_', ''))
+    return render status: 404, text: 'Object not found' unless transfer
+
+    render status: 200,
+           json: {
+             addenda: transfer.astra_addenda,
+             trace_number: transfer.tp_id,
+             amount: transfer.amount_in_cents.to_f / 100,
+             status: transfer.status,
+             type_of_payment: transfer.astra_transfer_type,
+             destination: Astra::Utils.fbo_account_number.to_s
+           }
+  end
 end

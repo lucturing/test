@@ -58,20 +58,16 @@ module Astra
         transfer.amount_in_cents.to_f / 100
       end
 
-      def transfer_type
-        transfer.from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
-      end
-
       def params
         @params ||=
           {
             name: "Transfer ##{transfer.id}",
             amount: usable_amount,
             transfer: {
-              type: transfer_type,
-              processor: 'zeta',
-              id: "zeta_#{transfer.id}",
-              addenda: transfer_type == 'ach_debit' ? 'ACH Debit' : 'ACH Credit'
+              type: transfer.astra_transfer_type,
+              processor: 'zeta', # provided by Astra
+              id: "zeta_#{transfer.id}", # must be unique, used in API health check
+              addenda: transfer.astra_addenda
             },
             source: {
               id: account_astra_id

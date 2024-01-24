@@ -695,4 +695,17 @@ class Transfer < ApplicationRecord
     return if ach?
     notes&.convert_to_ascii!
   end
+
+  def astra_transfer_type
+    transfer.from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
+  end
+
+  def astra_addenda
+    # must be unique per routine
+    if transfer_type == 'ach_debit'
+      "ACH Debit #{transfer.idempotency_key || transfer.id}"
+    else
+      "ACH Credit #{transfer.idempotency_key || transfer.id}"
+    end
+  end
 end
