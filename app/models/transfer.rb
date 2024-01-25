@@ -662,7 +662,7 @@ class Transfer < ApplicationRecord
 
   def astra_addenda
     # must be unique per routine
-    if transfer_type == 'ach_debit'
+    if astra_transfer_type == 'ach_debit'
       "ACH Debit #{transfer.idempotency_key || transfer.id}"
     else
       "ACH Credit #{transfer.idempotency_key || transfer.id}"
