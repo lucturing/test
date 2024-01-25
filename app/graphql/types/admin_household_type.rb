@@ -1,7 +1,7 @@
 module Types
   class AdminHouseholdType < Types::HouseholdType
     field :teams,
-          [Types::TeamType],
+          [Types::AdminTeamType],
           null: true,
           description: 'All teams in the household with limited data'
     field :members,
@@ -13,7 +13,7 @@ module Types
           null: true,
           description: 'Household managers'
     field :usable_teams,
-          [Types::TeamType],
+          [Types::AdminTeamType],
           null: true,
           description:
             'All the teams in the household this user can interact with' do
