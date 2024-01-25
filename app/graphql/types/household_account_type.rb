@@ -1,0 +1,26 @@
+module Types
+  # Limited info type for the Account model
+  class HouseholdAccountType < BaseObject
+    field :id, ID, null: true, description: 'unique identifier for the account'
+    field :mask,
+          String,
+          null: true,
+          description: 'last 4 digits of the account number'
+    def mask
+      if @object.user_ids.include?(current_user.id)
+        @object.mask.to_s.rjust(4, '0')
+      end
+    end
+    field :balances, Types::AccountBalancesType, null: true
+    def balances
+      @object.user_ids.include?(current_user.id) ? @object.balances : nil
+    end
+    field :is_vip,
+          Boolean,
+          null: true,
+          description: 'Whether or not the account is on the VIP tier'
+    def is_vip
+      @object.is_vip? if @object.user_ids.include?(current_user.id)
+    end
+  end
+end

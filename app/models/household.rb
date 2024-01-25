@@ -37,4 +37,16 @@ class Household < ApplicationRecord
   def members
     @members ||= User.where(id: teams.map(&:member_ids).flatten.uniq)
   end
+
+  # @anna to do - should expose limited data.
+  def managers
+    # TODO: https://askzeta.atlassian.net/browse/ENG-5919
+    # Create concept of household managers
+    members
+  end
+
+  # @anna to do - make sure this is all the teams the provided user can access in this household.
+  def usable_teams(user:)
+    teams.joins(:team_memberships).where(team_memberships: { user_id: user.id })
+  end
 end

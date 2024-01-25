@@ -39,7 +39,7 @@ describe Resolvers::Admin::Households do
         query adminHouseholds($ids: [ID!]) {
           adminHouseholds(ids: $ids) {
             results {
-              ... on Household {
+              ... on AdminHousehold {
                 id
               }
             }
@@ -53,6 +53,8 @@ describe Resolvers::Admin::Households do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'returns all households' do
+        puts response.inspect if response.errors.present?
+
         expect(response.data['adminHouseholds']).to eq(
           {
             'results' => [{ 'id' => household.id.to_s }],

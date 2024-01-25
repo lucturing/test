@@ -41,7 +41,11 @@ module Types
 
     field :members, [Types::UserType], null: true
     def members
-      @object.member_ids.include?(current_user.id) ? @object.members : User.none
+      if (@object.member_ids || []).include?(current_user.id)
+        @object.members
+      else
+        User.none
+      end
     end
     field :name, String, null: true
     field :subscriptions, [Types::BillingSubscriptionType], null: true
