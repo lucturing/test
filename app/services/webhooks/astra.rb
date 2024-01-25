@@ -29,16 +29,28 @@ module Webhooks
 
     def run_cards_upserter
       user = User.find_by(astra_id: record.params['user_id'])
+      unless user
+        record.update(notes: 'User not found')
+        return false
+      end
       Astra::Cards::Upserter.new(user: user).process
     end
 
     def run_user_intent_updater
       user = User.find_by(astra_user_intent_id: record.params['user_id'])
+      unless user
+        record.update(notes: 'User not found')
+        return false
+      end
       ::Astra::UserIntents::Updater.new(user: user).process
     end
 
     def run_user_updater
       user = User.find_by(astra_id: record.params['user_id'])
+      unless user
+        record.update(notes: 'User not found')
+        return false
+      end
       ::Astra::UserIntents::Updater.new(user: user).process
     end
   end

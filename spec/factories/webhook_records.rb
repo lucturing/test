@@ -3,6 +3,7 @@
 # Table name: webhook_records
 #
 #  id           :bigint           not null, primary key
+#  notes        :string
 #  params       :jsonb
 #  processed_at :datetime
 #  source       :string
