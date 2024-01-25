@@ -5,7 +5,14 @@ module Namers
 
       def from_line
         return '' unless from.present?
-        from.is_a?(Account) ? 'ATS' : "#{from.emoji} #{from.nickname.first(4)}"
+        if from.is_a?(Account)
+          'ATS'
+        elsif from.is_a?(Counterparty)
+          # this happens from Transfers::Disbursers::*
+          "#{from.nickname.first(6)}"
+        else
+          "#{from.emoji} #{from.nickname.first(4)}"
+        end
       end
 
       def to_line
