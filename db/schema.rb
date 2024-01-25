@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_17_144759) do
+ActiveRecord::Schema[7.0].define(version: 2024_01_25_180706) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1573,6 +1573,18 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_17_144759) do
     t.datetime "updated_at", null: false
     t.string "type", default: "UserFeature", null: false
     t.index ["name"], name: "index_features_on_name", unique: true
+  end
+
+  create_table "household_users", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "household_id", null: false
+    t.string "role", default: "member", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_household_users_on_household_id"
+    t.index ["user_id", "household_id", "role"], name: "index_household_users_on_user_id_and_household_id_and_role"
+    t.index ["user_id", "household_id"], name: "index_household_users_on_user_id_and_household_id", unique: true
+    t.index ["user_id"], name: "index_household_users_on_user_id"
   end
 
   create_table "households", force: :cascade do |t|

@@ -5,20 +5,21 @@ describe Resolvers::Household do
   let(:user) { create(:user) }
   let(:partner) { create(:user) }
   let(:third_wheel) { create(:user) }
-  let!(:family_account) do
-    create(
-      :account,
-      owners: [user, partner, third_wheel],
-      last_available_balance: 234_00,
-      last_current_balance: 234_00
-    )
-  end
+  let(:fourth_wheel) { create(:user) }
   let!(:joint_account) do
     create(
       :account,
       owners: [user, partner],
       last_available_balance: 123_00,
       last_current_balance: 123_00
+    )
+  end
+  let!(:family_account) do
+    create(
+      :account,
+      owners: [user, partner, third_wheel],
+      last_available_balance: 234_00,
+      last_current_balance: 234_00
     )
   end
   let!(:user_account) do
@@ -34,7 +35,7 @@ describe Resolvers::Household do
     create(
       :account,
       :individual,
-      owners: [partner],
+      owners: [fourth_wheel],
       last_available_balance: 456_00,
       last_current_balance: 456_00
     )
@@ -160,7 +161,17 @@ describe Resolvers::Household do
                 'firstName' => third_wheel.first_name,
                 'lastName' => third_wheel.last_name,
                 'name' => "#{third_wheel.first_name} #{third_wheel.last_name}",
-                'householdRole' => 'manager' # TODO: ENG-5919 - make a non-manager
+                'householdRole' => 'member'
+              },
+              {
+                'id' => fourth_wheel.id.to_s,
+                'avatar' => nil,
+                'email' => fourth_wheel.email,
+                'firstName' => fourth_wheel.first_name,
+                'lastName' => fourth_wheel.last_name,
+                'name' =>
+                  "#{fourth_wheel.first_name} #{fourth_wheel.last_name}",
+                'householdRole' => 'member'
               }
             ],
             'teams' => [
@@ -248,6 +259,78 @@ describe Resolvers::Household do
             ]
           }
         )
+      end
+
+      context 'with a non-manager user' do
+        let(:context) { { current_user: third_wheel } }
+
+        it 'returns a household' do
+          puts response.inspect if response.errors.present?
+
+          expect(response.data['household']).to eq(
+            {
+              'id' => household.id.to_s,
+              'members' => [
+                {
+                  'id' => user.id.to_s,
+                  'avatar' => nil,
+                  'email' => user.email,
+                  'firstName' => user.first_name,
+                  'lastName' => user.last_name,
+                  'name' => "#{user.first_name} #{user.last_name}",
+                  'householdRole' => 'manager'
+                },
+                {
+                  'id' => partner.id.to_s,
+                  'avatar' => nil,
+                  'email' => partner.email,
+                  'firstName' => partner.first_name,
+                  'lastName' => partner.last_name,
+                  'name' => "#{partner.first_name} #{partner.last_name}",
+                  'householdRole' => 'manager'
+                },
+                {
+                  'id' => third_wheel.id.to_s,
+                  'avatar' => nil,
+                  'email' => third_wheel.email,
+                  'firstName' => third_wheel.first_name,
+                  'lastName' => third_wheel.last_name,
+                  'name' =>
+                    "#{third_wheel.first_name} #{third_wheel.last_name}",
+                  'householdRole' => 'member'
+                }
+              ],
+              'teams' => [
+                {
+                  'id' => family_account.team.id.to_s,
+                  'name' => family_account.team.name,
+                  'isVip' => false,
+                  'accounts' => [
+                    {
+                      'id' => family_account.id.to_s,
+                      'mask' => family_account.mask.to_s,
+                      'balances' => {
+                        'totalBalance' => 234_00,
+                        'totalCurrentBalance' => 234_00
+                      },
+                      'isVip' => false
+                    }
+                  ],
+                  'avatar' => nil
+                }
+              ],
+              'usableTeams' => [
+                {
+                  'id' => family_account.team.id.to_s,
+                  'accounts' => [{ 'id' => family_account.id.to_s }],
+                  'avatar' => nil,
+                  'isVip' => false,
+                  'name' => family_account.team.name
+                }
+              ]
+            }
+          )
+        end
       end
     end
   end

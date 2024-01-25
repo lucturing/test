@@ -152,9 +152,17 @@ class User < ApplicationRecord
            class_name: 'Subaccount',
            through: :subaccount_user_preferences
   has_many :goals, through: :accounts
+  has_many :household_users, dependent: :destroy
+  has_many :households, through: :household_users
+  has_many :household_managements,
+           -> { where(household_users: { role: HouseholdUser::MANAGER }) },
+           class_name: HouseholdUser.name
+  has_many :managed_households,
+           through: :household_managements,
+           source: :household
   has_many :team_memberships, dependent: :destroy
   has_many :teams, through: :team_memberships
-  has_many :households, through: :teams
+  has_many :team_households, through: :teams, source: :household
   has_many :active_teams,
            -> { active.with_open_accounts },
            through: :team_memberships,

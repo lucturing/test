@@ -12,6 +12,8 @@ module Households
       return false unless household.is_a?(Household) && team.is_a?(Team)
 
       team.update(household: household)
+      household.reload.assign_roles_to_team_members
+
       if household.subscriptions.active.any?
         household
           .subscriptions
