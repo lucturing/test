@@ -3,6 +3,7 @@
 # Table name: subscription_plans
 #
 #  id                              :bigint           not null, primary key
+#  account_limit                   :integer          default(1), not null
 #  active                          :boolean          default(TRUE), not null
 #  amount_in_cents                 :integer          not null
 #  code                            :string           not null
@@ -10,6 +11,7 @@
 #  free_trial_quantity             :integer          default(0), not null
 #  free_trial_type                 :string           default("months"), not null
 #  frequency                       :string           not null
+#  member_limit                    :integer          default(1), not null
 #  name                            :string           not null
 #  refund_proration_on_cancelation :boolean          default(FALSE), not null
 #  team_limit                      :integer          default(1), not null

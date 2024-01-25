@@ -7,16 +7,36 @@
 #  updated_at :datetime         not null
 #
 class Household < ApplicationRecord
+  DEFAULT_MAX_MEMBERS = 3
   has_many :teams
   has_many :accounts, through: :teams
   has_many :team_members, through: :teams, source: :members
   has_many :subscriptions, as: :subscriber
+  has_many :active_subscriptions,
+           -> { active },
+           as: :subscriber,
+           class_name: Subscription.name
+  has_many :active_subscription_plans,
+           through: :active_subscriptions,
+           source: :subscription_plan
   has_many :household_users
   has_many :members, through: :household_users, source: :user
   has_many :managers,
            -> { where(household_users: { role: HouseholdUser::MANAGER }) },
            through: :household_users,
            source: :user
+
+  def max_member_count
+    if subscriptions.active.count.zero?
+      DEFAULT_MAX_MEMBERS
+    else
+      active_subscription_plans.first.member_limit
+    end
+  end
+
+  def remaining_member_slots
+    max_member_count - members.count
+  end
 
   def managed_by?(user:)
     managers.exists?(id: user.id)

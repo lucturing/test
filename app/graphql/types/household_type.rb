@@ -1,6 +1,8 @@
 module Types
   class HouseholdType < BaseObject
     field :id, ID, null: true
+    field :max_member_count, Integer, null: true
+    field :remaining_member_slots, Integer, null: true
     field :subscriptions, [Types::BillingSubscriptionType], null: true
     field :teams,
           [Types::HouseholdTeamType],

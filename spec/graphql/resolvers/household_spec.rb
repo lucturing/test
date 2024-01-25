@@ -2,11 +2,11 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Household do
-  let(:user) { create(:user) }
-  let(:partner) { create(:user) }
-  let(:third_wheel) { create(:user) }
-  let(:fourth_wheel) { create(:user) }
-  let!(:joint_account) do
+  let_it_be(:user) { create(:user) }
+  let_it_be(:partner) { create(:user) }
+  let_it_be(:third_wheel) { create(:user) }
+  let_it_be(:fourth_wheel) { create(:user) }
+  let_it_be(:joint_account) do
     create(
       :account,
       owners: [user, partner],
@@ -14,7 +14,7 @@ describe Resolvers::Household do
       last_current_balance: 123_00
     )
   end
-  let!(:family_account) do
+  let_it_be(:family_account) do
     create(
       :account,
       owners: [user, partner, third_wheel],
@@ -22,7 +22,7 @@ describe Resolvers::Household do
       last_current_balance: 234_00
     )
   end
-  let!(:user_account) do
+  let_it_be(:user_account) do
     create(
       :account,
       :individual,
@@ -31,7 +31,7 @@ describe Resolvers::Household do
       last_current_balance: 321_00
     )
   end
-  let!(:partner_account) do
+  let_it_be(:partner_account) do
     create(
       :account,
       :individual,
@@ -40,7 +40,7 @@ describe Resolvers::Household do
       last_current_balance: 456_00
     )
   end
-  let!(:other_account) do
+  let_it_be(:other_account) do
     create(
       :account,
       :individual,
@@ -49,13 +49,22 @@ describe Resolvers::Household do
       last_current_balance: 99_00
     )
   end
-  let!(:household) do
+  let_it_be(:household) do
     create(
       :household,
       teams:
         [family_account, joint_account, user_account, partner_account].map(
           &:team
         )
+    )
+  end
+  let_it_be(:subscription_plan) { create(:subscription_plan, member_limit: 10) }
+  let_it_be(:subscription) do
+    create(
+      :subscription,
+      status: 'active',
+      subscriber: household,
+      subscription_plan: subscription_plan
     )
   end
 
@@ -85,6 +94,8 @@ describe Resolvers::Household do
         query household($id: ID!) {
           household(id: $id) {
             id
+            maxMemberCount
+            remainingMemberSlots
             members {
               id
               avatar {
@@ -135,6 +146,8 @@ describe Resolvers::Household do
         expect(response.data['household']).to eq(
           {
             'id' => household.id.to_s,
+            'maxMemberCount' => 10,
+            'remainingMemberSlots' => 6,
             'members' => [
               {
                 'id' => user.id.to_s,
@@ -270,6 +283,8 @@ describe Resolvers::Household do
           expect(response.data['household']).to eq(
             {
               'id' => household.id.to_s,
+              'maxMemberCount' => 10,
+              'remainingMemberSlots' => 6,
               'members' => [
                 {
                   'id' => user.id.to_s,
