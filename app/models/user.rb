@@ -155,7 +155,7 @@ class User < ApplicationRecord
   has_many :household_users, dependent: :destroy
   has_many :households, through: :household_users
   has_many :household_managements,
-           -> { where(household_users: { role: HouseholdUser::MANAGER }) },
+           -> { manager },
            class_name: HouseholdUser.name
   has_many :managed_households,
            through: :household_managements,
