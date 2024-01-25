@@ -241,7 +241,7 @@ module CheckDeposits
     end
 
     def handle_front_image
-      if !treasury_front_upload.data ||
+      if !treasury_front_upload.success? || !treasury_front_upload.data ||
            !treasury_front_upload.data['id'].present?
         @errors << {
           front_image: 'encountered an error while uploading for submission'
@@ -252,7 +252,8 @@ module CheckDeposits
     end
 
     def handle_back_image
-      if !treasury_back_upload.data || !treasury_back_upload.data['id'].present?
+      if !treasury_back_upload.success? || !treasury_back_upload.data ||
+           !treasury_back_upload.data['id'].present?
         @errors << {
           back_image: 'encountered an error while uploading for submission'
         }

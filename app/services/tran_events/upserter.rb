@@ -129,7 +129,6 @@ module TranEvents
             bank_client: tx.account.bank_client
           )
         tx.name = tx_create_params[:name] if tx.machine_name_editable?
-
         tx.description = tx_create_params[:description]
       end
 
@@ -137,6 +136,16 @@ module TranEvents
       if this_event_clears? && !tx.clearance_processed_at
         tx.clearance_processed_at = Time.current
         trace.update(clearance_processed_at: Time.current) if trace
+      end
+
+      # check for updates to the ACH id
+      upd = Transactions::Handlers::Updater.new(tx: tx, data: data)
+
+      new_transfer_match = tx.transfer_id.nil? && upd.matched_transfer.present?
+
+      if new_transfer_match
+        tx.transfer_id = upd.matched_transfer.id
+        tx.tp_ach_id = tran_event.ach_id
       end
 
       # save it! raise errors if it cant save
@@ -147,7 +156,11 @@ module TranEvents
       # the case that this is an event spawning a new TX or is an event
       # where the amount of the tx is being updated from a new clearance,
       # hold, or hold release event. You can have multiple of these...
-      if is_new_tx || amount_is_changing
+      if new_transfer_match
+        # This is an ACH transaction series, run the disburser,
+        # it handles immediate release or holds.
+        Transfers::Disburser.new(tx: tx).process
+      elsif tx.transfer_id.nil? && is_new_tx || amount_is_changing
         if tx.subaccount && tx.subaccount.active?
           # the tx has been applied to a subaccount, and the subaccount is still active
           # we need to make the ledger whole for the amount difference
@@ -172,11 +185,6 @@ module TranEvents
         end
       end
 
-      if tx.external_trace_id.present?
-        # disabled 10/11/2023 - all the rest of sardine is disabled.
-        # Fraud::SubmitCardTransactionJob.perform_later(tx_id: tx.id)
-      end
-
       tx # always return the transaction object
     end
 
@@ -186,6 +194,8 @@ module TranEvents
 
     def update_tran_event
       # Record the data against the initialized TranEvent object
+      # TP doesnt put the ach id in for all of the ach events in the new ledgering approach. Its hidden in the trace id
+
       begin
         tran_event.update(
           account: account,
@@ -199,7 +209,8 @@ module TranEvents
           external_type: data.type,
           fingerprint: data.fingerprint,
           summary: data.summary,
-          ach_id: data.ach_id,
+          ach_id:
+            data.trace_id.starts_with?('ach_') ? data.trace_id : data.ach_id,
           billpay_payment_id: data.billpay_payment_id,
           book_id: data.book_id,
           check_id: data.check_id,

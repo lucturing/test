@@ -29,7 +29,11 @@ module Transactions
         case tran.transaction_type
         when Tran::CARD_TYPE
           if tran.pending?
-            [card_swiped_item, tx_pending_item]
+            if tran.tp_ach_id.present?
+              [tx_pending_item]
+            else
+              [card_swiped_item, tx_pending_item]
+            end
           else
             [card_swiped_item, tx_posted_item]
           end

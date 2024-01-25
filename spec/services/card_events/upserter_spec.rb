@@ -94,6 +94,14 @@ RSpec.describe CardEvents::Upserter do
           raw_response: data
         )
       end
+
+      it 'kicks off a fraud calc job' do
+        expect(AccountOwnerships::FraudCalculationJob).to receive(
+          :perform_later
+        ).with(user_id: card.user.id, account_id: account.id)
+
+        subject.process
+      end
     end
 
     context 'a previously synced card event' do

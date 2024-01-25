@@ -6,10 +6,16 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
   let_it_be(:partner) { account.users.last }
   let_it_be(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let_it_be(:goal, reload: true) do
-    create(:goal, creator: user, account: account, nickname: 'Cave')
+    create(:goal, creator: user, account: account, nickname: 'Cave', emoji: '⛰')
   end
   let_it_be(:goal2, reload: true) do
-    create(:goal, creator: user, account: account, nickname: 'House')
+    create(
+      :goal,
+      creator: user,
+      account: account,
+      nickname: 'House',
+      emoji: '🏚'
+    )
   end
 
   let_it_be(:g_to_a, reload: true) do
@@ -448,8 +454,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(f.code).to eq 'book'
           expect(f.account).to eq account
           expect(f.owner).to eq g_to_g.creator
-          expect(f.name).to eq 'moved $100.00 to House'
-          expect(f.description).to eq 'moved $100.00 to House'
+          expect(f.name).to eq 'Moved ⛰ Cave > 🏚 Hous'
+          expect(f.description).to eq 'Moved ⛰ Cave > 🏚 Hous'
           expect(f.goal).to eq goal
           expect(f.amount_in_cents).to eq g_to_g.amount_in_cents * -1
         end
@@ -470,8 +476,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(f.code).to eq 'book'
           expect(f.account).to eq account
           expect(f.owner).to eq a_to_g.creator
-          expect(f.name).to eq 'moved $100.00 to Cave'
-          expect(f.description).to eq 'moved $100.00 to Cave'
+          expect(f.name).to eq 'Moved ATS > ⛰ Cave'
+          expect(f.description).to eq 'Moved ATS > ⛰ Cave'
           expect(f.goal).to eq nil
           expect(f.amount_in_cents).to eq a_to_g.amount_in_cents * -1
         end
@@ -492,8 +498,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(f.code).to eq 'book'
           expect(f.account).to eq account
           expect(f.owner).to eq g_to_a.creator
-          expect(f.name).to eq 'moved $100.00 to Available to Spend'
-          expect(f.description).to eq 'moved $100.00 to Available to Spend'
+          expect(f.name).to eq 'Moved ⛰ Cave > ATS'
+          expect(f.description).to eq 'Moved ⛰ Cave > ATS'
           expect(f.goal).to eq goal
           expect(f.amount_in_cents).to eq g_to_a.amount_in_cents * -1
         end
@@ -515,8 +521,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(t.code).to eq 'book'
           expect(t.account).to eq account
           expect(t.owner).to eq g_to_g.creator
-          expect(t.name).to eq 'moved $100.00 to House'
-          expect(t.description).to eq 'moved $100.00 to House'
+          expect(t.name).to eq 'Moved ⛰ Cave > 🏚 Hous'
+          expect(t.description).to eq 'Moved ⛰ Cave > 🏚 Hous'
           expect(t.goal).to eq goal2
           expect(t.amount_in_cents).to eq g_to_g.amount_in_cents
         end
@@ -536,8 +542,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(t.code).to eq 'book'
           expect(t.account).to eq account
           expect(t.owner).to eq a_to_g.creator
-          expect(t.name).to eq 'moved $100.00 to Cave'
-          expect(t.description).to eq 'moved $100.00 to Cave'
+          expect(t.name).to eq 'Moved ATS > ⛰ Cave'
+          expect(t.description).to eq 'Moved ATS > ⛰ Cave'
           expect(t.goal).to eq goal
           expect(t.amount_in_cents).to eq a_to_g.amount_in_cents
         end
@@ -557,8 +563,8 @@ RSpec.describe Transfers::Handlers::InternalBook, :include_vault_client do
           expect(t.code).to eq 'book'
           expect(t.account).to eq account
           expect(t.owner).to eq g_to_a.creator
-          expect(t.name).to eq 'moved $100.00 to Available to Spend'
-          expect(t.description).to eq 'moved $100.00 to Available to Spend'
+          expect(t.name).to eq 'Moved ⛰ Cave > ATS'
+          expect(t.description).to eq 'Moved ⛰ Cave > ATS'
           expect(t.goal).to eq nil
           expect(t.amount_in_cents).to eq g_to_a.amount_in_cents
         end

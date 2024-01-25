@@ -64,6 +64,14 @@ module CardEvents
             end
       end
 
+      # card_event.reload.tap do |ce|
+      #   if ce.raw_card_event.fraud_risk_score.present?
+      #     AccountOwnerships::FraudCalculationJob.perform_later(
+      #       user_id: card.user_id,
+      #       account_id: account.id
+      #     )
+      #   end
+      # end
       card_event.reload
     rescue ActiveRecord::RecordNotUnique
       CardEvent.find_by(external_id: data.id)

@@ -7,8 +7,11 @@ module Namers
         return '' unless from.present?
         if from.is_a?(Account)
           'ATS'
+        elsif from.is_a?(Counterparty)
+          # this happens from Transfers::Disbursers::*
+          "#{from.nickname.first(6)}"
         else
-          "#{from.respond_to?(:emoji) ? "#{from.emoji} " : ''}#{from.nickname.first(4)}"
+          "#{from.emoji} #{from.nickname.first(4)}"
         end
       end
 
