@@ -42,6 +42,7 @@ class RecurringTransfer < ApplicationRecord
 
   has_many :transfers
   has_many :trans, through: :transfers
+  has_many :automations, as: :source
 
   scope :not_deleted, -> { where(deleted_at: nil) }
 
