@@ -1,4 +1,6 @@
 class Api::AstraController < Api::BaseController
+  skip_before_action :require_current_user
+
   def balance
     account = AccountOwnership.find_by(astra_id: params[:resource_id])&.account
 
@@ -22,7 +24,7 @@ class Api::AstraController < Api::BaseController
            json: {
              addenda: transfer.astra_addenda,
              trace_number: transfer.tp_id,
-             amount: transfer.amount_in_cents.to_f / 100,
+             amount: '%.2f' % (transfer.amount_in_cents.to_f / 100),
              status: transfer.status,
              type_of_payment: transfer.astra_transfer_type,
              destination: Astra::Utils.fbo_account_number.to_s

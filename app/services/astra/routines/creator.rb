@@ -55,7 +55,7 @@ module Astra
       end
 
       def usable_amount
-        transfer.amount_in_cents.to_f / 100
+        '%.2f' % (transfer.amount_in_cents.to_f / 100)
       end
 
       def params
