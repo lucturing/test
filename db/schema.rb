@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_25_165037) do
+ActiveRecord::Schema[7.0].define(version: 2024_01_25_215126) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -399,6 +399,30 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_25_165037) do
     t.datetime "updated_at", null: false
     t.string "note"
     t.string "cdn_short_url"
+  end
+
+  create_table "astra_routines", force: :cascade do |t|
+    t.string "astra_id", null: false
+    t.integer "transfer_id"
+    t.string "status", null: false
+    t.string "name", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "source_id", null: false
+    t.string "destination_id", null: false
+    t.string "destination_user_id", null: false
+    t.datetime "start_at", null: false
+    t.datetime "astra_created_at", null: false
+    t.boolean "active", null: false
+    t.string "payment_route", null: false
+    t.string "astra_type", null: false
+    t.boolean "blocked", null: false
+    t.decimal "debit_fee_percent", precision: 15, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["astra_id"], name: "index_astra_routines_on_astra_id", unique: true
+    t.index ["destination_id"], name: "index_astra_routines_on_destination_id"
+    t.index ["source_id"], name: "index_astra_routines_on_source_id"
+    t.index ["transfer_id"], name: "index_astra_routines_on_transfer_id"
   end
 
   create_table "async_client_events", force: :cascade do |t|

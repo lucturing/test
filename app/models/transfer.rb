@@ -164,6 +164,8 @@ class Transfer < ApplicationRecord
   has_many :fee_adjustments, class_name: 'InternalAdjustment', as: :source
   has_many :user_notes, as: :source, class_name: 'Note'
 
+  has_one :astra_routine
+
   validates_presence_of :from_id,
                         :from_type,
                         :to_id,

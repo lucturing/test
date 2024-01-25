@@ -18,6 +18,8 @@ module Webhooks
         true
       elsif event == 'transfer_updated'
         true
+      elsif event == 'routine_updated'
+        run_routine_updater
       end
 
       record.update(processed_at: Time.current)
@@ -25,6 +27,15 @@ module Webhooks
 
     def event
       record.params['webhook_type']
+    end
+
+    def run_routine_updater
+      routine = AstraRoutine.find_by(astra_id: record.params['resource_id'])
+      unless user
+        record.update(notes: 'Routine not found')
+        return false
+      end
+      Astra::Routines::Updater.new(routine: routine).process
     end
 
     def run_cards_upserter

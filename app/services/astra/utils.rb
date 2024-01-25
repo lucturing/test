@@ -47,3 +47,5 @@ module Astra
     end
   end
 end
+
+curl -O https://bp-preprod.askzeta.com/api/astra/transfers/zeta_50796?client_id=ab48376efe96fe3777fe932744882ed1&client_secret=6178a38c00102112531cacf21f813e47

@@ -3,6 +3,8 @@ module Transfers
     class Astra < CounterpartyBase
       include Transfers::ProcessingHelpers::AstraCounterparty
 
+      attr_reader :astra_creator, :canceler
+
       def process
         unless Astra::Utils.tp_counterparty_id.present?
           cancel!(msg: 'Currently, transfers with Astra are not enabled.')
@@ -14,12 +16,15 @@ module Transfers
 
         transfer.update(status: 'submitting')
 
-        handle_tp_response
-
-        ht = HiddenTemple::Ach.new(transfer: transfer)
-        if ht.online?
-          ht.create
-          transfer.update(status: 'sent')
+        if tp_response.success? && tp_response.data.id
+          handle_tp_success
+          if astra_response.success? && astra_response.data.id
+            handle_astra_success
+          else
+            handle_astra_error
+          end
+        else
+          handle_tp_error
         end
 
         transfer
@@ -31,6 +36,13 @@ module Transfers
             params: tp_create_params,
             idempotency_key: transfer.idempotency_key
           )
+      end
+
+      def astra_response
+        return @astra_response if @astra_response
+        @astra_creator ||= Astra::Routines::Creator.new(transfer: transfer)
+        astra_creator.process
+        @astra_response = astra_creator.response
       end
 
       def tp_create_params
@@ -50,7 +62,7 @@ module Transfers
         }.compact
       end
 
-      def handle_tp_response
+      def handle_tp_success
         if tp_response.success? && tp_response.data.id
           transfer.update(
             status: tp_response.data.status,
@@ -59,69 +71,121 @@ module Transfers
             effective_date: tp_response.data.effective_date,
             processed_at: Time.current
           )
-          handle_post
-        else
-          if tp_response.status == 202
-            Canary::Escalations::Sre.notify(
-              'Transfer received duplicate idempotency in processing. Please reconcile.',
-              { transfer_id: transfer.id }
-            )
-          elsif tp_response.status == 429
-            # we're getting rate limited
-            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
-          elsif tp_response.status == 500
-            if tp_response.data&.error&.downcase&.include?('internal error')
-              # in this case, TP is having troubles keeping up with load. retry
-              # until it completes.
-              ErrorLog.create(
-                location: 'Transfers::Handlers::Ach#handle_tp_response',
-                message: 'ACH could not be submitted - retrying',
-                data: tp_response,
-                source: transfer
-              )
-              raise Transfers::WillRetryProcessingError.new('enqueue for retry')
-            else
-              ErrorLog.create(
-                location: 'Transfers::Handlers::Ach#handle_tp_response',
-                message: 'ACH could not be submitted',
-                data: tp_response,
-                source: transfer
-              )
-              raise Transfers::ProcessingError.new(
-                      "ACH could not be submitted - #{tp_response.to_h}"
-                    )
-            end
-          elsif tp_response.status == 400 &&
-                tp_response.data&.error&.match?(
-                  /amount must not exceed.+available balance/
-                )
-            cancel!(msg: 'insufficient funds', nsf: true)
-            raise(
-              Transfers::ProcessingError,
-              "Cannot send Transfer #{transfer.id}; due to insufficient funds"
-            )
-          elsif tp_response.status == 400 &&
-                (
-                  tp_response.data&.error&.downcase&.include?(
-                    'ach matches the counterparty'
-                  ) ||
-                    tp_response.data&.error&.downcase&.include?(
-                      'originating account identical to counterparty'
-                    )
-                )
-            cancel!(msg: "Transfers can't be from and to the same account")
-            raise Transfers::ProcessingError.new('ACH could not be submitted')
-          else
+
+          ht = HiddenTemple::Ach.new(transfer: transfer)
+          if ht.online?
+            ht.create
+            transfer.update(status: 'sent')
+          end
+        end
+      end
+
+      def handle_astra_success
+        return false unless astra_response.success?
+        routine =
+          AstraRoutine.create(
+            Astra::Routines::ObjectMapper
+              .map_to_local_schema(astra_response.data)
+              .merge(transfer_id: transfer.id)
+          )
+
+        unless routine.persisted?
+          ErrorLog.create(
+            location: "#{self.class.name}#handle_astra_success",
+            message: 'AstraRoutine could not be created',
+            data: astra_response.data.to_h,
+            source: transfer,
+            escalation: ErrorLog::SRE_ESCALATION
+          )
+          return false
+        end
+
+        # At this point, Astra has created the routine which will spawn a transfer.
+        # Should be nothing more to do at this stage.
+        routine.persisted?
+      end
+
+      def handle_tp_error
+        return false if tp_response.data.id
+
+        if tp_response.status == 202
+          Canary::Escalations::Sre.notify(
+            'Transfer received duplicate idempotency in processing. Please reconcile.',
+            { transfer_id: transfer.id }
+          )
+        elsif tp_response.status == 429
+          # we're getting rate limited
+          raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+        elsif tp_response.status == 500
+          if tp_response.data&.error&.downcase&.include?('internal error')
+            # in this case, TP is having troubles keeping up with load. retry
+            # until it completes.
             ErrorLog.create(
-              location: 'Transfers::Handlers::Ach#handle_tp_response',
-              message: 'ACH could not be submitted - will retry',
+              location: "#{self.class.name}#handle_tp_response",
+              message: 'ACH could not be submitted - retrying',
               data: tp_response,
               source: transfer
             )
-
-            # re-enqueue b/c of a potential timeout
             raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+          else
+            ErrorLog.create(
+              location: "#{self.class.name}#handle_tp_response",
+              message: 'ACH could not be submitted',
+              data: tp_response,
+              source: transfer
+            )
+            raise Transfers::ProcessingError.new(
+                    "ACH could not be submitted - #{tp_response.to_h}"
+                  )
           end
+        elsif tp_response.status == 400 &&
+              tp_response.data&.error&.match?(
+                /amount must not exceed.+available balance/
+              )
+          cancel!(msg: 'insufficient funds', nsf: true)
+          raise(
+            Transfers::ProcessingError,
+            "Cannot send Transfer #{transfer.id}; due to insufficient funds"
+          )
+        elsif tp_response.status == 400 &&
+              (
+                tp_response.data&.error&.downcase&.include?(
+                  'ach matches the counterparty'
+                ) ||
+                  tp_response.data&.error&.downcase&.include?(
+                    'originating account identical to counterparty'
+                  )
+              )
+          cancel!(msg: "Transfers can't be from and to the same account")
+          raise Transfers::ProcessingError.new('ACH could not be submitted')
+        else
+          ErrorLog.create(
+            location: "#{self.class.name}#handle_tp_response",
+            message: 'ACH could not be submitted - will retry',
+            data: tp_response,
+            source: transfer
+          )
+
+          # re-enqueue b/c of a potential timeout
+          raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+        end
+      end
+
+      def handle_astra_error
+        return false if astra_response.success?
+
+        @canceler =
+          Transfers::Canceler.new(
+            transfer: transfer,
+            by_user: false,
+            reason: 'Failed to transfer with Astra'
+          )
+        canceler.process
+        if transfer.reload.status != 'canceled'
+          Canary::Escalations::Sre.notify(
+            'TP transfer cancelation failed - please rectify immediately.',
+            { transfer_id: transfer.id }
+          )
         end
       end
     end
