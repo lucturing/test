@@ -657,15 +657,15 @@ class Transfer < ApplicationRecord
   end
 
   def astra_transfer_type
-    transfer.from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
+    from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
   end
 
   def astra_addenda
     # must be unique per routine
     if astra_transfer_type == 'ach_debit'
-      "ACH Debit #{transfer.idempotency_key || transfer.id}"
+      "ACH Debit #{idempotency_key || id}"
     else
-      "ACH Credit #{transfer.idempotency_key || transfer.id}"
+      "ACH Credit #{idempotency_key || id}"
     end
   end
 
