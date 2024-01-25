@@ -656,6 +656,19 @@ class Transfer < ApplicationRecord
     (from.is_a?(Subaccount) || to.is_a?(Subaccount))
   end
 
+  def astra_transfer_type
+    transfer.from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
+  end
+
+  def astra_addenda
+    # must be unique per routine
+    if transfer_type == 'ach_debit'
+      "ACH Debit #{transfer.idempotency_key || transfer.id}"
+    else
+      "ACH Credit #{transfer.idempotency_key || transfer.id}"
+    end
+  end
+
   private
 
   def update_bill_payment
@@ -694,18 +707,5 @@ class Transfer < ApplicationRecord
     # ACH transfers don't need to have chars stripped
     return if ach?
     notes&.convert_to_ascii!
-  end
-
-  def astra_transfer_type
-    transfer.from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
-  end
-
-  def astra_addenda
-    # must be unique per routine
-    if transfer_type == 'ach_debit'
-      "ACH Debit #{transfer.idempotency_key || transfer.id}"
-    else
-      "ACH Credit #{transfer.idempotency_key || transfer.id}"
-    end
   end
 end
