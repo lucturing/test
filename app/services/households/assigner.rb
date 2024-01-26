@@ -9,21 +9,19 @@ module Households
 
     def process
       return false if team.household
-      @household = best_existing_household.presence || Household.create
+      @household =
+        best_existing_household.presence || Household.create(name: team.name)
 
-      if create_household_fallback
-        @household = Household.create
-      else
-        unless household
-          ErrorLog.create(
-            location: "#{self.class}#process",
-            message: 'Household could not be created or assigned',
-            data: {
-              team_id: team.id
-            }
-          )
-        end
+      unless household
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          message: 'Household could not be created or assigned',
+          data: {
+            team_id: team.id
+          }
+        )
       end
+
       Households::TeamAdder.new(household: household, team: team).process
     end
 
