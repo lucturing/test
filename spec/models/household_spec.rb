@@ -17,6 +17,33 @@ RSpec.describe Household, type: :model do
   it { should have_many(:members).through(:household_users).source(:user) }
   it { should have_many(:managers).through(:household_users).source(:user) }
 
+  describe '#max_member_count' do
+    let_it_be(:household) { create(:household) }
+    let_it_be(:subscription_plan) do
+      create(:subscription_plan, member_limit: 10)
+    end
+
+    context 'when household has no active subscriptions' do
+      it 'returns the default max member count' do
+        expect(household.max_member_count).to eq(Household::DEFAULT_MAX_MEMBERS)
+      end
+    end
+
+    context 'when household has active subscriptions' do
+      let!(:subscription) do
+        create(
+          :subscription,
+          status: 'active',
+          subscriber: household,
+          subscription_plan: subscription_plan
+        )
+      end
+      it 'returns the max member count from the active subscription' do
+        expect(household.max_member_count).to eq(10)
+      end
+    end
+  end
+
   describe '#assign_roles_to_team_members' do
     let_it_be(:user) { create(:user) }
     let_it_be(:partner) { create(:user) }

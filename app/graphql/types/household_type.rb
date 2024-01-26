@@ -1,6 +1,15 @@
 module Types
   class HouseholdType < BaseObject
     field :id, ID, null: true
+    field :max_member_count,
+          Integer,
+          null: true,
+          description: 'The max number of members allowed in the household'
+    field :remaining_member_slots,
+          Integer,
+          null: true,
+          description:
+            'The number of remaining members that can be added to the household'
     field :subscriptions, [Types::BillingSubscriptionType], null: true
     field :teams,
           [Types::HouseholdTeamType],
