@@ -51,10 +51,16 @@ class Household < ApplicationRecord
 
     if managers.empty?
       earliest_team = teams.active.with_open_accounts.order(:created_at).first
-      earliest_team.members.each do |member|
-        household_users
-          .find_or_create_by(user: member)
-          .update(role: HouseholdUser::MANAGER)
+      earliest_team&.members&.each do |member|
+        begin
+          household_users
+            .find_or_create_by(user: member)
+            .update(role: HouseholdUser::MANAGER)
+        rescue => e
+          household_users
+            .find_by(user: member)
+            .update(role: HouseholdUser::MANAGER)
+        end
       end
     end
 
