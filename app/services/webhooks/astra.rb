@@ -15,9 +15,9 @@ module Webhooks
       elsif event == 'user_updated'
         run_user_updater
       elsif event == 'transfer_created'
-        true
+        run_transfer_creator
       elsif event == 'transfer_updated'
-        true
+        run_transfer_updater
       elsif event == 'routine_updated'
         run_routine_updater
       end
@@ -27,6 +27,18 @@ module Webhooks
 
     def event
       record.params['webhook_type']
+    end
+
+    def run_transfer_updater
+      transfer = AstraTransfer.find_by(astra_id: record.params['resource_id'])
+      Astra::Transfers::Updater.new(astra_transfer: transfer).process
+    end
+
+    def run_transfer_creator
+      Astra::Transfers::RoutineCreator.new(
+        astra_user_id: record.params['user_id'],
+        astra_resource_id: record.params['resource_id']
+      ).process
     end
 
     def run_routine_updater

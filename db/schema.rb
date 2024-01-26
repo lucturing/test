@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_25_215126) do
+ActiveRecord::Schema[7.0].define(version: 2024_01_26_161733) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -401,6 +401,31 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_25_215126) do
     t.string "cdn_short_url"
   end
 
+  create_table "astra_chargebacks", force: :cascade do |t|
+    t.integer "astra_transfer_id", null: false
+    t.string "action_status", null: false
+    t.string "cb_id", null: false
+    t.datetime "astra_created_at"
+    t.string "exception_code"
+    t.date "exception_date"
+    t.string "exception_description"
+    t.string "exception_id"
+    t.integer "exception_settled_amount_in_cents"
+    t.string "exception_type"
+    t.string "merchant_reference_id"
+    t.string "network_id"
+    t.date "original_creation_date"
+    t.date "original_processed_date"
+    t.integer "original_settled_amount_in_cents"
+    t.date "status_date"
+    t.datetime "astra_updated_at"
+    t.string "astra_user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["astra_transfer_id"], name: "index_astra_chargebacks_on_astra_transfer_id"
+    t.index ["cb_id"], name: "index_astra_chargebacks_on_cb_id", unique: true
+  end
+
   create_table "astra_routines", force: :cascade do |t|
     t.string "astra_id", null: false
     t.integer "transfer_id"
@@ -423,6 +448,30 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_25_215126) do
     t.index ["destination_id"], name: "index_astra_routines_on_destination_id"
     t.index ["source_id"], name: "index_astra_routines_on_source_id"
     t.index ["transfer_id"], name: "index_astra_routines_on_transfer_id"
+  end
+
+  create_table "astra_transfers", force: :cascade do |t|
+    t.string "astra_id", null: false
+    t.string "routine_type"
+    t.string "routine_name"
+    t.string "routine_id"
+    t.integer "astra_routine_id"
+    t.string "client_correlation_id"
+    t.string "astra_source_id", null: false
+    t.string "astra_destination_id", null: false
+    t.string "astra_destination_user_id", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "payment_type", null: false
+    t.datetime "initiated_at"
+    t.datetime "astra_updated_at"
+    t.datetime "estimated_clearing_date"
+    t.string "astra_settlement_reason"
+    t.string "failure_reason"
+    t.string "status", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["astra_id"], name: "index_astra_transfers_on_astra_id", unique: true
+    t.index ["astra_routine_id"], name: "index_astra_transfers_on_astra_routine_id"
   end
 
   create_table "async_client_events", force: :cascade do |t|
