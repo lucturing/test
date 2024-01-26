@@ -2,7 +2,7 @@ class AddNamesToHouseholds < ActiveRecord::Migration[7.0]
   def change
     add_column :households, :name, :string
     Household.update_all(<<~SQL
-      SELECT earliest_team.name
+      name = earliest_team.name
       FROM (
         SELECT
           households.id,
