@@ -356,7 +356,7 @@ RSpec.describe Transfers::Disbursers::General do
         child_tx = Tran.find_by(parent: tx)
         expect(
           child_tx.name
-        ).to eq "Moved Bank > #{goal.emoji} #{goal.nickname.first(4)}"
+        ).to eq "Moved Bank o > #{goal.emoji} #{goal.nickname.first(4)}"
         expect(child_tx.amount_in_cents).to eq 10
         expect(child_tx.goal).to eq goal
         expect(child_tx.occurred_at).to eq tx.occurred_at

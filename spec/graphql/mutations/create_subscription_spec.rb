@@ -3,7 +3,7 @@ include GraphQL::TestHelpers
 
 describe Mutations::CreateSubscription do
   let(:account) { create(:account) }
-  let(:household) { account.team.household }
+  let!(:household) { account.team.household }
   let(:plan) { create(:subscription_plan) }
   let!(:user) { account.users.first }
   let!(:feature) do
