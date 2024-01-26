@@ -245,9 +245,23 @@ module TranEvents
       @events_for_trace_id ||= trace&.tran_events || TranEvent.none
     end
 
+    def is_ach?
+      trace.trace_id.starts_with?('ach_')
+    end
+
     def sum_of_amounts_for_trace_id_in_cents
       @sum_of_amounts_for_trace_id_in_cents ||=
-        events_for_trace_id.sum(:amount_in_cents)
+        if is_ach?
+          if events_for_trace_id.count > 1
+            events_for_trace_id
+              .where.not(external_type: TranEvent::HOLD_KEY)
+              .sum(:amount_in_cents)
+          else
+            events_for_trace_id.sum(:amount_in_cents)
+          end
+        else
+          events_for_trace_id.sum(:amount_in_cents)
+        end
     end
 
     def a_clearance_exists?
@@ -273,6 +287,7 @@ module TranEvents
 
     def in_archived_state?
       return false if chargeback_type.present?
+      return false if is_ach? # never archive ACH
 
       # if theres oustanding funds, it cant be archived.
       # if the net sum is zeroed, its in neutral state, so archive
