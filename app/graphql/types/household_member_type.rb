@@ -24,17 +24,14 @@ module Types
           String,
           null: true,
           description:
-            'Level of permissions the user has for this household - manager, member, etc. Null if not a member of the household' do
-      argument :household_id, ID, required: false
-    end
-    def household_role(household_id: nil)
+            'Level of permissions the user has for this household - manager, member, etc. Null if not a member of the household'
+    def household_role
       # If queried as a child node of a household, use the household ID set in context via Types::HouseholdType#members
-      # If we add a query for a single household member, we'll need to pass the household ID in as a variable
-      # TODO: Add a check for a mismatched household ID and raise an error if someone's trying to do something weird
-      if context[:household_id] || household_id
-        # Something like this (ENG-5919)
-        # object.household_roles.find_by(household_id: context[:household_id] || household_id)&.role
-        'manager'
+      if context[:household_id].presence
+        object
+          .household_users
+          .find_by(household_id: context[:household_id])
+          &.role
       else
         nil
       end

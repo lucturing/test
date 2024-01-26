@@ -1,18 +1,36 @@
 module Types
   class HouseholdType < BaseObject
     field :id, ID, null: true
+    field :max_member_count,
+          Integer,
+          null: true,
+          description: 'The max number of members allowed in the household'
+    field :remaining_member_slots,
+          Integer,
+          null: true,
+          description:
+            'The number of remaining members that can be added to the household'
     field :subscriptions, [Types::BillingSubscriptionType], null: true
     field :teams,
           [Types::HouseholdTeamType],
           null: true,
           description: 'All teams in the household with limited data'
+    def teams
+      if object.managed_by?(user: current_user)
+        object.teams
+      elsif object.includes_member?(user: current_user)
+        object.usable_teams(user: current_user)
+      else
+        ::Team.none
+      end
+    end
     field :usable_teams,
           [Types::TeamType],
           null: true,
           description:
             'All the teams in the household this user can interact with'
     def usable_teams
-      @object.usable_teams(user: current_user)
+      object.usable_teams(user: current_user)
     end
     field :members,
           [Types::HouseholdMemberType],
@@ -20,7 +38,15 @@ module Types
           description: 'All members of the household with limited data'
     def members
       context[:household_id] = object.id
-      object.members
+      if object.managed_by?(user: current_user)
+        object.members
+      else
+        object
+          .team_members
+          .joins(:teams)
+          .where(teams: { id: current_user.team_ids })
+          .distinct
+      end
     end
     field :managers,
           [Types::HouseholdMemberType],

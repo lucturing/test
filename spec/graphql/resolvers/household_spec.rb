@@ -2,18 +2,11 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Household do
-  let(:user) { create(:user) }
-  let(:partner) { create(:user) }
-  let(:third_wheel) { create(:user) }
-  let!(:family_account) do
-    create(
-      :account,
-      owners: [user, partner, third_wheel],
-      last_available_balance: 234_00,
-      last_current_balance: 234_00
-    )
-  end
-  let!(:joint_account) do
+  let_it_be(:user) { create(:user) }
+  let_it_be(:partner) { create(:user) }
+  let_it_be(:third_wheel) { create(:user) }
+  let_it_be(:fourth_wheel) { create(:user) }
+  let_it_be(:joint_account) do
     create(
       :account,
       owners: [user, partner],
@@ -21,7 +14,15 @@ describe Resolvers::Household do
       last_current_balance: 123_00
     )
   end
-  let!(:user_account) do
+  let_it_be(:family_account) do
+    create(
+      :account,
+      owners: [user, partner, third_wheel],
+      last_available_balance: 234_00,
+      last_current_balance: 234_00
+    )
+  end
+  let_it_be(:user_account) do
     create(
       :account,
       :individual,
@@ -30,16 +31,16 @@ describe Resolvers::Household do
       last_current_balance: 321_00
     )
   end
-  let!(:partner_account) do
+  let_it_be(:partner_account) do
     create(
       :account,
       :individual,
-      owners: [partner],
+      owners: [fourth_wheel],
       last_available_balance: 456_00,
       last_current_balance: 456_00
     )
   end
-  let!(:other_account) do
+  let_it_be(:other_account) do
     create(
       :account,
       :individual,
@@ -48,13 +49,22 @@ describe Resolvers::Household do
       last_current_balance: 99_00
     )
   end
-  let!(:household) do
+  let_it_be(:household) do
     create(
       :household,
       teams:
         [family_account, joint_account, user_account, partner_account].map(
           &:team
         )
+    )
+  end
+  let_it_be(:subscription_plan) { create(:subscription_plan, member_limit: 10) }
+  let_it_be(:subscription) do
+    create(
+      :subscription,
+      status: 'active',
+      subscriber: household,
+      subscription_plan: subscription_plan
     )
   end
 
@@ -84,6 +94,8 @@ describe Resolvers::Household do
         query household($id: ID!) {
           household(id: $id) {
             id
+            maxMemberCount
+            remainingMemberSlots
             members {
               id
               avatar {
@@ -134,6 +146,8 @@ describe Resolvers::Household do
         expect(response.data['household']).to eq(
           {
             'id' => household.id.to_s,
+            'maxMemberCount' => 10,
+            'remainingMemberSlots' => 6,
             'members' => [
               {
                 'id' => user.id.to_s,
@@ -160,7 +174,17 @@ describe Resolvers::Household do
                 'firstName' => third_wheel.first_name,
                 'lastName' => third_wheel.last_name,
                 'name' => "#{third_wheel.first_name} #{third_wheel.last_name}",
-                'householdRole' => 'manager' # TODO: ENG-5919 - make a non-manager
+                'householdRole' => 'member'
+              },
+              {
+                'id' => fourth_wheel.id.to_s,
+                'avatar' => nil,
+                'email' => fourth_wheel.email,
+                'firstName' => fourth_wheel.first_name,
+                'lastName' => fourth_wheel.last_name,
+                'name' =>
+                  "#{fourth_wheel.first_name} #{fourth_wheel.last_name}",
+                'householdRole' => 'member'
               }
             ],
             'teams' => [
@@ -248,6 +272,80 @@ describe Resolvers::Household do
             ]
           }
         )
+      end
+
+      context 'with a non-manager user' do
+        let(:context) { { current_user: third_wheel } }
+
+        it 'returns a household' do
+          puts response.inspect if response.errors.present?
+
+          expect(response.data['household']).to eq(
+            {
+              'id' => household.id.to_s,
+              'maxMemberCount' => 10,
+              'remainingMemberSlots' => 6,
+              'members' => [
+                {
+                  'id' => user.id.to_s,
+                  'avatar' => nil,
+                  'email' => user.email,
+                  'firstName' => user.first_name,
+                  'lastName' => user.last_name,
+                  'name' => "#{user.first_name} #{user.last_name}",
+                  'householdRole' => 'manager'
+                },
+                {
+                  'id' => partner.id.to_s,
+                  'avatar' => nil,
+                  'email' => partner.email,
+                  'firstName' => partner.first_name,
+                  'lastName' => partner.last_name,
+                  'name' => "#{partner.first_name} #{partner.last_name}",
+                  'householdRole' => 'manager'
+                },
+                {
+                  'id' => third_wheel.id.to_s,
+                  'avatar' => nil,
+                  'email' => third_wheel.email,
+                  'firstName' => third_wheel.first_name,
+                  'lastName' => third_wheel.last_name,
+                  'name' =>
+                    "#{third_wheel.first_name} #{third_wheel.last_name}",
+                  'householdRole' => 'member'
+                }
+              ],
+              'teams' => [
+                {
+                  'id' => family_account.team.id.to_s,
+                  'name' => family_account.team.name,
+                  'isVip' => false,
+                  'accounts' => [
+                    {
+                      'id' => family_account.id.to_s,
+                      'mask' => family_account.mask.to_s,
+                      'balances' => {
+                        'totalBalance' => 234_00,
+                        'totalCurrentBalance' => 234_00
+                      },
+                      'isVip' => false
+                    }
+                  ],
+                  'avatar' => nil
+                }
+              ],
+              'usableTeams' => [
+                {
+                  'id' => family_account.team.id.to_s,
+                  'accounts' => [{ 'id' => family_account.id.to_s }],
+                  'avatar' => nil,
+                  'isVip' => false,
+                  'name' => family_account.team.name
+                }
+              ]
+            }
+          )
+        end
       end
     end
   end

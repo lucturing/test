@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Households::Assigner do
-  let(:team) { create(:team, :without_household) }
+  let(:team) do
+    create(:team, :without_household, skip_adding_members_to_household: true)
+  end
   let(:subject) { described_class.new(team: team) }
 
   describe '#new' do
@@ -17,14 +19,26 @@ RSpec.describe Households::Assigner do
         expect { subject.process }.to change(Household, :count).by(1)
         expect(team.household).to_not eq nil
       end
+
+      it 'assigns all team members as household managers' do
+        expect { subject.process }.to change {
+            team.reload.household&.managers&.count
+          }
+          .from(nil)
+          .to(team.members.count)
+      end
     end
 
-    context 'a new team with atleast 1 existing owner' do
+    context 'a new team with at least 1 existing owner' do
       let!(:existing_team) { create(:account).team }
       let!(:user) { existing_team.members.first }
 
       before do
         team.team_memberships.create(user: user)
+        existing_team.household.household_users.create(
+          user: user,
+          role: HouseholdUser::MANAGER
+        )
         subject.team.reload
       end
 
@@ -34,6 +48,14 @@ RSpec.describe Households::Assigner do
         expect { subject.process }.to change(Household, :count).by(0)
         expect(team.household).to eq existing_team.household
       end
+
+      it 'assigns all new team members to the household' do
+        expect { subject.process }.to change {
+            existing_team.household.reload.members.count
+          }
+          .from(1)
+          .to(2)
+      end
     end
 
     context 'a new team with all existing owners' do
@@ -42,6 +64,10 @@ RSpec.describe Households::Assigner do
       before do
         existing_team.members.map do |member|
           team.team_memberships.create(user: member)
+          existing_team.household.household_users.create(
+            user: member,
+            role: HouseholdUser::MEMBER
+          )
         end
         subject.team.reload
       end
@@ -50,6 +76,12 @@ RSpec.describe Households::Assigner do
         expect(existing_team.household).to_not eq nil
         expect { subject.process }.to_not change(Household, :count)
         expect(team.household).to eq existing_team.household
+      end
+
+      it 'does not change household membership' do
+        expect { subject.process }.to_not(
+          change { existing_team.household.reload.members.count }.from(2)
+        )
       end
     end
   end

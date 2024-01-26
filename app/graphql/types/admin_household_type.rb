@@ -4,10 +4,16 @@ module Types
           [Types::AdminTeamType],
           null: true,
           description: 'All teams in the household with limited data'
+    def teams
+      object.teams
+    end
     field :members,
           [Types::UserType],
           null: true,
           description: 'All members of the household'
+    def members
+      object.members
+    end
     field :managers,
           [Types::UserType],
           null: true,

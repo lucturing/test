@@ -26,11 +26,17 @@
 #
 FactoryBot.define do
   factory :team do
+    transient { skip_adding_members_to_household { false } }
     name do
       "#{Faker::Games::DnD.alignment} #{Faker::Games::DnD.monster.pluralize}"
     end
-    association(:creator, factory: :user)
-    association(:household, factory: :household)
+    creator { association(:user) }
+    household do
+      association(
+        :household,
+        skip_adding_members_to_household: skip_adding_members_to_household
+      )
+    end
 
     trait :without_household do
       household { nil }
