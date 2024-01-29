@@ -1,7 +1,11 @@
 module Astra
   module UserIntents
-    class Updater < Base
+    class Updater
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       APPROVED_KEY = 'approved'
+
       attr_reader :user, :errors
 
       def initialize(user:)

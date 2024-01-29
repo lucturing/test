@@ -1,6 +1,9 @@
 module Astra
   module Cards
-    class Creator < Base
+    class Creator
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       attr_reader :user, :card_data, :counterparty, :errors, :response
 
       def initialize(user:, **args)

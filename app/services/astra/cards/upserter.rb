@@ -3,7 +3,10 @@
 # Because of validations, it is idempotent
 module Astra
   module Cards
-    class Upserter < Base
+    class Upserter
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       attr_reader :user, :errors, :response
 
       def initialize(user:)

@@ -1,6 +1,9 @@
 module Astra
   module UserIntents
-    class Creator < Base
+    class Creator
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       attr_reader :user, :errors
 
       def initialize(user: nil)

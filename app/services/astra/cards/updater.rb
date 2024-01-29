@@ -1,6 +1,9 @@
 module Astra
   module Cards
-    class Updater < Base
+    class Updater
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       attr_reader :counterparty, :card_data, :errors, :response
 
       def initialize(counterparty:, card_data: nil)

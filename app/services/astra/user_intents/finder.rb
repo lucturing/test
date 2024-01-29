@@ -1,6 +1,9 @@
 module Astra
   module UserIntents
-    class Finder < Base
+    class Finder
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       attr_reader :user, :errors
 
       def initialize(user:)

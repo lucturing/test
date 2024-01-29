@@ -1,22 +1,16 @@
 module Astra
-  module Transfers
-    class Base
-      attr_reader :errors
-
-      def vault_client
-        @vault_client ||= Vault::Client.new
-      end
-
+  module Authorizable
+    included do
       def validate_authorization
         if user.astra_access_token.blank?
           @errors << { message: 'User has not authorized' }
-          return
+          return false
         end
 
         if user.astra_access_token_expires_at &&
              user.astra_access_token_expires_at.before?(Time.current)
           @errors << { message: 'User access token has expired' }
-          return
+          return false
         end
       end
 

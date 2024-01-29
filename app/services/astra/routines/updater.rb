@@ -1,6 +1,9 @@
 module Astra
   module Routines
-    class Updater < Base
+    class Updater
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       attr_reader :routine, :user, :errors
 
       delegate :transfer, to: :routine

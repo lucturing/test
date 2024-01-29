@@ -1,6 +1,9 @@
 module Astra
   module Cards
-    class Query < Base
+    class Query
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       attr_reader :user, :errors, :response
 
       def initialize(user:)

@@ -1,6 +1,9 @@
 module Astra
   module Routines
-    class Creator < Base
+    class Creator
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       attr_reader :transfer,
                   :user,
                   :card_data,

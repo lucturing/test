@@ -1,8 +1,11 @@
 module Astra
   module Transfers
-    class Updater < Base
+    class Updater
       # This either accepts incoming data to update with
       # or can fetch its own if data is nil.
+
+      include Astra::Vaultable
+      include Astra::Authorizable
 
       attr_reader :astra_transfer, :errors
 

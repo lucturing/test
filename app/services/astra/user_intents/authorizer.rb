@@ -1,6 +1,9 @@
 module Astra
   module UserIntents
-    class Authorizer < Base
+    class Authorizer
+      include Astra::Vaultable
+      include Astra::Authorizable
+
       REFRESH_EXPIRY_DAYS = 10
 
       attr_reader :user, :code, :errors

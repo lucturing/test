@@ -1,8 +1,11 @@
 module Astra
   module Transfers
-    class RoutineCreator < Base
+    class RoutineCreator
       # this is used to get information about the transfer object in Astra
       # and attach it to a Routine created from a transfer we processed.
+
+      include Astra::Vaultable
+      include Astra::Authorizable
 
       attr_reader :astra_user_id, :astra_resource_id, :errors
 

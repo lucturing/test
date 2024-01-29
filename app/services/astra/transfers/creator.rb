@@ -1,0 +1,74 @@
+module Astra
+  module Transfers
+    class Creator
+      include Astra::Vaultable
+      include Astra::Authorizable
+      attr_reader :data, :user, :errors
+
+      def initialize(data:, user:)
+        @data = OpenStruct.new(data)
+        @user = user
+        @errors = []
+      end
+
+      def process
+        RedisMutex.with_lock(
+          "astra-transfers-creator.process.#{astra_resource_id}"
+        ) do
+          if existing_transfer
+            Updater.new(astra_transfer: existing_transfer, data: data).process
+          else
+            create_new
+          end
+
+          astra_transfer
+        rescue RedisMutex::LockError
+          # Another process is already handling this resource
+        end
+      end
+
+      def existing_transfer
+        @existing_transfer ||= AstraTransfer.find_by(astra_id: data.id)
+      end
+
+      def astra_transfer
+        @astra_transfer ||=
+          AstraTransfer.new(
+            Astra::Transfers::ObjectMapper
+              .map_to_local_schema(data: data)
+              .merge(routine: local_routine)
+          )
+      end
+
+      def local_routine
+        return nil unless data.routine_id
+        @local_routine ||= AstraRoutine.find_by(astra_id: data.routine_id)
+      end
+
+      def create_new
+        begin
+          unless astra_transfer.save
+            ErrorLog.create(
+              location: "#{self.class.name}#process",
+              message: 'AstraTransfer could not be created',
+              data:
+                data.to_h.merge(
+                  {
+                    astra_user_id: astra_user_id,
+                    astra_resource_id: astra_resource_id,
+                    errors: astra_transfer.errors.full_messages
+                  }
+                ),
+              source: transfer,
+              escalation: ErrorLog::SRE_ESCALATION
+            )
+          end
+
+          StatusChangeHandler.new(astra_transfer: astra_transfer).process
+        rescue ActiveRecord::RecordNotUnique
+          AstraTransfer.find_by(astra_id: data.id)
+        end
+      end
+    end
+  end
+end

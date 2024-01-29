@@ -1,7 +1,10 @@
 module Astra
   module Accounts
-    class Creator < Base
-      attr_reader :user, :account
+    class Creator
+      include Astra::Vaultable
+      include Astra::Authorizable
+
+      attr_reader :user, :account, :errors
 
       def initialize(user:, account:)
         @user = user
