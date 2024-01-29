@@ -1,5 +1,7 @@
 module Astra
   module Authorizable
+    extend ActiveSupport::Concern
+
     included do
       def validate_authorization
         if user.astra_access_token.blank?
