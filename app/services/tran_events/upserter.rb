@@ -57,9 +57,7 @@ module TranEvents
       data.trace_id = modified_trace_id
 
       # no need to do an update on it, data should be immutable on tran events
-      unless modified_trace_id&.starts_with?('ach_')
-        return tran_event.tran if tran_event.persisted? && tran_event.tran
-      end
+      return tran_event.tran if tran_event.persisted? && tran_event.tran
 
       upsert_trace_id
       update_tran_event
