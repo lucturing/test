@@ -13,6 +13,7 @@ module Transfers
 
         validate_counterparty
         validate_counterparty_blacklist
+        validate_amount_and_limit
 
         transfer.update(status: 'submitting')
 
@@ -42,6 +43,14 @@ module Transfers
         return @astra_response if @astra_response
         @astra_creator ||= Astra::Routines::Creator.new(transfer: transfer)
         astra_creator.process
+        unless astra_creator.errors.empty?
+          return(
+            OpenStruct.new(
+              'success?' => false,
+              :data => OpenStruct.new(errors: astra_creator.errors)
+            )
+          )
+        end
         @astra_response = astra_creator.response
       end
 
@@ -102,6 +111,11 @@ module Transfers
 
         # At this point, Astra has created the routine which will spawn a transfer.
         # Should be nothing more to do at this stage.
+        # enqueue a back up sync job for in 10 minutes incase webhooks fail.
+        Astra::UserTransferSyncJob
+          .set(wait_until: 10.minutes.from_now)
+          .perform_later(user_id: user.id)
+
         routine.persisted?
       end
 

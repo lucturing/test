@@ -2,6 +2,7 @@ module Transfers
   module ProcessingHelpers
     module AstraCounterparty
       extend ActiveSupport::Concern
+      include ApplicationHelper
 
       included do
         DEFAULT_CANCEL_MESSAGE =
@@ -22,6 +23,55 @@ module Transfers
             )
             raise Transfers::ProcessingError.new('Counterparty Blacklisted')
           end
+        end
+
+        def validate_amount_and_limit
+          if !limit_checker.insufficient_funds? && limit_checker.errors.present?
+            msg =
+              "This transfer will exceed your limit on #{limit_check_date.strftime('%B %-d')}."
+            cancel!(msg: msg)
+            raise Transfers::ProcessingError.new(msg)
+          end
+          fee_amount =
+            InternalAdjustments::ChargeCreator.new(source: transfer)
+              .chargable_amount
+          if amount_in_cents + fee_amount > from_balance_in_cents
+            msg =
+              "#{from.nickname} balance is #{
+                cents_to_dollars_string(from_balance_in_cents)
+              }, and not enough for this transfer and its fee."
+            cancel!(msg: msg)
+            raise Transfers::ProcessingError.new(msg)
+          end
+        end
+
+        def limit_checker
+          @limit_checker ||=
+            Limits::Checker.new(
+              from: from,
+              to: to,
+              limit_type: limit_type,
+              amount_in_cents: amount_in_cents,
+              obj_id_being_edited: transfer.id,
+              date: process_on,
+              process_now: true # its currently in processing
+            )
+        end
+
+        def from_balance_in_cents
+          @from_balance_in_cents ||=
+            if from.is_a?(Account)
+              bal_presenter = Accounts::BalancePresenter.new(account: from)
+              if include_full_available_account_balance
+                bal_presenter.balance
+              else
+                bal_presenter.available_checking_balance
+              end
+            elsif from.is_a?(Subaccount)
+              from.balance_in_cents
+            else
+              0
+            end
         end
       end
     end

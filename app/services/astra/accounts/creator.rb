@@ -27,6 +27,18 @@ module Astra
             source: account,
             api_client: api_client
           )
+        else
+          ErrorLog.create(
+            location: "#{self.class.name}#process",
+            message: 'Account could not be added to Astra',
+            data:
+              response.data.to_h.merge(
+                user_id: user.id,
+                account_id: account.id
+              ),
+            source: account,
+            escalation: ErrorLog::SRE_ESCALATION
+          )
         end
       end
 

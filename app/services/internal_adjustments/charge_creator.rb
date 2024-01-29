@@ -46,8 +46,12 @@ module InternalAdjustments
       end
     end
 
+    def fee_is_percentage?
+      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY, Fee::ASTRA_FEE_KEY])
+    end
+
     def chargable_amount
-      if type_code == Fee::FOREIGN_TRANSACTION_KEY
+      if fee_is_percentage?
         (source.amount_in_cents * Fee::FEES[type_code]).ceil.abs
       elsif source.is_a?(SubscriptionInvoice)
         source.amount_in_cents
@@ -62,6 +66,9 @@ module InternalAdjustments
           Fee::WIRE_KEY
         elsif source.is_a?(Transfer) && source.check?
           Fee::CHECK_ISSUE_KEY
+        elsif source.is_a?(Transfer) && source.astra? &&
+              source.astra_transfer_type == 'ach_credit'
+          Fee::ASTRA_FEE_KEY
         elsif source.is_a?(CardEvent) &&
               source.trace.chargeable_foreign_atm_transaction?
           Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY

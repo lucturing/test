@@ -1,12 +1,21 @@
 module Transfers
   module Handlers
     class Base
-      attr_reader :transfer
+      attr_reader :transfer, :errors
 
-      delegate :from, :to, :amount_in_cents, :service, :account, to: :transfer
+      delegate :from,
+               :to,
+               :amount_in_cents,
+               :service,
+               :account,
+               :fee_eligible?,
+               :limit_type,
+               :proces_on,
+               to: :transfer
 
       def initialize(transfer:)
         @transfer = transfer
+        @errors = []
       end
 
       def amount_in_dollars

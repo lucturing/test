@@ -1,17 +1,20 @@
 module Astra
   module Transfers
     class Updater < Base
+      # This either accepts incoming data to update with
+      # or can fetch its own if data is nil.
+
       attr_reader :astra_transfer, :errors
 
-      def initialize(astra_transfer:)
+      def initialize(astra_transfer:, data: nil)
         @astra_transfer = astra_transfer
         @user = astra_transfer.creator
+        @data = data
         @errors = []
       end
 
       def process
-        true
-        ensure_authorization
+        ensure_authorization unless data.present?
 
         return false unless data.id
 

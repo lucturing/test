@@ -31,6 +31,7 @@ module Astra
         end
 
         ensure_authorization
+        return false if errors.present?
 
         unless response.success? && response.data.id
           ErrorLog.create(
@@ -49,33 +50,11 @@ module Astra
           return false
         end
 
-        if astra_transfer.save
-          StatusChangeHandler.new(astra_transfer: astra_transfer).process
-        else
-          ErrorLog.create(
-            location: "#{self.class.name}#process",
-            message: 'AstraTransfer could not be created',
-            data:
-              response.data.to_h.merge(
-                {
-                  astra_user_id: astra_user_id,
-                  astra_resource_id: astra_resource_id,
-                  errors: astra_transfer.errors.full_messages
-                }
-              ),
-            source: transfer,
-            escalation: ErrorLog::SRE_ESCALATION
-          )
-        end
+        creator.process
       end
 
-      def astra_transfer
-        @astra_transfer ||=
-          AstraTransfer.new(
-            Astra::Transfers::ObjectMapper
-              .map_to_local_schema(data: response.data)
-              .merge(routine: local_routine)
-          )
+      def creator
+        @creator ||= Creator.new(user: user, data: response.data)
       end
 
       def response
@@ -84,12 +63,6 @@ module Astra
             id: astra_resource_id,
             access_token: user.astra_access_token
           )
-      end
-
-      def local_routine
-        return nil unless response.data.routine_id
-        @local_routine ||=
-          AstraRoutine.find_by(astra_id: response.data.routine_id)
       end
     end
   end

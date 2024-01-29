@@ -2,6 +2,7 @@ class Fee
   NONE_KEY = 'none'
 
   # Service Fees
+  ASTRA_ACH_CREDIT_FEE_KEY = 'astra_ach_credit_fee_percent'
   CARD_REPLACEMENT_KEY = 'card_replacement_fee'
   CARD_REPLACEMENT_RETURN_KEY = 'card_replacement_fee_return'
   CHECK_ISSUE_KEY = 'check_issue_fee'
@@ -26,6 +27,7 @@ class Fee
 
   FEES = {
     # Service Fees
+    astra_ach_credit_fee_percent: 0.0175,
     card_replacement_fee: 500,
     check_issue_fee: 200,
     premium_taxes_fee: 2000,
