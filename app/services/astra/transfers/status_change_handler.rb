@@ -31,7 +31,7 @@ module Astra
       end
 
       def cancel_tp_upstream?
-        astra_transfer.status.in?(%w[canceled failed])
+        astra_transfer.status.in? AstraTransfer::CANCELLATION_STATUSES
       end
     end
   end

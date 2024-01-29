@@ -7,10 +7,7 @@ module Resolvers
 
       return nil unless current_user.astra_user_intent_id.present?
 
-      Astra::Utils.link_card_url(
-        user_intent_id: current_user.astra_user_intent_id,
-        phone_number: current_user.phone_number
-      )
+      Astra::Utils.link_card_url(user: current_user)
     end
   end
 end

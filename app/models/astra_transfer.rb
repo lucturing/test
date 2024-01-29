@@ -29,6 +29,13 @@
 #  index_astra_transfers_on_astra_routine_id  (astra_routine_id)
 #
 class AstraTransfer < ApplicationRecord
+  CANCELED_STATUS = 'cancelled' # yes, they use two l's
+  FAILED_STATUS = 'failed'
+  PENDING_STATUS = 'pending'
+  PROCESSED_STATUS = 'processed'
+
+  CANCELLATION_STATUSES = [CANCELED_STATUS, FAILED_STATUS].freeze
+
   belongs_to :astra_routine,
              optional: true,
              primary_key: :astra_id,

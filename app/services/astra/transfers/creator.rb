@@ -63,11 +63,35 @@ module Astra
               escalation: ErrorLog::SRE_ESCALATION
             )
           end
-
           StatusChangeHandler.new(astra_transfer: astra_transfer).process
+
+          if astra_transfer.reload.status.in?(
+               [AstraTransfer::PENDING_STATUS, AstraTransfer::PROCESSED_STATUS]
+             )
+            ia = fee_charger.process
+            if fee_charger.errors.present?
+              ErrorLog.create(
+                location: "#{self.class.name}#create_new",
+                message: 'Astra Transfer failed to charge a fee',
+                data: fee_charger.errors,
+                source: astra_transfer,
+                escalation: ErrorLog::SRE_ESCALATION
+              )
+            end
+          end
         rescue ActiveRecord::RecordNotUnique
           AstraTransfer.find_by(astra_id: data.id)
         end
+      end
+
+      def fee_charger
+        @fee_charger ||=
+          InternalAdjustments::ChargeCreator.new(
+            source: astra_transfer.astra_routine.transfer,
+            billing_account: astra_transfer.astra_routine.transfer.account,
+            ikey:
+              "astra-transfer-fee-#{astra_transfer.astra_routine.transfer.id}"
+          )
       end
     end
   end
