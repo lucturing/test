@@ -254,7 +254,13 @@ module TranEvents
     def sum_of_amounts_for_trace_id_in_cents
       @sum_of_amounts_for_trace_id_in_cents ||=
         if is_ach?
-          if events_for_trace_id.count > 1
+          # this is lazy for now - basically ACH Credit has a
+          # debit transaction hold, then later a few hours later (like, two hours)
+          # youll get a hold release and a withdrawal for the amount - so 3 txes
+          # for ACH Debit, youll get a deposit and immediately a hold for the amount
+          # - so 2 txes. at the settlement time, a third hold release will come in.
+          # so when theres only 2 txes, just use the amount of the non-hold.
+          if events_for_trace_id.count == 2
             events_for_trace_id
               .where.not(external_type: TranEvent::HOLD_KEY)
               .sum(:amount_in_cents)
