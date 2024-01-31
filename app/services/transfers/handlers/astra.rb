@@ -6,7 +6,7 @@ module Transfers
       attr_reader :astra_creator, :canceler
 
       def process
-        unless Astra::Utils.tp_counterparty_id.present?
+        unless ::Astra::Utils.tp_counterparty_id.present?
           cancel!(msg: 'Currently, transfers with Astra are not enabled.')
           raise Transfers::ProcessingError.new('No counterparty id for Astra')
         end
