@@ -111,7 +111,7 @@ module Transfers
         # enqueue a back up sync job for in 10 minutes incase webhooks fail.
         ::Astra::UserTransferSyncJob
           .set(wait_until: 10.minutes.from_now)
-          .perform_later(user_id: user.id)
+          .perform_later(user_id: transfer.creator.id)
 
         routine.persisted?
       end
