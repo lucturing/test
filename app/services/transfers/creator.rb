@@ -90,9 +90,11 @@ module Transfers
     end
 
     def adjust_process_on
-      # This only applies to checks, ACH credit, and ACH debit. not wires, instant books, internal books
-      if (@obj.internal_book? || @obj.check? || @obj.external_book?) &&
-           @obj.process_now
+      # This only applies to checks, ACH credit, ACH debit, and Astra.
+      if (
+           @obj.internal_book? || @obj.check? || @obj.external_book? ||
+             @obj.astra?
+         ) && @obj.process_now
         return
       end
       return unless (@obj.ach? || @obj.check?) && @obj.process_on <= Date.today
@@ -130,8 +132,10 @@ module Transfers
           link_to_original_transfer
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
-          if (obj.internal_book? || obj.check? || @obj.external_book?) &&
-               process_now
+          if (
+               obj.internal_book? || obj.check? || @obj.external_book? ||
+                 @obj.astra?
+             ) && process_now
             handle_processing
           end
           send_wire_notifications if obj.wire?
