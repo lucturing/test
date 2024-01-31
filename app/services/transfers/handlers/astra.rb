@@ -82,10 +82,7 @@ module Transfers
           )
 
           ht = HiddenTemple::Ach.new(transfer: transfer)
-          if ht.online?
-            ht.create
-            transfer.update(status: 'sent')
-          end
+          ht.create if ht.online?
         end
       end
 

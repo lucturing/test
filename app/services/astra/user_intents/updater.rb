@@ -18,7 +18,7 @@ module Astra
           d = response.data
           user.update(
             astra_user_intent_status: d.status,
-            astra_id: d.id,
+            astra_id: d.user_id,
             astra_rejection_reasons: d.rejection_reasons
           )
         else
