@@ -155,29 +155,27 @@ module Vault
       end
 
       def read_connection(secure: false)
-        @read_connection ||=
-          Faraday.new(url: secure ? secure_url : url) do |connection|
-            if ENV['SERVER_ENV'] != 'production'
-              connection.response :logger, nil, { headers: true, bodies: true }
-            end
-            connection.adapter Faraday.default_adapter
-            connection.options[:open_timeout] = OPEN_TIMEOUT
-            connection.options[:read_timeout] = GET_READ_TIMEOUT
-            connection.options[:timeout] = GET_TOTAL_TIMEOUT
+        Faraday.new(url: secure ? secure_url : url) do |connection|
+          if ENV['SERVER_ENV'] != 'production'
+            connection.response :logger, nil, { headers: true, bodies: true }
           end
+          connection.adapter Faraday.default_adapter
+          connection.options[:open_timeout] = OPEN_TIMEOUT
+          connection.options[:read_timeout] = GET_READ_TIMEOUT
+          connection.options[:timeout] = GET_TOTAL_TIMEOUT
+        end
       end
 
       def write_connection(secure: false)
-        @write_connection ||=
-          Faraday.new(url: secure ? secure_url : url) do |connection|
-            if ENV['SERVER_ENV'] != 'production'
-              connection.response :logger, nil, { headers: true, bodies: true }
-            end
-            connection.adapter Faraday.default_adapter
-            connection.options[:open_timeout] = OPEN_TIMEOUT
-            connection.options[:read_timeout] = POST_READ_TIMEOUT
-            connection.options[:timeout] = POST_TOTAL_TIMEOUT
+        Faraday.new(url: secure ? secure_url : url) do |connection|
+          if ENV['SERVER_ENV'] != 'production'
+            connection.response :logger, nil, { headers: true, bodies: true }
           end
+          connection.adapter Faraday.default_adapter
+          connection.options[:open_timeout] = OPEN_TIMEOUT
+          connection.options[:read_timeout] = POST_READ_TIMEOUT
+          connection.options[:timeout] = POST_TOTAL_TIMEOUT
+        end
       end
 
       def proxy_connection

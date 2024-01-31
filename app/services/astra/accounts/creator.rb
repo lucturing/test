@@ -51,7 +51,7 @@ module Astra
           account_number: account.account_number,
           routing_number: account.routing_number,
           bank_account_type: 'checking',
-          name: account.name,
+          name: user.name,
           institution_id: Astra::Utils.institution_id
         )
       end
