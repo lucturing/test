@@ -75,6 +75,7 @@ module Transfers
       elsif transfer.status.in?(%w[error returned])
         alert_fraud_integration
         respond_to_bad_statuses
+        handle_linked_automation_instances
       elsif transfer.status.in?(%w[cleared])
         handle_check_clearance
       elsif transfer.status.in?(%w[expired stop_payment dishonored])
@@ -93,6 +94,29 @@ module Transfers
       #   transfer_id: transfer.id,
       #   chargeback: true
       # )
+    end
+
+    def handle_linked_automation_instances
+      return if transfer.recurring_transfer.blank?
+
+      # If we've already marked the nearest automation instance
+      # as errored, don't do anything.
+      return if transfer.spawned_automation_instances.first&.errored?
+
+      # Find the nearest automation instance for this transfer's recurring
+      # transfer that has not been processed and mark it as errored.
+      transfer
+        .spawned_automation_instances
+        .pending
+        .unprocessed
+        .first
+        &.mark_errored(
+        error_message:
+          (
+            transfer.returned_error_object&.message ||
+              Transfers::TransfersErrors::CANCELED_MESSAGE
+          ).sub('transfer', 'automation')
+      )
     end
 
     def respond_to_bad_statuses
