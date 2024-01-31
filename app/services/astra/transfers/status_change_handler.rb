@@ -4,7 +4,7 @@ module Astra
       attr_reader :astra_transfer, :original_status
 
       def initialize(astra_transfer:, original_status: nil)
-        @astra_transfer
+        @astra_transfer = astra_transfer
         @original_status = original_status
       end
 
