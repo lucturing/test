@@ -63,6 +63,23 @@ module Astra
               escalation: ErrorLog::SRE_ESCALATION
             )
           end
+          unless astra_transfer.astra_routine.present?
+            ErrorLog.create(
+              location: "#{self.class.name}#process",
+              message: 'AstraTransfer has no routine',
+              data:
+                data.to_h.merge(
+                  {
+                    astra_user_id: astra_user_id,
+                    astra_resource_id: astra_resource_id,
+                    errors: astra_transfer.errors.full_messages
+                  }
+                ),
+              source: astra_transfer,
+              escalation: ErrorLog::SRE_ESCALATION
+            )
+            return false
+          end
           StatusChangeHandler.new(astra_transfer: astra_transfer).process
 
           if astra_transfer.reload.status.in?(
