@@ -11,9 +11,8 @@ module Vault
           data[:paginate] = true if cursor_id.present?
 
           client.get(
-            resource: RESOURCE,
-            user_header_token: access_token,
-            data: data
+            resource: "#{RESOURCE}?#{data.to_query}",
+            user_header_token: access_token
           )
         end
 
