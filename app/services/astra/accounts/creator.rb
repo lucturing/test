@@ -28,7 +28,7 @@ module Astra
           # only need 1 api client tracking per account
           ApiClientTracking.find_or_create_by(
             source: account,
-            api_client: api_client
+            api_client: Astra::Utils.api_client
           )
         else
           ErrorLog.create(
