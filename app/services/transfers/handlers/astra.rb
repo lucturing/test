@@ -91,7 +91,7 @@ module Transfers
         routine =
           AstraRoutine.create(
             ::Astra::Routines::ObjectMapper
-              .map_to_local_schema(astra_response.data)
+              .map_to_local_schema(data: astra_response.data)
               .merge(transfer_id: transfer.id)
           )
 
