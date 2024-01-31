@@ -7,7 +7,7 @@ module Astra
             astra_id: data.id,
             routine_type: data.routine_type,
             routine_name: data.routine_name,
-            astra_routine_id: data.routine_id,
+            routine_id: data.routine_id,
             client_correlation_id: data.client_correlation_id,
             astra_source_id: data.source_id,
             astra_destination_id: data.destination_id,
