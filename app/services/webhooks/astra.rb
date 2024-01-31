@@ -31,11 +31,11 @@ module Webhooks
 
     def run_transfer_updater
       transfer = AstraTransfer.find_by(astra_id: record.params['resource_id'])
-      Astra::Transfers::Updater.new(astra_transfer: transfer).process
+      ::Astra::Transfers::Updater.new(astra_transfer: transfer).process
     end
 
     def run_transfer_creator
-      Astra::Transfers::RoutineCreator.new(
+      ::Astra::Transfers::RoutineCreator.new(
         astra_user_id: record.params['user_id'],
         astra_resource_id: record.params['resource_id']
       ).process
@@ -47,7 +47,7 @@ module Webhooks
         record.update(notes: 'Routine not found')
         return false
       end
-      Astra::Routines::Updater.new(routine: routine).process
+      ::Astra::Routines::Updater.new(routine: routine).process
     end
 
     def run_cards_upserter
@@ -56,7 +56,7 @@ module Webhooks
         record.update(notes: 'User not found')
         return false
       end
-      Astra::Cards::Upserter.new(user: user).process
+      ::Astra::Cards::Upserter.new(user: user).process
     end
 
     def run_user_intent_updater
