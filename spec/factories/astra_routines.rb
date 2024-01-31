@@ -5,19 +5,19 @@
 #  id                  :bigint           not null, primary key
 #  active              :boolean          not null
 #  amount_in_cents     :integer          not null
-#  astra_created_at    :datetime         not null
+#  astra_created_at    :datetime
 #  astra_type          :string           not null
 #  blocked             :boolean          not null
 #  debit_fee_percent   :decimal(15, 2)   not null
 #  name                :string           not null
 #  payment_route       :string           not null
-#  start_at            :datetime         not null
+#  start_at            :datetime
 #  status              :string           not null
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  astra_id            :string           not null
 #  destination_id      :string           not null
-#  destination_user_id :string           not null
+#  destination_user_id :string
 #  source_id           :string           not null
 #  transfer_id         :integer
 #
