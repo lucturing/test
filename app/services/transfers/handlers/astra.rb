@@ -58,7 +58,7 @@ module Transfers
         {
           account_id: account.tp_id,
           amount: amount_in_dollars,
-          counterparty_id: Astra::Utils.tp_counterparty_id,
+          counterparty_id: ::Astra::Utils.tp_counterparty_id,
           direction: transfer.direction,
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: Transfer::STANDARD_SERVICE, # we send standard for TP
