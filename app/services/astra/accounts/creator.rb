@@ -19,11 +19,11 @@ module Astra
 
         ensure_authorization
 
-        if response.success?
+        if response.success? && response.data.id
           account
             .account_ownerships
             .find_by(user: user)
-            .update(astra_id: response.id)
+            .update(astra_id: response.data.id)
 
           # only need 1 api client tracking per account
           ApiClientTracking.find_or_create_by(
