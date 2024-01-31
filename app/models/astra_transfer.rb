@@ -36,10 +36,7 @@ class AstraTransfer < ApplicationRecord
 
   CANCELLATION_STATUSES = [CANCELED_STATUS, FAILED_STATUS].freeze
 
-  belongs_to :astra_routine,
-             optional: true,
-             primary_key: :astra_id,
-             foreign_key: :astra_routine_id
+  belongs_to :astra_routine, optional: true
 
   def upstream_data
     vault_client.astra_transfers_api.get(

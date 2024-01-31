@@ -30,7 +30,5 @@
 #
 class AstraRoutine < ApplicationRecord
   belongs_to :transfer, optional: true # the transfer the originated this
-  has_one :astra_transfer,
-          primary_key: :astra_id,
-          foreign_key: :astra_routine_id
+  has_one :astra_transfer
 end
