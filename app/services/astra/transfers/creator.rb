@@ -13,7 +13,7 @@ module Astra
 
       def process
         RedisMutex.with_lock(
-          "astra-transfers-creator.process.#{astra_resource_id}"
+          "astra-transfers-creator.process.#{data&.id || user.id}"
         ) do
           if existing_transfer
             Updater.new(astra_transfer: existing_transfer, data: data).process
