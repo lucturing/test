@@ -28,7 +28,7 @@ module Astra
 
         return false if errors.present?
 
-        unless response.success? && response.data
+        unless response.success? && response.data.transfers
           ErrorLog.create(
             location: "#{self.class.name}#process",
             message: 'Fetcing Astra Transfers was unsuccessful',
@@ -38,9 +38,13 @@ module Astra
           return false
         end
 
-        response.data.map do |transfer_data|
-          Astra::Transfers::Creator.new(data: transfer_data, user: user).process
-        end
+        response
+          .data
+          .transfers
+          .map do |transfer_data|
+            Astra::Transfers::Creator.new(data: transfer_data, user: user)
+              .process
+          end
       end
 
       def response

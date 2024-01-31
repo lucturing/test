@@ -9,14 +9,14 @@
 #  estimated_clearing_date   :datetime
 #  failure_reason            :string
 #  initiated_at              :datetime
-#  payment_type              :string           not null
+#  payment_type              :string
 #  routine_name              :string
 #  routine_type              :string
 #  status                    :string           not null
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
 #  astra_destination_id      :string           not null
-#  astra_destination_user_id :string           not null
+#  astra_destination_user_id :string
 #  astra_id                  :string           not null
 #  astra_routine_id          :integer
 #  astra_source_id           :string           not null

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_31_191051) do
+ActiveRecord::Schema[7.0].define(version: 2024_01_31_200129) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -459,9 +459,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_31_191051) do
     t.string "client_correlation_id"
     t.string "astra_source_id", null: false
     t.string "astra_destination_id", null: false
-    t.string "astra_destination_user_id", null: false
+    t.string "astra_destination_user_id"
     t.integer "amount_in_cents", null: false
-    t.string "payment_type", null: false
+    t.string "payment_type"
     t.datetime "initiated_at"
     t.datetime "astra_updated_at"
     t.datetime "estimated_clearing_date"
