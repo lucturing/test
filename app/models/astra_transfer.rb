@@ -46,6 +46,6 @@ class AstraTransfer < ApplicationRecord
   end
 
   def creator
-    @creator ||= astra_routine.transfer.creator
+    @creator ||= astra_routine&.transfer&.creator
   end
 end

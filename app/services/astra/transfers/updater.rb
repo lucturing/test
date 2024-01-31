@@ -17,6 +17,7 @@ module Astra
       end
 
       def process
+        return false unless user
         ensure_authorization unless data.present?
 
         return false unless data.id
