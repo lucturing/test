@@ -53,7 +53,7 @@ module Transfers
               limit_type: limit_type,
               amount_in_cents: amount_in_cents,
               obj_id_being_edited: transfer.id,
-              date: process_on,
+              date: Date.today,
               process_now: true # its currently in processing
             )
         end
