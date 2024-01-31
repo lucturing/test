@@ -30,7 +30,7 @@ module Astra
       end
 
       def update_params
-        @update_params ||= ObjectMapper.map_to_local_schema(response.data)
+        @update_params ||= ObjectMapper.map_to_local_schema(data: response.data)
       end
 
       def canceler
