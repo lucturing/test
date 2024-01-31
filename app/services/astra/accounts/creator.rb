@@ -46,14 +46,15 @@ module Astra
       end
 
       def response
-        vault_client.astra_accounts_api.create(
-          access_token: user.astra_access_token,
-          account_number: account.account_number,
-          routing_number: account.routing_number,
-          bank_account_type: 'checking',
-          name: user.name,
-          institution_id: Astra::Utils.institution_id
-        )
+        @response ||=
+          vault_client.astra_accounts_api.create(
+            access_token: user.astra_access_token,
+            account_number: account.account_number,
+            routing_number: account.routing_number,
+            bank_account_type: 'checking',
+            name: user.name,
+            institution_id: Astra::Utils.institution_id
+          )
       end
     end
   end
