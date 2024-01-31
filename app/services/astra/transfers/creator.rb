@@ -36,7 +36,7 @@ module Astra
           AstraTransfer.new(
             Astra::Transfers::ObjectMapper
               .map_to_local_schema(data: data)
-              .merge(routine: local_routine)
+              .merge(astra_routine: local_routine)
           )
       end
 
