@@ -144,10 +144,10 @@ module TranEvents
       upd = Transactions::Handlers::Updater.new(tx: tx, data: data)
 
       new_transfer_match = tx.transfer_id.nil? && upd.matched_transfer.present?
+      tx.scheduled_settlement_at = upd.matched_transfer&.scheduled_settlement
 
       if new_transfer_match
         tx.transfer_id = upd.matched_transfer.id
-        tx.scheduled_settlement_at = upd.matched_transfer.scheduled_settlement
         tx.tp_ach_id = tran_event.ach_id
       end
 
