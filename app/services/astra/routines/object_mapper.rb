@@ -7,7 +7,7 @@ module Astra
             astra_id: data.id,
             status: data.status,
             name: data.name,
-            amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
+            amount_in_cents: (BigDecimal(data.amount, 2) * 100).to_i,
             source_id: data.source['id'],
             destination_id: data.destination['id'],
             destination_user_id: data.destination['user_id'],

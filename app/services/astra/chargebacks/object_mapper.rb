@@ -18,7 +18,7 @@ module Astra
             original_creation_date: data.original_creation_date,
             original_processed_date: data.original_processed_date,
             original_settlement_amount_in_cents:
-              (BigDecimal(data.original_settlement_amount) * 100).to_i,
+              (BigDecimal(data.original_settlement_amount, 2) * 100).to_i,
             status_date: data.status_date,
             astra_updated_at: data.updated,
             astra_user_id: data.user_id

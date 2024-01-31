@@ -12,7 +12,7 @@ module Astra
             astra_source_id: data.source_id,
             astra_destination_id: data.destination_id,
             astra_destination_user_id: data.destination_user_id,
-            amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
+            amount_in_cents: (BigDecimal(data.amount, 2) * 100).to_i,
             payment_type: data.payment_type,
             initiated_at: data.initiated,
             astra_updated_at: data.updated,
