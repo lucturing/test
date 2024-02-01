@@ -10,7 +10,10 @@
 FactoryBot.define do
   factory :household do
     transient { skip_adding_members_to_household { false } }
-
+    name do
+      "#{Faker::TvShows::DrWho.specie} #{Faker::Creature::Animal.name}"
+        .pluralize.titleize
+    end
     after(:create) do |h, evaluator|
       unless evaluator.skip_adding_members_to_household
         h.assign_roles_to_team_members

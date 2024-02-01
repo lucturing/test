@@ -1,6 +1,10 @@
 module Types
   class HouseholdType < BaseObject
     field :id, ID, null: true
+    field :name,
+          String,
+          null: true,
+          description: 'The user-facing name of the household'
     field :max_member_count,
           Integer,
           null: true,
