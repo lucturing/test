@@ -8,14 +8,14 @@ module Types
       object.teams
     end
     field :members,
-          [Types::UserType],
+          [Types::AdminUserType],
           null: true,
           description: 'All members of the household'
     def members
       object.members
     end
     field :managers,
-          [Types::UserType],
+          [Types::AdminUserType],
           null: true,
           description: 'Household managers'
     field :usable_teams,

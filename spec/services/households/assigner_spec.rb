@@ -30,7 +30,9 @@ RSpec.describe Households::Assigner do
     end
 
     context 'a new team with at least 1 existing owner' do
-      let!(:existing_team) { create(:account).team }
+      let!(:existing_team) do
+        create(:account, skip_adding_members_to_household: true).team
+      end
       let!(:user) { existing_team.members.first }
 
       before do
@@ -59,7 +61,9 @@ RSpec.describe Households::Assigner do
     end
 
     context 'a new team with all existing owners' do
-      let!(:existing_team) { create(:account).team }
+      let!(:existing_team) do
+        create(:account, skip_adding_members_to_household: true).team
+      end
 
       before do
         existing_team.members.map do |member|

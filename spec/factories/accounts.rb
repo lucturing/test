@@ -103,6 +103,7 @@ FactoryBot.define do
     transient do
       owners { [] }
       include_tp_owner_ids { false }
+      skip_adding_members_to_household { false }
     end
     name { users.first&.name }
     sequence :tp_id do |n|
@@ -208,17 +209,20 @@ FactoryBot.define do
           if e.include_tp_owner_ids
             owner.account_ownerships.update_all(tp_owner_id: SecureRandom.hex)
           end
-          if a.team.present?
-            a.team.members << owner
-
-            # Default to all notifications opted-in since specs assume it
-            a.team.team_memberships.update_all(
-              push_balance_updates: true,
-              push_partner_alerts: true,
-              push_new_charges: true
-            )
-          end
+          a.team.members << owner if a.team.present?
         end
+
+      if a.team.present?
+        # Default to all notifications opted-in since specs assume it
+        a.team.team_memberships.update_all(
+          push_balance_updates: true,
+          push_partner_alerts: true,
+          push_new_charges: true
+        )
+        unless e.skip_adding_members_to_household
+          a.team.household&.reload&.assign_roles_to_team_members
+        end
+      end
       Accounts::FeatureGate::Updater.new(account: a).process
       a.reload
       a.bank_features.map(&:enable!)
