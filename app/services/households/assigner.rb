@@ -28,14 +28,12 @@ module Households
     private
 
     def best_existing_household
+      # find earliest active household any team member user is a member of
       @best_existing_household ||=
-        team
-          .members
-          .map { |member| member.teams.where.not(id: team.id) }
-          .flatten
-          .compact
-          .map(&:household)
-          .compact
+        Household
+          .joins(:members)
+          .where(members: { id: team.members.pluck(:id) })
+          .order(:created_at)
           .first
     end
   end
