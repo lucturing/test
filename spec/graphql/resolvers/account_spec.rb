@@ -4,6 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::Account do
   let!(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let!(:partner) { account.users.last }
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -62,6 +63,11 @@ describe Resolvers::Account do
             initiallyFundedAt
             productName
             bankClient
+            users {
+              id
+              firstName
+              avatarColor
+            }
           }
         }
       GRAPHQL
@@ -71,6 +77,8 @@ describe Resolvers::Account do
         allow_any_instance_of(Accounts::BalanceUpdater).to receive(:fetch)
           .and_return(OpenStruct.new(available_balance: 0))
       end
+
+      let!(:additional_user) { create(:user).tap { |u| account.users << u } }
 
       let(:response) do
         query(query_string, variables: { id: account.id }, context: context)
@@ -96,7 +104,24 @@ describe Resolvers::Account do
           'initiallyFundedAt' => account.initially_funded_at&.iso8601,
           'productName' => account.account_application.product,
           'bankClient' => account.bank_client,
-          'virtualCards' => []
+          'virtualCards' => [],
+          'users' => [
+            {
+              'id' => user.id.to_s,
+              'firstName' => user.first_name,
+              'avatarColor' => Types::UserType::AVATAR_COLORS[:P1]
+            },
+            {
+              'id' => partner.id.to_s,
+              'firstName' => partner.first_name,
+              'avatarColor' => Types::UserType::AVATAR_COLORS[:P2]
+            },
+            {
+              'id' => additional_user.id.to_s,
+              'firstName' => additional_user.first_name,
+              'avatarColor' => Types::UserType::AVATAR_COLORS[:P3]
+            }
+          ]
         )
       end
     end
