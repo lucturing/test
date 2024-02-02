@@ -51,7 +51,9 @@ class Household < ApplicationRecord
     return if team_member_ids.sort == member_ids.sort
 
     if managers.empty?
-      earliest_team = teams.active.with_open_accounts.order(:created_at).first
+      earliest_team =
+        teams.active.with_open_accounts.order(:created_at).first ||
+          teams.active.order(:created_at).first
       earliest_team&.members&.each do |member|
         begin
           household_users

@@ -1,8 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Households::Assigner do
+  let(:user) { create :user }
+  let(:partner) { create :user }
   let(:team) do
-    create(:team, :without_household, skip_adding_members_to_household: true)
+    create(
+      :team,
+      :without_household,
+      skip_adding_members_to_household: true,
+      members: [user, partner]
+    )
   end
   let(:subject) { described_class.new(team: team) }
 
@@ -30,6 +37,27 @@ RSpec.describe Households::Assigner do
       end
     end
 
+    context 'a new team with with several potential households' do
+      let!(:first_household) do
+        create(:account, owners: [user])
+          .team
+          .household
+          .tap { |h| h.update(created_at: 2.days.ago) }
+      end
+
+      let!(:second_household) do
+        create(:account, owners: [partner])
+          .team
+          .household
+          .tap { |h| h.update(created_at: 2.days.ago) }
+      end
+
+      it 'assigns the account to the earliest household' do
+        expect { subject.process }.to_not change(Household, :count)
+        expect(team.reload.household).to eq first_household
+      end
+    end
+
     context 'a new team with at least 1 existing owner' do
       let!(:existing_team) do
         create(:account, skip_adding_members_to_household: true).team
@@ -37,7 +65,6 @@ RSpec.describe Households::Assigner do
       let!(:user) { existing_team.members.first }
 
       before do
-        team.team_memberships.create(user: user)
         existing_team.household.household_users.create(
           user: user,
           role: HouseholdUser::MANAGER
@@ -63,20 +90,7 @@ RSpec.describe Households::Assigner do
     end
 
     context 'a new team with all existing owners' do
-      let!(:existing_team) do
-        create(:account, skip_adding_members_to_household: true).team
-      end
-
-      before do
-        existing_team.members.map do |member|
-          team.team_memberships.create(user: member)
-          existing_team.household.household_users.create(
-            user: member,
-            role: HouseholdUser::MEMBER
-          )
-        end
-        subject.team.reload
-      end
+      let!(:existing_team) { create(:account, owners: [user, partner]).team }
 
       it 'assigns the account to the existing pod' do
         expect(existing_team.household).to_not eq nil
