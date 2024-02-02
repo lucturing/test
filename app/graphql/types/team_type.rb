@@ -41,6 +41,10 @@ module Types
 
     field :members, [Types::UserType], null: true
     def members
+      context.scoped_set!(
+        :current_account,
+        object.accounts.open.order(:created_at).first
+      )
       if (@object.member_ids || []).include?(current_user.id)
         @object.members
       else
