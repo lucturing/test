@@ -65,7 +65,7 @@ module Types
           Types::UserType::AVATAR_COLORS[:P2]
         end
       else
-        null
+        nil
       end
     end
   end
