@@ -35,6 +35,7 @@ module ApiRoutes
         post '/pusher/auth', to: 'pusher#auth'
         post '/data_ingest/log', to: 'data_ingest#log'
         get '/astra/transfers/:id', to: 'astra#transfer'
+        get '/astra/customers/:id', to: 'astra#customer'
       end
 
       mount ActionCable.server, at: '/cable'

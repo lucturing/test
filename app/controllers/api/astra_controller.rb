@@ -30,4 +30,20 @@ class Api::AstraController < Api::BaseController
              destination: Astra::Utils.fbo_account_number.to_s
            }
   end
+
+  def customer
+    return render status: 404, text: 'Customer not found' unless params[:id]
+
+    user = User.find_by(astra_id: params[:id])
+    return render status: 404, text: 'Customer not found' unless user
+
+    render status: 200,
+           json: {
+             customer_id: user.astra_id,
+             first_name: user.first_name,
+             last_name: user.last_name,
+             phone: "+1#{user.phone_number}",
+             lastAuthenticationiTime: user.updated_at.iso8601
+           }
+  end
 end
