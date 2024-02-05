@@ -1,5 +1,5 @@
 module Astra
-  module UserIntents
+  module Identity
     class Tokenizer
       include Astra::Vaultable
 
