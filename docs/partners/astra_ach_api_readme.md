@@ -4,8 +4,8 @@ This provides as documentation for the Zeta implementation of the ACH Credit hea
   
 
 ## Urls
-Production: https://card-pt.askzeta.com/api/astra/transfers/:id
-Sandbox: https://bp-preprod.askzeta.com/api/astra/transfers/:id
+Production: https://card-pt.askzeta.com/api/astra
+Sandbox: https://bp-preprod.askzeta.com/api/astra
 
 ## Content Type
 The Zeta API expects and returns `application/json`
@@ -30,7 +30,7 @@ Base64.urlsafe_encode64('abc:123')
 curl -H "Authorization: Bearer YWJjOjEyMw==" 'https://bp-preprod.askzeta.com/api/astra/transfers/ID'
 ```
 
-### GET transfers/:id
+# GET transfers/:id
 Given an ID (provided to Astra by Zeta) that looks like `zeta_1234`
 
 Response:
@@ -56,5 +56,20 @@ The value provided for status changes over time:
 
 To clarify, the states `pending`, `processing` and `sent`are healthy states. The funds have been placed on hold on the Ledger side to protect from NSFs.
 
-## Testing
+### Testing
 You can verify the data output by using the value `zeta_50796` as the ID value with sandbox credentials.
+
+
+# GET customers/:id
+Given an ID (provided by Astra)
+
+Response:
+```
+{
+  customer_id: 'abc123def456', # String
+  first_name: 'Kevin', # String
+  last_name: 'Hopkins, # String
+  phone: '+12020202020', # String
+  lastAuthenticationTime: '2024-02-05T21:03:45Z', # ISO8601 String
+}
+```
