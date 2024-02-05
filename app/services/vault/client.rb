@@ -95,6 +95,11 @@ module Vault
       @april_list_api ||= Interfaces::April::List.new(client: april_adapter)
     end
 
+    def astra_identity_api
+      @astra_identity_api ||=
+        Interfaces::Astra::Identity.new(client: astra_adapter)
+    end
+
     def astra_user_intent_api
       @astra_user_intent_api ||=
         Interfaces::Astra::UserIntent.new(client: astra_adapter)

@@ -5,6 +5,7 @@ class Types::MutationType < Types::BaseObject
   field :attach_asset, mutation: Mutations::AttachAsset
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
+  field :create_astra_card, mutation: Mutations::CreateAstraCard
   field :create_async_client_events,
         mutation: Mutations::CreateAsyncClientEvents
   field :create_bill, mutation: Mutations::CreateBill
