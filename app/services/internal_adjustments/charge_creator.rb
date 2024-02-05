@@ -1,5 +1,6 @@
 module InternalAdjustments
   class ChargeCreator
+    ASTRA_MINIMUM_FEE = 50
     attr_reader :source, :creator, :ia, :errors, :billing_account, :ikey
 
     def initialize(source:, creator: nil, billing_account: nil, ikey: nil)
@@ -56,7 +57,12 @@ module InternalAdjustments
         # the fee was based around to get the diff - thats the fee amount.
         original_amount =
           (source.amount_in_cents / (1.00 - Fee::FEES[type_code])).to_i
-        original_amount - source.amount_in_cents
+        fee_amount = original_amount - source.amount_in_cents
+        if fee_amount >= ASTRA_MINIMUM_FEE
+          fee_amount
+        else
+          ASTRA_MINIMUM_FEE # minimum $0.50 fee
+        end
       elsif fee_is_percentage?
         (source.amount_in_cents * Fee::FEES[type_code]).ceil.abs
       elsif source.is_a?(SubscriptionInvoice)
