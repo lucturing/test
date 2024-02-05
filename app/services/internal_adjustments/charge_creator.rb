@@ -47,13 +47,17 @@ module InternalAdjustments
     end
 
     def fee_is_percentage?
-      type_code.in?(
-        [Fee::FOREIGN_TRANSACTION_KEY, Fee::ASTRA_ACH_CREDIT_FEE_KEY]
-      )
+      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY])
     end
 
     def chargable_amount
-      if fee_is_percentage?
+      if type_code == Fee::ASTRA_ACH_CREDIT_FEE_KEY
+        # need to reverse math the percentage to figure out the original amount
+        # the fee was based around to get the diff - thats the fee amount.
+        original_amount =
+          (source.amount_in_cents / (1.00 - Fee::FEES[type_code])).to_i
+        original_amount - source.amount_in_cents
+      elsif fee_is_percentage?
         (source.amount_in_cents * Fee::FEES[type_code]).ceil.abs
       elsif source.is_a?(SubscriptionInvoice)
         source.amount_in_cents
