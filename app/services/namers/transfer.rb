@@ -89,7 +89,11 @@ module Namers
           "from #{from_name} to #{to_name}"
         end
 
-      "#{creator_name}#{frequency} #{xfer_type} #{source_or_destination}"
+      if source.astra?
+        "#{creator_name}#{frequency} instant transfer #{source_or_destination}"
+      else
+        "#{creator_name}#{frequency} #{xfer_type} #{source_or_destination}"
+      end
     end
 
     def recurring_transfer_frequency
