@@ -75,6 +75,13 @@ module Transactions
         else
           "See #{transfer.provider} payment"
         end
+      elsif transfer.astra?
+        if transfer.recurring_transfer_id.present?
+          "See #{transfer.frequency} transfer"
+        else
+          # no recurring transfer means its an instant.
+          'See ⚡️ transfer'
+        end
       elsif transfer.zeta_pay?
         'Zeta Pay'
       else
