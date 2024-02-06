@@ -21,6 +21,10 @@ module Astra
 
         if response&.success?
           user.update(astra_user_intent_id: response.data.id)
+          # @anna
+          # run the updater to call the user intent object to get a user id
+          # when we get a user id, call the Vault::interfaces::Astra::Identity.get_token to get an authorization token.
+          # with that token, call the Astra::Users::Authorizer
         else
           @errors << { message: response.data.text } if response.data.text
           return false
