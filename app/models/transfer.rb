@@ -402,7 +402,7 @@ class Transfer < ApplicationRecord
     return @upstream_data if @upstream_data
 
     api =
-      if ach? || internal_ach?
+      if ach? || internal_ach? || astra?
         :ach_api
       elsif external_book?
         :book_api
