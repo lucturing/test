@@ -65,7 +65,6 @@ RSpec.describe Automations::Editor do
 
       context 'when the schedule is changed' do
         it 'updates the recurring transfer accordingly', :aggregate_failures do
-          binding.pry
           expect { subject.process }.to change {
             automation.reload.source.day_one
           }.to(4)
